@@ -54,8 +54,6 @@ interface StringKeyInterface {
  *
  * Organized by category for maintainability.
  * Nepali translations are authentic and culturally appropriate for Vedic astrology context.
- * 
- * This is Part 1 of the enum split to handle method size limits in Kotlin compilation.
  */
 enum class StringKey(override val en: String, override val ne: String) : StringKeyInterface {
 
@@ -2087,28 +2085,8 @@ enum class StringKey(override val en: String, override val ne: String) : StringK
     // Chart Type Labels
     CHART_LAGNA("Lagna", "लग्न"),
     CHART_RASHI("Rashi Chart (D1)", "राशि कुण्डली (D1)"),
-    CHART_NAVAMSA("Navamsa Chart (D9)", "नवांश कुण्डली (D9)");
+    CHART_NAVAMSA("Navamsa Chart (D9)", "नवांश कुण्डली (D9)"),
 
-    companion object {
-        /**
-         * Find key by English value (searches both StringKey and StringKeyExtended)
-         */
-        fun findByEnglish(value: String): StringKeyInterface? {
-            // First check StringKey
-            entries.find { it.en.equals(value, ignoreCase = true) }?.let { return it }
-            // Then check StringKeyExtended
-            return StringKeyExtended.entries.find { it.en.equals(value, ignoreCase = true) }
-        }
-    }
-}
-
-/**
- * Extended translatable string keys (Part 2 of the enum split)
- * 
- * Contains the remaining keys from the original StringKey enum
- * to avoid exceeding method size limits in Kotlin compilation.
- */
-enum class StringKeyExtended(override val en: String, override val ne: String) : StringKeyInterface {
     // ============================================
     // PLANET DIALOG - SECTION HEADERS
     // ============================================
@@ -2208,6 +2186,7 @@ enum class StringKeyExtended(override val en: String, override val ne: String) :
     DIALOG_CAREER_INDICATIONS("Career Indications", "क्यारियर संकेतहरू"),
     DIALOG_NUMBER("Number", "क्रमांक"),
     DIALOG_DEGREE_RANGE("Degree Range", "अंश दायरा"),
+
     DIALOG_NAVAMSA_SIGN("Navamsa Sign", "नवांश राशि"),
     DIALOG_GENDER("Gender", "लिङ्ग"),
 
@@ -4127,10 +4106,9 @@ enum class StringKeyExtended(override val en: String, override val ne: String) :
     SYNASTRY_MOON("Moon", "चन्द्र"),
     SYNASTRY_VENUS("Venus", "शुक्र"),
     SYNASTRY_HOUSE_IN("in House", "भावमा");
-
     companion object {
         /**
-         * Find extended key by English value
+         * Find key by English value
          */
         fun findByEnglish(value: String): StringKeyInterface? {
             return entries.find { it.en.equals(value, ignoreCase = true) }
