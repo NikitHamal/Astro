@@ -232,6 +232,7 @@ object KakshaTransitCalculator {
         )
 
         return transitPositions
+            .asSequence()
             .filter { it.planet in ashtakavargaPlanets }
             .map { position ->
                 val kakshaDetails = calculateKakshaDetails(position.longitude, chart, analysis)
@@ -280,6 +281,7 @@ object KakshaTransitCalculator {
                 )
             }
             .sortedBy { it.planet.ordinal }
+            .toList()
     }
 
     /**
@@ -412,6 +414,7 @@ object KakshaTransitCalculator {
         val changes = mutableListOf<KakshaChange>()
 
         transitPositions
+            .asSequence()
             .filter { it.planet in ashtakavargaPlanets }
             .forEach { position ->
                 val kakshaDetails = calculateKakshaDetails(position.longitude, chart, analysis)
