@@ -534,7 +534,9 @@ object SynastryCalculator {
             )
         }
 
-        overlays1In2.filter { it.houseNumber in listOf(1, 5, 7, 10) }.take(1).forEach { overlay ->
+        val targetHouses = setOf(1, 5, 7, 10)
+
+        overlays1In2.find { it.houseNumber in targetHouses }?.let { overlay ->
             findings.add(
                 StringResources.get(
                     StringKeyDosha.SYNASTRY_FINDING_HOUSE,
@@ -546,7 +548,7 @@ object SynastryCalculator {
             )
         }
 
-        overlays2In1.filter { it.houseNumber in listOf(1, 5, 7, 10) }.take(1).forEach { overlay ->
+        overlays2In1.find { it.houseNumber in targetHouses }?.let { overlay ->
             findings.add(
                 StringResources.get(
                     StringKeyDosha.SYNASTRY_FINDING_HOUSE,
