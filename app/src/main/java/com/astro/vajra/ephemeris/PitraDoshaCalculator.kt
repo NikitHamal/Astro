@@ -269,8 +269,7 @@ object PitraDoshaCalculator {
 
             // Check conjunctions with malefics
             val conjunctMalefic = listOf(saturnPosition, rahuPosition, marsPosition)
-                .filterNotNull()
-                .any { it.house == pos.house }
+                .any { it != null && it.house == pos.house }
 
             // Check aspects from malefics
             val aspectedByMalefic = listOf(Planet.SATURN, Planet.MARS).any { malefic ->
