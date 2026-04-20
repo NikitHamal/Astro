@@ -707,122 +707,11 @@ private fun WarCard(war: GrahaYuddhaResult) {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Header - Winner vs Loser
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    // Winner
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .background(AppTheme.SuccessColor.copy(alpha = 0.15f))
-                            .border(2.dp, AppTheme.SuccessColor, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = war.winner.symbol,
-                            fontFamily = CinzelDecorativeFamily,
-                            fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S20,
-                            fontWeight = FontWeight.Bold,
-                            color = AppTheme.SuccessColor
-                        )
-                    }
+            WarCardHeader(war = war, intensityColor = intensityColor)
 
-                    // VS indicator
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.CompareArrows,
-                            contentDescription = null,
-                            tint = intensityColor,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            text = stringResource(StringKeyDosha.GRAHA_VS),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = AppTheme.TextMuted
-                        )
-                    }
+            WarCardSummary(war = war)
 
-                    // Loser
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .background(AppTheme.ErrorColor.copy(alpha = 0.15f))
-                            .border(2.dp, AppTheme.ErrorColor, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = war.loser.symbol,
-                            fontFamily = CinzelDecorativeFamily,
-                            fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S20,
-                            fontWeight = FontWeight.Bold,
-                            color = AppTheme.ErrorColor
-                        )
-                    }
-                }
-
-                // Intensity badge
-                Surface(
-                    color = intensityColor.copy(alpha = 0.1f),
-                    shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
-                ) {
-                    Text(
-                        text = war.intensityLevel.displayName,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S10,
-                        fontWeight = FontWeight.SemiBold,
-                        color = intensityColor
-                    )
-                }
-            }
-
-            // War details
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column {
-                    Text(
-                        text = stringResource(StringKeyDosha.GRAHA_DEFEATS_MSG, war.winner.displayName, war.loser.displayName),
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S14,
-                        fontWeight = FontWeight.Medium,
-                        color = AppTheme.TextPrimary
-                    )
-                    Text(
-                        text = stringResource(StringKeyDosha.GRAHA_IN_HOUSE_MSG, war.warSign.displayName, war.warHouse),
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S10,
-                        color = AppTheme.TextMuted
-                    )
-                }
-            }
-
-            // Separation and advantage
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                DetailChip(
-                    label = stringResource(StringKeyDosha.GRAHA_SEPARATION),
-                    value = "${String.format("%.2f", war.separation)}\u00B0"
-                )
-                DetailChip(
-                    label = stringResource(StringKeyDosha.GRAHA_ADVANTAGE),
-                    value = war.winnerAdvantage.displayName
-                )
-            }
+            WarCardStats(war = war)
 
             // Expand button
             Row(
@@ -842,58 +731,189 @@ private fun WarCard(war: GrahaYuddhaResult) {
                 enter = expandVertically() + fadeIn(),
                 exit = shrinkVertically() + fadeOut()
             ) {
-                Column(
-                    modifier = Modifier.padding(top = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    HorizontalDivider(color = AppTheme.BorderColor)
+                WarCardExpandedContent(war = war)
+            }
+        }
+    }
+}
 
-                    // Interpretation
-                    Text(
-                        text = war.interpretation,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 20.sp
-                    )
+@Composable
+private fun WarCardHeader(
+    war: GrahaYuddhaResult,
+    intensityColor: Color
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            // Winner
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(AppTheme.SuccessColor.copy(alpha = 0.15f))
+                    .border(2.dp, AppTheme.SuccessColor, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = war.winner.symbol,
+                    fontFamily = CinzelDecorativeFamily,
+                    fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S20,
+                    fontWeight = FontWeight.Bold,
+                    color = AppTheme.SuccessColor
+                )
+            }
 
-                    // Winner effects
-                    val language = currentLanguage()
-                    EffectsSection(
-                        title = stringResource(StringKeyDosha.GRAHA_WINNER_SUFFIX, war.winner.getLocalizedName(language)),
-                        color = AppTheme.SuccessColor,
-                        content = war.winnerEffects.overallBenefit
-                    )
+            // VS indicator
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.CompareArrows,
+                    contentDescription = null,
+                    tint = intensityColor,
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(
+                    text = stringResource(StringKeyDosha.GRAHA_VS),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = AppTheme.TextMuted
+                )
+            }
 
-                    // Loser effects
-                    EffectsSection(
-                        title = stringResource(StringKeyDosha.GRAHA_LOSER_SUFFIX, war.loser.getLocalizedName(language)),
-                        color = AppTheme.ErrorColor,
-                        content = war.loserEffects.overallDeficit
-                    )
+            // Loser
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(AppTheme.ErrorColor.copy(alpha = 0.15f))
+                    .border(2.dp, AppTheme.ErrorColor, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = war.loser.symbol,
+                    fontFamily = CinzelDecorativeFamily,
+                    fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S20,
+                    fontWeight = FontWeight.Bold,
+                    color = AppTheme.ErrorColor
+                )
+            }
+        }
 
-                    // Weakness areas
-                    Text(
-                        text = stringResource(StringKeyDosha.GRAHA_WEAKNESS_AREAS),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S12,
-                        fontWeight = FontWeight.Medium,
-                        color = AppTheme.TextPrimary
-                    )
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(war.loserEffects.weaknessAreas) { area ->
-                            SuggestionChip(
-                                onClick = {},
-                                label = { Text(area, fontFamily = SpaceGroteskFamily, fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S10) },
-                                colors = SuggestionChipDefaults.suggestionChipColors(
-                                    containerColor = AppTheme.ChipBackground,
-                                    labelColor = AppTheme.TextMuted
-                                ),
-                                border = null
-                            )
-                        }
-                    }
-                }
+        // Intensity badge
+        Surface(
+            color = intensityColor.copy(alpha = 0.1f),
+            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+        ) {
+            Text(
+                text = war.intensityLevel.displayName,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                fontFamily = SpaceGroteskFamily,
+                fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S10,
+                fontWeight = FontWeight.SemiBold,
+                color = intensityColor
+            )
+        }
+    }
+}
+
+@Composable
+private fun WarCardSummary(war: GrahaYuddhaResult) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column {
+            Text(
+                text = stringResource(StringKeyDosha.GRAHA_DEFEATS_MSG, war.winner.displayName, war.loser.displayName),
+                fontFamily = PoppinsFontFamily,
+                fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S14,
+                fontWeight = FontWeight.Medium,
+                color = AppTheme.TextPrimary
+            )
+            Text(
+                text = stringResource(StringKeyDosha.GRAHA_IN_HOUSE_MSG, war.warSign.displayName, war.warHouse),
+                fontFamily = PoppinsFontFamily,
+                fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S10,
+                color = AppTheme.TextMuted
+            )
+        }
+    }
+}
+
+@Composable
+private fun WarCardStats(war: GrahaYuddhaResult) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        DetailChip(
+            label = stringResource(StringKeyDosha.GRAHA_SEPARATION),
+            value = "${String.format("%.2f", war.separation)}\u00B0"
+        )
+        DetailChip(
+            label = stringResource(StringKeyDosha.GRAHA_ADVANTAGE),
+            value = war.winnerAdvantage.displayName
+        )
+    }
+}
+
+@Composable
+private fun WarCardExpandedContent(war: GrahaYuddhaResult) {
+    Column(
+        modifier = Modifier.padding(top = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        HorizontalDivider(color = AppTheme.BorderColor)
+
+        // Interpretation
+        Text(
+            text = war.interpretation,
+            fontFamily = PoppinsFontFamily,
+            fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S12,
+            color = AppTheme.TextSecondary,
+            lineHeight = 20.sp
+        )
+
+        // Winner effects
+        val language = currentLanguage()
+        EffectsSection(
+            title = stringResource(StringKeyDosha.GRAHA_WINNER_SUFFIX, war.winner.getLocalizedName(language)),
+            color = AppTheme.SuccessColor,
+            content = war.winnerEffects.overallBenefit
+        )
+
+        // Loser effects
+        EffectsSection(
+            title = stringResource(StringKeyDosha.GRAHA_LOSER_SUFFIX, war.loser.getLocalizedName(language)),
+            color = AppTheme.ErrorColor,
+            content = war.loserEffects.overallDeficit
+        )
+
+        // Weakness areas
+        Text(
+            text = stringResource(StringKeyDosha.GRAHA_WEAKNESS_AREAS),
+            fontFamily = SpaceGroteskFamily,
+            fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S12,
+            fontWeight = FontWeight.Medium,
+            color = AppTheme.TextPrimary
+        )
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(war.loserEffects.weaknessAreas) { area ->
+                SuggestionChip(
+                    onClick = {},
+                    label = { Text(area, fontFamily = SpaceGroteskFamily, fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S10) },
+                    colors = SuggestionChipDefaults.suggestionChipColors(
+                        containerColor = AppTheme.ChipBackground,
+                        labelColor = AppTheme.TextMuted
+                    ),
+                    border = null
+                )
             }
         }
     }
