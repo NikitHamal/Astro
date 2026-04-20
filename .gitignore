@@ -90,3 +90,5 @@ schemas/
 
 # Ephemeris files (optional - may want to bundle these)
 # app/src/main/assets/ephe/*
+kotlinc/
+Benchmark.jar
