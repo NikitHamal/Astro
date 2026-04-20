@@ -1,21 +1,17 @@
 package com.astro.vajra.ephemeris
 
-import android.content.Context
 import com.astro.vajra.core.model.Planet
 import com.astro.vajra.core.model.PlanetPosition
 import com.astro.vajra.core.model.VedicChart
 import com.astro.vajra.core.model.ZodiacSign
 import com.astro.vajra.core.model.BirthData
 import com.astro.vajra.core.common.StringKeyHoroscope
-import com.astro.vajra.core.common.StringKeyMatch
 import com.astro.vajra.core.common.StringKeyTransit
 import com.astro.vajra.core.common.StringKeyInterface
 import com.astro.vajra.core.common.getLocalizedName
-import com.astro.vajra.core.common.StringKey
 import com.astro.vajra.data.localization.LocalizationManager
 import com.astro.vajra.core.common.Language
 import com.astro.vajra.core.common.StringResources
-import com.astro.vajra.data.templates.TemplateSelector
 import com.astro.vajra.util.TimezoneSanitizer
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -41,10 +37,8 @@ import kotlin.math.abs
  */
 @Singleton
 class TransitAnalyzer @Inject constructor(
-    @dagger.hilt.android.qualifiers.ApplicationContext private val context: Context,
     private val localizationManager: LocalizationManager,
-    private val ephemerisEngine: SwissEphemerisEngine,
-    private val templateSelector: TemplateSelector
+    private val ephemerisEngine: SwissEphemerisEngine
 ) {
 
     private fun getString(key: StringKeyInterface): String = localizationManager.getString(key)
