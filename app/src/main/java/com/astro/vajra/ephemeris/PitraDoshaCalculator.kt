@@ -423,8 +423,7 @@ object PitraDoshaCalculator {
         if (indicators.isEmpty()) return 0.0
 
         // Take weighted average of all indicators
-        val totalSeverity = indicators.sumOf { it.severity }
-        val averageSeverity = totalSeverity / indicators.size
+        val averageSeverity = indicators.sumOf { it.severity } / indicators.size
 
         // Bonus for multiple indicators
         val multiplicityBonus = kotlin.math.min(indicators.size * 5.0, 20.0)
