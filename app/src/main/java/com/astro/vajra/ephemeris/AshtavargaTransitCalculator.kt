@@ -324,8 +324,9 @@ object AshtavargaTransitCalculator {
         ascSign: ZodiacSign,
         analysisDate: LocalDate
     ): List<CurrentTransitInfo> {
+        val positionMap = transitPositions.associateBy { it.planet }
         return TRANSIT_PLANETS.mapNotNull { planet ->
-            val position = transitPositions.find { it.planet == planet } ?: return@mapNotNull null
+            val position = positionMap[planet] ?: return@mapNotNull null
             val sign = position.sign
             val longitude = position.longitude
 
@@ -390,9 +391,10 @@ object AshtavargaTransitCalculator {
     ): List<UpcomingTransit> {
         val upcomingTransits = mutableListOf<UpcomingTransit>()
         val endDate = analysisDate.plusMonths(12)
+        val positionMap = transitPositions.associateBy { it.planet }
 
         TRANSIT_PLANETS.forEach { planet ->
-            val currentPosition = transitPositions.find { it.planet == planet } ?: return@forEach
+            val currentPosition = positionMap[planet] ?: return@forEach
             val currentSign = currentPosition.sign
             val durationDays = estimateTransitDurationDays(planet, currentPosition.speed)
 
