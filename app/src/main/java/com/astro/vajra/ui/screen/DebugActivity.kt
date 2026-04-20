@@ -38,7 +38,7 @@ class DebugActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val stackTrace = intent.getStringExtra(EXTRA_STACK_TRACE) ?: "No stack trace available."
+        val stackTrace = intent.getStringExtra(EXTRA_STACK_TRACE)
         val activity = this
 
         setContent {
@@ -60,10 +60,11 @@ class DebugActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DebugScreen(
-    stackTrace: String,
+    stackTrace: String?,
     onRestart: () -> Unit
 ) {
     val clipboardManager = LocalClipboardManager.current
+    val hasStackTrace = !stackTrace.isNullOrBlank()
 
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
@@ -86,38 +87,47 @@ fun DebugScreen(
                 fontWeight = FontWeight.Bold,
                 color = AppTheme.TextPrimary
             )
-            Spacer(modifier = Modifier.height(NeoVedicTokens.SpaceMD))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .background(AppTheme.CardBackgroundElevated, shape = MaterialTheme.shapes.medium)
-                    .padding(NeoVedicTokens.SpaceXS)
-            ) {
-                Text(
-                    text = stackTrace,
-                    color = AppTheme.TextSecondary,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S12,
+            if (hasStackTrace) {
+                Spacer(modifier = Modifier.height(NeoVedicTokens.SpaceMD))
+                Box(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                )
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .background(
+                            AppTheme.CardBackgroundElevated,
+                            shape = MaterialTheme.shapes.medium
+                        )
+                        .padding(NeoVedicTokens.SpaceXS)
+                ) {
+                    Text(
+                        text = stackTrace!!,
+                        color = AppTheme.TextSecondary,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S12,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                    )
+                }
+            } else {
+                Spacer(modifier = Modifier.weight(1f))
             }
             Spacer(modifier = Modifier.height(NeoVedicTokens.SpaceMD))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(NeoVedicTokens.SpaceMD)
             ) {
-                OutlinedButton(
-                    onClick = { clipboardManager.setText(AnnotatedString(stackTrace)) },
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = AppTheme.AccentPrimary),
-                    border = ButtonDefaults.outlinedButtonBorder.copy(
-                        brush = androidx.compose.ui.graphics.SolidColor(AppTheme.AccentPrimary)
-                    )
-                ) {
-                    Text(stringResource(StringKeyAnalysis.DEBUG_COPY_LOG))
+                if (hasStackTrace) {
+                    OutlinedButton(
+                        onClick = { clipboardManager.setText(AnnotatedString(stackTrace!!)) },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = AppTheme.AccentPrimary),
+                        border = ButtonDefaults.outlinedButtonBorder.copy(
+                            brush = androidx.compose.ui.graphics.SolidColor(AppTheme.AccentPrimary)
+                        )
+                    ) {
+                        Text(stringResource(StringKeyAnalysis.DEBUG_COPY_LOG))
+                    }
                 }
 
                 Button(
