@@ -580,7 +580,14 @@ object MatchmakingPrecisionCalibrator {
     }
 
     private fun averageOf(vararg values: Double): Double {
-        val validValues = values.filter { it.isFinite() }
-        return if (validValues.isEmpty()) 58.0 else validValues.average()
+        var sum = 0.0
+        var count = 0
+        for (value in values) {
+            if (value.isFinite()) {
+                sum += value
+                count++
+            }
+        }
+        return if (count == 0) 58.0 else sum / count
     }
 }
