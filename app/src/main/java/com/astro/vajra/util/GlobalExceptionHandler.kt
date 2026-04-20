@@ -5,6 +5,8 @@ import android.app.Application
 import android.content.Intent
 import android.os.Bundle
 import android.os.Process
+import android.util.Log
+import com.astro.vajra.BuildConfig
 import com.astro.vajra.ui.screen.DebugActivity
 import java.io.PrintWriter
 import java.io.StringWriter
@@ -60,13 +62,18 @@ class GlobalExceptionHandler(
     }
 
     override fun uncaughtException(thread: Thread, exception: Throwable) {
-        lastActivity?.let {
-            val stringWriter = StringWriter()
-            exception.printStackTrace(PrintWriter(stringWriter))
-            val stackTrace = stringWriter.toString()
+        // Log the full exception for developers via Logcat
+        Log.e("GlobalExceptionHandler", "Unhandled exception in thread ${thread.name}", exception)
 
+        lastActivity?.let {
             val intent = Intent(it, DebugActivity::class.java).apply {
-                putExtra(DebugActivity.EXTRA_STACK_TRACE, stackTrace)
+                // Only expose the full stack trace to the UI in debug builds
+                if (BuildConfig.DEBUG) {
+                    val stringWriter = StringWriter()
+                    exception.printStackTrace(PrintWriter(stringWriter))
+                    val stackTrace = stringWriter.toString()
+                    putExtra(DebugActivity.EXTRA_STACK_TRACE, stackTrace)
+                }
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
             }
             it.startActivity(intent)
