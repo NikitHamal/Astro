@@ -132,10 +132,9 @@ object MatchmakingPrecisionCalibrator {
             GunaType.NADI to 0.18
         )
 
-        var weighted = 0.0
-        gunaAnalyses.forEach { guna ->
+        val weighted = gunaAnalyses.sumOf { guna ->
             val ratio = if (guna.maxPoints > 0.0) guna.obtainedPoints / guna.maxPoints else 0.0
-            weighted += ratio * (weights[guna.gunaType] ?: 0.0)
+            ratio * (weights[guna.gunaType] ?: 0.0)
         }
 
         var score = weighted * 100.0
