@@ -80,10 +80,8 @@ fun TransitsTabContent(chart: VedicChart) {
             CoreEntryPoint::class.java
         )
         val analyzer = TransitAnalyzer(
-            context = context,
             localizationManager = entryPoint.localizationManager(),
-            ephemerisEngine = entryPoint.ephemerisEngine(),
-            templateSelector = entryPoint.templateSelector()
+            ephemerisEngine = entryPoint.ephemerisEngine()
         )
         try {
             analyzer.analyzeTransits(chart, language = language)
