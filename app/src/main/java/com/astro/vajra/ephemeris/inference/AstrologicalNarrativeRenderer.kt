@@ -7,7 +7,7 @@ import com.astro.vajra.ephemeris.DivisionalChartType
 import com.astro.vajra.ephemeris.VedicAstrologyUtils
 import kotlin.math.abs
 
-object AstrologicalNarrativeRenderer {
+internal object AstrologicalNarrativeRenderer {
 
     fun buildOverviewNarrative(
         context: AnalysisContext,
