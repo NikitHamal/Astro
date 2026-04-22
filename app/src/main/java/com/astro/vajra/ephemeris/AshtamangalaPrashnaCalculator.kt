@@ -276,6 +276,7 @@ object AshtamangalaPrashnaCalculator {
      * Shell generation mode for Ashtamangala readings.
      *
      * DETERMINISTIC_DAILY keeps the same result for the same query category and chart on a given day.
+     * Use this only as an explicit repeatable ritual/divinatory mode, not as hidden precision astrology.
      * CLASSIC_RANDOM uses a non-deterministic throw each time.
      */
     enum class ShellGenerationMode {
@@ -294,7 +295,7 @@ object AshtamangalaPrashnaCalculator {
         category: QueryCategory,
         chart: VedicChart? = null,
         seedValue: Long? = null,
-        generationMode: ShellGenerationMode = ShellGenerationMode.DETERMINISTIC_DAILY
+        generationMode: ShellGenerationMode = ShellGenerationMode.CLASSIC_RANDOM
     ): AshtamangalaReading {
         val queryZone = resolveZoneId(chart?.birthData?.timezone)
         val queryTime = LocalDateTime.now(queryZone)

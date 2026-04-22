@@ -74,6 +74,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -123,6 +124,7 @@ fun NativeAnalysisScreen(
 ) {
     val language = LocalLanguage.current
     val uiState by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var showInfoDialog by remember { mutableStateOf(false) }
 
@@ -138,7 +140,7 @@ fun NativeAnalysisScreen(
     )
 
     LaunchedEffect(chart) {
-        chart?.let { viewModel.calculateNativeAnalysis(it) }
+        chart?.let { viewModel.calculateNativeAnalysis(context, it) }
     }
 
     Scaffold(
@@ -270,7 +272,193 @@ private fun NativeOverviewSection(result: NativeAnalysisResult, language: Langua
 
         KeyChallengesCard(result.keyChallenges, language)
 
+        CurrentTimingCard(result, language)
+
+        TemperamentProfileCard(result.temperamentProfile, language)
+
+        if (result.contradictionThemes.isNotEmpty()) {
+            ContradictionsCard(result.contradictionThemes, language)
+        }
+
+        if (result.patternEchoes.isNotEmpty()) {
+            PatternEchoesCard(result.patternEchoes, language)
+        }
+
+        LifeRoadmapCard(result.lifeRoadmap, language)
+
+        if (result.remedyPlan.focusMechanisms.isNotEmpty()) {
+            RemedyMechanismCard(result.remedyPlan, language)
+        }
+
         QuickInsightsRow(result, language)
+    }
+}
+
+
+@Composable
+private fun CurrentTimingCard(result: NativeAnalysisResult, language: Language) {
+    InsightCard(
+        title = if (language == Language.NEPALI) "हालको समय" else "Current Timing",
+        icon = Icons.Outlined.TrendingUp,
+        body = if (language == Language.NEPALI) result.currentTimingSummaryNe else result.currentTimingSummaryEn
+    )
+}
+
+@Composable
+private fun TemperamentProfileCard(profile: TemperamentProfile, language: Language) {
+    val items = listOf(
+        (if (language == Language.NEPALI) "Cognitive style" else "Cognitive style") to profile.cognitiveStyle,
+        (if (language == Language.NEPALI) "Emotional regulation" else "Emotional regulation") to profile.emotionalRegulationPattern,
+        (if (language == Language.NEPALI) "Duty vs desire" else "Duty vs desire") to profile.dutyVsDesireConflict,
+        (if (language == Language.NEPALI) "Attachment pattern" else "Attachment pattern") to profile.relationalAttachmentPattern,
+        (if (language == Language.NEPALI) "Ambition style" else "Ambition style") to profile.ambitionStyle,
+        (if (language == Language.NEPALI) "Spiritual orientation" else "Spiritual orientation") to profile.spiritualOrientation
+    ).filter { it.second.isNotBlank() }
+
+    if (items.isEmpty()) return
+
+    Surface(
+        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentPrimary, 12.dp),
+        color = AppTheme.CardBackground,
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Outlined.Psychology, contentDescription = null, tint = AppTheme.AccentPrimary)
+                Text(text = if (language == Language.NEPALI) "Temperament Profile" else "Temperament Profile", fontWeight = FontWeight.SemiBold, color = AppTheme.TextPrimary)
+            }
+            items.forEach { (label, value) ->
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(text = label, style = MaterialTheme.typography.labelMedium, color = AppTheme.TextMuted)
+                    Text(text = value, style = MaterialTheme.typography.bodyMedium, color = AppTheme.TextPrimary)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ContradictionsCard(themes: List<ContradictionTheme>, language: Language) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.WarningColor, 12.dp),
+        color = AppTheme.CardBackground,
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Outlined.Warning, contentDescription = null, tint = AppTheme.WarningColor)
+                Text(text = if (language == Language.NEPALI) "Living Paradoxes" else "Living Paradoxes", fontWeight = FontWeight.SemiBold, color = AppTheme.TextPrimary)
+            }
+            themes.forEach { theme ->
+                Text(text = "• ${theme.title}: ${theme.description}", style = MaterialTheme.typography.bodyMedium, color = AppTheme.TextPrimary)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PatternEchoesCard(echoes: List<PatternEcho>, language: Language) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold, 12.dp),
+        color = AppTheme.CardBackground,
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = AppTheme.AccentGold)
+                Text(text = if (language == Language.NEPALI) "Pattern Repetition" else "Pattern Repetition", fontWeight = FontWeight.SemiBold, color = AppTheme.TextPrimary)
+            }
+            echoes.forEach { echo ->
+                Text(
+                    text = "• ${echo.theme} — ${echo.repeatedIn.joinToString()} :: ${echo.interpretation}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AppTheme.TextPrimary
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LifeRoadmapCard(roadmap: LifeRoadmap, language: Language) {
+    val items = listOf(
+        (if (language == Language.NEPALI) "Core pattern" else "Core pattern") to roadmap.corePattern,
+        (if (language == Language.NEPALI) "Recurring obstacle" else "Recurring obstacle") to roadmap.recurringObstacle,
+        (if (language == Language.NEPALI) "Growth mechanism" else "Growth mechanism") to roadmap.growthMechanism,
+        (if (language == Language.NEPALI) "What to lean into" else "What to lean into") to roadmap.leanInto,
+        (if (language == Language.NEPALI) "What to stop repeating" else "What to stop repeating") to roadmap.stopRepeating,
+        (if (language == Language.NEPALI) "Ripening next" else "Ripening next") to roadmap.ripeningNext
+    ).filter { it.second.isNotBlank() }
+
+    if (items.isEmpty()) return
+
+    Surface(
+        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.SuccessColor, 12.dp),
+        color = AppTheme.CardBackground,
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Outlined.Lightbulb, contentDescription = null, tint = AppTheme.SuccessColor)
+                Text(text = if (language == Language.NEPALI) "Life Roadmap" else "Life Roadmap", fontWeight = FontWeight.SemiBold, color = AppTheme.TextPrimary)
+            }
+            items.forEach { (label, value) ->
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(text = label, style = MaterialTheme.typography.labelMedium, color = AppTheme.TextMuted)
+                    Text(text = value, style = MaterialTheme.typography.bodyMedium, color = AppTheme.TextPrimary)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RemedyMechanismCard(plan: PrecisionRemedyPlan, language: Language) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentPrimary, 12.dp),
+        color = AppTheme.CardBackground,
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Outlined.Spa, contentDescription = null, tint = AppTheme.AccentPrimary)
+                Text(text = if (language == Language.NEPALI) "Remedy Precision" else "Remedy Precision", fontWeight = FontWeight.SemiBold, color = AppTheme.TextPrimary)
+            }
+            if (plan.summary.isNotBlank()) {
+                Text(text = plan.summary, style = MaterialTheme.typography.bodyMedium, color = AppTheme.TextPrimary)
+            }
+            plan.focusMechanisms.forEach { mechanism ->
+                Text(
+                    text = "• ${mechanism.mechanism.displayName}: ${mechanism.focus} — ${mechanism.recommendations.joinToString()}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AppTheme.TextPrimary
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun InsightCard(title: String, icon: ImageVector, body: String) {
+    if (body.isBlank()) return
+    Surface(
+        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentPrimary, 12.dp),
+        color = AppTheme.CardBackground,
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(icon, contentDescription = null, tint = AppTheme.AccentPrimary)
+                Text(text = title, fontWeight = FontWeight.SemiBold, color = AppTheme.TextPrimary)
+            }
+            Text(text = body, style = MaterialTheme.typography.bodyMedium, color = AppTheme.TextPrimary)
+        }
     }
 }
 

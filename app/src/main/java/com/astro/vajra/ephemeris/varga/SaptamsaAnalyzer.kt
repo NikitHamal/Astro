@@ -3,6 +3,7 @@ package com.astro.vajra.ephemeris.varga
 import com.astro.vajra.core.common.Language
 import com.astro.vajra.core.common.StringKeyInterface
 import com.astro.vajra.core.common.StringKeySaptamsa
+import com.astro.vajra.core.common.StringKeyRemedy
 import com.astro.vajra.core.common.StringResources
 import com.astro.vajra.core.model.Planet
 import com.astro.vajra.core.model.PlanetPosition
@@ -616,6 +617,9 @@ object SaptamsaAnalyzer {
             else -> FertilityStatus.NEEDS_ATTENTION
         }
 
+        val timingForConception = buildConceptionTimings(positions, jupiterAnalysis, score)
+        val remedies = buildFertilityRemedies(status, positions, jupiterAnalysis)
+
         return FertilityAnalysis(
             overallScore = score.coerceIn(0.0, 100.0) / 100.0,
             fifthHouseScore = fifthHouseScore.coerceIn(0.0, 100.0) / 100.0,
@@ -624,8 +628,8 @@ object SaptamsaAnalyzer {
             fertilityStatus = status,
             supportingFactors = supportingFactors,
             challengingFactors = challengingFactors,
-            timingForConception = emptyList(), // TODO: Implement conception timing logic
-            remedies = emptyList() // TODO: Implement specific remedies
+            timingForConception = timingForConception,
+            remedies = remedies
         )
     }
 
@@ -1316,6 +1320,113 @@ object SaptamsaAnalyzer {
         }
         
         return indicators
+    }
+
+    private fun buildConceptionTimings(
+        positions: List<PlanetPosition>,
+        jupiterAnalysis: JupiterAnalysis,
+        fertilityScore: Double
+    ): List<ConceptionTiming> {
+        val candidates = mutableListOf<ConceptionTiming>()
+        val primaryPlanets = listOfNotNull(
+            positions.find { it.planet == Planet.JUPITER },
+            positions.find { it.planet == Planet.MOON },
+            positions.find { it.planet == Planet.VENUS }
+        )
+        primaryPlanets.distinctBy { it.planet }.forEach { pos ->
+            val dignityBonus = when (VedicAstrologyUtils.getDignity(pos)) {
+                VedicAstrologyUtils.PlanetaryDignity.EXALTED,
+                VedicAstrologyUtils.PlanetaryDignity.MOOLATRIKONA,
+                VedicAstrologyUtils.PlanetaryDignity.OWN_SIGN -> 0.2
+                VedicAstrologyUtils.PlanetaryDignity.FRIEND_SIGN -> 0.1
+                VedicAstrologyUtils.PlanetaryDignity.ENEMY_SIGN -> -0.1
+                VedicAstrologyUtils.PlanetaryDignity.DEBILITATED -> -0.2
+                else -> 0.0
+            }
+            val houseBonus = if (pos.house in listOf(1, 5, 7, 9)) 0.12 else if (pos.house in listOf(6, 8, 12)) -0.1 else 0.0
+            val retroPenalty = if (pos.isRetrograde) -0.06 else 0.0
+            val score = ((fertilityScore / 100.0) + dignityBonus + houseBonus + retroPenalty).coerceIn(0.15, 0.95)
+            val period = when (pos.planet) {
+                Planet.JUPITER -> "Jupiter mahadasha/antardasha or strong Jupiter transit to 5th/9th"
+                Planet.MOON -> "Moon periods, conception windows with emotional stability and family support"
+                Planet.VENUS -> "Venus periods, especially when relationship harmony and reproductive vitality improve"
+                Planet.MERCURY -> "Mercury sub-periods when planning, treatment or intervention matters"
+                Planet.SATURN -> "Saturn periods only with patience, treatment compliance, and delay acceptance"
+                else -> "Periods activating ${pos.planet.displayName} and the 5th house"
+            }
+            val recommendation = when {
+                score >= 0.75 -> "High support if physical health, emotional steadiness, and partner coordination are aligned."
+                score >= 0.55 -> "Moderately supportive; timing improves when stress load is reduced and routines stabilize."
+                else -> "Use as a preparatory window rather than forcing outcomes; strengthen health and treatment discipline first."
+            }
+            candidates.add(
+                ConceptionTiming(
+                    period = period,
+                    dashaLord = pos.planet,
+                    favorabilityScore = score,
+                    recommendation = recommendation
+                )
+            )
+        }
+
+        return candidates.sortedByDescending { it.favorabilityScore }.take(3)
+    }
+
+    private fun buildFertilityRemedies(
+        status: FertilityStatus,
+        positions: List<PlanetPosition>,
+        jupiterAnalysis: JupiterAnalysis
+    ): List<StringKeyInterface> {
+        val remedies = mutableListOf<StringKeyInterface>()
+        remedies += StringKeyRemedy.GEN_REC_MEDITATION
+
+        val moonPos = positions.find { it.planet == Planet.MOON }
+        val venusPos = positions.find { it.planet == Planet.VENUS }
+        val saturnInFifth = positions.any { it.house == 5 && it.planet == Planet.SATURN }
+
+        if (jupiterAnalysis.strength < 55) {
+            remedies += FertilityRemedyText.JUPITER_SUPPORT
+        }
+        if (moonPos != null && VedicAstrologyUtils.getDignity(moonPos) in listOf(
+                VedicAstrologyUtils.PlanetaryDignity.ENEMY_SIGN,
+                VedicAstrologyUtils.PlanetaryDignity.DEBILITATED
+            )) {
+            remedies += FertilityRemedyText.MOON_SUPPORT
+        }
+        if (venusPos != null && venusPos.isRetrograde) {
+            remedies += FertilityRemedyText.VENUS_SUPPORT
+        }
+        if (saturnInFifth || status in listOf(FertilityStatus.CHALLENGING, FertilityStatus.NEEDS_ATTENTION)) {
+            remedies += FertilityRemedyText.SATURN_DELAY_SUPPORT
+        }
+        if (remedies.size < 3) {
+            remedies += FertilityRemedyText.ROUTINE_SUPPORT
+        }
+
+        return remedies.distinct().take(5)
+    }
+
+    private enum class FertilityRemedyText(override val en: String, override val ne: String) : StringKeyInterface {
+        JUPITER_SUPPORT(
+            "Strengthen Jupiter through Thursday prayer, yellow-food charity, and guidance from a wise mentor or healer.",
+            "बिहीबार प्रार्थना, पहेँलो वस्तुको दान, र ज्ञानी गुरु वा उपचारकको मार्गदर्शनद्वारा बृहस्पतिलाई बलियो बनाउनुहोस्।"
+        ),
+        MOON_SUPPORT(
+            "Stabilize Moon through rest, emotional safety, hydration, and Monday mind-calming practices.",
+            "आराम, भावनात्मक सुरक्षा, पानी, र सोमबारको मन-शान्ति अभ्यासद्वारा चन्द्रलाई स्थिर बनाउनुहोस्।"
+        ),
+        VENUS_SUPPORT(
+            "Support Venus through relationship harmony, reproductive care, and reducing excess stress in intimacy.",
+            "सम्बन्धमा सामञ्जस्य, प्रजनन हेरचाह, र घनिष्ठतामा अतिरिक्त तनाव कम गरेर शुक्रलाई समर्थन गर्नुहोस्।"
+        ),
+        SATURN_DELAY_SUPPORT(
+            "Where Saturn delays, use disciplined treatment, medical follow-through, and patient long-horizon planning.",
+            "जहाँ शनिले ढिलाइ गर्छ, त्यहाँ अनुशासित उपचार, चिकित्सकीय पालना, र धैर्यपूर्ण दीर्घकालीन योजना अपनाउनुहोस्।"
+        ),
+        ROUTINE_SUPPORT(
+            "Protect fertility through sleep regularity, nutrition, stress regulation, and avoiding rushed timelines.",
+            "नियमित निद्रा, पोषण, तनाव नियमन, र हतारो समयरेखा टारेर प्रजनन क्षमता जोगाउनुहोस्।"
+        )
     }
 
     private fun getTimingIndicators(planet: Planet, childNumber: Int): List<String> {
