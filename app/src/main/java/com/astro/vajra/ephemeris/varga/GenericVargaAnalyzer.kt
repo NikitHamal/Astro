@@ -28,17 +28,18 @@ object GenericVargaAnalyzer {
             natalPos != null && natalPos.sign == pos.sign
         }.map { it.planet }
 
-        // 2. House analysis
+        // 2. House analysis based on divisional ascendant itself rather than D1 fallback house lords.
         val houseSummaries = (1..12).map { houseNum ->
             val planetsInHouse = planetPositions.filter { it.house == houseNum }.map { it.planet }
-            val houseLord = VedicAstrologyUtils.getHouseLord(chart, houseNum) // Simplified, uses D1 lord logic for generic
-            
+            val houseSign = ZodiacSign.entries[(ascendantSign.ordinal + houseNum - 1) % 12]
+            val houseLord = houseSign.ruler
+
             HouseAnalysisSummary(
                 houseNumber = houseNum,
                 planetsInHouse = planetsInHouse,
-                status = if (planetsInHouse.isNotEmpty()) 
-                    StringResources.get(com.astro.vajra.core.common.StringKeyAnalysis.DIVISIONAL_HOUSE_OCCUPIED, language) 
-                else 
+                status = if (planetsInHouse.isNotEmpty())
+                    StringResources.get(com.astro.vajra.core.common.StringKeyAnalysis.DIVISIONAL_HOUSE_OCCUPIED, language)
+                else
                     StringResources.get(com.astro.vajra.core.common.StringKeyAnalysis.DIVISIONAL_HOUSE_EMPTY, language),
                 houseLord = houseLord
             )
@@ -47,21 +48,39 @@ object GenericVargaAnalyzer {
         // 3. Find dominant planet (in Kendra/Trikona and strong)
         val dominantPlanet = planetPositions
             .filter { it.house in listOf(1, 4, 7, 10, 5, 9) }
-            .maxByOrNull { pos -> 
-                var score = if (VedicAstrologyUtils.isExalted(pos)) 50 else 0
+            .maxByOrNull { pos ->
+                var score = 0
+                if (VedicAstrologyUtils.isExalted(pos)) score += 50
                 if (VedicAstrologyUtils.isInOwnSign(pos)) score += 30
+                if (pos.house in listOf(1, 5, 9)) score += 15
+                if (pos.house in listOf(4, 7, 10)) score += 10
+                score += when (VedicAstrologyUtils.getDignity(pos)) {
+                    VedicAstrologyUtils.PlanetaryDignity.FRIEND_SIGN -> 12
+                    VedicAstrologyUtils.PlanetaryDignity.NEUTRAL_SIGN -> 5
+                    VedicAstrologyUtils.PlanetaryDignity.ENEMY_SIGN -> -6
+                    VedicAstrologyUtils.PlanetaryDignity.DEBILITATED -> -15
+                    else -> 0
+                }
                 score
             }?.planet
 
         // 4. Calculate overall strength score (0-100)
         val totalPoints = planetPositions.sumOf { pos ->
             var points = 0
-            if (VedicAstrologyUtils.isExalted(pos)) points += 10
-            if (VedicAstrologyUtils.isInOwnSign(pos)) points += 7
+            if (VedicAstrologyUtils.isExalted(pos)) points += 12
+            if (VedicAstrologyUtils.isInOwnSign(pos)) points += 8
             if (pos.house in listOf(1, 4, 7, 10, 5, 9)) points += 5
+            points += when (VedicAstrologyUtils.getDignity(pos)) {
+                VedicAstrologyUtils.PlanetaryDignity.FRIEND_SIGN -> 4
+                VedicAstrologyUtils.PlanetaryDignity.NEUTRAL_SIGN -> 2
+                VedicAstrologyUtils.PlanetaryDignity.ENEMY_SIGN -> -3
+                VedicAstrologyUtils.PlanetaryDignity.DEBILITATED -> -6
+                else -> 0
+            }
             points
         }
-        val strengthScore = (totalPoints * 1.5).toInt().coerceIn(0, 100)
+        val vargottamaBonus = vargottamas.size * 3
+        val strengthScore = ((totalPoints + vargottamaBonus) * 1.35).toInt().coerceIn(0, 100)
 
         // 5. Descriptions and recommendations
         val keySignifications = type.description.split(", ")

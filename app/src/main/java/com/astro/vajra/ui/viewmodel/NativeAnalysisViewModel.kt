@@ -1,5 +1,6 @@
 package com.astro.vajra.ui.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.astro.vajra.core.model.VedicChart
@@ -53,7 +54,7 @@ class NativeAnalysisViewModel @Inject constructor() : ViewModel() {
      * Calculate native analysis for the given chart
      * Uses caching to avoid recalculation if chart hasn't changed
      */
-    fun calculateNativeAnalysis(chart: VedicChart) {
+    fun calculateNativeAnalysis(context: Context, chart: VedicChart) {
         // Check cache first
         if (cachedChart == chart && cachedResult != null) {
             _uiState.value = NativeAnalysisUiState.Success(cachedResult!!)
@@ -64,7 +65,7 @@ class NativeAnalysisViewModel @Inject constructor() : ViewModel() {
             _uiState.value = NativeAnalysisUiState.Loading
             try {
                 val result = withContext(Dispatchers.Default) {
-                    NativeAnalysisCalculator.analyzeNative(chart)
+                    NativeAnalysisCalculator.analyzeNative(context, chart)
                 }
                 cachedChart = chart
                 cachedResult = result
@@ -78,10 +79,10 @@ class NativeAnalysisViewModel @Inject constructor() : ViewModel() {
     /**
      * Force recalculation (bypasses cache)
      */
-    fun refreshAnalysis(chart: VedicChart) {
+    fun refreshAnalysis(context: Context, chart: VedicChart) {
         cachedChart = null
         cachedResult = null
-        calculateNativeAnalysis(chart)
+        calculateNativeAnalysis(context, chart)
     }
 
     /**

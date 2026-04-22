@@ -149,25 +149,20 @@ object NadiAmshaCalculator {
         ascendantResolver: (LocalDateTime) -> Double
     ): List<RectificationCandidate> {
         val candidates = mutableListOf<RectificationCandidate>()
-        val currentNadiNumber = calculateNadiPosition(
-            planet = null,
-            longitude = chart.ascendant
-        ).nadiNumber
+        val currentNadi = calculateNadiPosition(planet = null, longitude = chart.ascendant)
         val seenNadis = mutableSetOf<Int>()
 
-        for (minuteShift in -15..15) {
+        for (minuteShift in -20..20) {
             if (minuteShift == 0) continue
             val adjustedTime = chart.birthData.dateTime.plusMinutes(minuteShift.toLong())
             val adjustedAscendant = ascendantResolver(adjustedTime)
-            val adjustedNadi = calculateNadiPosition(
-                planet = null,
-                longitude = adjustedAscendant
-            )
+            val adjustedNadi = calculateNadiPosition(planet = null, longitude = adjustedAscendant)
 
-            if (adjustedNadi.nadiNumber == currentNadiNumber) continue
-            if (!seenNadis.add(adjustedNadi.nadiNumber)) continue
+            if (adjustedNadi.nadiNumber == currentNadi.nadiNumber && adjustedNadi.nadiSign == currentNadi.nadiSign) continue
+            if (!seenNadis.add(adjustedNadi.nadiNumber * 100 + adjustedNadi.nadiSign.ordinal)) continue
 
-            val confidence = (100 - abs(minuteShift) * 4).coerceIn(35, 99)
+            val signShiftBonus = if (adjustedNadi.startSign != currentNadi.startSign) -10 else 0
+            val confidence = (100 - abs(minuteShift) * 3 + signShiftBonus).coerceIn(30, 98)
             val shiftPrefix = if (minuteShift > 0) "+" else ""
 
             candidates.add(
@@ -175,56 +170,40 @@ object NadiAmshaCalculator {
                     timeAdjustmentMinutes = minuteShift,
                     adjustedTime = adjustedTime,
                     nadiNumber = adjustedNadi.nadiNumber,
-                    description = "Shift to Nadi #${adjustedNadi.nadiNumber} (${adjustedNadi.nadiSign.displayName}) [$shiftPrefix$minuteShift min]",
+                    description = "Shift to Nadi #${adjustedNadi.nadiNumber} (${adjustedNadi.nadiSign.displayName}) in ${adjustedNadi.startSign.displayName} [$shiftPrefix$minuteShift min]",
                     confidence = confidence
                 )
             )
         }
 
-        return candidates.sortedBy { abs(it.timeAdjustmentMinutes) }.take(7)
+        return candidates.sortedWith(compareBy<RectificationCandidate> { abs(it.timeAdjustmentMinutes) }.thenByDescending { it.confidence }).take(9)
     }
 
     private fun generateApproximateRectificationCandidates(chart: VedicChart): List<RectificationCandidate> {
         val candidates = mutableListOf<RectificationCandidate>()
-        val currentAscendant = chart.ascendant
-        val currentSignIndex = (currentAscendant / 30.0).toInt()
-        val currentSign = ZodiacSign.entries[currentSignIndex]
-        val degreeInSign = currentAscendant % 30.0
-
-        // Approximate ascendant speed for first-pass rectification search.
         val avgAscendantSpeedPerMin = 0.25
+        val seenNadis = mutableSetOf<Int>()
 
-        // Check +/- 5 Nadis (approx +/- 4 minutes)
-        for (i in -3..3) {
-            if (i == 0) continue // Skip current
+        for (minuteShift in -12..12) {
+            if (minuteShift == 0) continue
+            val adjustedTime = chart.birthData.dateTime.plusMinutes(minuteShift.toLong())
+            val adjustedLongitude = ((chart.ascendant + minuteShift * avgAscendantSpeedPerMin) % 360.0 + 360.0) % 360.0
+            val adjustedNadi = calculateNadiPosition(null, adjustedLongitude)
+            val key = adjustedNadi.nadiNumber * 100 + adjustedNadi.nadiSign.ordinal
+            if (!seenNadis.add(key)) continue
 
-            val timeShiftMinutes = (i * NADI_PART_DEGREES / avgAscendantSpeedPerMin).toInt()
-            val adjustedTime = chart.birthData.dateTime.plusMinutes(timeShiftMinutes.toLong())
-
-            // Estimate new Nadi
-            // We are estimating the shift; for real rect we would recalculate Ascendant,
-            // but here we just simulate the Nadi shift index
-            val isOddSign = (currentSign.number % 2 != 0)
-            val currentRawSegment = (degreeInSign / NADI_PART_DEGREES).toInt() + 1
-            val currentNadiNumber = if (isOddSign) currentRawSegment else (151 - currentRawSegment)
-
-            var newNadiNumber = currentNadiNumber + (if (isOddSign) i else -i)
-            
-            // Handle boundary crossing (very simplified, assumes same sign for small shifts)
-            if (newNadiNumber in 1..150) {
-                 candidates.add(
-                    RectificationCandidate(
-                        timeAdjustmentMinutes = timeShiftMinutes,
-                        adjustedTime = adjustedTime,
-                        nadiNumber = newNadiNumber,
-                        description = "Shift to Nadi #$newNadiNumber",
-                        confidence = 100 - (abs(i) * 15) // Confidence drops as we move away
-                    )
+            candidates.add(
+                RectificationCandidate(
+                    timeAdjustmentMinutes = minuteShift,
+                    adjustedTime = adjustedTime,
+                    nadiNumber = adjustedNadi.nadiNumber,
+                    description = "Approximate shift to Nadi #${adjustedNadi.nadiNumber} (${adjustedNadi.nadiSign.displayName}) after boundary-aware longitude drift",
+                    confidence = (92 - abs(minuteShift) * 4).coerceIn(28, 92)
                 )
-            }
+            )
         }
 
-        return candidates
+        return candidates.sortedWith(compareBy<RectificationCandidate> { abs(it.timeAdjustmentMinutes) }.thenByDescending { it.confidence }).take(9)
     }
 }
 

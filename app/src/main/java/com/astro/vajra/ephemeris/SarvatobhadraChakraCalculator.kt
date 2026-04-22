@@ -507,16 +507,20 @@ object SarvatobhadraChakraCalculator {
             birthNakshatra to 1
         }
 
-        // Calculate tithi (simplified)
+        // Calculate tithi from Moon-Sun elongation and track paksha for daily weighting
         val sunLong = transits.find { it.planet == Planet.SUN }?.longitude ?: 0.0
         val moonLong = moonTransit?.longitude ?: 0.0
-        val tithiNumber = ((moonLong - sunLong + 360) % 360 / 12).toInt() + 1
+        val lunarElongation = (moonLong - sunLong + 360) % 360
+        val tithiNumber = (lunarElongation / 12).toInt().coerceIn(0, 29) + 1
+        val paksha = if (tithiNumber <= 15) "Shukla" else "Krishna"
 
         val vedhaEffects = analyzeTransitVedhas(transits, birthNakshatra)
-        val overallScore = calculateDailyScore(weekday, moonNakshatra, birthNakshatra, vedhaEffects)
+        val overallScore = calculateDailyScore(weekday, moonNakshatra, birthNakshatra, vedhaEffects, tithiNumber)
 
-        val favorableActivities = determineFavorableActivities(weekday, moonNakshatra, overallScore)
-        val unfavorableActivities = determineUnfavorableActivities(vedhaEffects, overallScore)
+        val favorableActivities = determineFavorableActivities(weekday, moonNakshatra, overallScore) +
+            getTithiFavorableActivities(tithiNumber, paksha)
+        val unfavorableActivities = (determineUnfavorableActivities(vedhaEffects, overallScore) +
+            getTithiUnfavorableActivities(tithiNumber, paksha)).distinct()
 
         return DailyAnalysis(
             date = date,
@@ -539,7 +543,8 @@ object SarvatobhadraChakraCalculator {
         weekday: DayOfWeek,
         moonNakshatra: Nakshatra,
         birthNakshatra: Nakshatra,
-        vedhas: List<NakshatraVedha>
+        vedhas: List<NakshatraVedha>,
+        tithiNumber: Int
     ): Int {
         var score = 50 // Base score
 
@@ -555,6 +560,15 @@ object SarvatobhadraChakraCalculator {
             1, 3, 5, 7 -> score -= 5     // Challenging positions
         }
 
+        // Tithi weighting
+        score += when (tithiNumber) {
+            1, 2, 3, 5, 7, 10, 11, 13 -> 6
+            4, 6, 8, 9, 12, 14 -> 2
+            15, 30 -> -3
+            29 -> -6
+            else -> 0
+        }
+
         // Vedha effects
         vedhas.forEach { vedha ->
             when (vedha.effect) {
@@ -566,6 +580,23 @@ object SarvatobhadraChakraCalculator {
         }
 
         return score.coerceIn(0, 100)
+    }
+
+    private fun getTithiFavorableActivities(tithiNumber: Int, paksha: String): List<String> {
+        return when (tithiNumber) {
+            1, 2, 3 -> listOf("Begin foundational work", "Set intent with restraint")
+            5, 7, 10, 11, 13 -> listOf("Negotiation and agreements", "Study, planning, and meaningful meetings")
+            15 -> if (paksha == "Shukla") listOf("Prayer, gratitude, closure rituals") else listOf("Rest, introspection, symbolic release")
+            else -> emptyList()
+        }
+    }
+
+    private fun getTithiUnfavorableActivities(tithiNumber: Int, paksha: String): List<String> {
+        return when (tithiNumber) {
+            4, 8, 9, 14 -> listOf("Avoid impulsive confrontation", "Delay avoidable high-friction decisions")
+            29, 30 -> listOf("Do not force certainty", "Reduce risk and protect energy")
+            else -> emptyList()
+        }
     }
 
     /**

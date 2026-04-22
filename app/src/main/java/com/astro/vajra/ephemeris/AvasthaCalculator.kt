@@ -111,7 +111,8 @@ object AvasthaCalculator {
     }
 
     /**
-     * Analyze nodes (Rahu/Ketu) - simplified analysis
+     * Analyze nodes (Rahu/Ketu) using degree, dignity, conjunction and affliction logic
+     * rather than fixed fallback states.
      */
     private fun analyzeNodeAvastha(
         planet: Planet,
@@ -122,22 +123,24 @@ object AvasthaCalculator {
         val sign = ZodiacSign.fromLongitude(position.longitude)
         val degree = position.longitude % 30
 
-        // Nodes use simplified avasthas
+        val baladiAvastha = calculateBaladiAvastha(planet, sign, degree)
         val deeptadiAvastha = calculateNodeDeeptadiAvastha(planet, position, chart)
-
-        val effectiveStrength = when (deeptadiAvastha) {
-            DeeptadiAvastha.DEEPTA, DeeptadiAvastha.SWASTHA -> 80
-            DeeptadiAvastha.MUDITA, DeeptadiAvastha.SHANTA -> 60
-            DeeptadiAvastha.DINA, DeeptadiAvastha.VIKALA -> 40
-            DeeptadiAvastha.KHALA, DeeptadiAvastha.KOPA -> 30
-            DeeptadiAvastha.BHITA -> 20
-        }
-
-        val interpretation = StringResources.get(
-            StringKeyAnalysis.AVASTHA_NODE_POS,
-            language,
-            sign.getLocalizedName(language),
-            deeptadiAvastha.getLocalizedDescription(language)
+        val jagradadiAvastha = calculateNodeJagradadiAvastha(deeptadiAvastha)
+        val lajjitadiAvastha = calculateNodeLajjitadiAvastha(planet, position, chart)
+        val effectiveStrength = calculateEffectiveStrength(
+            baladiAvastha,
+            jagradadiAvastha,
+            deeptadiAvastha,
+            lajjitadiAvastha
+        )
+        val interpretation = generatePlanetInterpretation(
+            planet,
+            baladiAvastha,
+            jagradadiAvastha,
+            deeptadiAvastha,
+            lajjitadiAvastha,
+            effectiveStrength,
+            language
         )
 
         return PlanetaryAvastha(
@@ -145,10 +148,10 @@ object AvasthaCalculator {
             position = position,
             sign = sign,
             degree = degree,
-            baladiAvastha = BaladiAvastha.YUVA, // Default for nodes
-            jagradadiAvastha = JagradadiAvastha.JAGRAT, // Default for nodes
+            baladiAvastha = baladiAvastha,
+            jagradadiAvastha = jagradadiAvastha,
             deeptadiAvastha = deeptadiAvastha,
-            lajjitadiAvastha = LajjitadiAvastha.GARVITA, // Default for nodes
+            lajjitadiAvastha = lajjitadiAvastha,
             effectiveStrength = effectiveStrength,
             interpretation = interpretation
         )
@@ -276,6 +279,49 @@ object AvasthaCalculator {
     /**
      * Calculate simplified Deeptadi for nodes
      */
+    private fun calculateNodeJagradadiAvastha(deeptadi: DeeptadiAvastha): JagradadiAvastha {
+        return when (deeptadi) {
+            DeeptadiAvastha.DEEPTA, DeeptadiAvastha.SWASTHA, DeeptadiAvastha.MUDITA -> JagradadiAvastha.JAGRAT
+            DeeptadiAvastha.SHANTA, DeeptadiAvastha.DINA -> JagradadiAvastha.SWAPNA
+            DeeptadiAvastha.VIKALA, DeeptadiAvastha.KHALA, DeeptadiAvastha.KOPA, DeeptadiAvastha.BHITA -> JagradadiAvastha.SUSHUPTI
+        }
+    }
+
+    private fun calculateNodeLajjitadiAvastha(
+        planet: Planet,
+        position: PlanetPosition,
+        chart: VedicChart
+    ): LajjitadiAvastha {
+        val sign = ZodiacSign.fromLongitude(position.longitude)
+        val nodeDignity = calculateNodeDeeptadiAvastha(planet, position, chart)
+        val closeSun = chart.planetPositions.any {
+            it.planet == Planet.SUN && calculateAngularDistance(it.longitude, position.longitude) <= 8.0
+        }
+        val closeMalefic = chart.planetPositions.any {
+            it.planet != planet && it.planet in listOf(Planet.MARS, Planet.SATURN, Planet.RAHU, Planet.KETU) &&
+                calculateAngularDistance(it.longitude, position.longitude) <= 6.0
+        }
+        val closeBenefic = chart.planetPositions.any {
+            it.planet != planet && it.planet in listOf(Planet.JUPITER, Planet.VENUS, Planet.MERCURY) &&
+                calculateAngularDistance(it.longitude, position.longitude) <= 6.0
+        }
+        val waterySigns = listOf(ZodiacSign.CANCER, ZodiacSign.SCORPIO, ZodiacSign.PISCES)
+
+        return when {
+            nodeDignity == DeeptadiAvastha.DEEPTA || nodeDignity == DeeptadiAvastha.SWASTHA -> LajjitadiAvastha.GARVITA
+            closeSun && closeMalefic -> LajjitadiAvastha.KSHOBHITA
+            sign in waterySigns && closeMalefic -> LajjitadiAvastha.TRUSHITA
+            nodeDignity in listOf(DeeptadiAvastha.KHALA, DeeptadiAvastha.KOPA, DeeptadiAvastha.BHITA) -> LajjitadiAvastha.KSHUDITA
+            closeBenefic -> LajjitadiAvastha.MUDITA
+            else -> LajjitadiAvastha.MUDITA
+        }
+    }
+
+    private fun calculateAngularDistance(long1: Double, long2: Double): Double {
+        val diff = abs(long1 - long2)
+        return if (diff > 180.0) 360.0 - diff else diff
+    }
+
     private fun calculateNodeDeeptadiAvastha(
         planet: Planet,
         position: PlanetPosition,

@@ -17,7 +17,14 @@ data class NativeAnalysisResult(
     val spiritualAnalysis: SpiritualAnalysis,
     val keyStrengths: List<TraitInfo>,
     val keyChallenges: List<TraitInfo>,
-    val overallScore: Double
+    val overallScore: Double,
+    val temperamentProfile: TemperamentProfile = TemperamentProfile(),
+    val contradictionThemes: List<ContradictionTheme> = emptyList(),
+    val patternEchoes: List<PatternEcho> = emptyList(),
+    val lifeRoadmap: LifeRoadmap = LifeRoadmap(),
+    val remedyPlan: PrecisionRemedyPlan = PrecisionRemedyPlan(),
+    val currentTimingSummaryEn: String = "",
+    val currentTimingSummaryNe: String = ""
 )
 
 data class CharacterAnalysis(
@@ -145,6 +152,57 @@ data class TraitInfo(
     val trait: StringKeyNative,
     val strength: StrengthLevel,
     val planet: Planet?
+)
+
+data class TemperamentProfile(
+    val cognitiveStyle: String = "",
+    val emotionalRegulationPattern: String = "",
+    val dutyVsDesireConflict: String = "",
+    val relationalAttachmentPattern: String = "",
+    val ambitionStyle: String = "",
+    val spiritualOrientation: String = ""
+)
+
+data class ContradictionTheme(
+    val title: String,
+    val description: String,
+    val strength: StrengthLevel
+)
+
+data class PatternEcho(
+    val theme: String,
+    val repeatedIn: List<String>,
+    val interpretation: String
+)
+
+data class LifeRoadmap(
+    val corePattern: String = "",
+    val recurringObstacle: String = "",
+    val growthMechanism: String = "",
+    val currentTiming: String = "",
+    val leanInto: String = "",
+    val stopRepeating: String = "",
+    val ripeningNext: String = ""
+)
+
+enum class RemedyMechanism(val displayName: String) {
+    PACIFY_AFFLICTION("Pacify affliction"),
+    STRENGTHEN_WEAK_BENEFIC("Strengthen weak benefic"),
+    REGULATE_ELEMENTAL_EXCESS("Regulate elemental excess"),
+    STABILIZE_MIND("Stabilize mind"),
+    IMPROVE_DISCIPLINE("Improve discipline"),
+    INCREASE_SATTVA("Increase sattva")
+}
+
+data class RemedyMechanismInsight(
+    val mechanism: RemedyMechanism,
+    val focus: String,
+    val recommendations: List<String>
+)
+
+data class PrecisionRemedyPlan(
+    val focusMechanisms: List<RemedyMechanismInsight> = emptyList(),
+    val summary: String = ""
 )
 
 enum class StrengthLevel(val value: Int, val displayName: String, val displayNameNe: String) {

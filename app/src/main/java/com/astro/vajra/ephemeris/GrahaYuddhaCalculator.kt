@@ -77,6 +77,7 @@ object GrahaYuddhaCalculator {
             for (j in i + 1 until positions.size) {
                 val p1 = positions[i]
                 val p2 = positions[j]
+                if (!isEligibleWarPair(p1, p2)) continue
                 val separation = calculateAngularDistance(p1.longitude, p2.longitude)
 
                 if (separation <= WAR_ORB) {
@@ -99,11 +100,12 @@ object GrahaYuddhaCalculator {
             for (j in i + 1 until positions.size) {
                 val p1 = positions[i]
                 val p2 = positions[j]
+                if (!isEligibleWarPair(p1, p2)) continue
                 val separation = calculateAngularDistance(p1.longitude, p2.longitude)
 
                 // Check if between 1 and 3 degrees (approaching but not in war)
                 if (separation > WAR_ORB && separation <= APPROACHING_WAR_ORB) {
-                    // Check if planets are moving toward each other
+                    // Check if planets are moving toward exact conjunction within the same sign
                     val isApproaching = arePlanetsApproaching(p1, p2)
                     if (isApproaching) {
                         approaching.add(ApproachingWar(
@@ -165,48 +167,38 @@ object GrahaYuddhaCalculator {
     }
 
     /**
-     * Determine war winner per classical texts
-     *
-     * Rules (in order of priority):
-     * 1. Northern latitude (higher declination) wins
-     * 2. Greater brightness wins (Venus > Jupiter > Mars > Mercury > Saturn)
-     * 3. If still tied, slower planet has slight advantage
+     * Determine war winner using chart latitude first, then classical brightness,
+     * then motion stability as a final tiebreaker.
      */
     private fun determineWinner(
         p1: PlanetPosition,
         p2: PlanetPosition
     ): Triple<Planet, Planet, WarAdvantage> {
-        // Check latitude (declination) - simplified as we may not have exact declination
-        // Using sign-based approach: planets in northern signs have advantage
-        val p1NorthernAdvantage = isInNorthernSign(p1.longitude)
-        val p2NorthernAdvantage = isInNorthernSign(p2.longitude)
-
-        if (p1NorthernAdvantage && !p2NorthernAdvantage) {
-            return Triple(p1.planet, p2.planet, WarAdvantage.NORTHERN_LATITUDE)
-        }
-        if (p2NorthernAdvantage && !p1NorthernAdvantage) {
-            return Triple(p2.planet, p1.planet, WarAdvantage.NORTHERN_LATITUDE)
+        val latitudeGap = p1.latitude - p2.latitude
+        if (abs(latitudeGap) >= 0.01) {
+            return if (latitudeGap > 0) {
+                Triple(p1.planet, p2.planet, WarAdvantage.NORTHERN_LATITUDE)
+            } else {
+                Triple(p2.planet, p1.planet, WarAdvantage.NORTHERN_LATITUDE)
+            }
         }
 
-        // Check brightness
         val p1BrightnessRank = BRIGHTNESS_ORDER.indexOf(p1.planet)
         val p2BrightnessRank = BRIGHTNESS_ORDER.indexOf(p2.planet)
+        if (p1BrightnessRank != p2BrightnessRank) {
+            return if (p1BrightnessRank < p2BrightnessRank) {
+                Triple(p1.planet, p2.planet, WarAdvantage.BRIGHTNESS)
+            } else {
+                Triple(p2.planet, p1.planet, WarAdvantage.BRIGHTNESS)
+            }
+        }
 
         return when {
-            p1BrightnessRank < p2BrightnessRank -> Triple(p1.planet, p2.planet, WarAdvantage.BRIGHTNESS)
-            p2BrightnessRank < p1BrightnessRank -> Triple(p2.planet, p1.planet, WarAdvantage.BRIGHTNESS)
-            // Evenly matched - use speed as tiebreaker (slower wins slightly)
             abs(p1.speed) < abs(p2.speed) -> Triple(p1.planet, p2.planet, WarAdvantage.SLOWER_MOTION)
-            else -> Triple(p2.planet, p1.planet, WarAdvantage.SLOWER_MOTION)
+            abs(p2.speed) < abs(p1.speed) -> Triple(p2.planet, p1.planet, WarAdvantage.SLOWER_MOTION)
+            abs(p1.latitude) >= abs(p2.latitude) -> Triple(p1.planet, p2.planet, WarAdvantage.COMBINED)
+            else -> Triple(p2.planet, p1.planet, WarAdvantage.COMBINED)
         }
-    }
-
-    /**
-     * Check if longitude is in northern zodiac signs
-     * Aries through Virgo (0-180°) are considered northern
-     */
-    private fun isInNorthernSign(longitude: Double): Boolean {
-        return longitude in 0.0..180.0
     }
 
     /**
@@ -231,12 +223,18 @@ object GrahaYuddhaCalculator {
         return if (diff > 180) 360 - diff else diff
     }
 
+    private fun isEligibleWarPair(p1: PlanetPosition, p2: PlanetPosition): Boolean {
+        return ZodiacSign.fromLongitude(p1.longitude) == ZodiacSign.fromLongitude(p2.longitude)
+    }
+
     private fun arePlanetsApproaching(p1: PlanetPosition, p2: PlanetPosition): Boolean {
-        // If both moving in same direction, faster one approaching slower
-        // Simplified: if separation would decrease based on relative speeds
-        val relativeSpeed = p1.speed - p2.speed
-        val positionDiff = p1.longitude - p2.longitude
-        return (relativeSpeed * positionDiff) < 0
+        if (!isEligibleWarPair(p1, p2)) return false
+        val current = calculateAngularDistance(p1.longitude, p2.longitude)
+        val projected1 = VedicAstrologyUtils.normalizeDegree(p1.longitude + p1.speed)
+        val projected2 = VedicAstrologyUtils.normalizeDegree(p2.longitude + p2.speed)
+        if (ZodiacSign.fromLongitude(projected1) != ZodiacSign.fromLongitude(projected2)) return false
+        val projected = calculateAngularDistance(projected1, projected2)
+        return projected < current
     }
 
     private fun estimateDaysToWar(p1: PlanetPosition, p2: PlanetPosition, separation: Double): Int {
