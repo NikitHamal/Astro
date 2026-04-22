@@ -227,8 +227,7 @@ class GeocodingService @Inject constructor(
                 return Result.failure(GeocodingError.RateLimitExceeded)
             }
             if (responseCode != HttpURLConnection.HTTP_OK) {
-                val errorBody = connection.errorStream?.bufferedReader()?.use { it.readText() } ?: ""
-                Log.e(TAG, "Search failed: $responseCode - $errorBody")
+                Log.e(TAG, "Search failed: $responseCode")
                 return Result.failure(
                     GeocodingError.ApiError(responseCode, "Search request failed: $responseCode")
                 )
