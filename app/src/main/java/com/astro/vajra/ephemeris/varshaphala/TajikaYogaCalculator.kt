@@ -927,13 +927,13 @@ object TajikaYogaCalculator {
     private fun isApplyingAspect(faster: PlanetPosition, slower: PlanetPosition, aspect: TajikaAspect): Boolean {
         val currentDelta = smallestAngularDistance(
             VedicAstrologyUtils.normalizeDegree(faster.longitude - slower.longitude),
-            aspect.degreeSeparation
+            aspect.degreeSeparation.toDouble()
         )
         val nextFaster = VedicAstrologyUtils.normalizeDegree(faster.longitude + faster.speed)
         val nextSlower = VedicAstrologyUtils.normalizeDegree(slower.longitude + slower.speed)
         val nextDelta = smallestAngularDistance(
             VedicAstrologyUtils.normalizeDegree(nextFaster - nextSlower),
-            aspect.degreeSeparation
+            aspect.degreeSeparation.toDouble()
         )
         return nextDelta < currentDelta
     }

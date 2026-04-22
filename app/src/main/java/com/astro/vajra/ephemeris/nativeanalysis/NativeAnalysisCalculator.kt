@@ -190,7 +190,7 @@ object NativeAnalysisCalculator {
         val tenthLord = VedicAstrologyUtils.getHouseLord(chart, 10)
         val tenthLordPos = chart.planetPositions.firstOrNull { it.planet == tenthLord }
         val tenthHousePlanets = chart.planetPositions.filter { it.house == 10 }.map { it.planet }
-        val d10 = DivisionalChartCalculator.calculateDashamsa(chart)
+        val d10 = DivisionalChartCalculator.calculateDasamsa(chart)
         val tenthHouseBindus = sav[VedicAstrologyUtils.getHouseSign(chart, 10)] ?: 0
         val careerYogas = yogas
             .filter { it.category in setOf(YogaCategory.RAJA_YOGA, YogaCategory.DHANA_YOGA, YogaCategory.SPECIAL_YOGA) }
@@ -1197,6 +1197,7 @@ object NativeAnalysisCalculator {
             Planet.SUN -> "identity, visibility, and authority"
             Planet.RAHU -> "amplification, appetite, and unconventional acceleration"
             Planet.KETU -> "detachment, karmic release, and simplification"
+            else -> "symbolic influence"
         }
         return "$planetPhrase focused on ${houseTheme(house)}"
     }
@@ -1255,6 +1256,7 @@ object NativeAnalysisCalculator {
         Planet.MOON -> "emotional flooding, subjective distortion, or dependency on atmosphere"
         Planet.JUPITER -> "overpromising, inflated trust, or excess optimism"
         Planet.KETU -> "withdrawal beyond usefulness, disconnection, or sterile detachment"
+        else -> "unpredictable expression"
     }
 
     private fun dedupeNarrative(text: String): String {
