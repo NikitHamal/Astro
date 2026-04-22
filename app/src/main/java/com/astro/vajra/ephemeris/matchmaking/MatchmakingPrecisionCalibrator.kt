@@ -132,10 +132,9 @@ object MatchmakingPrecisionCalibrator {
             GunaType.NADI to 0.18
         )
 
-        var weighted = 0.0
-        gunaAnalyses.forEach { guna ->
+        val weighted = gunaAnalyses.sumOf { guna ->
             val ratio = if (guna.maxPoints > 0.0) guna.obtainedPoints / guna.maxPoints else 0.0
-            weighted += ratio * (weights[guna.gunaType] ?: 0.0)
+            ratio * (weights[guna.gunaType] ?: 0.0)
         }
 
         var score = weighted * 100.0
@@ -580,7 +579,14 @@ object MatchmakingPrecisionCalibrator {
     }
 
     private fun averageOf(vararg values: Double): Double {
-        val validValues = values.filter { it.isFinite() }
-        return if (validValues.isEmpty()) 58.0 else validValues.average()
+        var sum = 0.0
+        var count = 0
+        for (value in values) {
+            if (value.isFinite()) {
+                sum += value
+                count++
+            }
+        }
+        return if (count == 0) 58.0 else sum / count
     }
 }
