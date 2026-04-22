@@ -546,8 +546,8 @@ class HoroscopeCalculator @Inject constructor(
             val prediction = compressNarrativeStatements(
                 narrative.headline,
                 narrative.shortTerm,
-                topAgenda?.summary,
-                opposingAgenda?.takeIf { it.resistanceScore > 0.6 }?.summary
+                topAgenda?.summary.orEmpty(),
+                opposingAgenda?.takeIf { it.resistanceScore > 0.6 }?.summary.orEmpty()
             )
             val advice = compressNarrativeStatements(
                 narrative.advice,

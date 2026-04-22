@@ -33,9 +33,9 @@ class PredictionCalibrationManager private constructor(
     fun recordFeedback(styleKey: String, feedback: Feedback) {
         val current = getMutableStats(styleKey)
         when (feedback) {
-            Feedback.FULFILLED -> current[KEY_CONFIRMATIONS] = current[KEY_CONFIRMATIONS] + 1
-            Feedback.MIXED -> current[KEY_MIXED] = current[KEY_MIXED] + 1
-            Feedback.INVALIDATED -> current[KEY_MISSES] = current[KEY_MISSES] + 1
+            Feedback.FULFILLED -> current[KEY_CONFIRMATIONS] = (current[KEY_CONFIRMATIONS] ?: 0) + 1
+            Feedback.MIXED -> current[KEY_MIXED] = (current[KEY_MIXED] ?: 0) + 1
+            Feedback.INVALIDATED -> current[KEY_MISSES] = (current[KEY_MISSES] ?: 0) + 1
         }
         persist(styleKey, current)
     }
