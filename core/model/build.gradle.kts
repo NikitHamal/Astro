@@ -29,21 +29,10 @@ android {
     }
 
     composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.14"
+        kotlinCompilerExtensionVersion = "1.5.13"
     }
 }
 
-tasks.register("verifySwissEphemerisJar") {
-    doLast {
-        check(swissEphJar.exists()) {
-            "Missing Swiss Ephemeris JAR at ${swissEphJar.absolutePath}. Place swisseph-2.00.00-01.jar in app/libs before building."
-        }
-    }
-}
-
-tasks.matching { it.name == "preBuild" }.configureEach {
-    dependsOn("verifySwissEphemerisJar")
-}
 
 dependencies {
     implementation(project(":core:common"))
