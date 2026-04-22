@@ -18,13 +18,15 @@ data class NativeAnalysisResult(
     val keyStrengths: List<TraitInfo>,
     val keyChallenges: List<TraitInfo>,
     val overallScore: Double,
-    val temperamentProfile: TemperamentProfile = TemperamentProfile(),
-    val contradictionThemes: List<ContradictionTheme> = emptyList(),
-    val patternEchoes: List<PatternEcho> = emptyList(),
-    val lifeRoadmap: LifeRoadmap = LifeRoadmap(),
-    val remedyPlan: PrecisionRemedyPlan = PrecisionRemedyPlan(),
-    val currentTimingSummaryEn: String = "",
-    val currentTimingSummaryNe: String = ""
+    val temporalPatterns: List<TemporalPattern> = emptyList(),
+    val evidenceHighlights: List<String> = emptyList(),
+    val contradictions: List<ContradictionInsight> = emptyList(),
+    val styleProfile: NarrativeStyleProfile = NarrativeStyleProfile(),
+    val karmicDebt: KarmicDebtProfile = KarmicDebtProfile(),
+    val planetRegulation: List<PlanetRegulation> = emptyList(),
+    val roadmap: LifeRoadmap = LifeRoadmap(),
+    val remedyPlan: List<RemedyMechanismPlan> = emptyList(),
+    val whatNotToForceNow: List<String> = emptyList()
 )
 
 data class CharacterAnalysis(
@@ -42,7 +44,8 @@ data class CharacterAnalysis(
     val dominantElement: Element,
     val dominantModality: Modality,
     val summaryEn: String,
-    val summaryNe: String
+    val summaryNe: String,
+    val temperamentProfile: TemperamentProfile = TemperamentProfile()
 )
 
 data class CareerAnalysis(
@@ -60,7 +63,8 @@ data class CareerAnalysis(
     val favorableFieldsNe: List<String>,
     val careerStrength: StrengthLevel,
     val summaryEn: String,
-    val summaryNe: String
+    val summaryNe: String,
+    val subdomains: List<SubdomainScore> = emptyList()
 )
 
 data class MarriageAnalysis(
@@ -79,7 +83,8 @@ data class MarriageAnalysis(
     val spouseNatureNe: String,
     val relationshipStrength: StrengthLevel,
     val summaryEn: String,
-    val summaryNe: String
+    val summaryNe: String,
+    val subdomains: List<SubdomainScore> = emptyList()
 )
 
 data class HealthAnalysis(
@@ -114,7 +119,8 @@ data class WealthAnalysis(
     val primarySourcesNe: List<String>,
     val wealthPotential: StrengthLevel,
     val summaryEn: String,
-    val summaryNe: String
+    val summaryNe: String,
+    val subdomains: List<SubdomainScore> = emptyList()
 )
 
 data class EducationAnalysis(
@@ -154,55 +160,83 @@ data class TraitInfo(
     val planet: Planet?
 )
 
+data class SubdomainScore(
+    val nameEn: String,
+    val nameNe: String,
+    val score: Int,
+    val summaryEn: String,
+    val summaryNe: String
+)
+
 data class TemperamentProfile(
     val cognitiveStyle: String = "",
-    val emotionalRegulationPattern: String = "",
+    val emotionalRegulation: String = "",
     val dutyVsDesireConflict: String = "",
     val relationalAttachmentPattern: String = "",
     val ambitionStyle: String = "",
-    val spiritualOrientation: String = ""
+    val spiritualOrientation: String = "",
+    val shadowExpression: String = "",
+    val integratedExpression: String = ""
 )
 
-data class ContradictionTheme(
-    val title: String,
-    val description: String,
-    val strength: StrengthLevel
+data class TemporalPattern(
+    val motif: String,
+    val supportingWindows: List<String>,
+    val strength: Int,
+    val summary: String
 )
 
-data class PatternEcho(
-    val theme: String,
-    val repeatedIn: List<String>,
-    val interpretation: String
+data class ContradictionInsight(
+    val tension: String,
+    val growthPath: String,
+    val severity: StrengthLevel
+)
+
+data class NarrativeStyleProfile(
+    val dominantPlanet: Planet? = null,
+    val toneLabel: String = "Balanced",
+    val toneDescription: String = "Interpretation stays balanced, practical, and evidence-linked."
+)
+
+data class KarmicDebtProfile(
+    val index: Int = 0,
+    val severity: StrengthLevel = StrengthLevel.MODERATE,
+    val signatures: List<String> = emptyList(),
+    val summary: String = ""
+)
+
+data class PlanetRegulation(
+    val planet: Planet,
+    val score: Int,
+    val isOverexpressed: Boolean,
+    val risk: String,
+    val corrective: String
+)
+
+enum class RemedyIntent(val displayName: String, val displayNameNe: String) {
+    PACIFY_AFFLICTION("Pacify affliction", "पीडा शान्त पार्नु"),
+    STRENGTHEN_WEAK_BENEFIC("Strengthen weak benefic", "कमजोर शुभ ग्रह बलियो बनाउनु"),
+    REGULATE_ELEMENTAL_EXCESS("Regulate elemental excess", "तत्त्व असन्तुलन मिलाउनु"),
+    STABILIZE_MIND("Stabilize mind", "मन स्थिर बनाउनु"),
+    IMPROVE_DISCIPLINE("Improve discipline", "अनुशासन बढाउनु"),
+    INCREASE_SATTVA("Increase sattva", "सत्त्व बढाउनु")
+}
+
+data class RemedyMechanismPlan(
+    val intent: RemedyIntent,
+    val target: String,
+    val reason: String,
+    val recommendations: List<String>
 )
 
 data class LifeRoadmap(
     val corePattern: String = "",
-    val recurringObstacle: String = "",
+    val recurringObstacles: List<String> = emptyList(),
     val growthMechanism: String = "",
     val currentTiming: String = "",
-    val leanInto: String = "",
-    val stopRepeating: String = "",
-    val ripeningNext: String = ""
-)
-
-enum class RemedyMechanism(val displayName: String) {
-    PACIFY_AFFLICTION("Pacify affliction"),
-    STRENGTHEN_WEAK_BENEFIC("Strengthen weak benefic"),
-    REGULATE_ELEMENTAL_EXCESS("Regulate elemental excess"),
-    STABILIZE_MIND("Stabilize mind"),
-    IMPROVE_DISCIPLINE("Improve discipline"),
-    INCREASE_SATTVA("Increase sattva")
-}
-
-data class RemedyMechanismInsight(
-    val mechanism: RemedyMechanism,
-    val focus: String,
-    val recommendations: List<String>
-)
-
-data class PrecisionRemedyPlan(
-    val focusMechanisms: List<RemedyMechanismInsight> = emptyList(),
-    val summary: String = ""
+    val leanInto: List<String> = emptyList(),
+    val stopRepeating: List<String> = emptyList(),
+    val ripeningNext: List<String> = emptyList()
 )
 
 enum class StrengthLevel(val value: Int, val displayName: String, val displayNameNe: String) {

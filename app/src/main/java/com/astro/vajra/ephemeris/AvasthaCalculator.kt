@@ -111,8 +111,7 @@ object AvasthaCalculator {
     }
 
     /**
-     * Analyze nodes (Rahu/Ketu) using degree, dignity, conjunction and affliction logic
-     * rather than fixed fallback states.
+     * Analyze nodes (Rahu/Ketu) with dignity, dispositorship, house pressure, and avastha defaults derived from their condition.
      */
     private fun analyzeNodeAvastha(
         planet: Planet,
@@ -122,26 +121,57 @@ object AvasthaCalculator {
     ): PlanetaryAvastha {
         val sign = ZodiacSign.fromLongitude(position.longitude)
         val degree = position.longitude % 30
-
-        val baladiAvastha = calculateBaladiAvastha(planet, sign, degree)
         val deeptadiAvastha = calculateNodeDeeptadiAvastha(planet, position, chart)
-        val jagradadiAvastha = calculateNodeJagradadiAvastha(deeptadiAvastha)
-        val lajjitadiAvastha = calculateNodeLajjitadiAvastha(planet, position, chart)
-        val effectiveStrength = calculateEffectiveStrength(
-            baladiAvastha,
-            jagradadiAvastha,
-            deeptadiAvastha,
-            lajjitadiAvastha
-        )
-        val interpretation = generatePlanetInterpretation(
-            planet,
-            baladiAvastha,
-            jagradadiAvastha,
-            deeptadiAvastha,
-            lajjitadiAvastha,
-            effectiveStrength,
-            language
-        )
+        val baladiAvastha = calculateBaladiAvastha(planet, sign, degree)
+        val signLord = sign.ruler
+        val dispositorPos = chart.planetPositions.firstOrNull { it.planet == signLord }
+        val dispositorCondition = dispositorPos?.let { calculateDeeptadiAvastha(signLord, it, chart) }
+        val jagradadiAvastha = when (dispositorCondition) {
+            DeeptadiAvastha.DEEPTA, DeeptadiAvastha.SWASTHA, DeeptadiAvastha.MUDITA -> JagradadiAvastha.JAGRAT
+            DeeptadiAvastha.DINA, DeeptadiAvastha.SHANTA, null -> JagradadiAvastha.SWAPNA
+            else -> JagradadiAvastha.SUSHUPTI
+        }
+        val lajjitadiAvastha = when {
+            position.house == 8 || position.house == 12 -> LajjitadiAvastha.KSHUDITA
+            position.house == 6 -> LajjitadiAvastha.KSHOBHITA
+            sign in listOf(ZodiacSign.CANCER, ZodiacSign.SCORPIO, ZodiacSign.PISCES) -> LajjitadiAvastha.TRUSHITA
+            deeptadiAvastha in listOf(DeeptadiAvastha.DEEPTA, DeeptadiAvastha.SWASTHA) -> LajjitadiAvastha.GARVITA
+            else -> LajjitadiAvastha.MUDITA
+        }
+
+        var effectiveStrength = when (deeptadiAvastha) {
+            DeeptadiAvastha.DEEPTA -> 82
+            DeeptadiAvastha.SWASTHA -> 74
+            DeeptadiAvastha.MUDITA -> 67
+            DeeptadiAvastha.SHANTA -> 60
+            DeeptadiAvastha.DINA -> 50
+            DeeptadiAvastha.VIKALA -> 40
+            DeeptadiAvastha.KHALA -> 32
+            DeeptadiAvastha.KOPA -> 27
+            DeeptadiAvastha.BHITA -> 22
+        }
+        effectiveStrength += when (jagradadiAvastha) {
+            JagradadiAvastha.JAGRAT -> 8
+            JagradadiAvastha.SWAPNA -> 0
+            JagradadiAvastha.SUSHUPTI -> -8
+        }
+        effectiveStrength += when (lajjitadiAvastha) {
+            LajjitadiAvastha.GARVITA, LajjitadiAvastha.MUDITA -> 6
+            LajjitadiAvastha.KSHUDITA, LajjitadiAvastha.TRUSHITA -> -5
+            LajjitadiAvastha.LAJJITA, LajjitadiAvastha.KSHOBHITA -> -8
+        }
+        effectiveStrength = effectiveStrength.coerceIn(15, 90)
+
+        val interpretation = buildString {
+            append(StringResources.get(StringKeyAnalysis.AVASTHA_NODE_POS, language, sign.getLocalizedName(language), deeptadiAvastha.getLocalizedDescription(language)))
+            dispositorPos?.let {
+                append(" ")
+                append(signLord.getLocalizedName(language))
+                append(" as dispositor in house ")
+                append(it.house)
+                append(" materially shapes how this nodal pattern manifests.")
+            }
+        }
 
         return PlanetaryAvastha(
             planet = planet,
@@ -277,77 +307,46 @@ object AvasthaCalculator {
     }
 
     /**
-     * Calculate simplified Deeptadi for nodes
+     * Calculate Deeptadi for nodes using sign dignity, dispositorship, house condition, and planetary support.
      */
-    private fun calculateNodeJagradadiAvastha(deeptadi: DeeptadiAvastha): JagradadiAvastha {
-        return when (deeptadi) {
-            DeeptadiAvastha.DEEPTA, DeeptadiAvastha.SWASTHA, DeeptadiAvastha.MUDITA -> JagradadiAvastha.JAGRAT
-            DeeptadiAvastha.SHANTA, DeeptadiAvastha.DINA -> JagradadiAvastha.SWAPNA
-            DeeptadiAvastha.VIKALA, DeeptadiAvastha.KHALA, DeeptadiAvastha.KOPA, DeeptadiAvastha.BHITA -> JagradadiAvastha.SUSHUPTI
-        }
-    }
-
-    private fun calculateNodeLajjitadiAvastha(
-        planet: Planet,
-        position: PlanetPosition,
-        chart: VedicChart
-    ): LajjitadiAvastha {
-        val sign = ZodiacSign.fromLongitude(position.longitude)
-        val nodeDignity = calculateNodeDeeptadiAvastha(planet, position, chart)
-        val closeSun = chart.planetPositions.any {
-            it.planet == Planet.SUN && calculateAngularDistance(it.longitude, position.longitude) <= 8.0
-        }
-        val closeMalefic = chart.planetPositions.any {
-            it.planet != planet && it.planet in listOf(Planet.MARS, Planet.SATURN, Planet.RAHU, Planet.KETU) &&
-                calculateAngularDistance(it.longitude, position.longitude) <= 6.0
-        }
-        val closeBenefic = chart.planetPositions.any {
-            it.planet != planet && it.planet in listOf(Planet.JUPITER, Planet.VENUS, Planet.MERCURY) &&
-                calculateAngularDistance(it.longitude, position.longitude) <= 6.0
-        }
-        val waterySigns = listOf(ZodiacSign.CANCER, ZodiacSign.SCORPIO, ZodiacSign.PISCES)
-
-        return when {
-            nodeDignity == DeeptadiAvastha.DEEPTA || nodeDignity == DeeptadiAvastha.SWASTHA -> LajjitadiAvastha.GARVITA
-            closeSun && closeMalefic -> LajjitadiAvastha.KSHOBHITA
-            sign in waterySigns && closeMalefic -> LajjitadiAvastha.TRUSHITA
-            nodeDignity in listOf(DeeptadiAvastha.KHALA, DeeptadiAvastha.KOPA, DeeptadiAvastha.BHITA) -> LajjitadiAvastha.KSHUDITA
-            closeBenefic -> LajjitadiAvastha.MUDITA
-            else -> LajjitadiAvastha.MUDITA
-        }
-    }
-
-    private fun calculateAngularDistance(long1: Double, long2: Double): Double {
-        val diff = abs(long1 - long2)
-        return if (diff > 180.0) 360.0 - diff else diff
-    }
-
     private fun calculateNodeDeeptadiAvastha(
         planet: Planet,
         position: PlanetPosition,
         chart: VedicChart
     ): DeeptadiAvastha {
         val sign = ZodiacSign.fromLongitude(position.longitude)
+        val signLord = sign.ruler
+        val dispositor = chart.planetPositions.firstOrNull { it.planet == signLord }
+        val dispositorStrength = dispositor?.let { calculateDeeptadiAvastha(signLord, it, chart) }
+        val beneficSupport = chart.planetPositions.count {
+            it.planet != planet && it.house == position.house && it.planet in listOf(Planet.JUPITER, Planet.VENUS, Planet.MERCURY, Planet.MOON)
+        }
+        val maleficPressure = chart.planetPositions.count {
+            it.planet != planet && it.house == position.house && it.planet in listOf(Planet.SATURN, Planet.MARS, Planet.SUN)
+        }
 
-        // Rahu exalted in Taurus/Gemini, Ketu exalted in Scorpio/Sagittarius (varies by tradition)
-        return when (planet) {
-            Planet.RAHU -> {
-                when (sign) {
-                    ZodiacSign.TAURUS, ZodiacSign.GEMINI -> DeeptadiAvastha.DEEPTA
-                    ZodiacSign.SCORPIO, ZodiacSign.SAGITTARIUS -> DeeptadiAvastha.KHALA
-                    ZodiacSign.VIRGO, ZodiacSign.AQUARIUS -> DeeptadiAvastha.MUDITA
-                    else -> DeeptadiAvastha.DINA
-                }
+        val base = when (planet) {
+            Planet.RAHU -> when (sign) {
+                ZodiacSign.TAURUS, ZodiacSign.GEMINI, ZodiacSign.VIRGO -> DeeptadiAvastha.DEEPTA
+                ZodiacSign.AQUARIUS, ZodiacSign.CAPRICORN -> DeeptadiAvastha.MUDITA
+                ZodiacSign.SCORPIO, ZodiacSign.SAGITTARIUS -> DeeptadiAvastha.KHALA
+                else -> DeeptadiAvastha.DINA
             }
-            Planet.KETU -> {
-                when (sign) {
-                    ZodiacSign.SCORPIO, ZodiacSign.SAGITTARIUS -> DeeptadiAvastha.DEEPTA
-                    ZodiacSign.TAURUS, ZodiacSign.GEMINI -> DeeptadiAvastha.KHALA
-                    ZodiacSign.PISCES -> DeeptadiAvastha.MUDITA
-                    else -> DeeptadiAvastha.DINA
-                }
+            Planet.KETU -> when (sign) {
+                ZodiacSign.SCORPIO, ZodiacSign.SAGITTARIUS, ZodiacSign.PISCES -> DeeptadiAvastha.DEEPTA
+                ZodiacSign.VIRGO, ZodiacSign.AQUARIUS -> DeeptadiAvastha.MUDITA
+                ZodiacSign.TAURUS, ZodiacSign.GEMINI -> DeeptadiAvastha.KHALA
+                else -> DeeptadiAvastha.DINA
             }
             else -> DeeptadiAvastha.DINA
+        }
+
+        return when {
+            position.house in listOf(6, 8, 12) && maleficPressure >= 2 -> DeeptadiAvastha.KOPA
+            beneficSupport >= 2 && base == DeeptadiAvastha.DINA -> DeeptadiAvastha.SHANTA
+            dispositorStrength in listOf(DeeptadiAvastha.DEEPTA, DeeptadiAvastha.SWASTHA) && base == DeeptadiAvastha.DINA -> DeeptadiAvastha.MUDITA
+            dispositorStrength in listOf(DeeptadiAvastha.KHALA, DeeptadiAvastha.BHITA) && base == DeeptadiAvastha.DINA -> DeeptadiAvastha.KOPA
+            else -> base
         }
     }
 

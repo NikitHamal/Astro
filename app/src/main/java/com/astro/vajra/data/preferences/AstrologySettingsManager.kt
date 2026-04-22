@@ -59,7 +59,7 @@ class AstrologySettingsManager @Inject constructor(
     private val _dashaYearBasis = MutableStateFlow(DashaYearBasis.SAVANA_360)
     val dashaYearBasis: StateFlow<DashaYearBasis> = _dashaYearBasis.asStateFlow()
 
-    private val _ashtamangalaMode = MutableStateFlow(AshtamangalaMode.DETERMINISTIC_DAILY)
+    private val _ashtamangalaMode = MutableStateFlow(AshtamangalaMode.CLASSIC_RANDOM)
     val ashtamangalaMode: StateFlow<AshtamangalaMode> = _ashtamangalaMode.asStateFlow()
 
     private val _outerPlanetMode = MutableStateFlow(OuterPlanetMode.CLASSICAL_ONLY)
@@ -154,9 +154,9 @@ class AstrologySettingsManager @Inject constructor(
     }
 
     private fun getPersistedAshtamangalaMode(): AshtamangalaMode {
-        val name = prefs.getString(KEY_ASHTAMANGALA_MODE, AshtamangalaMode.DETERMINISTIC_DAILY.name)
-        return runCatching { AshtamangalaMode.valueOf(name ?: AshtamangalaMode.DETERMINISTIC_DAILY.name) }
-            .getOrElse { AshtamangalaMode.DETERMINISTIC_DAILY }
+        val name = prefs.getString(KEY_ASHTAMANGALA_MODE, AshtamangalaMode.CLASSIC_RANDOM.name)
+        return runCatching { AshtamangalaMode.valueOf(name ?: AshtamangalaMode.CLASSIC_RANDOM.name) }
+            .getOrElse { AshtamangalaMode.CLASSIC_RANDOM }
     }
 
     private fun getPersistedOuterPlanetMode(): OuterPlanetMode {

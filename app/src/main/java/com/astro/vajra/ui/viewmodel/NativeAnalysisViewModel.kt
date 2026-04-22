@@ -7,6 +7,7 @@ import com.astro.vajra.core.model.VedicChart
 import com.astro.vajra.ephemeris.nativeanalysis.NativeAnalysisCalculator
 import com.astro.vajra.ephemeris.nativeanalysis.NativeAnalysisResult
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,7 +29,9 @@ import javax.inject.Inject
  * - Spiritual Path
  */
 @HiltViewModel
-class NativeAnalysisViewModel @Inject constructor() : ViewModel() {
+class NativeAnalysisViewModel @Inject constructor(
+    @ApplicationContext private val appContext: Context
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow<NativeAnalysisUiState>(NativeAnalysisUiState.Idle)
     val uiState: StateFlow<NativeAnalysisUiState> = _uiState.asStateFlow()
@@ -54,7 +57,7 @@ class NativeAnalysisViewModel @Inject constructor() : ViewModel() {
      * Calculate native analysis for the given chart
      * Uses caching to avoid recalculation if chart hasn't changed
      */
-    fun calculateNativeAnalysis(context: Context, chart: VedicChart) {
+    fun calculateNativeAnalysis(chart: VedicChart) {
         // Check cache first
         if (cachedChart == chart && cachedResult != null) {
             _uiState.value = NativeAnalysisUiState.Success(cachedResult!!)
@@ -65,7 +68,7 @@ class NativeAnalysisViewModel @Inject constructor() : ViewModel() {
             _uiState.value = NativeAnalysisUiState.Loading
             try {
                 val result = withContext(Dispatchers.Default) {
-                    NativeAnalysisCalculator.analyzeNative(context, chart)
+                    NativeAnalysisCalculator.analyzeNative(chart, context = appContext)
                 }
                 cachedChart = chart
                 cachedResult = result
@@ -79,10 +82,10 @@ class NativeAnalysisViewModel @Inject constructor() : ViewModel() {
     /**
      * Force recalculation (bypasses cache)
      */
-    fun refreshAnalysis(context: Context, chart: VedicChart) {
+    fun refreshAnalysis(chart: VedicChart) {
         cachedChart = null
         cachedResult = null
-        calculateNativeAnalysis(context, chart)
+        calculateNativeAnalysis(chart)
     }
 
     /**

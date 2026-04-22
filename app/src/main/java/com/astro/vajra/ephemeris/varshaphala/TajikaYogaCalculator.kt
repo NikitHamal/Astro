@@ -924,59 +924,23 @@ object TajikaYogaCalculator {
         }
     }
 
-    private fun getEffectiveSpeed(position: PlanetPosition): Double {
-        return if (position.speed != 0.0) position.speed else getPlanetarySpeed(position.planet)
-    }
-
-    private fun signedAspectError(faster: PlanetPosition, slower: PlanetPosition, aspect: TajikaAspect): Double {
-        val currentDiff = VedicAstrologyUtils.normalizeDegree(faster.longitude - slower.longitude)
-        return when (aspect) {
-            TajikaAspect.CONJUNCTION -> if (currentDiff <= 180.0) currentDiff else currentDiff - 360.0
-            else -> {
-                val direct = currentDiff - aspect.degreeSeparation
-                val wrapped = if (direct > 180.0) direct - 360.0 else if (direct < -180.0) direct + 360.0 else direct
-                wrapped
-            }
-        }
-    }
-
     private fun isApplyingAspect(faster: PlanetPosition, slower: PlanetPosition, aspect: TajikaAspect): Boolean {
-        val currentError = signedAspectError(faster, slower, aspect)
-        if (abs(currentError) <= 0.25) return true
-        val futureFaster = PlanetPosition(
-            longitude = VedicAstrologyUtils.normalizeDegree(faster.longitude + getEffectiveSpeed(faster)),
-            speed = faster.speed,
-            latitude = faster.latitude,
-            distance = faster.distance,
-            planet = faster.planet,
-            sign = faster.sign,
-            degree = faster.degree,
-            minutes = faster.minutes,
-            seconds = faster.seconds,
-            isRetrograde = faster.isRetrograde,
-            nakshatra = faster.nakshatra,
-            nakshatraPada = faster.nakshatraPada,
-            house = faster.house,
-            isOnHouseCusp = faster.isOnHouseCusp
+        val currentDelta = smallestAngularDistance(
+            VedicAstrologyUtils.normalizeDegree(faster.longitude - slower.longitude),
+            aspect.degreeSeparation
         )
-        val futureSlower = PlanetPosition(
-            longitude = VedicAstrologyUtils.normalizeDegree(slower.longitude + getEffectiveSpeed(slower)),
-            speed = slower.speed,
-            latitude = slower.latitude,
-            distance = slower.distance,
-            planet = slower.planet,
-            sign = slower.sign,
-            degree = slower.degree,
-            minutes = slower.minutes,
-            seconds = slower.seconds,
-            isRetrograde = slower.isRetrograde,
-            nakshatra = slower.nakshatra,
-            nakshatraPada = slower.nakshatraPada,
-            house = slower.house,
-            isOnHouseCusp = slower.isOnHouseCusp
+        val nextFaster = VedicAstrologyUtils.normalizeDegree(faster.longitude + faster.speed)
+        val nextSlower = VedicAstrologyUtils.normalizeDegree(slower.longitude + slower.speed)
+        val nextDelta = smallestAngularDistance(
+            VedicAstrologyUtils.normalizeDegree(nextFaster - nextSlower),
+            aspect.degreeSeparation
         )
-        val futureError = signedAspectError(futureFaster, futureSlower, aspect)
-        return abs(futureError) < abs(currentError)
+        return nextDelta < currentDelta
+    }
+
+    private fun smallestAngularDistance(actual: Double, target: Double): Double {
+        val diff = abs(actual - target)
+        return minOf(diff, 360.0 - diff)
     }
 
     private fun isInOwnHadda(pos: PlanetPosition): Boolean {

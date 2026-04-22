@@ -1,7 +1,5 @@
 package com.astro.vajra.ephemeris
 
-import com.astro.vajra.core.common.Language
-import com.astro.vajra.core.common.getLocalizedName
 import com.astro.vajra.core.model.Planet
 import com.astro.vajra.core.model.VedicChart
 import com.astro.vajra.core.model.ZodiacSign
@@ -9,20 +7,17 @@ import java.time.LocalDateTime
 import kotlin.math.abs
 
 /**
- * Nadi Amsha (D-150) Calculator
+ * Nadi Amsha (D-150) Calculator.
  *
- * The 150th division of a sign (30°) is 12 arc-minutes (0°12').
- * This is the finest division used for precise birth time rectification and prediction.
- *
- * Rules:
- * - Odd Signs (1, 3, 5...): Count from the start (0° to 30°)
- * - Even Signs (2, 4, 6...): Count from the end (30° to 0°) - standard Apasavya
- *
- * @author AstroVajra
+ * 30° / 150 = 0.2° = 12 arcminutes per division.
+ * Counting style is chart-sign dependent:
+ * - Movable signs: count forward from the sign itself
+ * - Fixed signs: count backward from the end of the sign
+ * - Dual signs: count forward from the middle sign of the trine sequence
  */
 object NadiAmshaCalculator {
 
-    private const val NADI_PART_DEGREES = 30.0 / 150.0 // 0.2 degrees or 12 minutes
+    private const val NADI_PART_DEGREES = 30.0 / 150.0
 
     data class NadiAmshaResult(
         val chart: VedicChart,
@@ -32,12 +27,12 @@ object NadiAmshaCalculator {
     )
 
     data class NadiPosition(
-        val planet: Planet?, // Null for Ascendant
+        val planet: Planet?,
         val startSign: ZodiacSign,
         val longitude: Double,
-        val nadiNumber: Int, // 1-150
+        val nadiNumber: Int,
         val nadiSign: ZodiacSign,
-        val nadiLord: Planet, // Ruler of the Nadi sign
+        val nadiLord: Planet,
         val description: String,
         val descriptionNe: String,
         val energyType: NadiEnergyType
@@ -48,7 +43,7 @@ object NadiAmshaCalculator {
         val adjustedTime: LocalDateTime,
         val nadiNumber: Int,
         val description: String,
-        val confidence: Int // 0-100
+        val confidence: Int
     )
 
     enum class NadiEnergyType(val displayName: String, val displayNameNe: String) {
@@ -56,67 +51,35 @@ object NadiAmshaCalculator {
         FEMALE("Female Energy", "स्त्री ऊर्जा")
     }
 
-    /**
-     * Calculate comprehensive Nadi Amsha analysis
-     */
     fun calculateNadiAmsha(
         chart: VedicChart,
         ascendantResolver: ((LocalDateTime) -> Double)? = null
     ): NadiAmshaResult {
-        // 1. Calculate Ascendant Nadi
         val ascendantNadi = calculateNadiPosition(null, chart.ascendant)
-
-        // 2. Calculate Planet Nadis
-        val planetNadis = chart.planetPositions.map { position ->
-            calculateNadiPosition(position.planet, position.longitude)
+        val planetNadis = chart.planetPositions.map { calculateNadiPosition(it.planet, it.longitude) }
+        val rectificationCandidates = if (ascendantResolver != null) {
+            generateRectificationCandidates(chart, ascendantResolver)
+        } else {
+            generateApproximateRectificationCandidates(chart)
         }
-
-        // 3. Generate rectification candidates
-        val rectificationCandidates = generateRectificationCandidates(chart, ascendantResolver)
-
-        return NadiAmshaResult(
-            chart = chart,
-            ascendantNadi = ascendantNadi,
-            planetNadis = planetNadis,
-            rectificationCandidates = rectificationCandidates
-        )
+        return NadiAmshaResult(chart, ascendantNadi, planetNadis, rectificationCandidates)
     }
 
-    /**
-     * Calculate Nadi position for a given longitude
-     */
-    private fun calculateNadiPosition(
-        planet: Planet?,
-        longitude: Double
-    ): NadiPosition {
-        val normalizedLong = ((longitude % 360.0) + 360.0) % 360.0
-        val signIndex = (normalizedLong / 30.0).toInt()
+    private fun calculateNadiPosition(planet: Planet?, longitude: Double): NadiPosition {
+        val normalizedLong = normalizeLongitude(longitude)
+        val signIndex = (normalizedLong / 30.0).toInt().coerceIn(0, 11)
         val degreeInSign = normalizedLong % 30.0
         val sign = ZodiacSign.entries[signIndex]
-
-        val isOddSign = (sign.number % 2 != 0)
-
-        // Calculate Nadi number (1-150)
-        // Odd signs: 1 at 0°, 150 at 30°
-        // Even signs: 150 at 0°, 1 at 30° (Reverse)
-        val rawSegment = (degreeInSign / NADI_PART_DEGREES).toInt() + 1
-        val nadiNumber = if (isOddSign) {
-            rawSegment.coerceIn(1, 150)
-        } else {
-            (151 - rawSegment).coerceIn(1, 150)
-        }
-
-        // D-150 sign mapping used by this engine:
-        // cycle through signs from the source sign using the computed Nadi number.
-        val nadiSignIndex = (signIndex + nadiNumber - 1) % 12
-        val nadiSign = ZodiacSign.entries[nadiSignIndex]
+        val rawSegment = (degreeInSign / NADI_PART_DEGREES).toInt().coerceIn(0, 149) + 1
+        val nadiNumber = countedNadiNumber(sign, rawSegment)
+        val nadiSign = mappedNadiSign(sign, nadiNumber)
         val nadiLord = nadiSign.ruler
-
-        // Determine energy type (Alternating)
-        // Often Chara (Movable) are mobile/male, Sthira (Fixed) are fixed/female?
-        // Let's use simple odd/even nadi number mapping for variety
-        val energyType = if (nadiNumber % 2 != 0) NadiAmshaCalculator.NadiEnergyType.MALE else NadiAmshaCalculator.NadiEnergyType.FEMALE
-
+        val energyType = if (nadiNumber % 2 != 0) NadiEnergyType.MALE else NadiEnergyType.FEMALE
+        val countMode = when (sign) {
+            ZodiacSign.ARIES, ZodiacSign.CANCER, ZodiacSign.LIBRA, ZodiacSign.CAPRICORN -> "forward from the sign"
+            ZodiacSign.TAURUS, ZodiacSign.LEO, ZodiacSign.SCORPIO, ZodiacSign.AQUARIUS -> "reverse from the end of the sign"
+            else -> "from the middle trinal sign"
+        }
         return NadiPosition(
             planet = planet,
             startSign = sign,
@@ -124,87 +87,90 @@ object NadiAmshaCalculator {
             nadiNumber = nadiNumber,
             nadiSign = nadiSign,
             nadiLord = nadiLord,
-            description = "Nadi #$nadiNumber (${nadiSign.displayName}, ${nadiLord.displayName})",
-            descriptionNe = "नाडी #$nadiNumber (${nadiSign.getLocalizedName(Language.NEPALI)}, ${nadiLord.getLocalizedName(Language.NEPALI)})",
+            description = "Nadi #$nadiNumber (${nadiSign.displayName}) from ${sign.displayName} using $countMode. ${energyType.displayName} with ${nadiLord.displayName} rulership.",
+            descriptionNe = "${sign.displayName} बाट नाडी #$nadiNumber (${nadiSign.displayName})। ${energyType.displayNameNe}, अधिपति ${nadiLord.displayName}।",
             energyType = energyType
         )
     }
 
-    /**
-     * Generate potential birth time rectifications based on Ascendant Nadi changes
-     */
-    private fun generateRectificationCandidates(
-        chart: VedicChart,
-        ascendantResolver: ((LocalDateTime) -> Double)? = null
-    ): List<RectificationCandidate> {
-        return if (ascendantResolver != null) {
-            generateEphemerisRectificationCandidates(chart, ascendantResolver)
-        } else {
-            generateApproximateRectificationCandidates(chart)
-        }
+    private fun countedNadiNumber(sign: ZodiacSign, rawSegment: Int): Int {
+        return when (sign) {
+            ZodiacSign.ARIES, ZodiacSign.CANCER, ZodiacSign.LIBRA, ZodiacSign.CAPRICORN -> rawSegment
+            ZodiacSign.TAURUS, ZodiacSign.LEO, ZodiacSign.SCORPIO, ZodiacSign.AQUARIUS -> 151 - rawSegment
+            ZodiacSign.GEMINI, ZodiacSign.VIRGO, ZodiacSign.SAGITTARIUS, ZodiacSign.PISCES -> rawSegment
+        }.coerceIn(1, 150)
     }
 
-    private fun generateEphemerisRectificationCandidates(
+    private fun mappedNadiSign(sign: ZodiacSign, nadiNumber: Int): ZodiacSign {
+        val startIndex = when (sign) {
+            ZodiacSign.ARIES, ZodiacSign.CANCER, ZodiacSign.LIBRA, ZodiacSign.CAPRICORN -> sign.ordinal
+            ZodiacSign.TAURUS, ZodiacSign.LEO, ZodiacSign.SCORPIO, ZodiacSign.AQUARIUS -> sign.ordinal
+            ZodiacSign.GEMINI, ZodiacSign.VIRGO, ZodiacSign.SAGITTARIUS, ZodiacSign.PISCES -> ((sign.ordinal + 8) % 12)
+        }
+        val offset = (nadiNumber - 1) % 12
+        return ZodiacSign.entries[(startIndex + offset) % 12]
+    }
+
+    private fun generateRectificationCandidates(
         chart: VedicChart,
         ascendantResolver: (LocalDateTime) -> Double
     ): List<RectificationCandidate> {
+        val currentNadi = calculateNadiPosition(null, chart.ascendant)
         val candidates = mutableListOf<RectificationCandidate>()
-        val currentNadi = calculateNadiPosition(planet = null, longitude = chart.ascendant)
-        val seenNadis = mutableSetOf<Int>()
-
+        val seen = linkedSetOf<Int>()
         for (minuteShift in -20..20) {
             if (minuteShift == 0) continue
             val adjustedTime = chart.birthData.dateTime.plusMinutes(minuteShift.toLong())
             val adjustedAscendant = ascendantResolver(adjustedTime)
-            val adjustedNadi = calculateNadiPosition(planet = null, longitude = adjustedAscendant)
-
-            if (adjustedNadi.nadiNumber == currentNadi.nadiNumber && adjustedNadi.nadiSign == currentNadi.nadiSign) continue
-            if (!seenNadis.add(adjustedNadi.nadiNumber * 100 + adjustedNadi.nadiSign.ordinal)) continue
-
-            val signShiftBonus = if (adjustedNadi.startSign != currentNadi.startSign) -10 else 0
-            val confidence = (100 - abs(minuteShift) * 3 + signShiftBonus).coerceIn(30, 98)
-            val shiftPrefix = if (minuteShift > 0) "+" else ""
-
-            candidates.add(
-                RectificationCandidate(
-                    timeAdjustmentMinutes = minuteShift,
-                    adjustedTime = adjustedTime,
-                    nadiNumber = adjustedNadi.nadiNumber,
-                    description = "Shift to Nadi #${adjustedNadi.nadiNumber} (${adjustedNadi.nadiSign.displayName}) in ${adjustedNadi.startSign.displayName} [$shiftPrefix$minuteShift min]",
-                    confidence = confidence
-                )
+            val adjustedNadi = calculateNadiPosition(null, adjustedAscendant)
+            if (adjustedNadi.nadiNumber == currentNadi.nadiNumber || !seen.add(adjustedNadi.nadiNumber)) continue
+            val signChanged = ZodiacSign.fromLongitude(adjustedAscendant) != currentNadi.startSign
+            val delta = abs(adjustedNadi.nadiNumber - currentNadi.nadiNumber)
+            val confidence = (96 - (abs(minuteShift) * 3) - (delta * 0.4).toInt() - if (signChanged) 10 else 0).coerceIn(35, 97)
+            candidates += RectificationCandidate(
+                timeAdjustmentMinutes = minuteShift,
+                adjustedTime = adjustedTime,
+                nadiNumber = adjustedNadi.nadiNumber,
+                description = buildString {
+                    append("Shift ")
+                    append(if (minuteShift > 0) "+" else "")
+                    append(minuteShift)
+                    append(" min → Nadi #")
+                    append(adjustedNadi.nadiNumber)
+                    append(" (")
+                    append(adjustedNadi.nadiSign.displayName)
+                    append(")")
+                    if (signChanged) append(" with sign-boundary sensitivity")
+                },
+                confidence = confidence
             )
         }
-
-        return candidates.sortedWith(compareBy<RectificationCandidate> { abs(it.timeAdjustmentMinutes) }.thenByDescending { it.confidence }).take(9)
+        return candidates.sortedWith(compareByDescending<RectificationCandidate> { it.confidence }.thenBy { abs(it.timeAdjustmentMinutes) }).take(9)
     }
 
     private fun generateApproximateRectificationCandidates(chart: VedicChart): List<RectificationCandidate> {
-        val candidates = mutableListOf<RectificationCandidate>()
+        val current = calculateNadiPosition(null, chart.ascendant)
         val avgAscendantSpeedPerMin = 0.25
-        val seenNadis = mutableSetOf<Int>()
-
-        for (minuteShift in -12..12) {
-            if (minuteShift == 0) continue
-            val adjustedTime = chart.birthData.dateTime.plusMinutes(minuteShift.toLong())
-            val adjustedLongitude = ((chart.ascendant + minuteShift * avgAscendantSpeedPerMin) % 360.0 + 360.0) % 360.0
-            val adjustedNadi = calculateNadiPosition(null, adjustedLongitude)
-            val key = adjustedNadi.nadiNumber * 100 + adjustedNadi.nadiSign.ordinal
-            if (!seenNadis.add(key)) continue
-
-            candidates.add(
-                RectificationCandidate(
-                    timeAdjustmentMinutes = minuteShift,
-                    adjustedTime = adjustedTime,
-                    nadiNumber = adjustedNadi.nadiNumber,
-                    description = "Approximate shift to Nadi #${adjustedNadi.nadiNumber} (${adjustedNadi.nadiSign.displayName}) after boundary-aware longitude drift",
-                    confidence = (92 - abs(minuteShift) * 4).coerceIn(28, 92)
-                )
+        val candidates = mutableListOf<RectificationCandidate>()
+        val seen = linkedSetOf<Int>()
+        for (offsetNadi in -5..5) {
+            if (offsetNadi == 0) continue
+            val estimatedMinutes = ((offsetNadi * NADI_PART_DEGREES) / avgAscendantSpeedPerMin).toInt().coerceAtLeast(-12).coerceAtMost(12)
+            val targetNadi = (current.nadiNumber + offsetNadi).coerceIn(1, 150)
+            if (!seen.add(targetNadi)) continue
+            candidates += RectificationCandidate(
+                timeAdjustmentMinutes = estimatedMinutes,
+                adjustedTime = chart.birthData.dateTime.plusMinutes(estimatedMinutes.toLong()),
+                nadiNumber = targetNadi,
+                description = "Approximate shift to Nadi #$targetNadi using average ascendant motion.",
+                confidence = (80 - abs(offsetNadi) * 8).coerceIn(38, 80)
             )
         }
+        return candidates.sortedBy { abs(it.timeAdjustmentMinutes) }
+    }
 
-        return candidates.sortedWith(compareBy<RectificationCandidate> { abs(it.timeAdjustmentMinutes) }.thenByDescending { it.confidence }).take(9)
+    private fun normalizeLongitude(value: Double): Double {
+        val normalized = value % 360.0
+        return if (normalized < 0) normalized + 360.0 else normalized
     }
 }
-
-
