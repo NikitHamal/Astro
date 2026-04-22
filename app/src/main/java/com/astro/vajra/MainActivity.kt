@@ -72,11 +72,13 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme
             }
 
-            // Observe onboarding completion
             val hasCompletedOnboarding by onboardingManager.hasCompletedOnboarding.collectAsState()
-            var showOnboarding by remember { mutableStateOf(!hasCompletedOnboarding) }
+            var showOnboarding by remember { mutableStateOf(false) }
 
-            // Track if we should navigate to chart input after onboarding
+            LaunchedEffect(hasCompletedOnboarding) {
+                showOnboarding = !hasCompletedOnboarding
+            }
+
             var navigateToChartInputAfterOnboarding by remember { mutableStateOf(false) }
 
             LocalizationProvider {

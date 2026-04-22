@@ -8,9 +8,6 @@ import com.astro.vajra.core.model.ZodiacSign
 import org.json.JSONArray
 import org.json.JSONObject
 
-/**
- * Type converters for Room database
- */
 class Converters {
     @TypeConverter
     fun fromString(value: String?): List<String>? {
@@ -66,7 +63,8 @@ class Converters {
                     isRetrograde = obj.getBoolean("isRetrograde"),
                     nakshatra = Nakshatra.valueOf(obj.getString("nakshatra")),
                     nakshatraPada = obj.getInt("nakshatraPada"),
-                    house = obj.getInt("house")
+                    house = obj.getInt("house"),
+                    isOnHouseCusp = obj.optBoolean("isOnHouseCusp", false)
                 )
             }
         } catch (e: Exception) {
@@ -93,6 +91,7 @@ class Converters {
                     put("nakshatra", position.nakshatra.name)
                     put("nakshatraPada", position.nakshatraPada)
                     put("house", position.house)
+                    put("isOnHouseCusp", position.isOnHouseCusp)
                 })
             }
         }.toString()

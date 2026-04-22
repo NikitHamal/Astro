@@ -5,16 +5,9 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverters
+import com.astro.vajra.core.model.Gender
 import com.astro.vajra.core.model.PlanetPosition
 
-/**
- * Room entity for persisting chart data
- *
- * Indices are added for:
- * - createdAt: Used for ordering charts in getAllCharts()
- * - name: Used for searching charts in searchCharts()
- * - location: Used for searching charts in searchCharts()
- */
 @Entity(
     tableName = "charts",
     indices = [
@@ -38,14 +31,14 @@ data class ChartEntity(
     val ayanamsaName: String,
     val ascendant: Double,
     val midheaven: Double,
-    
+
     @ColumnInfo(name = "planetPositionsJson")
     val planetPositions: List<PlanetPosition>,
-    
+
     @ColumnInfo(name = "houseCuspsJson")
     val houseCusps: List<Double>,
-    
+
     val houseSystem: String,
-    val gender: String = "PREFER_NOT_TO_SAY",
+    val gender: String = Gender.OTHER.name,
     val createdAt: Long = System.currentTimeMillis()
 )
