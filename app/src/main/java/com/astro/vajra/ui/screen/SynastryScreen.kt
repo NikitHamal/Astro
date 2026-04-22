@@ -1123,6 +1123,7 @@ private fun SynastryCompatibilityTab(result: SynastryAnalysisResult) {
 
 @Composable
 private fun PracticalBreakdownCard(result: SynastryAnalysisResult) {
+    val language = currentLanguage()
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
@@ -1131,7 +1132,7 @@ private fun PracticalBreakdownCard(result: SynastryAnalysisResult) {
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = "Practical Breakdown",
+                text = if (language == Language.NEPALI) "व्यावहारिक विश्लेषण" else "Practical Breakdown",
                 fontSize = 16.sp,
                 fontFamily = CinzelDecorativeFamily,
                 fontWeight = FontWeight.SemiBold,
@@ -1139,10 +1140,36 @@ private fun PracticalBreakdownCard(result: SynastryAnalysisResult) {
             )
             Spacer(modifier = Modifier.height(10.dp))
 
-            PracticalMetricRow("Communication", result.practicalCompatibility.communicationScore)
-            PracticalMetricRow("Financial Alignment", result.practicalCompatibility.financialAlignmentScore)
-            PracticalMetricRow("Family Values", result.practicalCompatibility.familyValuesScore)
-            PracticalMetricRow("Conflict Style", result.practicalCompatibility.conflictStyleScore)
+            PracticalMetricRow(if (language == Language.NEPALI) "सञ्चार" else "Communication", result.practicalCompatibility.communicationScore)
+            PracticalMetricRow(if (language == Language.NEPALI) "आर्थिक तालमेल" else "Financial Alignment", result.practicalCompatibility.financialAlignmentScore)
+            PracticalMetricRow(if (language == Language.NEPALI) "पारिवारिक मूल्य" else "Family Values", result.practicalCompatibility.familyValuesScore)
+            PracticalMetricRow(if (language == Language.NEPALI) "द्वन्द्व शैली" else "Conflict Style", result.practicalCompatibility.conflictStyleScore)
+
+            val mismatchItems = listOf(
+                (if (language == Language.NEPALI) "मर्मत/सम्झौता शैली बेमेल" else "Repair style mismatch") to result.repairStyleMismatch,
+                (if (language == Language.NEPALI) "सुरक्षा शैली बेमेल" else "Safety style mismatch") to result.safetyStyleMismatch,
+                (if (language == Language.NEPALI) "समय बेमेल" else "Timing mismatch") to result.timingMismatch
+            ).filter { it.second.isNotBlank() }
+
+            if (mismatchItems.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(14.dp))
+                HorizontalDivider(color = AppTheme.DividerColor)
+                Spacer(modifier = Modifier.height(12.dp))
+                mismatchItems.forEach { (label, value) ->
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = AppTheme.TextPrimary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = value,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = AppTheme.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+            }
         }
     }
 }

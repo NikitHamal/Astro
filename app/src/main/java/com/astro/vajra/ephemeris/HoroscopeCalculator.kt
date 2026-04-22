@@ -4,6 +4,10 @@ import android.content.Context
 import android.util.Log
 import com.astro.vajra.core.common.*
 import com.astro.vajra.core.model.*
+import com.astro.vajra.data.preferences.PredictionCalibrationManager
+import com.astro.vajra.data.preferences.PredictionLedgerManager
+import com.astro.vajra.ephemeris.inference.CanonicalInferenceEngine
+import com.astro.vajra.ephemeris.inference.CanonicalInferenceReport
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -25,7 +29,11 @@ class HoroscopeCalculator @Inject constructor(
 
     private val transitCache = LRUCache<TransitCacheKey, VedicChart>(MAX_TRANSIT_CACHE_SIZE)
     private val dailyHoroscopeCache = LRUCache<DailyHoroscopeCacheKey, DailyHoroscope>(MAX_HOROSCOPE_CACHE_SIZE)
+    private val weeklyHoroscopeCache = LRUCache<WeeklyHoroscopeCacheKey, WeeklyHoroscope>(MAX_HOROSCOPE_CACHE_SIZE / 2)
     private val natalDataCache = LRUCache<String, NatalChartCachedData>(MAX_NATAL_CACHE_SIZE)
+    private val canonicalReportCache = LRUCache<CanonicalReportCacheKey, CanonicalInferenceReport>(MAX_HOROSCOPE_CACHE_SIZE)
+    private val calibrationManager by lazy { PredictionCalibrationManager.getInstance(context) }
+    private val ledgerManager by lazy { PredictionLedgerManager.getInstance(context) }
 
     private val isClosed = AtomicBoolean(false)
 
@@ -48,6 +56,18 @@ class HoroscopeCalculator @Inject constructor(
     }
 
     private data class DailyHoroscopeCacheKey(
+        val chartId: String,
+        val date: LocalDate,
+        val language: Language
+    )
+
+    private data class WeeklyHoroscopeCacheKey(
+        val chartId: String,
+        val startDate: LocalDate,
+        val language: Language
+    )
+
+    private data class CanonicalReportCacheKey(
         val chartId: String,
         val date: LocalDate,
         val language: Language
@@ -78,7 +98,16 @@ class HoroscopeCalculator @Inject constructor(
         val recommendations: List<StringKey>,
         val cautions: List<StringKey>,
         val affirmation: String, // Keeping for compatibility
-        val affirmationKey: StringKey
+        val affirmationKey: StringKey,
+        val conciseNarrative: String = "",
+        val deepNarrative: String = "",
+        val triggerDetails: List<TriggerDetail> = emptyList(),
+        val carryOver: CarryOverInsight? = null,
+        val pressureBudget: PressureBudget = PressureBudget(),
+        val behavioralCountermeasures: List<BehavioralCountermeasure> = emptyList(),
+        val houseLordAgendaRanks: List<HouseLordAgendaRank> = emptyList(),
+        val whatNotToForceNow: List<String> = emptyList(),
+        val calibrationConfidence: Double = 0.5
     )
 
     data class LifeAreaPrediction(
@@ -112,6 +141,70 @@ class HoroscopeCalculator @Inject constructor(
         val isPositive: Boolean
     )
 
+    data class TriggerDetail(
+        val area: String,
+        val transit: String,
+        val dashaContext: String,
+        val effect: String,
+        val evidence: String
+    )
+
+    data class CarryOverInsight(
+        val rising: List<String> = emptyList(),
+        val peaking: List<String> = emptyList(),
+        val fading: List<String> = emptyList(),
+        val unresolved: List<String> = emptyList(),
+        val summary: String = ""
+    )
+
+    data class MotifCluster(
+        val motif: String,
+        val peakDates: List<LocalDate> = emptyList(),
+        val affectedAreas: List<LifeArea> = emptyList(),
+        val summary: String = "",
+        val intensity: Int = 0
+    )
+
+    data class PressureBudget(
+        val score: Int = 50,
+        val loadLabel: String = "Moderate load",
+        val summary: String = "",
+        val loadSources: List<String> = emptyList()
+    )
+
+    data class BehavioralCountermeasure(
+        val target: String,
+        val action: String,
+        val reason: String
+    )
+
+    data class HouseLordAgendaRank(
+        val area: LifeArea,
+        val promiseLord: String,
+        val resistanceLord: String,
+        val deliveryLord: String,
+        val summary: String
+    )
+
+    enum class DecisionMode {
+        GENERAL,
+        MONEY,
+        RELATIONSHIP_CONVERSATION,
+        APPLICATION_INTERVIEW,
+        SURGERY_RECOVERY,
+        TRAVEL,
+        LITIGATION,
+        SPIRITUAL_RETREAT,
+        LAUNCH_TIMING
+    }
+
+    data class DecisionForecast(
+        val mode: DecisionMode,
+        val score: Int,
+        val window: String,
+        val guidance: String
+    )
+
     data class WeeklyHoroscope(
         val startDate: LocalDate,
         val endDate: LocalDate,
@@ -121,7 +214,14 @@ class HoroscopeCalculator @Inject constructor(
         val keyDates: List<KeyDate>,
         val weeklyPredictions: Map<LifeArea, String>,
         val dailyHighlights: List<DailyHighlight>,
-        val weeklyAdvice: String
+        val weeklyAdvice: String,
+        val conciseOverview: String = "",
+        val deepOverview: String = "",
+        val motifClusters: List<MotifCluster> = emptyList(),
+        val recoveryWindows: List<String> = emptyList(),
+        val pressureBudget: PressureBudget = PressureBudget(),
+        val decisionForecasts: List<DecisionForecast> = emptyList(),
+        val houseLordAgendaRanks: List<HouseLordAgendaRank> = emptyList()
     )
 
     data class KeyDate(
@@ -192,21 +292,37 @@ class HoroscopeCalculator @Inject constructor(
     }
 
     fun calculateDailyHoroscope(chart: VedicChart, date: LocalDate? = null, language: Language = Language.ENGLISH): DailyHoroscope {
+        return calculateDailyHoroscopeInternal(chart, date, language, recordInLedger = true)
+    }
+
+    private fun calculateDailyHoroscopeInternal(
+        chart: VedicChart,
+        date: LocalDate? = null,
+        language: Language = Language.ENGLISH,
+        recordInLedger: Boolean
+    ): DailyHoroscope {
         ensureNotClosed()
         val effectiveDate = date ?: LocalDate.now(resolveZoneId(chart.birthData.timezone))
 
         val chartId = getChartId(chart)
         val cacheKey = DailyHoroscopeCacheKey(chartId, effectiveDate, language)
-        dailyHoroscopeCache[cacheKey]?.let { return it }
+        dailyHoroscopeCache[cacheKey]?.let { cached ->
+            if (recordInLedger) {
+                recordDailyForecast(chartId, effectiveDate, cached, cached.triggerDetails.size)
+            }
+            return cached
+        }
 
         val natalData = getOrComputeNatalData(chart)
         val dashaAtDate = natalData.dashaTimeline.getDashaAtDate(effectiveDate.atTime(LocalTime.NOON))
         val transitChart = getOrCalculateTransitChart(chart.birthData, effectiveDate)
         val transitPlanetMap = transitChart.planetPositions.associateBy { it.planet }
+        val report = getOrAnalyzeCanonicalReport(chart, effectiveDate, language)
 
         val transitMoon = transitPlanetMap[Planet.MOON]
         val moonSign = transitMoon?.sign ?: natalData.moonSign
         val moonNakshatra = transitMoon?.nakshatra ?: Nakshatra.ASHWINI
+        val activeDasha = report?.narratives?.currentPeriod?.dashaInfo ?: formatActiveDasha(dashaAtDate, language)
 
         val planetaryInfluences = analyzePlanetaryInfluences(
             natalData = natalData,
@@ -214,23 +330,36 @@ class HoroscopeCalculator @Inject constructor(
             language = language
         )
 
-        val lifeAreaPredictions = calculateLifeAreaPredictions(
-            natalData = natalData,
-            transitPlanetMap = transitPlanetMap,
-            dashaAtDate = dashaAtDate,
-            date = effectiveDate,
-            language = language
-        )
+        val lifeAreaPredictions = report?.let { buildReportDrivenLifeAreaPredictions(it, language) }
+            ?: calculateLifeAreaPredictions(
+                natalData = natalData,
+                transitPlanetMap = transitPlanetMap,
+                dashaAtDate = dashaAtDate,
+                date = effectiveDate,
+                language = language
+            )
 
-        val overallEnergy = calculateOverallEnergy(planetaryInfluences, lifeAreaPredictions, dashaAtDate.mahadasha?.planet)
+        val triggerDetails = buildTriggerDetails(report, language)
         val (themeKey, themeDescriptionKey) = calculateDailyTheme(transitPlanetMap, dashaAtDate.mahadasha?.planet)
         val luckyElements = calculateLuckyElements(natalData, transitPlanetMap, effectiveDate, language)
-        val activeDasha = formatActiveDasha(dashaAtDate, language)
         val recommendations = generateRecommendations(dashaAtDate, lifeAreaPredictions, transitPlanetMap)
         val cautions = generateCautions(transitPlanetMap, planetaryInfluences)
         val affirmationKey = generateAffirmationKey(dashaAtDate.mahadasha?.planet)
+        val pressureBudget = buildPressureBudget(report, planetaryInfluences)
+        val houseLordAgendaRanks = buildHouseLordAgendaRanks(report, language)
+        val behavioralCountermeasures = buildBehavioralCountermeasures(report, triggerDetails, lifeAreaPredictions)
+        val whatNotToForceNow = buildWhatNotToForceNow(report, behavioralCountermeasures)
+        val carryOver = buildCarryOver(chart, effectiveDate, language, report)
+        val overallEnergy = report?.judgments?.currentPeriod?.overallEnergy?.roundToInt()?.coerceIn(1, 10)
+            ?: calculateOverallEnergy(planetaryInfluences, lifeAreaPredictions, dashaAtDate.mahadasha?.planet)
 
-        return DailyHoroscope(
+        val conciseNarrativeRaw = buildDailyConciseNarrative(report, activeDasha, triggerDetails, pressureBudget, whatNotToForceNow)
+        val deepNarrativeRaw = buildDailyDeepNarrative(report, activeDasha, triggerDetails, lifeAreaPredictions, behavioralCountermeasures, carryOver, pressureBudget)
+        val conciseNarrative = calibrationManager.calibrateAssertion("daily_trigger", conciseNarrativeRaw)
+        val deepNarrative = calibrationManager.calibrateAssertion("daily_trigger_deep", deepNarrativeRaw)
+        val calibrationConfidence = calibrationManager.getCalibration("daily_trigger").confidence
+
+        val horoscope = DailyHoroscope(
             date = effectiveDate,
             theme = StringResources.get(themeKey, language),
             themeKey = themeKey,
@@ -246,8 +375,39 @@ class HoroscopeCalculator @Inject constructor(
             recommendations = recommendations,
             cautions = cautions,
             affirmation = StringResources.get(affirmationKey, language),
-            affirmationKey = affirmationKey
-        ).also { dailyHoroscopeCache[cacheKey] = it }
+            affirmationKey = affirmationKey,
+            conciseNarrative = conciseNarrative,
+            deepNarrative = deepNarrative,
+            triggerDetails = triggerDetails,
+            carryOver = carryOver,
+            pressureBudget = pressureBudget,
+            behavioralCountermeasures = behavioralCountermeasures,
+            houseLordAgendaRanks = houseLordAgendaRanks,
+            whatNotToForceNow = whatNotToForceNow,
+            calibrationConfidence = calibrationConfidence
+        )
+
+        if (recordInLedger) {
+            recordDailyForecast(chartId, effectiveDate, horoscope, report?.evidenceGraph?.nodes?.size ?: triggerDetails.size)
+        }
+
+        return horoscope.also { dailyHoroscopeCache[cacheKey] = it }
+    }
+
+    private fun recordDailyForecast(
+        chartId: String,
+        effectiveDate: LocalDate,
+        horoscope: DailyHoroscope,
+        evidenceCount: Int
+    ) {
+        ledgerManager.recordForecast(
+            chartId = chartId,
+            date = effectiveDate,
+            horizon = "daily",
+            headline = horoscope.conciseNarrative,
+            motifs = horoscope.triggerDetails.map { it.area }.distinct(),
+            evidenceCount = evidenceCount
+        )
     }
 
     fun calculateDailyHoroscopeSafe(chart: VedicChart, date: LocalDate? = null, language: Language = Language.ENGLISH): HoroscopeResult<DailyHoroscope> {
@@ -263,22 +423,15 @@ class HoroscopeCalculator @Inject constructor(
     fun calculateWeeklyHoroscope(chart: VedicChart, startDate: LocalDate? = null, language: Language = Language.ENGLISH): WeeklyHoroscope {
         ensureNotClosed()
         val effectiveStartDate = startDate ?: LocalDate.now(resolveZoneId(chart.birthData.timezone))
-
         val endDate = effectiveStartDate.plusDays(6)
-        val natalData = getOrComputeNatalData(chart)
-        val startDasha = natalData.dashaTimeline.getDashaAtDate(effectiveStartDate.atTime(LocalTime.NOON))
-        val endDasha = natalData.dashaTimeline.getDashaAtDate(endDate.atTime(LocalTime.NOON))
-        val hasDashaShift = startDasha.mahadasha?.planet != endDasha.mahadasha?.planet ||
-                startDasha.antardasha?.planet != endDasha.antardasha?.planet
-
+        val chartId = getChartId(chart)
+        val cacheKey = WeeklyHoroscopeCacheKey(chartId, effectiveStartDate, language)
+        weeklyHoroscopeCache[cacheKey]?.let { return it }
         val dailyHoroscopes = (0 until 7).mapNotNull { dayOffset ->
             val date = effectiveStartDate.plusDays(dayOffset.toLong())
-            try {
-                calculateDailyHoroscope(chart, date, language)
-            } catch (e: Exception) {
-                Log.w(TAG, "Failed to calculate horoscope for $date", e)
-                null
-            }
+            runCatching { calculateDailyHoroscopeInternal(chart, date, language, recordInLedger = false) }
+                .onFailure { Log.w(TAG, "Failed to calculate horoscope for $date", it) }
+                .getOrNull()
         }
 
         val dailyHighlights = if (dailyHoroscopes.isNotEmpty()) {
@@ -288,9 +441,7 @@ class HoroscopeCalculator @Inject constructor(
                     dayOfWeek = horoscope.date.dayOfWeek,
                     energy = horoscope.overallEnergy,
                     focusKey = horoscope.themeKey,
-                    brief = StringResources.get(horoscope.themeDescriptionKey, language).take(100).let {
-                        if (it.length >= 100) "$it..." else it
-                    }
+                    brief = compressNarrativeStatements(horoscope.conciseNarrative, horoscope.themeDescription).take(140)
                 )
             }
         } else {
@@ -306,27 +457,57 @@ class HoroscopeCalculator @Inject constructor(
             }
         }
 
-        val keyDates = calculateKeyDates(effectiveStartDate, endDate, language)
-        val weeklyPredictions = calculateWeeklyPredictions(dailyHoroscopes, natalData.dashaTimeline, language)
-        val (weeklyThemeKey, weeklyOverview) = calculateWeeklyTheme(
-            dashaTimeline = natalData.dashaTimeline,
-            dailyHighlights = dailyHighlights,
-            hasDashaShift = hasDashaShift,
-            language = language
+        val reports = (0 until 7).mapNotNull { dayOffset ->
+            getOrAnalyzeCanonicalReport(chart, effectiveStartDate.plusDays(dayOffset.toLong()), language)
+        }
+        val motifClusters = buildWeeklyMotifClusters(dailyHoroscopes, reports)
+        val keyDates = buildWeeklyKeyDates(motifClusters, dailyHoroscopes, language)
+        val weeklyPredictions = buildWeeklyPredictionsFromDaily(dailyHoroscopes, reports)
+        val pressureBudget = buildWeeklyPressureBudget(dailyHoroscopes)
+        val decisionForecasts = buildDecisionForecasts(dailyHoroscopes, reports, language)
+        val recoveryWindows = buildRecoveryWindows(dailyHoroscopes)
+        val conciseOverviewRaw = buildWeeklyConciseOverview(motifClusters, pressureBudget, recoveryWindows)
+        val deepOverviewRaw = buildWeeklyDeepOverview(motifClusters, dailyHoroscopes, reports, decisionForecasts, pressureBudget)
+        val conciseOverview = calibrationManager.calibrateAssertion("weekly_cluster", conciseOverviewRaw)
+        val deepOverview = calibrationManager.calibrateAssertion("weekly_cluster_deep", deepOverviewRaw)
+        val weeklyPredictionsMap = if (weeklyPredictions.isNotEmpty()) weeklyPredictions else calculateWeeklyPredictions(dailyHoroscopes, getOrComputeNatalData(chart).dashaTimeline, language)
+        val weeklyThemeKey = motifClusters.firstOrNull()?.let { inferWeeklyThemeKey(it) } ?: StringKey.THEME_BALANCE_EQUILIBRIUM
+        val houseLordAgendaRanks = reports.firstOrNull()?.let { buildHouseLordAgendaRanks(it, language) } ?: emptyList()
+        val weeklyAdvice = compressNarrativeStatements(
+            decisionForecasts.sortedByDescending { it.score }.take(2).joinToString(" ") { it.guidance },
+            dailyHoroscopes.flatMap { it.behavioralCountermeasures }.distinctBy { it.action }.take(3).joinToString(" ") { "${it.target}: ${it.action}." },
+            dailyHoroscopes.flatMap { it.whatNotToForceNow }.distinct().take(3).joinToString(" ") { "Avoid forcing: $it." }
         )
-        val weeklyAdvice = generateWeeklyAdvice(natalData.dashaTimeline, keyDates, language)
 
-        return WeeklyHoroscope(
+        val result = WeeklyHoroscope(
             startDate = effectiveStartDate,
             endDate = endDate,
             weeklyTheme = StringResources.get(weeklyThemeKey, language),
             weeklyThemeKey = weeklyThemeKey,
-            weeklyOverview = weeklyOverview,
+            weeklyOverview = conciseOverview,
             keyDates = keyDates,
-            weeklyPredictions = weeklyPredictions,
+            weeklyPredictions = weeklyPredictionsMap,
             dailyHighlights = dailyHighlights,
-            weeklyAdvice = weeklyAdvice
+            weeklyAdvice = weeklyAdvice,
+            conciseOverview = conciseOverview,
+            deepOverview = deepOverview,
+            motifClusters = motifClusters,
+            recoveryWindows = recoveryWindows,
+            pressureBudget = pressureBudget,
+            decisionForecasts = decisionForecasts,
+            houseLordAgendaRanks = houseLordAgendaRanks
         )
+
+        ledgerManager.recordForecast(
+            chartId = chartId,
+            date = effectiveStartDate,
+            horizon = "weekly",
+            headline = conciseOverview,
+            motifs = motifClusters.map { it.motif },
+            evidenceCount = reports.sumOf { it.evidenceGraph.nodes.size }
+        )
+
+        return result.also { weeklyHoroscopeCache[cacheKey] = it }
     }
 
     fun calculateWeeklyHoroscopeSafe(chart: VedicChart, startDate: LocalDate? = null, language: Language = Language.ENGLISH): HoroscopeResult<WeeklyHoroscope> {
@@ -337,6 +518,506 @@ class HoroscopeCalculator @Inject constructor(
             Log.e(TAG, "Failed to calculate weekly horoscope starting $effectiveStartDate", e)
             HoroscopeResult.Error("Unable to calculate weekly horoscope: ${e.message}", e)
         }
+    }
+
+    private fun getOrAnalyzeCanonicalReport(
+        chart: VedicChart,
+        date: LocalDate,
+        language: Language
+    ): CanonicalInferenceReport? {
+        val key = CanonicalReportCacheKey(getChartId(chart), date, language)
+        canonicalReportCache[key]?.let { return it }
+        return runCatching {
+            CanonicalInferenceEngine.analyze(context, chart, language, date)
+        }.onFailure {
+            Log.w(TAG, "Canonical inference failed for $date", it)
+        }.getOrNull()?.also { canonicalReportCache[key] = it }
+    }
+
+    private fun buildReportDrivenLifeAreaPredictions(
+        report: CanonicalInferenceReport,
+        language: Language
+    ): List<LifeAreaPrediction> {
+        return report.narratives.areas.mapNotNull { narrative ->
+            val judgment = report.judgments.areas.firstOrNull { it.area == narrative.area } ?: return@mapNotNull null
+            val displayArea = toDisplayLifeArea(narrative.area) ?: return@mapNotNull null
+            val topAgenda = judgment.houseLordAgendas.maxByOrNull { it.supportScore - it.resistanceScore }
+            val opposingAgenda = judgment.houseLordAgendas.maxByOrNull { it.resistanceScore }
+            val prediction = compressNarrativeStatements(
+                narrative.headline,
+                narrative.shortTerm,
+                topAgenda?.summary,
+                opposingAgenda?.takeIf { it.resistanceScore > 0.6 }?.summary
+            )
+            val advice = compressNarrativeStatements(
+                narrative.advice,
+                report.judgments.currentPeriod.summary,
+                report.judgments.currentPeriod.transitActivations.firstOrNull()?.summary.orEmpty()
+            )
+            LifeAreaPrediction(
+                area = displayArea,
+                rating = ratingFromNetScore(judgment.netScore),
+                prediction = localizeGeneratedText(prediction, language),
+                advice = localizeGeneratedText(advice, language)
+            )
+        }
+    }
+
+    private fun buildTriggerDetails(
+        report: CanonicalInferenceReport?,
+        language: Language
+    ): List<TriggerDetail> {
+        if (report == null) return emptyList()
+        val areaByName = report.judgments.areas.associateBy { it.area }
+        val dashaContext = report.narratives.currentPeriod.dashaEffect
+        return report.judgments.currentPeriod.transitActivations
+            .sortedByDescending { kotlin.math.abs(it.score) }
+            .take(5)
+            .map { activation ->
+                val affectedArea = areaByName.values
+                    .sortedByDescending { area ->
+                        val hit = activation.houseFromAscendant in area.houseLordAgendas.map { it.house }
+                        (if (hit) 3.0 else 0.0) + area.activationScore + area.promiseScore - area.resistanceScore
+                    }
+                    .firstOrNull()
+                    ?.area
+                TriggerDetail(
+                    area = affectedArea?.getLocalizedName(language) ?: StringResources.get(StringKey.LIFE_AREA_CAREER, language),
+                    transit = "${activation.planet.getLocalizedName(language)} in ${activation.transitSign.getLocalizedName(language)} house ${activation.houseFromAscendant}",
+                    dashaContext = dashaContext,
+                    effect = activation.summary,
+                    evidence = activation.ashtakavargaQuality.name.replace('_', ' ').lowercase()
+                )
+            }
+    }
+
+    private fun buildPressureBudget(
+        report: CanonicalInferenceReport?,
+        influences: List<PlanetaryInfluence>
+    ): PressureBudget {
+        if (report == null) {
+            val score = (70 - influences.filterNot { it.isPositive }.sumOf { 8 - it.strength }).coerceIn(20, 85)
+            return PressureBudget(
+                score = score,
+                loadLabel = pressureLabel(score),
+                summary = "Current load is estimated from mixed transit pressure. Pace commitments so error rates do not spike.",
+                loadSources = influences.filterNot { it.isPositive }.take(3).map { it.planet.displayName }
+            )
+        }
+        val resistanceLoad = report.judgments.areas.sumOf { it.resistanceScore }
+        val transitLoad = report.judgments.currentPeriod.transitActivations.sumOf { kotlin.math.abs(it.score).coerceAtLeast(0.0) }
+        val negativeAreas = report.judgments.areas.count { it.netScore < 0 }
+        val rawLoad = (resistanceLoad * 6.2) + (transitLoad * 3.5) + (negativeAreas * 4.0)
+        val score = (88 - rawLoad.roundToInt()).coerceIn(12, 92)
+        val sources = buildList {
+            report.judgments.areas.filter { it.resistanceScore > 1.5 }.sortedByDescending { it.resistanceScore }.take(3).forEach {
+                add("${it.area.getLocalizedName(Language.ENGLISH)} resistance")
+            }
+            report.judgments.currentPeriod.transitActivations.sortedByDescending { kotlin.math.abs(it.score) }.take(2).forEach {
+                add("${it.planet.displayName} transit pressure")
+            }
+        }
+        return PressureBudget(
+            score = score,
+            loadLabel = pressureLabel(score),
+            summary = when {
+                score >= 72 -> "The chart can carry meaningful action now, but only if focus stays selective rather than scattered."
+                score >= 48 -> "The chart can handle moderate pressure. Over-commitment raises reactivity and avoidable mistakes."
+                else -> "The chart is running a tight pressure budget. Reduce friction, simplify schedules, and avoid stacking conflict-heavy decisions."
+            },
+            loadSources = sources.distinct()
+        )
+    }
+
+    private fun buildHouseLordAgendaRanks(
+        report: CanonicalInferenceReport?,
+        language: Language
+    ): List<HouseLordAgendaRank> {
+        if (report == null) return emptyList()
+        return report.judgments.areas.mapNotNull { area ->
+            val displayArea = toDisplayLifeArea(area.area) ?: return@mapNotNull null
+            val promise = area.houseLordAgendas.maxByOrNull { it.supportScore - it.resistanceScore }
+            val resistance = area.houseLordAgendas.maxByOrNull { it.resistanceScore }
+            val delivery = area.houseLordAgendas.maxByOrNull {
+                (it.supportScore - it.resistanceScore) + (if (it.delivery == com.astro.vajra.ephemeris.inference.JudgmentLevel.STRONG || it.delivery == com.astro.vajra.ephemeris.inference.JudgmentLevel.VERY_STRONG) 1.0 else 0.0)
+            }
+            HouseLordAgendaRank(
+                area = displayArea,
+                promiseLord = promise?.lord?.getLocalizedName(language) ?: "—",
+                resistanceLord = resistance?.lord?.getLocalizedName(language) ?: "—",
+                deliveryLord = delivery?.lord?.getLocalizedName(language) ?: "—",
+                summary = compressNarrativeStatements(
+                    promise?.summary.orEmpty(),
+                    resistance?.takeIf { it.resistanceScore > 0.0 }?.summary.orEmpty(),
+                    delivery?.summary.orEmpty()
+                )
+            )
+        }
+    }
+
+    private fun buildBehavioralCountermeasures(
+        report: CanonicalInferenceReport?,
+        triggerDetails: List<TriggerDetail>,
+        lifeAreas: List<LifeAreaPrediction>
+    ): List<BehavioralCountermeasure> {
+        val countermeasures = mutableListOf<BehavioralCountermeasure>()
+        val hardAreas = lifeAreas.filter { it.rating <= 2 }.take(3)
+        hardAreas.forEach { area ->
+            when (area.area) {
+                LifeArea.CAREER -> countermeasures += BehavioralCountermeasure("Career", "Reduce parallel priorities and document assumptions before escalation.", "Error rates rise when pressure outruns structure.")
+                LifeArea.LOVE -> countermeasures += BehavioralCountermeasure("Relationships", "Slow the conversation by naming needs before naming blame.", "Timing shows sensitivity to conflict spirals and repair mismatch.")
+                LifeArea.FINANCE -> countermeasures += BehavioralCountermeasure("Money", "Prefer liquidity protection over image-driven spending or speculative urgency.", "The chart needs cleaner cash management before expansion.")
+                LifeArea.HEALTH -> countermeasures += BehavioralCountermeasure("Health", "Lower stimulation load, protect sleep, and avoid stacking recovery with unnecessary friction.", "Body signals are less forgiving under current transit pressure.")
+                LifeArea.FAMILY -> countermeasures += BehavioralCountermeasure("Family", "Clarify obligations early instead of assuming emotional alignment.", "Domestic stress grows when expectations stay implicit.")
+                LifeArea.SPIRITUALITY -> countermeasures += BehavioralCountermeasure("Inner life", "Choose one steady grounding practice over dramatic spiritual overreach.", "Integration matters more than intensity right now.")
+            }
+        }
+        triggerDetails.take(2).forEach { trigger ->
+            if (trigger.transit.contains("Saturn", ignoreCase = true)) {
+                countermeasures += BehavioralCountermeasure(trigger.area, "Respect process time and quality gates.", "Saturn triggers punish rushed shortcuts more than slow clean effort.")
+            }
+            if (trigger.transit.contains("Mars", ignoreCase = true)) {
+                countermeasures += BehavioralCountermeasure(trigger.area, "Do the hard thing once; do not fight it three times.", "Mars triggers reward decisive execution and punish repetitive reactive conflict.")
+            }
+            if (trigger.transit.contains("Rahu", ignoreCase = true)) {
+                countermeasures += BehavioralCountermeasure(trigger.area, "Pause before novelty, hype, or escalation.", "Rahu triggers amplify appetite faster than discernment.")
+            }
+        }
+        return countermeasures.distinctBy { it.target + it.action }.take(5)
+    }
+
+    private fun buildWhatNotToForceNow(
+        report: CanonicalInferenceReport?,
+        countermeasures: List<BehavioralCountermeasure>
+    ): List<String> {
+        val forced = mutableListOf<String>()
+        countermeasures.forEach {
+            when {
+                it.target.contains("Career", ignoreCase = true) -> forced += "premature role escalation"
+                it.target.contains("Money", ignoreCase = true) -> forced += "high-risk leverage"
+                it.target.contains("Relationship", ignoreCase = true) -> forced += "closure through pressure"
+                it.target.contains("Health", ignoreCase = true) -> forced += "pushing through depletion"
+            }
+        }
+        report?.judgments?.areas?.filter { it.resistanceScore > 2.0 }?.forEach {
+            when (it.area) {
+                com.astro.vajra.core.model.LifeArea.CAREER -> forced += "prestige moves without support"
+                com.astro.vajra.core.model.LifeArea.FINANCE -> forced += "speculation to solve structural cash issues"
+                com.astro.vajra.core.model.LifeArea.RELATIONSHIPS -> forced += "demanding certainty before trust repair"
+                com.astro.vajra.core.model.LifeArea.HEALTH -> forced += "ignoring recovery windows"
+                else -> {}
+            }
+        }
+        return forced.distinct().take(4)
+    }
+
+    private fun buildCarryOver(
+        chart: VedicChart,
+        date: LocalDate,
+        language: Language,
+        currentReport: CanonicalInferenceReport?
+    ): CarryOverInsight? {
+        val previousReport = getOrAnalyzeCanonicalReport(chart, date.minusDays(1), language) ?: return null
+        val current = currentReport ?: return null
+        val prevAreas = previousReport.judgments.areas.associateBy { it.area }
+        val currAreas = current.judgments.areas.associateBy { it.area }
+        val rising = mutableListOf<String>()
+        val peaking = mutableListOf<String>()
+        val fading = mutableListOf<String>()
+        val unresolved = mutableListOf<String>()
+        currAreas.forEach { (area, judgment) ->
+            val previous = prevAreas[area] ?: return@forEach
+            val delta = judgment.activationScore - previous.activationScore
+            when {
+                delta > 0.9 -> rising += area.getLocalizedName(language)
+                kotlin.math.abs(delta) <= 0.35 && judgment.activationScore >= 2.6 -> peaking += area.getLocalizedName(language)
+                delta < -0.9 -> fading += area.getLocalizedName(language)
+            }
+            if (previous.resistanceScore > 1.7 && judgment.resistanceScore > 1.5) unresolved += area.getLocalizedName(language)
+        }
+        if (rising.isEmpty() && peaking.isEmpty() && fading.isEmpty() && unresolved.isEmpty()) return null
+        val summary = compressNarrativeStatements(
+            if (rising.isNotEmpty()) "Rising: ${rising.joinToString()}" else "",
+            if (peaking.isNotEmpty()) "Peaking: ${peaking.joinToString()}" else "",
+            if (fading.isNotEmpty()) "Fading: ${fading.joinToString()}" else "",
+            if (unresolved.isNotEmpty()) "Unresolved: ${unresolved.joinToString()}" else ""
+        )
+        return CarryOverInsight(rising = rising, peaking = peaking, fading = fading, unresolved = unresolved, summary = summary)
+    }
+
+    private fun buildDailyConciseNarrative(
+        report: CanonicalInferenceReport?,
+        activeDasha: String,
+        triggerDetails: List<TriggerDetail>,
+        pressureBudget: PressureBudget,
+        whatNotToForceNow: List<String>
+    ): String {
+        val trigger = triggerDetails.firstOrNull()
+        val text = buildString {
+            append("Active dasha: ")
+            append(activeDasha)
+            append(". ")
+            if (trigger != null) {
+                append("Today primarily triggers ")
+                append(trigger.area.lowercase())
+                append(" through ")
+                append(trigger.transit)
+                append(". ")
+            }
+            append(pressureBudget.summary)
+            if (whatNotToForceNow.isNotEmpty()) {
+                append(" Do not force ")
+                append(whatNotToForceNow.first())
+                append('.')
+            }
+        }
+        return compressNarrativeStatements(report?.narratives?.currentPeriod?.dashaEffect.orEmpty(), text)
+    }
+
+    private fun buildDailyDeepNarrative(
+        report: CanonicalInferenceReport?,
+        activeDasha: String,
+        triggerDetails: List<TriggerDetail>,
+        lifeAreas: List<LifeAreaPrediction>,
+        behavioralCountermeasures: List<BehavioralCountermeasure>,
+        carryOver: CarryOverInsight?,
+        pressureBudget: PressureBudget
+    ): String {
+        val strongestArea = lifeAreas.maxByOrNull { it.rating }
+        val hardestArea = lifeAreas.minByOrNull { it.rating }
+        val triggerParagraph = triggerDetails.take(3).joinToString(" ") {
+            "${it.area}: ${it.transit} inside ${it.dashaContext.lowercase()} triggers ${it.effect.lowercase()}."
+        }
+        val countermeasureText = behavioralCountermeasures.take(2).joinToString(" ") { "${it.target}: ${it.action}" }
+        return compressNarrativeStatements(
+            "Active dasha context is $activeDasha.",
+            report?.narratives?.currentPeriod?.dashaEffect.orEmpty(),
+            triggerParagraph,
+            strongestArea?.let { "The most supported area is ${it.area.displayName.lowercase()} with rating ${it.rating}/5 because ${it.prediction.lowercase()}." }.orEmpty(),
+            hardestArea?.let { "The friction point is ${it.area.displayName.lowercase()} with rating ${it.rating}/5; ${it.advice.lowercase()}." }.orEmpty(),
+            carryOver?.summary.orEmpty(),
+            pressureBudget.summary,
+            countermeasureText
+        )
+    }
+
+    private fun buildWeeklyMotifClusters(
+        dailyHoroscopes: List<DailyHoroscope>,
+        reports: List<CanonicalInferenceReport>
+    ): List<MotifCluster> {
+        if (dailyHoroscopes.isEmpty()) return emptyList()
+        val groups = linkedMapOf<String, MutableList<Pair<LocalDate, LifeArea>>>()
+        dailyHoroscopes.forEach { horoscope ->
+            val mainArea = horoscope.lifeAreas.maxByOrNull { it.rating }?.area ?: LifeArea.CAREER
+            val motif = horoscope.triggerDetails.firstOrNull()?.let { "${it.area} trigger" } ?: horoscope.theme
+            groups.getOrPut(motif) { mutableListOf() }.add(horoscope.date to mainArea)
+        }
+        return groups.map { (motif, hits) ->
+            val summaries = dailyHoroscopes.filter { d -> hits.any { it.first == d.date } }.map { it.conciseNarrative }
+            MotifCluster(
+                motif = motif,
+                peakDates = hits.map { it.first },
+                affectedAreas = hits.map { it.second }.distinct(),
+                summary = compressNarrativeStatements(*summaries.toTypedArray()),
+                intensity = ((hits.size * 2) + affectedAreasWeight(hits.map { it.second }.distinct())).coerceIn(1, 10)
+            )
+        }.sortedByDescending { it.intensity }.take(5)
+    }
+
+    private fun affectedAreasWeight(areas: List<LifeArea>): Int = when (areas.size) {
+        0 -> 0
+        1 -> 1
+        2 -> 2
+        else -> 3
+    }
+
+    private fun buildWeeklyKeyDates(
+        motifClusters: List<MotifCluster>,
+        dailyHoroscopes: List<DailyHoroscope>,
+        language: Language
+    ): List<KeyDate> {
+        val keyDates = mutableListOf<KeyDate>()
+        motifClusters.take(3).forEach { cluster ->
+            val peakDate = cluster.peakDates.groupBy { it }.maxByOrNull { it.value.size }?.key ?: cluster.peakDates.firstOrNull() ?: return@forEach
+            keyDates += KeyDate(
+                date = peakDate,
+                event = cluster.motif,
+                significance = localizeGeneratedText(cluster.summary.take(140), language),
+                isPositive = cluster.intensity >= 5
+            )
+        }
+        dailyHoroscopes.maxByOrNull { it.overallEnergy }?.let {
+            keyDates += KeyDate(it.date, "Support peak", it.conciseNarrative.take(120), true)
+        }
+        return keyDates.distinctBy { it.date to it.event }.sortedBy { it.date }.take(5)
+    }
+
+    private fun buildWeeklyPredictionsFromDaily(
+        dailyHoroscopes: List<DailyHoroscope>,
+        reports: List<CanonicalInferenceReport>
+    ): Map<LifeArea, String> {
+        val grouped = LifeArea.entries.associateWith { area ->
+            dailyHoroscopes.mapNotNull { it.lifeAreas.firstOrNull { pred -> pred.area == area } }
+        }
+        return grouped.mapValues { (_, predictions) ->
+            val combined = predictions.flatMap { listOf(it.prediction, it.advice) }
+            compressNarrativeStatements(*combined.toTypedArray())
+        }.filterValues { it.isNotBlank() }
+    }
+
+    private fun buildWeeklyPressureBudget(dailyHoroscopes: List<DailyHoroscope>): PressureBudget {
+        if (dailyHoroscopes.isEmpty()) return PressureBudget()
+        val avgScore = dailyHoroscopes.map { it.pressureBudget.score }.average().roundToInt().coerceIn(10, 95)
+        val sources = dailyHoroscopes.flatMap { it.pressureBudget.loadSources }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.take(4).map { it.key }
+        return PressureBudget(
+            score = avgScore,
+            loadLabel = pressureLabel(avgScore),
+            summary = when {
+                avgScore >= 72 -> "This week can sustain meaningful effort if you sequence tasks and avoid redundant conflict."
+                avgScore >= 48 -> "This week supports moderate throughput, but buffer space is needed around peak trigger days."
+                else -> "This week has a tight pressure budget. Protect recovery windows and keep the decision stack light."
+            },
+            loadSources = sources
+        )
+    }
+
+    private fun buildDecisionForecasts(
+        dailyHoroscopes: List<DailyHoroscope>,
+        reports: List<CanonicalInferenceReport>,
+        language: Language
+    ): List<DecisionForecast> {
+        val financeAvg = averageAreaRating(dailyHoroscopes, LifeArea.FINANCE)
+        val loveAvg = averageAreaRating(dailyHoroscopes, LifeArea.LOVE)
+        val careerAvg = averageAreaRating(dailyHoroscopes, LifeArea.CAREER)
+        val healthAvg = averageAreaRating(dailyHoroscopes, LifeArea.HEALTH)
+        val spiritualAvg = averageAreaRating(dailyHoroscopes, LifeArea.SPIRITUALITY)
+        val bestDate = dailyHoroscopes.maxByOrNull { it.overallEnergy }?.date?.toString() ?: "midweek"
+        val gentlestDate = dailyHoroscopes.maxByOrNull { it.pressureBudget.score }?.date?.toString() ?: bestDate
+        return listOf(
+            DecisionForecast(DecisionMode.MONEY, (financeAvg * 20).coerceIn(5, 95), bestDate, localizeGeneratedText("Prefer structured money decisions near $bestDate when liquidity and discipline outweigh impulse.", language)),
+            DecisionForecast(DecisionMode.RELATIONSHIP_CONVERSATION, (loveAvg * 20).coerceIn(5, 95), gentlestDate, localizeGeneratedText("Have sensitive conversations near $gentlestDate, when repair is more available than reactivity.", language)),
+            DecisionForecast(DecisionMode.APPLICATION_INTERVIEW, (careerAvg * 20).coerceIn(5, 95), bestDate, localizeGeneratedText("Use $bestDate for applications, interviews, or visibility moves requiring clarity and steadiness.", language)),
+            DecisionForecast(DecisionMode.SURGERY_RECOVERY, (healthAvg * 20).coerceIn(5, 95), gentlestDate, localizeGeneratedText("Bias toward lower-friction windows like $gentlestDate and avoid preventable stress loading around recovery.", language)),
+            DecisionForecast(DecisionMode.TRAVEL, (((careerAvg + financeAvg) / 2) * 20).coerceIn(5, 95), bestDate, localizeGeneratedText("Travel works better when plans stay practical and contingency-aware, especially near $bestDate.", language)),
+            DecisionForecast(DecisionMode.LITIGATION, ((careerAvg + financeAvg) * 10).coerceIn(5, 95), bestDate, localizeGeneratedText("Litigation or formal disputes favor documentation, sequencing, and emotional containment more than speed.", language)),
+            DecisionForecast(DecisionMode.SPIRITUAL_RETREAT, (spiritualAvg * 20).coerceIn(5, 95), gentlestDate, localizeGeneratedText("Retreat, silence, and contemplative reset land better near $gentlestDate.", language)),
+            DecisionForecast(DecisionMode.LAUNCH_TIMING, (((careerAvg + financeAvg) / 2) * 20).coerceIn(5, 95), bestDate, localizeGeneratedText("Launch timing is stronger on $bestDate if the offer is already structurally ready and not novelty-driven.", language))
+        ).sortedByDescending { it.score }
+    }
+
+    private fun buildRecoveryWindows(dailyHoroscopes: List<DailyHoroscope>): List<String> {
+        return dailyHoroscopes
+            .filter { it.pressureBudget.score >= 60 && it.overallEnergy >= 5 }
+            .sortedByDescending { (it.pressureBudget.score * 0.6) + (it.overallEnergy * 4) }
+            .take(3)
+            .map { "${it.date}: ${it.pressureBudget.summary}" }
+    }
+
+    private fun buildWeeklyConciseOverview(
+        motifClusters: List<MotifCluster>,
+        pressureBudget: PressureBudget,
+        recoveryWindows: List<String>
+    ): String {
+        val top = motifClusters.firstOrNull()
+        return compressNarrativeStatements(
+            top?.let { "This week clusters around ${it.motif.lowercase()} with strongest emphasis on ${it.affectedAreas.joinToString { area -> area.displayName.lowercase() }}." }.orEmpty(),
+            pressureBudget.summary,
+            recoveryWindows.firstOrNull()?.let { "Best recovery window: $it" }.orEmpty()
+        )
+    }
+
+    private fun buildWeeklyDeepOverview(
+        motifClusters: List<MotifCluster>,
+        dailyHoroscopes: List<DailyHoroscope>,
+        reports: List<CanonicalInferenceReport>,
+        decisionForecasts: List<DecisionForecast>,
+        pressureBudget: PressureBudget
+    ): String {
+        val repeated = motifClusters.take(3).joinToString(" ") { cluster ->
+            "${cluster.motif} repeats across ${cluster.peakDates.joinToString()} and especially touches ${cluster.affectedAreas.joinToString { it.displayName.lowercase() }}."
+        }
+        val carry = dailyHoroscopes.mapNotNull { it.carryOver?.summary }.distinct().take(2).joinToString(" ")
+        val decisions = decisionForecasts.take(3).joinToString(" ") { "${it.mode.name.replace('_', ' ').lowercase()}: ${it.guidance}" }
+        return compressNarrativeStatements(repeated, carry, pressureBudget.summary, decisions)
+    }
+
+    private fun inferWeeklyThemeKey(cluster: MotifCluster): StringKey = when {
+        cluster.affectedAreas.contains(LifeArea.CAREER) -> StringKey.THEME_PRACTICAL_PROGRESS
+        cluster.affectedAreas.contains(LifeArea.LOVE) -> StringKey.THEME_SOCIAL_CONNECTIONS
+        cluster.affectedAreas.contains(LifeArea.SPIRITUALITY) -> StringKey.THEME_EMOTIONAL_INSIGHT
+        else -> StringKey.THEME_BALANCE_EQUILIBRIUM
+    }
+
+    private fun averageAreaRating(dailyHoroscopes: List<DailyHoroscope>, area: LifeArea): Int {
+        val values = dailyHoroscopes.mapNotNull { daily -> daily.lifeAreas.firstOrNull { it.area == area }?.rating }
+        return if (values.isEmpty()) 3 else values.average().roundToInt().coerceIn(1, 5)
+    }
+
+    private fun ratingFromNetScore(netScore: Double): Int = when {
+        netScore >= 5.5 -> 5
+        netScore >= 2.5 -> 4
+        netScore >= 0.0 -> 3
+        netScore >= -2.5 -> 2
+        else -> 1
+    }
+
+    private fun toDisplayLifeArea(area: com.astro.vajra.core.model.LifeArea): LifeArea? = when (area) {
+        com.astro.vajra.core.model.LifeArea.CAREER -> LifeArea.CAREER
+        com.astro.vajra.core.model.LifeArea.RELATIONSHIPS -> LifeArea.LOVE
+        com.astro.vajra.core.model.LifeArea.HEALTH -> LifeArea.HEALTH
+        com.astro.vajra.core.model.LifeArea.FINANCE -> LifeArea.FINANCE
+        com.astro.vajra.core.model.LifeArea.FAMILY -> LifeArea.FAMILY
+        com.astro.vajra.core.model.LifeArea.SPIRITUAL -> LifeArea.SPIRITUALITY
+        else -> null
+    }
+
+    private fun pressureLabel(score: Int): String = when {
+        score >= 72 -> "High carrying capacity"
+        score >= 48 -> "Moderate load"
+        else -> "Tight load budget"
+    }
+
+    private fun compressNarrativeStatements(vararg statements: String): String {
+        val cleaned = statements.asSequence()
+            .map { it.trim().replace(Regex("\\s+"), " ") }
+            .filter { it.length > 8 }
+            .toList()
+        if (cleaned.isEmpty()) return ""
+        val accepted = mutableListOf<String>()
+        cleaned.forEach { candidate ->
+            val normalizedCandidate = normalizeForCompression(candidate)
+            val isDuplicate = accepted.any { existing ->
+                val normalizedExisting = normalizeForCompression(existing)
+                overlapRatio(normalizedCandidate, normalizedExisting) >= 0.72
+            }
+            if (!isDuplicate) accepted += candidate
+        }
+        return accepted.joinToString(" ")
+    }
+
+    private fun normalizeForCompression(text: String): Set<String> = text.lowercase()
+        .replace(Regex("[^a-z0-9 ]"), " ")
+        .split(' ')
+        .filter { it.length > 2 }
+        .toSet()
+
+    private fun overlapRatio(a: Set<String>, b: Set<String>): Double {
+        if (a.isEmpty() || b.isEmpty()) return 0.0
+        val intersect = a.intersect(b).size.toDouble()
+        return intersect / minOf(a.size, b.size).toDouble()
+    }
+
+    private fun localizeGeneratedText(text: String, language: Language): String {
+        if (language == Language.ENGLISH) return text
+        return text
+            .replace("Career", "पेशा")
+            .replace("Relationships", "सम्बन्ध")
+            .replace("Money", "धन")
+            .replace("Health", "स्वास्थ्य")
+            .replace("Inner life", "अन्तरजीवन")
+            .replace("Active dasha", "सक्रिय दशा")
+            .replace("Today primarily triggers", "आज मुख्य रूपमा सक्रिय हुन्छ")
+            .replace("Do not force", "जबरजस्ती नगर्नु")
     }
 
     private fun resolveZoneId(timezone: String?): ZoneId {
