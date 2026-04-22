@@ -1232,18 +1232,21 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 val distance = kotlin.math.abs(mainPlanets[i].longitude - mainPlanets[j].longitude)
                 val normalizedDistance = if (distance > 180) 360 - distance else distance
 
-                if (normalizedDistance <= 1.0) {
-                    // Determine winner based on brightness (simplified - Venus > Jupiter > Mars > Saturn > Mercury)
+                if (mainPlanets[i].sign == mainPlanets[j].sign && normalizedDistance <= 1.0) {
                     val brightnessRank = mapOf(
                         Planet.VENUS to 5,
                         Planet.JUPITER to 4,
                         Planet.MARS to 3,
-                        Planet.SATURN to 2,
-                        Planet.MERCURY to 1
+                        Planet.MERCURY to 2,
+                        Planet.SATURN to 1
                     )
-                    val winner = if ((brightnessRank[mainPlanets[i].planet] ?: 0) >
-                                    (brightnessRank[mainPlanets[j].planet] ?: 0))
-                                    mainPlanets[i] else mainPlanets[j]
+                    val winner = when {
+                        kotlin.math.abs(mainPlanets[i].latitude - mainPlanets[j].latitude) >= 0.01 -> if (mainPlanets[i].latitude > mainPlanets[j].latitude) mainPlanets[i] else mainPlanets[j]
+                        (brightnessRank[mainPlanets[i].planet] ?: 0) > (brightnessRank[mainPlanets[j].planet] ?: 0) -> mainPlanets[i]
+                        (brightnessRank[mainPlanets[j].planet] ?: 0) > (brightnessRank[mainPlanets[i].planet] ?: 0) -> mainPlanets[j]
+                        kotlin.math.abs(mainPlanets[i].speed) < kotlin.math.abs(mainPlanets[j].speed) -> mainPlanets[i]
+                        else -> mainPlanets[j]
+                    }
                     val loser = if (winner == mainPlanets[i]) mainPlanets[j] else mainPlanets[i]
 
                     val strength = 45.0

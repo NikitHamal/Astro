@@ -77,10 +77,9 @@ object GrahaYuddhaCalculator {
             for (j in i + 1 until positions.size) {
                 val p1 = positions[i]
                 val p2 = positions[j]
-                if (!isEligibleWarPair(p1, p2)) continue
                 val separation = calculateAngularDistance(p1.longitude, p2.longitude)
 
-                if (separation <= WAR_ORB) {
+                if (p1.sign == p2.sign && separation <= WAR_ORB) {
                     wars.add(createWarResult(p1, p2, separation, chart))
                 }
             }
@@ -100,12 +99,11 @@ object GrahaYuddhaCalculator {
             for (j in i + 1 until positions.size) {
                 val p1 = positions[i]
                 val p2 = positions[j]
-                if (!isEligibleWarPair(p1, p2)) continue
                 val separation = calculateAngularDistance(p1.longitude, p2.longitude)
 
                 // Check if between 1 and 3 degrees (approaching but not in war)
-                if (separation > WAR_ORB && separation <= APPROACHING_WAR_ORB) {
-                    // Check if planets are moving toward exact conjunction within the same sign
+                if (p1.sign == p2.sign && separation > WAR_ORB && separation <= APPROACHING_WAR_ORB) {
+                    // Check if planets are moving toward each other
                     val isApproaching = arePlanetsApproaching(p1, p2)
                     if (isApproaching) {
                         approaching.add(ApproachingWar(
@@ -167,37 +165,39 @@ object GrahaYuddhaCalculator {
     }
 
     /**
-     * Determine war winner using chart latitude first, then classical brightness,
-     * then motion stability as a final tiebreaker.
+     * Determine war winner per classical texts.
+     *
+     * Rules (in order of priority):
+     * 1. Northern latitude (higher celestial latitude) wins
+     * 2. Greater brightness wins (Venus > Jupiter > Mars > Mercury > Saturn)
+     * 3. If still tied, slower planet has slight advantage
      */
     private fun determineWinner(
         p1: PlanetPosition,
         p2: PlanetPosition
     ): Triple<Planet, Planet, WarAdvantage> {
-        val latitudeGap = p1.latitude - p2.latitude
-        if (abs(latitudeGap) >= 0.01) {
-            return if (latitudeGap > 0) {
+        val latitudeDelta = p1.latitude - p2.latitude
+        if (abs(latitudeDelta) >= 0.01) {
+            return if (latitudeDelta > 0) {
                 Triple(p1.planet, p2.planet, WarAdvantage.NORTHERN_LATITUDE)
             } else {
                 Triple(p2.planet, p1.planet, WarAdvantage.NORTHERN_LATITUDE)
             }
         }
 
-        val p1BrightnessRank = BRIGHTNESS_ORDER.indexOf(p1.planet)
-        val p2BrightnessRank = BRIGHTNESS_ORDER.indexOf(p2.planet)
-        if (p1BrightnessRank != p2BrightnessRank) {
-            return if (p1BrightnessRank < p2BrightnessRank) {
-                Triple(p1.planet, p2.planet, WarAdvantage.BRIGHTNESS)
-            } else {
-                Triple(p2.planet, p1.planet, WarAdvantage.BRIGHTNESS)
-            }
-        }
+        val p1BrightnessRank = BRIGHTNESS_ORDER.indexOf(p1.planet).takeIf { it >= 0 } ?: BRIGHTNESS_ORDER.size
+        val p2BrightnessRank = BRIGHTNESS_ORDER.indexOf(p2.planet).takeIf { it >= 0 } ?: BRIGHTNESS_ORDER.size
 
         return when {
+            p1BrightnessRank < p2BrightnessRank -> Triple(p1.planet, p2.planet, WarAdvantage.BRIGHTNESS)
+            p2BrightnessRank < p1BrightnessRank -> Triple(p2.planet, p1.planet, WarAdvantage.BRIGHTNESS)
             abs(p1.speed) < abs(p2.speed) -> Triple(p1.planet, p2.planet, WarAdvantage.SLOWER_MOTION)
             abs(p2.speed) < abs(p1.speed) -> Triple(p2.planet, p1.planet, WarAdvantage.SLOWER_MOTION)
-            abs(p1.latitude) >= abs(p2.latitude) -> Triple(p1.planet, p2.planet, WarAdvantage.COMBINED)
-            else -> Triple(p2.planet, p1.planet, WarAdvantage.COMBINED)
+            else -> if (p1.longitude <= p2.longitude) {
+                Triple(p1.planet, p2.planet, WarAdvantage.SLOWER_MOTION)
+            } else {
+                Triple(p2.planet, p1.planet, WarAdvantage.SLOWER_MOTION)
+            }
         }
     }
 
@@ -223,18 +223,17 @@ object GrahaYuddhaCalculator {
         return if (diff > 180) 360 - diff else diff
     }
 
-    private fun isEligibleWarPair(p1: PlanetPosition, p2: PlanetPosition): Boolean {
-        return ZodiacSign.fromLongitude(p1.longitude) == ZodiacSign.fromLongitude(p2.longitude)
+    private fun arePlanetsApproaching(p1: PlanetPosition, p2: PlanetPosition): Boolean {
+        val separationNow = calculateAngularDistance(p1.longitude, p2.longitude)
+        val nextP1 = normalizeLongitude(p1.longitude + p1.speed)
+        val nextP2 = normalizeLongitude(p2.longitude + p2.speed)
+        val separationNext = calculateAngularDistance(nextP1, nextP2)
+        return separationNext < separationNow
     }
 
-    private fun arePlanetsApproaching(p1: PlanetPosition, p2: PlanetPosition): Boolean {
-        if (!isEligibleWarPair(p1, p2)) return false
-        val current = calculateAngularDistance(p1.longitude, p2.longitude)
-        val projected1 = VedicAstrologyUtils.normalizeDegree(p1.longitude + p1.speed)
-        val projected2 = VedicAstrologyUtils.normalizeDegree(p2.longitude + p2.speed)
-        if (ZodiacSign.fromLongitude(projected1) != ZodiacSign.fromLongitude(projected2)) return false
-        val projected = calculateAngularDistance(projected1, projected2)
-        return projected < current
+    private fun normalizeLongitude(value: Double): Double {
+        val normalized = value % 360.0
+        return if (normalized < 0) normalized + 360.0 else normalized
     }
 
     private fun estimateDaysToWar(p1: PlanetPosition, p2: PlanetPosition, separation: Double): Int {

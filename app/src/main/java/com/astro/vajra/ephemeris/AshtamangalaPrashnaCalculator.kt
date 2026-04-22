@@ -275,9 +275,8 @@ object AshtamangalaPrashnaCalculator {
     /**
      * Shell generation mode for Ashtamangala readings.
      *
-     * DETERMINISTIC_DAILY keeps the same result for the same query category and chart on a given day.
-     * Use this only as an explicit repeatable ritual/divinatory mode, not as hidden precision astrology.
-     * CLASSIC_RANDOM uses a non-deterministic throw each time.
+     * CLASSIC_RANDOM uses a non-deterministic throw each time and should be the explicit default for ritual/divinatory mode.
+     * DETERMINISTIC_DAILY keeps the same result for the same query category and chart on a given day and should be treated as a convenience mode, not hidden precision.
      */
     enum class ShellGenerationMode {
         DETERMINISTIC_DAILY,
