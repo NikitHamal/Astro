@@ -33,9 +33,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.sp
 import com.astro.vajra.core.common.Language
-import com.astro.vajra.data.localization.LocalLanguage
 import com.astro.vajra.data.localization.stringResource
 import com.astro.vajra.core.common.StringKey
 import com.astro.vajra.core.common.StringKeyUICommon
@@ -46,17 +46,8 @@ import com.astro.vajra.core.common.getLocalizedName
 import com.astro.vajra.core.model.LifeArea
 import com.astro.vajra.core.model.Planet
 import com.astro.vajra.core.model.VedicChart
-import com.astro.vajra.core.model.ZodiacSign
-import com.astro.vajra.ephemeris.DashaCalculator
-import com.astro.vajra.ephemeris.YogaCalculator
-import com.astro.vajra.ephemeris.VedicAstrologyUtils
-import com.astro.vajra.ephemeris.nativeanalysis.NativeAnalysisCalculator
-import com.astro.vajra.ephemeris.nativeanalysis.NativeAnalysisResult
-import com.astro.vajra.ephemeris.nativeanalysis.StrengthLevel
-import com.astro.vajra.ephemeris.remedy.RemediesCalculator
-import com.astro.vajra.ephemeris.remedy.RemediesResult
-import com.astro.vajra.ephemeris.yoga.Yoga
-import com.astro.vajra.ephemeris.yoga.YogaAnalysis
+import android.content.Context
+import com.astro.vajra.ephemeris.inference.CanonicalInferenceEngine
 import com.astro.vajra.ui.components.common.ModernPillTabRow
 import com.astro.vajra.ui.components.common.TabItem
 import com.astro.vajra.ui.theme.AppTheme
@@ -69,10 +60,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
 import java.util.Locale
+import kotlin.math.roundToInt
 
 enum class PredictionsTab(val stringKey: StringKey) {
     OVERVIEW(StringKey.PREDICTIONS_TAB_OVERVIEW),
@@ -91,6 +81,7 @@ fun PredictionsScreen(
 ) {
     val scope = rememberCoroutineScope()
     val language = currentLanguage()
+    val context = LocalContext.current
 
     var selectedTab by remember { mutableStateOf(PredictionsTab.OVERVIEW) }
     var isLoading by remember { mutableStateOf(false) }
@@ -104,7 +95,7 @@ fun PredictionsScreen(
             errorMessage = null
             try {
                 predictionData = withContext(Dispatchers.Default) {
-                    calculatePredictions(chart, language)
+                    calculatePredictions(context, chart, language)
                 }
             } catch (e: Exception) {
                 errorMessage = e.message ?: StringResources.get(StringKey.PREDICTIONS_CALC_FAILED, language)
@@ -136,7 +127,7 @@ fun PredictionsScreen(
                             errorMessage = null
                             try {
                                 predictionData = withContext(Dispatchers.Default) {
-                                    calculatePredictions(chart, language)
+                                    calculatePredictions(context, chart, language)
                                 }
                             } catch (e: Exception) {
                                 errorMessage = e.message ?: StringResources.get(StringKey.PREDICTIONS_CALC_FAILED, language)
@@ -207,9 +198,16 @@ data class PredictionData(
     val currentPeriod: CurrentPeriodAnalysis,
     val lifeAreas: List<LifeAreaPrediction>,
     val activeYogas: List<ActiveYoga>,
+    val karmicPatterns: List<KarmicPatternView>,
     val challengesOpportunities: ChallengesOpportunities,
     val timing: TimingAnalysis,
     val remedies: List<String>
+)
+
+data class KarmicPatternView(
+    val name: String,
+    val description: String,
+    val intensity: Int
 )
 
 data class LifeOverview(
@@ -313,6 +311,13 @@ private fun OverviewTabContent(data: PredictionData) {
         // Life Path Overview
         item {
             LifePathCard(data.lifeOverview)
+        }
+
+        // Karmic Patterns
+        if (data.karmicPatterns.isNotEmpty()) {
+            item {
+                KarmicPatternsCard(data.karmicPatterns)
+            }
         }
 
         // Current Period Analysis
@@ -523,6 +528,83 @@ private fun LifePathCard(overview: LifeOverview) {
                             fontFamily = PoppinsFontFamily,
                     style = MaterialTheme.typography.bodySmall,
                             color = AppTheme.TextSecondary
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun KarmicPatternsCard(patterns: List<KarmicPatternView>) {
+    val language = currentLanguage()
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .vedicCornerMarkers(color = AppTheme.AccentGold),
+        color = AppTheme.CardBackground,
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
+        shadowElevation = 0.dp
+    ) {
+        Column(modifier = Modifier.padding(20.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Outlined.AllInclusive,
+                    contentDescription = null,
+                    tint = AppTheme.AccentGold,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    "Karmic Patterns",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontFamily = CinzelDecorativeFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    color = AppTheme.TextPrimary
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            patterns.forEachIndexed { index, pattern ->
+                if (index > 0) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    HorizontalDivider(color = AppTheme.DividerColor)
+                    Spacer(modifier = Modifier.height(10.dp))
+                }
+                Row(verticalAlignment = Alignment.Top) {
+                    Surface(
+                        color = AppTheme.AccentGold.copy(alpha = 0.14f),
+                        shape = CircleShape
+                    ) {
+                        Text(
+                            text = pattern.intensity.coerceIn(1, 5).toString(),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            color = AppTheme.AccentGold,
+                            fontFamily = SpaceGroteskFamily,
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            text = pattern.name,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = AppTheme.TextPrimary
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = pattern.description,
+                            fontFamily = PoppinsFontFamily,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = AppTheme.TextSecondary,
+                            lineHeight = 20.sp
                         )
                     }
                 }
@@ -1620,19 +1702,122 @@ private fun ErrorState(
 }
 
 // Helper Functions
-private fun calculatePredictions(chart: VedicChart, language: Language): PredictionData {
-    val dashaTimeline = DashaCalculator.calculateDashaTimeline(chart)
-    val yogaAnalysis = YogaCalculator.calculateYogas(chart)
-    val nativeAnalysis = NativeAnalysisCalculator.analyzeNative(chart)
-    val remediesResult = RemediesCalculator.calculateRemedies(chart, language)
+private fun calculatePredictions(context: Context, chart: VedicChart, language: Language): PredictionData {
+    val report = CanonicalInferenceEngine.analyze(context, chart, language)
 
-    val lifeOverview = calculateLifeOverview(chart, dashaTimeline, nativeAnalysis, yogaAnalysis, language)
-    val currentPeriod = calculateCurrentPeriod(chart, dashaTimeline, nativeAnalysis, yogaAnalysis, language)
-    val lifeAreas = calculateLifeAreasPredictions(chart, dashaTimeline, nativeAnalysis, yogaAnalysis, language)
-    val activeYogas = calculateActiveYogas(yogaAnalysis)
-    val challengesOpportunities = calculateChallengesOpportunities(dashaTimeline, yogaAnalysis, language)
-    val timing = calculateTiming(chart, dashaTimeline, language)
-    val remedies = calculateRemedies(dashaTimeline, remediesResult, language)
+    val lifeOverview = LifeOverview(
+        overallPath = report.narratives.overview.overallPath,
+        keyStrengths = report.narratives.overview.keyStrengths,
+        lifeTheme = report.narratives.overview.lifeTheme,
+        spiritualPath = report.narratives.overview.spiritualPath
+    )
+
+    val currentPeriod = CurrentPeriodAnalysis(
+        dashaInfo = report.narratives.currentPeriod.dashaInfo,
+        dashaEffect = report.narratives.currentPeriod.dashaEffect,
+        transitHighlights = report.judgments.currentPeriod.transitActivations.take(5).map { activation ->
+            TransitHighlight(
+                planet = activation.planet,
+                description = activation.summary,
+                impact = ((kotlin.math.abs(activation.score) * 3.0).roundToInt()).coerceIn(1, 10),
+                isPositive = activation.score >= 0
+            )
+        },
+        overallEnergy = report.judgments.currentPeriod.overallEnergy.roundToInt().coerceIn(1, 10),
+        period = report.narratives.currentPeriod.periodLabel
+    )
+
+    val lifeAreas = report.narratives.areas.map { narrative ->
+        val judgment = report.judgments.areas.first { it.area == narrative.area }
+        LifeAreaPrediction(
+            area = narrative.area,
+            rating = (((judgment.netScore + 10.0) / 4.0).roundToInt()).coerceIn(1, 5),
+            shortTerm = narrative.shortTerm,
+            mediumTerm = narrative.mediumTerm,
+            longTerm = narrative.longTerm,
+            keyFactors = (listOf(narrative.headline) + narrative.keyFactors).distinct().take(6),
+            advice = narrative.advice
+        )
+    }
+
+    val activeYogas = report.activeYogas.map { yoga ->
+        ActiveYoga(
+            name = yoga.name,
+            description = yoga.description,
+            strength = ((yoga.strengthPercentage / 20.0).roundToInt()).coerceIn(1, 5),
+            effects = yoga.effects,
+            planets = yoga.planets
+        )
+    }
+
+    val karmicPatterns = report.judgments.karmicPatterns.map { pattern ->
+        KarmicPatternView(
+            name = pattern.name,
+            description = pattern.summary,
+            intensity = pattern.intensity.roundToInt().coerceIn(1, 5)
+        )
+    }
+
+    val challenges = report.judgments.areas
+        .sortedByDescending { it.resistanceScore }
+        .take(3)
+        .map { area ->
+            val narrative = report.narratives.areas.first { it.area == area.area }
+            Challenge(
+                area = area.area.getLocalizedName(language),
+                description = narrative.mediumTerm,
+                severity = area.resistanceScore.roundToInt().coerceIn(1, 5),
+                mitigation = narrative.advice
+            )
+        }
+
+    val opportunities = report.judgments.areas
+        .sortedByDescending { it.netScore }
+        .take(3)
+        .map { area ->
+            val narrative = report.narratives.areas.first { it.area == area.area }
+            val nextSupportive = report.judgments.timing.favorableWindows.firstOrNull { area.area in it.focusAreas }
+            Opportunity(
+                area = area.area.getLocalizedName(language),
+                description = narrative.headline,
+                timing = nextSupportive?.let { "${it.startDate} - ${it.endDate}" } ?: report.narratives.currentPeriod.periodLabel,
+                howToLeverage = narrative.advice
+            )
+        }
+
+    val timing = TimingAnalysis(
+        favorablePeriods = report.judgments.timing.favorableWindows.map { window ->
+            FavorablePeriod(
+                startDate = window.startDate,
+                endDate = window.endDate,
+                reason = window.summary,
+                bestFor = window.focusAreas.map { it.getLocalizedName(language) }
+            )
+        },
+        unfavorablePeriods = report.judgments.timing.challengingWindows.map { window ->
+            UnfavorablePeriod(
+                startDate = window.startDate,
+                endDate = window.endDate,
+                reason = window.summary,
+                avoid = window.focusAreas.map { it.getLocalizedName(language) }
+            )
+        },
+        keyDates = report.judgments.timing.keyDates.map { key ->
+            KeyDate(
+                date = key.date,
+                event = key.event,
+                significance = key.significance,
+                isPositive = key.isPositive
+            )
+        }
+    )
+
+    val remedies = buildList {
+        report.remedies.prioritizedRemedies.take(5).forEach { remedy ->
+            add(listOf(remedy.title, remedy.description, remedy.method).filter { it.isNotBlank() }.joinToString(": "))
+        }
+        addAll(report.remedies.generalRecommendations.take(3))
+    }.distinct()
 
     return PredictionData(
         chart = chart,
@@ -1640,674 +1825,17 @@ private fun calculatePredictions(chart: VedicChart, language: Language): Predict
         currentPeriod = currentPeriod,
         lifeAreas = lifeAreas,
         activeYogas = activeYogas,
-        challengesOpportunities = challengesOpportunities,
+        karmicPatterns = karmicPatterns,
+        challengesOpportunities = ChallengesOpportunities(
+            currentChallenges = challenges,
+            opportunities = opportunities
+        ),
         timing = timing,
         remedies = remedies
     )
 }
 
-private fun calculateLifeOverview(
-    chart: VedicChart,
-    dashaTimeline: DashaCalculator.DashaTimeline,
-    nativeAnalysis: NativeAnalysisResult,
-    yogaAnalysis: YogaAnalysis,
-    language: Language
-): LifeOverview {
-    val ascendant = ZodiacSign.fromLongitude(chart.ascendant)
-    val moonPosition = chart.planetPositions.find { it.planet == Planet.MOON }
-
-    val ascendantPath = getAscendantPath(ascendant, language)
-    val moonPath = getMoonPath(moonPosition?.sign, language)
-    val overallPath = listOf(
-        nativeAnalysis.characterAnalysis.summaryFor(language),
-        StringResources.get(
-            StringKeyPrediction.PRED_PATH_TEMPLATE,
-            language,
-            ascendant.getLocalizedName(language),
-            ascendantPath,
-            moonPosition?.sign?.getLocalizedName(language) ?: StringResources.get(StringKeyPrediction.PRED_CURRENT, language),
-            moonPath
-        )
-    ).joinToString(" ")
-
-    val keyStrengths = buildList {
-        addAll(nativeAnalysis.keyStrengths.take(3).map { StringResources.get(it.trait, language) })
-        addAll(
-            yogaAnalysis.allYogas
-                .filter { it.isAuspicious }
-                .take(3)
-                .map { it.name }
-        )
-    }.distinct().take(5)
-
-    val lifeTheme = nativeAnalysis.characterAnalysis.summaryFor(language)
-    val spiritualPath = listOf(
-        nativeAnalysis.spiritualAnalysis.summaryFor(language),
-        dashaTimeline.currentMahadasha?.planet?.let { planet ->
-            StringResources.get(
-                StringKeyPrediction.PRED_SPIRIT_TEMPLATE,
-                language,
-                getSpiritualPath(moonPosition?.sign, language),
-                planet.getLocalizedName(language)
-            )
-        } ?: StringResources.get(StringKeyPrediction.PRED_SPIRIT_TEMPLATE, language, getSpiritualPath(moonPosition?.sign, language), StringResources.get(StringKeyPrediction.PRED_CURRENT, language))
-    ).joinToString(" ")
-
-    return LifeOverview(
-        overallPath = overallPath,
-        keyStrengths = keyStrengths,
-        lifeTheme = lifeTheme,
-        spiritualPath = spiritualPath
-    )
-}
-
-private fun calculateCurrentPeriod(
-    chart: VedicChart,
-    dashaTimeline: DashaCalculator.DashaTimeline,
-    nativeAnalysis: NativeAnalysisResult,
-    yogaAnalysis: YogaAnalysis,
-    language: Language
-): CurrentPeriodAnalysis {
-    val currentMahadasha = dashaTimeline.currentMahadasha
-    val currentAntardasha = dashaTimeline.currentAntardasha
-    val asOf = dashaTimeline.nowInTimelineZone()
-
-    val dashaInfo = currentMahadasha?.let { md ->
-        val mdName = md.planet.getLocalizedName(language)
-        if (currentAntardasha != null) {
-            val adName = currentAntardasha.planet.getLocalizedName(language)
-            StringResources.get(StringKeyPrediction.PRED_DASHA_INFO_TEMPLATE, language, mdName, adName)
-        } else {
-            StringResources.get(StringKeyPrediction.PRED_MAHADASHA_LABEL, language, mdName)
-        }
-    } ?: StringResources.get(StringKeyPrediction.PRED_DASHA_PERIOD_DEFAULT, language)
-
-    val dashaEffect = currentMahadasha?.let { md ->
-        val mdPos = chart.planetPositions.find { it.planet == md.planet }
-        buildString {
-            append(StringResources.get(StringKeyPrediction.PRED_DASHA_EFFECT_TEMPLATE, language, md.planet.getLocalizedName(language), getDashaEffect(md.planet, language), ""))
-            mdPos?.let {
-                append(" ")
-                append(md.planet.getLocalizedName(language))
-                append(" in ")
-                append(it.sign.getLocalizedName(language))
-                append(" / house ")
-                append(it.house)
-                append(" anchors the period.")
-            }
-        }
-    } ?: nativeAnalysis.characterAnalysis.summaryFor(language)
-
-    val highlightedPlanets = dashaTimeline.getActiveDashaLords(asOf)
-        .map { it.second }
-        .distinct()
-        .mapNotNull { planet -> chart.planetPositions.find { it.planet == planet } }
-        .ifEmpty { chart.planetPositions.sortedByDescending { scorePlanetProminence(it, yogaAnalysis) }.take(3) }
-
-    val transitHighlights = highlightedPlanets.take(5).map { pos ->
-        val impact = scorePlanetProminence(pos, yogaAnalysis)
-        TransitHighlight(
-            planet = pos.planet,
-            description = buildPlanetHighlightDescription(pos, language),
-            impact = impact,
-            isPositive = impact >= 6
-        )
-    }
-
-    val positiveYogaWeight = yogaAnalysis.allYogas.count { it.isAuspicious }.coerceAtMost(10)
-    val negativeYogaWeight = yogaAnalysis.allYogas.count { !it.isAuspicious }.coerceAtMost(10)
-    val overallEnergy = (((nativeAnalysis.overallScore / 20.0) * 1.2) + (positiveYogaWeight * 0.15) - (negativeYogaWeight * 0.1))
-        .toInt()
-        .coerceIn(1, 10)
-
-    val period = currentMahadasha?.let { md ->
-        val remainingYears = md.getRemainingYears(asOf)
-        StringResources.get(StringKeyPrediction.PRED_YEARS_REMAINING, language, remainingYears)
-    } ?: ""
-
-    return CurrentPeriodAnalysis(
-        dashaInfo = dashaInfo,
-        dashaEffect = dashaEffect,
-        transitHighlights = transitHighlights,
-        overallEnergy = overallEnergy,
-        period = period
-    )
-}
-
-private fun calculateLifeAreasPredictions(
-    chart: VedicChart,
-    dashaTimeline: DashaCalculator.DashaTimeline,
-    nativeAnalysis: NativeAnalysisResult,
-    yogaAnalysis: YogaAnalysis,
-    language: Language
-): List<LifeAreaPrediction> {
-    return LifeArea.entries.map { area ->
-        val rating = strengthToRating(areaStrength(area, nativeAnalysis))
-        LifeAreaPrediction(
-            area = area,
-            rating = rating,
-            shortTerm = buildAreaHorizonSummary(area, nativeAnalysis, dashaTimeline, Horizon.SHORT, language),
-            mediumTerm = buildAreaHorizonSummary(area, nativeAnalysis, dashaTimeline, Horizon.MEDIUM, language),
-            longTerm = buildAreaHorizonSummary(area, nativeAnalysis, dashaTimeline, Horizon.LONG, language),
-            keyFactors = buildAreaKeyFactors(area, chart, nativeAnalysis, yogaAnalysis, language),
-            advice = getAdvice(area, language)
-        )
-    }
-}
-
-private fun calculateActiveYogas(yogaAnalysis: YogaAnalysis): List<ActiveYoga> {
-    return yogaAnalysis.allYogas
-        .sortedByDescending { it.strengthPercentage }
-        .take(5)
-        .map { yoga ->
-            ActiveYoga(
-                name = yoga.name,
-                description = yoga.description,
-                strength = ((yoga.strengthPercentage / 20.0).toInt()).coerceIn(1, 5),
-                effects = yoga.effects,
-                planets = yoga.planets
-            )
-        }
-}
-
-private fun calculateChallengesOpportunities(
-    dashaTimeline: DashaCalculator.DashaTimeline,
-    yogaAnalysis: YogaAnalysis,
-    language: Language
-): ChallengesOpportunities {
-    val challenges = yogaAnalysis.allYogas
-        .filter { !it.isAuspicious }
-        .sortedByDescending { it.strengthPercentage }
-        .take(3)
-        .map { yoga ->
-            Challenge(
-                area = yoga.name,
-                description = yoga.description,
-                severity = ((yoga.strengthPercentage / 20.0).toInt()).coerceIn(1, 5),
-                mitigation = yoga.cancellationFactors.firstOrNull()
-                    ?: StringResources.get(StringKeyPrediction.PRED_REMEDY_YOGA, language)
-            )
-        }
-
-    val nextPeriods = dashaTimeline.currentMahadasha?.antardashas
-        ?.filter { it.endDate.isAfter(dashaTimeline.nowInTimelineZone()) }
-        ?.take(6)
-        .orEmpty()
-
-    val opportunities = yogaAnalysis.allYogas
-        .filter { it.isAuspicious }
-        .sortedByDescending { it.strengthPercentage }
-        .take(3)
-        .mapIndexed { index, yoga ->
-            val timing = nextPeriods.getOrNull(index)?.let {
-                "${it.planet.getLocalizedName(language)} period (${it.startDate.toLocalDate()} - ${it.endDate.toLocalDate()})"
-            } ?: yoga.activationPeriod
-            Opportunity(
-                area = yoga.name,
-                description = yoga.description,
-                timing = timing,
-                howToLeverage = yoga.effects
-            )
-        }
-
-    return ChallengesOpportunities(
-        currentChallenges = challenges,
-        opportunities = opportunities
-    )
-}
-
-private fun calculateTiming(
-    chart: VedicChart,
-    dashaTimeline: DashaCalculator.DashaTimeline,
-    language: Language
-): TimingAnalysis {
-    val asOf = dashaTimeline.nowInTimelineZone()
-    val futureAntardashas = dashaTimeline.currentMahadasha?.antardashas
-        ?.filter { it.endDate.isAfter(asOf) }
-        ?.take(8)
-        .orEmpty()
-
-    val favorablePeriods = futureAntardashas
-        .filter { isSupportiveTimingPlanet(it.planet) }
-        .take(3)
-        .map { ad ->
-            FavorablePeriod(
-                startDate = ad.startDate.toLocalDate(),
-                endDate = ad.endDate.toLocalDate(),
-                reason = "${ad.planet.getLocalizedName(language)} antardasha is comparatively supportive for growth, agreements, and forward movement.",
-                bestFor = bestForPlanet(ad.planet, language)
-            )
-        }
-
-    val unfavorablePeriods = futureAntardashas
-        .filterNot { isSupportiveTimingPlanet(it.planet) }
-        .take(3)
-        .map { ad ->
-            UnfavorablePeriod(
-                startDate = ad.startDate.toLocalDate(),
-                endDate = ad.endDate.toLocalDate(),
-                reason = "${ad.planet.getLocalizedName(language)} antardasha may demand caution, discipline, and slower decision cycles.",
-                avoid = avoidForPlanet(ad.planet, language)
-            )
-        }
-
-    val keyDates = dashaTimeline.getUpcomingSandhisWithin(365, asOf)
-        .take(6)
-        .map { sandhi ->
-            KeyDate(
-                date = sandhi.transitionDate.toLocalDate(),
-                event = "${sandhi.fromPlanet.getLocalizedName(language)} → ${sandhi.toPlanet.getLocalizedName(language)} ${sandhi.level.getLocalizedName(language)}",
-                significance = "A dasha transition window that can shift emphasis, priorities, and felt momentum.",
-                isPositive = isSupportiveTimingPlanet(sandhi.toPlanet)
-            )
-        }
-
-    return TimingAnalysis(
-        favorablePeriods = favorablePeriods,
-        unfavorablePeriods = unfavorablePeriods,
-        keyDates = keyDates
-    )
-}
-
-private fun calculateRemedies(
-    dashaTimeline: DashaCalculator.DashaTimeline,
-    remediesResult: RemediesResult,
-    language: Language
-): List<String> {
-    val activePlanet = dashaTimeline.currentMahadasha?.planet
-    val prioritized = remediesResult.prioritizedRemedies.take(5).map { remedy ->
-        listOf(
-            remedy.title,
-            remedy.description,
-            remedy.method
-        ).filter { it.isNotBlank() }.joinToString(": ")
-    }
-    val general = remediesResult.generalRecommendations.take(3)
-    val dashaLead = activePlanet?.let { planet ->
-        listOf(
-            StringResources.get(StringKeyPrediction.PRED_REMEDY_MANTRA, language, planet.getLocalizedName(language)),
-            StringResources.get(StringKeyPrediction.PRED_REMEDY_DONATE, language, planet.getLocalizedName(language))
-        )
-    }.orEmpty()
-    return (dashaLead + prioritized + general).distinct().take(8)
-}
-
-private enum class Horizon { SHORT, MEDIUM, LONG }
-
-private fun areaStrength(area: LifeArea, nativeAnalysis: NativeAnalysisResult): StrengthLevel = when (area) {
-    LifeArea.GENERAL -> strengthFromScore(nativeAnalysis.overallScore)
-    LifeArea.CAREER -> nativeAnalysis.careerAnalysis.careerStrength
-    LifeArea.RELATIONSHIPS -> nativeAnalysis.marriageAnalysis.relationshipStrength
-    LifeArea.HEALTH -> nativeAnalysis.healthAnalysis.ascendantStrength
-    LifeArea.FINANCE -> nativeAnalysis.wealthAnalysis.wealthPotential
-    LifeArea.EDUCATION -> nativeAnalysis.educationAnalysis.academicPotential
-    LifeArea.SPIRITUAL -> nativeAnalysis.spiritualAnalysis.spiritualInclination
-    LifeArea.FAMILY -> nativeAnalysis.marriageAnalysis.relationshipStrength
-    LifeArea.PROPERTY -> nativeAnalysis.wealthAnalysis.wealthPotential
-    LifeArea.FOREIGN -> nativeAnalysis.spiritualAnalysis.spiritualInclination
-}
-
-private fun strengthFromScore(score: Double): StrengthLevel = when {
-    score >= 80.0 -> StrengthLevel.EXCELLENT
-    score >= 65.0 -> StrengthLevel.STRONG
-    score >= 45.0 -> StrengthLevel.MODERATE
-    score >= 30.0 -> StrengthLevel.WEAK
-    else -> StrengthLevel.AFFLICTED
-}
-
-private fun strengthToRating(strength: StrengthLevel): Int = strength.value.coerceIn(1, 5)
-
-private fun buildAreaHorizonSummary(
-    area: LifeArea,
-    nativeAnalysis: NativeAnalysisResult,
-    dashaTimeline: DashaCalculator.DashaTimeline,
-    horizon: Horizon,
-    language: Language
-): String {
-    val base = when (area) {
-        LifeArea.GENERAL -> nativeAnalysis.characterAnalysis.summaryFor(language)
-        LifeArea.CAREER -> nativeAnalysis.careerAnalysis.summaryFor(language)
-        LifeArea.RELATIONSHIPS -> nativeAnalysis.marriageAnalysis.summaryFor(language)
-        LifeArea.HEALTH -> nativeAnalysis.healthAnalysis.summaryFor(language)
-        LifeArea.FINANCE -> nativeAnalysis.wealthAnalysis.summaryFor(language)
-        LifeArea.EDUCATION -> nativeAnalysis.educationAnalysis.summaryFor(language)
-        LifeArea.SPIRITUAL -> nativeAnalysis.spiritualAnalysis.summaryFor(language)
-        LifeArea.FAMILY -> nativeAnalysis.marriageAnalysis.summaryFor(language)
-        LifeArea.PROPERTY -> nativeAnalysis.wealthAnalysis.summaryFor(language)
-        LifeArea.FOREIGN -> nativeAnalysis.spiritualAnalysis.summaryFor(language)
-    }
-    val periodText = when (horizon) {
-        Horizon.SHORT -> dashaTimeline.currentAntardasha?.planet?.getLocalizedName(language)
-            ?: dashaTimeline.currentMahadasha?.planet?.getLocalizedName(language)
-            ?: StringResources.get(StringKeyPrediction.PRED_CURRENT, language)
-        Horizon.MEDIUM -> dashaTimeline.currentMahadasha?.planet?.getLocalizedName(language)
-            ?: StringResources.get(StringKeyPrediction.PRED_CURRENT, language)
-        Horizon.LONG -> dashaTimeline.getNextMahadasha()?.planet?.getLocalizedName(language)
-            ?: dashaTimeline.currentMahadasha?.planet?.getLocalizedName(language)
-            ?: StringResources.get(StringKeyPrediction.PRED_CURRENT, language)
-    }
-    return "$base Active timing emphasis: $periodText."
-}
-
-private fun buildAreaKeyFactors(
-    area: LifeArea,
-    chart: VedicChart,
-    nativeAnalysis: NativeAnalysisResult,
-    yogaAnalysis: YogaAnalysis,
-    language: Language
-): List<String> {
-    val houses = when (area) {
-        LifeArea.GENERAL -> listOf(1)
-        LifeArea.CAREER -> listOf(10, 6, 2)
-        LifeArea.RELATIONSHIPS -> listOf(7, 5, 11)
-        LifeArea.HEALTH -> listOf(1, 6, 8)
-        LifeArea.FINANCE -> listOf(2, 11, 5)
-        LifeArea.EDUCATION -> listOf(4, 5, 9)
-        LifeArea.SPIRITUAL -> listOf(9, 12, 5)
-        LifeArea.FAMILY -> listOf(4, 2)
-        LifeArea.PROPERTY -> listOf(4, 11)
-        LifeArea.FOREIGN -> listOf(9, 12)
-    }
-
-    val factorList = mutableListOf<String>()
-    houses.forEach { house ->
-        val lord = VedicAstrologyUtils.getHouseLord(chart, house)
-        val pos = chart.planetPositions.find { it.planet == lord }
-        if (pos != null) {
-            factorList += "$house house lord ${lord.getLocalizedName(language)} in ${pos.sign.getLocalizedName(language)} / house ${pos.house}"
-        }
-    }
-
-    yogaAnalysis.allYogas
-        .filter { yoga -> yoga.houses.any { it in houses } || yoga.planets.any { planet -> factorList.any { planet.getLocalizedName(language) in it } } }
-        .sortedByDescending { it.strengthPercentage }
-        .take(2)
-        .forEach { factorList += "Yoga: ${it.name}" }
-
-    when (area) {
-        LifeArea.CAREER -> factorList += "Career strength: ${nativeAnalysis.careerAnalysis.careerStrength.displayName}"
-        LifeArea.RELATIONSHIPS -> factorList += "Relationship strength: ${nativeAnalysis.marriageAnalysis.relationshipStrength.displayName}"
-        LifeArea.HEALTH -> factorList += "Health resilience: ${nativeAnalysis.healthAnalysis.ascendantStrength.displayName}"
-        LifeArea.FINANCE -> factorList += "Wealth potential: ${nativeAnalysis.wealthAnalysis.wealthPotential.displayName}"
-        LifeArea.EDUCATION -> factorList += "Academic potential: ${nativeAnalysis.educationAnalysis.academicPotential.displayName}"
-        LifeArea.SPIRITUAL, LifeArea.FOREIGN -> factorList += "Spiritual inclination: ${nativeAnalysis.spiritualAnalysis.spiritualInclination.displayName}"
-        LifeArea.FAMILY -> factorList += "Family/relationship baseline: ${nativeAnalysis.marriageAnalysis.relationshipStrength.displayName}"
-        LifeArea.PROPERTY -> factorList += "Property/asset baseline: ${nativeAnalysis.wealthAnalysis.wealthPotential.displayName}"
-        LifeArea.GENERAL -> factorList += "Overall chart score: ${String.format(Locale.US, "%.1f", nativeAnalysis.overallScore)}"
-    }
-
-    return factorList.distinct().take(5)
-}
-
-private fun buildPlanetHighlightDescription(position: com.astro.vajra.core.model.PlanetPosition, language: Language): String {
-    return "${position.planet.getLocalizedName(language)} in ${position.sign.getLocalizedName(language)} / house ${position.house}. ${getTransitDescription(position.planet, language)}"
-}
-
-private fun scorePlanetProminence(position: com.astro.vajra.core.model.PlanetPosition, yogaAnalysis: YogaAnalysis): Int {
-    var score = 4
-    if (position.house in listOf(1, 4, 5, 7, 9, 10)) score += 2
-    if (position.isRetrograde) score -= 1
-    score += yogaAnalysis.allYogas.count { position.planet in it.planets }.coerceAtMost(3)
-    return score.coerceIn(1, 10)
-}
-
-private fun isSupportiveTimingPlanet(planet: Planet): Boolean = when (planet) {
-    Planet.JUPITER, Planet.VENUS, Planet.MERCURY, Planet.MOON -> true
-    else -> false
-}
-
-private fun bestForPlanet(planet: Planet, language: Language): List<String> = when (planet) {
-    Planet.JUPITER -> listOf(
-        StringResources.get(StringKeyPrediction.PRED_TIMING_JUPITER_BEST_1, language),
-        StringResources.get(StringKeyPrediction.PRED_TIMING_JUPITER_BEST_2, language),
-        StringResources.get(StringKeyPrediction.PRED_TIMING_JUPITER_BEST_3, language)
-    )
-    Planet.VENUS -> listOf(
-        StringResources.get(StringKeyPrediction.PRED_REL_KEY_1, language),
-        StringResources.get(StringKeyPrediction.PRED_FINANCE_KEY_1, language),
-        StringResources.get(StringKeyPrediction.PRED_FAMILY_KEY_1, language)
-    )
-    Planet.MERCURY -> listOf(
-        StringResources.get(StringKeyPrediction.PRED_CAREER_KEY_2, language),
-        StringResources.get(StringKeyPrediction.PRED_EDU_KEY_1, language),
-        StringResources.get(StringKeyPrediction.PRED_FINANCE_KEY_2, language)
-    )
-    else -> listOf(
-        StringResources.get(StringKeyPrediction.PRED_CAREER_KEY_1, language),
-        StringResources.get(StringKeyPrediction.PRED_FAMILY_KEY_2, language),
-        StringResources.get(StringKeyPrediction.PRED_SPIRIT_KEY_1, language)
-    )
-}
-
-private fun avoidForPlanet(planet: Planet, language: Language): List<String> = when (planet) {
-    Planet.SATURN -> listOf(
-        StringResources.get(StringKeyPrediction.PRED_TIMING_SATURN_AVOID_1, language),
-        StringResources.get(StringKeyPrediction.PRED_TIMING_SATURN_AVOID_2, language),
-        StringResources.get(StringKeyPrediction.PRED_TIMING_SATURN_AVOID_3, language)
-    )
-    Planet.MARS -> listOf(
-        StringResources.get(StringKeyPrediction.PRED_HEALTH_KEY_1, language),
-        StringResources.get(StringKeyPrediction.PRED_REL_KEY_2, language),
-        StringResources.get(StringKeyPrediction.PRED_CAREER_KEY_3, language)
-    )
-    else -> listOf(
-        StringResources.get(StringKeyPrediction.PRED_CAREER_KEY_3, language),
-        StringResources.get(StringKeyPrediction.PRED_REL_KEY_3, language),
-        StringResources.get(StringKeyPrediction.PRED_HEALTH_KEY_2, language)
-    )
-}
-
-private fun NativeAnalysisResult.characterSummaryFor(language: Language): String = characterAnalysis.summaryFor(language)
-private fun NativeAnalysisResult.careerSummaryFor(language: Language): String = careerAnalysis.summaryFor(language)
-
-private fun com.astro.vajra.ephemeris.nativeanalysis.CharacterAnalysis.summaryFor(language: Language): String =
-    if (language == Language.NEPALI) summaryNe else summaryEn
-
-private fun com.astro.vajra.ephemeris.nativeanalysis.CareerAnalysis.summaryFor(language: Language): String =
-    if (language == Language.NEPALI) summaryNe else summaryEn
-
-private fun com.astro.vajra.ephemeris.nativeanalysis.MarriageAnalysis.summaryFor(language: Language): String =
-    if (language == Language.NEPALI) summaryNe else summaryEn
-
-private fun com.astro.vajra.ephemeris.nativeanalysis.HealthAnalysis.summaryFor(language: Language): String =
-    if (language == Language.NEPALI) summaryNe else summaryEn
-
-private fun com.astro.vajra.ephemeris.nativeanalysis.WealthAnalysis.summaryFor(language: Language): String =
-    if (language == Language.NEPALI) summaryNe else summaryEn
-
-private fun com.astro.vajra.ephemeris.nativeanalysis.EducationAnalysis.summaryFor(language: Language): String =
-    if (language == Language.NEPALI) summaryNe else summaryEn
-
-private fun com.astro.vajra.ephemeris.nativeanalysis.SpiritualAnalysis.summaryFor(language: Language): String =
-    if (language == Language.NEPALI) summaryNe else summaryEn
-
-private fun getAscendantPath(sign: ZodiacSign, language: Language): String = when (sign) {
-    ZodiacSign.ARIES -> StringResources.get(StringKeyPrediction.PRED_ASC_ARIES, language)
-    ZodiacSign.TAURUS -> StringResources.get(StringKeyPrediction.PRED_ASC_TAURUS, language)
-    ZodiacSign.GEMINI -> StringResources.get(StringKeyPrediction.PRED_ASC_GEMINI, language)
-    ZodiacSign.CANCER -> StringResources.get(StringKeyPrediction.PRED_ASC_CANCER, language)
-    ZodiacSign.LEO -> StringResources.get(StringKeyPrediction.PRED_ASC_LEO, language)
-    ZodiacSign.VIRGO -> StringResources.get(StringKeyPrediction.PRED_ASC_VIRGO, language)
-    ZodiacSign.LIBRA -> StringResources.get(StringKeyPrediction.PRED_ASC_LIBRA, language)
-    ZodiacSign.SCORPIO -> StringResources.get(StringKeyPrediction.PRED_ASC_SCORPIO, language)
-    ZodiacSign.SAGITTARIUS -> StringResources.get(StringKeyPrediction.PRED_ASC_SAGITTARIUS, language)
-    ZodiacSign.CAPRICORN -> StringResources.get(StringKeyPrediction.PRED_ASC_CAPRICORN, language)
-    ZodiacSign.AQUARIUS -> StringResources.get(StringKeyPrediction.PRED_ASC_AQUARIUS, language)
-    ZodiacSign.PISCES -> StringResources.get(StringKeyPrediction.PRED_ASC_PISCES, language)
-}
-
-private fun getMoonPath(sign: ZodiacSign?, language: Language): String = when (sign) {
-    ZodiacSign.ARIES -> StringResources.get(StringKeyPrediction.PRED_MOON_ARIES, language)
-    ZodiacSign.TAURUS -> StringResources.get(StringKeyPrediction.PRED_MOON_TAURUS, language)
-    ZodiacSign.GEMINI -> StringResources.get(StringKeyPrediction.PRED_MOON_GEMINI, language)
-    ZodiacSign.CANCER -> StringResources.get(StringKeyPrediction.PRED_MOON_CANCER, language)
-    ZodiacSign.LEO -> StringResources.get(StringKeyPrediction.PRED_MOON_LEO, language)
-    ZodiacSign.VIRGO -> StringResources.get(StringKeyPrediction.PRED_MOON_VIRGO, language)
-    ZodiacSign.LIBRA -> StringResources.get(StringKeyPrediction.PRED_MOON_LIBRA, language)
-    ZodiacSign.SCORPIO -> StringResources.get(StringKeyPrediction.PRED_MOON_SCORPIO, language)
-    ZodiacSign.SAGITTARIUS -> StringResources.get(StringKeyPrediction.PRED_MOON_SAGITTARIUS, language)
-    ZodiacSign.CAPRICORN -> StringResources.get(StringKeyPrediction.PRED_MOON_CAPRICORN, language)
-    ZodiacSign.AQUARIUS -> StringResources.get(StringKeyPrediction.PRED_MOON_AQUARIUS, language)
-    ZodiacSign.PISCES -> StringResources.get(StringKeyPrediction.PRED_MOON_PISCES, language)
-    else -> StringResources.get(StringKeyPrediction.PRED_MOON_DEFAULT, language)
-}
-
-private fun getLifeTheme(sign: ZodiacSign, language: Language): String = when (sign) {
-    ZodiacSign.ARIES -> StringResources.get(StringKeyPrediction.PRED_THEME_ARIES, language)
-    ZodiacSign.TAURUS -> StringResources.get(StringKeyPrediction.PRED_THEME_TAURUS, language)
-    ZodiacSign.GEMINI -> StringResources.get(StringKeyPrediction.PRED_THEME_GEMINI, language)
-    ZodiacSign.CANCER -> StringResources.get(StringKeyPrediction.PRED_THEME_CANCER, language)
-    ZodiacSign.LEO -> StringResources.get(StringKeyPrediction.PRED_THEME_LEO, language)
-    ZodiacSign.VIRGO -> StringResources.get(StringKeyPrediction.PRED_THEME_VIRGO, language)
-    ZodiacSign.LIBRA -> StringResources.get(StringKeyPrediction.PRED_THEME_LIBRA, language)
-    ZodiacSign.SCORPIO -> StringResources.get(StringKeyPrediction.PRED_THEME_SCORPIO, language)
-    ZodiacSign.SAGITTARIUS -> StringResources.get(StringKeyPrediction.PRED_THEME_SAGITTARIUS, language)
-    ZodiacSign.CAPRICORN -> StringResources.get(StringKeyPrediction.PRED_THEME_CAPRICORN, language)
-    ZodiacSign.AQUARIUS -> StringResources.get(StringKeyPrediction.PRED_THEME_AQUARIUS, language)
-    ZodiacSign.PISCES -> StringResources.get(StringKeyPrediction.PRED_THEME_PISCES, language)
-}
-
-private fun getSpiritualPath(sign: ZodiacSign?, language: Language): String = when (sign) {
-    ZodiacSign.ARIES -> StringResources.get(StringKeyPrediction.PRED_SPIRIT_ARIES, language)
-    ZodiacSign.TAURUS -> StringResources.get(StringKeyPrediction.PRED_SPIRIT_TAURUS, language)
-    ZodiacSign.GEMINI -> StringResources.get(StringKeyPrediction.PRED_SPIRIT_GEMINI, language)
-    ZodiacSign.CANCER -> StringResources.get(StringKeyPrediction.PRED_SPIRIT_CANCER, language)
-    ZodiacSign.LEO -> StringResources.get(StringKeyPrediction.PRED_SPIRIT_LEO, language)
-    ZodiacSign.VIRGO -> StringResources.get(StringKeyPrediction.PRED_SPIRIT_VIRGO, language)
-    ZodiacSign.LIBRA -> StringResources.get(StringKeyPrediction.PRED_SPIRIT_LIBRA, language)
-    ZodiacSign.SCORPIO -> StringResources.get(StringKeyPrediction.PRED_SPIRIT_SCORPIO, language)
-    ZodiacSign.SAGITTARIUS -> StringResources.get(StringKeyPrediction.PRED_SPIRIT_SAGITTARIUS, language)
-    ZodiacSign.CAPRICORN -> StringResources.get(StringKeyPrediction.PRED_SPIRIT_CAPRICORN, language)
-    ZodiacSign.AQUARIUS -> StringResources.get(StringKeyPrediction.PRED_SPIRIT_AQUARIUS, language)
-    ZodiacSign.PISCES -> StringResources.get(StringKeyPrediction.PRED_SPIRIT_PISCES, language)
-    else -> StringResources.get(StringKeyPrediction.PRED_SPIRIT_DEFAULT, language)
-}
-
-private fun getDashaEffect(planet: Planet, language: Language): String = when (planet) {
-    Planet.SUN -> StringResources.get(StringKeyPrediction.PRED_DASHA_SUN, language)
-    Planet.MOON -> StringResources.get(StringKeyPrediction.PRED_DASHA_MOON, language)
-    Planet.MARS -> StringResources.get(StringKeyPrediction.PRED_DASHA_MARS, language)
-    Planet.MERCURY -> StringResources.get(StringKeyPrediction.PRED_DASHA_MERCURY, language)
-    Planet.JUPITER -> StringResources.get(StringKeyPrediction.PRED_DASHA_JUPITER, language)
-    Planet.VENUS -> StringResources.get(StringKeyPrediction.PRED_DASHA_VENUS, language)
-    Planet.SATURN -> StringResources.get(StringKeyPrediction.PRED_DASHA_SATURN, language)
-    Planet.RAHU -> StringResources.get(StringKeyPrediction.PRED_DASHA_RAHU, language)
-    Planet.KETU -> StringResources.get(StringKeyPrediction.PRED_DASHA_KETU, language)
-    else -> StringResources.get(StringKeyPrediction.PRED_DASHA_DEFAULT, language)
-}
-
-private fun getAntardashaEffect(planet: Planet, language: Language): String = when (planet) {
-    Planet.SUN -> StringResources.get(StringKeyPrediction.PRED_AD_SUN, language)
-    Planet.MOON -> StringResources.get(StringKeyPrediction.PRED_AD_MOON, language)
-    Planet.MARS -> StringResources.get(StringKeyPrediction.PRED_AD_MARS, language)
-    Planet.MERCURY -> StringResources.get(StringKeyPrediction.PRED_AD_MERCURY, language)
-    Planet.JUPITER -> StringResources.get(StringKeyPrediction.PRED_AD_JUPITER, language)
-    Planet.VENUS -> StringResources.get(StringKeyPrediction.PRED_AD_VENUS, language)
-    Planet.SATURN -> StringResources.get(StringKeyPrediction.PRED_AD_SATURN, language)
-    Planet.RAHU -> StringResources.get(StringKeyPrediction.PRED_AD_RAHU, language)
-    Planet.KETU -> StringResources.get(StringKeyPrediction.PRED_AD_KETU, language)
-    else -> StringResources.get(StringKeyPrediction.PRED_AD_DEFAULT, language)
-}
-
-private fun getTransitDescription(planet: Planet, language: Language): String = when (planet) {
-    Planet.SUN -> StringResources.get(StringKeyPrediction.PRED_TRANSIT_SUN, language)
-    Planet.MOON -> StringResources.get(StringKeyPrediction.PRED_TRANSIT_MOON, language)
-    Planet.MARS -> StringResources.get(StringKeyPrediction.PRED_TRANSIT_MARS, language)
-    Planet.MERCURY -> StringResources.get(StringKeyPrediction.PRED_TRANSIT_MERCURY, language)
-    Planet.JUPITER -> StringResources.get(StringKeyPrediction.PRED_TRANSIT_JUPITER, language)
-    Planet.VENUS -> StringResources.get(StringKeyPrediction.PRED_TRANSIT_VENUS, language)
-    Planet.SATURN -> StringResources.get(StringKeyPrediction.PRED_TRANSIT_SATURN, language)
-    Planet.RAHU -> StringResources.get(StringKeyPrediction.PRED_TRANSIT_RAHU, language)
-    Planet.KETU -> StringResources.get(StringKeyPrediction.PRED_TRANSIT_KETU, language)
-    else -> StringResources.get(StringKeyPrediction.PRED_TRANSIT_DEFAULT, language)
-}
-
-private fun getShortTermPrediction(area: LifeArea, language: Language): String = when (area) {
-    LifeArea.CAREER -> StringResources.get(StringKeyPrediction.PRED_CAREER_SHORT, language)
-    LifeArea.FINANCE -> StringResources.get(StringKeyPrediction.PRED_FINANCE_SHORT, language)
-    LifeArea.RELATIONSHIPS -> StringResources.get(StringKeyPrediction.PRED_REL_SHORT, language)
-    LifeArea.HEALTH -> StringResources.get(StringKeyPrediction.PRED_HEALTH_SHORT, language)
-    LifeArea.EDUCATION -> StringResources.get(StringKeyPrediction.PRED_EDU_SHORT, language)
-    LifeArea.FAMILY -> StringResources.get(StringKeyPrediction.PRED_FAMILY_SHORT, language)
-    LifeArea.SPIRITUAL -> StringResources.get(StringKeyPrediction.PRED_SPIRIT_SHORT, language)
-    else -> StringResources.get(StringKeyPrediction.PRED_CAREER_SHORT, language)
-}
-
-private fun getMediumTermPrediction(area: LifeArea, language: Language): String = when (area) {
-    LifeArea.CAREER -> StringResources.get(StringKeyPrediction.PRED_CAREER_MED, language)
-    LifeArea.FINANCE -> StringResources.get(StringKeyPrediction.PRED_FINANCE_MED, language)
-    LifeArea.RELATIONSHIPS -> StringResources.get(StringKeyPrediction.PRED_REL_MED, language)
-    LifeArea.HEALTH -> StringResources.get(StringKeyPrediction.PRED_HEALTH_MED, language)
-    LifeArea.EDUCATION -> StringResources.get(StringKeyPrediction.PRED_EDU_MED, language)
-    LifeArea.FAMILY -> StringResources.get(StringKeyPrediction.PRED_FAMILY_MED, language)
-    LifeArea.SPIRITUAL -> StringResources.get(StringKeyPrediction.PRED_SPIRIT_MED, language)
-    else -> StringResources.get(StringKeyPrediction.PRED_CAREER_MED, language)
-}
-
-private fun getLongTermPrediction(area: LifeArea, language: Language): String = when (area) {
-    LifeArea.CAREER -> StringResources.get(StringKeyPrediction.PRED_CAREER_LONG, language)
-    LifeArea.FINANCE -> StringResources.get(StringKeyPrediction.PRED_FINANCE_LONG, language)
-    LifeArea.RELATIONSHIPS -> StringResources.get(StringKeyPrediction.PRED_REL_LONG, language)
-    LifeArea.HEALTH -> StringResources.get(StringKeyPrediction.PRED_HEALTH_LONG, language)
-    LifeArea.EDUCATION -> StringResources.get(StringKeyPrediction.PRED_EDU_LONG, language)
-    LifeArea.FAMILY -> StringResources.get(StringKeyPrediction.PRED_FAMILY_LONG, language)
-    LifeArea.SPIRITUAL -> StringResources.get(StringKeyPrediction.PRED_SPIRIT_LONG, language)
-    else -> StringResources.get(StringKeyPrediction.PRED_CAREER_LONG, language)
-}
-
-private fun getKeyFactors(area: LifeArea, language: Language): List<String> = when (area) {
-    LifeArea.CAREER -> listOf(
-        StringResources.get(StringKeyPrediction.PRED_CAREER_KEY_1, language),
-        StringResources.get(StringKeyPrediction.PRED_CAREER_KEY_2, language),
-        StringResources.get(StringKeyPrediction.PRED_CAREER_KEY_3, language)
-    )
-    LifeArea.FINANCE -> listOf(
-        StringResources.get(StringKeyPrediction.PRED_FINANCE_KEY_1, language),
-        StringResources.get(StringKeyPrediction.PRED_FINANCE_KEY_2, language),
-        StringResources.get(StringKeyPrediction.PRED_FINANCE_KEY_3, language)
-    )
-    LifeArea.RELATIONSHIPS -> listOf(
-        StringResources.get(StringKeyPrediction.PRED_REL_KEY_1, language),
-        StringResources.get(StringKeyPrediction.PRED_REL_KEY_2, language),
-        StringResources.get(StringKeyPrediction.PRED_REL_KEY_3, language)
-    )
-    LifeArea.HEALTH -> listOf(
-        StringResources.get(StringKeyPrediction.PRED_HEALTH_KEY_1, language),
-        StringResources.get(StringKeyPrediction.PRED_HEALTH_KEY_2, language),
-        StringResources.get(StringKeyPrediction.PRED_HEALTH_KEY_3, language)
-    )
-    LifeArea.EDUCATION -> listOf(
-        StringResources.get(StringKeyPrediction.PRED_EDU_KEY_1, language),
-        StringResources.get(StringKeyPrediction.PRED_EDU_KEY_2, language),
-        StringResources.get(StringKeyPrediction.PRED_EDU_KEY_3, language)
-    )
-    LifeArea.FAMILY -> listOf(
-        StringResources.get(StringKeyPrediction.PRED_FAMILY_KEY_1, language),
-        StringResources.get(StringKeyPrediction.PRED_FAMILY_KEY_2, language),
-        StringResources.get(StringKeyPrediction.PRED_FAMILY_KEY_3, language)
-    )
-    LifeArea.SPIRITUAL -> listOf(
-        StringResources.get(StringKeyPrediction.PRED_SPIRIT_KEY_1, language),
-        StringResources.get(StringKeyPrediction.PRED_SPIRIT_KEY_2, language),
-        StringResources.get(StringKeyPrediction.PRED_SPIRIT_KEY_3, language)
-    )
-    else -> listOf(
-        StringResources.get(StringKeyPrediction.PRED_CAREER_KEY_1, language),
-        StringResources.get(StringKeyPrediction.PRED_CAREER_KEY_2, language),
-        StringResources.get(StringKeyPrediction.PRED_CAREER_KEY_3, language)
-    )
-}
-
-private fun getAdvice(area: LifeArea, language: Language): String = when (area) {
-    LifeArea.CAREER -> StringResources.get(StringKeyPrediction.PRED_CAREER_ADVICE, language)
-    LifeArea.FINANCE -> StringResources.get(StringKeyPrediction.PRED_FINANCE_ADVICE, language)
-    LifeArea.RELATIONSHIPS -> StringResources.get(StringKeyPrediction.PRED_REL_ADVICE, language)
-    LifeArea.HEALTH -> StringResources.get(StringKeyPrediction.PRED_HEALTH_ADVICE, language)
-    LifeArea.EDUCATION -> StringResources.get(StringKeyPrediction.PRED_EDU_ADVICE, language)
-    LifeArea.FAMILY -> StringResources.get(StringKeyPrediction.PRED_FAMILY_ADVICE, language)
-    LifeArea.SPIRITUAL -> StringResources.get(StringKeyPrediction.PRED_SPIRIT_ADVICE, language)
-    else -> StringResources.get(StringKeyPrediction.PRED_CAREER_ADVICE, language)
-}
+// Remaining UI helpers
 
 private fun predictionDateFormatter(language: Language, pattern: String): DateTimeFormatter {
     val locale = if (language == Language.NEPALI) Locale("ne", "NP") else Locale.ENGLISH
