@@ -1,551 +1,1409 @@
-# AstroVajra Neo-Vedic Design System Report
+# Neo-Vedic Design System
 
-## Document intent and scope
+## Complete Implementation Guide for Android & Web
 
-This document captures the current Neo-Vedic design system implementation in AstroVajra, with a special focus on the primary user-facing flows you mentioned:
-
-- Home tab
-- Insights tab
-- Birth Chart screen
-- Yogas
-- Predictions
-- Matchmaking
-- And broader adoption across other analysis screens
-
-It is written as an implementation report (what exists now), not just a guideline.
+**Version:** 1.0  
+**Design Language:** Ethereal Vedic Grid / Neo-Vedic Minimalist  
+**Platforms:** Android (Jetpack Compose), Web (CSS/HTML)  
+**Last Updated:** 2024
 
 ---
 
-## Core design language
+## Table of Contents
 
-The design language is explicitly named in code comments as:
-
-- `Ethereal Vedic Grid`
-- `Neo-Vedic Minimalist`
-
-The visual identity aims for:
-
-- Parchment-like backgrounds (vellum/paper tones)
-- Ink-like text/accent primaries (cosmic indigo)
-- Gold accents for sacred/highlight meaning
-- Flat surfaces with very low/no elevation
-- Sharp geometry (2dp corner radii in tokens)
-- Hairline borders and divider lines
-- Data-forward typography and glyph-heavy cards
-
-Primary source files:
-
-- `app/src/main/java/com/astro/vajra/ui/theme/Color.kt`
-- `app/src/main/java/com/astro/vajra/ui/theme/AppTheme.kt`
-- `app/src/main/java/com/astro/vajra/ui/theme/Theme.kt`
-- `app/src/main/java/com/astro/vajra/ui/theme/Type.kt`
-- `app/src/main/java/com/astro/vajra/ui/theme/DesignTokens.kt`
+1. [Design Philosophy](#design-philosophy)
+2. [Color System](#color-system)
+3. [Typography](#typography)
+4. [Spacing & Layout](#spacing--layout)
+5. [Shapes & Borders](#shapes--borders)
+6. [Elevation & Depth](#elevation--depth)
+7. [Components](#components)
+8. [Motion & Animation](#motion--animation)
+9. [Accessibility](#accessibility)
+10. [Localization](#localization)
+11. [Implementation Guide](#implementation-guide)
 
 ---
 
-## Token system
+## Design Philosophy
 
-### 1) Color tokens (raw palette)
+### Core Principles
 
-From `Color.kt`:
+The Neo-Vedic Design System embodies a **"Ethereal Vedic Grid"** aesthetic that merges ancient Vedic wisdom with modern minimalism:
 
-- Cosmic indigo family
-  - `CosmicIndigo` `#1A233A`
-  - `CosmicIndigoLight` `#2D3654`
-  - `CosmicIndigoDark` `#0F1520`
-- Parchment family
-  - `Vellum` `#F2EFE9`
-  - `PressedPaper` `#EBE7DE`
-  - `PaperHover` `#E0DCCF`
-  - `PaperDark` `#D8D3C8`
-- Gold family
-  - `VedicGold` `#C5A059`
-  - `VedicGoldLight` `#D4B574`
-  - `VedicGoldDark` `#A88840`
-  - `VedicGoldSubtle` (10% alpha)
-- Mars red family
-  - `MarsRed` `#B85C5C`
-  - `MarsRedLight` `#CF7A7A`
-  - `MarsRedDark` `#943E3E`
-  - `MarsRedSubtle` (5% alpha)
-- Slate text family
-  - `SlateMuted` `#747985`
-  - `SlateLight` `#8E94A0`
-  - `SlateDark` `#5A6070`
-- Border family
-  - `BorderSubtle` `#C8C4BA`
-  - `BorderStrong` `#A9A598`
+1. **Sacred Geometry** - Sharp 2dp corners, L-shaped corner markers, grid-based layouts
+2. **Parchment & Ink** - Warm vellum backgrounds with cosmic indigo text (ink-on-paper feel)
+3. **Gold Accents** - Vedic gold for sacred/highlight moments
+4. **Flat Surfaces** - Zero elevation, hairline borders for depth
+5. **Data-Forward** - Typography-driven, glyph-heavy cards for dense information
+6. **Bilingual Ready** - Designed for English and Nepali (Devanagari) from the ground up
 
-Dark counterparts:
+### Visual Identity Keywords
 
-- `DarkVellum`, `DarkPaper`, `DarkPaperHover`
-- `DarkBorderSubtle`, `DarkBorderStrong`
-- `DarkSlateMuted`
-
-### 2) Semantic theme colors
-
-`AppThemeColors` in `AppTheme.kt` defines semantic color slots for:
-
-- surfaces/backgrounds
-- accents
-- text tiers
-- borders/dividers
-- chips/buttons
-- status states
-- chart colors
-- planet colors
-- nav colors
-- bottom-sheet colors
-- prediction card colors
-- life area colors
-- utility surfaces (`InputBackground`, `DialogBackground`, `ScrimColor`)
-
-Two concrete sets:
-
-- `LightAppThemeColors`
-- `DarkAppThemeColors`
-
-Theme access pattern:
-
-- Composition-local: `LocalAppThemeColors`
-- App accessor object: `AppTheme.current` and property aliases
-
-### 3) Material3 bridge
-
-`Theme.kt` maps Neo-Vedic palette to Material3 `lightColorScheme` and `darkColorScheme`.
-
-Also updates system bars at runtime:
-
-- status bar color from theme screen background
-- nav bar color from theme nav background
-- icon luminance toggled by dark/light
-
-Applied from app root in `MainActivity.kt` via `AstroVajraTheme(darkTheme = useDarkTheme)`.
-
-### 4) Spacing, shape, border, elevation tokens
-
-From `DesignTokens.kt` (`NeoVedicTokens`):
-
-- spacing: `4, 8, 10, 14, 16, 20, 24dp`
-- card/chip geometry: `2dp` corners for card/element/chip
-- borders: `1dp` and `0.5dp`
-- elevation: `0dp` for card and surfaces (intentional flatness)
-- top bar paddings/icon size
-- content section inset defaults
-- dense row paddings for data/table-like UIs
-- timeline connector and list-item sizing
-
-### 5) Typography tokens
-
-From `Type.kt`:
-
-- Display font: `CinzelDecorativeFamily`
-- Serif accent font: `CormorantGaramondFamily`
-- Data/tech font: `SpaceGroteskFamily`
-- Transitional primary UI font: `PoppinsFontFamily`
-
-Material Typography setup:
-
-- display styles use Cinzel
-- headline/title/body/label currently use Poppins for readability and migration safety
-
-Additional aliases:
-
-- `NeoVedicTypeScale` semantic text aliases
-- `NeoVedicFontSizes` centralized `sp` constants used throughout revamped screens
-
-Important migration note embedded in code:
-
-- Poppins is intentionally kept for backward compatibility while revamp continues.
+- Ethereal
+- Minimalist
+- Sacred
+- Data-dense
+- Flat
+- Sharp
+- Warm
+- Cosmic
 
 ---
 
-## Primitive component layer
+## Color System
 
-Main primitive kit lives in `NeoVedicPrimitives.kt`.
+### Primary Palette
 
-### Implemented primitives
+#### Light Theme - "Vellum Parchment"
 
-- `NeoVedicPageHeader`
-  - full-width flat header
-  - optional back/action
-  - title + optional subtitle/subtitle slot
-  - border and status bar padding
-- `NeoVedicStatusPill`
-- `NeoVedicTimelineSectionHeader`
-- `NeoVedicStatRow`
-- `NeoVedicTimelineItem`
-- `NeoVedicEphemerisDateHeader`
-- `NeoVedicEphemerisTransitItem`
-- `NeoVedicStrengthIndicator`
-- `NeoVedicPlanetCard`
-- `NeoVedicSummaryStatCard`
-- `NeoVedicSectionDivider`
-- `NeoVedicEmptyState`
-- `Modifier.vedicCornerMarkers(...)`
+| Token | Value | Usage |
+|-------|-------|-------|
+| `CosmicIndigo` | `#1A233A` | Primary text, primary actions |
+| `CosmicIndigoLight` | `#2D3654` | Secondary text |
+| `CosmicIndigoDark` | `#0F1520` | Dark backgrounds |
+| `Vellum` | `#F2EFE9` | Screen background |
+| `PressedPaper` | `#EBE7DE` | Card backgrounds |
+| `PaperHover` | `#E0DCCF` | Hover states |
+| `PaperDark` | `#D8D3C8` | Elevated surfaces |
 
-These are the key shared abstractions that make the style reusable across many feature screens.
+#### Dark Theme - "Deep Cosmic Night"
 
-### Tab primitives
+| Token | Value | Usage |
+|-------|-------|-------|
+| `DarkVellum` | `#1A1E2E` | Screen background |
+| `DarkPaper` | `#232840` | Card backgrounds |
+| `DarkPaperHover` | `#2D3352` | Hover states |
+| `DarkBorderSubtle` | `#3A3F55` | Subtle borders |
+| `DarkBorderStrong` | `#4A5070` | Strong borders |
+| `DarkSlateMuted` | `#7A7E8A` | Muted text |
 
-From `ModernTabRow.kt`:
+### Accent Colors
 
-- `ModernPillTabRow` (chip-based tab navigation)
-- `ModernScrollableTabRow`
-- `CompactChipTabs`
-- `SegmentedControlTabs`
-- wrapper aliases (`NeoVedicFeatureTabs`, `NeoVedicChoicePill`, `NeoVedicNavItem`)
+| Token | Light Value | Dark Value | Usage |
+|-------|-------------|------------|-------|
+| `VedicGold` | `#C5A059` | `#D4B574` | Sacred highlights, Jupiter |
+| `VedicGoldLight` | `#D4B574` | `#E5C88C` | Gold accents |
+| `VedicGoldDark` | `#A88840` | `#9A6A14` | Dark gold |
+| `MarsRed` | `#B85C5C` | `#CF7A7A` | Malefic indicators, errors |
+| `MarsRedLight` | `#CF7A7A` | `#DFB1B1` | Light red |
+| `MarsRedDark` | `#943E3E` | `#943E3E` | Dark red |
 
-Visual behavior:
+### Semantic Colors
 
-- selected tab uses tinted accent background
-- unselected uses chip background
-- smooth color transitions and auto-scroll to selected tab
+#### Status Colors
 
----
+| Status | Light | Dark | Usage |
+|--------|-------|------|-------|
+| Success | `#2E7D32` | `#86D997` | Positive states |
+| Warning | `#9A6A14` | `#D4B574` | Caution states |
+| Error | `#B85C5C` | `#CF7A7A` | Error states |
+| Info | `#3670B0` | `#7EAAE0` | Information |
 
-## App shell and navigation styling
+#### Border Colors
 
-From `MainScreen.kt`:
+| Token | Light | Dark | Usage |
+|-------|-------|------|-------|
+| `BorderSubtle` | `#C8C4BA` | `#3A3F55` | Subtle dividers |
+| `BorderStrong` | `#A9A598` | `#4A5070` | Card borders |
 
-- Top shell (`NeoVedicTopBar`)
-  - flat parchment surface
-  - ASTROSTORM wordmark in Cinzel
-  - hairline bottom border
-  - profile switcher on right
-- Bottom nav (`NeoVedicBottomNavigation`)
-  - hairline top border
-  - uppercase Space Grotesk labels
-  - tinted selected indicator (`NavIndicator`)
-  - no heavy elevation
-- Content transitions
-  - tab-level `Crossfade`
-- Export feedback
-  - themed snackbar colors mapped to success/error/exporting state
+### Planet Colors (Traditional Vedic)
 
----
+| Planet | Color | Hex |
+|--------|-------|-----|
+| Sun | Warm Amber | `#D2691E` |
+| Moon | Silver Grey | `#8C8F96` |
+| Mars | Mars Red | `#B85C5C` |
+| Mercury | Forest Green | `#4A8B5E` |
+| Jupiter | Vedic Gold | `#C5A059` |
+| Venus | Royal Purple | `#9370DB` |
+| Saturn | Royal Blue | `#4169E1` |
+| Rahu | Smoky Indigo | `#5C5C8A` |
+| Ketu | Earthy Brown | `#8B6B5C` |
 
-## Screen-level implementation report
+### Feature Accent Colors
 
-## Home tab (major reference implementation)
+| Feature | Background | Foreground |
+|---------|------------|------------|
+| Orange | `#F2E3C9` | `#8D672A` |
+| Purple | `#E4E0D8` | `#525C78` |
+| Green | `#E3EBE1` | `#3F6444` |
+| Blue | `#E1E4E8` | `#2D3654` |
+| Red | `#F0DCDC` | `#943E3E` |
+| Amber | `#F0E1C3` | `#87622A` |
+| Teal | `#DFE7E4` | `#355F5C` |
+| Indigo | `#E0E2E8` | `#3B4563` |
+| Cyan | `#DFE5E6` | `#3A5D65` |
+| Pink | `#EBDCDF` | `#7D4D59` |
 
-File: `app/src/main/java/com/astro/vajra/ui/screen/main/HomeTab.kt`
+### CSS Custom Properties (Web)
 
-High-level structure:
+```css
+:root {
+    /* Core Palette */
+    --primary: #1A233A;
+    --primary-dark: #0F1520;
+    --primary-rgb: 26, 35, 58;
+    --on-primary: #F2EFE9;
+    
+    --secondary: #C5A059;
+    --on-secondary: #1A233A;
+    
+    --tertiary: #B85C5C;
+    --on-tertiary: #FFFFFF;
+    
+    --background: #F2EFE9;
+    --on-background: #1A233A;
+    --surface: #EBE7DE;
+    --on-surface: #1A233A;
+    --surface-variant: #E0DCCF;
+    --on-surface-variant: #5A6070;
+    
+    --outline: #A9A598;
+    --outline-variant: #C8C4BA;
+    
+    /* Geometry */
+    --radius-xs: 2px;
+    --radius-sm: 2px;
+    --radius-md: 2px;
+    --radius-lg: 2px;
+    --radius-xl: 2px;
+    --radius-full: 9999px;
+    
+    /* Spacing */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 10px;
+    --space-lg: 16px;
+    --space-xl: 24px;
+}
 
-- Hero dasha card
-- 2x2 quick action bento grid
-- Today snapshot strip (Panchanga + Transits)
-- Category cards for many feature clusters
+.dark-theme {
+    --primary: #D6DEEE;
+    --background: #121825;
+    --surface: #1A2234;
+    --surface-variant: #242E46;
+    /* ... dark theme overrides */
+}
+```
 
-Notable design details:
+### Kotlin/Compose Color Objects (Android)
 
-- Dedicated `HomeDesignTokens` layered on top of `NeoVedicTokens`
-- L-shaped corner marker motif (local modifier implementation)
-- Strong typography hierarchy:
-  - uppercase Space Grotesk micro-labels
-  - Cinzel for ritual/primary headings
-  - Poppins for readable body copy
-- Flat surfaces, sharp corners, hairline borders
-- Accent color per feature category and per planet
-- Motion:
-  - expanding categories (`AnimatedVisibility`)
-  - icon rotation for expand state
-  - animated content sizing
-- Empty state includes geometric icon container and outlined CTA
+```kotlin
+// Color.kt
+val CosmicIndigo = Color(0xFF1A233A)
+val Vellum = Color(0xFFF2EFE9)
+val VedicGold = Color(0xFFC5A059)
+val MarsRed = Color(0xFFB85C5C)
+val BorderSubtle = Color(0xFFC8C4BA)
+val BorderStrong = Color(0xFFA9A598)
 
-System significance:
+// AppTheme.kt
+data class AppThemeColors(
+    val ScreenBackground: Color,
+    val CardBackground: Color,
+    val AccentPrimary: Color,
+    val AccentGold: Color,
+    val TextPrimary: Color,
+    val TextMuted: Color,
+    val BorderColor: Color,
+    // ... more properties
+)
 
-- Home is one of the clearest demonstrations of the Neo-Vedic language in one place.
-
-## Insights tab (second major reference implementation)
-
-File: `app/src/main/java/com/astro/vajra/ui/screen/main/InsightsTab.kt`
-
-Architecture and states:
-
-- Explicit state machine handling:
-  - loading skeleton
-  - error screen
-  - partial error banner
-  - success content
-  - empty state
-- Time-period segmented model:
-  - Today, Tomorrow, Weekly
-
-Visual implementation highlights:
-
-- Same flat, bordered card language
-- Uppercase Space Grotesk section headers with letter spacing
-- Cinzel used for major card headlines and themed moments
-- Pull-quote style cards with vertical accent stripe
-- Data visualizations:
-  - energy dot grid
-  - dasha progress bars
-  - weekly energy bars
-  - transit strength dot clusters
-- Expanded cards with animated expand/collapse
-- Strong semantic color coding:
-  - success/warning/error/planet/life-area tokens
-
-System significance:
-
-- Insights operationalizes the design system for dense, mixed-content analytics.
-
-## Birth Chart screen
-
-Entry: `app/src/main/java/com/astro/vajra/ui/screen/BirthChartScreen.kt`
-
-Delegated main content:
-
-- `ChartTabContent` in `app/src/main/java/com/astro/vajra/ui/screen/chartdetail/tabs/ChartTabContent.kt`
-
-Design behavior:
-
-- Uses `NeoVedicPageHeader`
-- Uses `NeoVedicEmptyState` for null chart case
-- Chart detail cards are flat, sharp, bordered, expandable
-- Divisional chart selector implemented as chip pills
-- Uses chart-specific theme adapter (`ChartDetailColors`) to remain theme-aware
-- Includes iconography + data tables for planetary/house/birth/astronomical info
-- Full-screen chart modal and detail dialogs preserve same color intent
-
-Implementation note:
-
-- Chart details layer reuses some distinct accent aliases (e.g., `AccentPurple`) that map to semantic theme colors.
-
-## Yogas screen
-
-File: `app/src/main/java/com/astro/vajra/ui/screen/yogas/YogasScreenRedesigned.kt`
-
-Design characteristics:
-
-- Uses `NeoVedicPageHeader`
-- Summary card with corner markers and gradient accent wash
-- Category filter chips with selected-state tinting
-- Expandable yoga cards with:
-  - category badges
-  - strength badges and progress bars
-  - planet chips and house data
-  - effects and optional deep-analysis summary
-- Strong usage of category-color semantics and auspicious indicators
-- Empty state via `NeoVedicEmptyState`
-
-System significance:
-
-- Good example of balancing decorative sacred cues with information density.
-
-## Predictions screen
-
-File: `app/src/main/java/com/astro/vajra/ui/screen/PredictionsScreen.kt`
-
-Interaction model:
-
-- Header + tabbed sections:
-  - Overview
-  - Life Areas
-  - Timing
-  - Remedies
-- Tab transitions via `AnimatedContent` slide directions
-
-Design implementation:
-
-- Uses `ModernPillTabRow`
-- Broad usage of flat card system with semantic accent per content type
-- Overview card modules:
-  - life path
-  - current period
-  - active yogas summary
-  - challenges/opportunities
-  - quick life area ratings
-- Timing modules:
-  - favorable periods
-  - caution periods
-  - important dates
-- Remedies module with numbered treatment items
-- Uses `NeoVedicEmptyState` for no chart and themed loading/error states
-
-Data implementation note:
-
-- Prediction content includes deterministic templates plus some randomized placeholders in current implementation (e.g., mock-style strength/impact values), but visual system is consistent.
-
-## Matchmaking screen
-
-File: `app/src/main/java/com/astro/vajra/ui/screen/matchmaking/MatchmakingScreen.kt`
-Support components: `app/src/main/java/com/astro/vajra/ui/screen/matchmaking/MatchmakingComponents.kt`
-
-Design characteristics:
-
-- Uses `NeoVedicPageHeader`
-- Profile selection module with dual cards and heart/connection indicator
-- Circular compatibility score hero with animated progress ring
-- Horizontal quick insight chips
-- Pill-tabbed detail sections:
-  - overview
-  - gunas
-  - doshas
-  - nakshatras
-  - remedies
-- Heavy use of semantic status badges and bordered cards
-- Bottom sheet profile selector styled to same palette and shape system
-- Includes disclaimers/info panels in low-alpha status tints
-
-Interaction details:
-
-- Haptics on key actions
-- Animated scale/rotation/progress/visibility transitions
-
-Implementation nuance:
-
-- Some helper colors in `MatchmakingComponents.kt` use legacy constants (`SuccessDark`, `MarsRed`) directly, while most UI uses `AppTheme` semantic colors.
+val LightAppThemeColors = AppThemeColors(/* ... */)
+val DarkAppThemeColors = AppThemeColors(/* ... */)
+```
 
 ---
 
-## Broader adoption across "and so on" screens
+## Typography
 
-The design system is not limited to the six areas above.
+### Font Families
 
-Observed from code search:
+| Purpose | Font Family | Usage |
+|---------|-------------|-------|
+| Display/Headings | `Cinzel Decorative` | Screen titles, logotype, dramatic headers |
+| Serif Accent | `Cormorant Garamond` | Decorative headings, quote moments |
+| Tech/Data | `Space Grotesk` | Degrees, nakshatras, technical labels, navigation |
+| Primary UI | `Poppins` | Body text, cards, readable content |
+| Devanagari Fallback | `Noto Sans Devanagari` | Nepali language support |
 
-- `NeoVedicPageHeader` appears in 58 locations across many feature screens.
-- `ModernPillTabRow` appears in 33 locations.
-- `vedicCornerMarkers` is used widely across dasha, varga, transit, nakshatra, yoga, predictions, matchmaking, and home surfaces.
+### Font Weights
 
-Representative additional screen families already using Neo-Vedic patterns:
+| Weight | Value | Usage |
+|--------|-------|-------|
+| Light | 300 | Secondary text, large displays |
+| Regular | 400 | Body text |
+| Medium | 500 | Labels, buttons |
+| SemiBold | 600 | Headlines, emphasis |
+| Bold | 700 | Titles, strong emphasis |
+| ExtraBold | 800 | Feature titles |
 
-- Dasha suite (`Vimsottari`, `Yogini`, `Chara`, `Ashtottari`, `Kalachakra`, `Shoola`, `Drig`, `DashaSandhi`)
-- Divisional and varga suites (`DivisionalCharts`, `Shodashvarga`, `Ashtakavarga`)
-- Transit and timing suites (`GocharaVedha`, `AshtavargaTransit`, `KakshaTransit`, `UpachayaTransit`)
-- Advanced analysis (`Argala`, `BhriguBindu`, `JaiminiKaraka`, `Saptamsa`, `Avastha`, `Maraka`, `Badhaka`, `IshtaKashtaPhala`, etc.)
+### Type Scale (Android - sp)
 
-This confirms a broad ongoing rollout, not just isolated redesigns.
+| Style | Size | Line Height | Letter Spacing | Font |
+|-------|------|-------------|----------------|------|
+| Display Large | 40sp | 48sp | -0.5sp | Cinzel Decorative Bold |
+| Display Medium | 32sp | 40sp | -0.25sp | Cinzel Decorative Bold |
+| Display Small | 28sp | 36sp | 0sp | Cinzel Decorative Regular |
+| Headline Large | 24sp | 30sp | 0sp | Poppins SemiBold |
+| Headline Medium | 20sp | 27sp | 0sp | Poppins SemiBold |
+| Headline Small | 18sp | 24sp | 0sp | Poppins Medium |
+| Title Large | 20sp | 26sp | 0sp | Poppins Bold |
+| Title Medium | 17sp | 23sp | 0sp | Poppins SemiBold |
+| Title Small | 15sp | 20sp | 0sp | Poppins Medium |
+| Body Large | 15sp | 23sp | 0sp | Poppins Regular |
+| Body Medium | 14sp | 21sp | 0sp | Poppins Regular |
+| Body Small | 13sp | 18sp | 0sp | Poppins Regular |
+| Label Large | 13sp | 18sp | 0.1sp | Poppins Medium |
+| Label Medium | 11sp | 15sp | 0.1sp | Poppins Medium |
+| Label Small | 10sp | 14sp | 0.1sp | Poppins Medium |
 
----
+### Type Scale (Web - rem/px)
 
-## Repeating visual grammar (cross-screen)
+```css
+:root {
+    --font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+    --font-display: 'Cinzel Decorative', 'Cormorant Garamond', 'Noto Sans Devanagari', serif;
+    --font-accent: 'Cormorant Garamond', 'Noto Sans Devanagari', serif;
+    --font-data: 'Space Grotesk', 'Noto Sans Devanagari', sans-serif;
+    --font-ui: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+}
 
-Across the implemented screens, the same patterns repeat:
+h1, h2, h3, .brand-title, .greeting-text {
+    font-family: var(--font-display);
+    letter-spacing: 0.02em;
+}
 
-- flat `Surface` + border instead of elevated cards
-- very tight radius geometry (mostly 2dp)
-- uppercase micro-labels in Space Grotesk for metadata
-- headline moments in Cinzel
-- body in Poppins for readability
-- low-alpha accent wash backgrounds for semantic grouping
-- thin progress bars and compact status pills
-- animated expansion for detailed analytics blocks
-- empty/loading/error states styled as part of system, not generic defaults
+.tab-btn, .chip-btn, .segment-btn, .home-section-title {
+    font-family: var(--font-data);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+```
 
----
+### Nepali Localization Typography
 
-## Localization and formatting behavior in UI style
+```css
+html[lang="ne"] {
+    --font-family: 'Noto Sans Devanagari', 'Poppins', sans-serif;
+    --font-display: 'Noto Sans Devanagari', 'Cormorant Garamond', serif;
+    font-size: 17px; /* Larger base size for Devanagari readability */
+}
 
-The design system is localization-aware:
+html[lang="ne"] h1,
+html[lang="ne"] h2,
+html[lang="ne"] strong {
+    font-weight: 600;
+}
 
-- string keys throughout (English + Nepali)
-- locale-sensitive date formatters in Home, Insights, Chart tabs, Predictions
-- Nepali numeral conversion in multiple places
-- localized planet/sign/nakshatra labels
+html[lang="ne"] .brand-title {
+    font-size: 1.78rem;
+    letter-spacing: 0.01em;
+    text-transform: none;
+}
+```
 
-This means typography and spacing choices are intentionally flexible enough for bilingual content density.
+### Semantic Type Aliases (Android)
 
----
-
-## Motion and interaction behavior
-
-Common motion patterns observed:
-
-- card expand/collapse (`AnimatedVisibility`, `animateContentSize`)
-- progress and indicator animations (`animateFloatAsState`, `animateIntAsState`)
-- tab transitions (`AnimatedContent`, `Crossfade`)
-- skeleton shimmer for loading
-
-Interaction patterns:
-
-- clear visual selected states in chips/tabs
-- haptic feedback on important navigation/actions (notably Matchmaking and Birth Chart back action)
-- icon rotation cues for disclosure state
-
----
-
-## Current implementation strengths
-
-1. Strong semantic token architecture (`AppThemeColors` + `NeoVedicTokens`).
-2. Good primitive layer (`NeoVedicPrimitives.kt`) with reusable building blocks.
-3. High adoption in major and advanced screens.
-4. Consistent flat/sacred-grid identity across dense analytical UI.
-5. Localization-aware rendering integrated into visual components.
-
----
-
-## Current implementation gaps and inconsistencies
-
-These are practical observations from current code, useful for your ongoing implementation work:
-
-1. Duplicate corner-marker implementation exists:
-   - local in `HomeTab.kt`
-   - shared in `NeoVedicPrimitives.kt`
-   - suggest unifying on shared modifier to avoid drift.
-
-2. Typography migration is still hybrid:
-   - comments describe three-tier font system,
-   - but Material `headline/title/body/label` mostly use Poppins for now.
-
-3. Color access is mostly semantic but not fully uniform:
-   - some modules still use legacy static constants directly (`MatchmakingComponents.kt`),
-   - while most screens use `AppTheme`/`LocalAppThemeColors`.
-
-4. Spacing values are mostly tokenized but still include hardcoded dp/sp in several feature files.
-
-5. Chart detail layer has its own color adapter (`ChartDetailColors`) which is good for isolation, but it is a parallel abstraction that can diverge from base semantics if not actively governed.
-
----
-
-## Suggested next phase for full system completion
-
-If you want this design system to become fully locked and scalable, prioritize:
-
-1. Consolidate all decorative primitives (especially corner markers) into one shared source.
-2. Finish typography migration toward semantic aliases (`NeoVedicTypeScale`) and reduce ad-hoc `fontSize` calls.
-3. Remove remaining direct legacy color usage in favor of semantic `AppTheme` slots.
-4. Enforce token-only spacing/radius/border via lint/convention checks.
-5. Build a dedicated design-system showcase screen that renders every primitive and state (light/dark, EN/NE).
+```kotlin
+object NeoVedicTypeScale {
+    val PageTitle: TextStyle = Typography.displaySmall
+    val PageSubtitle: TextStyle = Typography.labelLarge
+    val SectionTitle: TextStyle = Typography.titleMedium
+    val CardTitle: TextStyle = Typography.titleSmall
+    val Body: TextStyle = Typography.bodyMedium
+    val BodyCompact: TextStyle = Typography.bodySmall
+    val DataValue: TextStyle = Typography.titleSmall.copy(fontFamily = SpaceGroteskFamily)
+    val DataLabel: TextStyle = Typography.labelMedium.copy(fontFamily = SpaceGroteskFamily)
+    val ChipLabel: TextStyle = Typography.labelMedium
+    val TimelineTime: TextStyle = Typography.titleSmall.copy(fontFamily = SpaceGroteskFamily)
+}
+```
 
 ---
 
-## Key source index
+## Spacing & Layout
 
-Theme and tokens:
+### Spacing Scale
 
-- `app/src/main/java/com/astro/vajra/ui/theme/Color.kt`
-- `app/src/main/java/com/astro/vajra/ui/theme/AppTheme.kt`
-- `app/src/main/java/com/astro/vajra/ui/theme/Theme.kt`
-- `app/src/main/java/com/astro/vajra/ui/theme/Type.kt`
-- `app/src/main/java/com/astro/vajra/ui/theme/DesignTokens.kt`
+| Token | Android (dp) | Web (px) | Usage |
+|-------|--------------|----------|-------|
+| `SpaceXXS` / `--space-xs` | 4dp | 4px | Micro spacing, icon gaps |
+| `SpaceXS` / `--space-sm` | 8dp | 8px | Small gaps, padding |
+| `SpaceSM` / `--space-md` | 10dp | 10px | Medium padding |
+| `SpaceMD` / `--space-lg` | 14dp | 16px | Standard padding |
+| `ScreenPadding` | 16dp | 16px | Screen edge padding |
+| `SpaceLG` | 20dp | - | Large gaps |
+| `SectionSpacing` / `--space-xl` | 24dp | 24px | Section margins |
 
-Core primitives and common components:
+### Layout Constants
 
-- `app/src/main/java/com/astro/vajra/ui/components/common/NeoVedicPrimitives.kt`
-- `app/src/main/java/com/astro/vajra/ui/components/common/ModernTabRow.kt`
-- `app/src/main/java/com/astro/vajra/ui/components/common/ModernCards.kt`
+| Token | Android | Web | Usage |
+|-------|---------|-----|-------|
+| `TopBarHorizontalPadding` | 16dp | - | Top bar side padding |
+| `TopBarVerticalPadding` | 10dp | - | Top bar vertical padding |
+| `TopBarIconSize` | 40dp | - | Top bar icon size |
+| `SectionHorizontalPadding` | 16dp | - | Section side padding |
+| `SectionVerticalPadding` | 10dp | - | Section vertical padding |
+| `ContentInset` | 16dp | - | Content inset |
+| `header-height` | - | 64px | Header height |
+| `bottom-nav-height` | - | 80px | Bottom nav height |
+| `nav-rail-width` | - | 80px | Nav rail width |
 
-Main shell:
+### Grid System (Web)
 
-- `app/src/main/java/com/astro/vajra/ui/screen/main/MainScreen.kt`
+```css
+.home-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-md);
+}
 
-Primary screens analyzed in this report:
+@media (min-width: 768px) {
+    .home-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--space-lg);
+    }
+}
 
-- `app/src/main/java/com/astro/vajra/ui/screen/main/HomeTab.kt`
-- `app/src/main/java/com/astro/vajra/ui/screen/main/InsightsTab.kt`
-- `app/src/main/java/com/astro/vajra/ui/screen/BirthChartScreen.kt`
-- `app/src/main/java/com/astro/vajra/ui/screen/chartdetail/tabs/ChartTabContent.kt`
-- `app/src/main/java/com/astro/vajra/ui/screen/yogas/YogasScreenRedesigned.kt`
-- `app/src/main/java/com/astro/vajra/ui/screen/PredictionsScreen.kt`
-- `app/src/main/java/com/astro/vajra/ui/screen/matchmaking/MatchmakingScreen.kt`
-- `app/src/main/java/com/astro/vajra/ui/screen/matchmaking/MatchmakingComponents.kt`
+@media (min-width: 1024px) {
+    .home-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+```
+
+### Content Constraints
+
+```css
+#router-view {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--space-lg);
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+@media (max-width: 1200px) {
+    #router-view {
+        padding: var(--space-md);
+    }
+}
+```
 
 ---
 
-## Final takeaway
+## Shapes & Borders
 
-AstroVajra already has a real, production-scale Neo-Vedic design system - not just a visual idea. It has token foundations, reusable primitives, broad multi-screen adoption, and strong thematic consistency. The remaining work is mostly governance and consolidation (unifying duplicated patterns, finishing semantic migration, and enforcing token-only usage) rather than inventing the system from scratch.
+### Corner Radius
+
+| Token | Android (dp) | Web (px) | Usage |
+|-------|--------------|----------|-------|
+| `CardCornerRadius` / `--radius-md` | 2dp | 2px | Cards, surfaces |
+| `ElementCornerRadius` / `--radius-sm` | 2dp | 2px | UI elements |
+| `ChipCornerRadius` / `--radius-md` | 2dp | 2px | Chips, pills |
+| `RadiusFull` / `--radius-full` | - | 9999px | Circular elements |
+
+**Key Principle:** All corners use sharp 2dp radius for the signature Neo-Vedic geometric look.
+
+### Border Widths
+
+| Token | Android (dp) | Web (px) | Usage |
+|-------|--------------|----------|-------|
+| `BorderWidth` | 1dp | 1px | Standard borders |
+| `ThinBorderWidth` | 0.5dp | - | Hairline borders |
+
+### Corner Markers (Signature Element)
+
+The L-shaped corner marker is a signature decorative element:
+
+#### Android Implementation
+
+```kotlin
+fun Modifier.vedicCornerMarkers(
+    color: Color,
+    cornerLength: Dp = 12.dp,
+    strokeWidth: Dp = 1.dp
+) = this.drawWithContent {
+    drawContent()
+    val len = cornerLength.toPx()
+    val sw = strokeWidth.toPx()
+
+    // Top-left
+    drawLine(color, Offset(0f, sw / 2), Offset(len, sw / 2), sw)
+    drawLine(color, Offset(sw / 2, 0f), Offset(sw / 2, len), sw)
+
+    // Top-right
+    drawLine(color, Offset(size.width - len, sw / 2), Offset(size.width, sw / 2), sw)
+    drawLine(color, Offset(size.width - sw / 2, 0f), Offset(size.width - sw / 2, len), sw)
+
+    // Bottom-left
+    drawLine(color, Offset(0f, size.height - sw / 2), Offset(len, size.height - sw / 2), sw)
+    drawLine(color, Offset(sw / 2, size.height - len), Offset(sw / 2, size.height), sw)
+
+    // Bottom-right
+    drawLine(color, Offset(size.width - len, size.height - sw / 2), Offset(size.width, size.height - sw / 2), sw)
+    drawLine(color, Offset(size.width - sw / 2, size.height - len), Offset(size.width - sw / 2, size.height), sw)
+}
+```
+
+#### Web Implementation (CSS)
+
+```css
+.card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(var(--secondary), var(--secondary)),
+        linear-gradient(var(--secondary), var(--secondary)),
+        linear-gradient(var(--secondary), var(--secondary)),
+        linear-gradient(var(--secondary), var(--secondary));
+    background-repeat: no-repeat;
+    background-size: 8px 1px, 1px 8px, 8px 1px, 1px 8px;
+    background-position: 
+        8px 8px, 
+        8px 8px, 
+        calc(100% - 8px) calc(100% - 8px), 
+        calc(100% - 8px) calc(100% - 8px);
+    opacity: 0.3;
+}
+```
+
+---
+
+## Elevation & Depth
+
+### Elevation Strategy
+
+**Key Principle:** Flat design with zero elevation. Depth is created through borders and color contrast, not shadows.
+
+| Token | Android (dp) | Web | Usage |
+|-------|--------------|-----|-------|
+| `CardElevation` | 0dp | none | Cards |
+| `SurfaceElevation` | 0dp | none | Surfaces |
+
+### Border-Based Depth
+
+```css
+/* Hairline depth through borders */
+--elevation-1: 0 1px 0 rgba(26, 35, 58, 0.08);
+--elevation-2: 0 1px 0 rgba(26, 35, 58, 0.12);
+--elevation-3: 0 2px 0 rgba(26, 35, 58, 0.16);
+
+/* Card styling */
+.card {
+    border: 1px solid var(--outline-variant);
+    box-shadow: none !important; /* No shadows */
+    background-color: var(--surface);
+}
+
+.card:hover {
+    border-color: var(--outline);
+    transform: translateY(-1px);
+}
+```
+
+### Background Grid Pattern (Web)
+
+```css
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(to right, rgba(var(--primary-rgb), 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(var(--primary-rgb), 0.05) 1px, transparent 1px);
+    background-size: 28px 28px;
+    opacity: 0.16;
+    z-index: 0;
+}
+```
+
+---
+
+## Components
+
+### Primitive Components (Android)
+
+#### NeoVedicPageHeader
+
+```kotlin
+@Composable
+fun NeoVedicPageHeader(
+    title: String,
+    subtitle: String? = null,
+    onBack: (() -> Unit)? = null,
+    actionIcon: ImageVector? = null,
+    onAction: (() -> Unit)? = null,
+    modifier: Modifier = Modifier
+)
+```
+
+**Usage:**
+- Full-width flat header
+- Optional back/action buttons
+- Title + optional subtitle
+- Border and status bar padding
+
+#### NeoVedicStatusPill
+
+```kotlin
+@Composable
+fun NeoVedicStatusPill(
+    text: String,
+    textColor: Color,
+    containerColor: Color,
+    modifier: Modifier = Modifier
+)
+```
+
+**Usage:**
+- Status badges
+- Category indicators
+- Auspicious/malefic markers
+
+#### NeoVedicTimelineItem
+
+```kotlin
+@Composable
+fun NeoVedicTimelineItem(
+    timeLabel: String,
+    glyphText: String,
+    title: String,
+    subtitle: String,
+    severityColor: Color,
+    isHighlighted: Boolean,
+    showConnector: Boolean = true,
+    modifier: Modifier = Modifier
+)
+```
+
+**Usage:**
+- Transit timelines
+- Event sequences
+- Dasha periods
+
+#### NeoVedicCard
+
+```kotlin
+@Composable
+fun NeoVedicCard(
+    modifier: Modifier = Modifier,
+    backgroundColor: Color = AppTheme.CardBackground,
+    borderColor: Color = AppTheme.BorderColor,
+    content: @Composable ColumnScope.() -> Unit
+)
+```
+
+**Usage:**
+- Standard card container
+- Flat surface with border
+- Consistent padding
+
+#### NeoVedicEmptyState
+
+```kotlin
+@Composable
+fun NeoVedicEmptyState(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    modifier: Modifier = Modifier
+)
+```
+
+**Usage:**
+- No data states
+- Error states
+- Onboarding prompts
+
+### Tab Components
+
+#### ModernPillTabRow (Android)
+
+```kotlin
+@Composable
+fun ModernPillTabRow(
+    tabs: List<TabItem>,
+    selectedIndex: Int,
+    onTabSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier
+)
+```
+
+**Features:**
+- Chip-based tab navigation
+- Smooth animations
+- Auto-scroll to selected tab
+- Selected state with tinted accent background
+
+#### Tab Buttons (Web)
+
+```css
+.tab-btn,
+.chip-btn,
+.segment-btn {
+    border-radius: var(--radius-md);
+    border: 1px solid var(--outline-variant);
+    background: var(--surface);
+    color: var(--on-surface-variant);
+    font-family: var(--font-data);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.tab-btn.active {
+    background: var(--primary);
+    color: var(--on-primary);
+    border-color: var(--primary);
+}
+```
+
+### Form Components
+
+#### NeoVedicTextField (Android)
+
+```kotlin
+@Composable
+fun NeoVedicTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    placeholder: String? = null,
+    leadingIcon: ImageVector? = null,
+    singleLine: Boolean = true
+)
+```
+
+#### Input Fields (Web)
+
+```css
+input[type="text"],
+input[type="search"],
+input[type="number"],
+select,
+textarea {
+    border-radius: var(--radius-md);
+    border: 1px solid var(--outline);
+    background: var(--surface);
+    color: var(--on-surface);
+    min-height: 40px;
+    padding: 9px 12px;
+    font-family: var(--font-ui);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--primary);
+    outline: 2px solid rgba(var(--primary-rgb), 0.2);
+}
+```
+
+### Button Components
+
+#### NeoVedicButton (Android)
+
+```kotlin
+@Composable
+fun NeoVedicButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    isLoading: Boolean = false,
+    icon: ImageVector? = null,
+    containerColor: Color = AppTheme.AccentPrimary,
+    contentColor: Color = AppTheme.ButtonText
+)
+```
+
+#### Buttons (Web)
+
+```css
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 24px;
+    border-radius: 20px;
+    font-weight: 500;
+    font-size: 14px;
+    gap: 8px;
+    cursor: pointer;
+    border: none;
+}
+
+.btn-primary {
+    background-color: var(--primary);
+    color: var(--on-primary);
+}
+
+.btn-outlined {
+    border: 1px solid var(--outline);
+    color: var(--primary);
+    background: transparent;
+}
+```
+
+### Card Components
+
+#### Feature Cards (Web)
+
+```css
+.feature-card {
+    background: var(--surface);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-xl);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.feature-card:hover {
+    border-color: var(--primary);
+    background: var(--background);
+    transform: translateY(-2px);
+}
+
+.feat-hero-card {
+    grid-column: span 2;
+    padding: 24px;
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.feat-standard-card {
+    padding: 20px;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    text-align: center;
+}
+```
+
+### Bottom Sheet (Web)
+
+```css
+.bottom-sheet-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 2000;
+    visibility: hidden;
+    opacity: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.bottom-sheet-overlay.open {
+    visibility: visible;
+    opacity: 1;
+}
+
+.bottom-sheet {
+    width: 100%;
+    max-width: 600px;
+    background: var(--background);
+    padding: 16px 24px 32px 24px;
+    border-radius: 28px 28px 0 0;
+    transform: translateY(100%);
+}
+
+.bottom-sheet-overlay.open .bottom-sheet {
+    transform: translateY(0);
+}
+
+.sheet-handle {
+    width: 32px;
+    height: 4px;
+    background: var(--outline-variant);
+    border-radius: 2px;
+    margin: 0 auto 16px auto;
+}
+```
+
+---
+
+## Motion & Animation
+
+### Animation Principles
+
+1. **Subtle & Purposeful** - Animations serve function, not decoration
+2. **Quick Transitions** - 200-300ms for most interactions
+3. **Smooth Easing** - Cubic-bezier curves for natural motion
+4. **Transform-Based** - Use transform over layout changes for performance
+
+### Common Animations
+
+#### Card Hover (Web)
+
+```css
+.feature-card {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.feature-card:hover {
+    transform: translateY(-2px);
+}
+```
+
+#### Tab Selection (Android)
+
+```kotlin
+val backgroundColor by animateColorAsState(
+    targetValue = if (isSelected) accentColor.copy(alpha = 0.15f)
+    else AppTheme.ChipBackground,
+    animationSpec = tween(200),
+    label = "chipBg"
+)
+```
+
+#### Slide Up Animation (Web)
+
+```css
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-slide-up {
+    animation: slideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+```
+
+#### Bottom Sheet (Web)
+
+```css
+@keyframes slideUp {
+    from {
+        transform: translateX(-50%) translateY(100px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+    }
+}
+
+.pwa-update-toast {
+    animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+```
+
+### Content Transitions
+
+#### Android - Crossfade
+
+```kotlin
+Crossfade(
+    targetState = currentTab,
+    animationSpec = tween(300)
+) { tab ->
+    // Tab content
+}
+```
+
+#### Android - AnimatedContent
+
+```kotlin
+AnimatedContent(
+    targetState = selectedSection,
+    transitionSpec = {
+        slideInHorizontally { it } + fadeIn() togetherWith
+        slideOutHorizontally { -it } + fadeOut()
+    }
+) { section ->
+    // Section content
+}
+```
+
+---
+
+## Accessibility
+
+### Color Contrast
+
+- **Minimum Contrast Ratio:** 4.5:1 for normal text
+- **Large Text:** 3:1 for text 18px+ or 14px+ bold
+- **UI Components:** 3:1 for interactive elements
+
+### Touch Targets
+
+| Platform | Minimum Size | Recommended |
+|----------|--------------|-------------|
+| Android | 48dp | 56dp |
+| Web | 44px | 48px |
+
+### Focus States
+
+```css
+input:focus,
+select:focus,
+textarea:focus,
+button:focus {
+    border-color: var(--primary);
+    outline: 2px solid rgba(var(--primary-rgb), 0.2);
+    outline-offset: 0;
+}
+```
+
+### Screen Reader Support
+
+- Use semantic HTML elements
+- Add `aria-label` to icon-only buttons
+- Provide alt text for images
+- Use proper heading hierarchy
+
+### Dynamic Type Support
+
+#### Android
+
+```kotlin
+val baseDensity = LocalDensity.current
+val typographyScale = if (language == Language.NEPALI) 1.12f else 1f
+val effectiveDensity = remember(baseDensity, typographyScale) {
+    Density(
+        density = baseDensity.density,
+        fontScale = baseDensity.fontScale * typographyScale
+    )
+}
+```
+
+#### Web
+
+```css
+html {
+    font-size: 16px; /* Base size for rem calculations */
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+```
+
+---
+
+## Localization
+
+### Supported Languages
+
+1. **English** (Default)
+2. **Nepali** (Devanagari script)
+
+### Font Switching
+
+```css
+html[lang="ne"] {
+    --font-family: 'Noto Sans Devanagari', 'Poppins', sans-serif;
+    --font-display: 'Noto Sans Devanagari', 'Cormorant Garamond', serif;
+    font-size: 17px; /* Larger for Devanagari readability */
+}
+```
+
+### Typography Adjustments for Nepali
+
+```css
+html[lang="ne"] .brand-title {
+    font-family: var(--font-ui);
+    font-size: 1.78rem;
+    letter-spacing: 0.01em;
+    text-transform: none;
+}
+
+html[lang="ne"] .tab-btn,
+html[lang="ne"] .chip-btn {
+    font-family: var(--font-ui);
+    text-transform: none;
+    letter-spacing: 0.02em;
+    font-size: 12px;
+}
+```
+
+### Number Formatting
+
+- Support for both Western and Devanagari numerals
+- Locale-sensitive date formatters
+- Localized planet/sign/nakshatra labels
+
+---
+
+## Implementation Guide
+
+### Android (Jetpack Compose)
+
+#### 1. Theme Setup
+
+```kotlin
+// MainActivity.kt
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        
+        val useDarkTheme = /* your theme logic */
+        
+        setContent {
+            AstroVajraTheme(darkTheme = useDarkTheme) {
+                // Your app content
+            }
+        }
+    }
+}
+```
+
+#### 2. Using Theme Colors
+
+```kotlin
+@Composable
+fun MyScreen() {
+    val colors = LocalAppThemeColors.current
+    
+    Surface(
+        color = colors.ScreenBackground,
+        modifier = Modifier.fillMaxSize()
+    ) {
+        Text(
+            text = "Hello",
+            color = colors.TextPrimary
+        )
+    }
+}
+```
+
+#### 3. Using Primitives
+
+```kotlin
+@Composable
+fun MyScreen() {
+    Column {
+        NeoVedicPageHeader(
+            title = "My Screen",
+            subtitle = "Subtitle",
+            onBack = { navController.popBackStack() }
+        )
+        
+        NeoVedicCard(
+            modifier = Modifier
+                .padding(NeoVedicTokens.ScreenPadding)
+                .vedicCornerMarkers(AppTheme.AccentGold)
+        ) {
+            Text("Card Content")
+        }
+    }
+}
+```
+
+#### 4. Tab Navigation
+
+```kotlin
+@Composable
+fun TabbedScreen() {
+    var selectedTab by remember { mutableStateOf(0) }
+    
+    val tabs = listOf(
+        TabItem("Overview"),
+        TabItem("Details"),
+        TabItem("Analysis")
+    )
+    
+    Column {
+        ModernPillTabRow(
+            tabs = tabs,
+            selectedIndex = selectedTab,
+            onTabSelected = { selectedTab = it }
+        )
+        
+        when (selectedTab) {
+            0 -> OverviewContent()
+            1 -> DetailsContent()
+            2 -> AnalysisContent()
+        }
+    }
+}
+```
+
+### Web (HTML/CSS)
+
+#### 1. HTML Structure
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div id="app">
+        <header class="screen-header">
+            <div class="header-title">
+                <h1>Page Title</h1>
+                <span class="subtitle">Subtitle</span>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn">
+                    <span class="material-icons-round">settings</span>
+                </button>
+            </div>
+        </header>
+        
+        <main id="router-view">
+            <!-- Content -->
+        </main>
+    </div>
+</body>
+</html>
+```
+
+#### 2. Using CSS Variables
+
+```css
+.card {
+    background-color: var(--surface);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-md);
+    padding: var(--space-lg);
+    margin-bottom: var(--space-md);
+}
+
+.card:hover {
+    border-color: var(--outline);
+    transform: translateY(-1px);
+}
+```
+
+#### 3. Tab Navigation
+
+```html
+<div class="tabs-scroll-container">
+    <div class="tabs">
+        <button class="tab-btn active">Overview</button>
+        <button class="tab-btn">Details</button>
+        <button class="tab-btn">Analysis</button>
+    </div>
+</div>
+```
+
+#### 4. Feature Grid
+
+```html
+<div class="home-grid">
+    <div class="feat-hero-card feat-kundali">
+        <div class="feat-icon">
+            <span class="material-icons-round">dashboard</span>
+        </div>
+        <div>
+            <h3 class="feat-title">Kundali</h3>
+            <p class="feat-desc">Birth chart analysis</p>
+        </div>
+    </div>
+    
+    <div class="feat-standard-card feat-yogas">
+        <div class="feat-icon-small">
+            <span class="material-icons-round">star</span>
+        </div>
+        <span class="feat-label">Yogas</span>
+    </div>
+</div>
+```
+
+### File Structure
+
+#### Android
+
+```
+app/src/main/java/com/astro/vajra/ui/
+├── theme/
+│   ├── Color.kt          # Color palette definitions
+│   ├── AppTheme.kt       # Semantic theme colors
+│   ├── Theme.kt          # Material3 theme setup
+│   ├── Type.kt           # Typography system
+│   └── DesignTokens.kt   # Spacing, shapes, borders
+├── components/common/
+│   ├── NeoVedicPrimitives.kt  # Reusable components
+│   ├── ModernTabRow.kt        # Tab components
+│   └── ModernCards.kt         # Card components
+└── screen/
+    ├── main/
+    │   ├── MainScreen.kt
+    │   ├── HomeTab.kt
+    │   └── InsightsTab.kt
+    └── ... (feature screens)
+```
+
+#### Web
+
+```
+AstroWeb/
+├── css/
+│   ├── theme.css              # CSS custom properties
+│   ├── styles.css             # Main stylesheet
+│   └── components/
+│       ├── screens.css        # Screen layouts
+│       ├── home.css           # Home screen
+│       ├── neo_vedic_overrides.css  # System overrides
+│       └── ... (feature styles)
+├── js/
+│   └── ... (JavaScript)
+├── views/
+│   └── ... (HTML templates)
+└── assets/
+    └── ... (images, fonts)
+```
+
+---
+
+## Quick Reference
+
+### Color Quick Pick
+
+```kotlin
+// Android
+AppTheme.ScreenBackground    // Main background
+AppTheme.CardBackground      // Card surface
+AppTheme.TextPrimary         // Primary text
+AppTheme.AccentGold          // Gold accent
+AppTheme.BorderColor         // Borders
+```
+
+```css
+/* Web */
+var(--background)            /* Main background */
+var(--surface)               /* Card surface */
+var(--on-surface)            /* Primary text */
+var(--secondary)             /* Gold accent */
+var(--outline-variant)       /* Borders */
+```
+
+### Spacing Quick Pick
+
+```kotlin
+// Android
+NeoVedicTokens.SpaceXXS      // 4dp
+NeoVedicTokens.SpaceXS       // 8dp
+NeoVedicTokens.ScreenPadding // 16dp
+NeoVedicTokens.SectionSpacing // 24dp
+```
+
+```css
+/* Web */
+var(--space-xs)              /* 4px */
+var(--space-sm)              /* 8px */
+var(--space-lg)              /* 16px */
+var(--space-xl)              /* 24px */
+```
+
+### Typography Quick Pick
+
+```kotlin
+// Android
+Typography.displaySmall      // Page titles (Cinzel)
+Typography.titleMedium       // Section titles
+Typography.bodyMedium        // Body text
+Typography.labelMedium       // Labels, chips
+```
+
+```css
+/* Web */
+var(--font-display)          /* Headings */
+var(--font-ui)               /* Body text */
+var(--font-data)             /* Technical labels */
+```
+
+---
+
+## Best Practices
+
+### Do's
+
+1. ✅ Use semantic theme colors (`AppTheme.*` / CSS variables)
+2. ✅ Apply 2dp corner radius consistently
+3. ✅ Use hairline borders for depth (no shadows)
+4. ✅ Keep surfaces flat (0dp elevation)
+5. ✅ Use Space Grotesk for technical/data labels
+6. ✅ Implement proper touch targets (48dp/44px minimum)
+7. ✅ Support both light and dark themes
+8. ✅ Test with Nepali localization
+
+### Don'ts
+
+1. ❌ Don't use shadows for elevation
+2. ❌ Don't use rounded corners > 2dp (except pills/circles)
+3. ❌ Don't hardcode colors (use theme tokens)
+4. ❌ Don't mix font families inconsistently
+5. ❌ Don't use heavy animations
+6. ❌ Don't ignore localization requirements
+
+---
+
+## Resources
+
+### Font Files
+
+- Cinzel Decorative (Regular, Bold)
+- Cormorant Garamond (Regular, Medium, SemiBold, Bold, Italic)
+- Space Grotesk (Light, Regular, Medium, SemiBold, Bold)
+- Poppins (Light, Regular, Medium, SemiBold, Bold)
+- Noto Sans Devanagari (for Nepali)
+
+### Icon Library
+
+- Material Icons Round
+- Use 24px as base size
+- Consistent stroke weight
+
+### Design Tools
+
+- Figma (design system file)
+- Android Studio (Compose preview)
+- Chrome DevTools (web inspection)
+
+---
+
+## Version History
+
+| Version | Date | Changes |
+|---------|------|---------|
+| 1.0 | 2024 | Initial complete documentation |
+
+---
+
+## Support
+
+For questions or contributions to this design system, refer to:
+- Android: `F:\Github\Astro\app\src\main\java\com\astro\vajra\ui\`
+- Web: `F:\AstroWeb\css\`
+
+---
+
+*This document captures the complete Neo-Vedic Design System as implemented in the AstroVajra Android app and website. Use this as the single source of truth for implementing consistent UI across all platforms.*

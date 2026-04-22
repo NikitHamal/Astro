@@ -336,15 +336,11 @@ class SwissEphemerisEngine internal constructor(
         // Dynamically set Ayanamsa based on settings
         val currentAyanamsa = astroSettings.ayanamsa.value
         val isSidereal = currentAyanamsa.swissEphId != -1
-        
-        // Cache sidereal mode to avoid redundant JNI calls
-        if (lastSiderealMode != currentAyanamsa.swissEphId) {
-            swissEph.swe_set_sid_mode(currentAyanamsa.swissEphId, 0.0, 0.0)
-            lastSiderealMode = currentAyanamsa.swissEphId
-        }
+
+        applyAyanamsaModeIfNeeded(currentAyanamsa)
 
         val ayanamsa = if (isSidereal) swissEph.swe_get_ayanamsa_ut(julianDay) else 0.0
-        val currentFlags = if (isSidereal) SweConst.SEFLG_SIDEREAL else 0
+        val currentFlags = houseCalculationFlags(isSidereal)
 
         houseCuspsBuffer.fill(0.0)
         ascMcBuffer.fill(0.0)
@@ -402,17 +398,12 @@ class SwissEphemerisEngine internal constructor(
         houseCuspsBuffer.fill(0.0)
         ascMcBuffer.fill(0.0)
 
-        // Dynamically set Ayanamsa based on settings
         val currentAyanamsa = astroSettings.ayanamsa.value
         val isSidereal = currentAyanamsa.swissEphId != -1
 
-        // Cache sidereal mode to avoid redundant JNI calls
-        if (lastSiderealMode != currentAyanamsa.swissEphId) {
-            swissEph.swe_set_sid_mode(currentAyanamsa.swissEphId, 0.0, 0.0)
-            lastSiderealMode = currentAyanamsa.swissEphId
-        }
+        applyAyanamsaModeIfNeeded(currentAyanamsa)
 
-        val currentFlags = if (isSidereal) SweConst.SEFLG_SIDEREAL else 0
+        val currentFlags = houseCalculationFlags(isSidereal)
         val effectiveHouseSystem = astroSettings.houseSystem.value
         
         swissEph.swe_houses(
@@ -456,14 +447,9 @@ class SwissEphemerisEngine internal constructor(
         val currentAyanamsa = astroSettings.ayanamsa.value
         val isSidereal = currentAyanamsa.swissEphId != -1
 
-        // Explicitly set sidereal mode, even if Sayana (using -1) to reset state
-        swissEph.swe_set_sid_mode(currentAyanamsa.swissEphId, 0.0, 0.0)
+        applyAyanamsaModeIfNeeded(currentAyanamsa)
 
-        val currentCalculationFlags = if (isSidereal) {
-            calculationFlags
-        } else {
-            calculationFlags and SweConst.SEFLG_SIDEREAL.inv()
-        }
+        val currentCalculationFlags = planetCalculationFlags(isSidereal)
 
         val calcResult = swissEph.swe_calc_ut(
             julianDay,
@@ -590,6 +576,26 @@ class SwissEphemerisEngine internal constructor(
         return closestHouse
     }
 
+    private fun applyAyanamsaModeIfNeeded(currentAyanamsa: com.astro.vajra.core.model.Ayanamsa) {
+        if (currentAyanamsa.swissEphId == -1) {
+            lastSiderealMode = -1
+            return
+        }
+
+        if (lastSiderealMode != currentAyanamsa.swissEphId) {
+            swissEph.swe_set_sid_mode(currentAyanamsa.swissEphId, 0.0, 0.0)
+            lastSiderealMode = currentAyanamsa.swissEphId
+        }
+    }
+
+    private fun houseCalculationFlags(isSidereal: Boolean): Int {
+        return if (isSidereal) SweConst.SEFLG_SIDEREAL else 0
+    }
+
+    private fun planetCalculationFlags(isSidereal: Boolean): Int {
+        return if (isSidereal) calculationFlags else calculationFlags and SweConst.SEFLG_SIDEREAL.inv()
+    }
+
     private fun calculateJulianDay(utcDateTime: LocalDateTime): Double {
         val decimalHours = utcDateTime.hour +
                 (utcDateTime.minute / 60.0) +
@@ -623,6 +629,8 @@ class SwissEphemerisEngine internal constructor(
                 }
             }
             zonedDateTime.withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime()
+        } catch (e: IllegalArgumentException) {
+            throw e
         } catch (e: Exception) {
             throw IllegalArgumentException("Invalid timezone: $timezone", e)
         }
@@ -677,6 +685,7 @@ class SwissEphemerisEngine internal constructor(
                     Log.e(TAG, "Error during SwissEph close", e)
                 } finally {
                     isClosed = true
+                    instance = null
                     Log.d(TAG, "SwissEphemerisEngine closed successfully")
                 }
             }

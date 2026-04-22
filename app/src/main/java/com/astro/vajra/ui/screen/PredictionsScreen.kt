@@ -48,7 +48,15 @@ import com.astro.vajra.core.model.Planet
 import com.astro.vajra.core.model.VedicChart
 import com.astro.vajra.core.model.ZodiacSign
 import com.astro.vajra.ephemeris.DashaCalculator
-import com.astro.vajra.ephemeris.HoroscopeCalculator
+import com.astro.vajra.ephemeris.YogaCalculator
+import com.astro.vajra.ephemeris.VedicAstrologyUtils
+import com.astro.vajra.ephemeris.nativeanalysis.NativeAnalysisCalculator
+import com.astro.vajra.ephemeris.nativeanalysis.NativeAnalysisResult
+import com.astro.vajra.ephemeris.nativeanalysis.StrengthLevel
+import com.astro.vajra.ephemeris.remedy.RemediesCalculator
+import com.astro.vajra.ephemeris.remedy.RemediesResult
+import com.astro.vajra.ephemeris.yoga.Yoga
+import com.astro.vajra.ephemeris.yoga.YogaAnalysis
 import com.astro.vajra.ui.components.common.ModernPillTabRow
 import com.astro.vajra.ui.components.common.TabItem
 import com.astro.vajra.ui.theme.AppTheme
@@ -1613,29 +1621,18 @@ private fun ErrorState(
 
 // Helper Functions
 private fun calculatePredictions(chart: VedicChart, language: Language): PredictionData {
-    // Calculate dasha timeline
     val dashaTimeline = DashaCalculator.calculateDashaTimeline(chart)
+    val yogaAnalysis = YogaCalculator.calculateYogas(chart)
+    val nativeAnalysis = NativeAnalysisCalculator.analyzeNative(chart)
+    val remediesResult = RemediesCalculator.calculateRemedies(chart, language)
 
-    // Calculate life overview
-    val lifeOverview = calculateLifeOverview(chart, dashaTimeline, language)
-
-    // Calculate current period analysis
-    val currentPeriod = calculateCurrentPeriod(chart, dashaTimeline, language)
-
-    // Calculate life areas predictions
-    val lifeAreas = calculateLifeAreasPredictions(chart, dashaTimeline, language)
-
-    // Calculate active yogas (simplified for now)
-    val activeYogas = calculateActiveYogas(chart, language)
-
-    // Calculate challenges and opportunities
-    val challengesOpportunities = calculateChallengesOpportunities(chart, dashaTimeline, language)
-
-    // Calculate timing
+    val lifeOverview = calculateLifeOverview(chart, dashaTimeline, nativeAnalysis, yogaAnalysis, language)
+    val currentPeriod = calculateCurrentPeriod(chart, dashaTimeline, nativeAnalysis, yogaAnalysis, language)
+    val lifeAreas = calculateLifeAreasPredictions(chart, dashaTimeline, nativeAnalysis, yogaAnalysis, language)
+    val activeYogas = calculateActiveYogas(yogaAnalysis)
+    val challengesOpportunities = calculateChallengesOpportunities(dashaTimeline, yogaAnalysis, language)
     val timing = calculateTiming(chart, dashaTimeline, language)
-
-    // Calculate remedies
-    val remedies = calculateRemedies(chart, dashaTimeline, language)
+    val remedies = calculateRemedies(dashaTimeline, remediesResult, language)
 
     return PredictionData(
         chart = chart,
@@ -1649,41 +1646,52 @@ private fun calculatePredictions(chart: VedicChart, language: Language): Predict
     )
 }
 
-private fun calculateLifeOverview(chart: VedicChart, dashaTimeline: DashaCalculator.DashaTimeline, language: Language): LifeOverview {
+private fun calculateLifeOverview(
+    chart: VedicChart,
+    dashaTimeline: DashaCalculator.DashaTimeline,
+    nativeAnalysis: NativeAnalysisResult,
+    yogaAnalysis: YogaAnalysis,
+    language: Language
+): LifeOverview {
     val ascendant = ZodiacSign.fromLongitude(chart.ascendant)
     val moonPosition = chart.planetPositions.find { it.planet == Planet.MOON }
-    val sunPosition = chart.planetPositions.find { it.planet == Planet.SUN }
 
     val ascendantPath = getAscendantPath(ascendant, language)
     val moonPath = getMoonPath(moonPosition?.sign, language)
-    
-    val overallPath = if (moonPosition?.sign != null) {
-        StringResources.get(StringKeyPrediction.PRED_PATH_TEMPLATE, language, 
-            ascendant.getLocalizedName(language), 
-            ascendantPath, 
-            moonPosition.sign.getLocalizedName(language), 
+    val overallPath = listOf(
+        nativeAnalysis.characterAnalysis.summaryFor(language),
+        StringResources.get(
+            StringKeyPrediction.PRED_PATH_TEMPLATE,
+            language,
+            ascendant.getLocalizedName(language),
+            ascendantPath,
+            moonPosition?.sign?.getLocalizedName(language) ?: StringResources.get(StringKeyPrediction.PRED_CURRENT, language),
             moonPath
         )
-    } else {
-        StringResources.get(StringKeyPrediction.PRED_PATH_TEMPLATE_UNKNOWN_MOON, language, 
-            ascendant.getLocalizedName(language), 
-            ascendantPath
+    ).joinToString(" ")
+
+    val keyStrengths = buildList {
+        addAll(nativeAnalysis.keyStrengths.take(3).map { StringResources.get(it.trait, language) })
+        addAll(
+            yogaAnalysis.allYogas
+                .filter { it.isAuspicious }
+                .take(3)
+                .map { it.name }
         )
-    }
+    }.distinct().take(5)
 
-    val keyStrengths = listOf(
-        StringResources.get(StringKeyPrediction.PRED_STRENGTH_DETERMINATION, language),
-        StringResources.get(StringKeyPrediction.PRED_STRENGTH_SPIRITUAL, language),
-        StringResources.get(StringKeyPrediction.PRED_STRENGTH_EMOTIONAL, language),
-        StringResources.get(StringKeyPrediction.PRED_STRENGTH_PRACTICAL, language)
-    )
-
-    val lifeTheme = StringResources.get(StringKeyPrediction.PRED_LIFE_THEME_TEMPLATE, language, getLifeTheme(ascendant, language))
-
-    val spiritualPath = StringResources.get(StringKeyPrediction.PRED_SPIRIT_TEMPLATE, language, 
-        getSpiritualPath(moonPosition?.sign, language),
-        dashaTimeline.currentMahadasha?.planet?.getLocalizedName(language) ?: StringResources.get(StringKeyPrediction.PRED_CURRENT, language)
-    )
+    val lifeTheme = nativeAnalysis.characterAnalysis.summaryFor(language)
+    val spiritualPath = listOf(
+        nativeAnalysis.spiritualAnalysis.summaryFor(language),
+        dashaTimeline.currentMahadasha?.planet?.let { planet ->
+            StringResources.get(
+                StringKeyPrediction.PRED_SPIRIT_TEMPLATE,
+                language,
+                getSpiritualPath(moonPosition?.sign, language),
+                planet.getLocalizedName(language)
+            )
+        } ?: StringResources.get(StringKeyPrediction.PRED_SPIRIT_TEMPLATE, language, getSpiritualPath(moonPosition?.sign, language), StringResources.get(StringKeyPrediction.PRED_CURRENT, language))
+    ).joinToString(" ")
 
     return LifeOverview(
         overallPath = overallPath,
@@ -1693,7 +1701,13 @@ private fun calculateLifeOverview(chart: VedicChart, dashaTimeline: DashaCalcula
     )
 }
 
-private fun calculateCurrentPeriod(chart: VedicChart, dashaTimeline: DashaCalculator.DashaTimeline, language: Language): CurrentPeriodAnalysis {
+private fun calculateCurrentPeriod(
+    chart: VedicChart,
+    dashaTimeline: DashaCalculator.DashaTimeline,
+    nativeAnalysis: NativeAnalysisResult,
+    yogaAnalysis: YogaAnalysis,
+    language: Language
+): CurrentPeriodAnalysis {
     val currentMahadasha = dashaTimeline.currentMahadasha
     val currentAntardasha = dashaTimeline.currentAntardasha
     val asOf = dashaTimeline.nowInTimelineZone()
@@ -1709,28 +1723,42 @@ private fun calculateCurrentPeriod(chart: VedicChart, dashaTimeline: DashaCalcul
     } ?: StringResources.get(StringKeyPrediction.PRED_DASHA_PERIOD_DEFAULT, language)
 
     val dashaEffect = currentMahadasha?.let { md ->
-        val mdName = md.planet.getLocalizedName(language)
-        val effect = getDashaEffect(md.planet, language)
-        val baseText = StringResources.get(StringKeyPrediction.PRED_DASHA_EFFECT_TEMPLATE, language, mdName, effect, "")
-        
-        if (currentAntardasha != null) {
-            val adName = currentAntardasha.planet.getLocalizedName(language)
-            val adEffect = getAntardashaEffect(currentAntardasha.planet, language)
-            val subText = StringResources.get(StringKeyPrediction.PRED_AD_EFFECT_SUB_TEMPLATE, language, adName, adEffect)
-            "$baseText $subText"
-        } else {
-            baseText
+        val mdPos = chart.planetPositions.find { it.planet == md.planet }
+        buildString {
+            append(StringResources.get(StringKeyPrediction.PRED_DASHA_EFFECT_TEMPLATE, language, md.planet.getLocalizedName(language), getDashaEffect(md.planet, language), ""))
+            mdPos?.let {
+                append(" ")
+                append(md.planet.getLocalizedName(language))
+                append(" in ")
+                append(it.sign.getLocalizedName(language))
+                append(" / house ")
+                append(it.house)
+                append(" anchors the period.")
+            }
         }
-    } ?: StringResources.get(StringKeyPrediction.PRED_CALC_PROGRESS, language)
+    } ?: nativeAnalysis.characterAnalysis.summaryFor(language)
 
-    val transitHighlights = chart.planetPositions.take(5).map { pos ->
+    val highlightedPlanets = dashaTimeline.getActiveDashaLords(asOf)
+        .map { it.second }
+        .distinct()
+        .mapNotNull { planet -> chart.planetPositions.find { it.planet == planet } }
+        .ifEmpty { chart.planetPositions.sortedByDescending { scorePlanetProminence(it, yogaAnalysis) }.take(3) }
+
+    val transitHighlights = highlightedPlanets.take(5).map { pos ->
+        val impact = scorePlanetProminence(pos, yogaAnalysis)
         TransitHighlight(
             planet = pos.planet,
-            description = getTransitDescription(pos.planet, language),
-            impact = (5..9).random(),
-            isPositive = (0..1).random() == 1
+            description = buildPlanetHighlightDescription(pos, language),
+            impact = impact,
+            isPositive = impact >= 6
         )
     }
+
+    val positiveYogaWeight = yogaAnalysis.allYogas.count { it.isAuspicious }.coerceAtMost(10)
+    val negativeYogaWeight = yogaAnalysis.allYogas.count { !it.isAuspicious }.coerceAtMost(10)
+    val overallEnergy = (((nativeAnalysis.overallScore / 20.0) * 1.2) + (positiveYogaWeight * 0.15) - (negativeYogaWeight * 0.1))
+        .toInt()
+        .coerceIn(1, 10)
 
     val period = currentMahadasha?.let { md ->
         val remainingYears = md.getRemainingYears(asOf)
@@ -1741,68 +1769,86 @@ private fun calculateCurrentPeriod(chart: VedicChart, dashaTimeline: DashaCalcul
         dashaInfo = dashaInfo,
         dashaEffect = dashaEffect,
         transitHighlights = transitHighlights,
-        overallEnergy = (5..9).random(),
+        overallEnergy = overallEnergy,
         period = period
     )
 }
 
-private fun calculateLifeAreasPredictions(chart: VedicChart, dashaTimeline: DashaCalculator.DashaTimeline, language: Language): List<LifeAreaPrediction> {
+private fun calculateLifeAreasPredictions(
+    chart: VedicChart,
+    dashaTimeline: DashaCalculator.DashaTimeline,
+    nativeAnalysis: NativeAnalysisResult,
+    yogaAnalysis: YogaAnalysis,
+    language: Language
+): List<LifeAreaPrediction> {
     return LifeArea.entries.map { area ->
+        val rating = strengthToRating(areaStrength(area, nativeAnalysis))
         LifeAreaPrediction(
             area = area,
-            rating = (2..5).random(),
-            shortTerm = getShortTermPrediction(area, language),
-            mediumTerm = getMediumTermPrediction(area, language),
-            longTerm = getLongTermPrediction(area, language),
-            keyFactors = getKeyFactors(area, language),
+            rating = rating,
+            shortTerm = buildAreaHorizonSummary(area, nativeAnalysis, dashaTimeline, Horizon.SHORT, language),
+            mediumTerm = buildAreaHorizonSummary(area, nativeAnalysis, dashaTimeline, Horizon.MEDIUM, language),
+            longTerm = buildAreaHorizonSummary(area, nativeAnalysis, dashaTimeline, Horizon.LONG, language),
+            keyFactors = buildAreaKeyFactors(area, chart, nativeAnalysis, yogaAnalysis, language),
             advice = getAdvice(area, language)
         )
     }
 }
 
-private fun calculateActiveYogas(chart: VedicChart, language: Language): List<ActiveYoga> {
-    return listOf(
-        ActiveYoga(
-            name = StringResources.get(StringKeyPrediction.PRED_YOGA_DHANA_NAME, language),
-            description = StringResources.get(StringKeyPrediction.PRED_YOGA_DHANA_DESC, language),
-            strength = 4,
-            effects = StringResources.get(StringKeyPrediction.PRED_YOGA_DHANA_EFFECT, language),
-            planets = listOf(Planet.JUPITER, Planet.VENUS)
-        ),
-        ActiveYoga(
-            name = StringResources.get(StringKeyPrediction.PRED_YOGA_RAJA_NAME, language),
-            description = StringResources.get(StringKeyPrediction.PRED_YOGA_RAJA_DESC, language),
-            strength = 3,
-            effects = StringResources.get(StringKeyPrediction.PRED_YOGA_RAJA_EFFECT, language),
-            planets = listOf(Planet.SUN, Planet.JUPITER)
-        )
-    )
+private fun calculateActiveYogas(yogaAnalysis: YogaAnalysis): List<ActiveYoga> {
+    return yogaAnalysis.allYogas
+        .sortedByDescending { it.strengthPercentage }
+        .take(5)
+        .map { yoga ->
+            ActiveYoga(
+                name = yoga.name,
+                description = yoga.description,
+                strength = ((yoga.strengthPercentage / 20.0).toInt()).coerceIn(1, 5),
+                effects = yoga.effects,
+                planets = yoga.planets
+            )
+        }
 }
 
-private fun calculateChallengesOpportunities(chart: VedicChart, dashaTimeline: DashaCalculator.DashaTimeline, language: Language): ChallengesOpportunities {
-    val challenges = listOf(
-        Challenge(
-            area = StringResources.get(StringKeyPrediction.PRED_CHALLENGE_CAREER_TRANS_NAME, language),
-            description = StringResources.get(StringKeyPrediction.PRED_CHALLENGE_CAREER_TRANS_DESC, language),
-            severity = 3,
-            mitigation = StringResources.get(StringKeyPrediction.PRED_CHALLENGE_CAREER_TRANS_MIT, language)
-        )
-    )
+private fun calculateChallengesOpportunities(
+    dashaTimeline: DashaCalculator.DashaTimeline,
+    yogaAnalysis: YogaAnalysis,
+    language: Language
+): ChallengesOpportunities {
+    val challenges = yogaAnalysis.allYogas
+        .filter { !it.isAuspicious }
+        .sortedByDescending { it.strengthPercentage }
+        .take(3)
+        .map { yoga ->
+            Challenge(
+                area = yoga.name,
+                description = yoga.description,
+                severity = ((yoga.strengthPercentage / 20.0).toInt()).coerceIn(1, 5),
+                mitigation = yoga.cancellationFactors.firstOrNull()
+                    ?: StringResources.get(StringKeyPrediction.PRED_REMEDY_YOGA, language)
+            )
+        }
 
-    val opportunities = listOf(
-        Opportunity(
-            area = StringResources.get(StringKeyPrediction.PRED_OPP_FINANCE_NAME, language),
-            description = StringResources.get(StringKeyPrediction.PRED_OPP_FINANCE_DESC, language),
-            timing = StringResources.get(StringKeyPrediction.PRED_OPP_TIMING_6M, language),
-            howToLeverage = StringResources.get(StringKeyPrediction.PRED_OPP_FINANCE_LEV, language)
-        ),
-        Opportunity(
-            area = StringResources.get(StringKeyPrediction.PRED_OPP_PERSONAL_NAME, language),
-            description = StringResources.get(StringKeyPrediction.PRED_OPP_PERSONAL_DESC, language),
-            timing = StringResources.get(StringKeyPrediction.PRED_CURRENT, language),
-            howToLeverage = StringResources.get(StringKeyPrediction.PRED_OPP_PERSONAL_LEV, language)
-        )
-    )
+    val nextPeriods = dashaTimeline.currentMahadasha?.antardashas
+        ?.filter { it.endDate.isAfter(dashaTimeline.nowInTimelineZone()) }
+        ?.take(6)
+        .orEmpty()
+
+    val opportunities = yogaAnalysis.allYogas
+        .filter { it.isAuspicious }
+        .sortedByDescending { it.strengthPercentage }
+        .take(3)
+        .mapIndexed { index, yoga ->
+            val timing = nextPeriods.getOrNull(index)?.let {
+                "${it.planet.getLocalizedName(language)} period (${it.startDate.toLocalDate()} - ${it.endDate.toLocalDate()})"
+            } ?: yoga.activationPeriod
+            Opportunity(
+                area = yoga.name,
+                description = yoga.description,
+                timing = timing,
+                howToLeverage = yoga.effects
+            )
+        }
 
     return ChallengesOpportunities(
         currentChallenges = challenges,
@@ -1810,43 +1856,51 @@ private fun calculateChallengesOpportunities(chart: VedicChart, dashaTimeline: D
     )
 }
 
-private fun calculateTiming(chart: VedicChart, dashaTimeline: DashaCalculator.DashaTimeline, language: Language): TimingAnalysis {
-    val today = LocalDate.now(resolveZoneId(chart.birthData.timezone))
+private fun calculateTiming(
+    chart: VedicChart,
+    dashaTimeline: DashaCalculator.DashaTimeline,
+    language: Language
+): TimingAnalysis {
+    val asOf = dashaTimeline.nowInTimelineZone()
+    val futureAntardashas = dashaTimeline.currentMahadasha?.antardashas
+        ?.filter { it.endDate.isAfter(asOf) }
+        ?.take(8)
+        .orEmpty()
 
-    val favorablePeriods = listOf(
-        FavorablePeriod(
-            startDate = today.plusDays(30),
-            endDate = today.plusDays(90),
-            reason = StringResources.get(StringKeyPrediction.PRED_TIMING_JUPITER_REASON, language),
-            bestFor = listOf(
-                StringResources.get(StringKeyPrediction.PRED_TIMING_JUPITER_BEST_1, language),
-                StringResources.get(StringKeyPrediction.PRED_TIMING_JUPITER_BEST_2, language),
-                StringResources.get(StringKeyPrediction.PRED_TIMING_JUPITER_BEST_3, language)
+    val favorablePeriods = futureAntardashas
+        .filter { isSupportiveTimingPlanet(it.planet) }
+        .take(3)
+        .map { ad ->
+            FavorablePeriod(
+                startDate = ad.startDate.toLocalDate(),
+                endDate = ad.endDate.toLocalDate(),
+                reason = "${ad.planet.getLocalizedName(language)} antardasha is comparatively supportive for growth, agreements, and forward movement.",
+                bestFor = bestForPlanet(ad.planet, language)
             )
-        )
-    )
+        }
 
-    val unfavorablePeriods = listOf(
-        UnfavorablePeriod(
-            startDate = today.plusDays(120),
-            endDate = today.plusDays(150),
-            reason = StringResources.get(StringKeyPrediction.PRED_TIMING_SATURN_REASON, language),
-            avoid = listOf(
-                StringResources.get(StringKeyPrediction.PRED_TIMING_SATURN_AVOID_1, language),
-                StringResources.get(StringKeyPrediction.PRED_TIMING_SATURN_AVOID_2, language),
-                StringResources.get(StringKeyPrediction.PRED_TIMING_SATURN_AVOID_3, language)
+    val unfavorablePeriods = futureAntardashas
+        .filterNot { isSupportiveTimingPlanet(it.planet) }
+        .take(3)
+        .map { ad ->
+            UnfavorablePeriod(
+                startDate = ad.startDate.toLocalDate(),
+                endDate = ad.endDate.toLocalDate(),
+                reason = "${ad.planet.getLocalizedName(language)} antardasha may demand caution, discipline, and slower decision cycles.",
+                avoid = avoidForPlanet(ad.planet, language)
             )
-        )
-    )
+        }
 
-    val keyDates = listOf(
-        KeyDate(
-            date = today.plusDays(45),
-            event = StringResources.get(StringKeyPrediction.PRED_TIMING_JUPITER_ASPECT_EVENT, language),
-            significance = StringResources.get(StringKeyPrediction.PRED_TIMING_JUPITER_ASPECT_SIG, language),
-            isPositive = true
-        )
-    )
+    val keyDates = dashaTimeline.getUpcomingSandhisWithin(365, asOf)
+        .take(6)
+        .map { sandhi ->
+            KeyDate(
+                date = sandhi.transitionDate.toLocalDate(),
+                event = "${sandhi.fromPlanet.getLocalizedName(language)} → ${sandhi.toPlanet.getLocalizedName(language)} ${sandhi.level.getLocalizedName(language)}",
+                significance = "A dasha transition window that can shift emphasis, priorities, and felt momentum.",
+                isPositive = isSupportiveTimingPlanet(sandhi.toPlanet)
+            )
+        }
 
     return TimingAnalysis(
         favorablePeriods = favorablePeriods,
@@ -1855,26 +1909,218 @@ private fun calculateTiming(chart: VedicChart, dashaTimeline: DashaCalculator.Da
     )
 }
 
-private fun resolveZoneId(timezone: String): ZoneId {
-    return com.astro.vajra.util.TimezoneSanitizer.resolveZoneIdOrNull(timezone)
-        ?: ZoneId.systemDefault()
+private fun calculateRemedies(
+    dashaTimeline: DashaCalculator.DashaTimeline,
+    remediesResult: RemediesResult,
+    language: Language
+): List<String> {
+    val activePlanet = dashaTimeline.currentMahadasha?.planet
+    val prioritized = remediesResult.prioritizedRemedies.take(5).map { remedy ->
+        listOf(
+            remedy.title,
+            remedy.description,
+            remedy.method
+        ).filter { it.isNotBlank() }.joinToString(": ")
+    }
+    val general = remediesResult.generalRecommendations.take(3)
+    val dashaLead = activePlanet?.let { planet ->
+        listOf(
+            StringResources.get(StringKeyPrediction.PRED_REMEDY_MANTRA, language, planet.getLocalizedName(language)),
+            StringResources.get(StringKeyPrediction.PRED_REMEDY_DONATE, language, planet.getLocalizedName(language))
+        )
+    }.orEmpty()
+    return (dashaLead + prioritized + general).distinct().take(8)
 }
 
-private fun calculateRemedies(chart: VedicChart, dashaTimeline: DashaCalculator.DashaTimeline, language: Language): List<String> {
-    val currentPlanet = dashaTimeline.currentMahadasha?.planet
-    val planetName = currentPlanet?.getLocalizedName(language) ?: StringResources.get(StringKeyPrediction.PRED_PLANETARY, language)
-    val planetNameOrChart = currentPlanet?.getLocalizedName(language) ?: StringResources.get(StringKeyPrediction.PRED_YOUR_CHART, language)
+private enum class Horizon { SHORT, MEDIUM, LONG }
 
-    return listOf(
-        StringResources.get(StringKeyPrediction.PRED_REMEDY_MANTRA, language, planetName),
-        StringResources.get(StringKeyPrediction.PRED_REMEDY_DONATE, language, planetName),
-        StringResources.get(StringKeyPrediction.PRED_REMEDY_GEM, language, planetNameOrChart),
-        StringResources.get(StringKeyPrediction.PRED_REMEDY_YOGA, language),
-        StringResources.get(StringKeyPrediction.PRED_REMEDY_WORSHIP, language)
+private fun areaStrength(area: LifeArea, nativeAnalysis: NativeAnalysisResult): StrengthLevel = when (area) {
+    LifeArea.GENERAL -> strengthFromScore(nativeAnalysis.overallScore)
+    LifeArea.CAREER -> nativeAnalysis.careerAnalysis.careerStrength
+    LifeArea.RELATIONSHIPS -> nativeAnalysis.marriageAnalysis.relationshipStrength
+    LifeArea.HEALTH -> nativeAnalysis.healthAnalysis.ascendantStrength
+    LifeArea.FINANCE -> nativeAnalysis.wealthAnalysis.wealthPotential
+    LifeArea.EDUCATION -> nativeAnalysis.educationAnalysis.academicPotential
+    LifeArea.SPIRITUAL -> nativeAnalysis.spiritualAnalysis.spiritualInclination
+    LifeArea.FAMILY -> nativeAnalysis.marriageAnalysis.relationshipStrength
+    LifeArea.PROPERTY -> nativeAnalysis.wealthAnalysis.wealthPotential
+    LifeArea.FOREIGN -> nativeAnalysis.spiritualAnalysis.spiritualInclination
+}
+
+private fun strengthFromScore(score: Double): StrengthLevel = when {
+    score >= 80.0 -> StrengthLevel.EXCELLENT
+    score >= 65.0 -> StrengthLevel.STRONG
+    score >= 45.0 -> StrengthLevel.MODERATE
+    score >= 30.0 -> StrengthLevel.WEAK
+    else -> StrengthLevel.AFFLICTED
+}
+
+private fun strengthToRating(strength: StrengthLevel): Int = strength.value.coerceIn(1, 5)
+
+private fun buildAreaHorizonSummary(
+    area: LifeArea,
+    nativeAnalysis: NativeAnalysisResult,
+    dashaTimeline: DashaCalculator.DashaTimeline,
+    horizon: Horizon,
+    language: Language
+): String {
+    val base = when (area) {
+        LifeArea.GENERAL -> nativeAnalysis.characterAnalysis.summaryFor(language)
+        LifeArea.CAREER -> nativeAnalysis.careerAnalysis.summaryFor(language)
+        LifeArea.RELATIONSHIPS -> nativeAnalysis.marriageAnalysis.summaryFor(language)
+        LifeArea.HEALTH -> nativeAnalysis.healthAnalysis.summaryFor(language)
+        LifeArea.FINANCE -> nativeAnalysis.wealthAnalysis.summaryFor(language)
+        LifeArea.EDUCATION -> nativeAnalysis.educationAnalysis.summaryFor(language)
+        LifeArea.SPIRITUAL -> nativeAnalysis.spiritualAnalysis.summaryFor(language)
+        LifeArea.FAMILY -> nativeAnalysis.marriageAnalysis.summaryFor(language)
+        LifeArea.PROPERTY -> nativeAnalysis.wealthAnalysis.summaryFor(language)
+        LifeArea.FOREIGN -> nativeAnalysis.spiritualAnalysis.summaryFor(language)
+    }
+    val periodText = when (horizon) {
+        Horizon.SHORT -> dashaTimeline.currentAntardasha?.planet?.getLocalizedName(language)
+            ?: dashaTimeline.currentMahadasha?.planet?.getLocalizedName(language)
+            ?: StringResources.get(StringKeyPrediction.PRED_CURRENT, language)
+        Horizon.MEDIUM -> dashaTimeline.currentMahadasha?.planet?.getLocalizedName(language)
+            ?: StringResources.get(StringKeyPrediction.PRED_CURRENT, language)
+        Horizon.LONG -> dashaTimeline.getNextMahadasha()?.planet?.getLocalizedName(language)
+            ?: dashaTimeline.currentMahadasha?.planet?.getLocalizedName(language)
+            ?: StringResources.get(StringKeyPrediction.PRED_CURRENT, language)
+    }
+    return "$base Active timing emphasis: $periodText."
+}
+
+private fun buildAreaKeyFactors(
+    area: LifeArea,
+    chart: VedicChart,
+    nativeAnalysis: NativeAnalysisResult,
+    yogaAnalysis: YogaAnalysis,
+    language: Language
+): List<String> {
+    val houses = when (area) {
+        LifeArea.GENERAL -> listOf(1)
+        LifeArea.CAREER -> listOf(10, 6, 2)
+        LifeArea.RELATIONSHIPS -> listOf(7, 5, 11)
+        LifeArea.HEALTH -> listOf(1, 6, 8)
+        LifeArea.FINANCE -> listOf(2, 11, 5)
+        LifeArea.EDUCATION -> listOf(4, 5, 9)
+        LifeArea.SPIRITUAL -> listOf(9, 12, 5)
+        LifeArea.FAMILY -> listOf(4, 2)
+        LifeArea.PROPERTY -> listOf(4, 11)
+        LifeArea.FOREIGN -> listOf(9, 12)
+    }
+
+    val factorList = mutableListOf<String>()
+    houses.forEach { house ->
+        val lord = VedicAstrologyUtils.getHouseLord(chart, house)
+        val pos = chart.planetPositions.find { it.planet == lord }
+        if (pos != null) {
+            factorList += "$house house lord ${lord.getLocalizedName(language)} in ${pos.sign.getLocalizedName(language)} / house ${pos.house}"
+        }
+    }
+
+    yogaAnalysis.allYogas
+        .filter { yoga -> yoga.houses.any { it in houses } || yoga.planets.any { planet -> factorList.any { planet.getLocalizedName(language) in it } } }
+        .sortedByDescending { it.strengthPercentage }
+        .take(2)
+        .forEach { factorList += "Yoga: ${it.name}" }
+
+    when (area) {
+        LifeArea.CAREER -> factorList += "Career strength: ${nativeAnalysis.careerAnalysis.careerStrength.displayName}"
+        LifeArea.RELATIONSHIPS -> factorList += "Relationship strength: ${nativeAnalysis.marriageAnalysis.relationshipStrength.displayName}"
+        LifeArea.HEALTH -> factorList += "Health resilience: ${nativeAnalysis.healthAnalysis.ascendantStrength.displayName}"
+        LifeArea.FINANCE -> factorList += "Wealth potential: ${nativeAnalysis.wealthAnalysis.wealthPotential.displayName}"
+        LifeArea.EDUCATION -> factorList += "Academic potential: ${nativeAnalysis.educationAnalysis.academicPotential.displayName}"
+        LifeArea.SPIRITUAL, LifeArea.FOREIGN -> factorList += "Spiritual inclination: ${nativeAnalysis.spiritualAnalysis.spiritualInclination.displayName}"
+        LifeArea.FAMILY -> factorList += "Family/relationship baseline: ${nativeAnalysis.marriageAnalysis.relationshipStrength.displayName}"
+        LifeArea.PROPERTY -> factorList += "Property/asset baseline: ${nativeAnalysis.wealthAnalysis.wealthPotential.displayName}"
+        LifeArea.GENERAL -> factorList += "Overall chart score: ${String.format(Locale.US, "%.1f", nativeAnalysis.overallScore)}"
+    }
+
+    return factorList.distinct().take(5)
+}
+
+private fun buildPlanetHighlightDescription(position: com.astro.vajra.core.model.PlanetPosition, language: Language): String {
+    return "${position.planet.getLocalizedName(language)} in ${position.sign.getLocalizedName(language)} / house ${position.house}. ${getTransitDescription(position.planet, language)}"
+}
+
+private fun scorePlanetProminence(position: com.astro.vajra.core.model.PlanetPosition, yogaAnalysis: YogaAnalysis): Int {
+    var score = 4
+    if (position.house in listOf(1, 4, 5, 7, 9, 10)) score += 2
+    if (position.isRetrograde) score -= 1
+    score += yogaAnalysis.allYogas.count { position.planet in it.planets }.coerceAtMost(3)
+    return score.coerceIn(1, 10)
+}
+
+private fun isSupportiveTimingPlanet(planet: Planet): Boolean = when (planet) {
+    Planet.JUPITER, Planet.VENUS, Planet.MERCURY, Planet.MOON -> true
+    else -> false
+}
+
+private fun bestForPlanet(planet: Planet, language: Language): List<String> = when (planet) {
+    Planet.JUPITER -> listOf(
+        StringResources.get(StringKeyPrediction.PRED_TIMING_JUPITER_BEST_1, language),
+        StringResources.get(StringKeyPrediction.PRED_TIMING_JUPITER_BEST_2, language),
+        StringResources.get(StringKeyPrediction.PRED_TIMING_JUPITER_BEST_3, language)
+    )
+    Planet.VENUS -> listOf(
+        StringResources.get(StringKeyPrediction.PRED_REL_KEY_1, language),
+        StringResources.get(StringKeyPrediction.PRED_FINANCE_KEY_1, language),
+        StringResources.get(StringKeyPrediction.PRED_FAMILY_KEY_1, language)
+    )
+    Planet.MERCURY -> listOf(
+        StringResources.get(StringKeyPrediction.PRED_CAREER_KEY_2, language),
+        StringResources.get(StringKeyPrediction.PRED_EDU_KEY_1, language),
+        StringResources.get(StringKeyPrediction.PRED_FINANCE_KEY_2, language)
+    )
+    else -> listOf(
+        StringResources.get(StringKeyPrediction.PRED_CAREER_KEY_1, language),
+        StringResources.get(StringKeyPrediction.PRED_FAMILY_KEY_2, language),
+        StringResources.get(StringKeyPrediction.PRED_SPIRIT_KEY_1, language)
     )
 }
 
-// Helper utility functions
+private fun avoidForPlanet(planet: Planet, language: Language): List<String> = when (planet) {
+    Planet.SATURN -> listOf(
+        StringResources.get(StringKeyPrediction.PRED_TIMING_SATURN_AVOID_1, language),
+        StringResources.get(StringKeyPrediction.PRED_TIMING_SATURN_AVOID_2, language),
+        StringResources.get(StringKeyPrediction.PRED_TIMING_SATURN_AVOID_3, language)
+    )
+    Planet.MARS -> listOf(
+        StringResources.get(StringKeyPrediction.PRED_HEALTH_KEY_1, language),
+        StringResources.get(StringKeyPrediction.PRED_REL_KEY_2, language),
+        StringResources.get(StringKeyPrediction.PRED_CAREER_KEY_3, language)
+    )
+    else -> listOf(
+        StringResources.get(StringKeyPrediction.PRED_CAREER_KEY_3, language),
+        StringResources.get(StringKeyPrediction.PRED_REL_KEY_3, language),
+        StringResources.get(StringKeyPrediction.PRED_HEALTH_KEY_2, language)
+    )
+}
+
+private fun NativeAnalysisResult.characterSummaryFor(language: Language): String = characterAnalysis.summaryFor(language)
+private fun NativeAnalysisResult.careerSummaryFor(language: Language): String = careerAnalysis.summaryFor(language)
+
+private fun com.astro.vajra.ephemeris.nativeanalysis.CharacterAnalysis.summaryFor(language: Language): String =
+    if (language == Language.NEPALI) summaryNe else summaryEn
+
+private fun com.astro.vajra.ephemeris.nativeanalysis.CareerAnalysis.summaryFor(language: Language): String =
+    if (language == Language.NEPALI) summaryNe else summaryEn
+
+private fun com.astro.vajra.ephemeris.nativeanalysis.MarriageAnalysis.summaryFor(language: Language): String =
+    if (language == Language.NEPALI) summaryNe else summaryEn
+
+private fun com.astro.vajra.ephemeris.nativeanalysis.HealthAnalysis.summaryFor(language: Language): String =
+    if (language == Language.NEPALI) summaryNe else summaryEn
+
+private fun com.astro.vajra.ephemeris.nativeanalysis.WealthAnalysis.summaryFor(language: Language): String =
+    if (language == Language.NEPALI) summaryNe else summaryEn
+
+private fun com.astro.vajra.ephemeris.nativeanalysis.EducationAnalysis.summaryFor(language: Language): String =
+    if (language == Language.NEPALI) summaryNe else summaryEn
+
+private fun com.astro.vajra.ephemeris.nativeanalysis.SpiritualAnalysis.summaryFor(language: Language): String =
+    if (language == Language.NEPALI) summaryNe else summaryEn
+
 private fun getAscendantPath(sign: ZodiacSign, language: Language): String = when (sign) {
     ZodiacSign.ARIES -> StringResources.get(StringKeyPrediction.PRED_ASC_ARIES, language)
     ZodiacSign.TAURUS -> StringResources.get(StringKeyPrediction.PRED_ASC_TAURUS, language)

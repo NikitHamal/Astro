@@ -191,20 +191,7 @@ class ChartViewModel @Inject constructor(
         birthData: BirthData,
         houseSystem: HouseSystem?
     ): VedicChart {
-        return try {
-            calculateChartWithTimezoneAttempts(birthData, houseSystem)
-        } catch (e: Exception) {
-            if (houseSystem == HouseSystem.WHOLE_SIGN || !isIndexBoundaryFailure(e)) {
-                throw e
-            }
-
-            Log.w(
-                TAG,
-                "Retrying chart calculation with WHOLE_SIGN fallback after boundary failure",
-                e
-            )
-            calculateChartWithTimezoneAttempts(birthData, HouseSystem.WHOLE_SIGN)
-        }
+        return calculateChartWithTimezoneAttempts(birthData, houseSystem)
     }
 
     private fun calculateChartWithTimezoneAttempts(
@@ -251,13 +238,10 @@ class ChartViewModel @Inject constructor(
     private fun mapCalculationError(error: Exception): String {
         val msg = error.message
         if (isIndexBoundaryFailure(error)) {
-            return "Calculation failed due to an internal calculation boundary issue. Please try again."
+            return "Calculation failed due to an internal ephemeris boundary issue. Please verify the birth details and current calculation settings, then try again."
         }
-        val isTimezoneDateTimeParsingFailure = shouldRetryWithTimezoneFallback(error) ||
-                (msg?.contains("index=", ignoreCase = true) == true &&
-                        msg.contains("length=", ignoreCase = true))
-        return if (isTimezoneDateTimeParsingFailure) {
-            "Calculation failed due to invalid date/time-timezone parsing. Please reselect timezone and try again."
+        return if (shouldRetryWithTimezoneFallback(error)) {
+            "Calculation failed because the supplied timezone could not be resolved for the selected local birth time. Please correct the timezone and try again."
         } else {
             msg ?: "Calculation failed"
         }
@@ -265,23 +249,20 @@ class ChartViewModel @Inject constructor(
 
     private fun buildTimezoneAttempts(rawTimezone: String?): List<String> {
         val attempts = linkedSetOf<String>()
-        val selectedNormalized = TimezoneSanitizer.resolveZoneIdOrNull(rawTimezone)?.id
-        if (!selectedNormalized.isNullOrBlank()) {
-            attempts += selectedNormalized
+        val trimmed = rawTimezone?.trim().orEmpty()
+        TimezoneSanitizer.resolveZoneIdOrNull(trimmed)?.id?.let { attempts += it }
+        if (trimmed.isNotBlank()) {
+            attempts += trimmed
         }
-        attempts += ZoneId.systemDefault().id
-        attempts += "UTC"
+        if (attempts.isEmpty()) {
+            attempts += "UTC"
+        }
         return attempts.toList()
     }
 
     private fun shouldRetryWithTimezoneFallback(error: Exception): Boolean {
         val causes = generateSequence<Throwable>(error) { it.cause }.toList()
-        if (causes.any {
-                it is StringIndexOutOfBoundsException ||
-                        it is ArrayIndexOutOfBoundsException ||
-                        it is DateTimeException ||
-                        it is ZoneRulesException
-            }) {
+        if (causes.any { it is DateTimeException || it is ZoneRulesException }) {
             return true
         }
 
@@ -370,7 +351,11 @@ class ChartViewModel @Inject constructor(
             chart.birthData.latitude,
             chart.birthData.longitude,
             chart.birthData.timezone,
-            chart.birthData.location
+            chart.birthData.location,
+            chart.houseSystem.name,
+            chart.ayanamsaName,
+            chart.ascendant,
+            chart.midheaven
         )
     }
 

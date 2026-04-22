@@ -1,9 +1,12 @@
 package com.astro.vajra.data.repository
 
+import com.astro.vajra.core.model.BirthData
+import com.astro.vajra.core.model.Gender
+import com.astro.vajra.core.model.HouseSystem
+import com.astro.vajra.core.model.VedicChart
 import com.astro.vajra.data.local.ChartDao
 import com.astro.vajra.data.local.ChartEntity
 import com.astro.vajra.util.TimezoneSanitizer
-import com.astro.vajra.core.model.*
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.LocalDateTime
@@ -11,9 +14,6 @@ import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/**
- * Repository for chart data operations
- */
 @Singleton
 class ChartRepository @Inject constructor(private val chartDao: ChartDao) {
 
@@ -35,9 +35,6 @@ class ChartRepository @Inject constructor(private val chartDao: ChartDao) {
         chartDao.deleteChartById(id)
     }
 
-    /**
-     * Update an existing chart with new data
-     */
     suspend fun updateChart(id: Long, chart: VedicChart) {
         val entity = chart.toEntity().copy(id = id)
         chartDao.updateChart(entity)
@@ -56,7 +53,7 @@ class ChartRepository @Inject constructor(private val chartDao: ChartDao) {
             dateTime = birthData.dateTime.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
             latitude = birthData.latitude,
             longitude = birthData.longitude,
-            timezone = TimezoneSanitizer.normalizeTimezoneId(birthData.timezone),
+            timezone = safeNormalizeTimezoneId(birthData.timezone),
             location = birthData.location,
             julianDay = julianDay,
             ayanamsa = ayanamsa,
@@ -71,14 +68,13 @@ class ChartRepository @Inject constructor(private val chartDao: ChartDao) {
     }
 
     private fun ChartEntity.toVedicChart(): VedicChart {
-        val normalizedTimezone = TimezoneSanitizer.normalizeTimezoneId(timezone)
         return VedicChart(
             birthData = BirthData(
                 name = name,
                 dateTime = LocalDateTime.parse(dateTime, DateTimeFormatter.ISO_LOCAL_DATE_TIME),
                 latitude = latitude,
                 longitude = longitude,
-                timezone = normalizedTimezone,
+                timezone = safeNormalizeTimezoneId(timezone),
                 location = location,
                 gender = Gender.fromString(gender)
             ),
@@ -89,13 +85,12 @@ class ChartRepository @Inject constructor(private val chartDao: ChartDao) {
             midheaven = midheaven,
             planetPositions = planetPositions,
             houseCusps = houseCusps,
-            houseSystem = HouseSystem.valueOf(houseSystem),
+            houseSystem = runCatching { HouseSystem.valueOf(houseSystem) }.getOrElse { HouseSystem.DEFAULT },
             calculationTime = createdAt
         )
     }
 
     private fun ChartEntity.toSavedChart(): SavedChart {
-        val normalizedTimezone = TimezoneSanitizer.normalizeTimezoneId(timezone)
         return SavedChart(
             id = id,
             name = name,
@@ -104,22 +99,24 @@ class ChartRepository @Inject constructor(private val chartDao: ChartDao) {
             createdAt = createdAt,
             latitude = latitude,
             longitude = longitude,
-            timezone = normalizedTimezone,
+            timezone = safeNormalizeTimezoneId(timezone),
             gender = Gender.fromString(gender)
         )
     }
+
+    private fun safeNormalizeTimezoneId(rawTimezone: String?): String {
+        return TimezoneSanitizer.resolveZoneIdOrNull(rawTimezone)?.id
+            ?: rawTimezone?.trim().takeUnless { it.isNullOrBlank() }
+            ?: "UTC"
+    }
 }
 
-/**
- * Simplified chart data for list display and editing
- */
 data class SavedChart(
     val id: Long,
     val name: String,
     val dateTime: LocalDateTime,
     val location: String,
     val createdAt: Long,
-    // Fields needed for editing
     val latitude: Double = 0.0,
     val longitude: Double = 0.0,
     val timezone: String = "UTC",

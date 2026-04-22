@@ -8,14 +8,9 @@ import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-/**
- * Room database for chart persistence
- */
 @Database(
-    entities = [
-        ChartEntity::class
-    ],
-    version = 6,
+    entities = [ChartEntity::class],
+    version = 7,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -26,35 +21,20 @@ abstract class ChartDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: ChartDatabase? = null
 
-        /**
-         * Migration from version 1 to 2: Add gender column to charts table
-         */
         private val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("ALTER TABLE charts ADD COLUMN gender TEXT NOT NULL DEFAULT 'PREFER_NOT_TO_SAY'")
+                db.execSQL("ALTER TABLE charts ADD COLUMN gender TEXT NOT NULL DEFAULT 'OTHER'")
             }
         }
 
-        /**
-         * Legacy migration placeholder kept for users upgrading from old app versions.
-         */
         private val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) = Unit
         }
 
-        /**
-         * Legacy migration placeholder kept for users upgrading from old app versions.
-         */
         private val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) = Unit
         }
 
-        /**
-         * Migration from version 4 to 5: Add indices to charts table for query performance
-         * - createdAt: Used for ordering charts (getAllCharts)
-         * - name: Used for searching charts (searchCharts)
-         * - location: Used for searching charts (searchCharts)
-         */
         private val MIGRATION_4_5 = object : Migration(4, 5) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_charts_createdAt ON charts(createdAt)")
@@ -63,15 +43,19 @@ abstract class ChartDatabase : RoomDatabase() {
             }
         }
 
-        /**
-         * Migration from version 5 to 6: Remove legacy assistant tables and indices.
-         */
         private val MIGRATION_5_6 = object : Migration(5, 6) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("DROP TABLE IF EXISTS chat_messages")
                 db.execSQL("DROP TABLE IF EXISTS chat_conversations")
                 db.execSQL("DROP INDEX IF EXISTS index_chat_messages_conversationId")
                 db.execSQL("DROP INDEX IF EXISTS index_chat_messages_createdAt")
+            }
+        }
+
+        private val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("UPDATE charts SET gender = 'OTHER' WHERE gender IS NULL OR gender = '' OR gender = 'PREFER_NOT_TO_SAY'")
+                db.execSQL("UPDATE charts SET timezone = 'UTC' WHERE timezone IS NULL OR timezone = ''")
             }
         }
 
@@ -82,7 +66,14 @@ abstract class ChartDatabase : RoomDatabase() {
                     ChartDatabase::class.java,
                     "astrovajra_database"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                    .addMigrations(
+                        MIGRATION_1_2,
+                        MIGRATION_2_3,
+                        MIGRATION_3_4,
+                        MIGRATION_4_5,
+                        MIGRATION_5_6,
+                        MIGRATION_6_7
+                    )
                     .build()
                 INSTANCE = instance
                 instance
