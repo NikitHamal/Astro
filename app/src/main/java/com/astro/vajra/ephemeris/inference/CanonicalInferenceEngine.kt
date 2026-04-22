@@ -284,6 +284,10 @@ object CanonicalInferenceEngine {
 
     fun analyze(context: Context, chart: VedicChart, language: Language): CanonicalInferenceReport {
         val asOfDate = LocalDate.now(resolveZoneId(chart.birthData.timezone))
+        return analyze(context, chart, language, asOfDate)
+    }
+
+    fun analyze(context: Context, chart: VedicChart, language: Language, asOfDate: LocalDate): CanonicalInferenceReport {
         val dashaTimeline = DashaCalculator.calculateDashaTimeline(chart)
         val yogaAnalysis = YogaCalculator.calculateYogas(chart)
         val avasthaAnalysis = AvasthaCalculator.analyzeAvasthas(chart, language)

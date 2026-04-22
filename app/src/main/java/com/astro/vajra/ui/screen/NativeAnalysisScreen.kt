@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -272,24 +273,30 @@ private fun NativeOverviewSection(result: NativeAnalysisResult, language: Langua
 
         QuickInsightsRow(result, language)
 
-        NarrativeStyleCard(result.styleProfile, result.karmicDebt)
+        NarrativeStyleCard(result.styleProfile, result.karmicDebt, language)
+
+        if (result.houseLordAgendaMatrix.isNotEmpty()) {
+            NativeAgendaMatrixCard(result.houseLordAgendaMatrix.take(5), language)
+        }
+
+        CareerFitProfileCard(result.careerFitProfile, language)
 
         if (result.temporalPatterns.isNotEmpty()) {
-            TemporalPatternsCard(result.temporalPatterns.take(4))
+            TemporalPatternsCard(result.temporalPatterns.take(4), language)
         }
 
         if (result.contradictions.isNotEmpty()) {
-            ContradictionsCard(result.contradictions.take(3))
+            ContradictionsCard(result.contradictions.take(3), language)
         }
 
-        RoadmapCard(result.roadmap)
+        RoadmapCard(result.roadmap, language)
 
         if (result.whatNotToForceNow.isNotEmpty()) {
-            WhatNotToForceCard(result.whatNotToForceNow.take(4))
+            WhatNotToForceCard(result.whatNotToForceNow.take(4), language)
         }
 
         if (result.planetRegulation.isNotEmpty()) {
-            PlanetRegulationCard(result.planetRegulation.take(4))
+            PlanetRegulationCard(result.planetRegulation.take(4), language)
         }
     }
 }
@@ -705,7 +712,62 @@ private fun QuickInsightCard(
 }
 
 @Composable
-private fun NarrativeStyleCard(styleProfile: NarrativeStyleProfile, karmicDebt: KarmicDebtProfile) {
+private fun InsightGlassCard(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = AppTheme.CardBackground,
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(text = title, color = AppTheme.TextPrimary, fontFamily = SpaceGroteskFamily, fontWeight = FontWeight.SemiBold)
+            Spacer(modifier = Modifier.height(10.dp))
+            content()
+        }
+    }
+}
+
+@Composable
+private fun NativeAgendaMatrixCard(entries: List<NativeAreaAgenda>, language: Language) {
+    InsightGlassCard(title = if (language == Language.NEPALI) "क्षेत्रगत ग्रह-अजेन्डा" else "Area house-lord agendas") {
+        entries.forEach { entry ->
+            Text(text = entry.areaName, fontWeight = FontWeight.SemiBold, color = AppTheme.TextPrimary)
+            Text(
+                text = if (language == Language.NEPALI)
+                    "समर्थन: ${entry.promiseLord} • अवरोध: ${entry.resistanceLord} • समय/डेलिभरी: ${entry.deliveryLord}"
+                else
+                    "Promise: ${entry.promiseLord} • Resistance: ${entry.resistanceLord} • Delivery: ${entry.deliveryLord}",
+                style = MaterialTheme.typography.bodySmall,
+                color = AppTheme.TextSecondary
+            )
+            Text(text = entry.summary, style = MaterialTheme.typography.bodySmall, color = AppTheme.TextMuted)
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+    }
+}
+
+@Composable
+private fun CareerFitProfileCard(profile: CareerFitProfile, language: Language) {
+    InsightGlassCard(title = if (language == Language.NEPALI) "कामको पारिस्थितिकी मिलान" else "Career fit from work ecology") {
+        Text(text = profile.summary, style = MaterialTheme.typography.bodyMedium, color = AppTheme.TextPrimary)
+        Spacer(modifier = Modifier.height(10.dp))
+        listOf(
+            (if (language == Language.NEPALI) "ब्युरोक्रेसी" else "Bureaucracy") to profile.bureaucracy,
+            (if (language == Language.NEPALI) "स्वायत्तता" else "Autonomy") to profile.autonomy,
+            (if (language == Language.NEPALI) "अनिश्चितता सहनशीलता" else "Ambiguity") to profile.ambiguity,
+            (if (language == Language.NEPALI) "गति" else "Speed") to profile.speed,
+            (if (language == Language.NEPALI) "शिक्षण" else "Teaching") to profile.teaching,
+            (if (language == Language.NEPALI) "गहिरो काम" else "Deep work") to profile.deepWork,
+            (if (language == Language.NEPALI) "प्रतिष्ठा-प्रणाली" else "Prestige systems") to profile.prestigeSystems,
+            (if (language == Language.NEPALI) "सेवा-प्रणाली" else "Service systems") to profile.serviceSystems
+        ).forEach { (label, score) ->
+            Text(text = "$label • $score/100", style = MaterialTheme.typography.bodySmall, color = AppTheme.TextSecondary)
+        }
+    }
+}
+
+@Composable
+private fun NarrativeStyleCard(styleProfile: NarrativeStyleProfile, karmicDebt: KarmicDebtProfile, language: Language) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
@@ -714,7 +776,7 @@ private fun NarrativeStyleCard(styleProfile: NarrativeStyleProfile, karmicDebt: 
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = "Narrative style • ${styleProfile.toneLabel}",
+                text = if (language == Language.NEPALI) "वर्णन शैली • ${styleProfile.toneLabel}" else "Narrative style • ${styleProfile.toneLabel}",
                 fontFamily = CinzelDecorativeFamily,
                 fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S15,
                 fontWeight = FontWeight.SemiBold,
@@ -727,7 +789,7 @@ private fun NarrativeStyleCard(styleProfile: NarrativeStyleProfile, karmicDebt: 
                 color = AppTheme.TextSecondary
             )
             Text(
-                text = "Karmic debt index: ${karmicDebt.index} • ${karmicDebt.summary}",
+                text = if (language == Language.NEPALI) "कर्मिक ऋण सूचकांक: ${karmicDebt.index} • ${karmicDebt.summary}" else "Karmic debt index: ${karmicDebt.index} • ${karmicDebt.summary}",
                 fontFamily = SpaceGroteskFamily,
                 fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S12,
                 color = AppTheme.TextMuted
@@ -737,7 +799,7 @@ private fun NarrativeStyleCard(styleProfile: NarrativeStyleProfile, karmicDebt: 
 }
 
 @Composable
-private fun TemporalPatternsCard(patterns: List<TemporalPattern>) {
+private fun TemporalPatternsCard(patterns: List<TemporalPattern>, language: Language) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
@@ -746,7 +808,7 @@ private fun TemporalPatternsCard(patterns: List<TemporalPattern>) {
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = "Temporal pattern engine",
+                text = if (language == Language.NEPALI) "कालिक रूपक इन्जिन" else "Temporal pattern engine",
                 fontFamily = CinzelDecorativeFamily,
                 fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S15,
                 fontWeight = FontWeight.SemiBold,
@@ -774,7 +836,7 @@ private fun TemporalPatternsCard(patterns: List<TemporalPattern>) {
 }
 
 @Composable
-private fun ContradictionsCard(items: List<ContradictionInsight>) {
+private fun ContradictionsCard(items: List<ContradictionInsight>, language: Language) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.WarningColor.copy(alpha = 0.08f),
@@ -783,7 +845,7 @@ private fun ContradictionsCard(items: List<ContradictionInsight>) {
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = "Contradictions and cost",
+                text = if (language == Language.NEPALI) "विरोधाभास र मूल्य" else "Contradictions and cost",
                 fontFamily = CinzelDecorativeFamily,
                 fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S15,
                 fontWeight = FontWeight.SemiBold,
@@ -802,7 +864,7 @@ private fun ContradictionsCard(items: List<ContradictionInsight>) {
 }
 
 @Composable
-private fun RoadmapCard(roadmap: LifeRoadmap) {
+private fun RoadmapCard(roadmap: LifeRoadmap, language: Language) {
     if (roadmap.corePattern.isBlank() && roadmap.growthMechanism.isBlank()) return
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -812,7 +874,7 @@ private fun RoadmapCard(roadmap: LifeRoadmap) {
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = "Life roadmap",
+                text = if (language == Language.NEPALI) "जीवन रोडम्याप" else "Life roadmap",
                 fontFamily = CinzelDecorativeFamily,
                 fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S15,
                 fontWeight = FontWeight.SemiBold,
@@ -820,23 +882,23 @@ private fun RoadmapCard(roadmap: LifeRoadmap) {
             )
             Text(text = roadmap.corePattern, fontFamily = PoppinsFontFamily, fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextSecondary)
             if (roadmap.currentTiming.isNotBlank()) {
-                Text(text = "Current timing: ${roadmap.currentTiming}", fontFamily = SpaceGroteskFamily, fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextMuted)
+                Text(text = if (language == Language.NEPALI) "हालको समय: ${roadmap.currentTiming}" else "Current timing: ${roadmap.currentTiming}", fontFamily = SpaceGroteskFamily, fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextMuted)
             }
             if (roadmap.leanInto.isNotEmpty()) {
-                Text(text = "Lean into: ${roadmap.leanInto.joinToString()}", fontFamily = PoppinsFontFamily, fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextSecondary)
+                Text(text = if (language == Language.NEPALI) "यसतर्फ झुक्नु: ${roadmap.leanInto.joinToString()}" else "Lean into: ${roadmap.leanInto.joinToString()}", fontFamily = PoppinsFontFamily, fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextSecondary)
             }
             if (roadmap.stopRepeating.isNotEmpty()) {
-                Text(text = "Stop repeating: ${roadmap.stopRepeating.joinToString()}", fontFamily = PoppinsFontFamily, fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextSecondary)
+                Text(text = if (language == Language.NEPALI) "दोहोऱ्याउन छोड्नु: ${roadmap.stopRepeating.joinToString()}" else "Stop repeating: ${roadmap.stopRepeating.joinToString()}", fontFamily = PoppinsFontFamily, fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextSecondary)
             }
             if (roadmap.ripeningNext.isNotEmpty()) {
-                Text(text = "Ripening next: ${roadmap.ripeningNext.joinToString()}", fontFamily = PoppinsFontFamily, fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextSecondary)
+                Text(text = if (language == Language.NEPALI) "अर्को पक्दै गरेको: ${roadmap.ripeningNext.joinToString()}" else "Ripening next: ${roadmap.ripeningNext.joinToString()}", fontFamily = PoppinsFontFamily, fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextSecondary)
             }
         }
     }
 }
 
 @Composable
-private fun WhatNotToForceCard(items: List<String>) {
+private fun WhatNotToForceCard(items: List<String>, language: Language) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.ErrorColor.copy(alpha = 0.06f),
@@ -845,7 +907,7 @@ private fun WhatNotToForceCard(items: List<String>) {
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = "What not to force now",
+                text = if (language == Language.NEPALI) "अहिले जबरजस्ती नगर्नु" else "What not to force now",
                 fontFamily = CinzelDecorativeFamily,
                 fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S15,
                 fontWeight = FontWeight.SemiBold,
@@ -859,7 +921,7 @@ private fun WhatNotToForceCard(items: List<String>) {
 }
 
 @Composable
-private fun PlanetRegulationCard(items: List<PlanetRegulation>) {
+private fun PlanetRegulationCard(items: List<PlanetRegulation>, language: Language) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
@@ -868,7 +930,7 @@ private fun PlanetRegulationCard(items: List<PlanetRegulation>) {
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = "Planet regulation",
+                text = if (language == Language.NEPALI) "ग्रह नियमन" else "Planet regulation",
                 fontFamily = CinzelDecorativeFamily,
                 fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S15,
                 fontWeight = FontWeight.SemiBold,

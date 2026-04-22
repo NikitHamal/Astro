@@ -26,7 +26,9 @@ data class NativeAnalysisResult(
     val planetRegulation: List<PlanetRegulation> = emptyList(),
     val roadmap: LifeRoadmap = LifeRoadmap(),
     val remedyPlan: List<RemedyMechanismPlan> = emptyList(),
-    val whatNotToForceNow: List<String> = emptyList()
+    val whatNotToForceNow: List<String> = emptyList(),
+    val houseLordAgendaMatrix: List<NativeAreaAgenda> = emptyList(),
+    val careerFitProfile: CareerFitProfile = CareerFitProfile()
 )
 
 data class CharacterAnalysis(
@@ -211,6 +213,26 @@ data class PlanetRegulation(
     val isOverexpressed: Boolean,
     val risk: String,
     val corrective: String
+)
+
+data class NativeAreaAgenda(
+    val areaName: String,
+    val promiseLord: String,
+    val resistanceLord: String,
+    val deliveryLord: String,
+    val summary: String
+)
+
+data class CareerFitProfile(
+    val bureaucracy: Int = 50,
+    val autonomy: Int = 50,
+    val ambiguity: Int = 50,
+    val speed: Int = 50,
+    val teaching: Int = 50,
+    val deepWork: Int = 50,
+    val prestigeSystems: Int = 50,
+    val serviceSystems: Int = 50,
+    val summary: String = ""
 )
 
 enum class RemedyIntent(val displayName: String, val displayNameNe: String) {
