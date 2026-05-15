@@ -1144,32 +1144,6 @@ private fun PracticalBreakdownCard(result: SynastryAnalysisResult) {
             PracticalMetricRow(if (language == Language.NEPALI) "आर्थिक तालमेल" else "Financial Alignment", result.practicalCompatibility.financialAlignmentScore)
             PracticalMetricRow(if (language == Language.NEPALI) "पारिवारिक मूल्य" else "Family Values", result.practicalCompatibility.familyValuesScore)
             PracticalMetricRow(if (language == Language.NEPALI) "द्वन्द्व शैली" else "Conflict Style", result.practicalCompatibility.conflictStyleScore)
-
-            val mismatchItems = listOf(
-                (if (language == Language.NEPALI) "मर्मत/सम्झौता शैली बेमेल" else "Repair style mismatch") to result.repairStyleMismatch,
-                (if (language == Language.NEPALI) "सुरक्षा शैली बेमेल" else "Safety style mismatch") to result.safetyStyleMismatch,
-                (if (language == Language.NEPALI) "समय बेमेल" else "Timing mismatch") to result.timingMismatch
-            ).filter { it.second.isNotBlank() }
-
-            if (mismatchItems.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(14.dp))
-                HorizontalDivider(color = AppTheme.DividerColor)
-                Spacer(modifier = Modifier.height(12.dp))
-                mismatchItems.forEach { (label, value) ->
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppTheme.TextPrimary,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        text = value,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppTheme.TextSecondary
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
-            }
         }
     }
 }

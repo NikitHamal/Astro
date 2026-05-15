@@ -102,10 +102,7 @@ data class SynastryAnalysisResult(
     val practicalCompatibility: PracticalCompatibilityResult,
     val astroCompatibility: Double,
     val structuralVedicScore: Double,
-    val relationshipReadiness: Double,
-    val repairStyleMismatch: String = "",
-    val safetyStyleMismatch: String = "",
-    val timingMismatch: String = ""
+    val relationshipReadiness: Double
 )
 
 object SynastryCalculator {
@@ -160,10 +157,6 @@ object SynastryCalculator {
                 practicalCompatibility.overallScore * 0.20
             ).coerceIn(0.0, 100.0)
 
-        val repairStyleMismatch = buildRepairStyleMismatch(chart1, chart2, sortedAspects)
-        val safetyStyleMismatch = buildSafetyStyleMismatch(chart1, chart2, houseOverlays1In2, houseOverlays2In1)
-        val timingMismatch = buildTimingMismatch(chart1, chart2, practicalCompatibility)
-
         val compatibilityCategories = calculateCompatibilityCategories(
             harmoniousAspects = harmoniousAspects,
             challengingAspects = challengingAspects,
@@ -196,64 +189,8 @@ object SynastryCalculator {
             practicalCompatibility = practicalCompatibility,
             astroCompatibility = astroCompatibility,
             structuralVedicScore = structuralVedicScore,
-            relationshipReadiness = relationshipReadiness,
-            repairStyleMismatch = repairStyleMismatch,
-            safetyStyleMismatch = safetyStyleMismatch,
-            timingMismatch = timingMismatch
+            relationshipReadiness = relationshipReadiness
         )
-    }
-
-    private fun buildRepairStyleMismatch(
-        chart1: VedicChart,
-        chart2: VedicChart,
-        aspects: List<SynastryAspect>
-    ): String {
-        val marsMercuryPressure = aspects.count {
-            setOf(it.planet1, it.planet2).containsAll(setOf(Planet.MARS, Planet.MERCURY)) &&
-                it.aspectType.nature == AspectNature.CHALLENGING
-        }
-        val moonVenusSupport = aspects.count {
-            setOf(it.planet1, it.planet2).intersect(setOf(Planet.MOON, Planet.VENUS)).size == 2 &&
-                it.aspectType.nature != AspectNature.CHALLENGING
-        }
-        return when {
-            marsMercuryPressure >= 2 && moonVenusSupport == 0 -> "Repair style mismatch is high: one or both charts move fast into argument or analysis before emotional repair has been secured."
-            marsMercuryPressure >= 1 -> "Repair style mismatch is moderate: conflict can become verbal or tactical before both people feel heard."
-            else -> "Repair style is workable: disagreement is more likely to soften when affection and responsiveness stay visible."
-        }
-    }
-
-    private fun buildSafetyStyleMismatch(
-        chart1: VedicChart,
-        chart2: VedicChart,
-        overlays1In2: List<HouseOverlay>,
-        overlays2In1: List<HouseOverlay>
-    ): String {
-        val eighthTwelfthHits = (overlays1In2 + overlays2In1).count { it.houseNumber in listOf(8, 12) }
-        val fourthSeventhHits = (overlays1In2 + overlays2In1).count { it.houseNumber in listOf(4, 7) }
-        return when {
-            eighthTwelfthHits >= 4 && fourthSeventhHits <= 1 -> "Safety style mismatch is pronounced: the bond can feel karmically strong, but containment and softness may lag behind intensity."
-            eighthTwelfthHits >= 2 -> "Safety style needs active care: attraction may outpace nervous-system trust, so pacing and reassurance matter."
-            else -> "Safety style is comparatively aligned: the charts can build trust through consistency, responsiveness, and practical loyalty."
-        }
-    }
-
-    private fun buildTimingMismatch(
-        chart1: VedicChart,
-        chart2: VedicChart,
-        practicalCompatibility: PracticalCompatibilityResult
-    ): String {
-        val saturn1 = chart1.planetPositions.find { it.planet == Planet.SATURN }
-        val saturn2 = chart2.planetPositions.find { it.planet == Planet.SATURN }
-        val venus1 = chart1.planetPositions.find { it.planet == Planet.VENUS }
-        val venus2 = chart2.planetPositions.find { it.planet == Planet.VENUS }
-        val saturnVenusGap = listOfNotNull(saturn1, saturn2, venus1, venus2).size >= 4 &&
-            (abs((saturn1!!.longitude - venus2!!.longitude)) > 120 || abs((saturn2!!.longitude - venus1!!.longitude)) > 120)
-        return when {
-            saturnVenusGap && practicalCompatibility.conflictStyleScore < 55 -> "Timing mismatch is visible: one chart wants slower trust-building while the other wants faster emotional or relational movement."
-            practicalCompatibility.conflictStyleScore < 45 -> "Timing mismatch is moderate: alignment improves when both people agree on pace before pressing for decisions."
-            else -> "Timing mismatch is manageable: the charts can synchronize pace if expectations are named early."
-        }
     }
 
     private fun calculateInterChartAspects(
