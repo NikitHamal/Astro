@@ -286,7 +286,7 @@ class HoroscopeCalculator @Inject constructor(
 
         val natalData = getOrComputeNatalData(chart)
         val hasDashaShift = natalData.dashaTimeline.upcomingSandhis.any { sandhi ->
-            val sandhiDate = sandhi.date.toLocalDate()
+            val sandhiDate = sandhi.transitionDate.toLocalDate()
             !sandhiDate.isBefore(effectiveStartDate) && !sandhiDate.isAfter(endDate)
         }
 

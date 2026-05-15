@@ -73,7 +73,7 @@ object NativeAnalysisCalculator {
             whatNotToForceNow = whatNotToForceNow
         )
 
-        val keyStrengths
+        val keyStrengths = identifyKeyStrengths(chart, character, career, wealth, spiritual)
         val keyChallenges = identifyKeyChallenges(chart, contradictions, karmicDebt, planetRegulation)
         val areaStrengths = listOf(
             character.personalityStrength.value,
@@ -190,7 +190,7 @@ object NativeAnalysisCalculator {
         val tenthLord = VedicAstrologyUtils.getHouseLord(chart, 10)
         val tenthLordPos = chart.planetPositions.firstOrNull { it.planet == tenthLord }
         val tenthHousePlanets = chart.planetPositions.filter { it.house == 10 }.map { it.planet }
-        val d10 = DivisionalChartCalculator.calculateDashamsa(chart)
+        val d10 = DivisionalChartCalculator.calculateDasamsa(chart)
         val tenthHouseBindus = sav[VedicAstrologyUtils.getHouseSign(chart, 10)] ?: 0
         val careerYogas = yogas
             .filter { it.category in setOf(YogaCategory.RAJA_YOGA, YogaCategory.DHANA_YOGA, YogaCategory.SPECIAL_YOGA) }
