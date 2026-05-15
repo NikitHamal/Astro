@@ -275,12 +275,6 @@ private fun NativeOverviewSection(result: NativeAnalysisResult, language: Langua
 
         NarrativeStyleCard(result.styleProfile, result.karmicDebt, language)
 
-        if (result.houseLordAgendaMatrix.isNotEmpty()) {
-            NativeAgendaMatrixCard(result.houseLordAgendaMatrix.take(5), language)
-        }
-
-        CareerFitProfileCard(result.careerFitProfile, language)
-
         if (result.temporalPatterns.isNotEmpty()) {
             TemporalPatternsCard(result.temporalPatterns.take(4), language)
         }
@@ -707,61 +701,6 @@ private fun QuickInsightCard(
                 color = color,
                 maxLines = 1
             )
-        }
-    }
-}
-
-@Composable
-private fun InsightGlassCard(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = title, color = AppTheme.TextPrimary, fontFamily = SpaceGroteskFamily, fontWeight = FontWeight.SemiBold)
-            Spacer(modifier = Modifier.height(10.dp))
-            content()
-        }
-    }
-}
-
-@Composable
-private fun NativeAgendaMatrixCard(entries: List<NativeAreaAgenda>, language: Language) {
-    InsightGlassCard(title = if (language == Language.NEPALI) "क्षेत्रगत ग्रह-अजेन्डा" else "Area house-lord agendas") {
-        entries.forEach { entry ->
-            Text(text = entry.areaName, fontWeight = FontWeight.SemiBold, color = AppTheme.TextPrimary)
-            Text(
-                text = if (language == Language.NEPALI)
-                    "समर्थन: ${entry.promiseLord} • अवरोध: ${entry.resistanceLord} • समय/डेलिभरी: ${entry.deliveryLord}"
-                else
-                    "Promise: ${entry.promiseLord} • Resistance: ${entry.resistanceLord} • Delivery: ${entry.deliveryLord}",
-                style = MaterialTheme.typography.bodySmall,
-                color = AppTheme.TextSecondary
-            )
-            Text(text = entry.summary, style = MaterialTheme.typography.bodySmall, color = AppTheme.TextMuted)
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-    }
-}
-
-@Composable
-private fun CareerFitProfileCard(profile: CareerFitProfile, language: Language) {
-    InsightGlassCard(title = if (language == Language.NEPALI) "कामको पारिस्थितिकी मिलान" else "Career fit from work ecology") {
-        Text(text = profile.summary, style = MaterialTheme.typography.bodyMedium, color = AppTheme.TextPrimary)
-        Spacer(modifier = Modifier.height(10.dp))
-        listOf(
-            (if (language == Language.NEPALI) "ब्युरोक्रेसी" else "Bureaucracy") to profile.bureaucracy,
-            (if (language == Language.NEPALI) "स्वायत्तता" else "Autonomy") to profile.autonomy,
-            (if (language == Language.NEPALI) "अनिश्चितता सहनशीलता" else "Ambiguity") to profile.ambiguity,
-            (if (language == Language.NEPALI) "गति" else "Speed") to profile.speed,
-            (if (language == Language.NEPALI) "शिक्षण" else "Teaching") to profile.teaching,
-            (if (language == Language.NEPALI) "गहिरो काम" else "Deep work") to profile.deepWork,
-            (if (language == Language.NEPALI) "प्रतिष्ठा-प्रणाली" else "Prestige systems") to profile.prestigeSystems,
-            (if (language == Language.NEPALI) "सेवा-प्रणाली" else "Service systems") to profile.serviceSystems
-        ).forEach { (label, score) ->
-            Text(text = "$label • $score/100", style = MaterialTheme.typography.bodySmall, color = AppTheme.TextSecondary)
         }
     }
 }

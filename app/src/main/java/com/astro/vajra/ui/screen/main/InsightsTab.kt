@@ -152,10 +152,7 @@ fun InsightsTab(
                 todayDate = todayDate,
                 selectedPeriod = selectedPeriod,
                 onPeriodSelected = { selectedPeriod = it },
-                onRetryFailed = onRetry,
-                onPredictionFeedback = { entryId, status ->
-                    state.data.chart.let { viewModel.updatePredictionOutcome(it, entryId, status) }
-                }
+                onRetryFailed = onRetry
             )
         }
         is InsightsUiState.Idle -> EmptyInsightsState(onCreateChart = onCreateChart)
@@ -168,8 +165,7 @@ private fun InsightsContent(
     todayDate: LocalDate,
     selectedPeriod: HoroscopePeriod,
     onPeriodSelected: (HoroscopePeriod) -> Unit,
-    onRetryFailed: () -> Unit,
-    onPredictionFeedback: (entryId: String, status: String) -> Unit
+    onRetryFailed: () -> Unit
 ) {
     val listState = rememberLazyListState()
     val language = LocalLanguage.current
@@ -256,26 +252,11 @@ private fun InsightsContent(
                         item(key = "today_header") {
                             DailyHoroscopeHeader(horoscope, isTomorrow = false)
                         }
-                        item(key = "today_trigger") {
-                            ForecastNarrativeCard(horoscope.conciseNarrative, horoscope.deepNarrative)
-                        }
-                        item(key = "today_pressure") {
-                            PressureBudgetCard(horoscope.pressureBudget)
-                        }
                         item(key = "today_energy") {
                             EnergyCard(horoscope.overallEnergy)
                         }
                         item(key = "today_areas") {
                             LifeAreasSection(horoscope.lifeAreas)
-                        }
-                        item(key = "today_triggers") {
-                            TriggerDetailsCard(horoscope.triggerDetails)
-                        }
-                        item(key = "today_countermeasures") {
-                            CountermeasureCard(horoscope.behavioralCountermeasures, horoscope.whatNotToForceNow)
-                        }
-                        item(key = "today_agendas") {
-                            HouseLordAgendaRankCard(horoscope.houseLordAgendaRanks)
                         }
                         item(key = "today_lucky") {
                             LuckyElementsCard(horoscope.luckyElements)
@@ -295,26 +276,11 @@ private fun InsightsContent(
                         item(key = "tomorrow_header") {
                             DailyHoroscopeHeader(horoscope, isTomorrow = true)
                         }
-                        item(key = "tomorrow_trigger") {
-                            ForecastNarrativeCard(horoscope.conciseNarrative, horoscope.deepNarrative)
-                        }
-                        item(key = "tomorrow_carry") {
-                            CarryOverCard(horoscope.carryOver)
-                        }
-                        item(key = "tomorrow_pressure") {
-                            PressureBudgetCard(horoscope.pressureBudget)
-                        }
                         item(key = "tomorrow_energy") {
                             EnergyCard(horoscope.overallEnergy)
                         }
                         item(key = "tomorrow_areas") {
                             LifeAreasSection(horoscope.lifeAreas)
-                        }
-                        item(key = "tomorrow_triggers") {
-                            TriggerDetailsCard(horoscope.triggerDetails)
-                        }
-                        item(key = "tomorrow_countermeasures") {
-                            CountermeasureCard(horoscope.behavioralCountermeasures, horoscope.whatNotToForceNow)
                         }
                         item(key = "tomorrow_lucky") {
                             LuckyElementsCard(horoscope.luckyElements)
@@ -328,18 +294,6 @@ private fun InsightsContent(
                         item(key = "weekly_overview") {
                             WeeklyOverviewHeader(weekly)
                         }
-                        item(key = "weekly_narrative") {
-                            ForecastNarrativeCard(weekly.conciseOverview, weekly.deepOverview)
-                        }
-                        item(key = "weekly_pressure") {
-                            PressureBudgetCard(weekly.pressureBudget)
-                        }
-                        item(key = "weekly_motifs") {
-                            MotifClustersCard(weekly.motifClusters)
-                        }
-                        item(key = "weekly_decisions") {
-                            DecisionForecastsCard(weekly.decisionForecasts)
-                        }
                         item(key = "weekly_chart") {
                             WeeklyEnergyChart(weekly.dailyHighlights)
                         }
@@ -349,12 +303,6 @@ private fun InsightsContent(
                         item(key = "weekly_predictions") {
                             WeeklyPredictionsSection(weekly.weeklyPredictions)
                         }
-                        item(key = "weekly_recovery") {
-                            RecoveryWindowsCard(weekly.recoveryWindows)
-                        }
-                        item(key = "weekly_agendas") {
-                            HouseLordAgendaRankCard(weekly.houseLordAgendaRanks)
-                        }
                         item(key = "weekly_advice") {
                             WeeklyAdviceCard(weekly.weeklyAdvice)
                         }
@@ -362,12 +310,6 @@ private fun InsightsContent(
                         HoroscopeUnavailableCard(periodKey = StringKey.PERIOD_WEEKLY, onRetry = onRetryFailed)
                     }
                 }
-            }
-        }
-
-        if (data.predictionLedger.isNotEmpty()) {
-            item(key = "prediction_ledger") {
-                PredictionLedgerCard(data.predictionLedger, onPredictionFeedback)
             }
         }
     }
@@ -2578,259 +2520,6 @@ private fun formatDuration(days: Long, language: Language): String {
             val months = remainingDays / 30
             if (months == 0L) "${num(years)}$y" else "${num(years)}$y ${num(months)}$m"
         }
-    }
-}
-
-@Composable
-private fun ForecastNarrativeCard(concise: String, deep: String) {
-    val language = LocalLanguage.current
-    var expanded by remember { mutableStateOf(false) }
-    InsightSurfaceCard(title = forecastUiText(language, if (expanded) "deep_reading" else "trigger_report")) {
-        Text(
-            text = if (expanded) deep else concise,
-            style = MaterialTheme.typography.bodyMedium,
-            color = AppTheme.TextPrimary,
-            fontFamily = PoppinsFontFamily
-        )
-        TextButton(onClick = { expanded = !expanded }, contentPadding = PaddingValues(top = 8.dp)) {
-            Text(forecastUiText(language, if (expanded) "show_concise" else "show_deep"))
-        }
-    }
-}
-
-@Composable
-private fun PressureBudgetCard(budget: HoroscopeCalculator.PressureBudget) {
-    val language = LocalLanguage.current
-    InsightSurfaceCard(title = forecastUiText(language, "pressure_budget")) {
-        Text(text = "${budget.loadLabel} • ${budget.score}/100", color = AppTheme.TextPrimary, fontWeight = FontWeight.SemiBold)
-        Spacer(modifier = Modifier.height(8.dp))
-        LinearProgressIndicator(
-            progress = { budget.score / 100f },
-            modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.AccentPrimary,
-            trackColor = AppTheme.ChipBackground
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(text = budget.summary, style = MaterialTheme.typography.bodyMedium, color = AppTheme.TextSecondary)
-        if (budget.loadSources.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(8.dp))
-            budget.loadSources.take(4).forEach { source ->
-                Text(text = "• $source", style = MaterialTheme.typography.bodySmall, color = AppTheme.TextMuted)
-            }
-        }
-    }
-}
-
-@Composable
-private fun TriggerDetailsCard(details: List<HoroscopeCalculator.TriggerDetail>) {
-    if (details.isEmpty()) return
-    val language = LocalLanguage.current
-    InsightSurfaceCard(title = forecastUiText(language, "trigger_details")) {
-        details.take(4).forEachIndexed { index, detail ->
-            if (index > 0) Spacer(modifier = Modifier.height(10.dp))
-            Text(text = detail.area, fontWeight = FontWeight.SemiBold, color = AppTheme.TextPrimary)
-            Text(text = detail.transit, style = MaterialTheme.typography.bodySmall, color = AppTheme.AccentPrimary)
-            Text(text = detail.effect, style = MaterialTheme.typography.bodyMedium, color = AppTheme.TextSecondary)
-            Text(text = "${forecastUiText(language, "dasha_context")}: ${detail.dashaContext}", style = MaterialTheme.typography.bodySmall, color = AppTheme.TextMuted)
-        }
-    }
-}
-
-@Composable
-private fun CarryOverCard(carryOver: HoroscopeCalculator.CarryOverInsight?) {
-    if (carryOver == null || carryOver.summary.isBlank()) return
-    val language = LocalLanguage.current
-    InsightSurfaceCard(title = forecastUiText(language, "carry_over")) {
-        Text(text = carryOver.summary, style = MaterialTheme.typography.bodyMedium, color = AppTheme.TextPrimary)
-    }
-}
-
-@Composable
-private fun CountermeasureCard(
-    measures: List<HoroscopeCalculator.BehavioralCountermeasure>,
-    whatNotToForce: List<String>
-) {
-    if (measures.isEmpty() && whatNotToForce.isEmpty()) return
-    val language = LocalLanguage.current
-    InsightSurfaceCard(title = forecastUiText(language, "behavioral_countermeasures")) {
-        measures.take(4).forEach { measure ->
-            Text(text = "${measure.target}: ${measure.action}", style = MaterialTheme.typography.bodyMedium, color = AppTheme.TextPrimary)
-            Text(text = measure.reason, style = MaterialTheme.typography.bodySmall, color = AppTheme.TextMuted)
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-        if (whatNotToForce.isNotEmpty()) {
-            Text(text = forecastUiText(language, "what_not_to_force"), fontWeight = FontWeight.SemiBold, color = AppTheme.WarningColor)
-            Spacer(modifier = Modifier.height(6.dp))
-            whatNotToForce.take(4).forEach { item ->
-                Text(text = "• $item", style = MaterialTheme.typography.bodySmall, color = AppTheme.TextSecondary)
-            }
-        }
-    }
-}
-
-@Composable
-private fun HouseLordAgendaRankCard(ranks: List<HoroscopeCalculator.HouseLordAgendaRank>) {
-    if (ranks.isEmpty()) return
-    val language = LocalLanguage.current
-    InsightSurfaceCard(title = forecastUiText(language, "house_lord_agenda")) {
-        ranks.take(4).forEach { rank ->
-            Text(text = rank.area.displayName, fontWeight = FontWeight.SemiBold, color = AppTheme.TextPrimary)
-            Text(
-                text = "${forecastUiText(language, "promise")}: ${rank.promiseLord} • ${forecastUiText(language, "resistance")}: ${rank.resistanceLord} • ${forecastUiText(language, "delivery")}: ${rank.deliveryLord}",
-                style = MaterialTheme.typography.bodySmall,
-                color = AppTheme.TextSecondary
-            )
-            Text(text = rank.summary, style = MaterialTheme.typography.bodySmall, color = AppTheme.TextMuted)
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-    }
-}
-
-@Composable
-private fun MotifClustersCard(clusters: List<HoroscopeCalculator.MotifCluster>) {
-    if (clusters.isEmpty()) return
-    val language = LocalLanguage.current
-    InsightSurfaceCard(title = forecastUiText(language, "weekly_motif_clusters")) {
-        clusters.take(4).forEach { cluster ->
-            Text(text = cluster.motif, fontWeight = FontWeight.SemiBold, color = AppTheme.TextPrimary)
-            Text(text = "${forecastUiText(language, "peaks")}: ${cluster.peakDates.joinToString()}", style = MaterialTheme.typography.bodySmall, color = AppTheme.AccentPrimary)
-            Text(text = cluster.summary, style = MaterialTheme.typography.bodySmall, color = AppTheme.TextSecondary)
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-    }
-}
-
-@Composable
-private fun DecisionForecastsCard(items: List<HoroscopeCalculator.DecisionForecast>) {
-    if (items.isEmpty()) return
-    val language = LocalLanguage.current
-    InsightSurfaceCard(title = forecastUiText(language, "decision_mode_forecasts")) {
-        items.take(5).forEach { item ->
-            Text(text = decisionModeLabel(item.mode, language), fontWeight = FontWeight.SemiBold, color = AppTheme.TextPrimary)
-            Text(text = "${item.score}/100 • ${item.window}", style = MaterialTheme.typography.bodySmall, color = AppTheme.AccentPrimary)
-            Text(text = item.guidance, style = MaterialTheme.typography.bodySmall, color = AppTheme.TextSecondary)
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-    }
-}
-
-@Composable
-private fun RecoveryWindowsCard(windows: List<String>) {
-    if (windows.isEmpty()) return
-    val language = LocalLanguage.current
-    InsightSurfaceCard(title = forecastUiText(language, "recovery_windows")) {
-        windows.take(3).forEach { window ->
-            Text(text = "• $window", style = MaterialTheme.typography.bodySmall, color = AppTheme.TextSecondary)
-        }
-    }
-}
-
-@Composable
-private fun PredictionLedgerCard(
-    entries: List<com.astro.vajra.data.preferences.PredictionLedgerManager.LedgerEntry>,
-    onPredictionFeedback: (entryId: String, status: String) -> Unit
-) {
-    val language = LocalLanguage.current
-    InsightSurfaceCard(title = forecastUiText(language, "prediction_ledger")) {
-        entries.take(6).forEach { entry ->
-            Text(text = "${entry.date} • ${horizonLabel(entry.horizon, language)}", fontWeight = FontWeight.SemiBold, color = AppTheme.TextPrimary)
-            Text(text = entry.headline, style = MaterialTheme.typography.bodySmall, color = AppTheme.TextSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis)
-            Text(text = "${forecastUiText(language, "status")}: ${statusLabel(entry.status, language)} • ${forecastUiText(language, "evidence")}: ${entry.evidenceCount}", style = MaterialTheme.typography.bodySmall, color = AppTheme.TextMuted)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp)
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                listOf(
-                    com.astro.vajra.data.preferences.PredictionLedgerManager.STATUS_FULFILLED to forecastUiText(language, "fulfilled"),
-                    com.astro.vajra.data.preferences.PredictionLedgerManager.STATUS_MIXED to forecastUiText(language, "mixed"),
-                    com.astro.vajra.data.preferences.PredictionLedgerManager.STATUS_DELAYED to forecastUiText(language, "delayed"),
-                    com.astro.vajra.data.preferences.PredictionLedgerManager.STATUS_INVALIDATED to forecastUiText(language, "invalidated")
-                ).forEach { (status, label) ->
-                    FilterChip(
-                        selected = entry.status == status,
-                        onClick = { onPredictionFeedback(entry.id, status) },
-                        label = { Text(label, maxLines = 1) }
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-    }
-}
-
-private fun horizonLabel(horizon: String, language: Language): String = when (horizon.lowercase()) {
-    "daily" -> if (language == Language.NEPALI) "दैनिक" else "Daily"
-    "weekly" -> if (language == Language.NEPALI) "साप्ताहिक" else "Weekly"
-    else -> horizon.replaceFirstChar { it.uppercase() }
-}
-
-private fun statusLabel(status: String, language: Language): String = forecastUiText(language, status.lowercase())
-
-private fun decisionModeLabel(mode: HoroscopeCalculator.DecisionMode, language: Language): String = when (mode) {
-    HoroscopeCalculator.DecisionMode.GENERAL -> if (language == Language.NEPALI) "सामान्य" else "General"
-    HoroscopeCalculator.DecisionMode.MONEY -> if (language == Language.NEPALI) "धन निर्णय" else "Money decisions"
-    HoroscopeCalculator.DecisionMode.RELATIONSHIP_CONVERSATION -> if (language == Language.NEPALI) "सम्बन्ध वार्ता" else "Relationship conversations"
-    HoroscopeCalculator.DecisionMode.APPLICATION_INTERVIEW -> if (language == Language.NEPALI) "आवेदन/अन्तर्वार्ता" else "Applications / interviews"
-    HoroscopeCalculator.DecisionMode.SURGERY_RECOVERY -> if (language == Language.NEPALI) "शल्य/रिकभरी" else "Surgery / recovery"
-    HoroscopeCalculator.DecisionMode.TRAVEL -> if (language == Language.NEPALI) "यात्रा" else "Travel"
-    HoroscopeCalculator.DecisionMode.LITIGATION -> if (language == Language.NEPALI) "मुकदमा" else "Litigation"
-    HoroscopeCalculator.DecisionMode.SPIRITUAL_RETREAT -> if (language == Language.NEPALI) "आध्यात्मिक विश्राम" else "Spiritual retreat"
-    HoroscopeCalculator.DecisionMode.LAUNCH_TIMING -> if (language == Language.NEPALI) "लन्च समय" else "Launch timing"
-}
-
-private fun forecastUiText(language: Language, key: String): String = when (key) {
-    "trigger_report" -> if (language == Language.NEPALI) "ट्रिगर रिपोर्ट" else "Trigger report"
-    "deep_reading" -> if (language == Language.NEPALI) "गहिरो पढाइ" else "Deep reading"
-    "show_concise" -> if (language == Language.NEPALI) "संक्षेप देखाउनुहोस्" else "Show concise"
-    "show_deep" -> if (language == Language.NEPALI) "गहिरो देखाउनुहोस्" else "Show deep"
-    "pressure_budget" -> if (language == Language.NEPALI) "दबाब बजेट" else "Pressure budget"
-    "trigger_details" -> if (language == Language.NEPALI) "के सक्रिय भइरहेको छ" else "What is being triggered"
-    "dasha_context" -> if (language == Language.NEPALI) "दशा सन्दर्भ" else "Dasha context"
-    "carry_over" -> if (language == Language.NEPALI) "अघिल्लो दिनको निरन्तरता" else "Continuity from the prior day"
-    "behavioral_countermeasures" -> if (language == Language.NEPALI) "व्यवहारिक प्रतिकार उपाय" else "Behavioral countermeasures"
-    "what_not_to_force" -> if (language == Language.NEPALI) "अहिले जबरजस्ती नगर्नु" else "What not to force now"
-    "house_lord_agenda" -> if (language == Language.NEPALI) "भावेश अजेन्डा रैंकिङ" else "House-lord agenda ranking"
-    "promise" -> if (language == Language.NEPALI) "प्रतिज्ञा" else "Promise"
-    "resistance" -> if (language == Language.NEPALI) "अवरोध" else "Resistance"
-    "delivery" -> if (language == Language.NEPALI) "डेलिभरी" else "Delivery"
-    "weekly_motif_clusters" -> if (language == Language.NEPALI) "साप्ताहिक रूपक समूह" else "Weekly motif clusters"
-    "peaks" -> if (language == Language.NEPALI) "शिखर मितिहरू" else "Peaks"
-    "decision_mode_forecasts" -> if (language == Language.NEPALI) "निर्णय-मोड पूर्वानुमान" else "Decision-mode forecasts"
-    "recovery_windows" -> if (language == Language.NEPALI) "पुनर्स्थापना विन्डो" else "Recovery windows"
-    "prediction_ledger" -> if (language == Language.NEPALI) "पूर्वानुमान लेखा" else "Prediction ledger"
-    "status" -> if (language == Language.NEPALI) "स्थिति" else "Status"
-    "evidence" -> if (language == Language.NEPALI) "प्रमाण" else "Evidence"
-    "fulfilled" -> if (language == Language.NEPALI) "सफल" else "Fulfilled"
-    "mixed" -> if (language == Language.NEPALI) "मिश्रित" else "Mixed"
-    "delayed" -> if (language == Language.NEPALI) "ढिलाइ" else "Delayed"
-    "invalidated" -> if (language == Language.NEPALI) "अमान्य" else "Invalidated"
-    "pending" -> if (language == Language.NEPALI) "पेन्डिङ" else "Pending"
-    else -> key
-}
-
-@Composable
-private fun InsightSurfaceCard(
-    title: String,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(1.dp, AppTheme.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
-    ) {
-        Column(modifier = Modifier.padding(16.dp), content = {
-            Text(text = title, style = MaterialTheme.typography.titleMedium, color = AppTheme.TextPrimary, fontFamily = SpaceGroteskFamily, fontWeight = FontWeight.SemiBold)
-            Spacer(modifier = Modifier.height(10.dp))
-            content()
-        })
     }
 }
 

@@ -10,8 +10,6 @@ import com.astro.vajra.ephemeris.DashaCalculator
 import com.astro.vajra.ephemeris.DashaUtils
 import com.astro.vajra.ephemeris.HoroscopeCalculator
 import com.astro.vajra.util.ChartUtils
-import com.astro.vajra.data.preferences.PredictionCalibrationManager
-import com.astro.vajra.data.preferences.PredictionLedgerManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -36,7 +34,6 @@ data class InsightsData(
     val todayHoroscope: HoroscopeCalculator.DailyHoroscope?,
     val tomorrowHoroscope: HoroscopeCalculator.DailyHoroscope?,
     val weeklyHoroscope: HoroscopeCalculator.WeeklyHoroscope?,
-    val predictionLedger: List<PredictionLedgerManager.LedgerEntry> = emptyList(),
     val errors: List<InsightError> = emptyList()
 )
 
@@ -127,8 +124,6 @@ class InsightsViewModel @Inject constructor(
                     return@launch
                 }
 
-                val ledger = PredictionLedgerManager.getInstance(getApplication()).getEntries(chartId, limit = 18)
-
                 val finalData = InsightsData(
                     chart = chart,
                     dashaTimeline = loadedData.dashaTimeline,
@@ -136,7 +131,6 @@ class InsightsViewModel @Inject constructor(
                     todayHoroscope = loadedData.todayHoroscope,
                     tomorrowHoroscope = loadedData.tomorrowHoroscope,
                     weeklyHoroscope = loadedData.weeklyHoroscope,
-                    predictionLedger = ledger,
                     errors = errors.toList()
                 )
 
@@ -228,38 +222,6 @@ class InsightsViewModel @Inject constructor(
     fun refreshInsights(chart: VedicChart?) {
         clearCache()
         loadInsights(chart)
-    }
-
-    fun updatePredictionOutcome(chart: VedicChart, entryId: String, status: String) {
-        val chartId = getChartId(chart)
-        val ledgerManager = PredictionLedgerManager.getInstance(getApplication())
-        val calibrationManager = PredictionCalibrationManager.getInstance(getApplication())
-
-        ledgerManager.markOutcome(chartId, entryId, status)
-
-        val feedback = when (status) {
-            PredictionLedgerManager.STATUS_FULFILLED -> PredictionCalibrationManager.Feedback.FULFILLED
-            PredictionLedgerManager.STATUS_INVALIDATED -> PredictionCalibrationManager.Feedback.INVALIDATED
-            else -> PredictionCalibrationManager.Feedback.MIXED
-        }
-
-        val entry = ledgerManager.getEntries(chartId, limit = 200).firstOrNull { it.id == entryId }
-        when (entry?.horizon) {
-            "daily" -> {
-                calibrationManager.recordFeedback("daily_trigger", feedback)
-                calibrationManager.recordFeedback("daily_trigger_deep", feedback)
-            }
-            "weekly" -> {
-                calibrationManager.recordFeedback("weekly_cluster", feedback)
-                calibrationManager.recordFeedback("weekly_cluster_deep", feedback)
-            }
-        }
-
-        val current = cachedData ?: return
-        val refreshedLedger = ledgerManager.getEntries(chartId, limit = 18)
-        val updated = current.copy(predictionLedger = refreshedLedger)
-        cachedData = updated
-        _uiState.value = InsightsUiState.Success(updated)
     }
 
     private fun resolveZoneId(timezone: String): ZoneId {

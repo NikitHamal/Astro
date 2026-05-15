@@ -72,10 +72,8 @@ object NativeAnalysisCalculator {
             inferenceReport = inferenceReport,
             whatNotToForceNow = whatNotToForceNow
         )
-        val houseLordAgendaMatrix = buildHouseLordAgendaMatrix(inferenceReport)
-        val careerFitProfile = buildCareerFitProfile(career, styleProfile)
 
-        val keyStrengths = identifyKeyStrengths(chart, character, career, wealth, spiritual)
+        val keyStrengths
         val keyChallenges = identifyKeyChallenges(chart, contradictions, karmicDebt, planetRegulation)
         val areaStrengths = listOf(
             character.personalityStrength.value,
@@ -109,9 +107,7 @@ object NativeAnalysisCalculator {
             planetRegulation = planetRegulation,
             roadmap = roadmap,
             remedyPlan = remedyPlan,
-            whatNotToForceNow = whatNotToForceNow,
-            houseLordAgendaMatrix = houseLordAgendaMatrix,
-            careerFitProfile = careerFitProfile
+            whatNotToForceNow = whatNotToForceNow
         )
     }
 
@@ -194,7 +190,7 @@ object NativeAnalysisCalculator {
         val tenthLord = VedicAstrologyUtils.getHouseLord(chart, 10)
         val tenthLordPos = chart.planetPositions.firstOrNull { it.planet == tenthLord }
         val tenthHousePlanets = chart.planetPositions.filter { it.house == 10 }.map { it.planet }
-        val d10 = DivisionalChartCalculator.calculateDasamsa(chart)
+        val d10 = DivisionalChartCalculator.calculateDashamsa(chart)
         val tenthHouseBindus = sav[VedicAstrologyUtils.getHouseSign(chart, 10)] ?: 0
         val careerYogas = yogas
             .filter { it.category in setOf(YogaCategory.RAJA_YOGA, YogaCategory.DHANA_YOGA, YogaCategory.SPECIAL_YOGA) }
@@ -861,56 +857,6 @@ object NativeAnalysisCalculator {
             items += "Do not force large debt-backed expansion while the chart is still asking for liquidity and cleanup."
         }
         return items.distinct().take(5)
-    }
-
-    private fun buildHouseLordAgendaMatrix(inferenceReport: CanonicalInferenceReport?): List<NativeAreaAgenda> {
-        if (inferenceReport == null) return emptyList()
-        return inferenceReport.judgments.areas.map { area ->
-            val promise = area.houseLordAgendas.maxByOrNull { it.supportScore - it.resistanceScore }
-            val resistance = area.houseLordAgendas.maxByOrNull { it.resistanceScore }
-            val delivery = area.houseLordAgendas.maxByOrNull { (it.supportScore - it.resistanceScore) + if (it.delivery.name.contains("STRONG")) 1.0 else 0.0 }
-            NativeAreaAgenda(
-                areaName = area.area.getLocalizedName(Language.ENGLISH),
-                promiseLord = promise?.lord?.displayName ?: "—",
-                resistanceLord = resistance?.lord?.displayName ?: "—",
-                deliveryLord = delivery?.lord?.displayName ?: "—",
-                summary = listOfNotNull(promise?.summary, resistance?.takeIf { it.resistanceScore > 0.0 }?.summary, delivery?.summary)
-                    .distinct()
-                    .joinToString(" ")
-                    .take(240)
-            )
-        }
-    }
-
-    private fun buildCareerFitProfile(career: CareerAnalysis, styleProfile: NarrativeStyleProfile): CareerFitProfile {
-        val names = career.subdomains.associateBy { it.nameEn }
-        fun score(name: String, fallback: Int = 50): Int = names[name]?.score ?: fallback
-        val bureaucracy = ((score("Institutional ladder") * 0.7) + (score("Leadership") * 0.3)).roundToInt().coerceIn(1, 100)
-        val autonomy = ((score("Entrepreneurship") * 0.65) + (score("Invisible back-end work") * 0.15) + (score("Leadership") * 0.20)).roundToInt().coerceIn(1, 100)
-        val ambiguity = ((score("Entrepreneurship") * 0.55) + (score("Creative public work") * 0.45)).roundToInt().coerceIn(1, 100)
-        val speed = ((score("Leadership") * 0.35) + (score("Entrepreneurship") * 0.35) + (score("Technical systems") * 0.30)).roundToInt().coerceIn(1, 100)
-        val teaching = score("Teaching / advisory")
-        val deepWork = ((score("Technical systems") * 0.55) + (score("Invisible back-end work") * 0.45)).roundToInt().coerceIn(1, 100)
-        val prestigeSystems = ((score("Institutional ladder") * 0.5) + (score("Leadership") * 0.3) + (score("Creative public work") * 0.2)).roundToInt().coerceIn(1, 100)
-        val serviceSystems = ((score("Invisible back-end work") * 0.45) + (score("Teaching / advisory") * 0.25) + (score("Institutional ladder") * 0.30)).roundToInt().coerceIn(1, 100)
-        val summary = when (styleProfile.dominantPlanet) {
-            Planet.SATURN -> "Work ecology favors systems with structure, accountability, long-cycle mastery, and clear consequence chains."
-            Planet.MERCURY -> "Work ecology favors adaptive systems, analysis, communication loops, and roles where learning speed matters."
-            Planet.VENUS -> "Work ecology favors relational or aesthetic systems where quality, resonance, and presentation affect outcomes."
-            Planet.MARS -> "Work ecology favors decisive environments with visible execution pressure and measurable throughput."
-            else -> "Work ecology is mixed; fit improves when role design matches both timing and temperament rather than title alone."
-        }
-        return CareerFitProfile(
-            bureaucracy = bureaucracy,
-            autonomy = autonomy,
-            ambiguity = ambiguity,
-            speed = speed,
-            teaching = teaching,
-            deepWork = deepWork,
-            prestigeSystems = prestigeSystems,
-            serviceSystems = serviceSystems,
-            summary = summary
-        )
     }
 
     private fun identifyKeyStrengths(
