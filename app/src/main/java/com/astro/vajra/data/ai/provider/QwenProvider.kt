@@ -328,16 +328,6 @@ class QwenProvider : AiProvider {
         }
     }.flowOn(Dispatchers.IO)
 
-        if (capturedParentId != null) {
-            parentId = capturedParentId
-        }
-
-        if (!hasAnyContent) {
-            chatId = null
-            parentId = null
-        }
-    }.flowOn(Dispatchers.IO)
-
     private suspend fun createNewChat(model: String): String = withContext(Dispatchers.IO) {
         val fingerprint = QwenCookieGenerator.generateFingerprint()
         val cookieMap = QwenCookieGenerator.generateCookies(fingerprint)
