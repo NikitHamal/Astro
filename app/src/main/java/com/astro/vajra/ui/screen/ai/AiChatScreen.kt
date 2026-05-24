@@ -229,8 +229,7 @@ fun AiChatScreen(
                 ) {
                     items(messages, key = { "${it.id}_${it.role}_${it.createdAt}" }) { message ->
                         MessageBubble(
-                            message = message,
-                            onToggleThinking = { showThinking = !showThinking }
+                            message = message
                         )
                     }
 
@@ -369,12 +368,12 @@ private fun ChatEmptyState(onSuggestionClick: (String) -> Unit) {
 
 @Composable
 private fun MessageBubble(
-    message: ChatMessage,
-    onToggleThinking: () -> Unit
+    message: ChatMessage
 ) {
     val colors = AppTheme.current
     val isUser = message.role == "user"
     val isTool = message.role == "tool"
+    var showThinking by remember { mutableStateOf(false) }
 
     if (isTool) {
         ToolResultBubble(message = message)
@@ -401,7 +400,7 @@ private fun MessageBubble(
                 if (!isUser && message.thinking != null) {
                     Row(
                         modifier = Modifier
-                            .clickable(onClick = onToggleThinking)
+                            .clickable { showThinking = !showThinking }
                             .padding(bottom = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -413,7 +412,7 @@ private fun MessageBubble(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            "Reasoning",
+                            if (showThinking) "Hide reasoning" else "Reasoning",
                             fontFamily = PoppinsFontFamily,
                             fontSize = 11.sp,
                             color = colors.AccentTeal,
