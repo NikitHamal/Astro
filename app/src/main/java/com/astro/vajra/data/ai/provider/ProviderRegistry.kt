@@ -17,6 +17,25 @@ object ProviderRegistry {
     private val providers = mutableMapOf<String, AiProvider>()
     private val infoMap = mutableMapOf<String, ProviderInfo>()
 
+    init {
+        val qwenProvider = QwenProvider()
+        register(
+            provider = qwenProvider,
+            info = ProviderInfo(
+                id = AiProvider.QWEN,
+                name = "Qwen (Free)",
+                description = "Qwen AI - Free, no authentication required",
+                isOfficial = true,
+                isFree = true,
+                requiresApiKey = false,
+                models = QwenProvider.MODELS,
+                supportsStreaming = true,
+                supportsThinking = true,
+                supportsToolCalls = true
+            )
+        )
+    }
+
     fun register(provider: AiProvider, info: ProviderInfo) {
         providers[provider.id] = provider
         infoMap[provider.id] = info

@@ -1,4 +1,4 @@
-﻿package com.astro.vajra.ui.screen.main
+package com.astro.vajra.ui.screen.main
 
 import androidx.compose.animation.*
 import androidx.compose.foundation.Image
@@ -279,6 +279,7 @@ fun MainScreen(
                                         InsightFeature.JAIMINI_KARAKA -> if (currentChart != null) onNavigateToJaiminiKaraka()
                                         InsightFeature.DRIG_DASHA -> if (currentChart != null) onNavigateToDrigDasha()
                                         InsightFeature.SAPTAMSA -> if (currentChart != null) onNavigateToSaptamsa()
+                                        InsightFeature.AI_CHAT -> onNavigateToAiChat()
                                         else -> if (currentChart != null) onNavigateToChartAnalysis(feature)
                                     }
                                 }
@@ -405,16 +406,6 @@ private fun NeoVedicTopBar(
                 currentChart = currentChart,
                 onProfileClick = onProfileClick
             )
-
-            // AI button
-            IconButton(onClick = onAiClick) {
-                Icon(
-                    Icons.Outlined.AutoAwesome,
-                    contentDescription = "AI Astrologer",
-                    tint = colors.AccentGold,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
         }
     }
 }

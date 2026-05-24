@@ -1,4 +1,4 @@
-﻿package com.astro.vajra.core.common
+package com.astro.vajra.core.common
 
 
 
@@ -1099,6 +1099,12 @@ enum class StringKey(override val en: String, override val ne: String) : StringK
     CATEGORY_ADVANCED("Advanced Techniques", "उन्नत प्रविधि"),
     CATEGORY_ADVANCED_DESC("Jaimini, Nadi & specialized systems", "जैमिनी, नाडी र विशेष प्रणाली"),
     CATEGORY_REMEDIAL("Remedies & Compatibility", "उपाय र अनुकूलता"),
-    CATEGORY_REMEDIAL_DESC("Remedies, matching & muhurta", "उपाय, मिलान र मुहूर्त");
+    CATEGORY_REMEDIAL_DESC("Remedies, matching & muhurta", "उपाय, मिलान र मुहूर्त"),
+
+    // ============================================
+    // AI CHAT STRINGS
+    // ============================================
+    FEATURE_AI_CHAT("AI Astrologer", "एआई ज्योतिषी"),
+    FEATURE_AI_CHAT_DESC("Chat with your Vedic AI Astrologer", "तपाईंको वैदिक एआई ज्योतिषीसँग कुराकानी गर्नुहोस्");
 
 }

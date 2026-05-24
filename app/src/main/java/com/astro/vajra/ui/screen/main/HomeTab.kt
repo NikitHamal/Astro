@@ -185,6 +185,14 @@ fun HomeTab(
             )
         }
 
+        // AI Astrologer Card
+        item(key = "ai_astrologer_card") {
+            AiAstrologerCard(
+                language = language,
+                onClick = { onFeatureClick(InsightFeature.AI_CHAT) }
+            )
+        }
+
         // Quick Actions - Bento Grid
         item(key = "quick_actions") {
             QuickActionsSection(
@@ -465,6 +473,102 @@ private fun HeroDashaCard(
                         color = colors.TextMuted
                     )
                 }
+            }
+        }
+    }
+}
+
+// ============================================================================
+// AI ASTROLOGER CARD - Neo-Vedic styled card below Dasha Card
+// ============================================================================
+@Composable
+private fun AiAstrologerCard(
+    language: Language,
+    onClick: () -> Unit
+) {
+    val colors = AppTheme.current
+    val gold = colors.AccentGold
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = HomeDesignTokens.ScreenPadding)
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .vedicCornerMarkers(color = gold)
+                .clickable(onClick = onClick),
+            shape = RoundedCornerShape(HomeDesignTokens.CardCornerRadius),
+            color = colors.CardBackground,
+            border = androidx.compose.foundation.BorderStroke(
+                HomeDesignTokens.BorderWidth,
+                colors.BorderColor
+            ),
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .border(
+                            width = 1.dp,
+                            color = gold.copy(alpha = 0.4f),
+                            shape = CircleShape
+                        )
+                        .background(
+                            brush = Brush.radialGradient(
+                                colors = listOf(gold.copy(alpha = 0.15f), Color.Transparent),
+                                radius = 70f
+                            )
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.AutoAwesome,
+                        contentDescription = null,
+                        tint = gold,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(16.dp))
+
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = stringResource(StringKey.FEATURE_AI_CHAT),
+                        fontFamily = CinzelDecorativeFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S15,
+                        color = colors.TextPrimary
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = stringResource(StringKey.FEATURE_AI_CHAT_DESC),
+                        fontFamily = PoppinsFontFamily,
+                        fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S12,
+                        color = colors.TextMuted,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Icon(
+                    imageVector = Icons.Default.KeyboardArrowRight,
+                    contentDescription = stringResource(StringKey.BTN_VIEW_DETAILS),
+                    tint = colors.TextMuted,
+                    modifier = Modifier.size(18.dp)
+                )
             }
         }
     }
@@ -1594,6 +1698,13 @@ enum class InsightFeature(
         descriptionKey = StringKey.FEATURE_SAPTAMSA_DESC,
         icon = Icons.Outlined.ChildCare,
         colorToken = FeatureColorToken.LifeAreaLove,
+        isImplemented = true
+    ),
+    AI_CHAT(
+        titleKey = StringKey.FEATURE_AI_CHAT,
+        descriptionKey = StringKey.FEATURE_AI_CHAT_DESC,
+        icon = Icons.Outlined.AutoAwesome,
+        colorToken = FeatureColorToken.AccentGold,
         isImplemented = true
     );
 
