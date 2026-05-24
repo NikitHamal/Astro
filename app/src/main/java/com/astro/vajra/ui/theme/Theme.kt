@@ -1,12 +1,9 @@
 package com.astro.vajra.ui.theme
 
 import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -14,7 +11,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Density
@@ -25,38 +21,39 @@ import com.astro.vajra.data.localization.LocalLanguage
 // ============================================================================
 // NEO-VEDIC MATERIAL 3 COLOR SCHEMES
 // "Ethereal Vedic Grid" Design Language
+// Synchronized with AstroWeb design system
 // ============================================================================
 
 private val DarkColorScheme = darkColorScheme(
-    // Primary colors - Cosmic Indigo inverted for dark
-    primary = Color(0xFFB8C4E0),
-    onPrimary = CosmicIndigoDark,
-    primaryContainer = CosmicIndigoLight,
-    onPrimaryContainer = Color(0xFFDDE3F0),
+    // Primary colors - Deep Indigo inverted for dark
+    primary = Color(0xFFE0E4EC),
+    onPrimary = Color(0xFF0F1018),
+    primaryContainer = Color(0xFF1E2030),
+    onPrimaryContainer = Color(0xFFE8EAEE),
 
-    // Secondary colors - Mars Red for malefic/alert
-    secondary = MarsRedLight,
-    onSecondary = Color(0xFF3A1F1F),
-    secondaryContainer = Color(0xFF5C2E2E),
-    onSecondaryContainer = Color(0xFFFFDAD6),
+    // Secondary colors - Teal for accent
+    secondary = VedicTealLight,
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFF1A3040),
+    onSecondaryContainer = Color(0xFFA8D4E8),
 
-    // Tertiary colors - Vedic Gold accent
-    tertiary = VedicGoldLight,
-    onTertiary = Color(0xFF3D3515),
-    tertiaryContainer = Color(0xFF4A4225),
-    onTertiaryContainer = Color(0xFFFFF0C7),
+    // Tertiary colors - Mars Red accent
+    tertiary = MarsRedLight,
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFF3A1A1A),
+    onTertiaryContainer = Color(0xFFF8DADA),
 
     // Background & Surface - Deep Cosmic Night
     background = DarkVellum,
-    onBackground = Color(0xFFE4E6ED),
+    onBackground = Color(0xFFE8EAEE),
     surface = DarkPaper,
-    onSurface = Color(0xFFE4E6ED),
+    onSurface = Color(0xFFE8EAEE),
     surfaceVariant = DarkPaperHover,
-    onSurfaceVariant = Color(0xFFAEB4C2),
+    onSurfaceVariant = Color(0xFFA0A4B0),
 
     // Outline
-    outline = DarkBorderSubtle,
-    outlineVariant = Color(0xFF2A3040),
+    outline = DarkBorderStrong,
+    outlineVariant = Color(0xFF303440),
 
     // Inverse
     inverseSurface = Vellum,
@@ -64,57 +61,57 @@ private val DarkColorScheme = darkColorScheme(
     inversePrimary = CosmicIndigo,
 
     // Error
-    error = MarsRedLight,
-    onError = Color(0xFF690005),
-    errorContainer = Color(0xFF93000A),
-    onErrorContainer = Color(0xFFFFDAD6),
+    error = Color(0xFFEF5350),
+    onError = Color.White,
+    errorContainer = Color(0xFF3A1414),
+    onErrorContainer = Color(0xFFF8DADA),
 
     // Surface tints
-    surfaceTint = Color(0xFFB8C4E0),
+    surfaceTint = Color(0xFFE0E4EC),
     scrim = Color(0xFF000000)
 )
 
 private val LightColorScheme = lightColorScheme(
-    // Primary colors - Cosmic Indigo as ink on parchment
+    // Primary colors - Deep Indigo as ink
     primary = CosmicIndigo,
-    onPrimary = Vellum,
-    primaryContainer = Color(0xFFE6EAF3),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFE8E9EE),
     onPrimaryContainer = CosmicIndigo,
 
-    // Secondary colors - Mars Red for accents/alerts
-    secondary = MarsRed,
+    // Secondary colors - Teal accent
+    secondary = VedicTeal,
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFF3DEDE),
-    onSecondaryContainer = MarsRedDark,
+    secondaryContainer = Color(0xFFDCEAF0),
+    onSecondaryContainer = VedicTealDark,
 
-    // Tertiary colors - Vedic Gold
-    tertiary = VedicGold,
+    // Tertiary colors - Mars Red
+    tertiary = MarsRed,
     onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFF6EACF),
-    onTertiaryContainer = VedicGoldDark,
+    tertiaryContainer = Color(0xFFF0DFDF),
+    onTertiaryContainer = MarsRedDark,
 
-    // Background & Surface - Vellum parchment
+    // Background & Surface - Clean Neutral
     background = Vellum,
     onBackground = CosmicIndigo,
-    surface = Vellum,
+    surface = Color.White,
     onSurface = CosmicIndigo,
     surfaceVariant = PressedPaper,
-    onSurfaceVariant = CosmicIndigo,
+    onSurfaceVariant = SlateMuted,
 
-    // Outline - Subtle borders
+    // Outline - Borders
     outline = BorderStrong,
     outlineVariant = BorderSubtle,
 
     // Inverse
     inverseSurface = CosmicIndigo,
-    inverseOnSurface = Vellum,
-    inversePrimary = Color(0xFFB8C4E0),
+    inverseOnSurface = Color.White,
+    inversePrimary = Color(0xFFE0E4EC),
 
     // Error
-    error = MarsRed,
+    error = Color(0xFFC62828),
     onError = Color.White,
-    errorContainer = Color(0xFFFCE4E4),
-    onErrorContainer = MarsRedDark,
+    errorContainer = Color(0xFFFDEAEA),
+    onErrorContainer = Color(0xFF7F1D1D),
 
     // Surface tints
     surfaceTint = CosmicIndigo,
