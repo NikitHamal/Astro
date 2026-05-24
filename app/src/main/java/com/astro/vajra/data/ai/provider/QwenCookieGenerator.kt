@@ -464,7 +464,7 @@ object QwenCookieGenerator {
                 setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
             }
             if (connection.responseCode == 200) {
-                val text = connection.inputStream.bufferedReader().readText()
+                val text = connection.inputStream.bufferedReader(Charsets.UTF_8).readText()
                 val match = Regex("""(?:umx\.wu|__fycb)\('([^']+)'\)""").find(text)
                 match?.groupValues?.get(1)
             } else {

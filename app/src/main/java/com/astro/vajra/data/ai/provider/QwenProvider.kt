@@ -81,9 +81,6 @@ class QwenProvider : AiProvider {
         tools: List<ToolDefinition>?
     ): Flow<StreamEvent> = flow {
         val resolvedModel = resolveModel(model)
-        val currentChatId = chatId ?: createNewChat(resolvedModel)
-        if (chatId == null) chatId = currentChatId
-
         val toolDefs = tools ?: emptyList()
         val systemPrompt = buildSystemPrompt(toolDefs)
         val fullPrompt = buildPrompt(systemPrompt, messages)
@@ -97,186 +94,239 @@ class QwenProvider : AiProvider {
             put("auto_search", false)
         }
 
-        val payload = buildMsgPayload(currentChatId, resolvedModel, fullPrompt, parentId, featureConfig)
+        var attempt = 0
+        val maxAttempts = 3
+        var success = false
 
-        // Generate visitor credentials
-        val fingerprint = QwenCookieGenerator.generateFingerprint()
-        val cookieMap = QwenCookieGenerator.generateCookies(fingerprint)
-        val ssxmodItna = cookieMap["ssxmod_itna"] ?: ""
-        val ssxmodItna2 = cookieMap["ssxmod_itna2"] ?: ""
-        val bxUa = QwenCookieGenerator.generateBxUa(fingerprint)
-        val midtoken = QwenCookieGenerator.fetchMidtoken()
+        while (attempt < maxAttempts && !success) {
+            attempt++
+            var currentChatId = chatId ?: createNewChat(resolvedModel)
+            if (chatId == null) chatId = currentChatId
 
-        val url = URL("$BASE_URL/api/v2/chat/completions?chat_id=$currentChatId")
-        val connection = url.openConnection() as HttpURLConnection
+            val payload = buildMsgPayload(currentChatId, resolvedModel, fullPrompt, parentId, featureConfig)
 
-        connection.apply {
-            requestMethod = "POST"
-            setRequestProperty("Content-Type", "application/json")
-            setRequestProperty("User-Agent", USER_AGENT)
-            setRequestProperty("Accept", "text/event-stream")
-            setRequestProperty("Cookie", "ssxmod_itna=$ssxmodItna; ssxmod_itna2=$ssxmodItna2")
-            if (bxUa.isNotEmpty()) {
-                setRequestProperty("bx-ua", bxUa)
+            // Generate visitor credentials
+            val fingerprint = QwenCookieGenerator.generateFingerprint()
+            val cookieMap = QwenCookieGenerator.generateCookies(fingerprint)
+            val ssxmodItna = cookieMap["ssxmod_itna"] ?: ""
+            val ssxmodItna2 = cookieMap["ssxmod_itna2"] ?: ""
+            val bxUa = QwenCookieGenerator.generateBxUa(fingerprint)
+            val midtoken = QwenCookieGenerator.fetchMidtoken()
+
+            val url = URL("$BASE_URL/api/v2/chat/completions?chat_id=$currentChatId")
+            val connection = url.openConnection() as HttpURLConnection
+
+            connection.apply {
+                requestMethod = "POST"
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("User-Agent", USER_AGENT)
+                setRequestProperty("Accept", "text/event-stream")
+                setRequestProperty("Accept-Language", "en-US,en;q=0.9")
+                setRequestProperty("Origin", BASE_URL)
+                setRequestProperty("Referer", "$BASE_URL/")
+                setRequestProperty("sec-ch-ua", "\"Google Chrome\";v=\"137\", \"Chromium\";v=\"137\", \"Not.A/Brand\";v=\"99\"")
+                setRequestProperty("sec-ch-ua-mobile", "?0")
+                setRequestProperty("sec-ch-ua-platform", "\"Windows\"")
+                setRequestProperty("sec-fetch-dest", "empty")
+                setRequestProperty("sec-fetch-mode", "cors")
+                setRequestProperty("sec-fetch-site", "same-origin")
+                setRequestProperty("x-requested-with", "XMLHttpRequest")
+                setRequestProperty("x-source", "web")
+
+                setRequestProperty("Cookie", "ssxmod_itna=$ssxmodItna; ssxmod_itna2=$ssxmodItna2")
+                if (bxUa.isNotEmpty()) {
+                    setRequestProperty("bx-ua", bxUa)
+                }
+                if (!midtoken.isNullOrBlank()) {
+                    setRequestProperty("bx-umidtoken", midtoken)
+                    setRequestProperty("bx-v", "2.5.31")
+                }
+                doOutput = true
             }
-            if (!midtoken.isNullOrBlank()) {
-                setRequestProperty("bx-umidtoken", midtoken)
-                setRequestProperty("bx-v", "2.5.31")
-            }
-            doOutput = true
-        }
 
-        connection.outputStream.bufferedWriter().use { writer ->
-            writer.write(payload.toString())
-            writer.flush()
-        }
-
-        val responseCode = connection.responseCode
-        if (responseCode != 200) {
-            val errorBody = connection.errorStream?.bufferedReader()?.readText() ?: "HTTP $responseCode"
-            connection.disconnect()
-            emit(StreamEvent(type = "error", error = "Qwen API error: $responseCode - $errorBody"))
-            return@flow
-        }
-
-        val inputStream = connection.inputStream
-        val fullAnswerText = StringBuilder()
-        val reader = BufferedReader(InputStreamReader(inputStream))
-        var currentFcName = ""
-        var currentFcArgs = ""
-        var currentFcId = ""
-        var seenFunctionCallDeltas = false
-        var functionCallYielded = false
-        var hasAnyContent = false
-        var capturedParentId: String? = null
-        var finishEventEmitted = false
-
-        try {
-            var line: String? = null
-            while (reader.readLine()?.also { line = it } != null) {
-                val lineStr = line ?: continue
-                if (!lineStr.startsWith("data: ")) continue
-                val data = lineStr.removePrefix("data: ").trim()
-                if (data == "[DONE]") break
-
-                val chunk = try { JSONObject(data) } catch (_: Exception) { continue }
-
-                if (chunk.has("response.created")) {
-                    val respId = chunk.optJSONObject("response.created")?.optString("response_id")
-                    if (respId != null) capturedParentId = respId
+            try {
+                connection.outputStream.bufferedWriter(Charsets.UTF_8).use { writer ->
+                    writer.write(payload.toString())
+                    writer.flush()
                 }
 
-                val choices = chunk.optJSONArray("choices") ?: continue
-                if (choices.length() == 0) continue
-                val choice = choices.optJSONObject(0) ?: continue
-                val delta = choice.optJSONObject("delta") ?: continue
-                val phase = delta.optString("phase", "")
-                val content = delta.optString("content", "")
-                val finishReasonStr = choice.optString("finish_reason", "")
+                val responseCode = connection.responseCode
+                if (responseCode != 200) {
+                    val errorBody = connection.errorStream?.bufferedReader(Charsets.UTF_8)?.readText() ?: "HTTP $responseCode"
+                    connection.disconnect()
+                    if (attempt >= maxAttempts) {
+                        emit(StreamEvent(type = "error", error = "Qwen API error: $responseCode - $errorBody"))
+                        return@flow
+                    }
+                    resetSession()
+                    kotlinx.coroutines.delay(1000L * attempt)
+                    continue
+                }
 
-                val fcObj = delta.optJSONObject("function_call")
-                val fcNameDelta = delta.optString("name", "")
-                val fcIdDelta = delta.optString("function_id", "")
+                val inputStream = connection.inputStream
+                val fullAnswerText = StringBuilder()
+                val reader = BufferedReader(InputStreamReader(inputStream, Charsets.UTF_8))
+                var currentFcName = ""
+                var currentFcArgs = ""
+                var currentFcId = ""
+                var seenFunctionCallDeltas = false
+                var functionCallYielded = false
+                var hasAnyContent = false
+                var capturedParentId: String? = null
+                var finishEventEmitted = false
 
-                if (content.isNotEmpty()) {
-                    if (phase == "think" || phase == "web_search") {
-                        emit(StreamEvent(type = "thinking", text = content, fullThinking = content))
-                    } else {
-                        fullAnswerText.append(content)
-                        hasAnyContent = true
-                        if (toolDefs.isEmpty()) {
-                            emit(StreamEvent(type = "content", text = content, fullContent = fullAnswerText.toString()))
+                try {
+                    var line: String? = null
+                    while (reader.readLine()?.also { line = it } != null) {
+                        val lineStr = line ?: continue
+                        if (!lineStr.startsWith("data: ")) continue
+                        val data = lineStr.removePrefix("data: ").trim()
+                        if (data == "[DONE]") break
+
+                        val chunk = try { JSONObject(data) } catch (_: Exception) { continue }
+
+                        if (chunk.has("response.created")) {
+                            val respId = chunk.optJSONObject("response.created")?.optString("response_id")
+                            if (respId != null) capturedParentId = respId
+                        }
+
+                        val choices = chunk.optJSONArray("choices") ?: continue
+                        if (choices.length() == 0) continue
+                        val choice = choices.optJSONObject(0) ?: continue
+                        val delta = choice.optJSONObject("delta") ?: continue
+                        val phase = delta.optString("phase", "")
+                        val content = delta.optString("content", "")
+                        val finishReasonStr = choice.optString("finish_reason", "")
+
+                        val fcObj = delta.optJSONObject("function_call")
+                        val fcNameDelta = delta.optString("name", "")
+                        val fcIdDelta = delta.optString("function_id", "")
+
+                        if (content.isNotEmpty()) {
+                            if (phase == "think" || phase == "web_search") {
+                                emit(StreamEvent(type = "thinking", text = content, fullThinking = content))
+                            } else {
+                                fullAnswerText.append(content)
+                                hasAnyContent = true
+                                val cleanFull = stripToolCode(fullAnswerText.toString())
+                                emit(StreamEvent(type = "content", text = content, fullContent = cleanFull))
+                            }
+                        }
+
+                        if (fcObj != null) {
+                            val fcName = fcObj.optString("name", "")
+                            val fcArgs = fcObj.optString("arguments", "")
+                            if (fcName.isNotEmpty()) currentFcName = fcName
+                            if (fcArgs.isNotEmpty()) currentFcArgs += fcArgs
+                            if (fcIdDelta.isNotEmpty()) currentFcId = fcIdDelta
+                            seenFunctionCallDeltas = true
+                        }
+
+                        if (fcNameDelta.isNotEmpty() && fcIdDelta.isNotEmpty() && delta.has("extra")) {
+                            if (currentFcName.isNotEmpty() && currentFcArgs.isNotEmpty()) {
+                                val finalArgs = try {
+                                    JSONObject(currentFcArgs).toString()
+                                } catch (_: Exception) {
+                                    "{}"
+                                }
+                                val toolCall = ToolCall(
+                                    id = currentFcId.ifBlank { "call_${UUID.randomUUID().toString().take(8)}" },
+                                    name = currentFcName,
+                                    arguments = finalArgs
+                                )
+                                currentFcName = ""
+                                currentFcArgs = ""
+                                currentFcId = ""
+                                functionCallYielded = true
+                                hasAnyContent = true
+                                emit(StreamEvent(type = "tool_call", toolCall = toolCall))
+                            }
+                        }
+
+                        if (finishReasonStr.isNotEmpty()) {
+                            val finalText = fullAnswerText.toString().trim()
+                            if (finalText.isNotEmpty() && !functionCallYielded) {
+                                val cleaned = TOOL_RESULT_RE.replace(finalText, "").trim()
+                                val sourceText = cleaned.ifBlank { finalText }
+                                val (cleanContent, parsedCalls) = parseToolCallsFromText(sourceText)
+                                if (parsedCalls.isNotEmpty()) {
+                                    if (cleanContent.isNotEmpty()) {
+                                        emit(StreamEvent(type = "content", text = cleanContent, fullContent = cleanContent))
+                                    }
+                                    parsedCalls.forEach { tc ->
+                                        emit(StreamEvent(type = "tool_call", toolCall = tc))
+                                    }
+                                    emit(StreamEvent(type = "finish", finishReason = "tool_calls"))
+                                } else if (cleaned.isNotEmpty()) {
+                                    emit(StreamEvent(type = "content", text = cleaned, fullContent = cleaned))
+                                }
+                                emit(StreamEvent(type = "finish", finishReason = finishReasonStr.ifBlank { "stop" }))
+                            } else if (functionCallYielded) {
+                                emit(StreamEvent(type = "finish", finishReason = "tool_calls"))
+                            } else {
+                                emit(StreamEvent(type = "finish", finishReason = finishReasonStr.ifBlank { "stop" }))
+                            }
+                            finishEventEmitted = true
+                            break
                         }
                     }
-                }
 
-                if (fcObj != null) {
-                    val fcName = fcObj.optString("name", "")
-                    val fcArgs = fcObj.optString("arguments", "")
-                    if (fcName.isNotEmpty()) currentFcName = fcName
-                    if (fcArgs.isNotEmpty()) currentFcArgs += fcArgs
-                    if (fcIdDelta.isNotEmpty()) currentFcId = fcIdDelta
-                    seenFunctionCallDeltas = true
-                }
-
-                if (fcNameDelta.isNotEmpty() && fcIdDelta.isNotEmpty() && delta.has("extra")) {
-                    if (currentFcName.isNotEmpty() && currentFcArgs.isNotEmpty()) {
-                        val finalArgs = try {
-                            JSONObject(currentFcArgs).toString()
-                        } catch (_: Exception) {
-                            "{}"
-                        }
-                        val toolCall = ToolCall(
-                            id = currentFcId.ifBlank { "call_${UUID.randomUUID().toString().take(8)}" },
-                            name = currentFcName,
-                            arguments = finalArgs
-                        )
-                        currentFcName = ""
-                        currentFcArgs = ""
-                        currentFcId = ""
-                        functionCallYielded = true
-                        hasAnyContent = true
-                        emit(StreamEvent(type = "tool_call", toolCall = toolCall))
-                    }
-                }
-
-                if (finishReasonStr.isNotEmpty()) {
-                    val finalText = fullAnswerText.toString().trim()
-                    if (finalText.isNotEmpty() && !functionCallYielded) {
-                        val cleaned = TOOL_RESULT_RE.replace(finalText, "").trim()
-                        val sourceText = cleaned.ifBlank { finalText }
-                        val (cleanContent, parsedCalls) = parseToolCallsFromText(sourceText)
-                        if (parsedCalls.isNotEmpty()) {
-                            if (cleanContent.isNotEmpty()) {
-                                emit(StreamEvent(type = "content", text = cleanContent, fullContent = cleanContent))
+                    if (!finishEventEmitted && hasAnyContent) {
+                        val finalText = fullAnswerText.toString().trim()
+                        if (finalText.isNotEmpty() && !functionCallYielded) {
+                            val cleaned = TOOL_RESULT_RE.replace(finalText, "").trim()
+                            val sourceText = cleaned.ifBlank { finalText }
+                            val (cleanContent, parsedCalls) = parseToolCallsFromText(sourceText)
+                            if (parsedCalls.isNotEmpty()) {
+                                if (cleanContent.isNotEmpty()) {
+                                    emit(StreamEvent(type = "content", text = cleanContent, fullContent = cleanContent))
+                                }
+                                parsedCalls.forEach { tc ->
+                                    emit(StreamEvent(type = "tool_call", toolCall = tc))
+                                }
+                                emit(StreamEvent(type = "finish", finishReason = "tool_calls"))
+                            } else if (cleaned.isNotEmpty()) {
+                                emit(StreamEvent(type = "content", text = cleaned, fullContent = cleaned))
                             }
-                            parsedCalls.forEach { tc ->
-                                emit(StreamEvent(type = "tool_call", toolCall = tc))
-                            }
+                            emit(StreamEvent(type = "finish", finishReason = "stop"))
+                        } else if (functionCallYielded) {
                             emit(StreamEvent(type = "finish", finishReason = "tool_calls"))
-                        } else if (cleaned.isNotEmpty()) {
-                            emit(StreamEvent(type = "content", text = cleaned, fullContent = cleaned))
+                        } else {
+                            emit(StreamEvent(type = "finish", finishReason = "stop"))
                         }
-                        emit(StreamEvent(type = "finish", finishReason = finishReasonStr.ifBlank { "stop" }))
-                    } else if (functionCallYielded) {
-                        emit(StreamEvent(type = "finish", finishReason = "tool_calls"))
-                    } else {
-                        emit(StreamEvent(type = "finish", finishReason = finishReasonStr.ifBlank { "stop" }))
+                        finishEventEmitted = true
                     }
-                    finishEventEmitted = true
-                    break
+                } finally {
+                    reader.close()
+                    connection.disconnect()
                 }
-            }
 
-            if (!finishEventEmitted && hasAnyContent) {
-                val finalText = fullAnswerText.toString().trim()
-                if (finalText.isNotEmpty() && !functionCallYielded) {
-                    val cleaned = TOOL_RESULT_RE.replace(finalText, "").trim()
-                    val sourceText = cleaned.ifBlank { finalText }
-                    val (cleanContent, parsedCalls) = parseToolCallsFromText(sourceText)
-                    if (parsedCalls.isNotEmpty()) {
-                        if (cleanContent.isNotEmpty()) {
-                            emit(StreamEvent(type = "content", text = cleanContent, fullContent = cleanContent))
-                        }
-                        parsedCalls.forEach { tc ->
-                            emit(StreamEvent(type = "tool_call", toolCall = tc))
-                        }
-                        emit(StreamEvent(type = "finish", finishReason = "tool_calls"))
-                    } else if (cleaned.isNotEmpty()) {
-                        emit(StreamEvent(type = "content", text = cleaned, fullContent = cleaned))
-                    }
-                    emit(StreamEvent(type = "finish", finishReason = "stop"))
-                } else if (functionCallYielded) {
-                    emit(StreamEvent(type = "finish", finishReason = "tool_calls"))
-                } else {
-                    emit(StreamEvent(type = "finish", finishReason = "stop"))
+                if (capturedParentId != null) {
+                    parentId = capturedParentId
                 }
-                finishEventEmitted = true
+
+                if (hasAnyContent) {
+                    success = true
+                } else {
+                    resetSession()
+                    kotlinx.coroutines.delay(1000L * attempt)
+                }
+
+            } catch (e: Exception) {
+                connection.disconnect()
+                if (attempt >= maxAttempts) {
+                    emit(StreamEvent(type = "error", error = "Connection error: ${e.message}"))
+                    return@flow
+                }
+                resetSession()
+                kotlinx.coroutines.delay(1000L * attempt)
             }
-        } finally {
-            reader.close()
-            connection.disconnect()
         }
+
+        if (!success) {
+            emit(StreamEvent(type = "error", error = "Failed to fetch response after $maxAttempts attempts."))
+        }
+    }.flowOn(Dispatchers.IO)
 
         if (capturedParentId != null) {
             parentId = capturedParentId
@@ -302,6 +352,19 @@ class QwenProvider : AiProvider {
             requestMethod = "POST"
             setRequestProperty("Content-Type", "application/json")
             setRequestProperty("User-Agent", USER_AGENT)
+            setRequestProperty("Accept", "*/*")
+            setRequestProperty("Accept-Language", "en-US,en;q=0.9")
+            setRequestProperty("Origin", BASE_URL)
+            setRequestProperty("Referer", "$BASE_URL/")
+            setRequestProperty("sec-ch-ua", "\"Google Chrome\";v=\"137\", \"Chromium\";v=\"137\", \"Not.A/Brand\";v=\"99\"")
+            setRequestProperty("sec-ch-ua-mobile", "?0")
+            setRequestProperty("sec-ch-ua-platform", "\"Windows\"")
+            setRequestProperty("sec-fetch-dest", "empty")
+            setRequestProperty("sec-fetch-mode", "cors")
+            setRequestProperty("sec-fetch-site", "same-origin")
+            setRequestProperty("x-requested-with", "XMLHttpRequest")
+            setRequestProperty("x-source", "web")
+
             setRequestProperty("Cookie", "ssxmod_itna=$ssxmodItna; ssxmod_itna2=$ssxmodItna2")
             if (bxUa.isNotEmpty()) {
                 setRequestProperty("bx-ua", bxUa)
@@ -321,7 +384,7 @@ class QwenProvider : AiProvider {
             put("timestamp", System.currentTimeMillis())
         }
 
-        connection.outputStream.bufferedWriter().use { writer ->
+        connection.outputStream.bufferedWriter(Charsets.UTF_8).use { writer ->
             writer.write(payload.toString())
             writer.flush()
         }
@@ -332,13 +395,24 @@ class QwenProvider : AiProvider {
             throw RuntimeException("Failed to create Qwen chat: $responseCode")
         }
 
-        val response = connection.inputStream.bufferedReader().readText()
+        val response = connection.inputStream.bufferedReader(Charsets.UTF_8).readText()
         val json = JSONObject(response)
         val chatIdStr = json.optJSONObject("data")?.optString("id")
             ?: throw RuntimeException("No chat ID in response")
 
         connection.disconnect()
         chatIdStr
+    }
+
+    private fun stripToolCode(content: String): String {
+        var cleaned = content
+        cleaned = cleaned.replace(Regex("<tool_code>[\\s\\S]*?</tool_code>"), "")
+        cleaned = cleaned.replace(Regex("<tool_code>[\\s\\S]*$"), "")
+        cleaned = cleaned.replace("</tool_code>", "")
+        cleaned = cleaned.replace(Regex("\u00AB\u00ABTOOL_CALL\u00BB\u00BB\\s*\\{[\\s\\S]*?\\}\\s*\u00AB\u00AB/TOOL_CALL\u00BB\u00BB"), "")
+        cleaned = cleaned.replace(Regex("\u00AB\u00ABTOOL_CALL\u00BB\u00BB\\s*\\{[\\s\\S]*?\\}\\s*$"), "")
+        cleaned = cleaned.replace("\u00AB\u00AB/TOOL_CALL\u00BB\u00BB", "")
+        return cleaned.trim()
     }
 
     fun resetSession() {
