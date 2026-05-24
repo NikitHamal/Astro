@@ -142,7 +142,7 @@ class QwenProvider : AiProvider {
 
         try {
             withContext(Dispatchers.IO) {
-                var line: String?
+                var line: String? = null
                 while (reader.readLine()?.also { line = it } != null) {
                     val lineStr = line ?: continue
                     if (!lineStr.startsWith("data: ")) continue
