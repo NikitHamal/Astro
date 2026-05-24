@@ -11,6 +11,7 @@ import com.astro.vajra.core.model.ZodiacSign
 // ============================================================================
 // NEO-VEDIC APP THEME COLORS
 // "Ethereal Vedic Grid" Design Language
+// Synchronized with AstroWeb design system
 // ============================================================================
 
 data class AppThemeColors(
@@ -86,6 +87,28 @@ data class AppThemeColors(
     val LifeAreaFinance: Color,
     val LifeAreaSpiritual: Color,
 
+    // Feature Accent Colors (paired bg/fg)
+    val OrangeBg: Color,
+    val OrangeFg: Color,
+    val PurpleBg: Color,
+    val PurpleFg: Color,
+    val GreenBg: Color,
+    val GreenFg: Color,
+    val BlueBg: Color,
+    val BlueFg: Color,
+    val RedBg: Color,
+    val RedFg: Color,
+    val AmberBg: Color,
+    val AmberFg: Color,
+    val TealBg: Color,
+    val TealFg: Color,
+    val IndigoBg: Color,
+    val IndigoFg: Color,
+    val CyanBg: Color,
+    val CyanFg: Color,
+    val PinkBg: Color,
+    val PinkFg: Color,
+
     // Additional Colors
     val InputBackground: Color,
     val DialogBackground: Color,
@@ -96,48 +119,48 @@ data class AppThemeColors(
 )
 
 // ============================================================================
-// DARK THEME - Deep Cosmic Night
+// DARK THEME - Deep Cosmic Night (synchronized with AstroWeb .dark-theme)
 // ============================================================================
 val DarkAppThemeColors = AppThemeColors(
     // Primary Background Colors
     ScreenBackground = DarkVellum,
     CardBackground = DarkPaper,
     CardBackgroundElevated = DarkPaperHover,
-    SurfaceColor = Color(0xFF1E2336),
+    SurfaceColor = Color(0xFF1E2030),
 
     // Accent Colors
-    AccentPrimary = Color(0xFFB8C4E0),
-    AccentSecondary = MarsRedLight,
+    AccentPrimary = Color(0xFFE0E4EC),
+    AccentSecondary = VedicTealLight,
     AccentGold = VedicGold,
-    AccentTeal = Color(0xFF5AA3A3),
+    AccentTeal = Color(0xFF5DA0B8),
 
     // Text Colors
-    TextPrimary = Color(0xFFE4E6ED),
-    TextSecondary = Color(0xFFAEB4C2),
+    TextPrimary = Color(0xFFE8EAEE),
+    TextSecondary = Color(0xFFA0A4B0),
     TextMuted = DarkSlateMuted,
-    TextSubtle = Color(0xFF5A5E6A),
+    TextSubtle = Color(0xFF505468),
 
     // Border and Divider Colors
-    BorderColor = DarkBorderSubtle,
-    DividerColor = Color(0xFF303550),
+    BorderColor = DarkBorderStrong,
+    DividerColor = Color(0xFF303440),
 
     // Interactive Element Colors
     ChipBackground = DarkPaperHover,
-    ChipBackgroundSelected = Color(0xFF3A4060),
+    ChipBackgroundSelected = Color(0xFF303450),
     ButtonBackground = VedicGold,
     ButtonText = CosmicIndigoDark,
 
     // Status Colors
-    SuccessColor = Color(0xFF86D997),
-    WarningColor = VedicGold,
-    ErrorColor = MarsRedLight,
-    InfoColor = Color(0xFF7EAAE0),
+    SuccessColor = Color(0xFFA0E8C0),
+    WarningColor = Color(0xFFE8A317),
+    ErrorColor = Color(0xFFEF5350),
+    InfoColor = Color(0xFF8A9AB0),
 
     // Chart-Specific Colors
     ChartBackground = DarkVellum,
-    ChartBorder = Color(0xFFB8C4E0),
+    ChartBorder = Color(0xFFE0E4EC),
 
-    // Planet Colors - Traditional Vedic associations
+    // Planet Colors
     PlanetSun = Color(0xFFD2691E),
     PlanetMoon = Color(0xFF8C8F96),
     PlanetMars = MarsRedLight,
@@ -161,15 +184,37 @@ val DarkAppThemeColors = AppThemeColors(
     // Prediction Card Colors
     PredictionCardToday = DarkPaper,
     PredictionCardTomorrow = DarkPaperHover,
-    PredictionCardWeekly = Color(0xFF283050),
+    PredictionCardWeekly = Color(0xFF222430),
 
     // Life Area Colors
     LifeAreaCareer = VedicGold,
     LifeAreaLove = MarsRedLight,
-    LifeAreaHealth = Color(0xFF86D997),
-    LifeAreaGrowth = Color(0xFF7EAAE0),
+    LifeAreaHealth = Color(0xFFA0E8C0),
+    LifeAreaGrowth = Color(0xFF80B0E0),
     LifeAreaFinance = VedicGoldLight,
-    LifeAreaSpiritual = Color(0xFF9370DB),
+    LifeAreaSpiritual = Color(0xFFC0A0E0),
+
+    // Feature Accent Colors (dark theme)
+    OrangeBg = DarkOrangeBg,
+    OrangeFg = DarkOrangeFg,
+    PurpleBg = DarkPurpleBg,
+    PurpleFg = DarkPurpleFg,
+    GreenBg = DarkGreenBg,
+    GreenFg = DarkGreenFg,
+    BlueBg = DarkBlueBg,
+    BlueFg = DarkBlueFg,
+    RedBg = DarkRedBg,
+    RedFg = DarkRedFg,
+    AmberBg = DarkAmberBg,
+    AmberFg = DarkAmberFg,
+    TealBg = DarkTealBg,
+    TealFg = DarkTealFg,
+    IndigoBg = DarkIndigoBg,
+    IndigoFg = DarkIndigoFg,
+    CyanBg = DarkCyanBg,
+    CyanFg = DarkCyanFg,
+    PinkBg = DarkPinkBg,
+    PinkFg = DarkPinkFg,
 
     // Additional Colors
     InputBackground = DarkPaper,
@@ -181,54 +226,54 @@ val DarkAppThemeColors = AppThemeColors(
 )
 
 // ============================================================================
-// LIGHT THEME - Vellum Parchment
+// LIGHT THEME - Clean Neutral (synchronized with AstroWeb :root)
 // ============================================================================
 val LightAppThemeColors = AppThemeColors(
     // Primary Background Colors
     ScreenBackground = Vellum,
-    CardBackground = Color(0xFFF6F3EC),
-    CardBackgroundElevated = Color(0xFFFAF8F3),
+    CardBackground = Color.White,
+    CardBackgroundElevated = Color(0xFFFAFAFA),
     SurfaceColor = Vellum,
 
     // Accent Colors
     AccentPrimary = CosmicIndigo,
-    AccentSecondary = MarsRed,
+    AccentSecondary = VedicTeal,
     AccentGold = VedicGold,
-    AccentTeal = Color(0xFF3D8888),
+    AccentTeal = VedicTeal,
 
     // Text Colors
     TextPrimary = CosmicIndigo,
-    TextSecondary = CosmicIndigoLight,
+    TextSecondary = SlateMuted,
     TextMuted = SlateDark,
-    TextSubtle = SlateMuted,
+    TextSubtle = SlateLight,
 
     // Border and Divider Colors
     BorderColor = BorderStrong,
     DividerColor = BorderSubtle,
 
     // Interactive Element Colors
-    ChipBackground = Color(0xFFEDEAE2),
-    ChipBackgroundSelected = Color(0xFFD7DEEE),
+    ChipBackground = PressedPaper,
+    ChipBackgroundSelected = Color(0xFFE8E9EE),
     ButtonBackground = CosmicIndigo,
-    ButtonText = Vellum,
+    ButtonText = Color.White,
 
     // Status Colors
-    SuccessColor = Color(0xFF2E7D32),
-    WarningColor = VedicGoldDark,
-    ErrorColor = MarsRed,
-    InfoColor = Color(0xFF3670B0),
+    SuccessColor = Color(0xFF065F46),
+    WarningColor = Color(0xFFB45309),
+    ErrorColor = Color(0xFFC62828),
+    InfoColor = Color(0xFF1E40AF),
 
     // Chart-Specific Colors
     ChartBackground = PressedPaper,
     ChartBorder = CosmicIndigo,
 
-    // Planet Colors - Traditional Vedic (adjusted for light bg)
+    // Planet Colors
     PlanetSun = Color(0xFFD2691E),
     PlanetMoon = SlateMuted,
     PlanetMars = MarsRed,
     PlanetMercury = Color(0xFF4A8B5E),
     PlanetJupiter = VedicGold,
-    PlanetVenus = Color(0xFF7B68EE),
+    PlanetVenus = Color(0xFF9370DB),
     PlanetSaturn = Color(0xFF4169E1),
     PlanetRahu = Color(0xFF5C5C8A),
     PlanetKetu = Color(0xFF8B6B5C),
@@ -237,28 +282,50 @@ val LightAppThemeColors = AppThemeColors(
     NavBarBackground = Vellum,
     NavItemSelected = CosmicIndigo,
     NavItemUnselected = SlateDark,
-    NavIndicator = Color(0x33384A74),
+    NavIndicator = Color(0x1A1B1B2F),
 
     // Bottom Sheet Colors
-    BottomSheetBackground = Vellum,
+    BottomSheetBackground = Color.White,
     BottomSheetHandle = BorderStrong,
 
     // Prediction Card Colors
     PredictionCardToday = PressedPaper,
-    PredictionCardTomorrow = PaperHover,
-    PredictionCardWeekly = PaperDark,
+    PredictionCardTomorrow = Color(0xFFE8E9EE),
+    PredictionCardWeekly = Color(0xFFD8DAE0),
 
     // Life Area Colors
     LifeAreaCareer = VedicGoldDark,
     LifeAreaLove = MarsRed,
-    LifeAreaHealth = Color(0xFF2E7D32),
-    LifeAreaGrowth = Color(0xFF3670B0),
+    LifeAreaHealth = Color(0xFF065F46),
+    LifeAreaGrowth = Color(0xFF1E40AF),
     LifeAreaFinance = VedicGold,
-    LifeAreaSpiritual = Color(0xFF7B68EE),
+    LifeAreaSpiritual = Color(0xFF5B21B6),
+
+    // Feature Accent Colors (light theme)
+    OrangeBg = OrangeBg,
+    OrangeFg = OrangeFg,
+    PurpleBg = PurpleBg,
+    PurpleFg = PurpleFg,
+    GreenBg = GreenBg,
+    GreenFg = GreenFg,
+    BlueBg = BlueBg,
+    BlueFg = BlueFg,
+    RedBg = RedBg,
+    RedFg = RedFg,
+    AmberBg = AmberBg,
+    AmberFg = AmberFg,
+    TealBg = TealBg,
+    TealFg = TealFg,
+    IndigoBg = IndigoBg,
+    IndigoFg = IndigoFg,
+    CyanBg = CyanBg,
+    CyanFg = CyanFg,
+    PinkBg = PinkBg,
+    PinkFg = PinkFg,
 
     // Additional Colors
-    InputBackground = PressedPaper,
-    DialogBackground = Vellum,
+    InputBackground = Color.White,
+    DialogBackground = Color.White,
     ScrimColor = Color(0x40000000),
 
     // Is dark theme flag
@@ -528,6 +595,48 @@ object AppTheme {
         @Composable
         @ReadOnlyComposable
         get() = LocalAppThemeColors.current.LifeAreaSpiritual
+
+    // Feature accent color accessors
+    val OrangeBg: Color
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.OrangeBg
+    val OrangeFg: Color
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.OrangeFg
+    val PurpleBg: Color
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.PurpleBg
+    val PurpleFg: Color
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.PurpleFg
+    val GreenBg: Color
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.GreenBg
+    val GreenFg: Color
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.GreenFg
+    val BlueBg: Color
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.BlueBg
+    val BlueFg: Color
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.BlueFg
+    val RedBg: Color
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.RedBg
+    val RedFg: Color
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.RedFg
+    val AmberBg: Color
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.AmberBg
+    val AmberFg: Color
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.AmberFg
+    val TealBg: Color
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.TealBg
+    val TealFg: Color
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.TealFg
+    val IndigoBg: Color
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.IndigoBg
+    val IndigoFg: Color
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.IndigoFg
+    val CyanBg: Color
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.CyanBg
+    val CyanFg: Color
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.CyanFg
+    val PinkBg: Color
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.PinkBg
+    val PinkFg: Color
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.PinkFg
 
     // Alias for backward compatibility
     val CardElevated: Color
