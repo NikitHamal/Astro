@@ -46,7 +46,6 @@ class AstroAgent @Inject constructor(
         while (stepCount < config.maxSteps) {
             stepCount++
             emit(StreamEvent(type = "step", step = stepCount))
-            emit(StreamEvent(type = "thinking", text = "", fullThinking = "Step $stepCount..."))
 
             val provider = getProvider(providerId)
 
