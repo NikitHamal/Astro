@@ -238,7 +238,6 @@ class AstroToolExecutor @Inject constructor(
             mapOf("ok" to false, "error" to "Panchang calculation failed: ${e.message}")
         }
     }
-    }
 
     private suspend fun getPlanetPositions(args: Map<String, Any?>): Map<String, Any?> {
         val chart = getChart(args)
