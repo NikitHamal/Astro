@@ -103,6 +103,7 @@ fun MainScreen(
     onNavigateToVipareetaRajaYoga: () -> Unit = {},
     onNavigateToIshtaKashtaPhala: () -> Unit = {},
     onNavigateToShoolaDasha: () -> Unit = {},
+    onNavigateToNarayanaDasha: () -> Unit = {},
     onNavigateToAshtavargaTransit: () -> Unit = {},
     onNavigateToSarvatobhadraChakra: () -> Unit = {},
     onNavigateToDrigBala: () -> Unit = {},
@@ -255,6 +256,7 @@ fun MainScreen(
                                         InsightFeature.DIVISIONAL_CHARTS -> if (currentChart != null) onNavigateToDivisionalCharts()
                                         InsightFeature.UPACHAYA_TRANSIT -> if (currentChart != null) onNavigateToUpachayaTransit()
                                         InsightFeature.KALACHAKRA_DASHA -> if (currentChart != null) onNavigateToKalachakraDasha()
+                                        InsightFeature.NARAYANA_DASHA -> if (currentChart != null) onNavigateToNarayanaDasha()
                                         InsightFeature.TARABALA -> if (currentChart != null) onNavigateToTarabala()
                                         InsightFeature.ARUDHA_PADA -> if (currentChart != null) onNavigateToArudhaPada()
                                         InsightFeature.GRAHA_YUDDHA -> if (currentChart != null) onNavigateToGrahaYuddha()

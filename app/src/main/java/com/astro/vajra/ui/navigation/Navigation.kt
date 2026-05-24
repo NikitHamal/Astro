@@ -41,6 +41,7 @@ import com.astro.vajra.ui.screen.LalKitabRemediesScreen
 import com.astro.vajra.ui.screen.DivisionalChartsScreen
 import com.astro.vajra.ui.screen.UpachayaTransitScreen
 import com.astro.vajra.ui.screen.KalachakraDashaScreen
+import com.astro.vajra.ui.screen.NarayanaDashaScreen
 import com.astro.vajra.ui.screen.tarabala.TarabalaScreen
 import com.astro.vajra.ui.screen.ArudhaPadaScreen
 import com.astro.vajra.ui.screen.GrahaYuddhaScreen
@@ -201,6 +202,9 @@ sealed class Screen(val route: String) {
     }
     object KalachakraDasha : Screen("kalachakra_dasha/{chartId}") {
         fun createRoute(chartId: Long) = "kalachakra_dasha/$chartId"
+    }
+    object NarayanaDasha : Screen("narayana_dasha/{chartId}") {
+        fun createRoute(chartId: Long) = "narayana_dasha/$chartId"
     }
     object Tarabala : Screen("tarabala/{chartId}") {
         fun createRoute(chartId: Long) = "tarabala/$chartId"
@@ -401,6 +405,7 @@ fun AstroVajraNavigation(
                 onNavigateToDivisionalCharts = { navigateWithId(Screen.DivisionalCharts) },
                 onNavigateToUpachayaTransit = { navigateWithId(Screen.UpachayaTransit) },
                 onNavigateToKalachakraDasha = { navigateWithId(Screen.KalachakraDasha) },
+                onNavigateToNarayanaDasha = { navigateWithId(Screen.NarayanaDasha) },
                 onNavigateToTarabala = { navigateWithId(Screen.Tarabala) },
                 onNavigateToArudhaPada = { navigateWithId(Screen.ArudhaPada) },
                 onNavigateToGrahaYuddha = { navigateWithId(Screen.GrahaYuddha) },
@@ -1056,6 +1061,25 @@ fun AstroVajraNavigation(
             }
 
             KalachakraDashaScreen(
+                chart = currentChart,
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        // Narayana Dasha screen
+        composable(
+            route = Screen.NarayanaDasha.route,
+            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
+        ) { backStackEntry ->
+            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
+
+            LaunchedEffect(chartId) {
+                if (selectedChartId != chartId) {
+                    viewModel.loadChart(chartId)
+                }
+            }
+
+            NarayanaDashaScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
             )

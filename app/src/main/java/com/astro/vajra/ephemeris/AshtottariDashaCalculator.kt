@@ -136,14 +136,31 @@ object AshtottariDashaCalculator {
 
         val nakshatraResult = Nakshatra.fromLongitude(moonPosition.longitude)
         val moonNakshatra = nakshatraResult.first
-        val moonProgressInNakshatra = (moonPosition.longitude % (360.0 / 27.0)) / (360.0 / 27.0)
+        
+        // Grouped-nakshatra calculation matching traditional Ashtottari rules
+        val nakSize = 360.0 / 27.0
+        val nakIndex = (moonPosition.longitude / nakSize).toInt()
+        val progressInNak = (moonPosition.longitude % nakSize) / nakSize
+        val rotatedIndex = (nakIndex - 5 + 27) % 27
 
-        val startingLord: Planet = requireNotNull(NAKSHATRA_LORD_ASHTOTTARI[moonNakshatra]) {
-            "No Ashtottari starting lord mapping for nakshatra: $moonNakshatra"
+        var traversed = 0
+        var lordIndex = 0
+        var intraLordNakIndex = 0
+        val spans = listOf(4, 3, 4, 3, 4, 3, 4, 2) // naks spans in ASHTOTTARI_SEQUENCE order
+        for (i in ASHTOTTARI_SEQUENCE.indices) {
+            val span = spans[i]
+            if (rotatedIndex < traversed + span) {
+                lordIndex = i
+                intraLordNakIndex = rotatedIndex - traversed
+                break
+            }
+            traversed += span
         }
 
+        val startingLord = ASHTOTTARI_SEQUENCE[lordIndex]
         val startingPeriod = ASHTOTTARI_PERIODS[startingLord] ?: 6.0
-        val balanceInFirstDasha = startingPeriod * (1 - moonProgressInNakshatra)
+        val fractionPassed = (intraLordNakIndex + progressInNak) / spans[lordIndex].toDouble()
+        val balanceInFirstDasha = startingPeriod * (1.0 - fractionPassed)
 
         val birthDateTime = chart.birthData.dateTime
         val mahadashas = calculateMahadashas(

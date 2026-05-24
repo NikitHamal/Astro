@@ -133,7 +133,7 @@ object YoginiDashaCalculator {
              */
             fun getStartingYogini(nakshatra: Nakshatra): Yogini {
                 val nakshatraNumber = nakshatra.ordinal + 1 // 1-based index
-                val yoginiIndex = (nakshatraNumber + 2) % 8
+                val yoginiIndex = (nakshatraNumber + 3) % 8
                 return fromIndex(yoginiIndex)
             }
         }

@@ -2,9 +2,11 @@ package com.astro.vajra.data.ai.agent
 
 import com.astro.vajra.data.ai.provider.*
 import com.astro.vajra.data.repository.ConversationRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flowOn
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -147,7 +149,7 @@ class AstroAgent @Inject constructor(
         }
 
         emit(StreamEvent(type = "done", text = "I reached the tool-calling step limit. Please ask a narrower question."))
-    }
+    }.flowOn(Dispatchers.IO)
 
     private fun getProvider(providerId: String): AiProvider {
         return when (providerId) {

@@ -1192,6 +1192,7 @@ enum class FeatureCategory(val features: List<InsightFeature>) {
             InsightFeature.ASHTOTTARI_DASHA,
             InsightFeature.SUDARSHANA_CHAKRA,
             InsightFeature.KALACHAKRA_DASHA,
+            InsightFeature.NARAYANA_DASHA,
             InsightFeature.SHOOLA_DASHA,
             InsightFeature.DASHA_SANDHI,
             InsightFeature.DRIG_DASHA
@@ -1516,6 +1517,13 @@ enum class InsightFeature(
         descriptionKey = StringKey.FEATURE_KALACHAKRA_DASHA_DESC,
         icon = Icons.Outlined.HealthAndSafety,
         colorToken = FeatureColorToken.LifeAreaSpiritual,
+        isImplemented = true
+    ),
+    NARAYANA_DASHA(
+        titleKey = StringKey.FEATURE_NARAYANA_DASHA,
+        descriptionKey = StringKey.FEATURE_NARAYANA_DASHA_DESC,
+        icon = Icons.Outlined.Timeline,
+        colorToken = FeatureColorToken.AccentGold,
         isImplemented = true
     ),
     TARABALA(

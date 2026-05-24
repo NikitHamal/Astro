@@ -249,8 +249,12 @@ object CharaDashaCalculator {
 
         // Determine Lagna characteristics
         val lagnaSign = ZodiacSign.fromLongitude(chart.ascendant)
-        val isOddLagna = isOddSign(lagnaSign)
-        val countDirection = if (isOddLagna) CountDirection.FORWARD else CountDirection.BACKWARD
+        
+        // Count direction is determined by whether the 9th sign from Lagna is odd-footed
+        val ninthFromLagnaIndex = (lagnaSign.ordinal + 8) % 12
+        val ninthFromLagna = ZodiacSign.entries[ninthFromLagnaIndex]
+        val dashaForward = isOddFootedSign(ninthFromLagna)
+        val countDirection = if (dashaForward) CountDirection.FORWARD else CountDirection.BACKWARD
 
         // Calculate Chara Karakas
         val charaKarakas = calculateCharaKarakas(chart)
@@ -260,7 +264,7 @@ object CharaDashaCalculator {
 
         // Calculate all Mahadashas
         val mahadashas = calculateMahadashas(
-            lagnaSign, isOddLagna, countDirection, birthDate, numberOfCycles, chart
+            lagnaSign, dashaForward, countDirection, birthDate, numberOfCycles, chart
         )
 
         // Find current periods
@@ -275,7 +279,7 @@ object CharaDashaCalculator {
 
         return CharaDashaResult(
             lagnaSign = lagnaSign,
-            isOddLagna = isOddLagna,
+            isOddLagna = isOddSign(lagnaSign),
             startingSign = lagnaSign,
             countDirection = countDirection,
             charaKarakas = charaKarakas,
@@ -289,6 +293,10 @@ object CharaDashaCalculator {
 
     private fun resolveZoneId(timezone: String): ZoneId {
         return TimezoneSanitizer.resolveZoneIdOrNull(timezone) ?: ZoneId.systemDefault()
+    }
+
+    private fun isOddFootedSign(sign: ZodiacSign): Boolean {
+        return sign.ordinal in listOf(0, 1, 2, 6, 7, 8)
     }
 
     /**
@@ -369,7 +377,7 @@ object CharaDashaCalculator {
      */
     private fun calculateMahadashas(
         lagnaSign: ZodiacSign,
-        isOddLagna: Boolean,
+        dashaForward: Boolean,
         countDirection: CountDirection,
         birthDate: LocalDate,
         numberOfCycles: Int,
@@ -387,7 +395,7 @@ object CharaDashaCalculator {
             val endDate = currentDate.plusDays((durationDays - 1).coerceAtLeast(0))
 
             val antardashas = calculateAntardashas(
-                sign, countDirection, currentDate, endDate, chart
+                sign, currentDate, endDate, chart
             )
 
             val signLord = getStrongerLord(sign, chart)
@@ -415,62 +423,73 @@ object CharaDashaCalculator {
 
     /**
      * Get the stronger lord for signs with dual lordship (Scorpio and Aquarius)
+     * Upgraded to use full Jaimini strength comparison vectors.
      */
     private fun getStrongerLord(sign: ZodiacSign, chart: VedicChart): Planet {
-        return when (sign) {
-            ZodiacSign.SCORPIO -> {
-                val marsPos = chart.planetPositions.find { it.planet == Planet.MARS }
-                val ketuPos = chart.planetPositions.find { it.planet == Planet.KETU }
-                
-                if (marsPos?.sign == ZodiacSign.SCORPIO && ketuPos?.sign != ZodiacSign.SCORPIO) Planet.MARS
-                else if (ketuPos?.sign == ZodiacSign.SCORPIO && marsPos?.sign != ZodiacSign.SCORPIO) Planet.KETU
-                else selectStrongerCoLord(
-                    primaryPlanet = Planet.MARS,
-                    primaryPos = marsPos,
-                    secondaryPlanet = Planet.KETU,
-                    secondaryPos = ketuPos
-                )
-            }
-            ZodiacSign.AQUARIUS -> {
-                val saturnPos = chart.planetPositions.find { it.planet == Planet.SATURN }
-                val rahuPos = chart.planetPositions.find { it.planet == Planet.RAHU }
-                
-                if (saturnPos?.sign == ZodiacSign.AQUARIUS && rahuPos?.sign != ZodiacSign.AQUARIUS) Planet.SATURN
-                else if (rahuPos?.sign == ZodiacSign.AQUARIUS && saturnPos?.sign != ZodiacSign.AQUARIUS) Planet.RAHU
-                else selectStrongerCoLord(
-                    primaryPlanet = Planet.SATURN,
-                    primaryPos = saturnPos,
-                    secondaryPlanet = Planet.RAHU,
-                    secondaryPos = rahuPos
-                )
-            }
-            else -> sign.ruler
+        if (sign != ZodiacSign.SCORPIO && sign != ZodiacSign.AQUARIUS) {
+            return sign.ruler
         }
+
+        val classical = if (sign == ZodiacSign.SCORPIO) Planet.MARS else Planet.SATURN
+        val coLord = if (sign == ZodiacSign.SCORPIO) Planet.KETU else Planet.RAHU
+
+        val classicalSign = chart.planetPositions.find { it.planet == classical }?.sign
+        val coLordSign = chart.planetPositions.find { it.planet == coLord }?.sign
+
+        if (classicalSign == null) return coLord
+        if (coLordSign == null) return classical
+
+        if (classicalSign == sign && coLordSign != sign) return coLord
+        if (coLordSign == sign && classicalSign != sign) return classical
+
+        val classicalAssoc = getAssociationCount(chart, classical)
+        val coLordAssoc = getAssociationCount(chart, coLord)
+
+        if (classicalAssoc != coLordAssoc) {
+            return if (classicalAssoc > coLordAssoc) classical else coLord
+        }
+
+        val classicalDignity = getDignityScore(classical, classicalSign, getPlanetDegreeInSign(chart, classical))
+        val coLordDignity = getDignityScore(coLord, coLordSign, getPlanetDegreeInSign(chart, coLord))
+
+        if (classicalDignity != coLordDignity) {
+            return if (classicalDignity > coLordDignity) classical else coLord
+        }
+
+        return if (getPlanetDegreeInSign(chart, coLord) > getPlanetDegreeInSign(chart, classical)) coLord else classical
     }
 
-    private fun selectStrongerCoLord(
-        primaryPlanet: Planet,
-        primaryPos: PlanetPosition?,
-        secondaryPlanet: Planet,
-        secondaryPos: PlanetPosition?
-    ): Planet {
-        if (primaryPos == null && secondaryPos == null) {
-            throw IllegalArgumentException("Missing both co-lords: $primaryPlanet and $secondaryPlanet")
-        }
-        if (primaryPos == null) return secondaryPlanet
-        if (secondaryPos == null) return primaryPlanet
-
-        val primaryStrength = coLordStrengthScore(primaryPos)
-        val secondaryStrength = coLordStrengthScore(secondaryPos)
-        return if (primaryStrength >= secondaryStrength) primaryPlanet else secondaryPlanet
+    private fun getPlanetDegreeInSign(chart: VedicChart, planet: Planet): Double {
+        val pos = chart.planetPositions.find { it.planet == planet } ?: return 0.0
+        return pos.longitude % 30.0
     }
 
-    private fun coLordStrengthScore(position: PlanetPosition): Int {
-        val angularScore = if (position.house in listOf(1, 4, 7, 10)) 2 else 0
-        val trinalScore = if (position.house in listOf(1, 5, 9)) 2 else 0
-        val signScore = if (position.sign.ruler == position.planet) 3 else 0
-        val retroPenalty = if (position.isRetrograde) -1 else 0
-        return angularScore + trinalScore + signScore + retroPenalty
+    private fun getAssociationCount(chart: VedicChart, planet: Planet): Int {
+        val sign = chart.planetPositions.find { it.planet == planet }?.sign ?: return 0
+        return chart.planetPositions.filter { 
+            it.planet != planet && 
+            it.planet in listOf(Planet.SUN, Planet.MOON, Planet.MARS, Planet.MERCURY, Planet.JUPITER, Planet.VENUS, Planet.SATURN, Planet.RAHU, Planet.KETU) &&
+            it.sign == sign
+        }.size
+    }
+
+    private fun getDignityScore(planet: Planet, sign: ZodiacSign, degree: Double): Int {
+        return when {
+            AstrologicalConstants.isExalted(planet, sign) -> 5
+            AstrologicalConstants.isInMoolatrikona(planet, sign, degree) -> 4
+            AstrologicalConstants.isInOwnSign(planet, sign) -> 3
+            AstrologicalConstants.isDebilitated(planet, sign) -> -2
+            else -> {
+                val signLord = sign.ruler
+                val friends = AstrologicalConstants.NATURAL_FRIENDS[planet] ?: emptySet()
+                val enemies = AstrologicalConstants.NATURAL_ENEMIES[planet] ?: emptySet()
+                when {
+                    signLord in friends -> 1
+                    signLord in enemies -> -1
+                    else -> 0
+                }
+            }
+        }
     }
 
     /**
@@ -497,12 +516,7 @@ object CharaDashaCalculator {
 
     /**
      * Calculate Dasha period for a sign
-     *
-     * The period is determined by counting from the sign to its lord
-     * (or vice versa for even signs), with special rules:
-     * - Lord in own sign: 12 years
-     * - Otherwise: Count houses from sign to lord (adjusting for even/odd)
-     * - Maximum: 12 years, Minimum: 1 year
+     * Upgraded to use odd-footed counting directions and exaltation/debilitation additions.
      */
     private fun calculateSignDashaPeriod(sign: ZodiacSign, chart: VedicChart): Int {
         val signLord = getStrongerLord(sign, chart)
@@ -517,16 +531,26 @@ object CharaDashaCalculator {
         }
 
         // Count from sign to lord sign
-        val signIndex = sign.number - 1
-        val lordSignIndex = lordSign.number - 1
+        val signIndex = sign.ordinal
+        val lordSignIndex = lordSign.ordinal
 
-        // For odd signs, count forward; for even signs, count backward
-        val period = if (isOddSign(sign)) {
+        val countForward = isOddFootedSign(sign)
+
+        var period = if (countForward) {
             // Forward count
             ((lordSignIndex - signIndex + 12) % 12)
         } else {
             // Backward count
             ((signIndex - lordSignIndex + 12) % 12)
+        }
+
+        if (period == 0) period = 12
+
+        // Exaltation / Debilitation adjustments
+        if (AstrologicalConstants.isExalted(signLord, lordSign)) {
+            period += 1
+        } else if (AstrologicalConstants.isDebilitated(signLord, lordSign)) {
+            period -= 1
         }
 
         // Period should be at least 1 year and at most 12
@@ -535,10 +559,11 @@ object CharaDashaCalculator {
 
     /**
      * Calculate Antardashas within a Mahadasha
+     * Upgraded to start from the Mahadasha sign and progress forward/backward depending
+     * on whether the 9th sign from the Mahadasha sign is odd-footed.
      */
     private fun calculateAntardashas(
         mahadashaSign: ZodiacSign,
-        direction: CountDirection,
         mahaStart: LocalDate,
         mahaEnd: LocalDate,
         chart: VedicChart
@@ -548,26 +573,35 @@ object CharaDashaCalculator {
 
         if (mahaDurationDays <= 0) return antardashas
 
-        // Generate antardasha sign sequence
-        val antarSignSequence = generateSignSequence(mahadashaSign, direction, 12)
+        // Jaimini Chara Antardasha sequence
+        val ninthFromMdIndex = (mahadashaSign.ordinal + 8) % 12
+        val ninthFromMd = ZodiacSign.entries[ninthFromMdIndex]
+        val startForward = isOddFootedSign(ninthFromMd)
+        
+        val firstAdSign = if (startForward) {
+            ZodiacSign.entries[(mahadashaSign.ordinal + 1) % 12]
+        } else {
+            ZodiacSign.entries[(mahadashaSign.ordinal - 1 + 12) % 12]
+        }
+        
+        val antarSignSequence = generateSignSequence(
+            firstAdSign, 
+            if (startForward) CountDirection.FORWARD else CountDirection.BACKWARD, 
+            12
+        )
 
-        // Calculate total years for proportional division
-        val totalYears = antarSignSequence.sumOf { calculateSignDashaPeriod(it, chart) }
-
+        val adDurationDays = mahaDurationDays / 12.0
         var currentDate = mahaStart
 
-        for (antarSign in antarSignSequence) {
-            val antarYears = calculateSignDashaPeriod(antarSign, chart)
-            val proportion = antarYears.toDouble() / totalYears
-            val antarDurationDays = (mahaDurationDays * proportion).toLong().coerceAtLeast(1L)
-
-            val endDate = if (antardashas.size == 11) {
-                mahaEnd // Last antardasha ends at mahadasha end
+        for (i in 0 until 12) {
+            val antarSign = antarSignSequence[i]
+            val durationDays = if (i == 11) {
+                ChronoUnit.DAYS.between(currentDate, mahaEnd).plus(1)
             } else {
-                currentDate.plusDays((antarDurationDays - 1).coerceAtLeast(0)).let {
-                    if (it.isAfter(mahaEnd)) mahaEnd else it
-                }
+                adDurationDays.toLong()
             }
+            
+            val endDate = currentDate.plusDays(durationDays - 1)
 
             val interpretation = generateAntardashaInterpretation(
                 mahadashaSign, antarSign, chart
@@ -585,7 +619,6 @@ object CharaDashaCalculator {
                 )
             )
 
-            if (endDate >= mahaEnd) break
             currentDate = endDate.plusDays(1)
         }
 
