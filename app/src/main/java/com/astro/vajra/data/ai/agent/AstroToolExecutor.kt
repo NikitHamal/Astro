@@ -216,22 +216,11 @@ class AstroToolExecutor @Inject constructor(
                 "ok" to true,
                 "date" to date.toString(),
                 "panchang" to mapOf(
-                    "tithi" to panchang.tithi.tithi.name,
-                    "nakshatra" to panchang.nakshatra.nakshatra.name,
-                    "yoga" to panchang.yoga.yoga.name,
-                    "karana" to panchang.karana.karana.name,
+                    "tithi" to panchang.tithi.tithi.displayName,
+                    "nakshatra" to panchang.nakshatra.nakshatra.displayName,
+                    "yoga" to panchang.yoga.yoga.displayName,
+                    "karana" to panchang.karana.karana.displayName,
                     "weekday" to panchang.vara.displayName
-                )
-            )
-            mapOf(
-                "ok" to true,
-                "date" to date.toString(),
-                "panchang" to mapOf(
-                    "tithi" to panchang.tithiName,
-                    "nakshatra" to panchang.nakshatraName,
-                    "yoga" to panchang.yogaName,
-                    "karana" to panchang.karanaName,
-                    "weekday" to panchang.weekdayName
                 )
             )
         } catch (e: Exception) {
@@ -277,13 +266,13 @@ class AstroToolExecutor @Inject constructor(
             ?: return mapOf("ok" to false, "error" to "divisional parameter is required (e.g., D9, D10)")
 
         val chartType = try {
-            DivisionalChartCalculator.DivisionalChartType.values().find {
+            DivisionalChartType.values().find {
                 it.shortName.equals(divisional.replace("D", "D"), ignoreCase = true) ||
                 it.shortName.equals(divisional, ignoreCase = true) ||
                 it.name.startsWith("D${divisional.removePrefix("D").removePrefix("d")}_", ignoreCase = true)
-            } ?: DivisionalChartCalculator.DivisionalChartType.D9_NAVAMSA
+            } ?: DivisionalChartType.D9_NAVAMSA
         } catch (_: Exception) {
-            DivisionalChartCalculator.DivisionalChartType.D9_NAVAMSA
+            DivisionalChartType.D9_NAVAMSA
         }
 
         return try {
@@ -320,13 +309,13 @@ class AstroToolExecutor @Inject constructor(
                     "planet" to md.planet.name,
                     "startDate" to md.startDate.toString(),
                     "endDate" to md.endDate.toString(),
-                    "duration" to md.duration,
-                    "antardashas" to md.antardashas?.take(9)?.map { ad ->
+                    "durationYears" to md.durationYears,
+                    "antardashas" to md.antardashas.take(9).map { ad ->
                         mapOf(
                             "planet" to ad.planet.name,
                             "startDate" to ad.startDate.toString(),
                             "endDate" to ad.endDate.toString(),
-                            "duration" to ad.duration
+                            "durationYears" to ad.durationYears
                         )
                     }
                 )

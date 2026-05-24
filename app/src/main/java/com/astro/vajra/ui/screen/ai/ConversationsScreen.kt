@@ -102,7 +102,7 @@ fun ConversationsScreen(
                 }
 
                 item {
-                    Spacer(modifier = Modifier.height(NeoVedicTokens.SpaceXL))
+                    Spacer(modifier = Modifier.height(NeoVedicTokens.SpaceLG))
                 }
             }
         }
@@ -207,7 +207,6 @@ private fun ConversationCard(
     onDelete: () -> Unit
 ) {
     val colors = AppTheme.current
-    val colors = AppTheme.current
 
     Card(
         modifier = Modifier
@@ -274,6 +273,3 @@ private fun formatTimestamp(timestamp: Long): String {
         }
     }
 }
-
-private val NeoVedicTokens.Companion.SpaceXS: androidx.compose.ui.unit.Dp
-    get() = com.astro.vajra.ui.theme.NeoVedicTokens.SpaceXS
