@@ -134,33 +134,6 @@ object AppModule {
     fun provideDefaultDispatcher(): CoroutineDispatcher = Dispatchers.Default
 }
 
-    @Provides
-    @Singleton
-    fun provideChartDao(database: ChartDatabase): ChartDao {
-        return database.chartDao()
-    }
-
-    @Provides
-    @Singleton
-    fun provideSwissEphemerisEngine(
-        @ApplicationContext context: Context,
-        astrologySettingsManager: AstrologySettingsManager
-    ): SwissEphemerisEngine {
-        // Initialize the singleton instance
-        return SwissEphemerisEngine.getInstance(context, astroSettings = astrologySettingsManager)
-    }
-
-    @Provides
-    @Singleton
-    @IoDispatcher
-    fun provideIoDispatcher(): CoroutineDispatcher = Dispatchers.IO
-
-    @Provides
-    @Singleton
-    @DefaultDispatcher
-    fun provideDefaultDispatcher(): CoroutineDispatcher = Dispatchers.Default
-}
-
 /**
  * Entry point for common core dependencies
  */
