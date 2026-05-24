@@ -69,8 +69,15 @@ import com.astro.vajra.ui.screen.SaptamsaScreen
 import com.astro.vajra.ui.screen.main.ExportFormat
 import com.astro.vajra.ui.screen.main.InsightFeature
 import com.astro.vajra.ui.screen.main.MainScreen
+import com.astro.vajra.ui.screen.ai.AiChatScreen
+import com.astro.vajra.ui.screen.ai.ConversationsScreen
 import com.astro.vajra.ui.theme.AppTheme
 import com.astro.vajra.ui.viewmodel.ChartViewModel
+import com.astro.vajra.ui.viewmodel.ChatViewModel
+import com.astro.vajra.data.ai.provider.ProviderRegistry
+import com.astro.vajra.data.ai.provider.AiProvider
+import com.astro.vajra.data.repository.ChatMessage
+import com.astro.vajra.data.ai.provider.ToolCall
 import com.astro.vajra.data.preferences.ThemeManager
 import com.astro.vajra.ephemeris.GocharaVedhaCalculator
 import com.astro.vajra.ephemeris.TarabalaCalculator
@@ -294,6 +301,13 @@ sealed class Screen(val route: String) {
     }
 
     object About : Screen("about")
+
+    // AI Astrologer screens
+    object AiConversations : Screen("ai_conversations")
+    object AiChat : Screen("ai_chat/{conversationId}") {
+        fun createRoute(conversationId: Long = 0) = "ai_chat/$conversationId"
+        fun createNewRoute() = "ai_chat/0"
+    }
 }
 
 /**
@@ -412,6 +426,7 @@ fun AstroVajraNavigation(
                 onNavigateToDrigDasha = { navigateWithId(Screen.DrigDasha) },
                 onNavigateToSaptamsa = { navigateWithId(Screen.Saptamsa) },
                 onNavigateToAbout = { navigateToFeature(Screen.About.route) },
+                onNavigateToAiChat = { navigateToFeature(Screen.AiConversations.route) },
                 onExportChart = { format ->
                     currentChart?.let { chart ->
                         when (format) {
@@ -1454,6 +1469,68 @@ fun AstroVajraNavigation(
             val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
             LaunchedEffect(chartId) { if (selectedChartId != chartId) viewModel.loadChart(chartId) }
             SaptamsaScreen(chart = currentChart, onBack = { navController.popBackStack() })
+        }
+
+        // AI Conversations list screen
+        composable(Screen.AiConversations.route) {
+            val chatViewModel: ChatViewModel = hiltViewModel()
+            val conversations by chatViewModel.conversations.collectAsState()
+
+            ConversationsScreen(
+                conversations = conversations,
+                onConversationClick = { conversationId ->
+                    navController.navigate(Screen.AiChat.createRoute(conversationId))
+                },
+                onNewConversation = {
+                    navController.navigate(Screen.AiChat.createNewRoute())
+                },
+                onDeleteConversation = { conversationId ->
+                    chatViewModel.deleteConversation(conversationId)
+                },
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        // AI Chat screen
+        composable(
+            route = Screen.AiChat.route,
+            arguments = listOf(navArgument("conversationId") { type = NavType.LongType })
+        ) { backStackEntry ->
+            val conversationId = backStackEntry.arguments?.getLong("conversationId") ?: 0L
+            val chatViewModel: ChatViewModel = hiltViewModel()
+            val chatState by chatViewModel.uiState.collectAsState()
+            val conversations by chatViewModel.conversations.collectAsState()
+
+            LaunchedEffect(conversationId) {
+                if (conversationId > 0) {
+                    chatViewModel.loadConversation(conversationId)
+                }
+            }
+
+            AiChatScreen(
+                messages = chatState.messages,
+                isLoading = chatState.isLoading,
+                isStreaming = chatState.isStreaming,
+                streamingText = chatState.streamingText,
+                streamingThinking = chatState.streamingThinking,
+                currentToolCalls = chatState.currentToolCalls,
+                currentToolName = chatState.currentToolName,
+                currentToolResult = chatState.currentToolResult,
+                error = chatState.error,
+                conversationTitle = chatState.conversationTitle,
+                providerId = chatState.providerId,
+                modelId = chatState.modelId,
+                availableProviders = chatViewModel.getAvailableProviders(),
+                availableModels = chatViewModel.getAvailableModels(chatState.providerId),
+                onSendMessage = { text -> chatViewModel.sendMessage(text) },
+                onSelectProvider = { providerId -> chatViewModel.selectProvider(providerId) },
+                onSelectModel = { modelId -> chatViewModel.selectModel(modelId) },
+                onBack = { navController.popBackStack() },
+                onNewConversation = {
+                    chatViewModel.createNewConversation()
+                    navController.navigate(Screen.AiChat.createNewRoute())
+                }
+            )
         }
 
     }

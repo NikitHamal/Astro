@@ -116,6 +116,7 @@ fun MainScreen(
     onNavigateToDrigDasha: () -> Unit = {},
     onNavigateToSaptamsa: () -> Unit = {},
     onNavigateToAbout: () -> Unit = {},
+    onNavigateToAiChat: () -> Unit = {},
     onExportChart: (ExportFormat) -> Unit
 ) {
     val scope = rememberCoroutineScope()
@@ -196,7 +197,8 @@ fun MainScreen(
         topBar = {
             NeoVedicTopBar(
                 currentChart = currentSavedChart,
-                onProfileClick = { showProfileSwitcher = true }
+                onProfileClick = { showProfileSwitcher = true },
+                onAiClick = onNavigateToAiChat
             )
         },
         bottomBar = {
@@ -354,7 +356,8 @@ fun MainScreen(
 @Composable
 private fun NeoVedicTopBar(
     currentChart: SavedChart?,
-    onProfileClick: () -> Unit
+    onProfileClick: () -> Unit,
+    onAiClick: () -> Unit
 ) {
     val colors = AppTheme.current
     val borderColor = colors.BorderColor
@@ -402,6 +405,16 @@ private fun NeoVedicTopBar(
                 currentChart = currentChart,
                 onProfileClick = onProfileClick
             )
+
+            // AI button
+            IconButton(onClick = onAiClick) {
+                Icon(
+                    Icons.Outlined.AutoAwesome,
+                    contentDescription = "AI Astrologer",
+                    tint = colors.AccentGold,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
         }
     }
 }

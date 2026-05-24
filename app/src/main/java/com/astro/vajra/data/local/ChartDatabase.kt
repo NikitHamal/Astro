@@ -9,13 +9,14 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [ChartEntity::class],
-    version = 7,
+    entities = [ChartEntity::class, ConversationEntity::class, MessageEntity::class],
+    version = 8,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
 abstract class ChartDatabase : RoomDatabase() {
     abstract fun chartDao(): ChartDao
+    abstract fun conversationDao(): ConversationDao
 
     companion object {
         @Volatile
@@ -59,6 +60,42 @@ abstract class ChartDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS ai_conversations (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        title TEXT NOT NULL,
+                        providerId TEXT NOT NULL,
+                        model TEXT NOT NULL,
+                        createdAt INTEGER NOT NULL,
+                        updatedAt INTEGER NOT NULL,
+                        pinned INTEGER NOT NULL,
+                        qwenChatId TEXT,
+                        qwenParentId TEXT
+                    )
+                """)
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_ai_conversations_updatedAt ON ai_conversations(updatedAt)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_ai_conversations_providerId ON ai_conversations(providerId)")
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS ai_messages (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        conversationId INTEGER NOT NULL,
+                        role TEXT NOT NULL,
+                        content TEXT NOT NULL,
+                        thinking TEXT,
+                        toolCallsJson TEXT,
+                        toolCallId TEXT,
+                        toolName TEXT,
+                        createdAt INTEGER NOT NULL,
+                        FOREIGN KEY (conversationId) REFERENCES ai_conversations(id) ON DELETE CASCADE
+                    )
+                """)
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_ai_messages_conversationId ON ai_messages(conversationId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_ai_messages_createdAt ON ai_messages(createdAt)")
+            }
+        }
+
         fun getInstance(context: Context): ChartDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -72,7 +109,8 @@ abstract class ChartDatabase : RoomDatabase() {
                         MIGRATION_3_4,
                         MIGRATION_4_5,
                         MIGRATION_5_6,
-                        MIGRATION_6_7
+                        MIGRATION_6_7,
+                        MIGRATION_7_8
                     )
                     .build()
                 INSTANCE = instance

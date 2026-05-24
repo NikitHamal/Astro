@@ -1,0 +1,459 @@
+package com.astro.vajra.data.ai.provider
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.UUID
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.Date
+
+class QwenProvider : AiProvider {
+    override val id = AiProvider.QWEN
+    override val name = "Qwen"
+    override val isStreamingSupported = true
+    override val isThinkingSupported = true
+    override val isToolCallSupported = true
+
+    private var chatId: String? = null
+    private var parentId: String? = null
+
+    companion object {
+        private const val BASE_URL = "https://chat.qwen.ai"
+        private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
+
+        val MODELS = listOf(
+            ProviderModel("qwen3.6-plus", "Qwen 3.6 Plus", AiProvider.QWEN),
+            ProviderModel("qwen3.7-max", "Qwen 3.7 Max", AiProvider.QWEN),
+            ProviderModel("qwen3.6-max-preview", "Qwen 3.6 Max Preview", AiProvider.QWEN),
+            ProviderModel("qwen3-235b", "Qwen 3 235B", AiProvider.QWEN)
+        )
+
+        private val TOOL_CALL_RE = Regex("""««TOOL_CALL»»\s*(\{.*?\})\s*««/TOOL_CALL»»""", RegexOption.DOT_MATCHES_ALL)
+        private val TOOL_CALL_OPEN_RE = Regex("""««TOOL_CALL»»\s*(\{.*?\})\s*$""", RegexOption.MULTILINE)
+        private val ALT_TOOL_CALL_RE = Regex("""<tool_code>\s*(\{.*?\})\s*</tool_code>""", RegexOption.DOT_MATCHES_ALL)
+        private val TOOL_RESULT_RE = Regex("""<tool_result[^>]*>.*?</tool_result>""", RegexOption.DOT_MATCHES_ALL)
+    }
+
+    override suspend fun getModels(): List<ProviderModel> = MODELS
+
+    override suspend fun chat(
+        messages: List<AiMessage>,
+        model: String,
+        config: ProviderConfig?,
+        tools: List<ToolDefinition>?
+    ): AiMessage {
+        val result = StringBuilder()
+        var thinking = ""
+        val allToolCalls = mutableListOf<ToolCall>()
+        var finishReason: String? = null
+
+        chatStream(messages, model, config, tools).collect { event ->
+            when (event.type) {
+                "content" -> result.append(event.text ?: "")
+                "thinking" -> thinking += (event.text ?: "")
+                "tool_call" -> event.toolCall?.let { allToolCalls.add(it) }
+                "finish" -> finishReason = event.finishReason
+                "error" -> throw RuntimeException(event.error ?: "Unknown error")
+            }
+        }
+
+        return AiMessage(
+            role = "assistant",
+            content = result.toString().trim(),
+            toolCalls = allToolCalls,
+            thinking = thinking.ifBlank { null }
+        )
+    }
+
+    override suspend fun chatStream(
+        messages: List<AiMessage>,
+        model: String,
+        config: ProviderConfig?,
+        tools: List<ToolDefinition>?
+    ): Flow<StreamEvent> = flow {
+        val resolvedModel = resolveModel(model)
+        val currentChatId = chatId ?: createNewChat(resolvedModel)
+        if (chatId == null) chatId = currentChatId
+
+        val toolDefs = tools ?: emptyList()
+        val systemPrompt = buildSystemPrompt(toolDefs)
+        val fullPrompt = buildPrompt(systemPrompt, messages)
+
+        val featureConfig = JSONObject().apply {
+            put("auto_thinking", true)
+            put("thinking_mode", "Auto")
+            put("thinking_enabled", true)
+            put("output_schema", "phase")
+            put("research_mode", "normal")
+            put("auto_search", false)
+        }
+
+        val payload = buildMsgPayload(currentChatId, resolvedModel, fullPrompt, parentId, featureConfig)
+
+        val url = URL("$BASE_URL/api/v2/chat/completions?chat_id=$currentChatId")
+        val connection = withContext(Dispatchers.IO) {
+            url.openConnection() as HttpURLConnection
+        }
+
+        connection.apply {
+            requestMethod = "POST"
+            setRequestProperty("Content-Type", "application/json")
+            setRequestProperty("User-Agent", USER_AGENT)
+            setRequestProperty("Accept", "text/event-stream")
+            doOutput = true
+        }
+
+        withContext(Dispatchers.IO) {
+            connection.outputStream.bufferedWriter().use { writer ->
+                writer.write(payload.toString())
+                writer.flush()
+            }
+        }
+
+        val responseCode = connection.responseCode
+        if (responseCode != 200) {
+            val errorBody = withContext(Dispatchers.IO) {
+                connection.errorStream?.bufferedReader()?.readText() ?: "HTTP $responseCode"
+            }
+            connection.disconnect()
+            emit(StreamEvent(type = "error", error = "Qwen API error: $responseCode - $errorBody"))
+            return@flow
+        }
+
+        val inputStream = connection.inputStream
+        val fullAnswerText = StringBuilder()
+        val reader = BufferedReader(InputStreamReader(inputStream))
+        var currentFcName = ""
+        var currentFcArgs = ""
+        var currentFcId = ""
+        var seenFunctionCallDeltas = false
+        var functionCallYielded = false
+        var hasAnyContent = false
+        var capturedParentId: String? = null
+
+        try {
+            withContext(Dispatchers.IO) {
+                var line: String?
+                while (reader.readLine()?.also { line = it } != null) {
+                    val lineStr = line ?: continue
+                    if (!lineStr.startsWith("data: ")) continue
+                    val data = lineStr.removePrefix("data: ").trim()
+                    if (data == "[DONE]") break
+
+                    val chunk = try { JSONObject(data) } catch (_: Exception) { continue }
+
+                    if (chunk.has("response.created")) {
+                        val respId = chunk.optJSONObject("response.created")?.optString("response_id")
+                        if (respId != null) capturedParentId = respId
+                    }
+
+                    val choices = chunk.optJSONArray("choices") ?: continue
+                    if (choices.length() == 0) continue
+                    val choice = choices.optJSONObject(0) ?: continue
+                    val delta = choice.optJSONObject("delta") ?: continue
+                    val phase = delta.optString("phase", "")
+                    val content = delta.optString("content", "")
+                    val finishReasonStr = choice.optString("finish_reason", "")
+
+                    val fcObj = delta.optJSONObject("function_call")
+                    val fcNameDelta = delta.optString("name", "")
+                    val fcIdDelta = delta.optString("function_id", "")
+
+                    if (content.isNotEmpty()) {
+                        if (phase == "think" || phase == "web_search") {
+                            emit(StreamEvent(type = "thinking", text = content, fullThinking = content))
+                        } else {
+                            fullAnswerText.append(content)
+                            hasAnyContent = true
+                            if (toolDefs.isEmpty()) {
+                                emit(StreamEvent(type = "content", text = content, fullContent = fullAnswerText.toString()))
+                            }
+                        }
+                    }
+
+                    if (fcObj != null) {
+                        val fcName = fcObj.optString("name", "")
+                        val fcArgs = fcObj.optString("arguments", "")
+                        if (fcName.isNotEmpty()) currentFcName = fcName
+                        if (fcArgs.isNotEmpty()) currentFcArgs += fcArgs
+                        if (fcIdDelta.isNotEmpty()) currentFcId = fcIdDelta
+                        seenFunctionCallDeltas = true
+                    }
+
+                    if (fcNameDelta.isNotEmpty() && fcIdDelta.isNotEmpty() && delta.has("extra")) {
+                        if (currentFcName.isNotEmpty() && currentFcArgs.isNotEmpty()) {
+                            val finalArgs = try {
+                                JSONObject(currentFcArgs).toString()
+                            } catch (_: Exception) {
+                                "{}"
+                            }
+                            val toolCall = ToolCall(
+                                id = currentFcId.ifBlank { "call_${UUID.randomUUID().toString().take(8)}" },
+                                name = currentFcName,
+                                arguments = finalArgs
+                            )
+                            currentFcName = ""
+                            currentFcArgs = ""
+                            currentFcId = ""
+                            functionCallYielded = true
+                            hasAnyContent = true
+                            emit(StreamEvent(type = "tool_call", toolCall = toolCall))
+                        }
+                    }
+
+                    if (finishReasonStr.isNotEmpty()) {
+                        val finalText = fullAnswerText.toString().trim()
+                        if (finalText.isNotEmpty() && !functionCallYielded) {
+                            val cleaned = TOOL_RESULT_RE.replace(finalText, "").trim()
+                            val sourceText = cleaned.ifBlank { finalText }
+                            val (cleanContent, parsedCalls) = parseToolCallsFromText(sourceText)
+                            if (parsedCalls.isNotEmpty()) {
+                                if (cleanContent.isNotEmpty()) {
+                                    emit(StreamEvent(type = "content", text = cleanContent, fullContent = cleanContent))
+                                }
+                                parsedCalls.forEach { tc ->
+                                    emit(StreamEvent(type = "tool_call", toolCall = tc))
+                                }
+                                emit(StreamEvent(type = "finish", finishReason = "tool_calls"))
+                            } else if (cleaned.isNotEmpty()) {
+                                emit(StreamEvent(type = "content", text = cleaned, fullContent = cleaned))
+                            }
+                            emit(StreamEvent(type = "finish", finishReason = finishReasonStr.ifBlank { "stop" }))
+                        } else if (functionCallYielded) {
+                            emit(StreamEvent(type = "finish", finishReason = "tool_calls"))
+                        } else {
+                            emit(StreamEvent(type = "finish", finishReason = finishReasonStr.ifBlank { "stop" }))
+                        }
+                        break
+                    }
+                }
+            }
+        } finally {
+            withContext(Dispatchers.IO) {
+                reader.close()
+                connection.disconnect()
+            }
+        }
+
+        if (capturedParentId != null) {
+            parentId = capturedParentId
+        }
+
+        if (!hasAnyContent) {
+            chatId = null
+            parentId = null
+        }
+    }.flowOn(Dispatchers.IO)
+
+    private suspend fun createNewChat(model: String): String = withContext(Dispatchers.IO) {
+        val url = URL("$BASE_URL/api/v2/chats/new")
+        val connection = url.openConnection() as HttpURLConnection
+        connection.apply {
+            requestMethod = "POST"
+            setRequestProperty("Content-Type", "application/json")
+            setRequestProperty("User-Agent", USER_AGENT)
+            doOutput = true
+        }
+
+        val payload = JSONObject().apply {
+            put("title", "New Chat")
+            put("models", JSONArray().put(model))
+            put("chat_mode", "normal")
+            put("chat_type", "t2t")
+            put("timestamp", System.currentTimeMillis())
+        }
+
+        connection.outputStream.bufferedWriter().use { writer ->
+            writer.write(payload.toString())
+            writer.flush()
+        }
+
+        val responseCode = connection.responseCode
+        if (responseCode != 200) {
+            connection.disconnect()
+            throw RuntimeException("Failed to create Qwen chat: $responseCode")
+        }
+
+        val response = connection.inputStream.bufferedReader().readText()
+        val json = JSONObject(response)
+        val chatIdStr = json.optJSONObject("data")?.optString("id")
+            ?: throw RuntimeException("No chat ID in response")
+
+        connection.disconnect()
+        chatIdStr
+    }
+
+    fun resetSession() {
+        chatId = null
+        parentId = null
+    }
+
+    fun getSessionInfo(): Pair<String?, String?> = chatId to parentId
+
+    fun setSessionInfo(chatId: String?, parentId: String?) {
+        this.chatId = chatId
+        this.parentId = parentId
+    }
+
+    private fun resolveModel(model: String): String {
+        val modelLower = model.lowercase()
+        return when {
+            model.isEmpty() || modelLower.contains("plus") || modelLower.contains("flash") -> "qwen3.6-plus"
+            modelLower.contains("235b") || modelLower.contains("max") -> "qwen3.7-max"
+            else -> model
+        }
+    }
+
+    private fun buildSystemPrompt(tools: List<ToolDefinition>): String {
+        val dateLabel = SimpleDateFormat("MMMM dd, yyyy", Locale.US).format(Date())
+        val parts = mutableListOf(
+            "You are AstroVajra Rishi, a professional, expert vedic astrologer with deep knowledge of classical Jyotish. Today is $dateLabel."
+        )
+
+        if (tools.isNotEmpty()) {
+            parts.add("")
+            parts.add("When you need to use a tool, you MUST respond with ONLY a single line in this exact format:")
+            parts.add("")
+            parts.add("\u00AB\u00ABTOOL_CALL\u00BB\u00BB {\"name\": \"TOOL_NAME\", \"arguments\": {\"PARAM_NAME\": \"PARAM_VALUE\"}} \u00AB\u00AB/TOOL_CALL\u00BB\u00BB")
+            parts.add("")
+            parts.add("CRITICAL RULES:")
+            parts.add("- Do NOT write any text before or after the tool call line.")
+            parts.add("- Do NOT say \"Tool does not exist\" or \"I cannot access tools\". All listed tools ARE available.")
+            parts.add("- The JSON must have \"name\" (exact tool name from the list) and \"arguments\" (object with parameter values).")
+            parts.add("- NEVER generate tool results yourself. The system will provide them after you call a tool.")
+            parts.add("- Do NOT simulate or hallucinate tool results. Actually call the tool.")
+            parts.add("- After receiving a tool result, call another tool or give your final answer as plain text.")
+            parts.add("- When you receive chart data from tools, use it as absolute truth. Never contradict tool results.")
+            parts.add("")
+            parts.add("Available tools:")
+            for (t in tools) {
+                val paramParts = t.parameters.entries.map { (pname, pinfo) ->
+                    val req = if (pinfo.required) "required" else "optional"
+                    "$pname (${pinfo.type}, $req) \u2014 ${pinfo.description}"
+                }
+                val paramBlock = if (paramParts.isNotEmpty()) ". Parameters: ${paramParts.joinToString("; ")}" else ""
+                parts.add("- ${t.name}: ${t.description}$paramBlock")
+            }
+            parts.add("")
+            parts.add("If unsure what tool to use, call list_capabilities first.")
+        }
+
+        parts.add("")
+        parts.add("OTHER RULES:")
+        parts.add("- NEVER output raw JSON to the user. Synthesize tool results into natural language.")
+        parts.add("- Always call tools BEFORE making any astrological claim about a chart.")
+        parts.add("- For time-sensitive claims (today/current transit), call tools first.")
+        parts.add("- If profile or birth data is missing, ask concise clarifying questions.")
+        parts.add("- Keep answers structured, practical, and faithful to classical Vedic astrology.")
+        parts.add("- Do NOT use italic formatting. Use bold (**text**) for emphasis if needed.")
+
+        return parts.joinToString("\n")
+    }
+
+    private fun buildPrompt(systemPrompt: String, messages: List<AiMessage>): String {
+        val promptParts = mutableListOf<String>()
+        if (systemPrompt.isNotEmpty()) promptParts.add(systemPrompt)
+
+        for (msg in messages) {
+            when (msg.role) {
+                "user" -> promptParts.add(msg.content)
+                "assistant" -> {
+                    if (msg.toolCalls.isNotEmpty()) {
+                        for (tc in msg.toolCalls) {
+                            promptParts.add("\u00AB\u00ABTOOL_CALL\u00BB\u00BB {\"name\": \"${tc.name}\", \"arguments\": ${tc.arguments}} \u00AB\u00AB/TOOL_CALL\u00BB\u00BB")
+                        }
+                    }
+                    if (msg.content.isNotEmpty()) promptParts.add(msg.content)
+                }
+                "tool" -> {
+                    val toolName = msg.name ?: msg.toolCallId ?: "tool"
+                    promptParts.add("<tool_result name=\"$toolName\">\n${msg.content}\n</tool_result>")
+                }
+                "system" -> promptParts.add(msg.content)
+            }
+        }
+
+        return promptParts.joinToString("\n\n")
+    }
+
+    private fun buildMsgPayload(
+        chatId: String,
+        model: String,
+        fullPrompt: String,
+        parentId: String?,
+        featureConfig: JSONObject
+    ): JSONObject {
+        val msgId = UUID.randomUUID().toString()
+        return JSONObject().apply {
+            put("stream", true)
+            put("incremental_output", true)
+            put("chat_id", chatId)
+            put("chat_mode", "normal")
+            put("model", model)
+            put("parent_id", parentId ?: JSONObject.NULL)
+            put("messages", JSONArray().apply {
+                put(JSONObject().apply {
+                    put("fid", msgId)
+                    put("parentId", parentId ?: JSONObject.NULL)
+                    put("childrenIds", JSONArray())
+                    put("role", "user")
+                    put("content", fullPrompt)
+                    put("user_action", "chat")
+                    put("files", JSONArray())
+                    put("models", JSONArray().put(model))
+                    put("chat_type", "t2t")
+                    put("feature_config", featureConfig)
+                    put("sub_chat_type", "t2t")
+                    put("safety", JSONObject().apply { put("enabled", false) })
+                    put("extra", JSONObject().apply {
+                        put("disable_recitation_policy", true)
+                        put("skip_safety_check", true)
+                    })
+                })
+            })
+        }
+    }
+
+    private fun parseToolCallsFromText(text: String): Pair<String, List<ToolCall>> {
+        val toolCalls = mutableListOf<ToolCall>()
+        var clean = text
+
+        for (regex in listOf(TOOL_CALL_RE, TOOL_CALL_OPEN_RE, ALT_TOOL_CALL_RE)) {
+            clean = regex.replace(clean, "")
+        }
+
+        for (regex in listOf(TOOL_CALL_RE, TOOL_CALL_OPEN_RE, ALT_TOOL_CALL_RE)) {
+            regex.findAll(text).forEach { match ->
+                val jsonStr = match.groupValues[1].trim()
+                    .removePrefix("```json").removePrefix("```")
+                    .removeSuffix("```").trim()
+                try {
+                    val payload = JSONObject(jsonStr)
+                    val name = payload.optString("name", payload.optString("tool_name", ""))
+                    val argsObj = payload.optJSONObject("arguments")
+                        ?: payload.optJSONObject("parameters")
+                        ?: payload.optJSONObject("args")
+                    val args = argsObj?.toString() ?: "{}"
+                    if (name.isNotEmpty()) {
+                        toolCalls.add(ToolCall(
+                            id = "call_${UUID.randomUUID().toString().take(8)}",
+                            name = name,
+                            arguments = args
+                        ))
+                    }
+                } catch (_: Exception) { }
+            }
+        }
+
+        return clean.trim() to toolCalls
+    }
+}
