@@ -99,6 +99,14 @@ class QwenProvider : AiProvider {
 
         val payload = buildMsgPayload(currentChatId, resolvedModel, fullPrompt, parentId, featureConfig)
 
+        // Generate visitor credentials
+        val fingerprint = QwenCookieGenerator.generateFingerprint()
+        val cookieMap = QwenCookieGenerator.generateCookies(fingerprint)
+        val ssxmodItna = cookieMap["ssxmod_itna"] ?: ""
+        val ssxmodItna2 = cookieMap["ssxmod_itna2"] ?: ""
+        val bxUa = QwenCookieGenerator.generateBxUa(fingerprint)
+        val midtoken = QwenCookieGenerator.fetchMidtoken()
+
         val url = URL("$BASE_URL/api/v2/chat/completions?chat_id=$currentChatId")
         val connection = withContext(Dispatchers.IO) {
             url.openConnection() as HttpURLConnection
@@ -109,6 +117,14 @@ class QwenProvider : AiProvider {
             setRequestProperty("Content-Type", "application/json")
             setRequestProperty("User-Agent", USER_AGENT)
             setRequestProperty("Accept", "text/event-stream")
+            setRequestProperty("Cookie", "ssxmod_itna=$ssxmodItna; ssxmod_itna2=$ssxmodItna2")
+            if (bxUa.isNotEmpty()) {
+                setRequestProperty("bx-ua", bxUa)
+            }
+            if (!midtoken.isNullOrBlank()) {
+                setRequestProperty("bx-umidtoken", midtoken)
+                setRequestProperty("bx-v", "2.5.31")
+            }
             doOutput = true
         }
 
@@ -119,7 +135,9 @@ class QwenProvider : AiProvider {
             }
         }
 
-        val responseCode = connection.responseCode
+        val responseCode = withContext(Dispatchers.IO) {
+            connection.responseCode
+        }
         if (responseCode != 200) {
             val errorBody = withContext(Dispatchers.IO) {
                 connection.errorStream?.bufferedReader()?.readText() ?: "HTTP $responseCode"
@@ -129,7 +147,9 @@ class QwenProvider : AiProvider {
             return@flow
         }
 
-        val inputStream = connection.inputStream
+        val inputStream = withContext(Dispatchers.IO) {
+            connection.inputStream
+        }
         val fullAnswerText = StringBuilder()
         val reader = BufferedReader(InputStreamReader(inputStream))
         var currentFcName = ""
@@ -255,12 +275,27 @@ class QwenProvider : AiProvider {
     }.flowOn(Dispatchers.IO)
 
     private suspend fun createNewChat(model: String): String = withContext(Dispatchers.IO) {
+        val fingerprint = QwenCookieGenerator.generateFingerprint()
+        val cookieMap = QwenCookieGenerator.generateCookies(fingerprint)
+        val ssxmodItna = cookieMap["ssxmod_itna"] ?: ""
+        val ssxmodItna2 = cookieMap["ssxmod_itna2"] ?: ""
+        val bxUa = QwenCookieGenerator.generateBxUa(fingerprint)
+        val midtoken = QwenCookieGenerator.fetchMidtoken()
+
         val url = URL("$BASE_URL/api/v2/chats/new")
         val connection = url.openConnection() as HttpURLConnection
         connection.apply {
             requestMethod = "POST"
             setRequestProperty("Content-Type", "application/json")
             setRequestProperty("User-Agent", USER_AGENT)
+            setRequestProperty("Cookie", "ssxmod_itna=$ssxmodItna; ssxmod_itna2=$ssxmodItna2")
+            if (bxUa.isNotEmpty()) {
+                setRequestProperty("bx-ua", bxUa)
+            }
+            if (!midtoken.isNullOrBlank()) {
+                setRequestProperty("bx-umidtoken", midtoken)
+                setRequestProperty("bx-v", "2.5.31")
+            }
             doOutput = true
         }
 
