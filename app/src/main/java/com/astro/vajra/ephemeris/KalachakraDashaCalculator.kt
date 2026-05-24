@@ -525,41 +525,46 @@ object KalachakraDashaCalculator {
         pada: Int,
         group: NakshatraGroup
     ): ZodiacSign {
-        // The starting sign is based on the Navamsa of the Moon
-        // Each nakshatra pada corresponds to one Navamsa sign
-        val nakshatraIndex = nakshatra.ordinal
-        val navamsaStartIndex = (nakshatraIndex * 4 + (pada - 1)) % 12
-
-        return ZodiacSign.entries[navamsaStartIndex]
+        val nakIndex = nakshatra.ordinal
+        val isSavya = (nakIndex / 3) % 2 == 0
+        val absolutePada = (nakIndex * 4) + (pada - 1)
+        val seqIndex = if (isSavya) {
+            absolutePada % 12
+        } else {
+            11 - (absolutePada % 12)
+        }
+        return KALACHAKRA_SEQUENCES[seqIndex].first()
     }
 
     /**
      * Calculate Deha and Jeeva rashis based on nakshatra pada
      */
     private fun calculateDehaJeeva(nakshatra: Nakshatra, pada: Int): Pair<ZodiacSign, ZodiacSign> {
-        // The Deha-Jeeva calculation is based on the sign-wise mapping
-        // Each pada has specific Deha and Jeeva rashis
-
-        // Calculate the Navamsa sign (which gives us Deha)
-        val nakshatraIndex = nakshatra.ordinal
-        val navamsaIndex = (nakshatraIndex * 4 + (pada - 1)) % 12
-        val dehaRashi = ZodiacSign.entries[navamsaIndex]
-
-        // Jeeva is calculated as the 5th from Deha (trine relationship)
-        val jeevaIndex = (navamsaIndex + 4) % 12
-        val jeevaRashi = ZodiacSign.entries[jeevaIndex]
-
-        return Pair(dehaRashi, jeevaRashi)
+        val nakIndex = nakshatra.ordinal
+        val isSavya = (nakIndex / 3) % 2 == 0
+        val absolutePada = (nakIndex * 4) + (pada - 1)
+        val seqIndex = if (isSavya) {
+            absolutePada % 12
+        } else {
+            11 - (absolutePada % 12)
+        }
+        val sequence = KALACHAKRA_SEQUENCES[seqIndex]
+        return if (isSavya) {
+            Pair(sequence.first(), sequence.last())
+        } else {
+            Pair(sequence.last(), sequence.first())
+        }
     }
 
     /**
      * Balance of dasha at birth
      */
     private data class DashaBalance(
-        val completedPortion: Double,
-        val remainingPortion: Double,
-        val remainingYears: Double,
-        val startingSignIndex: Int
+        val sequenceIndex: Int,
+        val startSignIndexInSequence: Int,
+        val elapsedInSignYears: Double,
+        val sequence: List<ZodiacSign>,
+        val cycleTotalYears: Int
     )
 
     /**
@@ -570,41 +575,56 @@ object KalachakraDashaCalculator {
         nakshatra: Nakshatra,
         pada: Int
     ): DashaBalance {
-        // Each pada is 3°20' = 3.333... degrees
-        val padaSize = 360.0 / 108.0 // 108 padas total
+        val nakSize = 360.0 / 27.0
+        val padaSize = 360.0 / 108.0
+        val nakIndex = nakshatra.ordinal
+        val p = (pada - 1).coerceIn(0, 3)
 
-        // Calculate position within the pada
-        val nakshatraStart = nakshatra.ordinal * (360.0 / 27.0)
-        val padaStart = nakshatraStart + (pada - 1) * padaSize
-        val positionInPada = ((moonLongitude - padaStart + 360.0) % 360.0)
-        val completedPortion = (positionInPada / padaSize).coerceIn(0.0, 1.0)
-        val remainingPortion = 1.0 - completedPortion
-
-        // The starting sign for this pada
-        val nakshatraIndex = nakshatra.ordinal
-        val startingSignIndex = (nakshatraIndex * 4 + (pada - 1)) % 12
-
-        // Get the period of the starting sign
-        val startingSign = ZodiacSign.entries[startingSignIndex]
-        val signPeriod = requireNotNull(KALACHAKRA_PERIODS[startingSign]) {
-            "Missing Kalachakra period for sign: $startingSign"
+        val isSavya = (nakIndex / 3) % 2 == 0
+        val absolutePada = (nakIndex * 4) + p
+        val seqIndex = if (isSavya) {
+            absolutePada % 12
+        } else {
+            11 - (absolutePada % 12)
         }
-        val remainingYears = signPeriod * remainingPortion
+
+        val sequence = KALACHAKRA_SEQUENCES[seqIndex]
+        val cycleTotalYears = sequence.sumOf { KALACHAKRA_PERIODS[it] ?: 0 }
+
+        val progressInPada = (moonLongitude % padaSize) / padaSize
+        val elapsedYearsInSequence = cycleTotalYears * progressInPada
+
+        var runningYears = 0.0
+        var startSignIdx = 0
+        var elapsedInSign = 0.0
+
+        for (i in sequence.indices) {
+            val signDur = KALACHAKRA_PERIODS[sequence[i]]?.toDouble() ?: 0.0
+            if (elapsedYearsInSequence < (runningYears + signDur)) {
+                startSignIdx = i
+                elapsedInSign = elapsedYearsInSequence - runningYears
+                break
+            }
+            runningYears += signDur
+        }
 
         return DashaBalance(
-            completedPortion = completedPortion,
-            remainingPortion = remainingPortion,
-            remainingYears = remainingYears,
-            startingSignIndex = startingSignIndex
+            sequenceIndex = seqIndex,
+            startSignIndexInSequence = startSignIdx,
+            elapsedInSignYears = elapsedInSign,
+            sequence = sequence,
+            cycleTotalYears = cycleTotalYears
         )
     }
+
+    private const val DAYS_PER_YEAR = 365.25
 
     /**
      * Calculate all Mahadashas
      */
     private fun calculateMahadashas(
-        startingSign: ZodiacSign,
-        nakshatraGroup: NakshatraGroup,
+        sequenceIndex: Int,
+        startSignIndexInSequence: Int,
         birthDate: LocalDate,
         balanceInfo: DashaBalance,
         dehaRashi: ZodiacSign,
@@ -614,113 +634,72 @@ object KalachakraDashaCalculator {
         language: Language
     ): List<KalachakraMahadasha> {
         val mahadashas = mutableListOf<KalachakraMahadasha>()
-        var currentDate = birthDate
+        val sequence = balanceInfo.sequence
+        val elapsedDays = (balanceInfo.elapsedInSignYears * DAYS_PER_YEAR).toLong()
+        var currentDate = birthDate.minusDays(elapsedDays)
 
-        // Generate sign sequence based on group (Savya or Apsavya)
-        val signSequence = generateKalachakraSignSequence(
-            startingSign = startingSign,
-            group = nakshatraGroup,
-            count = 9 * numberOfCycles // 9 signs per cycle
-        )
+        var currentIndex = startSignIndexInSequence
+        var totalDashasGenerated = 0
 
-        var isFirstDasha = true
-
-        for ((index, sign) in signSequence.withIndex()) {
-            var durationYears = requireNotNull(KALACHAKRA_PERIODS[sign]) {
-                "Missing Kalachakra period for sign: $sign"
-            }
-
-            // For first dasha, use the balance
-            if (isFirstDasha) {
-                durationYears = balanceInfo.remainingYears.roundToInt().coerceAtLeast(1)
-                isFirstDasha = false
-            }
-
+        while (totalDashasGenerated < 50) {
+            val sign = sequence[currentIndex]
+            val durationYears = KALACHAKRA_PERIODS[sign] ?: 0
             val durationDays = yearsToRoundedDays(durationYears.toDouble())
             val endDate = currentDate.plusDays((durationDays - 1).coerceAtLeast(0))
 
-            val signLord = sign.ruler
-            val signDehaJeeva = DEHA_JEEVA_PAIRS[sign] ?: Pair(sign, sign)
-            val isParamaAyush = isParamaAyushSign(sign, chart)
-            val healthIndicator = calculateHealthIndicator(sign, dehaRashi, jeevaRashi, chart)
+            // Only keep dashas that are active at or after birth
+            if (!endDate.isBefore(birthDate)) {
+                val signLord = sign.ruler
+                val signDehaJeeva = DEHA_JEEVA_PAIRS[sign] ?: Pair(sign, sign)
+                val isParamaAyush = isParamaAyushSign(sign, chart)
+                val healthIndicator = calculateHealthIndicator(sign, dehaRashi, jeevaRashi, chart)
 
-            val antardashas = calculateAntardashas(
-                mahadashaSign = sign,
-                group = nakshatraGroup,
-                mahaStart = currentDate,
-                mahaEnd = endDate,
-                dehaRashi = dehaRashi,
-                jeevaRashi = jeevaRashi,
-                chart = chart,
-                language = language
-            )
-
-            val interpretation = generateMahadashaInterpretation(
-                sign = sign,
-                signLord = signLord,
-                healthIndicator = healthIndicator,
-                dehaRashi = dehaRashi,
-                jeevaRashi = jeevaRashi,
-                chart = chart,
-                language = language
-            )
-
-            mahadashas.add(
-                KalachakraMahadasha(
-                    sign = sign,
-                    startDate = currentDate,
-                    endDate = endDate,
-                    durationYears = durationYears,
-                    signLord = signLord,
-                    dehaRashi = signDehaJeeva.first,
-                    jeevaRashi = signDehaJeeva.second,
-                    antardashas = antardashas,
-                    isParamaAyushSign = isParamaAyush,
-                    healthIndicator = healthIndicator,
-                    interpretation = interpretation
+                val antardashas = calculateAntardashas(
+                    mahadashaSign = sign,
+                    sequence = sequence,
+                    cycleTotalYears = balanceInfo.cycleTotalYears,
+                    mahaStart = if (currentDate.isBefore(birthDate)) birthDate else currentDate,
+                    mahaEnd = endDate,
+                    dehaRashi = dehaRashi,
+                    jeevaRashi = jeevaRashi,
+                    language = language
                 )
-            )
+
+                val interpretation = generateMahadashaInterpretation(
+                    sign = sign,
+                    signLord = signLord,
+                    healthIndicator = healthIndicator,
+                    dehaRashi = dehaRashi,
+                    jeevaRashi = jeevaRashi,
+                    chart = chart,
+                    language = language
+                )
+
+                mahadashas.add(
+                    KalachakraMahadasha(
+                        sign = sign,
+                        startDate = if (currentDate.isBefore(birthDate)) birthDate else currentDate,
+                        endDate = endDate,
+                        durationYears = durationYears,
+                        signLord = signLord,
+                        dehaRashi = signDehaJeeva.first,
+                        jeevaRashi = signDehaJeeva.second,
+                        antardashas = antardashas,
+                        isParamaAyushSign = isParamaAyush,
+                        healthIndicator = healthIndicator,
+                        interpretation = interpretation
+                    )
+                )
+            }
 
             currentDate = endDate.plusDays(1)
+            currentIndex = (currentIndex + 1) % sequence.size
+            totalDashasGenerated++
+
+            if (currentDate.year - birthDate.year > 100) break
         }
 
         return mahadashas
-    }
-
-    /**
-     * Generate sign sequence based on Kalachakra rules
-     */
-    private fun generateKalachakraSignSequence(
-        startingSign: ZodiacSign,
-        group: NakshatraGroup,
-        count: Int
-    ): List<ZodiacSign> {
-        val sequence = mutableListOf<ZodiacSign>()
-
-        // Kalachakra follows a specific 9-sign pattern
-        // The pattern changes based on Savya/Apsavya
-
-        val savyaPattern = listOf(0, 1, 2, 3, 4, 5, 6, 7, 8) // Aries to Sagittarius
-        val apsavyaPattern = listOf(0, 11, 10, 9, 8, 7, 6, 5, 4) // Reverse direction
-
-        val pattern = if (group == NakshatraGroup.SAVYA) savyaPattern else apsavyaPattern
-        var cycleCount = 0
-
-        while (sequence.size < count) {
-            for (offset in pattern) {
-                if (sequence.size >= count) break
-
-                val signIndex = if (group == NakshatraGroup.SAVYA) {
-                    (startingSign.ordinal + offset) % 12
-                } else {
-                    (startingSign.ordinal - offset + 12) % 12
-                }
-                sequence.add(ZodiacSign.entries[signIndex])
-            }
-            cycleCount++
-        }
-
-        return sequence
     }
 
     /**
@@ -728,12 +707,12 @@ object KalachakraDashaCalculator {
      */
     private fun calculateAntardashas(
         mahadashaSign: ZodiacSign,
-        group: NakshatraGroup,
+        sequence: List<ZodiacSign>,
+        cycleTotalYears: Int,
         mahaStart: LocalDate,
         mahaEnd: LocalDate,
         dehaRashi: ZodiacSign,
         jeevaRashi: ZodiacSign,
-        chart: VedicChart,
         language: Language
     ): List<KalachakraAntardasha> {
         val antardashas = mutableListOf<KalachakraAntardasha>()
@@ -741,28 +720,17 @@ object KalachakraDashaCalculator {
 
         if (mahaDurationDays <= 0) return antardashas
 
-        // Antardasha sequence follows the same Kalachakra pattern
-        val antarSignSequence = generateKalachakraSignSequence(
-            startingSign = mahadashaSign,
-            group = group,
-            count = 9
-        )
-
-        // Calculate total years for proportional division
-        val totalYears = antarSignSequence.sumOf {
-            requireNotNull(KALACHAKRA_PERIODS[it]) { "Missing Kalachakra period for sign: $it" }
-        }
-
+        val startIndex = sequence.indexOf(mahadashaSign)
         var currentDate = mahaStart
 
-        for ((index, antarSign) in antarSignSequence.withIndex()) {
-            val antarYears = requireNotNull(KALACHAKRA_PERIODS[antarSign]) {
-                "Missing Kalachakra period for sign: $antarSign"
-            }
-            val proportion = antarYears.toDouble() / totalYears
-            val antarDurationDays = (mahaDurationDays * proportion).toLong().coerceAtLeast(1L)
+        for (i in sequence.indices) {
+            val idx = (startIndex + i) % sequence.size
+            val adSign = sequence[idx]
+            val adSignDur = KALACHAKRA_PERIODS[adSign] ?: 0
+            val adDuration = adSignDur.toDouble() / cycleTotalYears
+            val antarDurationDays = (mahaDurationDays * adDuration).toLong().coerceAtLeast(1L)
 
-            val endDate = if (index == antarSignSequence.size - 1) {
+            val endDate = if (i == sequence.size - 1) {
                 mahaEnd
             } else {
                 currentDate.plusDays((antarDurationDays - 1).coerceAtLeast(0)).let {
@@ -770,12 +738,12 @@ object KalachakraDashaCalculator {
                 }
             }
 
-            val isDeha = antarSign == dehaRashi
-            val isJeeva = antarSign == jeevaRashi
+            val isDeha = adSign == dehaRashi
+            val isJeeva = adSign == jeevaRashi
 
             val interpretation = generateAntardashaInterpretation(
                 mahadashaSign = mahadashaSign,
-                antardashaSign = antarSign,
+                antardashaSign = adSign,
                 isDeha = isDeha,
                 isJeeva = isJeeva,
                 language = language
@@ -783,12 +751,12 @@ object KalachakraDashaCalculator {
 
             antardashas.add(
                 KalachakraAntardasha(
-                    sign = antarSign,
+                    sign = adSign,
                     mahadashaSign = mahadashaSign,
                     startDate = currentDate,
                     endDate = endDate,
                     durationDays = ChronoUnit.DAYS.between(currentDate, endDate).plus(1).coerceAtLeast(1L),
-                    signLord = antarSign.ruler,
+                    signLord = adSign.ruler,
                     isDehaSign = isDeha,
                     isJeevaSign = isJeeva,
                     interpretation = interpretation

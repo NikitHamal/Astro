@@ -156,6 +156,8 @@ enum class StringKey(override val en: String, override val ne: String) : StringK
     FEATURE_UPACHAYA_TRANSIT_DESC("Growth house transit tracking", "उपचय भाव गोचर विश्लेषण"),
     FEATURE_KALACHAKRA_DASHA("Kalachakra Dasha", "कालचक्र दशा"),
     FEATURE_KALACHAKRA_DASHA_DESC("Body-soul timing system for health and spiritual predictions", "स्वास्थ्य र आध्यात्मिक भविष्यवाणीको लागि देह-आत्मा समय प्रणाली"),
+    FEATURE_NARAYANA_DASHA("Narayana Dasha", "नारायण दशा"),
+    FEATURE_NARAYANA_DASHA_DESC("Vedic sign-based timing system using strength of houses", "भावहरूको बलमा आधारित वैदिक राशि समयरेखा"),
     FEATURE_TARABALA("Tarabala", "ताराबल"),
     FEATURE_TARABALA_DESC("Daily Moon strength & Nakshatra timing", "दैनिक चन्द्र बल र नक्षत्र समय"),
     FEATURE_ARUDHA_PADA("Arudha Pada", "आरूढ पद"),
