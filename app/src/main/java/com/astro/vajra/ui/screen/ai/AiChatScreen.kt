@@ -227,7 +227,7 @@ fun AiChatScreen(
                         .padding(horizontal = NeoVedicTokens.ScreenPadding),
                     verticalArrangement = Arrangement.spacedBy(NeoVedicTokens.SpaceMD)
                 ) {
-                    items(messages, key = { it.id }) { message ->
+                    items(messages, key = { "${it.id}_${it.role}_${it.createdAt}" }) { message ->
                         MessageBubble(
                             message = message,
                             onToggleThinking = { showThinking = !showThinking }
