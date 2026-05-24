@@ -149,6 +149,7 @@ class QwenProvider : AiProvider {
         var functionCallYielded = false
         var hasAnyContent = false
         var capturedParentId: String? = null
+        var finishEventEmitted = false
 
         try {
             var line: String? = null
@@ -242,8 +243,35 @@ class QwenProvider : AiProvider {
                     } else {
                         emit(StreamEvent(type = "finish", finishReason = finishReasonStr.ifBlank { "stop" }))
                     }
+                    finishEventEmitted = true
                     break
                 }
+            }
+
+            if (!finishEventEmitted && hasAnyContent) {
+                val finalText = fullAnswerText.toString().trim()
+                if (finalText.isNotEmpty() && !functionCallYielded) {
+                    val cleaned = TOOL_RESULT_RE.replace(finalText, "").trim()
+                    val sourceText = cleaned.ifBlank { finalText }
+                    val (cleanContent, parsedCalls) = parseToolCallsFromText(sourceText)
+                    if (parsedCalls.isNotEmpty()) {
+                        if (cleanContent.isNotEmpty()) {
+                            emit(StreamEvent(type = "content", text = cleanContent, fullContent = cleanContent))
+                        }
+                        parsedCalls.forEach { tc ->
+                            emit(StreamEvent(type = "tool_call", toolCall = tc))
+                        }
+                        emit(StreamEvent(type = "finish", finishReason = "tool_calls"))
+                    } else if (cleaned.isNotEmpty()) {
+                        emit(StreamEvent(type = "content", text = cleaned, fullContent = cleaned))
+                    }
+                    emit(StreamEvent(type = "finish", finishReason = "stop"))
+                } else if (functionCallYielded) {
+                    emit(StreamEvent(type = "finish", finishReason = "tool_calls"))
+                } else {
+                    emit(StreamEvent(type = "finish", finishReason = "stop"))
+                }
+                finishEventEmitted = true
             }
         } finally {
             reader.close()

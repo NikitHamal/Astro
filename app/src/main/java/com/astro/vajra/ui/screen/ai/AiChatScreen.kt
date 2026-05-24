@@ -422,6 +422,19 @@ private fun MessageBubble(
                     }
                 }
 
+                AnimatedVisibility(visible = showThinking) {
+                    message.thinking?.let { thinkingText ->
+                        Text(
+                            thinkingText,
+                            fontFamily = PoppinsFontFamily,
+                            fontSize = 12.sp,
+                            color = colors.TextMuted,
+                            lineHeight = 16.sp,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+                    }
+                }
+
                 if (message.toolCalls.isNotEmpty()) {
                     message.toolCalls.forEach { tc ->
                         Row(
