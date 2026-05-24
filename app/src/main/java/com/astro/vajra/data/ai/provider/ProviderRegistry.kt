@@ -28,8 +28,8 @@ object ProviderRegistry {
 
     fun getAllProviders(): List<Pair<AiProvider, ProviderInfo>> {
         return providers.keys.mapNotNull { id ->
-            val provider = providers[id] ?: return@null
-            val info = infoMap[id] ?: return@null
+            val provider = providers[id] ?: return@mapNotNull null
+            val info = infoMap[id] ?: return@mapNotNull null
             provider to info
         }
     }

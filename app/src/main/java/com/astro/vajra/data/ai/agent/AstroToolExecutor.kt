@@ -196,7 +196,7 @@ class AstroToolExecutor @Inject constructor(
         )
     }
 
-private suspend fun getPanchang(args: Map<String, Any?>): Map<String, Any?> {
+    private suspend fun getPanchang(args: Map<String, Any?>): Map<String, Any?> {
         val chart = getChart(args)
             ?: return mapOf("ok" to false, "error" to "No profile selected.")
         val dateStr = args["dateIso"] as? String
@@ -204,7 +204,7 @@ private suspend fun getPanchang(args: Map<String, Any?>): Map<String, Any?> {
             dateStr?.let { LocalDate.parse(it) } ?: LocalDate.now()
         } catch (_: Exception) { LocalDate.now() }
 
-return try {
+        return try {
             val dateTime = date.atStartOfDay()
             val panchang = panchangaCalculator.calculatePanchanga(
                 dateTime = dateTime,
@@ -310,7 +310,7 @@ return try {
         }
     }
 
-private suspend fun getDashaTimeline(args: Map<String, Any?>): Map<String, Any?> {
+    private suspend fun getDashaTimeline(args: Map<String, Any?>): Map<String, Any?> {
         val chart = getChart(args)
             ?: return mapOf("ok" to false, "error" to "No profile selected.")
 
@@ -340,18 +340,6 @@ private suspend fun getDashaTimeline(args: Map<String, Any?>): Map<String, Any?>
                 "currentMahadasha" to dashaTimeline.currentMahadasha?.let {
                     mapOf("planet" to it.planet.name, "startDate" to it.startDate.toString())
                 }
-            )
-        } catch (e: Exception) {
-            mapOf("ok" to false, "error" to "Dasha calculation failed: ${e.message}")
-        }
-    }
-                )
-            }
-            mapOf(
-                "ok" to true,
-                "profileId" to chart.id,
-                "system" to "vimshottari",
-                "mahadashas" to mahadashas
             )
         } catch (e: Exception) {
             mapOf("ok" to false, "error" to "Dasha calculation failed: ${e.message}")
@@ -516,7 +504,7 @@ private suspend fun getDashaTimeline(args: Map<String, Any?>): Map<String, Any?>
         val chart2 = chartRepository.getChartById(profileId2)
             ?: return mapOf("ok" to false, "error" to "Profile 2 not found: $profileId2")
 
-return try {
+        return try {
             val result = MatchmakingCalculator.calculateMatchmaking(chart1, chart2)
             mapOf(
                 "ok" to true,
@@ -537,7 +525,7 @@ return try {
         val chart = getChart(args)
             ?: return mapOf("ok" to false, "error" to "No profile selected.")
 
-return try {
+        return try {
             val avasthas = AvasthaCalculator.analyzeAvasthas(chart, com.astro.vajra.core.common.Language.ENGLISH)
             mapOf(
                 "ok" to true,

@@ -166,7 +166,7 @@ class ConversationRepository @Inject constructor(
                     put("arguments", tc.arguments)
                 }
             }).toString()
-        } catch (_: Exception) "[]",
+        } catch (_: Exception) { "[]" },
         toolCallId = toolCallId,
         toolName = toolName,
         createdAt = createdAt
