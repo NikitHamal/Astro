@@ -89,6 +89,24 @@ object KalachakraDashaCalculator {
     )
 
     /**
+     * The 12 traditional sequences representing the Savya and Apasavya Navamsha cycles.
+     */
+    private val KALACHAKRA_SEQUENCES = listOf(
+        listOf(ZodiacSign.ARIES, ZodiacSign.TAURUS, ZodiacSign.GEMINI, ZodiacSign.CANCER, ZodiacSign.LEO, ZodiacSign.VIRGO, ZodiacSign.LIBRA, ZodiacSign.SCORPIO, ZodiacSign.SAGITTARIUS), // 1
+        listOf(ZodiacSign.CAPRICORN, ZodiacSign.AQUARIUS, ZodiacSign.PISCES, ZodiacSign.SCORPIO, ZodiacSign.LIBRA, ZodiacSign.VIRGO, ZodiacSign.CANCER, ZodiacSign.LEO, ZodiacSign.GEMINI), // 2
+        listOf(ZodiacSign.TAURUS, ZodiacSign.ARIES, ZodiacSign.PISCES, ZodiacSign.AQUARIUS, ZodiacSign.CAPRICORN, ZodiacSign.SAGITTARIUS, ZodiacSign.ARIES, ZodiacSign.TAURUS, ZodiacSign.GEMINI), // 3
+        listOf(ZodiacSign.CANCER, ZodiacSign.LEO, ZodiacSign.VIRGO, ZodiacSign.LIBRA, ZodiacSign.SCORPIO, ZodiacSign.SAGITTARIUS, ZodiacSign.CAPRICORN, ZodiacSign.AQUARIUS, ZodiacSign.PISCES), // 4
+        listOf(ZodiacSign.SCORPIO, ZodiacSign.LIBRA, ZodiacSign.VIRGO, ZodiacSign.CANCER, ZodiacSign.LEO, ZodiacSign.GEMINI, ZodiacSign.TAURUS, ZodiacSign.ARIES, ZodiacSign.PISCES), // 5
+        listOf(ZodiacSign.AQUARIUS, ZodiacSign.CAPRICORN, ZodiacSign.SAGITTARIUS, ZodiacSign.ARIES, ZodiacSign.TAURUS, ZodiacSign.GEMINI, ZodiacSign.CANCER, ZodiacSign.LEO, ZodiacSign.VIRGO), // 6
+        listOf(ZodiacSign.LIBRA, ZodiacSign.SCORPIO, ZodiacSign.SAGITTARIUS, ZodiacSign.CAPRICORN, ZodiacSign.AQUARIUS, ZodiacSign.PISCES, ZodiacSign.SCORPIO, ZodiacSign.LIBRA, ZodiacSign.VIRGO), // 7
+        listOf(ZodiacSign.CANCER, ZodiacSign.LEO, ZodiacSign.GEMINI, ZodiacSign.TAURUS, ZodiacSign.ARIES, ZodiacSign.PISCES, ZodiacSign.AQUARIUS, ZodiacSign.CAPRICORN, ZodiacSign.SAGITTARIUS), // 8
+        listOf(ZodiacSign.ARIES, ZodiacSign.TAURUS, ZodiacSign.GEMINI, ZodiacSign.CANCER, ZodiacSign.LEO, ZodiacSign.VIRGO, ZodiacSign.LIBRA, ZodiacSign.SCORPIO, ZodiacSign.SAGITTARIUS), // 9
+        listOf(ZodiacSign.CAPRICORN, ZodiacSign.AQUARIUS, ZodiacSign.PISCES, ZodiacSign.SCORPIO, ZodiacSign.LIBRA, ZodiacSign.VIRGO, ZodiacSign.CANCER, ZodiacSign.LEO, ZodiacSign.GEMINI), // 10
+        listOf(ZodiacSign.TAURUS, ZodiacSign.ARIES, ZodiacSign.PISCES, ZodiacSign.AQUARIUS, ZodiacSign.CAPRICORN, ZodiacSign.SAGITTARIUS, ZodiacSign.ARIES, ZodiacSign.TAURUS, ZodiacSign.GEMINI), // 11
+        listOf(ZodiacSign.CANCER, ZodiacSign.LEO, ZodiacSign.VIRGO, ZodiacSign.LIBRA, ZodiacSign.SCORPIO, ZodiacSign.SAGITTARIUS, ZodiacSign.CAPRICORN, ZodiacSign.AQUARIUS, ZodiacSign.PISCES)  // 12
+    )
+
+    /**
      * Total cycle duration based on the 9-sign sequence (100 years)
      */
     private const val TOTAL_SAVYA_CYCLE_YEARS = 100 // 7+16+9+21+5+9+16+7+10
@@ -444,8 +462,8 @@ object KalachakraDashaCalculator {
 
         // Calculate all Mahadashas
         val mahadashas = calculateMahadashas(
-            startingSign = startingSign,
-            nakshatraGroup = nakshatraGroup,
+            sequenceIndex = balanceInfo.sequenceIndex,
+            startSignIndexInSequence = balanceInfo.startSignIndexInSequence,
             birthDate = birthDate,
             balanceInfo = balanceInfo,
             dehaRashi = dehaRashi,
