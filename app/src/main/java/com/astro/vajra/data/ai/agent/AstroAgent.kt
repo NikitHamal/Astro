@@ -52,6 +52,7 @@ class AstroAgent @Inject constructor(
             var streamedContent = StringBuilder()
             var streamedThinking = StringBuilder()
             val streamedToolCalls = mutableListOf<ToolCall>()
+            var hadError = false
 
             try {
                 provider.chatStream(conversation, model, null, tools).collect { event ->
@@ -81,6 +82,7 @@ class AstroAgent @Inject constructor(
                             emit(event)
                         }
                         "error" -> {
+                            hadError = true
                             emit(event)
                         }
                     }
@@ -90,6 +92,8 @@ class AstroAgent @Inject constructor(
                 return@flow
             }
 
+            if (hadError) return@flow
+
             val rawContent = streamedContent.toString()
             val (parsedContent, parsedToolCalls) = parseToolCallsFromText(rawContent)
             val cleanContent = stripToolCode(rawContent).trim()
@@ -97,7 +101,7 @@ class AstroAgent @Inject constructor(
             val finalToolCalls = if (parsedToolCalls.isNotEmpty()) parsedToolCalls else streamedToolCalls
 
             if (finalToolCalls.isEmpty()) {
-                val finalText = cleanContent.ifBlank { parsedContent.ifBlank { "" } }
+                val finalText = cleanContent.ifBlank { parsedContent.ifBlank { streamedThinking.toString().ifBlank { "" } } }
                 emit(StreamEvent(
                     type = "done",
                     text = finalText,

@@ -165,6 +165,7 @@ companion object {
 
                 val inputStream = connection.inputStream
                 val fullAnswerText = StringBuilder()
+                val fullThinkingText = StringBuilder()
                 val reader = BufferedReader(InputStreamReader(inputStream, Charsets.UTF_8))
                 var currentFcName = ""
                 var currentFcArgs = ""
@@ -204,7 +205,9 @@ companion object {
 
                         if (content.isNotEmpty()) {
                             if (phase == "think" || phase == "web_search") {
-                                emit(StreamEvent(type = "thinking", text = content, fullThinking = content))
+                                fullThinkingText.append(content)
+                                hasAnyContent = true
+                                emit(StreamEvent(type = "thinking", text = content, fullThinking = fullThinkingText.toString()))
                             } else {
                                 fullAnswerText.append(content)
                                 hasAnyContent = true
@@ -245,6 +248,7 @@ companion object {
 
                         if (finishReasonStr.isNotEmpty()) {
                             val finalText = fullAnswerText.toString().trim()
+                            val finalThinking = fullThinkingText.toString().trim()
                             if (finalText.isNotEmpty()) {
                                 val cleaned = TOOL_RESULT_RE.replace(finalText, "").trim()
                                 val sourceText = cleaned.ifBlank { finalText }
@@ -263,6 +267,9 @@ companion object {
                                 } else {
                                     emit(StreamEvent(type = "finish", finishReason = finishReasonStr.ifBlank { "stop" }))
                                 }
+                            } else if (finalThinking.isNotEmpty()) {
+                                emit(StreamEvent(type = "content", text = finalThinking, fullContent = finalThinking))
+                                emit(StreamEvent(type = "finish", finishReason = finishReasonStr.ifBlank { "stop" }))
                             } else if (functionCallYielded) {
                                 emit(StreamEvent(type = "finish", finishReason = "tool_calls"))
                             } else {
@@ -275,6 +282,7 @@ companion object {
 
                     if (!finishEventEmitted && hasAnyContent) {
                         val finalText = fullAnswerText.toString().trim()
+                        val finalThinking = fullThinkingText.toString().trim()
                         if (finalText.isNotEmpty()) {
                             val cleaned = TOOL_RESULT_RE.replace(finalText, "").trim()
                             val sourceText = cleaned.ifBlank { finalText }
@@ -293,6 +301,9 @@ companion object {
                             } else {
                                 emit(StreamEvent(type = "finish", finishReason = "stop"))
                             }
+                        } else if (finalThinking.isNotEmpty()) {
+                            emit(StreamEvent(type = "content", text = finalThinking, fullContent = finalThinking))
+                            emit(StreamEvent(type = "finish", finishReason = "stop"))
                         } else if (functionCallYielded) {
                             emit(StreamEvent(type = "finish", finishReason = "tool_calls"))
                         } else {
