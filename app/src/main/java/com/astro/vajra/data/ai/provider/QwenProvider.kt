@@ -26,7 +26,7 @@ class QwenProvider : AiProvider {
     private var chatId: String? = null
     private var parentId: String? = null
 
-    companion object {
+companion object {
         private const val BASE_URL = "https://chat.qwen.ai"
         private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
 
@@ -37,9 +37,9 @@ class QwenProvider : AiProvider {
             ProviderModel("qwen3-235b", "Qwen 3 235B", AiProvider.QWEN)
         )
 
-        private val TOOL_CALL_RE = Regex("""««TOOL_CALL»»\s*(\{.*?\})\s*««/TOOL_CALL»»""", RegexOption.DOT_MATCHES_ALL)
-        private val TOOL_CALL_OPEN_RE = Regex("""««TOOL_CALL»»\s*(\{.*?\})\s*$""", RegexOption.MULTILINE)
-        private val ALT_TOOL_CALL_RE = Regex("""<tool_code>\s*(\{.*?\})\s*</tool_code>""", RegexOption.DOT_MATCHES_ALL)
+        private val TOOL_CALL_RE = Regex("""««TOOL_CALL»»\s*(\{[\s\S]+?\})\s*««/TOOL_CALL»»""", RegexOption.DOT_MATCHES_ALL)
+        private val TOOL_CALL_OPEN_RE = Regex("""««TOOL_CALL»»\s*(\{[\s\S]+?\})\s*$""", RegexOption.MULTILINE)
+        private val ALT_TOOL_CALL_RE = Regex("""<tool_code>\s*(\{[\s\S]+?\})\s*</tool_code>""", RegexOption.DOT_MATCHES_ALL)
         private val TOOL_RESULT_RE = Regex("""<tool_result[^>]*>.*?</tool_result>""", RegexOption.DOT_MATCHES_ALL)
     }
 
@@ -245,11 +245,11 @@ class QwenProvider : AiProvider {
 
                         if (finishReasonStr.isNotEmpty()) {
                             val finalText = fullAnswerText.toString().trim()
-                            if (finalText.isNotEmpty() && !functionCallYielded) {
+                            if (finalText.isNotEmpty()) {
                                 val cleaned = TOOL_RESULT_RE.replace(finalText, "").trim()
                                 val sourceText = cleaned.ifBlank { finalText }
                                 val (cleanContent, parsedCalls) = parseToolCallsFromText(sourceText)
-                                if (parsedCalls.isNotEmpty()) {
+                                if (parsedCalls.isNotEmpty() || functionCallYielded) {
                                     if (cleanContent.isNotEmpty()) {
                                         emit(StreamEvent(type = "content", text = cleanContent, fullContent = cleanContent))
                                     }
@@ -259,8 +259,10 @@ class QwenProvider : AiProvider {
                                     emit(StreamEvent(type = "finish", finishReason = "tool_calls"))
                                 } else if (cleaned.isNotEmpty()) {
                                     emit(StreamEvent(type = "content", text = cleaned, fullContent = cleaned))
+                                    emit(StreamEvent(type = "finish", finishReason = finishReasonStr.ifBlank { "stop" }))
+                                } else {
+                                    emit(StreamEvent(type = "finish", finishReason = finishReasonStr.ifBlank { "stop" }))
                                 }
-                                emit(StreamEvent(type = "finish", finishReason = finishReasonStr.ifBlank { "stop" }))
                             } else if (functionCallYielded) {
                                 emit(StreamEvent(type = "finish", finishReason = "tool_calls"))
                             } else {
@@ -273,11 +275,11 @@ class QwenProvider : AiProvider {
 
                     if (!finishEventEmitted && hasAnyContent) {
                         val finalText = fullAnswerText.toString().trim()
-                        if (finalText.isNotEmpty() && !functionCallYielded) {
+                        if (finalText.isNotEmpty()) {
                             val cleaned = TOOL_RESULT_RE.replace(finalText, "").trim()
                             val sourceText = cleaned.ifBlank { finalText }
                             val (cleanContent, parsedCalls) = parseToolCallsFromText(sourceText)
-                            if (parsedCalls.isNotEmpty()) {
+                            if (parsedCalls.isNotEmpty() || functionCallYielded) {
                                 if (cleanContent.isNotEmpty()) {
                                     emit(StreamEvent(type = "content", text = cleanContent, fullContent = cleanContent))
                                 }
@@ -287,8 +289,10 @@ class QwenProvider : AiProvider {
                                 emit(StreamEvent(type = "finish", finishReason = "tool_calls"))
                             } else if (cleaned.isNotEmpty()) {
                                 emit(StreamEvent(type = "content", text = cleaned, fullContent = cleaned))
+                                emit(StreamEvent(type = "finish", finishReason = "stop"))
+                            } else {
+                                emit(StreamEvent(type = "finish", finishReason = "stop"))
                             }
-                            emit(StreamEvent(type = "finish", finishReason = "stop"))
                         } else if (functionCallYielded) {
                             emit(StreamEvent(type = "finish", finishReason = "tool_calls"))
                         } else {
@@ -399,9 +403,10 @@ class QwenProvider : AiProvider {
         cleaned = cleaned.replace(Regex("<tool_code>[\\s\\S]*?</tool_code>"), "")
         cleaned = cleaned.replace(Regex("<tool_code>[\\s\\S]*$"), "")
         cleaned = cleaned.replace("</tool_code>", "")
-        cleaned = cleaned.replace(Regex("\u00AB\u00ABTOOL_CALL\u00BB\u00BB\\s*\\{[\\s\\S]*?\\}\\s*\u00AB\u00AB/TOOL_CALL\u00BB\u00BB"), "")
-        cleaned = cleaned.replace(Regex("\u00AB\u00ABTOOL_CALL\u00BB\u00BB\\s*\\{[\\s\\S]*?\\}\\s*$"), "")
-        cleaned = cleaned.replace("\u00AB\u00AB/TOOL_CALL\u00BB\u00BB", "")
+        cleaned = cleaned.replace(Regex("""««TOOL_CALL»»\s*\{[\s\S]+?\}\s*««/TOOL_CALL»»"""), "")
+        cleaned = cleaned.replace(Regex("""««TOOL_CALL»»[\s\S]*?««/TOOL_CALL»»"""), "")
+        cleaned = cleaned.replace(Regex("""««TOOL_CALL»»\s*\{[\s\S]+$"""), "")
+        cleaned = cleaned.replace("««/TOOL_CALL»»", "")
         return cleaned.trim()
     }
 
