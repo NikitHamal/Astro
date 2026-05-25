@@ -88,7 +88,7 @@ companion object {
         val resolvedModel = resolveModel(model)
         val toolDefs = tools ?: emptyList()
         val systemPrompt = buildSystemPrompt(toolDefs)
-        val fullPrompt = buildPrompt(systemPrompt, messages)
+        val fullPrompt = buildPrompt(systemPrompt, messages, parentId != null)
 
         val featureConfig = JSONObject().apply {
             put("auto_thinking", true)
@@ -492,30 +492,68 @@ companion object {
         return parts.joinToString("\n")
     }
 
-    private fun buildPrompt(systemPrompt: String, messages: List<AiMessage>): String {
+private fun buildPrompt(systemPrompt: String, messages: List<AiMessage>, isContinuation: Boolean): String {
         val promptParts = mutableListOf<String>()
-        if (systemPrompt.isNotEmpty()) promptParts.add(systemPrompt)
 
-        for (msg in messages) {
-            when (msg.role) {
-                "user" -> promptParts.add(msg.content)
-                "assistant" -> {
-                    if (msg.toolCalls.isNotEmpty()) {
-                        for (tc in msg.toolCalls) {
-                            promptParts.add("\u00AB\u00ABTOOL_CALL\u00BB\u00BB {\"name\": \"${tc.name}\", \"arguments\": ${tc.arguments}} \u00AB\u00AB/TOOL_CALL\u00BB\u00BB")
+        if (isContinuation) {
+            val lastAssistantIdx = messages.indexOfLast { it.role == "assistant" }
+            val deltaMessages = if (lastAssistantIdx >= 0) {
+                messages.slice(lastAssistantIdx + 1 until messages.size)
+            } else {
+                val lastUserIdx = messages.indexOfLast { it.role == "user" }
+                if (lastUserIdx >= 0) listOf(messages[lastUserIdx]) else messages
+            }
+
+            promptParts.add(systemPrompt)
+
+            for (msg in messages) {
+                if (msg.role == "system") promptParts.add(msg.content)
+            }
+
+            for (msg in deltaMessages) {
+                when (msg.role) {
+                    "user" -> promptParts.add(msg.content)
+                    "assistant" -> {
+                        if (msg.toolCalls.isNotEmpty()) {
+                            for (tc in msg.toolCalls) {
+                                promptParts.add("\u00AB\u00ABTOOL_CALL\u00BB\u00BB {\"name\": \"${tc.name}\", \"arguments\": ${tc.arguments}} \u00AB\u00AB/TOOL_CALL\u00BB\u00BB")
+                            }
                         }
+                        if (msg.content.isNotEmpty()) promptParts.add(msg.content)
                     }
-                    if (msg.content.isNotEmpty()) promptParts.add(msg.content)
+                    "tool" -> {
+                        val toolName = msg.name ?: msg.toolCallId ?: "tool"
+                        promptParts.add("<tool_result name=\"$toolName\">\n${msg.content}\n</tool_result>")
+                    }
+                    "system" -> { /* already added above */ }
                 }
-                "tool" -> {
-                    val toolName = msg.name ?: msg.toolCallId ?: "tool"
-                    promptParts.add("<tool_result name=\"$toolName\">\n${msg.content}\n</tool_result>")
+            }
+
+            promptParts.add("\n[Remember: You have the tools listed above as built-in capabilities. Use \u00AB\u00ABTOOL_CALL\u00BB\u00BB to invoke them. Do NOT say tools don't exist.]")
+        } else {
+            if (systemPrompt.isNotEmpty()) promptParts.add(systemPrompt)
+
+            for (msg in messages) {
+                when (msg.role) {
+                    "user" -> promptParts.add(msg.content)
+                    "assistant" -> {
+                        if (msg.toolCalls.isNotEmpty()) {
+                            for (tc in msg.toolCalls) {
+                                promptParts.add("\u00AB\u00ABTOOL_CALL\u00BB\u00BB {\"name\": \"${tc.name}\", \"arguments\": ${tc.arguments}} \u00AB\u00AB/TOOL_CALL\u00BB\u00BB")
+                            }
+                        }
+                        if (msg.content.isNotEmpty()) promptParts.add(msg.content)
+                    }
+                    "tool" -> {
+                        val toolName = msg.name ?: msg.toolCallId ?: "tool"
+                        promptParts.add("<tool_result name=\"$toolName\">\n${msg.content}\n</tool_result>")
+                    }
+                    "system" -> promptParts.add(msg.content)
                 }
-                "system" -> promptParts.add(msg.content)
             }
         }
 
-        return promptParts.joinToString("\n\n")
+return promptParts.joinToString("\n\n")
     }
 
     private fun buildMsgPayload(

@@ -30,11 +30,14 @@ class AstroAgent @Inject constructor(
         model: String,
         config: AgentConfig = AgentConfig(),
         existingQwenChatId: String? = null,
-        existingQwenParentId: String? = null
+        existingQwenParentId: String? = null,
+        currentProfileId: Long? = null
     ): Flow<StreamEvent> = flow {
         if (providerId == AiProvider.QWEN) {
             qwenProvider.setSessionInfo(existingQwenChatId, existingQwenParentId)
         }
+
+        toolExecutor.setCurrentProfileId(currentProfileId)
 
         val currentProfileResult = try {
             toolExecutor.execute(ToolCall(id = "0", name = "get_current_profile", arguments = "{}"))
@@ -170,9 +173,6 @@ class AstroAgent @Inject constructor(
     ): MutableList<AiMessage> {
         val conversation = mutableListOf<AiMessage>()
 
-        val systemPrompt = buildSystemPrompt()
-        conversation.add(AiMessage(role = "system", content = systemPrompt))
-
         currentProfileResult?.let { profileContext ->
             val profileInfo = profileContext["profile"]
             if (profileInfo != null) {
@@ -190,50 +190,6 @@ class AstroAgent @Inject constructor(
 
         conversation.addAll(messages)
         return conversation
-    }
-
-    private fun buildSystemPrompt(): String {
-        val dateLabel = java.text.SimpleDateFormat("MMMM dd, yyyy", java.util.Locale.US).format(java.util.Date())
-        val parts = mutableListOf(
-            "You are AstroVajra Rishi, a professional, expert vedic astrologer with deep knowledge of classical Jyotish. Today is $dateLabel.",
-            "",
-            "When you need to use a tool, you MUST respond with ONLY a single line in this exact format:",
-            "",
-            "\u00AB\u00ABTOOL_CALL\u00BB\u00BB {\"name\": \"TOOL_NAME\", \"arguments\": {\"PARAM_NAME\": \"PARAM_VALUE\"}} \u00AB\u00AB/TOOL_CALL\u00BB\u00BB",
-            "",
-            "CRITICAL RULES:",
-            "- Do NOT write any text before or after the tool call line.",
-            "- Do NOT say \"Tool does not exist\" or \"I cannot access tools\". All listed tools ARE available.",
-            "- The JSON must have \"name\" (exact tool name from the list) and \"arguments\" (object with parameter values).",
-            "- NEVER generate tool results yourself. The system will provide them after you call a tool.",
-            "- Do NOT simulate or hallucinate tool results. Actually call the tool.",
-            "- After receiving a tool result, call another tool or give your final answer as plain text.",
-            "- When you receive chart data from tools, use it as absolute truth. Never contradict tool results.",
-            "",
-            "Available tools:"
-        )
-
-        for (t in tools) {
-            val paramParts = t.parameters.entries.map { (pname, pinfo) ->
-                val req = if (pinfo.required) "required" else "optional"
-                "$pname (${pinfo.type}, $req) \u2014 ${pinfo.description}"
-            }
-            val paramBlock = if (paramParts.isNotEmpty()) ". Parameters: ${paramParts.joinToString("; ")}" else ""
-            parts.add("- ${t.name}: ${t.description}$paramBlock")
-        }
-
-        parts.add("")
-        parts.add("If unsure what tool to use, call list_capabilities first.")
-        parts.add("")
-        parts.add("OTHER RULES:")
-        parts.add("- NEVER output raw JSON to the user. Synthesize tool results into natural language.")
-        parts.add("- Always call tools BEFORE making any astrological claim about a chart.")
-        parts.add("- For time-sensitive claims (today/current transit), call tools first.")
-        parts.add("- If profile or birth data is missing, ask concise clarifying questions.")
-        parts.add("- Keep answers structured, practical, and faithful to classical Vedic astrology.")
-        parts.add("- Do NOT use italic formatting. Use bold (**text**) for emphasis if needed.")
-
-        return parts.joinToString("\n")
     }
 
     private fun formatMap(obj: Any?): String {
