@@ -520,19 +520,19 @@ private fun buildPrompt(systemPrompt: String, messages: List<AiMessage>, isConti
             promptParts.add(systemPrompt)
 
             for (msg in messages) {
-                if (msg.role == "system") promptParts.add(msg.content)
+                if (msg.role == "system") promptParts.add("SYSTEM: ${msg.content}")
             }
 
             for (msg in deltaMessages) {
                 when (msg.role) {
-                    "user" -> promptParts.add(msg.content)
+                    "user" -> promptParts.add("USER: ${msg.content}")
                     "assistant" -> {
                         if (msg.toolCalls.isNotEmpty()) {
                             for (tc in msg.toolCalls) {
-                                promptParts.add("\u00AB\u00ABTOOL_CALL\u00BB\u00BB {\"name\": \"${tc.name}\", \"arguments\": ${tc.arguments}} \u00AB\u00AB/TOOL_CALL\u00BB\u00BB")
+                                promptParts.add("ASSISTANT: \u00AB\u00ABTOOL_CALL\u00BB\u00BB {\"name\": \"${tc.name}\", \"arguments\": ${tc.arguments}} \u00AB\u00AB/TOOL_CALL\u00BB\u00BB")
                             }
                         }
-                        if (msg.content.isNotEmpty()) promptParts.add(msg.content)
+                        if (msg.content.isNotEmpty()) promptParts.add("ASSISTANT: ${msg.content}")
                     }
                     "tool" -> {
                         val toolName = msg.name ?: msg.toolCallId ?: "tool"
@@ -548,25 +548,25 @@ private fun buildPrompt(systemPrompt: String, messages: List<AiMessage>, isConti
 
             for (msg in messages) {
                 when (msg.role) {
-                    "user" -> promptParts.add(msg.content)
+                    "user" -> promptParts.add("USER: ${msg.content}")
                     "assistant" -> {
                         if (msg.toolCalls.isNotEmpty()) {
                             for (tc in msg.toolCalls) {
-                                promptParts.add("\u00AB\u00ABTOOL_CALL\u00BB\u00BB {\"name\": \"${tc.name}\", \"arguments\": ${tc.arguments}} \u00AB\u00AB/TOOL_CALL\u00BB\u00BB")
+                                promptParts.add("ASSISTANT: \u00AB\u00ABTOOL_CALL\u00BB\u00BB {\"name\": \"${tc.name}\", \"arguments\": ${tc.arguments}} \u00AB\u00AB/TOOL_CALL\u00BB\u00BB")
                             }
                         }
-                        if (msg.content.isNotEmpty()) promptParts.add(msg.content)
+                        if (msg.content.isNotEmpty()) promptParts.add("ASSISTANT: ${msg.content}")
                     }
                     "tool" -> {
                         val toolName = msg.name ?: msg.toolCallId ?: "tool"
                         promptParts.add("<tool_result name=\"$toolName\">\n${msg.content}\n</tool_result>")
                     }
-                    "system" -> promptParts.add(msg.content)
+                    "system" -> promptParts.add("SYSTEM: ${msg.content}")
                 }
             }
         }
 
-return promptParts.joinToString("\n\n")
+        return promptParts.joinToString("\n\n")
     }
 
     private fun buildMsgPayload(
