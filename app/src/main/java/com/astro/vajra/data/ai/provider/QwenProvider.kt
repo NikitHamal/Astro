@@ -98,20 +98,20 @@ companion object {
         val maxAttempts = 3
         var success = false
 
+        val fingerprint = QwenCookieGenerator.generateFingerprint()
+        val midtoken = QwenCookieGenerator.fetchMidtoken()
+
         while (attempt < maxAttempts && !success) {
             attempt++
-            var currentChatId = chatId ?: createNewChat(resolvedModel)
+            var currentChatId = chatId ?: createNewChat(resolvedModel, fingerprint, midtoken)
             if (chatId == null) chatId = currentChatId
 
             val payload = buildMsgPayload(currentChatId, resolvedModel, fullPrompt, parentId, featureConfig)
 
-            // Generate visitor credentials
-            val fingerprint = QwenCookieGenerator.generateFingerprint()
             val cookieMap = QwenCookieGenerator.generateCookies(fingerprint)
             val ssxmodItna = cookieMap["ssxmod_itna"] ?: ""
             val ssxmodItna2 = cookieMap["ssxmod_itna2"] ?: ""
             val bxUa = QwenCookieGenerator.generateBxUa(fingerprint)
-            val midtoken = QwenCookieGenerator.fetchMidtoken()
 
             val url = URL("$BASE_URL/api/v2/chat/completions?chat_id=$currentChatId")
             val connection = url.openConnection() as HttpURLConnection
@@ -189,6 +189,10 @@ companion object {
                         if (chunk.has("response.created")) {
                             val respId = chunk.optJSONObject("response.created")?.optString("response_id")
                             if (respId != null) capturedParentId = respId
+                        } else if (chunk.has("id") && !chunk.has("choices")) {
+                            val respId = chunk.optString("id", "")
+                            if (respId.isNotEmpty()) capturedParentId = respId
+                            continue
                         }
 
                         val choices = chunk.optJSONArray("choices") ?: continue
@@ -197,6 +201,7 @@ companion object {
                         val delta = choice.optJSONObject("delta") ?: continue
                         val phase = delta.optString("phase", "")
                         val content = delta.optString("content", "")
+                        val reasoningContent = delta.optString("reasoning_content", "")
                         val finishReasonStr = choice.optString("finish_reason", "")
 
                         val fcObj = delta.optJSONObject("function_call")
@@ -214,6 +219,12 @@ companion object {
                                 val cleanFull = stripToolCode(fullAnswerText.toString())
                                 emit(StreamEvent(type = "content", text = content, fullContent = cleanFull))
                             }
+                        }
+
+                        if (reasoningContent.isNotEmpty()) {
+                            fullThinkingText.append(reasoningContent)
+                            hasAnyContent = true
+                            emit(StreamEvent(type = "thinking", text = reasoningContent, fullThinking = fullThinkingText.toString()))
                         }
 
                         if (fcObj != null) {
@@ -343,13 +354,11 @@ companion object {
         }
     }.flowOn(Dispatchers.IO)
 
-    private suspend fun createNewChat(model: String): String = withContext(Dispatchers.IO) {
-        val fingerprint = QwenCookieGenerator.generateFingerprint()
+    private suspend fun createNewChat(model: String, fingerprint: String, midtoken: String?): String = withContext(Dispatchers.IO) {
         val cookieMap = QwenCookieGenerator.generateCookies(fingerprint)
         val ssxmodItna = cookieMap["ssxmod_itna"] ?: ""
         val ssxmodItna2 = cookieMap["ssxmod_itna2"] ?: ""
         val bxUa = QwenCookieGenerator.generateBxUa(fingerprint)
-        val midtoken = QwenCookieGenerator.fetchMidtoken()
 
         val url = URL("$BASE_URL/api/v2/chats/new")
         val connection = url.openConnection() as HttpURLConnection

@@ -16,6 +16,8 @@ import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import kotlinx.coroutines.delay
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -54,7 +56,8 @@ fun AiChatScreen(
     onSelectProvider: (String) -> Unit,
     onSelectModel: (String) -> Unit,
     onBack: () -> Unit,
-    onNewConversation: () -> Unit
+    onNewConversation: () -> Unit,
+    onDismissError: () -> Unit
 ) {
     val colors = AppTheme.current
     var inputText by remember { mutableStateOf(TextFieldValue("")) }
@@ -73,6 +76,8 @@ fun AiChatScreen(
     LaunchedEffect(error) {
         if (error != null) {
             showThinking = false
+            delay(8000L)
+            onDismissError()
         }
     }
 
@@ -115,7 +120,7 @@ fun AiChatScreen(
             )
         },
         bottomBar = {
-            Column(modifier = Modifier.background(colors.ScreenBackground)) {
+            Column(modifier = Modifier.background(colors.ScreenBackground).imePadding()) {
                 if (isLoading && !isStreaming) {
                     LinearProgressIndicator(
                         modifier = Modifier
@@ -276,9 +281,10 @@ fun AiChatScreen(
                 Snackbar(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(16.dp),
+                        .padding(16.dp)
+                        .clickable { onDismissError() },
                     containerColor = colors.ErrorColor,
-                    contentColor = colors.TextPrimary
+                    contentColor = colors.ButtonText
                 ) {
                     Text(errorMsg, fontFamily = PoppinsFontFamily, fontSize = 13.sp)
                 }
