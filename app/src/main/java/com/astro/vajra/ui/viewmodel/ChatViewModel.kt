@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.astro.vajra.data.ai.agent.AgentConfig
 import com.astro.vajra.data.ai.agent.AstroAgent
+import com.astro.vajra.data.ai.agent.AstroToolExecutor
 import com.astro.vajra.data.ai.provider.*
 import com.astro.vajra.data.repository.ChatMessage
 import com.astro.vajra.data.repository.Conversation
@@ -33,7 +34,8 @@ data class ChatUiState(
 class ChatViewModel @Inject constructor(
     private val agent: AstroAgent,
     private val conversationRepository: ConversationRepository,
-    private val qwenProvider: QwenProvider
+    private val qwenProvider: QwenProvider,
+    private val toolExecutor: AstroToolExecutor
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ChatUiState())
@@ -44,6 +46,7 @@ class ChatViewModel @Inject constructor(
 
     private val currentMessages = mutableListOf<ChatMessage>()
     private var currentConversationId: Long? = null
+    private var currentProfileId: Long? = null
 
     init {
         viewModelScope.launch {
@@ -59,6 +62,10 @@ class ChatViewModel @Inject constructor(
 
     fun selectModel(modelId: String) {
         _uiState.update { it.copy(modelId = modelId) }
+    }
+
+    fun setCurrentProfileId(profileId: Long?) {
+        currentProfileId = profileId
     }
 
     fun loadConversation(conversationId: Long) {
@@ -186,7 +193,8 @@ class ChatViewModel @Inject constructor(
                     providerId = _uiState.value.providerId,
                     model = _uiState.value.modelId,
                     existingQwenChatId = qwenChatId,
-                    existingQwenParentId = qwenParentId
+                    existingQwenParentId = qwenParentId,
+                    currentProfileId = currentProfileId
                 ).collect { event ->
                     handleStreamEvent(event)
                 }

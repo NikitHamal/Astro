@@ -1529,6 +1529,7 @@ fun AstroVajraNavigation(
                 if (conversationId > 0) {
                     chatViewModel.loadConversation(conversationId)
                 }
+                chatViewModel.setCurrentProfileId(selectedChartId)
             }
 
             AiChatScreen(
