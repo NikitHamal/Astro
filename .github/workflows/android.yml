@@ -57,13 +57,7 @@ jobs:
             -x lintVitalRelease \
             -x test
         env:
-          GRADLE_OPTS: >-
-            -Dorg.gradle.jvmargs="-Xmx3584m -XX:+UseParallelGC -XX:MaxMetaspaceSize=512m -XX:TieredStopAtLevel=1"
-            -Dorg.gradle.parallel=true
-            -Dorg.gradle.caching=true
-            -Dorg.gradle.configuration-cache=true
-            -Dkotlin.incremental=false
-            -Dkotlin.compiler.execution.strategy=in-process
+          GRADLE_OPTS: -Dorg.gradle.jvmargs="-Xmx3584m -XX:+UseParallelGC -XX:MaxMetaspaceSize=512m -XX:TieredStopAtLevel=1" -Dorg.gradle.parallel=true -Dorg.gradle.caching=true -Dorg.gradle.configuration-cache=true -Dkotlin.incremental=false -Dkotlin.compiler.execution.strategy=in-process
 
       - name: Set short SHA
         id: set_sha
