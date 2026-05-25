@@ -33,6 +33,7 @@ import com.astro.vajra.ui.theme.AppTheme
 import com.astro.vajra.ui.theme.NeoVedicTokens
 import com.astro.vajra.ui.theme.SpaceGroteskFamily
 import com.astro.vajra.ui.theme.PoppinsFontFamily
+import com.astro.vajra.ui.components.ThemedMarkdownText
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -464,13 +465,22 @@ private fun MessageBubble(
                 }
 
                 if (message.content.isNotBlank()) {
-                    Text(
-                        message.content,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = 14.sp,
-                        color = if (isUser) colors.TextPrimary else colors.TextPrimary,
-                        lineHeight = 20.sp
-                    )
+                    if (isUser) {
+                        Text(
+                            message.content,
+                            fontFamily = PoppinsFontFamily,
+                            fontSize = 14.sp,
+                            color = colors.TextPrimary,
+                            lineHeight = 20.sp
+                        )
+                    } else {
+                        ThemedMarkdownText(
+                            markdown = message.content,
+                            textColor = colors.TextPrimary,
+                            linkColor = colors.AccentGold,
+                            textSize = 14f
+                        )
+                    }
                 }
             }
         }
@@ -555,12 +565,11 @@ private fun StreamingBubble(
                 }
 
                 if (text.isNotBlank()) {
-                    Text(
-                        text,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = 14.sp,
-                        color = colors.TextPrimary,
-                        lineHeight = 20.sp
+                    ThemedMarkdownText(
+                        markdown = text,
+                        textColor = colors.TextPrimary,
+                        linkColor = colors.AccentGold,
+                        textSize = 14f
                     )
                 }
             }

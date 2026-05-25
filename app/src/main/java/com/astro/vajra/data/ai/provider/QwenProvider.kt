@@ -31,10 +31,15 @@ companion object {
         private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
 
         val MODELS = listOf(
-            ProviderModel("qwen3.6-plus", "Qwen 3.6 Plus", AiProvider.QWEN),
             ProviderModel("qwen3.7-max", "Qwen 3.7 Max", AiProvider.QWEN),
+            ProviderModel("qwen3.7-plus", "Qwen 3.7 Plus", AiProvider.QWEN),
             ProviderModel("qwen3.6-max-preview", "Qwen 3.6 Max Preview", AiProvider.QWEN),
-            ProviderModel("qwen3-235b", "Qwen 3 235B", AiProvider.QWEN)
+            ProviderModel("qwen3.6-plus", "Qwen 3.6 Plus", AiProvider.QWEN),
+            ProviderModel("qwen3.5-plus", "Qwen 3.5 Plus", AiProvider.QWEN),
+            ProviderModel("qwen3.5-omni-plus", "Qwen 3.5 Omni Plus", AiProvider.QWEN),
+            ProviderModel("qwen3-coder-plus", "Qwen 3 Coder Plus", AiProvider.QWEN),
+            ProviderModel("qwen3-235b-a22b", "Qwen 3 235B A22B", AiProvider.QWEN),
+            ProviderModel("qwq-32b", "Qwq 32B", AiProvider.QWEN)
         )
 
         private val TOOL_CALL_RE = Regex("""««TOOL_CALL»»\s*(\{[\s\S]+?\})\s*««/TOOL_CALL»»""", RegexOption.DOT_MATCHES_ALL)
@@ -259,28 +264,18 @@ companion object {
 
                         if (finishReasonStr.isNotEmpty()) {
                             val finalText = fullAnswerText.toString().trim()
-                            val finalThinking = fullThinkingText.toString().trim()
                             if (finalText.isNotEmpty()) {
                                 val cleaned = TOOL_RESULT_RE.replace(finalText, "").trim()
                                 val sourceText = cleaned.ifBlank { finalText }
-                                val (cleanContent, parsedCalls) = parseToolCallsFromText(sourceText)
+                                val (_, parsedCalls) = parseToolCallsFromText(sourceText)
                                 if (parsedCalls.isNotEmpty() || functionCallYielded) {
-                                    if (cleanContent.isNotEmpty()) {
-                                        emit(StreamEvent(type = "content", text = cleanContent, fullContent = cleanContent))
-                                    }
                                     parsedCalls.forEach { tc ->
                                         emit(StreamEvent(type = "tool_call", toolCall = tc))
                                     }
                                     emit(StreamEvent(type = "finish", finishReason = "tool_calls"))
-                                } else if (cleaned.isNotEmpty()) {
-                                    emit(StreamEvent(type = "content", text = cleaned, fullContent = cleaned))
-                                    emit(StreamEvent(type = "finish", finishReason = finishReasonStr.ifBlank { "stop" }))
                                 } else {
                                     emit(StreamEvent(type = "finish", finishReason = finishReasonStr.ifBlank { "stop" }))
                                 }
-                            } else if (finalThinking.isNotEmpty()) {
-                                emit(StreamEvent(type = "content", text = finalThinking, fullContent = finalThinking))
-                                emit(StreamEvent(type = "finish", finishReason = finishReasonStr.ifBlank { "stop" }))
                             } else if (functionCallYielded) {
                                 emit(StreamEvent(type = "finish", finishReason = "tool_calls"))
                             } else {
@@ -293,28 +288,18 @@ companion object {
 
                     if (!finishEventEmitted && hasAnyContent) {
                         val finalText = fullAnswerText.toString().trim()
-                        val finalThinking = fullThinkingText.toString().trim()
                         if (finalText.isNotEmpty()) {
                             val cleaned = TOOL_RESULT_RE.replace(finalText, "").trim()
                             val sourceText = cleaned.ifBlank { finalText }
-                            val (cleanContent, parsedCalls) = parseToolCallsFromText(sourceText)
+                            val (_, parsedCalls) = parseToolCallsFromText(sourceText)
                             if (parsedCalls.isNotEmpty() || functionCallYielded) {
-                                if (cleanContent.isNotEmpty()) {
-                                    emit(StreamEvent(type = "content", text = cleanContent, fullContent = cleanContent))
-                                }
                                 parsedCalls.forEach { tc ->
                                     emit(StreamEvent(type = "tool_call", toolCall = tc))
                                 }
                                 emit(StreamEvent(type = "finish", finishReason = "tool_calls"))
-                            } else if (cleaned.isNotEmpty()) {
-                                emit(StreamEvent(type = "content", text = cleaned, fullContent = cleaned))
-                                emit(StreamEvent(type = "finish", finishReason = "stop"))
                             } else {
                                 emit(StreamEvent(type = "finish", finishReason = "stop"))
                             }
-                        } else if (finalThinking.isNotEmpty()) {
-                            emit(StreamEvent(type = "content", text = finalThinking, fullContent = finalThinking))
-                            emit(StreamEvent(type = "finish", finishReason = "stop"))
                         } else if (functionCallYielded) {
                             emit(StreamEvent(type = "finish", finishReason = "tool_calls"))
                         } else {
@@ -443,10 +428,20 @@ companion object {
     }
 
     private fun resolveModel(model: String): String {
-        val modelLower = model.lowercase()
+        val m = model.lowercase()
         return when {
-            model.isEmpty() || modelLower.contains("plus") || modelLower.contains("flash") -> "qwen3.6-plus"
-            modelLower.contains("235b") || modelLower.contains("max") -> "qwen3.7-max"
+            m.isEmpty() || m == "qwen3.6-plus" -> "qwen3.6-plus"
+            m == "qwen3.7-max" -> "qwen3.7-max"
+            m == "qwen3.7-plus" -> "qwen3.7-plus"
+            m == "qwen3.6-max-preview" -> "qwen3.6-max-preview"
+            m == "qwen3.5-plus" -> "qwen3.5-plus"
+            m == "qwen3.5-omni-plus" -> "qwen3.5-omni-plus"
+            m == "qwen3-coder-plus" -> "qwen3-coder-plus"
+            m == "qwen3-235b-a22b" -> "qwen3-235b-a22b"
+            m == "qwq-32b" -> "qwq-32b"
+            m.contains("plus") || m.contains("flash") -> "qwen3.6-plus"
+            m.contains("235b") || m.contains("max") -> "qwen3.7-max"
+            m.contains("coder") -> "qwen3-coder-plus"
             else -> model
         }
     }
