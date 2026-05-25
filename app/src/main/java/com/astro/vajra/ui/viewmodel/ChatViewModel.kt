@@ -1,28 +1,27 @@
 package com.astro.vajra.ui.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.astro.vajra.data.ai.agent.AgentConfig
 import com.astro.vajra.data.ai.agent.AstroAgent
 import com.astro.vajra.data.ai.agent.AstroToolExecutor
 import com.astro.vajra.data.ai.provider.*
 import com.astro.vajra.data.repository.ChatMessage
 import com.astro.vajra.data.repository.Conversation
 import com.astro.vajra.data.repository.ConversationRepository
+import com.astro.vajra.service.AiChatService
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class ChatUiState(
     val messages: List<ChatMessage> = emptyList(),
-    val isLoading: Boolean = false,
-    val isStreaming: Boolean = false,
-    val streamingText: String = "",
-    val streamingThinking: String = "",
-    val currentToolCalls: List<ToolCall> = emptyList(),
-    val currentToolName: String? = null,
-    val currentToolResult: Any? = null,
+    val isProcessing: Boolean = false,
+    val processingStep: Int = 0,
+    val processingToolName: String? = null,
+    val processingStatus: String = "",
     val error: String? = null,
     val conversationId: Long? = null,
     val conversationTitle: String = "",
@@ -32,6 +31,7 @@ data class ChatUiState(
 
 @HiltViewModel
 class ChatViewModel @Inject constructor(
+    @ApplicationContext private val appContext: Context,
     private val agent: AstroAgent,
     private val conversationRepository: ConversationRepository,
     private val qwenProvider: QwenProvider,
@@ -47,6 +47,7 @@ class ChatViewModel @Inject constructor(
     private val currentMessages = mutableListOf<ChatMessage>()
     private var currentConversationId: Long? = null
     private var currentProfileId: Long? = null
+    private var activeJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -83,7 +84,8 @@ class ChatViewModel @Inject constructor(
                     messages = messages,
                     providerId = conversation.providerId,
                     modelId = conversation.model,
-                    error = null
+                    error = null,
+                    isProcessing = false
                 )
             }
 
@@ -94,9 +96,20 @@ class ChatViewModel @Inject constructor(
     }
 
     fun createNewConversation(title: String = "New Chat"): Long {
+        activeJob?.cancel()
         currentConversationId = null
         currentMessages.clear()
         qwenProvider.resetSession()
+
+        _uiState.update {
+            it.copy(
+                conversationId = null,
+                conversationTitle = title,
+                messages = emptyList(),
+                isProcessing = false,
+                error = null
+            )
+        }
 
         viewModelScope.launch {
             val id = conversationRepository.createConversation(
@@ -105,14 +118,7 @@ class ChatViewModel @Inject constructor(
                 model = _uiState.value.modelId
             )
             currentConversationId = id
-            _uiState.update {
-                it.copy(
-                    conversationId = id,
-                    conversationTitle = title,
-                    messages = emptyList(),
-                    error = null
-                )
-            }
+            _uiState.update { it.copy(conversationId = id) }
         }
 
         return 0L
@@ -138,6 +144,7 @@ class ChatViewModel @Inject constructor(
 
     fun sendMessage(text: String) {
         if (text.isBlank()) return
+        if (_uiState.value.isProcessing) return
 
         val userMessage = ChatMessage(
             id = 0,
@@ -155,20 +162,20 @@ class ChatViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 messages = currentMessages.toList(),
-                isLoading = true,
-                isStreaming = false,
-                streamingText = "",
-                streamingThinking = "",
-                currentToolCalls = emptyList(),
-                currentToolName = null,
-                currentToolResult = null,
+                isProcessing = true,
+                processingStep = 0,
+                processingToolName = null,
+                processingStatus = "Thinking...",
                 error = null
             )
         }
 
         saveMessage(userMessage)
 
-        viewModelScope.launch {
+        val startConvId = currentConversationId
+        AiChatService.start(appContext, startConvId ?: 0L)
+
+        activeJob = viewModelScope.launch {
             val aiMessages = currentMessages.map { msg ->
                 AiMessage(
                     role = msg.role,
@@ -188,6 +195,10 @@ class ChatViewModel @Inject constructor(
             } else null
 
             try {
+                var finalContent = ""
+                var finalThinking: String? = null
+                val finalToolCalls = mutableListOf<ToolCall>()
+
                 agent.runAgentStream(
                     messages = aiMessages,
                     providerId = _uiState.value.providerId,
@@ -196,151 +207,167 @@ class ChatViewModel @Inject constructor(
                     existingQwenParentId = qwenParentId,
                     currentProfileId = currentProfileId
                 ).collect { event ->
-                    handleStreamEvent(event)
+                    when (event.type) {
+                        "step" -> {
+                            val step = event.step ?: 0
+                            _uiState.update {
+                                it.copy(
+                                    processingStep = step,
+                                    processingStatus = "Step $step: Thinking..."
+                                )
+                            }
+                            AiChatService.progressState.value = AiChatService.ProgressState(
+                                isProcessing = true, step = step, statusText = "Step $step: Thinking..."
+                            )
+                            AiChatService.updateNotification(appContext, "Step $step: Thinking...")
+                        }
+                        "content" -> {
+                            finalContent = event.fullContent ?: (finalContent + (event.text ?: ""))
+                        }
+                        "thinking" -> {
+                            finalThinking = event.fullThinking ?: (finalThinking ?: "" + (event.text ?: ""))
+                        }
+                        "tool_call" -> {
+                            event.toolCall?.let { finalToolCalls.add(it) }
+                        }
+                        "tool_calls" -> {
+                            event.toolCalls?.let { finalToolCalls.clear(); finalToolCalls.addAll(it) }
+                        }
+                        "tool_executing" -> {
+                            val toolName = event.toolName ?: "tool"
+                            _uiState.update {
+                                it.copy(
+                                    processingToolName = toolName,
+                                    processingStatus = "Using: $toolName"
+                                )
+                            }
+                            AiChatService.progressState.value = AiChatService.ProgressState(
+                                isProcessing = true, step = _uiState.value.processingStep,
+                                currentToolName = toolName, statusText = "Using: $toolName"
+                            )
+                            AiChatService.updateNotification(appContext, "Using: $toolName")
+                        }
+                        "tool_result" -> {
+                            _uiState.update {
+                                it.copy(
+                                    processingToolName = null,
+                                    processingStatus = "Processing result..."
+                                )
+                            }
+                        }
+                        "finish" -> {
+                            _uiState.update {
+                                it.copy(processingStatus = "Finishing...")
+                            }
+                        }
+                        "error" -> {
+                            _uiState.update {
+                                it.copy(
+                                    isProcessing = false,
+                                    error = event.error
+                                )
+                            }
+                            AiChatService.stop(appContext)
+                        }
+                        "done" -> {
+                            val content = event.text?.takeIf { it.isNotBlank() }
+                                ?: finalContent.takeIf { it.isNotBlank() }
+                                ?: ""
+                            val thinking = event.thinking?.takeIf { it.isNotBlank() }
+                                ?: finalThinking?.takeIf { it.isNotBlank() }
+
+                            val assistantMessage = ChatMessage(
+                                id = 0,
+                                conversationId = currentConversationId ?: 0,
+                                role = "assistant",
+                                content = content,
+                                thinking = thinking,
+                                toolCalls = finalToolCalls.toList(),
+                                toolCallId = null,
+                                toolName = null,
+                                createdAt = System.currentTimeMillis()
+                            )
+                            currentMessages.add(assistantMessage)
+                            saveMessage(assistantMessage)
+
+                            for (tc in finalToolCalls) {
+                                val toolMessage = ChatMessage(
+                                    id = 0,
+                                    conversationId = currentConversationId ?: 0,
+                                    role = "tool",
+                                    content = "Tool ${tc.name} executed",
+                                    thinking = null,
+                                    toolCalls = emptyList(),
+                                    toolCallId = tc.id,
+                                    toolName = tc.name,
+                                    createdAt = System.currentTimeMillis()
+                                )
+                                currentMessages.add(toolMessage)
+                                saveMessage(toolMessage)
+                            }
+
+                            val title = if (currentMessages.firstOrNull()?.role == "user") {
+                                val firstUserMsg = currentMessages.first { it.role == "user" }.content
+                                if (firstUserMsg.length > 40) firstUserMsg.take(40) + "..." else firstUserMsg
+                            } else {
+                                _uiState.value.conversationTitle.ifBlank { "New Chat" }
+                            }
+
+                            currentConversationId?.let { id ->
+                                conversationRepository.updateConversation(
+                                    Conversation(
+                                        id = id,
+                                        title = title,
+                                        providerId = _uiState.value.providerId,
+                                        model = _uiState.value.modelId,
+                                        createdAt = 0,
+                                        updatedAt = System.currentTimeMillis(),
+                                        pinned = false,
+                                        qwenChatId = qwenProvider.getSessionInfo().first,
+                                        qwenParentId = qwenProvider.getSessionInfo().second
+                                    )
+                                )
+                            }
+
+                            _uiState.update {
+                                it.copy(
+                                    messages = currentMessages.toList(),
+                                    isProcessing = false,
+                                    processingStep = 0,
+                                    processingToolName = null,
+                                    processingStatus = "",
+                                    error = null,
+                                    conversationTitle = title
+                                )
+                            }
+                            AiChatService.stop(appContext)
+                        }
+                    }
                 }
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(
-                        isLoading = false,
-                        isStreaming = false,
+                        isProcessing = false,
                         error = "Error: ${e.message}"
                     )
                 }
+                AiChatService.stop(appContext)
             }
         }
     }
 
-    private fun handleStreamEvent(event: StreamEvent) {
-        when (event.type) {
-            "content" -> {
-                _uiState.update {
-                    it.copy(
-                        isStreaming = true,
-                        streamingText = event.fullContent ?: (it.streamingText + (event.text ?: "")),
-                        isLoading = false
-                    )
-                }
-            }
-            "thinking" -> {
-                _uiState.update {
-                    it.copy(
-                        streamingThinking = event.fullThinking ?: (it.streamingThinking + (event.text ?: ""))
-                    )
-                }
-            }
-            "tool_call" -> {
-                event.toolCall?.let { tc ->
-                    _uiState.update {
-                        it.copy(currentToolCalls = it.currentToolCalls + tc)
-                    }
-                }
-            }
-            "tool_calls" -> {
-                _uiState.update { it.copy(currentToolCalls = event.toolCalls ?: it.currentToolCalls) }
-            }
-            "tool_executing" -> {
-                _uiState.update { it.copy(currentToolName = event.toolName) }
-            }
-            "tool_result" -> {
-                _uiState.update {
-                    it.copy(
-                        currentToolResult = event.toolResult,
-                        currentToolName = null
-                    )
-                }
-            }
-            "step" -> {
-                _uiState.update { it.copy(isLoading = true) }
-            }
-            "finish" -> {
-                _uiState.update { it.copy(isStreaming = false) }
-            }
-            "error" -> {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        isStreaming = false,
-                        error = event.error
-                    )
-                }
-            }
-"done" -> {
-                val finalContent = event.text?.takeIf { it.isNotBlank() }
-                    ?: _uiState.value.streamingText.takeIf { it.isNotBlank() }
-                    ?: ""
-                val finalThinking = event.thinking?.takeIf { it.isNotBlank() } ?: _uiState.value.streamingThinking.ifBlank { null }
-
-                val assistantMessage = ChatMessage(
-                    id = 0,
-                    conversationId = currentConversationId ?: 0,
-                    role = "assistant",
-                    content = finalContent,
-                    thinking = finalThinking,
-                    toolCalls = _uiState.value.currentToolCalls,
-                    toolCallId = null,
-                    toolName = null,
-                    createdAt = System.currentTimeMillis()
-                )
-                currentMessages.add(assistantMessage)
-                saveMessage(assistantMessage)
-
-                for (tc in _uiState.value.currentToolCalls) {
-                    val toolMessage = ChatMessage(
-                        id = 0,
-                        conversationId = currentConversationId ?: 0,
-                        role = "tool",
-                        content = "Tool ${tc.name} executed",
-                        thinking = null,
-                        toolCalls = emptyList(),
-                        toolCallId = tc.id,
-                        toolName = tc.name,
-                        createdAt = System.currentTimeMillis()
-                    )
-                    currentMessages.add(toolMessage)
-                    saveMessage(toolMessage)
-                }
-
-                val title = if (currentMessages.firstOrNull()?.role == "user") {
-                    val firstUserMsg = currentMessages.first { it.role == "user" }.content
-                    if (firstUserMsg.length > 40) firstUserMsg.take(40) + "..." else firstUserMsg
-                } else {
-                    _uiState.value.conversationTitle.ifBlank { "New Chat" }
-                }
-
-                currentConversationId?.let { id ->
-                    viewModelScope.launch {
-                        conversationRepository.updateConversation(
-                            Conversation(
-                                id = id,
-                                title = title,
-                                providerId = _uiState.value.providerId,
-                                model = _uiState.value.modelId,
-                                createdAt = 0,
-                                updatedAt = System.currentTimeMillis(),
-                                pinned = false,
-                                qwenChatId = qwenProvider.getSessionInfo().first,
-                                qwenParentId = qwenProvider.getSessionInfo().second
-                            )
-                        )
-                    }
-                }
-
-                _uiState.update {
-                    it.copy(
-                        messages = currentMessages.toList(),
-                        isLoading = false,
-                        isStreaming = false,
-                        streamingText = "",
-                        streamingThinking = "",
-                        currentToolCalls = emptyList(),
-                        currentToolName = null,
-                        currentToolResult = null,
-                        error = null,
-                        conversationTitle = title
-                    )
-                }
-            }
+    fun cancelProcessing() {
+        activeJob?.cancel()
+        activeJob = null
+        _uiState.update {
+            it.copy(
+                isProcessing = false,
+                processingStep = 0,
+                processingToolName = null,
+                processingStatus = ""
+            )
         }
+        AiChatService.stop(appContext)
     }
 
     private fun saveMessage(message: ChatMessage) {
@@ -372,5 +399,11 @@ class ChatViewModel @Inject constructor(
 
     fun getAvailableModels(providerId: String): List<ProviderModel> {
         return ProviderRegistry.getInfo(providerId)?.models ?: emptyList()
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        activeJob?.cancel()
+        AiChatService.stop(appContext)
     }
 }

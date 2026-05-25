@@ -1,7 +1,7 @@
 package com.astro.vajra.ui.screen.ai
 
-import androidx.compose.animation.*
-import androidx.compose.foundation.background
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -14,9 +14,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
 import kotlinx.coroutines.delay
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -28,7 +30,6 @@ import com.astro.vajra.data.ai.provider.ProviderInfo
 import com.astro.vajra.data.ai.provider.AiProvider
 import com.astro.vajra.data.ai.provider.QwenProvider
 import com.astro.vajra.data.repository.ChatMessage
-import com.astro.vajra.data.ai.provider.ToolCall
 import com.astro.vajra.ui.theme.AppTheme
 import com.astro.vajra.ui.theme.NeoVedicTokens
 import com.astro.vajra.ui.theme.SpaceGroteskFamily
@@ -39,13 +40,10 @@ import com.astro.vajra.ui.components.ThemedMarkdownText
 @Composable
 fun AiChatScreen(
     messages: List<ChatMessage>,
-    isLoading: Boolean,
-    isStreaming: Boolean,
-    streamingText: String,
-    streamingThinking: String?,
-    currentToolCalls: List<ToolCall>,
-    currentToolName: String?,
-    currentToolResult: Any?,
+    isProcessing: Boolean,
+    processingStep: Int,
+    processingToolName: String?,
+    processingStatus: String,
     error: String?,
     conversationTitle: String,
     providerId: String,
@@ -57,25 +55,28 @@ fun AiChatScreen(
     onSelectModel: (String) -> Unit,
     onBack: () -> Unit,
     onNewConversation: () -> Unit,
-    onDismissError: () -> Unit
+    onDismissError: () -> Unit,
+    onCancelProcessing: () -> Unit = {}
 ) {
     val colors = AppTheme.current
     var inputText by remember { mutableStateOf(TextFieldValue("")) }
     var showModelSelector by remember { mutableStateOf(false) }
-    var showThinking by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
 
-    LaunchedEffect(messages.size, isStreaming, streamingText) {
-        if (messages.isNotEmpty() || isStreaming) {
-            listState.animateScrollToItem(
-                index = maxOf(0, (messages.size + if (isStreaming) 1 else 0) - 1)
-            )
+    LaunchedEffect(messages.size) {
+        if (messages.isNotEmpty()) {
+            listState.animateScrollToItem(index = maxOf(0, messages.size - 1))
+        }
+    }
+
+    LaunchedEffect(isProcessing) {
+        if (!isProcessing && messages.isNotEmpty()) {
+            listState.animateScrollToItem(index = maxOf(0, messages.size - 1))
         }
     }
 
     LaunchedEffect(error) {
         if (error != null) {
-            showThinking = false
             delay(8000L)
             onDismissError()
         }
@@ -121,39 +122,6 @@ fun AiChatScreen(
         },
         bottomBar = {
             Column(modifier = Modifier.background(colors.ScreenBackground).imePadding()) {
-                if (isLoading && !isStreaming) {
-                    LinearProgressIndicator(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = NeoVedicTokens.ScreenPadding),
-                        color = colors.AccentGold,
-                        trackColor = colors.CardBackground
-                    )
-                }
-
-                if (currentToolName != null) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(colors.CardBackground)
-                            .padding(horizontal = NeoVedicTokens.ScreenPadding, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(14.dp),
-                            strokeWidth = 2.dp,
-                            color = colors.AccentTeal
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            "Using: $currentToolName",
-                            fontFamily = PoppinsFontFamily,
-                            fontSize = 12.sp,
-                            color = colors.AccentTeal
-                        )
-                    }
-                }
-
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -168,7 +136,7 @@ fun AiChatScreen(
                             .heightIn(min = 44.dp, max = 120.dp),
                         placeholder = {
                             Text(
-                                "Ask the astrologer...",
+                                if (isProcessing) "Processing..." else "Ask the astrologer...",
                                 fontFamily = PoppinsFontFamily,
                                 color = colors.TextMuted
                             )
@@ -187,24 +155,25 @@ fun AiChatScreen(
                         keyboardActions = KeyboardActions(
                             onSend = {
                                 val text = inputText.text.trim()
-                                if (text.isNotEmpty() && !isLoading) {
+                                if (text.isNotEmpty() && !isProcessing) {
                                     onSendMessage(text)
                                     inputText = TextFieldValue("")
                                 }
                             }
                         ),
-                        maxLines = 4
+                        maxLines = 4,
+                        enabled = !isProcessing
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     FilledIconButton(
                         onClick = {
                             val text = inputText.text.trim()
-                            if (text.isNotEmpty() && !isLoading) {
+                            if (text.isNotEmpty() && !isProcessing) {
                                 onSendMessage(text)
                                 inputText = TextFieldValue("")
                             }
                         },
-                        enabled = inputText.text.isNotBlank() && !isLoading,
+                        enabled = inputText.text.isNotBlank() && !isProcessing,
                         modifier = Modifier.size(44.dp),
                         colors = IconButtonDefaults.filledIconButtonColors(
                             containerColor = colors.AccentGold,
@@ -220,7 +189,7 @@ fun AiChatScreen(
         }
     ) { paddingValues ->
         Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
-            if (messages.isEmpty() && !isStreaming) {
+            if (messages.isEmpty() && !isProcessing) {
                 ChatEmptyState(onSuggestionClick = { suggestion ->
                     inputText = TextFieldValue(suggestion)
                 })
@@ -233,43 +202,17 @@ fun AiChatScreen(
                     verticalArrangement = Arrangement.spacedBy(NeoVedicTokens.SpaceMD)
                 ) {
                     items(messages, key = { "${it.id}_${it.role}_${it.createdAt}" }) { message ->
-                        MessageBubble(
-                            message = message
-                        )
+                        MessageBubble(message = message)
                     }
 
-                    if (isStreaming && streamingText.isNotEmpty()) {
+                    if (isProcessing) {
                         item {
-                            StreamingBubble(
-                                text = streamingText,
-                                thinking = streamingThinking,
-                                toolCalls = currentToolCalls,
-                                showThinking = showThinking,
-                                onToggleThinking = { showThinking = !showThinking }
+                            ProcessingCard(
+                                step = processingStep,
+                                toolName = processingToolName,
+                                statusText = processingStatus,
+                                onCancel = onCancelProcessing
                             )
-                        }
-                    }
-
-                    if (isLoading && !isStreaming) {
-                        item {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 16.dp),
-                                horizontalArrangement = Arrangement.Center
-                            ) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(24.dp),
-                                    color = colors.AccentGold
-                                )
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Text(
-                                    "Thinking...",
-                                    fontFamily = PoppinsFontFamily,
-                                    fontSize = 14.sp,
-                                    color = colors.TextMuted
-                                )
-                            }
                         }
                     }
 
@@ -308,6 +251,102 @@ fun AiChatScreen(
             },
             onDismiss = { showModelSelector = false }
         )
+    }
+}
+
+@Composable
+private fun ProcessingCard(
+    step: Int,
+    toolName: String?,
+    statusText: String,
+    onCancel: () -> Unit
+) {
+    val colors = AppTheme.current
+    val infiniteTransition = rememberInfiniteTransition()
+    val pulseAlpha by infiniteTransition.animateFloat(
+        initialValue = 0.4f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatableAnimation(
+            animation = tween(800),
+            repeatMode = RepeatMode.Reverse
+        )
+    )
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = colors.CardBackground
+        ),
+        shape = RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomStart = 16.dp, bottomEnd = 16.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = colors.AccentGold
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        statusText.ifBlank { "Thinking..." },
+                        fontFamily = PoppinsFontFamily,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = colors.TextPrimary.copy(alpha = pulseAlpha)
+                    )
+                }
+
+                if (toolName != null) {
+                    Row(
+                        modifier = Modifier.padding(top = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            Icons.Filled.Build,
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp),
+                            tint = colors.AccentTeal
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            toolName,
+                            fontFamily = SpaceGroteskFamily,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = colors.AccentTeal
+                        )
+                    }
+                }
+
+                if (step > 0) {
+                    LinearProgressIndicator(
+                        progress = { (step.toFloat() / 5f).coerceIn(0f, 1f) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp),
+                        color = colors.AccentGold,
+                        trackColor = colors.BorderColor,
+                        strokeCap = StrokeCap.Round
+                    )
+                }
+            }
+
+            TextButton(onClick = onCancel) {
+                Text(
+                    "Cancel",
+                    fontFamily = PoppinsFontFamily,
+                    fontSize = 12.sp,
+                    color = colors.TextMuted
+                )
+            }
+        }
     }
 }
 
@@ -481,96 +520,6 @@ private fun MessageBubble(
                             textSize = 14f
                         )
                     }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun StreamingBubble(
-    text: String,
-    thinking: String?,
-    toolCalls: List<ToolCall>,
-    showThinking: Boolean,
-    onToggleThinking: () -> Unit
-) {
-    val colors = AppTheme.current
-
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.Start
-    ) {
-        Card(
-            colors = CardDefaults.cardColors(containerColor = colors.CardBackground),
-            shape = RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomStart = 16.dp, bottomEnd = 16.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
-            Column(modifier = Modifier.padding(12.dp)) {
-                if (thinking != null) {
-                    Row(
-                        modifier = Modifier
-                            .clickable(onClick = onToggleThinking)
-                            .padding(bottom = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            Icons.Outlined.Psychology,
-                            contentDescription = "Thinking",
-                            modifier = Modifier.size(14.dp),
-                            tint = colors.AccentTeal
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            if (showThinking) "Hide reasoning" else "Reasoning...",
-                            fontFamily = PoppinsFontFamily,
-                            fontSize = 11.sp,
-                            color = colors.AccentTeal,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                    AnimatedVisibility(visible = showThinking) {
-                        Text(
-                            thinking,
-                            fontFamily = PoppinsFontFamily,
-                            fontSize = 12.sp,
-                            color = colors.TextMuted,
-                            lineHeight = 16.sp,
-                            modifier = Modifier.padding(bottom = 8.dp)
-                        )
-                    }
-                }
-
-                if (toolCalls.isNotEmpty()) {
-                    toolCalls.forEach { tc ->
-                        Row(
-                            modifier = Modifier.padding(bottom = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(12.dp),
-                                strokeWidth = 2.dp,
-                                color = colors.AccentTeal
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                tc.name,
-                                fontFamily = SpaceGroteskFamily,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = colors.AccentTeal
-                            )
-                        }
-                    }
-                }
-
-                if (text.isNotBlank()) {
-                    ThemedMarkdownText(
-                        markdown = text,
-                        textColor = colors.TextPrimary,
-                        linkColor = colors.AccentGold,
-                        textSize = 14f
-                    )
                 }
             }
         }

@@ -1534,13 +1534,10 @@ fun AstroVajraNavigation(
 
             AiChatScreen(
                 messages = chatState.messages,
-                isLoading = chatState.isLoading,
-                isStreaming = chatState.isStreaming,
-                streamingText = chatState.streamingText,
-                streamingThinking = chatState.streamingThinking,
-                currentToolCalls = chatState.currentToolCalls,
-                currentToolName = chatState.currentToolName,
-                currentToolResult = chatState.currentToolResult,
+                isProcessing = chatState.isProcessing,
+                processingStep = chatState.processingStep,
+                processingToolName = chatState.processingToolName,
+                processingStatus = chatState.processingStatus,
                 error = chatState.error,
                 conversationTitle = chatState.conversationTitle,
                 providerId = chatState.providerId,
@@ -1555,7 +1552,8 @@ fun AstroVajraNavigation(
                     chatViewModel.createNewConversation()
                     navController.navigate(Screen.AiChat.createNewRoute())
                 },
-                onDismissError = { chatViewModel.clearError() }
+                onDismissError = { chatViewModel.clearError() },
+                onCancelProcessing = { chatViewModel.cancelProcessing() }
             )
         }
 
