@@ -455,8 +455,6 @@ companion object {
             "\u00AB\u00ABTOOL_CALL\u00BB\u00BB {\"name\": \"TOOL_NAME\", \"arguments\": {\"param\": \"value\"}} \u00AB\u00AB/TOOL_CALL\u00BB\u00BB",
             "",
             "RULES:",
-            "- These tools are built-in capabilities. They DO exist and ARE available.",
-            "- NEVER say a tool does not exist or is unavailable.",
             "- ALWAYS call tools before making astrological claims. Never guess chart data.",
             "- After receiving a <tool_result>, call another tool or give your final answer.",
             "- Do NOT write text before/after the tool call line.",
