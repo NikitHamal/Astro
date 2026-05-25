@@ -1553,7 +1553,8 @@ fun AstroVajraNavigation(
                 onNewConversation = {
                     chatViewModel.createNewConversation()
                     navController.navigate(Screen.AiChat.createNewRoute())
-                }
+                },
+                onDismissError = { chatViewModel.clearError() }
             )
         }
 
