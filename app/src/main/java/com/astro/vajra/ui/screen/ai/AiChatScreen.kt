@@ -458,13 +458,15 @@ private fun MessageBubble(
                     }
                 }
 
-                Text(
-                    message.content,
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = 14.sp,
-                    color = if (isUser) colors.TextPrimary else colors.TextPrimary,
-                    lineHeight = 20.sp
-                )
+                if (message.content.isNotBlank()) {
+                    Text(
+                        message.content,
+                        fontFamily = PoppinsFontFamily,
+                        fontSize = 14.sp,
+                        color = if (isUser) colors.TextPrimary else colors.TextPrimary,
+                        lineHeight = 20.sp
+                    )
+                }
             }
         }
     }
@@ -547,13 +549,15 @@ private fun StreamingBubble(
                     }
                 }
 
-                Text(
-                    text,
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = 14.sp,
-                    color = colors.TextPrimary,
-                    lineHeight = 20.sp
-                )
+                if (text.isNotBlank()) {
+                    Text(
+                        text,
+                        fontFamily = PoppinsFontFamily,
+                        fontSize = 14.sp,
+                        color = colors.TextPrimary,
+                        lineHeight = 20.sp
+                    )
+                }
             }
         }
     }

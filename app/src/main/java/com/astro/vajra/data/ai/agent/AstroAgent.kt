@@ -58,10 +58,11 @@ class AstroAgent @Inject constructor(
                     when (event.type) {
                         "content" -> {
                             streamedContent.append(event.text ?: "")
+                            val cleanStreaming = stripToolCode(streamedContent.toString())
                             emit(StreamEvent(
                                 type = "content",
                                 text = event.text,
-                                fullContent = streamedContent.toString()
+                                fullContent = cleanStreaming
                             ))
                         }
                         "thinking" -> {
@@ -89,15 +90,17 @@ class AstroAgent @Inject constructor(
                 return@flow
             }
 
-            val cleanContent = stripToolCode(streamedContent.toString())
-            val (parsedContent, parsedToolCalls) = parseToolCallsFromText(cleanContent)
+            val rawContent = streamedContent.toString()
+            val (parsedContent, parsedToolCalls) = parseToolCallsFromText(rawContent)
+            val cleanContent = stripToolCode(rawContent).trim()
 
             val finalToolCalls = if (parsedToolCalls.isNotEmpty()) parsedToolCalls else streamedToolCalls
 
             if (finalToolCalls.isEmpty()) {
+                val finalText = cleanContent.ifBlank { parsedContent.ifBlank { "" } }
                 emit(StreamEvent(
                     type = "done",
-                    text = cleanContent.trim(),
+                    text = finalText,
                     thinking = streamedThinking.toString().ifBlank { null }
                 ))
                 return@flow
@@ -105,7 +108,7 @@ class AstroAgent @Inject constructor(
 
             val assistantMessage = AiMessage(
                 role = "assistant",
-                content = cleanContent.trim(),
+                content = parsedContent.ifBlank { cleanContent },
                 toolCalls = finalToolCalls,
                 thinking = streamedThinking.toString().ifBlank { null }
             )
@@ -269,9 +272,10 @@ class AstroAgent @Inject constructor(
         cleaned = cleaned.replace(Regex("<tool_code>[\\s\\S]*?</tool_code>"), "")
         cleaned = cleaned.replace(Regex("<tool_code>[\\s\\S]*$"), "")
         cleaned = cleaned.replace("</tool_code>", "")
-        cleaned = cleaned.replace(Regex("\u00AB\u00ABTOOL_CALL\u00BB\u00BB\\s*\\{[\\s\\S]*?\\}\\s*\u00AB\u00AB/TOOL_CALL\u00BB\u00BB"), "")
-        cleaned = cleaned.replace(Regex("\u00AB\u00ABTOOL_CALL\u00BB\u00BB\\s*\\{[\\s\\S]*?\\}\\s*$"), "")
-        cleaned = cleaned.replace("\u00AB\u00AB/TOOL_CALL\u00BB\u00BB", "")
+        cleaned = cleaned.replace(Regex("""««TOOL_CALL»»\s*\{[\s\S]*?\}\s*««/TOOL_CALL»»"""), "")
+        cleaned = cleaned.replace(Regex("""««TOOL_CALL»»[\s\S]*?««/TOOL_CALL»»"""), "")
+        cleaned = cleaned.replace(Regex("""««TOOL_CALL»»\s*\{[\s\S]+$"""), "")
+        cleaned = cleaned.replace("««/TOOL_CALL»»", "")
         return cleaned.trim()
     }
 
@@ -279,9 +283,9 @@ class AstroAgent @Inject constructor(
         val toolCalls = mutableListOf<ToolCall>()
         var clean = text
 
-        val toolCallRe = Regex("\u00AB\u00ABTOOL_CALL\u00BB\u00BB\\s*(\\{.*?\\})\\s*\u00AB\u00AB/TOOL_CALL\u00BB\u00BB", RegexOption.DOT_MATCHES_ALL)
-        val toolCallOpenRe = Regex("\u00AB\u00ABTOOL_CALL\u00BB\u00BB\\s*(\\{.*?\\})\\s*$", RegexOption.MULTILINE)
-        val altToolCallRe = Regex("<tool_code>\\s*(\\{.*?\\})\\s*</tool_code>", RegexOption.DOT_MATCHES_ALL)
+        val toolCallRe = Regex("""««TOOL_CALL»»\s*(\{[\s\S]+?\})\s*««/TOOL_CALL»»""", RegexOption.DOT_MATCHES_ALL)
+        val toolCallOpenRe = Regex("""««TOOL_CALL»»\s*(\{[\s\S]+?\})\s*$""", RegexOption.MULTILINE)
+        val altToolCallRe = Regex("""<tool_code>\s*(\{[\s\S]+?\})\s*</tool_code>""", RegexOption.DOT_MATCHES_ALL)
 
         for (regex in listOf(toolCallRe, toolCallOpenRe, altToolCallRe)) {
             clean = regex.replace(clean, "")

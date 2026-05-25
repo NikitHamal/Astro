@@ -256,8 +256,10 @@ class ChatViewModel @Inject constructor(
                     )
                 }
             }
-            "done" -> {
-                val finalContent = event.text?.takeIf { it.isNotBlank() } ?: _uiState.value.streamingText
+"done" -> {
+                val finalContent = event.text?.takeIf { it.isNotBlank() }
+                    ?: _uiState.value.streamingText.takeIf { it.isNotBlank() }
+                    ?: ""
                 val finalThinking = event.thinking?.takeIf { it.isNotBlank() } ?: _uiState.value.streamingThinking.ifBlank { null }
 
                 val assistantMessage = ChatMessage(
