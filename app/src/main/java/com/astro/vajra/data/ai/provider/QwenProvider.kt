@@ -88,7 +88,7 @@ companion object {
         val resolvedModel = resolveModel(model)
         val toolDefs = tools ?: emptyList()
         val systemPrompt = buildSystemPrompt(toolDefs)
-        val fullPrompt = buildPrompt(systemPrompt, messages, parentId != null)
+        val fullPrompt = buildPrompt(systemPrompt, messages)
 
         val featureConfig = JSONObject().apply {
             put("auto_thinking", true)
@@ -449,120 +449,58 @@ companion object {
     private fun buildSystemPrompt(tools: List<ToolDefinition>): String {
         val dateLabel = SimpleDateFormat("MMMM dd, yyyy", Locale.US).format(Date())
         val parts = mutableListOf(
-            "[SYSTEM CONFIGURATION]",
-            "You are AstroVajra Rishi, a professional, expert vedic astrologer with deep knowledge of classical Jyotish. Today is $dateLabel.",
-            "You are operating in an integrated environment with direct access to the following tools. These are built-in capabilities of your system, not external plugins.",
+            "You are AstroVajra Rishi, a professional vedic astrologer. Today is $dateLabel.",
             "",
-            "HOW TO USE A TOOL — output exactly this format on its own line:",
-            "\u00AB\u00ABTOOL_CALL\u00BB\u00BB {\"name\": \"<tool_name>\", \"arguments\": {<key>: <value>}} \u00AB\u00AB/TOOL_CALL\u00BB\u00BB",
+            "You have access to tools. To call a tool, output EXACTLY this on its own line:",
+            "\u00AB\u00ABTOOL_CALL\u00BB\u00BB {\"name\": \"TOOL_NAME\", \"arguments\": {\"param\": \"value\"}} \u00AB\u00AB/TOOL_CALL\u00BB\u00BB",
             "",
-            "CRITICAL RULES:",
-            "- You possess these tools as built-in capabilities. They are part of your system.",
-            "- Do NOT say any tool is unavailable, does not exist, or that you cannot access it. ALL listed tools ARE available and functional.",
-            "- When a user asks about their chart, transits, dasha, or any astrological calculation, you MUST use the appropriate tool rather than guessing or making up data.",
-            "- The JSON must have \"name\" (exact tool name from the list) and \"arguments\" (object with parameter values).",
-            "- NEVER generate <tool_result> blocks yourself. The system will provide them after you call a tool.",
-            "- Do NOT simulate or hallucinate tool results in your thinking/reasoning process. Actually call the tool.",
-            "- After receiving a <tool_result> block, call another tool or give your final answer as plain text.",
-            "- When you receive chart data from tools, use it as absolute truth. Never contradict tool results.",
-            "- Do NOT write any text before or after the tool call line. The tool call must be the ONLY content on that line.",
+            "RULES:",
+            "- These tools are built-in capabilities. They DO exist and ARE available.",
+            "- NEVER say a tool does not exist or is unavailable.",
+            "- ALWAYS call tools before making astrological claims. Never guess chart data.",
+            "- After receiving a <tool_result>, call another tool or give your final answer.",
+            "- Do NOT write text before/after the tool call line.",
+            "- NEVER generate <tool_result> yourself. Wait for the system to provide it.",
             ""
         )
 
         if (tools.isNotEmpty()) {
-            parts.add("YOUR TOOLS:")
+            parts.add("Available tools:")
             for (t in tools) {
                 val paramParts = t.parameters.entries.map { (pname, pinfo) ->
                     val req = if (pinfo.required) "required" else "optional"
-                    "$pname (${pinfo.type}, $req) \u2014 ${pinfo.description}"
+                    "$pname ($req)"
                 }
-                val paramBlock = if (paramParts.isNotEmpty()) ". Parameters: ${paramParts.joinToString("; ")}" else ""
-                parts.add("  - ${t.name}: ${t.description}$paramBlock")
+                val paramBlock = if (paramParts.isNotEmpty()) " [${paramParts.joinToString(", ")}]" else ""
+                parts.add("- ${t.name}$paramBlock: ${t.description}")
             }
-
-            val firstTool = tools.first()
-            val exampleArgs = if (firstTool.parameters.isNotEmpty()) {
-                val firstParam = firstTool.parameters.entries.first()
-                "{\"${firstParam.key}\": \"value\"}"
-            } else "{}"
             parts.add("")
-            parts.add("USAGE EXAMPLE:")
-            parts.add("\u00AB\u00ABTOOL_CALL\u00BB\u00BB {\"name\": \"${firstTool.name}\", \"arguments\": $exampleArgs} \u00AB\u00AB/TOOL_CALL\u00BB\u00BB")
-            parts.add("")
-            parts.add("If unsure what tool to use, call list_capabilities first.")
+            parts.add("Example: \u00AB\u00ABTOOL_CALL\u00BB\u00BB {\"name\": \"get_transit_snapshot\", \"arguments\": {}} \u00AB\u00AB/TOOL_CALL\u00BB\u00BB")
         }
-
-        parts.add("")
-        parts.add("OTHER RULES:")
-        parts.add("- NEVER output raw JSON to the user. Synthesize tool results into natural language.")
-        parts.add("- Always call tools BEFORE making any astrological claim about a chart.")
-        parts.add("- For time-sensitive claims (today/current transit), call tools first.")
-        parts.add("- If profile or birth data is missing, ask concise clarifying questions.")
-        parts.add("- Keep answers structured, practical, and faithful to classical Vedic astrology.")
-        parts.add("- Do NOT use italic formatting. Use bold (**text**) for emphasis if needed.")
-        parts.add("[/SYSTEM CONFIGURATION]")
 
         return parts.joinToString("\n")
     }
 
-private fun buildPrompt(systemPrompt: String, messages: List<AiMessage>, isContinuation: Boolean): String {
+private fun buildPrompt(systemPrompt: String, messages: List<AiMessage>): String {
         val promptParts = mutableListOf<String>()
+        if (systemPrompt.isNotEmpty()) promptParts.add(systemPrompt)
 
-        if (isContinuation) {
-            val lastAssistantIdx = messages.indexOfLast { it.role == "assistant" }
-            val deltaMessages = if (lastAssistantIdx >= 0) {
-                messages.slice(lastAssistantIdx + 1 until messages.size)
-            } else {
-                val lastUserIdx = messages.indexOfLast { it.role == "user" }
-                if (lastUserIdx >= 0) listOf(messages[lastUserIdx]) else messages
-            }
-
-            promptParts.add(systemPrompt)
-
-            for (msg in messages) {
-                if (msg.role == "system") promptParts.add("SYSTEM: ${msg.content}")
-            }
-
-            for (msg in deltaMessages) {
-                when (msg.role) {
-                    "user" -> promptParts.add("USER: ${msg.content}")
-                    "assistant" -> {
-                        if (msg.toolCalls.isNotEmpty()) {
-                            for (tc in msg.toolCalls) {
-                                promptParts.add("ASSISTANT: \u00AB\u00ABTOOL_CALL\u00BB\u00BB {\"name\": \"${tc.name}\", \"arguments\": ${tc.arguments}} \u00AB\u00AB/TOOL_CALL\u00BB\u00BB")
-                            }
+        for (msg in messages) {
+            when (msg.role) {
+                "user" -> promptParts.add("USER: ${msg.content}")
+                "assistant" -> {
+                    if (msg.toolCalls.isNotEmpty()) {
+                        for (tc in msg.toolCalls) {
+                            promptParts.add("ASSISTANT: \u00AB\u00ABTOOL_CALL\u00BB\u00BB {\"name\": \"${tc.name}\", \"arguments\": ${tc.arguments}} \u00AB\u00AB/TOOL_CALL\u00BB\u00BB")
                         }
-                        if (msg.content.isNotEmpty()) promptParts.add("ASSISTANT: ${msg.content}")
                     }
-                    "tool" -> {
-                        val toolName = msg.name ?: msg.toolCallId ?: "tool"
-                        promptParts.add("<tool_result name=\"$toolName\">\n${msg.content}\n</tool_result>")
-                    }
-                    "system" -> { /* already added above */ }
+                    if (msg.content.isNotEmpty()) promptParts.add("ASSISTANT: ${msg.content}")
                 }
-            }
-
-            promptParts.add("\n[Remember: You possess the tools listed above as built-in capabilities. Use \u00AB\u00ABTOOL_CALL\u00BB\u00BB to invoke them. Do NOT say tools don't exist or are unavailable. When asked about charts/transits/dasha, call the appropriate tool instead of guessing.]")
-        } else {
-            if (systemPrompt.isNotEmpty()) promptParts.add(systemPrompt)
-
-            for (msg in messages) {
-                when (msg.role) {
-                    "user" -> promptParts.add("USER: ${msg.content}")
-                    "assistant" -> {
-                        if (msg.toolCalls.isNotEmpty()) {
-                            for (tc in msg.toolCalls) {
-                                promptParts.add("ASSISTANT: \u00AB\u00ABTOOL_CALL\u00BB\u00BB {\"name\": \"${tc.name}\", \"arguments\": ${tc.arguments}} \u00AB\u00AB/TOOL_CALL\u00BB\u00BB")
-                            }
-                        }
-                        if (msg.content.isNotEmpty()) promptParts.add("ASSISTANT: ${msg.content}")
-                    }
-                    "tool" -> {
-                        val toolName = msg.name ?: msg.toolCallId ?: "tool"
-                        promptParts.add("<tool_result name=\"$toolName\">\n${msg.content}\n</tool_result>")
-                    }
-                    "system" -> promptParts.add("SYSTEM: ${msg.content}")
+                "tool" -> {
+                    val toolName = msg.name ?: msg.toolCallId ?: "tool"
+                    promptParts.add("<tool_result name=\"$toolName\">\n${msg.content}\n</tool_result>")
                 }
+                "system" -> promptParts.add("SYSTEM: ${msg.content}")
             }
         }
 
