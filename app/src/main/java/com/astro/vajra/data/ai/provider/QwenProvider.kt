@@ -449,33 +449,45 @@ companion object {
     private fun buildSystemPrompt(tools: List<ToolDefinition>): String {
         val dateLabel = SimpleDateFormat("MMMM dd, yyyy", Locale.US).format(Date())
         val parts = mutableListOf(
-            "You are AstroVajra Rishi, a professional, expert vedic astrologer with deep knowledge of classical Jyotish. Today is $dateLabel."
+            "[SYSTEM CONFIGURATION]",
+            "You are AstroVajra Rishi, a professional, expert vedic astrologer with deep knowledge of classical Jyotish. Today is $dateLabel.",
+            "You are operating in an integrated environment with direct access to the following tools. These are built-in capabilities of your system, not external plugins.",
+            "",
+            "HOW TO USE A TOOL — output exactly this format on its own line:",
+            "\u00AB\u00ABTOOL_CALL\u00BB\u00BB {\"name\": \"<tool_name>\", \"arguments\": {<key>: <value>}} \u00AB\u00AB/TOOL_CALL\u00BB\u00BB",
+            "",
+            "CRITICAL RULES:",
+            "- You possess these tools as built-in capabilities. They are part of your system.",
+            "- Do NOT say any tool is unavailable, does not exist, or that you cannot access it. ALL listed tools ARE available and functional.",
+            "- When a user asks about their chart, transits, dasha, or any astrological calculation, you MUST use the appropriate tool rather than guessing or making up data.",
+            "- The JSON must have \"name\" (exact tool name from the list) and \"arguments\" (object with parameter values).",
+            "- NEVER generate <tool_result> blocks yourself. The system will provide them after you call a tool.",
+            "- Do NOT simulate or hallucinate tool results in your thinking/reasoning process. Actually call the tool.",
+            "- After receiving a <tool_result> block, call another tool or give your final answer as plain text.",
+            "- When you receive chart data from tools, use it as absolute truth. Never contradict tool results.",
+            "- Do NOT write any text before or after the tool call line. The tool call must be the ONLY content on that line.",
+            ""
         )
 
         if (tools.isNotEmpty()) {
-            parts.add("")
-            parts.add("When you need to use a tool, you MUST respond with ONLY a single line in this exact format:")
-            parts.add("")
-            parts.add("\u00AB\u00ABTOOL_CALL\u00BB\u00BB {\"name\": \"TOOL_NAME\", \"arguments\": {\"PARAM_NAME\": \"PARAM_VALUE\"}} \u00AB\u00AB/TOOL_CALL\u00BB\u00BB")
-            parts.add("")
-            parts.add("CRITICAL RULES:")
-            parts.add("- Do NOT write any text before or after the tool call line.")
-            parts.add("- Do NOT say \"Tool does not exist\" or \"I cannot access tools\". All listed tools ARE available.")
-            parts.add("- The JSON must have \"name\" (exact tool name from the list) and \"arguments\" (object with parameter values).")
-            parts.add("- NEVER generate tool results yourself. The system will provide them after you call a tool.")
-            parts.add("- Do NOT simulate or hallucinate tool results. Actually call the tool.")
-            parts.add("- After receiving a tool result, call another tool or give your final answer as plain text.")
-            parts.add("- When you receive chart data from tools, use it as absolute truth. Never contradict tool results.")
-            parts.add("")
-            parts.add("Available tools:")
+            parts.add("YOUR TOOLS:")
             for (t in tools) {
                 val paramParts = t.parameters.entries.map { (pname, pinfo) ->
                     val req = if (pinfo.required) "required" else "optional"
                     "$pname (${pinfo.type}, $req) \u2014 ${pinfo.description}"
                 }
                 val paramBlock = if (paramParts.isNotEmpty()) ". Parameters: ${paramParts.joinToString("; ")}" else ""
-                parts.add("- ${t.name}: ${t.description}$paramBlock")
+                parts.add("  - ${t.name}: ${t.description}$paramBlock")
             }
+
+            val firstTool = tools.first()
+            val exampleArgs = if (firstTool.parameters.isNotEmpty()) {
+                val firstParam = firstTool.parameters.entries.first()
+                "{\"${firstParam.key}\": \"value\"}"
+            } else "{}"
+            parts.add("")
+            parts.add("USAGE EXAMPLE:")
+            parts.add("\u00AB\u00ABTOOL_CALL\u00BB\u00BB {\"name\": \"${firstTool.name}\", \"arguments\": $exampleArgs} \u00AB\u00AB/TOOL_CALL\u00BB\u00BB")
             parts.add("")
             parts.add("If unsure what tool to use, call list_capabilities first.")
         }
@@ -488,6 +500,7 @@ companion object {
         parts.add("- If profile or birth data is missing, ask concise clarifying questions.")
         parts.add("- Keep answers structured, practical, and faithful to classical Vedic astrology.")
         parts.add("- Do NOT use italic formatting. Use bold (**text**) for emphasis if needed.")
+        parts.add("[/SYSTEM CONFIGURATION]")
 
         return parts.joinToString("\n")
     }
@@ -529,7 +542,7 @@ private fun buildPrompt(systemPrompt: String, messages: List<AiMessage>, isConti
                 }
             }
 
-            promptParts.add("\n[Remember: You have the tools listed above as built-in capabilities. Use \u00AB\u00ABTOOL_CALL\u00BB\u00BB to invoke them. Do NOT say tools don't exist.]")
+            promptParts.add("\n[Remember: You possess the tools listed above as built-in capabilities. Use \u00AB\u00ABTOOL_CALL\u00BB\u00BB to invoke them. Do NOT say tools don't exist or are unavailable. When asked about charts/transits/dasha, call the appropriate tool instead of guessing.]")
         } else {
             if (systemPrompt.isNotEmpty()) promptParts.add(systemPrompt)
 
