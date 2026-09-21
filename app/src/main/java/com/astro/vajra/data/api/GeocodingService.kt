@@ -216,9 +216,9 @@ class GeocodingService @Inject constructor(
                         try {
                             val detailsRequest = FetchPlaceRequest.builder(
                                 prediction.placeId,
-                                listOf(Place.Field.LAT_LNG)
+                                listOf(Place.Field.LOCATION)
                             ).setSessionToken(token).build()
-                            val latLng = awaitTask(client.fetchPlace(detailsRequest)).place.latLng
+                            val latLng = awaitTask(client.fetchPlace(detailsRequest)).place.location
                                 ?: return@async null
                             val full = prediction.getFullText(null).toString()
                             val parts = full.split(",").map { it.trim() }.filter { it.isNotBlank() }
