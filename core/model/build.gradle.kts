@@ -8,7 +8,7 @@ val swissEphJar = rootProject.file("app/libs/swisseph-2.00.00-01.jar")
 
 android {
     namespace = "com.astro.vajra.core.model"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         minSdk = 26
