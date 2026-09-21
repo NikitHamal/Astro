@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("com.google.devtools.ksp")
@@ -9,7 +11,7 @@ val swissEphJar = rootProject.file("app/libs/swisseph-2.00.00-01.jar")
 
 // Google Maps API key: CI secret env var first, then local.properties (both gitignored
 // in CI). Empty means Places stays disabled and Nominatim is used instead.
-val localProperties = java.util.Properties().apply {
+val localProperties = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
 }
 val mapsApiKey: String = providers.environmentVariable("MAPS_API_KEY")
