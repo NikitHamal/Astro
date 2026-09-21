@@ -40,7 +40,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.ripple.rememberRipple
+import androidx.compose.material3.ripple.rememberRipple
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -128,8 +128,7 @@ fun ProfileSwitcherBottomSheet(
             topStart = NeoVedicTokens.CardCornerRadius,
             topEnd = NeoVedicTokens.CardCornerRadius
         ),
-        dragHandle = { ProfileSwitcherDragHandle() },
-        windowInsets = WindowInsets(0.dp) // Handle insets manually for proper sizing
+        dragHandle = { ProfileSwitcherDragHandle() }
     ) {
         Column(
             modifier = Modifier
