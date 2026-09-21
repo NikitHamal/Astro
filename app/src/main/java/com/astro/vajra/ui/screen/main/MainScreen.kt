@@ -313,6 +313,7 @@ fun MainScreen(
                     }
                 }
             }
+            }
         }
     }
 
