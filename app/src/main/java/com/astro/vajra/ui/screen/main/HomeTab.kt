@@ -61,6 +61,11 @@ import com.astro.vajra.ui.theme.NeoVedicTokens
 import com.astro.vajra.ui.theme.PoppinsFontFamily
 import com.astro.vajra.ui.theme.SpaceGroteskFamily
 import com.astro.vajra.ui.components.common.vedicCornerMarkers
+import com.astro.vajra.ui.components.common.AppCard
+import com.astro.vajra.ui.components.common.BigThreeLine
+import com.astro.vajra.ui.components.common.EyebrowLabel
+import com.astro.vajra.ui.components.common.SerifHeadline
+import com.astro.vajra.core.model.ZodiacSign
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -175,6 +180,32 @@ fun HomeTab(
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(HomeDesignTokens.SectionSpacing)
     ) {
+        // Identity header — serif greeting + Big Three inline (glyph + sign)
+        item(key = "identity_header") {
+            val sunSign = remember(chart) {
+                chart.planetPositions.find { it.planet == Planet.SUN }?.sign
+                    ?: ZodiacSign.fromLongitude(chart.planetPositions.firstOrNull()?.longitude ?: 0.0)
+            }
+            val moonSign = remember(chart) {
+                chart.planetPositions.find { it.planet == Planet.MOON }?.sign ?: sunSign
+            }
+            val risingSign = remember(chart) { ZodiacSign.fromLongitude(chart.ascendant) }
+            AppCard(modifier = Modifier.padding(horizontal = HomeDesignTokens.ScreenPadding)) {
+                EyebrowLabel(text = homeLabelText("Today at a glance", language))
+                Spacer(modifier = Modifier.height(4.dp))
+                SerifHeadline(
+                    text = "Good day, ${chart.birthData.name}.",
+                    color = colors.TextPrimary
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                BigThreeLine(
+                    sun = sunSign.getLocalizedName(language),
+                    moon = moonSign.getLocalizedName(language),
+                    rising = risingSign.getLocalizedName(language)
+                )
+            }
+        }
+
         // Hero Section - Current Maha Dasha
         item(key = "hero_dasha") {
             HeroDashaCard(

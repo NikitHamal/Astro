@@ -25,72 +25,62 @@ import com.astro.vajra.data.localization.LocalLanguage
 // ============================================================================
 
 private val DarkColorScheme = darkColorScheme(
-    // Primary colors - Deep Indigo inverted for dark
-    primary = Color(0xFFE0E4EC),
-    onPrimary = Color(0xFF0F1018),
-    primaryContainer = Color(0xFF1E2030),
-    onPrimaryContainer = Color(0xFFE8EAEE),
+    // Editorial dark inversion: ink ground, white cards, grey body
+    primary = Color(0xFFFBFBFB),
+    onPrimary = Color(0xFF141414),
+    primaryContainer = Color(0xFF1E1E1E),
+    onPrimaryContainer = Color(0xFFFBFBFB),
 
-    // Secondary colors - Teal for accent
-    secondary = VedicTealLight,
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFF1A3040),
-    onSecondaryContainer = Color(0xFFA8D4E8),
+    secondary = MutedGrey,
+    onSecondary = Color(0xFF141414),
+    secondaryContainer = Color(0xFF252525),
+    onSecondaryContainer = Color(0xFFC9C9C9),
 
-    // Tertiary colors - Mars Red accent
-    tertiary = MarsRedLight,
-    onTertiary = Color.White,
-    tertiaryContainer = Color(0xFF3A1A1A),
-    onTertiaryContainer = Color(0xFFF8DADA),
+    tertiary = Color(0xFFE07070),
+    onTertiary = Color(0xFF141414),
+    tertiaryContainer = Color(0xFF2A1515),
+    onTertiaryContainer = Color(0xFFE8B8B8),
 
-    // Background & Surface - Deep Cosmic Night
     background = DarkVellum,
-    onBackground = Color(0xFFE8EAEE),
+    onBackground = Color(0xFFFBFBFB),
     surface = DarkPaper,
-    onSurface = Color(0xFFE8EAEE),
+    onSurface = Color(0xFFFBFBFB),
     surfaceVariant = DarkPaperHover,
-    onSurfaceVariant = Color(0xFFA0A4B0),
+    onSurfaceVariant = Color(0xFFA6A6A6),
 
-    // Outline
     outline = DarkBorderStrong,
-    outlineVariant = Color(0xFF303440),
+    outlineVariant = Color(0xFF3A3A3A),
 
-    // Inverse
     inverseSurface = Vellum,
     inverseOnSurface = CosmicIndigo,
     inversePrimary = CosmicIndigo,
 
-    // Error
-    error = Color(0xFFEF5350),
+    error = ErrorRed,
     onError = Color.White,
-    errorContainer = Color(0xFF3A1414),
-    onErrorContainer = Color(0xFFF8DADA),
+    errorContainer = Color(0xFF2A1515),
+    onErrorContainer = Color(0xFFE8B8B8),
 
-    // Surface tints
-    surfaceTint = Color(0xFFE0E4EC),
+    surfaceTint = Color(0xFFFBFBFB),
     scrim = Color(0xFF000000)
 )
 
 private val LightColorScheme = lightColorScheme(
-    // Primary colors - Deep Indigo as ink
+    // Editorial light: #f7f7f7 page, #141414 ink, #575657 body, #c7c7c7 hairline
     primary = CosmicIndigo,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFE8E9EE),
+    primaryContainer = ChipGrey,
     onPrimaryContainer = CosmicIndigo,
 
-    // Secondary colors - Teal accent
-    secondary = VedicTeal,
+    secondary = SlateMuted,
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFDCEAF0),
-    onSecondaryContainer = VedicTealDark,
+    secondaryContainer = ChipGrey,
+    onSecondaryContainer = CosmicIndigo,
 
-    // Tertiary colors - Mars Red
     tertiary = MarsRed,
     onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFF0DFDF),
+    tertiaryContainer = NegativeWash,
     onTertiaryContainer = MarsRedDark,
 
-    // Background & Surface - Clean Neutral
     background = Vellum,
     onBackground = CosmicIndigo,
     surface = Color.White,
@@ -98,22 +88,18 @@ private val LightColorScheme = lightColorScheme(
     surfaceVariant = PressedPaper,
     onSurfaceVariant = SlateMuted,
 
-    // Outline - Borders
     outline = BorderStrong,
     outlineVariant = BorderSubtle,
 
-    // Inverse
     inverseSurface = CosmicIndigo,
     inverseOnSurface = Color.White,
-    inversePrimary = Color(0xFFE0E4EC),
+    inversePrimary = Color(0xFFFBFBFB),
 
-    // Error
-    error = Color(0xFFC62828),
+    error = ErrorRed,
     onError = Color.White,
     errorContainer = Color(0xFFFDEAEA),
     onErrorContainer = Color(0xFF7F1D1D),
 
-    // Surface tints
     surfaceTint = CosmicIndigo,
     scrim = Color(0x40000000)
 )
