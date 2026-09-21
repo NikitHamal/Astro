@@ -342,8 +342,8 @@ private fun SummaryCard(result: RemediesResult) {
             .padding(16.dp)
             .vedicCornerMarkers(color = AppTheme.AccentPrimary, strokeWidth = 1.dp),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
         Column(
             modifier = Modifier.padding(20.dp)
@@ -506,8 +506,8 @@ private fun WeakPlanetsCard(weakPlanets: List<Planet>) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -598,8 +598,8 @@ private fun EssentialRemediesPreview(result: RemediesResult) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -703,8 +703,8 @@ private fun WeeklyRemedyScheduleCard(result: RemediesResult) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -808,8 +808,8 @@ private fun LifeAreaFocusCard(lifeAreaFocus: Map<LifeArea, List<Remedy>>) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
@@ -881,8 +881,8 @@ private fun GeneralRecommendationsCard(recommendations: List<String>) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         color = AppTheme.InfoColor.copy(alpha = 0.1f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.InfoColor.copy(alpha = 0.2f)),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.InfoColor.copy(alpha = 0.2f)),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1108,8 +1108,8 @@ private fun RemedyCard(
                 onClick = onExpand
             ),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -1451,8 +1451,8 @@ private fun PlanetAnalysisCard(analysis: PlanetaryAnalysis) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(

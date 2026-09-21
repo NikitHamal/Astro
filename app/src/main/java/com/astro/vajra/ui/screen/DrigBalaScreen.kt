@@ -258,7 +258,7 @@ private fun OverallScoreCard(analysis: DrigBalaCalculator.DrigBalaAnalysis) {
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier
@@ -410,7 +410,7 @@ private fun DrigBalaInsightsCard(analysis: DrigBalaCalculator.DrigBalaAnalysis) 
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -533,7 +533,7 @@ private fun AspectGroupCard(planet: Planet, aspects: List<DrigBalaCalculator.Asp
             .animateContentSize(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
@@ -695,7 +695,7 @@ private fun PlanetDrigBalaCard(planetBala: DrigBalaCalculator.PlanetDrigBala) {
             .animateContentSize(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
@@ -880,7 +880,7 @@ private fun HouseAspectCard(houseAspect: DrigBalaCalculator.HouseAspects) {
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Row(
             modifier = Modifier

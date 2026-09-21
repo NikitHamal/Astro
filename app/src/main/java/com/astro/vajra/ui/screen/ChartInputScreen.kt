@@ -60,6 +60,9 @@ import com.astro.vajra.ui.theme.PoppinsFontFamily
 import com.astro.vajra.ui.components.common.NeoVedicPageHeader
 import com.astro.vajra.ui.components.common.NeoVedicTextField
 import com.astro.vajra.ui.components.common.NeoVedicButton
+import com.astro.vajra.ui.components.common.AppCard
+import com.astro.vajra.ui.components.common.EyebrowLabel
+import com.astro.vajra.ui.components.common.SentenceField
 import com.astro.vajra.ui.theme.NeoVedicTokens
 import com.astro.vajra.ui.theme.NeoVedicFontSizes
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -221,6 +224,15 @@ fun ChartInputScreen(
             )
 
             Spacer(modifier = Modifier.height(28.dp))
+
+            SentenceSummary(
+                name = name,
+                location = locationLabel,
+                dateText = selectedDate.format(chartInputDateFormatter),
+                timeText = selectedTime.format(chartInputTimeFormatter)
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
 
             IdentitySection(
                 name = name,
@@ -525,6 +537,34 @@ private fun validateBirthDataInput(
 }
 
 @Composable
+private fun SentenceSummary(
+    name: String,
+    location: String,
+    dateText: String,
+    timeText: String
+) {
+    val colors = LocalAppThemeColors.current
+    AppCard {
+        EyebrowLabel(text = "YOUR SENTENCE")
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = buildString {
+                append(if (name.isBlank()) "I" else name)
+                append(" was born in ")
+                append(location.ifBlank { "a city" })
+                append(" on ")
+                append(dateText)
+                append(" at ")
+                append(timeText)
+                append(".")
+            },
+            style = MaterialTheme.typography.headlineSmall,
+            color = colors.TextPrimary
+        )
+    }
+}
+
+@Composable
 private fun IdentitySection(
     name: String,
     onNameChange: (String) -> Unit,
@@ -538,10 +578,13 @@ private fun IdentitySection(
         SectionTitle(stringResource(StringKey.INPUT_IDENTITY))
         Spacer(modifier = Modifier.height(12.dp))
 
-        NeoVedicTextField(
+        EyebrowLabel(text = stringResource(StringKey.INPUT_FULL_NAME))
+        Spacer(modifier = Modifier.height(4.dp))
+        SentenceField(
             value = name,
             onValueChange = onNameChange,
-            label = stringResource(StringKey.INPUT_FULL_NAME),
+            placeholder = stringResource(StringKey.INPUT_FULL_NAME),
+            modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { onFocusNext() })
         )
@@ -658,8 +701,8 @@ private fun DateSystemToggle(
     Surface(
         onClick = onToggle,
         shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
-        color = colors.ChipBackground,
-        border = BorderStroke(1.dp, colors.BorderColor)
+        color = Color.Transparent,
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, colors.BorderColor)
     ) {
         Row(
             modifier = Modifier.padding(2.dp),
@@ -836,10 +879,8 @@ private fun ChartTimePickerDialog(
             ) {
                 Text(
                     text = stringResource(StringKey.INPUT_SELECT_TIME),
-                    color = colors.TextSecondary,
-                    fontSize = NeoVedicFontSizes.S14,
-                    fontFamily = CinzelDecorativeFamily,
-                    fontWeight = FontWeight.Bold,
+                    color = colors.TextPrimary,
+                    style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 20.dp)
@@ -897,14 +938,10 @@ private fun ChartTimePickerDialog(
 
 @Composable
 private fun SectionTitle(title: String) {
-    val colors = LocalAppThemeColors.current
     Text(
         text = title,
-        fontSize = NeoVedicFontSizes.S16,
-        fontFamily = CinzelDecorativeFamily,
-        fontWeight = FontWeight.Bold,
-        color = colors.TextPrimary,
-        letterSpacing = 0.5.sp
+        style = MaterialTheme.typography.headlineSmall,
+        color = LocalAppThemeColors.current.TextPrimary
     )
 }
 
@@ -927,7 +964,7 @@ private fun DateTimeChip(
             ),
         shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
         color = colors.ChipBackground,
-        border = BorderStroke(1.dp, colors.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, colors.BorderColor)
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -936,9 +973,8 @@ private fun DateTimeChip(
             Text(
                 text = text,
                 color = colors.TextPrimary,
-                fontSize = NeoVedicFontSizes.S16,
-                fontWeight = FontWeight.Medium,
-                fontFamily = SpaceGroteskFamily
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Medium
             )
         }
     }
@@ -956,19 +992,18 @@ private fun GenderChip(
         onClick = onClick,
         modifier = modifier.height(40.dp),
         shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
-        color = if (isSelected) colors.AccentPrimary else colors.ChipBackground,
-        border = BorderStroke(1.dp, if (isSelected) colors.AccentPrimary else colors.BorderColor)
+        color = if (isSelected) colors.AccentPrimary else Color.Transparent,
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, if (isSelected) colors.AccentPrimary else colors.BorderColor)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp)
         ) {
             Text(
-                text = text,
+                text = text.uppercase(),
                 color = if (isSelected) colors.ButtonText else colors.TextPrimary,
-                fontSize = NeoVedicFontSizes.S12,
+                style = MaterialTheme.typography.labelMedium,
                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                fontFamily = SpaceGroteskFamily,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

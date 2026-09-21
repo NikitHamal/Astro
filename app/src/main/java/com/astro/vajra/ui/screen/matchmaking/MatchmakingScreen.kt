@@ -359,9 +359,9 @@ private fun EnhancedProfileSelectionSection(
             .fillMaxWidth()
             .padding(16.dp),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         shadowElevation = 0.dp,
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(
@@ -441,7 +441,7 @@ private fun EnhancedProfileSelectionSection(
                 Spacer(modifier = Modifier.height(16.dp))
                 Surface(
                     color = AppTheme.InfoColor.copy(alpha = 0.1f),
-                    shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+                    shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -491,9 +491,9 @@ private fun EnhancedProfileCard(
                 onClick = onClick
             ),
         color = if (chart != null) color.copy(alpha = 0.08f) else AppTheme.ChipBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         shadowElevation = 0.dp,
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier
@@ -574,8 +574,8 @@ private fun EnhancedCompatibilityScoreCard(
             .padding(16.dp)
             .vedicCornerMarkers(color = getRatingColor(result.rating)),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Box(
             modifier = Modifier
@@ -797,8 +797,8 @@ private fun OverviewSection(
                 .fillMaxWidth()
                 .padding(vertical = 8.dp),
             color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-            border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+            border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
         ) {
             Column(modifier = Modifier.padding(com.astro.vajra.ui.theme.NeoVedicTokens.ScreenPadding)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -926,8 +926,8 @@ private fun ProfileComparisonCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(com.astro.vajra.ui.theme.NeoVedicTokens.ScreenPadding)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -994,8 +994,8 @@ private fun SpecialConsiderationsCard(considerations: List<String>) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(com.astro.vajra.ui.theme.NeoVedicTokens.ScreenPadding)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1056,8 +1056,8 @@ private fun GunaSummaryHeader(result: MatchmakingResult) {
                 vertical = com.astro.vajra.ui.theme.NeoVedicTokens.SpaceXS
             ),
         color = AppTheme.AccentPrimary.copy(alpha = 0.1f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.AccentPrimary.copy(alpha = 0.2f)),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.AccentPrimary.copy(alpha = 0.2f)),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
     ) {
         Row(
             modifier = Modifier
@@ -1123,7 +1123,7 @@ private fun AnimatedGunaCard(
                 .padding(vertical = 8.dp),
             color = AppTheme.CardBackground,
             shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-            border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+            border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
         ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Row(
@@ -1274,8 +1274,8 @@ private fun DoshaSection(result: MatchmakingResult) {
                 .fillMaxWidth()
                 .padding(vertical = 8.dp),
             color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-            border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+            border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1307,7 +1307,7 @@ private fun DoshaSection(result: MatchmakingResult) {
 
                 Surface(
                     color = getManglikStatusColor(result.manglikCompatibilityLevel).copy(alpha = 0.12f),
-                    shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+                    shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -1356,7 +1356,7 @@ private fun EnhancedManglikPersonCard(
             .padding(vertical = 6.dp),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Row(
@@ -1482,7 +1482,7 @@ private fun NadiDoshaCard(result: MatchmakingResult) {
         color = if (hasNadiDosha) AppTheme.ErrorColor.copy(alpha = 0.06f)
                        else AppTheme.CardBackground,
         shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Row(
@@ -1588,7 +1588,7 @@ private fun BhakootDoshaCard(result: MatchmakingResult) {
         color = if (hasBhakootDosha) AppTheme.WarningColor.copy(alpha = 0.06f)
                        else AppTheme.CardBackground,
         shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Row(
@@ -1677,8 +1677,8 @@ private fun NakshatraSection(
                 .fillMaxWidth()
                 .padding(vertical = 8.dp),
             color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-            border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+            border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1759,7 +1759,7 @@ private fun RajjuAnalysisCard(result: MatchmakingResult) {
         color = if (hasRajjuDosha) AppTheme.ErrorColor.copy(alpha = 0.06f)
                        else AppTheme.CardBackground,
         shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Row(
@@ -1829,7 +1829,7 @@ private fun VedhaAnalysisCard(result: MatchmakingResult) {
         color = if (hasVedha) AppTheme.WarningColor.copy(alpha = 0.06f)
                        else AppTheme.CardBackground,
         shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Row(
@@ -1900,7 +1900,7 @@ private fun StreeDeerghCard(
             .padding(vertical = 6.dp),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1995,8 +1995,8 @@ private fun EnhancedRemediesSection(result: MatchmakingResult) {
                 .fillMaxWidth()
                 .padding(vertical = 8.dp),
             color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-            border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+            border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -2039,7 +2039,7 @@ private fun EnhancedRemediesSection(result: MatchmakingResult) {
 
         Surface(
             color = AppTheme.InfoColor.copy(alpha = 0.08f),
-            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
@@ -2354,7 +2354,6 @@ private fun getYoni(chart: VedicChart): String {
     // Use centralized VedicAstrologyUtils for consistent Yoni lookup
     return VedicAstrologyUtils.getYoniDisplayName(moonPosition.nakshatra, language)
 }
-
 
 
 

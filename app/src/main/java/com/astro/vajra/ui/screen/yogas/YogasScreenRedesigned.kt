@@ -255,7 +255,7 @@ private fun YogasSummaryCard(
         modifier = Modifier
             .fillMaxWidth()
             .vedicCornerMarkers(color = AppTheme.AccentGold),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         color = AppTheme.CardBackground,
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
     ) {
@@ -335,7 +335,7 @@ private fun YogasSummaryCard(
             // Overall strength bar
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
                 color = AppTheme.CardBackgroundElevated
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
@@ -576,7 +576,7 @@ private fun YogaCard(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = rememberRipple(color = categoryColor.copy(alpha = 0.3f))
             ) { onToggleExpand(!isExpanded) },
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         color = AppTheme.CardBackground,
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
     ) {
@@ -922,7 +922,7 @@ private fun DetailedAnalysisSummary(result: Any, onViewDeepAnalysis: () -> Unit)
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
         color = theme.CardBackgroundElevated,
-        border = androidx.compose.foundation.BorderStroke(1.dp, theme.AccentGold.copy(alpha = 0.15f))
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, theme.AccentGold.copy(alpha = 0.15f))
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
@@ -1053,7 +1053,6 @@ private fun getStrengthColor(strength: Double): Color {
         else -> theme.ErrorColor
     }
 }
-
 
 
 

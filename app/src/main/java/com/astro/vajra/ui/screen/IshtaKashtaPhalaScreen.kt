@@ -539,8 +539,8 @@ private fun PlanetPhalaCard(phala: IshtaKashtaPhalaCalculator.PlanetaryPhala) {
             .fillMaxWidth()
             .animateContentSize(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -812,7 +812,7 @@ private fun LifeAreaImpactSection(analysis: IshtaKashtaPhalaCalculator.IshtaKash
             modifier = Modifier.fillMaxWidth(),
             color = AppTheme.CardBackground,
             shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
-            border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+            border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -966,7 +966,7 @@ private fun PeriodPredictionSection(analysis: IshtaKashtaPhalaCalculator.IshtaKa
             modifier = Modifier.fillMaxWidth(),
             color = AppTheme.CardBackground,
             shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
-            border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+            border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -1121,7 +1121,7 @@ private fun RecommendationsSection(analysis: IshtaKashtaPhalaCalculator.IshtaKas
             modifier = Modifier.fillMaxWidth(),
             color = AppTheme.CardBackground,
             shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
-            border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+            border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(

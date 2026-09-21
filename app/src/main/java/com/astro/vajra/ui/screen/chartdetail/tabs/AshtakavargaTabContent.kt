@@ -129,7 +129,7 @@ fun AshtakavargaTabContent(chart: VedicChart) {
 private fun AshtakavargaSummaryCard(ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis) {
     Surface(
         modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
         color = ChartDetailColors.CardBackground
     ) {
@@ -263,7 +263,7 @@ private fun SarvashtakavargaCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
         color = ChartDetailColors.CardBackground
     ) {
@@ -434,7 +434,7 @@ private fun BhinnashtakavargaCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
         color = ChartDetailColors.CardBackground
     ) {
@@ -655,7 +655,7 @@ private fun InterpretationGuideCard(isExpanded: Boolean, onToggleExpand: (Boolea
 
     Surface(
         modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
         color = ChartDetailColors.CardBackground
     ) {
@@ -773,7 +773,6 @@ private fun GuideSection(
         }
     }
 }
-
 
 
 

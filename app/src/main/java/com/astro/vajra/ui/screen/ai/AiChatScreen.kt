@@ -405,7 +405,7 @@ private fun ChatEmptyState(onSuggestionClick: (String) -> Unit) {
                     contentColor = colors.TextSecondary,
                     containerColor = colors.CardBackground.copy(alpha = 0.5f)
                 ),
-                border = androidx.compose.foundation.BorderStroke(1.dp, colors.BorderColor)
+                border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, colors.BorderColor)
             ) {
                 Text(
                     suggestion,

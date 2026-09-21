@@ -276,7 +276,7 @@ private fun OverviewTab(
                     .vedicCornerMarkers(color = AppTheme.AccentGold),
                 shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
                 color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+                border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
             ) {
                 Column(modifier = Modifier.padding(NeoVedicTokens.ScreenPadding)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -344,7 +344,7 @@ private fun OverviewTab(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
                     color = AppTheme.CardBackground,
-                    border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+                    border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
                 ) {
                     Column(modifier = Modifier.padding(NeoVedicTokens.ScreenPadding)) {
                         Text(
@@ -586,7 +586,7 @@ private fun InterpretationTab(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
                 color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+                border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -622,7 +622,7 @@ private fun InterpretationTab(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
                 color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+                border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -658,7 +658,7 @@ private fun InterpretationTab(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
                 color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+                border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {

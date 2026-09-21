@@ -217,7 +217,7 @@ private fun AshtamangalaModeDisclosure(mode: AshtamangalaMode) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
         border = BorderStroke(NeoVedicTokens.ThinBorderWidth, AppTheme.BorderColor)
     ) {
         Row(
@@ -1717,7 +1717,6 @@ private val Icons.Outlined.Temple: ImageVector
 
 private val Icons.Outlined.TempleHindu: ImageVector
     get() = Icons.Outlined.Church // Fallback
-
 
 
 

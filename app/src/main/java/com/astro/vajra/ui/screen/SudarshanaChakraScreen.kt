@@ -225,7 +225,7 @@ private fun AgeSelector(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
     ) {
         Column(
@@ -409,7 +409,7 @@ private fun CurrentSignsCard(result: SudarshanaChakraResult) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.AccentPrimary.copy(alpha = 0.1f),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.AccentPrimary.copy(alpha = 0.2f))
     ) {
         Column(
@@ -522,7 +522,7 @@ private fun ChakraCard(
             .fillMaxWidth()
             .clickable { isExpanded = !isExpanded },
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
     ) {
         Column(
@@ -802,7 +802,7 @@ private fun ConvergenceCard(result: SudarshanaChakraResult) {
             AppTheme.SuccessColor.copy(alpha = 0.1f)
         else
             AppTheme.WarningColor.copy(alpha = 0.1f),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, if (synthesis.combinedStrengthScore >= 60) AppTheme.SuccessColor.copy(alpha = 0.2f) else AppTheme.WarningColor.copy(alpha = 0.2f))
     ) {
         Column(
@@ -931,7 +931,7 @@ private fun TimelineYearCard(
                 AppTheme.AccentPrimary.copy(alpha = 0.15f)
             else
                 AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
             border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, if (isCurrent) AppTheme.AccentPrimary.copy(alpha = 0.3f) else AppTheme.BorderColor)
         ) {
             Row(
@@ -1037,7 +1037,7 @@ private fun SynthesisContent(result: SudarshanaChakraResult) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardBackground,
-                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
                 border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
             ) {
                 Column(modifier = Modifier.padding(com.astro.vajra.ui.theme.NeoVedicTokens.ScreenPadding)) {
@@ -1063,7 +1063,7 @@ private fun SynthesisContent(result: SudarshanaChakraResult) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardBackground,
-                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
                 border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
@@ -1101,7 +1101,7 @@ private fun SynthesisContent(result: SudarshanaChakraResult) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.AccentPrimary.copy(alpha = 0.1f),
-                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
                 border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.AccentPrimary.copy(alpha = 0.2f))
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
@@ -1152,7 +1152,7 @@ private fun SynthesisContent(result: SudarshanaChakraResult) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     color = AppTheme.SuccessColor.copy(alpha = 0.1f),
-                    shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+                    shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
                     border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.SuccessColor.copy(alpha = 0.2f))
                 ) {
                     Column(modifier = Modifier.padding(20.dp)) {
@@ -1197,7 +1197,7 @@ private fun SynthesisContent(result: SudarshanaChakraResult) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardBackground,
-                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
                 border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
@@ -1373,7 +1373,6 @@ private fun resolveZoneId(timezone: String): ZoneId {
     return com.astro.vajra.util.TimezoneSanitizer.resolveZoneIdOrNull(timezone)
         ?: ZoneId.systemDefault()
 }
-
 
 
 

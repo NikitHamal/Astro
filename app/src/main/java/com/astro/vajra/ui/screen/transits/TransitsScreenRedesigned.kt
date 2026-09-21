@@ -316,7 +316,7 @@ private fun TransitPositionsMode(
             Surface(
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
                 color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+                border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
             ) {
                 Row(
                     modifier = Modifier
@@ -443,7 +443,7 @@ private fun TransitAspectsMode(analysis: TransitAnalyzer.TransitAnalysis) {
                 Surface(
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
                     color = AppTheme.CardBackground,
-                    border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+                    border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
                 ) {
                     Column(modifier = Modifier.padding(NeoVedicTokens.SpaceMD)) {
                         Row(

@@ -218,7 +218,7 @@ private fun KakshaSummaryCard(summary: com.astro.vajra.ui.viewmodel.KakshaSummar
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(
@@ -322,7 +322,7 @@ private fun KakshaPlanetCard(position: KakshaTransitCalculator.KakshaPlanetPosit
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -640,7 +640,7 @@ private fun KakshaChangeItem(change: KakshaTransitCalculator.KakshaChange, langu
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Row(
             modifier = Modifier.padding(12.dp),
@@ -727,8 +727,8 @@ private fun TimelineKakshaTab(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardBackground,
-                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
-                border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+                border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
             ) {
                 Row(
                     modifier = Modifier.padding(16.dp),
@@ -798,8 +798,8 @@ private fun FavorableKakshaTab(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardBackground,
-                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
-                border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+                border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {

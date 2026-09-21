@@ -261,7 +261,7 @@ private fun ArgalaOverviewTab(
             modifier = Modifier.fillMaxWidth(),
             color = AppTheme.CardBackground,
             shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
-            border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+            border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -316,7 +316,7 @@ private fun ArgalaOverviewTab(
             modifier = Modifier.fillMaxWidth(),
             color = AppTheme.CardElevated,
             shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
-            border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+            border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
@@ -441,7 +441,7 @@ private fun OverallArgalaCard(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Text(
@@ -589,7 +589,7 @@ private fun KarmaPatternCard(analysis: ArgalaAnalysis) {
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardElevated,
         shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -645,7 +645,7 @@ private fun SignificantArgalasCard(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
@@ -885,7 +885,7 @@ private fun HouseArgalaDetailCard(
                 ArgalaNature.MIXED -> AppTheme.InfoColor.copy(alpha = 0.08f)
             },
             shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
-            border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+            border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Row(
@@ -938,8 +938,8 @@ private fun HouseArgalaDetailCard(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardBackground,
-                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+                border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -976,8 +976,8 @@ private fun HouseArgalaDetailCard(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardElevated,
-                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+                border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1246,8 +1246,8 @@ private fun NetEffectCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1448,7 +1448,7 @@ private fun PlanetArgalaDetailCard(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(

@@ -271,7 +271,7 @@ private fun ShadbalaOverviewTab(
             modifier = Modifier.fillMaxWidth(),
             color = AppTheme.CardBackground,
             shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-            border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+            border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
         ) {
             Column(
                 modifier = Modifier.padding(24.dp),
@@ -374,7 +374,7 @@ private fun ShadbalaOverviewTab(
             modifier = Modifier.fillMaxWidth(),
             color = AppTheme.CardBackground,
             shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-            border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+            border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
         ) {
             Column(modifier = Modifier.padding(NeoVedicTokens.ScreenPadding)) {
                 Text(

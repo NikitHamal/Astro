@@ -389,7 +389,7 @@ private fun ApplicabilityStatusCard(result: AshtottariDashaResult) {
             .vedicCornerMarkers(color = statusColor),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier.padding(NeoVedicTokens.ScreenPadding)
@@ -452,7 +452,7 @@ private fun ConditionDetailsCard(result: AshtottariDashaResult) {
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier.padding(NeoVedicTokens.ScreenPadding)
@@ -556,7 +556,7 @@ private fun CurrentPeriodCard(
             .vedicCornerMarkers(color = AppTheme.AccentPrimary),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier.padding(NeoVedicTokens.ScreenPadding)
@@ -593,7 +593,7 @@ private fun CurrentPeriodCard(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.AccentPrimary.copy(alpha = 0.05f),
-                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
                 border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.ThinBorderWidth, AppTheme.AccentPrimary.copy(alpha = 0.2f))
             ) {
                 Row(
@@ -645,7 +645,7 @@ private fun CurrentPeriodCard(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     color = AppTheme.CardBackground,
-                    shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                    shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
                     border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.ThinBorderWidth, AppTheme.BorderColor)
                 ) {
                     Row(
@@ -751,7 +751,7 @@ private fun SystemInfoCard() {
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier.padding(NeoVedicTokens.ScreenPadding)
@@ -1090,7 +1090,7 @@ private fun InterpretationContent(result: AshtottariDashaResult) {
                     modifier = Modifier.fillMaxWidth(),
                     color = AppTheme.CardBackground,
                     shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-                    border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+                    border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
                 ) {
                     Column(modifier = Modifier.padding(NeoVedicTokens.ScreenPadding)) {
                         Text(
@@ -1132,7 +1132,7 @@ private fun InterpretationContent(result: AshtottariDashaResult) {
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardBackground,
                 shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-                border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+                border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
             ) {
                 Column(modifier = Modifier.padding(NeoVedicTokens.ScreenPadding)) {
                     Text(
@@ -1195,7 +1195,7 @@ private fun EffectsCard(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(NeoVedicTokens.ScreenPadding)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1249,7 +1249,7 @@ private fun RecommendationsCard(recommendations: List<String>) {
         modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.SuccessColor),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(NeoVedicTokens.ScreenPadding)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1364,7 +1364,6 @@ private fun resolveZoneId(timezone: String?): ZoneId {
     return com.astro.vajra.util.TimezoneSanitizer.resolveZoneIdOrNull(timezone)
         ?: ZoneId.systemDefault()
 }
-
 
 
 

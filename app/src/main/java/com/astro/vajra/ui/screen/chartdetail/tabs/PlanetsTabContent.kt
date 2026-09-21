@@ -219,7 +219,7 @@ private fun PlanetaryConditionsSummary(
             .vedicCornerMarkers(color = ChartDetailColors.AccentGold),
         onClick = onClick ?: {},
         enabled = onClick != null,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         color = ChartDetailColors.CardBackground,
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, com.astro.vajra.ui.theme.AppTheme.BorderColor)
     ) {
@@ -655,7 +655,6 @@ private fun TapForDetailsHint() {
         )
     }
 }
-
 
 
 

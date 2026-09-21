@@ -255,7 +255,7 @@ private fun BadhakaSthanaCard(analysis: BadhakaCalculator.BadhakaAnalysis) {
     Surface(
         modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = modalityColor, strokeWidth = 1.dp),
         color = modalityColor.copy(alpha = 0.1f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, modalityColor.copy(alpha = 0.2f)),
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, modalityColor.copy(alpha = 0.2f)),
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
         Column(
@@ -389,8 +389,8 @@ private fun BadhakaStatCard(
     Surface(
         modifier = modifier,
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
         Column(
             modifier = Modifier
@@ -422,8 +422,8 @@ private fun BadhakaInterpretationCard(analysis: BadhakaCalculator.BadhakaAnalysi
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -538,8 +538,8 @@ private fun BadhakaPlanetCard(
             .fillMaxWidth()
             .animateContentSize(),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -667,8 +667,8 @@ private fun ObstaclesSection(analysis: BadhakaCalculator.BadhakaAnalysis) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = AppTheme.CardBackground,
-            border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-            shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+            border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -711,8 +711,8 @@ private fun ObstaclesSection(analysis: BadhakaCalculator.BadhakaAnalysis) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+                border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
@@ -834,8 +834,8 @@ private fun BadhakaDashaSection(analysis: BadhakaCalculator.BadhakaAnalysis) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.SuccessColor.copy(alpha = 0.1f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.SuccessColor.copy(alpha = 0.2f)),
-                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+                border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.SuccessColor.copy(alpha = 0.2f)),
+                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
             ) {
                 Column(
                     modifier = Modifier
@@ -864,8 +864,8 @@ private fun BadhakaDashaSection(analysis: BadhakaCalculator.BadhakaAnalysis) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
@@ -963,8 +963,8 @@ private fun BadhakaRemediesSection(analysis: BadhakaCalculator.BadhakaAnalysis) 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
             ) {
                 Column(
                     modifier = Modifier
@@ -1015,8 +1015,8 @@ private fun BadhakaRemedyCard(remedy: BadhakaCalculator.BadhakaRemedy) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -1155,7 +1155,6 @@ private fun BadhakaInfoDialog(onDismiss: () -> Unit) {
         containerColor = AppTheme.CardBackground
     )
 }
-
 
 
 

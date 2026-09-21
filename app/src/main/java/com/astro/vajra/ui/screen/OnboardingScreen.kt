@@ -395,9 +395,9 @@ private fun FeatureCategory(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = colors.AccentGold, strokeWidth = 1.dp),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
         color = colors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, colors.BorderColor.copy(alpha = 0.5f))
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, colors.BorderColor.copy(alpha = 0.5f))
     ) {
         Row(
             modifier = Modifier
@@ -531,7 +531,7 @@ private fun LanguageOptionCardCompact(
         border = if (isSelected) {
             androidx.compose.foundation.BorderStroke(2.dp, colors.AccentGold)
         } else {
-            androidx.compose.foundation.BorderStroke(1.dp, colors.BorderColor)
+            androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, colors.BorderColor)
         }
     ) {
         Row(
@@ -697,7 +697,7 @@ private fun ThemeOptionCardCompact(
         border = if (isSelected) {
             androidx.compose.foundation.BorderStroke(2.dp, colors.AccentGold)
         } else {
-            androidx.compose.foundation.BorderStroke(1.dp, colors.BorderColor)
+            androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, colors.BorderColor)
         }
     ) {
         Column(
@@ -801,9 +801,9 @@ private fun ReadyPage(
         // Quick start info
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
             color = colors.CardBackground,
-            border = androidx.compose.foundation.BorderStroke(1.dp, colors.BorderColor.copy(alpha = 0.5f))
+            border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, colors.BorderColor.copy(alpha = 0.5f))
         ) {
             Column(
                 modifier = Modifier.padding(if (isSmallScreen) 16.dp else 20.dp),
@@ -894,7 +894,7 @@ private fun NavigationButtons(
                     .weight(1f)
                     .height(if (isSmallScreen) 44.dp else 52.dp),
                 shape = RoundedCornerShape(if (isSmallScreen) 22.dp else 26.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, colors.BorderColor),
+                border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, colors.BorderColor),
                 colors = ButtonDefaults.outlinedButtonColors(
                     contentColor = colors.TextPrimary
                 )
@@ -948,6 +948,5 @@ private fun NavigationButtons(
         }
     }
 }
-
 
 

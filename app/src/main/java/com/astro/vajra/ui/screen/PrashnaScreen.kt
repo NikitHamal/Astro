@@ -697,7 +697,7 @@ private fun AnalyzeButton(
             containerColor = AppTheme.AccentTeal,
             disabledContainerColor = AppTheme.AccentTeal.copy(alpha = 0.3f)
         ),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         enabled = enabled
     ) {
         Icon(
@@ -1572,7 +1572,7 @@ private fun TimingPredictionCard(timing: TimingPrediction) {
 
             Surface(
                 color = AppTheme.AccentTeal.copy(alpha = 0.15f),
-                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -1958,7 +1958,6 @@ private fun getMoonStrengthColor(strength: MoonStrength): Color {
         MoonStrength.AFFLICTED -> com.astro.vajra.ui.theme.MarsRed
     }
 }
-
 
 
 

@@ -54,6 +54,7 @@ import com.astro.vajra.ephemeris.DashaCalculator
 import com.astro.vajra.ephemeris.HoroscopeCalculator
 import com.astro.vajra.ui.theme.AppTheme
 import com.astro.vajra.ui.theme.CinzelDecorativeFamily
+import com.astro.vajra.ui.theme.CormorantGaramondFamily
 import com.astro.vajra.ui.theme.PoppinsFontFamily
 import com.astro.vajra.ui.theme.SpaceGroteskFamily
 import com.astro.vajra.ui.viewmodel.InsightsUiState
@@ -332,8 +333,8 @@ private fun PartialErrorBanner(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         color = AppTheme.WarningColor.copy(alpha = 0.15f),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(1.dp, AppTheme.WarningColor.copy(alpha = 0.3f)),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.WarningColor.copy(alpha = 0.3f)),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -391,8 +392,8 @@ private fun HoroscopeUnavailableCard(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(1.dp, AppTheme.BorderColor),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -405,7 +406,7 @@ private fun HoroscopeUnavailableCard(
             Box(
                 modifier = Modifier
                     .size(56.dp)
-                    .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+                    .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius))
                     .background(AppTheme.ChipBackground),
                 contentAlignment = Alignment.Center
             ) {
@@ -443,11 +444,11 @@ private fun HoroscopeUnavailableCard(
 
             OutlinedButton(
                 onClick = onRetry,
-                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
                 colors = ButtonDefaults.outlinedButtonColors(
                     contentColor = AppTheme.AccentPrimary
                 ),
-                border = BorderStroke(1.dp, AppTheme.AccentPrimary)
+                border = BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.AccentPrimary)
             ) {
                 Icon(
                     imageVector = Icons.Default.Refresh,
@@ -480,7 +481,7 @@ private fun InsightsErrorState(
             Box(
                 modifier = Modifier
                     .size(80.dp)
-                    .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+                    .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius))
                     .background(AppTheme.ErrorColor.copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
             ) {
@@ -497,7 +498,7 @@ private fun InsightsErrorState(
             Text(
                 text = stringResource(StringKey.ERROR_UNABLE_TO_LOAD),
                 style = MaterialTheme.typography.titleLarge,
-                fontFamily = CinzelDecorativeFamily,
+                fontFamily = CormorantGaramondFamily,
                 fontWeight = FontWeight.Bold,
                 color = AppTheme.TextPrimary
             )
@@ -517,11 +518,11 @@ private fun InsightsErrorState(
 
             OutlinedButton(
                 onClick = onRetry,
-                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
                 colors = ButtonDefaults.outlinedButtonColors(
                     contentColor = AppTheme.AccentPrimary
                 ),
-                border = BorderStroke(1.dp, AppTheme.AccentPrimary)
+                border = BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.AccentPrimary)
             ) {
                 Icon(
                     imageVector = Icons.Default.Refresh,
@@ -591,7 +592,7 @@ private fun ShimmerCard(brush: Brush, height: Dp) {
         modifier = Modifier
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+            .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius))
             .background(brush)
     )
 }
@@ -675,11 +676,11 @@ private fun PeriodSelectorItem(
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+            .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius))
             .border(
-                width = 1.dp,
+                width = com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth,
                 color = borderColor,
-                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
             )
             .background(backgroundColor)
             .clickable(
@@ -730,8 +731,8 @@ private fun DailyHoroscopeHeader(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(1.dp, AppTheme.BorderColor),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -756,11 +757,11 @@ private fun DailyHoroscopeHeader(
                 if (isTomorrow) {
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+                            .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ChipCornerRadius))
                             .border(
-                                width = 1.dp,
+                                width = com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth,
                                 color = AppTheme.AccentPrimary.copy(alpha = 0.4f),
-                                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+                                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
                             )
                             .background(AppTheme.AccentPrimary.copy(alpha = 0.08f))
                             .padding(horizontal = 8.dp, vertical = 4.dp)
@@ -782,7 +783,7 @@ private fun DailyHoroscopeHeader(
             // Theme title in Cinzel Decorative
             Text(
                 text = stringResource(horoscope.themeKey),
-                fontFamily = CinzelDecorativeFamily,
+                fontFamily = CormorantGaramondFamily,
                 fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S19,
                 fontWeight = FontWeight.Bold,
                 color = AppTheme.TextPrimary,
@@ -800,7 +801,7 @@ private fun DailyHoroscopeHeader(
                     text = buildAnnotatedString {
                         withStyle(
                             SpanStyle(
-                                fontFamily = CinzelDecorativeFamily,
+                                fontFamily = CormorantGaramondFamily,
                                 fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S40,
                                 fontWeight = FontWeight.Bold,
                                 color = AppTheme.AccentGold
@@ -852,11 +853,11 @@ private fun InfoChip(
 ) {
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+            .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ChipCornerRadius))
             .border(
-                width = 1.dp,
+                width = com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth,
                 color = AppTheme.BorderColor,
-                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
             )
             .background(AppTheme.ChipBackground)
             .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -901,8 +902,8 @@ private fun EnergyCard(overallEnergy: Int) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(1.dp, AppTheme.BorderColor),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -938,7 +939,7 @@ private fun EnergyCard(overallEnergy: Int) {
 
                 Text(
                     text = localizedScore,
-                    fontFamily = CinzelDecorativeFamily,
+                    fontFamily = CormorantGaramondFamily,
                     fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S21,
                     fontWeight = FontWeight.Bold,
                     color = energyColor
@@ -977,7 +978,7 @@ private fun EnergyDot(index: Int, isActive: Boolean) {
     Box(
         modifier = Modifier
             .size(20.dp)
-            .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+            .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius))
             .background(dotColor)
     )
 }
@@ -1048,8 +1049,8 @@ private fun LifeAreaCard(prediction: HoroscopeCalculator.LifeAreaPrediction) {
                 indication = null
             ) { expanded = !expanded },
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(1.dp, AppTheme.BorderColor),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -1061,7 +1062,7 @@ private fun LifeAreaCard(prediction: HoroscopeCalculator.LifeAreaPrediction) {
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+                        .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius))
                         .background(areaConfig.color.copy(alpha = 0.15f)),
                     contentAlignment = Alignment.Center
                 ) {
@@ -1108,11 +1109,11 @@ private fun LifeAreaCard(prediction: HoroscopeCalculator.LifeAreaPrediction) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+                            .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius))
                             .border(
-                                width = 1.dp,
+                                width = com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth,
                                 color = areaConfig.color.copy(alpha = 0.2f),
-                                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+                                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
                             )
                             .background(areaConfig.color.copy(alpha = 0.06f))
                             .padding(12.dp),
@@ -1196,8 +1197,8 @@ private fun LuckyElementsCard(lucky: HoroscopeCalculator.LuckyElements) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(1.dp, AppTheme.BorderColor),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -1238,11 +1239,11 @@ private fun LuckyElementsCard(lucky: HoroscopeCalculator.LuckyElements) {
 private fun LuckyElement(icon: ImageVector, label: String, value: String) {
     Column(
         modifier = Modifier
-            .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+            .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius))
             .border(
-                width = 1.dp,
+                width = com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth,
                 color = AppTheme.BorderColor,
-                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
             )
             .background(AppTheme.ChipBackground)
             .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -1284,8 +1285,8 @@ private fun RecommendationsCard(recommendations: List<StringKey>, cautions: List
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(1.dp, AppTheme.BorderColor),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -1373,8 +1374,8 @@ private fun AffirmationCard(affirmationKey: StringKey) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(1.dp, AppTheme.BorderColor),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -1440,8 +1441,8 @@ private fun WeeklyOverviewHeader(weekly: HoroscopeCalculator.WeeklyHoroscope) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(1.dp, AppTheme.BorderColor),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -1457,7 +1458,7 @@ private fun WeeklyOverviewHeader(weekly: HoroscopeCalculator.WeeklyHoroscope) {
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(weekly.weeklyThemeKey),
-                fontFamily = CinzelDecorativeFamily,
+                fontFamily = CormorantGaramondFamily,
                 fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S19,
                 fontWeight = FontWeight.Bold,
                 color = AppTheme.TextPrimary,
@@ -1482,8 +1483,8 @@ private fun WeeklyEnergyChart(dailyHighlights: List<HoroscopeCalculator.DailyHig
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(1.dp, AppTheme.BorderColor),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -1532,7 +1533,7 @@ private fun DailyEnergyBar(highlight: HoroscopeCalculator.DailyHighlight) {
             modifier = Modifier
                 .width(32.dp)
                 .height(80.dp)
-                .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+                .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius))
                 .background(AppTheme.ChipBackground),
             contentAlignment = Alignment.BottomCenter
         ) {
@@ -1540,7 +1541,7 @@ private fun DailyEnergyBar(highlight: HoroscopeCalculator.DailyHighlight) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .fillMaxHeight(animatedHeight)
-                    .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+                    .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius))
                     .background(barColor)
             )
         }
@@ -1595,8 +1596,8 @@ private fun KeyDateCard(keyDate: HoroscopeCalculator.KeyDate) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(1.dp, AppTheme.BorderColor),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -1607,13 +1608,13 @@ private fun KeyDateCard(keyDate: HoroscopeCalculator.KeyDate) {
             Box(
                 modifier = Modifier
                     .size(40.dp)
-                    .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+                    .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius))
                     .background(indicatorColor.copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = dayOfMonth,
-                    fontFamily = CinzelDecorativeFamily,
+                    fontFamily = CormorantGaramondFamily,
                     fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S16,
                     fontWeight = FontWeight.Bold,
                     color = indicatorColor
@@ -1700,8 +1701,8 @@ private fun WeeklyAreaCard(area: HoroscopeCalculator.LifeArea, prediction: Strin
                 indication = null
             ) { expanded = !expanded },
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(1.dp, AppTheme.BorderColor),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -1713,7 +1714,7 @@ private fun WeeklyAreaCard(area: HoroscopeCalculator.LifeArea, prediction: Strin
                 Box(
                     modifier = Modifier
                         .size(32.dp)
-                        .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+                        .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius))
                         .background(areaConfig.color.copy(alpha = 0.15f)),
                     contentAlignment = Alignment.Center
                 ) {
@@ -1765,8 +1766,8 @@ private fun WeeklyAdviceCard(advice: String) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(1.dp, AppTheme.BorderColor),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -1829,8 +1830,8 @@ private fun CurrentDashaCard(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(1.dp, AppTheme.BorderColor),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -1851,11 +1852,11 @@ private fun CurrentDashaCard(
 
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+                        .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius))
                         .border(
-                            width = 1.dp,
+                            width = com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth,
                             color = AppTheme.SuccessColor.copy(alpha = 0.4f),
-                            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+                            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
                         )
                         .background(AppTheme.SuccessColor.copy(alpha = 0.08f))
                         .padding(horizontal = 8.dp, vertical = 4.dp)
@@ -1945,7 +1946,7 @@ private fun PratyantardashaRow(pratyantardasha: DashaCalculator.Pratyantardasha)
         Box(
             modifier = Modifier
                 .size(20.dp)
-                .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+                .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius))
                 .background(planetColor.copy(alpha = 0.15f)),
             contentAlignment = Alignment.Center
         ) {
@@ -2003,9 +2004,9 @@ private fun DashaPeriodRow(
         Box(
             modifier = Modifier
                 .size(if (isPrimary) 44.dp else 36.dp)
-                .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+                .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius))
                 .background(planetColor.copy(alpha = 0.15f))
-                .border(width = 1.dp, color = planetColor, shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)),
+                .border(width = com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, color = planetColor, shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -2074,14 +2075,14 @@ private fun DashaProgressBar(
         modifier = Modifier
             .fillMaxWidth()
             .height(height.dp)
-            .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+            .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius))
             .background(AppTheme.ChipBackground)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth(animatedProgress)
                 .fillMaxHeight()
-                .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+                .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius))
                 .background(color)
         )
     }
@@ -2105,8 +2106,8 @@ private fun DashaTimelinePreview(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(1.dp, AppTheme.BorderColor),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -2126,11 +2127,11 @@ private fun DashaTimelinePreview(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+                        .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius))
                         .border(
-                            width = 1.dp,
+                            width = com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth,
                             color = AppTheme.BorderColor,
-                            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+                            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
                         )
                         .background(AppTheme.ChipBackground)
                         .padding(12.dp),
@@ -2194,13 +2195,13 @@ private fun UpcomingPeriodItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+            .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius))
             .then(
                 if (isFirst) Modifier
                     .border(
-                        width = 1.dp,
+                        width = com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth,
                         color = AppTheme.BorderColor,
-                        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+                        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
                     )
                     .background(AppTheme.ChipBackground)
                 else Modifier
@@ -2211,7 +2212,7 @@ private fun UpcomingPeriodItem(
         Box(
             modifier = Modifier
                 .size(32.dp)
-                .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+                .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius))
                 .background(planetColor.copy(alpha = 0.15f)),
             contentAlignment = Alignment.Center
         ) {
@@ -2292,8 +2293,8 @@ private fun TransitCard(influence: HoroscopeCalculator.PlanetaryInfluence) {
     Surface(
         modifier = Modifier.width(160.dp),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(1.dp, AppTheme.BorderColor),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -2306,7 +2307,7 @@ private fun TransitCard(influence: HoroscopeCalculator.PlanetaryInfluence) {
                 Box(
                     modifier = Modifier
                         .size(36.dp)
-                        .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+                        .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius))
                         .background(planetColor.copy(alpha = 0.15f)),
                     contentAlignment = Alignment.Center
                 ) {
@@ -2358,7 +2359,7 @@ private fun TransitCard(influence: HoroscopeCalculator.PlanetaryInfluence) {
                     Box(
                         modifier = Modifier
                             .size(6.dp)
-                            .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+                            .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius))
                             .background(
                                 if (index < strengthDots) trendColor else AppTheme.ChipBackground
                             )
@@ -2396,11 +2397,11 @@ private fun EmptyInsightsState(
             Box(
                 modifier = Modifier
                     .size(80.dp)
-                    .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
+                    .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius))
                     .border(
-                        width = 1.dp,
+                        width = com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth,
                         color = colors.BorderColor,
-                        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+                        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
                     )
                     .background(colors.ChipBackground),
                 contentAlignment = Alignment.Center
@@ -2417,7 +2418,7 @@ private fun EmptyInsightsState(
 
             Text(
                 text = stringResource(StringKey.SETTINGS_NO_PROFILE),
-                fontFamily = CinzelDecorativeFamily,
+                fontFamily = CormorantGaramondFamily,
                 fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S19,
                 fontWeight = FontWeight.Bold,
                 color = colors.TextPrimary,
@@ -2443,8 +2444,8 @@ private fun EmptyInsightsState(
                 modifier = Modifier
                     .height(52.dp)
                     .widthIn(min = 200.dp),
-                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                border = BorderStroke(1.dp, colors.AccentGold),
+                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+                border = BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, colors.AccentGold),
                 colors = ButtonDefaults.outlinedButtonColors(
                     contentColor = colors.AccentGold
                 ),

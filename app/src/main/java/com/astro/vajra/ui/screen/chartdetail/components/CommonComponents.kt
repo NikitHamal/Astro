@@ -213,7 +213,7 @@ fun ExpandableSectionCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
         color = ChartDetailColors.CardBackground,
         border = BorderStroke(
             NeoVedicTokens.BorderWidth,
@@ -288,7 +288,7 @@ fun SectionCard(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
         color = ChartDetailColors.CardBackground,
         border = BorderStroke(
             NeoVedicTokens.BorderWidth,
@@ -416,7 +416,6 @@ fun StyledDivider(
         modifier = modifier.padding(vertical = verticalPadding)
     )
 }
-
 
 
 

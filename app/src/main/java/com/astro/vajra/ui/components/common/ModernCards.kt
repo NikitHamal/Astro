@@ -134,15 +134,15 @@ fun ExpandableCard(
                             modifier = Modifier
                                 .size(40.dp)
                                 .background(
-                                    iconTint.copy(alpha = 0.15f),
-                                    CircleShape
+                                    AppTheme.ChipBackground,
+                                    RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
                                 ),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = it,
                                 contentDescription = null,
-                                tint = iconTint,
+                                tint = AppTheme.TextPrimary,
                                 modifier = Modifier.size(22.dp)
                             )
                         }
@@ -152,8 +152,7 @@ fun ExpandableCard(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = title,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
+                            style = MaterialTheme.typography.headlineSmall,
                             color = AppTheme.TextPrimary
                         )
                         subtitle?.let {
@@ -221,13 +220,16 @@ fun InfoCard(
             Box(
                 modifier = Modifier
                     .size(40.dp)
-                    .background(iconTint.copy(alpha = 0.15f), CircleShape),
+                    .background(
+                        AppTheme.ChipBackground,
+                        RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = iconTint,
+                    tint = AppTheme.TextPrimary,
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -237,9 +239,8 @@ fun InfoCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = AppTheme.TextMuted,
-                    fontWeight = FontWeight.Medium
+                    style = MaterialTheme.typography.labelMedium,
+                    color = AppTheme.TextMuted
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
@@ -379,7 +380,7 @@ fun StatCard(
 }
 
 /**
- * Highlight card with gradient background
+ * Highlight card: flat wash background + hairline. No gradients.
  */
 @Composable
 fun HighlightCard(
@@ -403,70 +404,59 @@ fun HighlightCard(
                 } else Modifier
             ),
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        color = Color.Transparent
+        color = primaryColor.copy(alpha = 0.08f),
+        border = androidx.compose.foundation.BorderStroke(
+            NeoVedicTokens.HairlineWidth,
+            AppTheme.BorderColor
+        )
     ) {
-        Box(
+        Row(
             modifier = Modifier
-                .background(
-                    brush = Brush.linearGradient(
-                        colors = listOf(
-                            primaryColor.copy(alpha = 0.15f),
-                            secondaryColor.copy(alpha = 0.08f)
-                        )
-                    )
-                )
-                .border(
-                    width = NeoVedicTokens.BorderWidth,
-                    color = primaryColor.copy(alpha = 0.2f),
-                    shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
-                )
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                icon?.let {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .background(primaryColor.copy(alpha = 0.2f), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = it,
-                            contentDescription = null,
-                            tint = primaryColor,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(14.dp))
-                }
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.TextPrimary
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppTheme.TextMuted
+            icon?.let {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .background(
+                            primaryColor.copy(alpha = 0.12f),
+                            RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = it,
+                        contentDescription = null,
+                        tint = AppTheme.TextPrimary,
+                        modifier = Modifier.size(24.dp)
                     )
                 }
-
-                trailingContent?.invoke()
+                Spacer(modifier = Modifier.width(14.dp))
             }
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = AppTheme.TextPrimary
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = AppTheme.TextMuted
+                )
+            }
+
+            trailingContent?.invoke()
         }
     }
 }
 
 /**
- * Section header with optional action
+ * Section header: serif title + `ACTION >` text link. No buttons.
  */
 @Composable
 fun SectionHeader(
@@ -479,13 +469,12 @@ fun SectionHeader(
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.Bottom
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.headlineSmall,
                 color = AppTheme.TextPrimary
             )
             subtitle?.let {
@@ -500,14 +489,13 @@ fun SectionHeader(
 
         if (actionText != null && onActionClick != null) {
             Text(
-                text = actionText,
+                text = "${actionText.uppercase()} >",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Medium,
-                color = AppTheme.AccentPrimary,
+                color = AppTheme.TextPrimary,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius))
                     .clickable(onClick = onActionClick)
-                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                    .padding(horizontal = 4.dp, vertical = 6.dp)
             )
         }
     }
