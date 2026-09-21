@@ -3,161 +3,203 @@ package com.astro.vajra.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // ============================================================================
-// NEO-VEDIC MINIMALIST COLOR SYSTEM
-// "Ethereal Vedic Grid" Design Language
-// Synchronized with AstroWeb design system
+// EDITORIAL REFERENCE PALETTE — "Anti-tech print pamphlet"
+// Source: design reference §4.1
+// Monochrome warm-grey ramp, no brand colour. Two 30%-opacity washes carry
+// positive/negative meaning as HIGHLIGHT BACKGROUNDS, never text colours.
 // ============================================================================
 
-// Primary Palette - Deep Indigo
-val CosmicIndigo = Color(0xFF1B1B2F)
-val CosmicIndigoLight = Color(0xFF2D3654)
-val CosmicIndigoDark = Color(0xFF0E0E1A)
+// Core ramp (light)
+val PagePaper = Color(0xFFF7F7F7)          // page background
+val PaperCard = Color(0xFFFBFBFB)          // card / raised surface
+val PaperWhite = Color(0xFFFFFFFF)         // forms, inputs
+val InkBlack = Color(0xFF141414)           // ink / dark surface / headings
+val SoftInk = Color(0xFF252525)        // inputs inside dark sections
+val BodyGrey = Color(0xFF575657)          // workhorse body text
+val MutedGrey = Color(0xFFA6A6A6)         // labels, secondary meta
+val HairlineGrey = Color(0xFFC7C7C7)      // signature 0.5px card outline
+val BorderAltGrey = Color(0xFFD6D6D6)     // input borders, dark-section borders
+val ChipGrey = Color(0xFFE8E8E8)          // inline span chips in cards
+val ErrorRed = Color(0xFFD0021B)         // error text, .red
+val FocusCyan = Color(0xFF03B2CB)     // third-party focus ring only
 
-// Background Palette - Clean Neutral
-val Vellum = Color(0xFFFAFAFA)
-val PressedPaper = Color(0xFFF0F1F3)
-val PaperHover = Color(0xFFE8E9EE)
-val PaperDark = Color(0xFFD8DAE0)
+// Semantic washes — 30% opacity HIGHLIGHT BACKGROUNDS (DESIGN.md §4.1)
+val NegativeWash = Color(0x4DF39090)       // rgba(243,144,144,.3) — negative/retrograde
+val PositiveWash = Color(0x4D90CAF3)      // rgba(144,202,243,.3) — positive/harmony
+val PaleYellowChip = Color(0xFFFDEFC6)
+val PaleGreenChip = Color(0xFFD9EAD3)
 
-// Accent - Vedic Gold
-val VedicGold = Color(0xFFC5A059)
-val VedicGoldLight = Color(0xFFD4B574)
-val VedicGoldDark = Color(0xFFA88840)
-val VedicGoldSubtle = Color(0x1AC5A059)
+// Perspective-grid canvas inks (DESIGN.md §4.6)
+val GridLine = Color(0x73E7E7E7)      // #e7e7e7 @45%
+val GridConverge = Color(0xD1E8E8E8)  // #e8e8e8 @82%
 
-// Accent Sub - Mars Red (Malefic indicators)
-val MarsRed = Color(0xFF8B3A3A)
+// Dark-mode inversion of the same ramp (app keeps type+grid, inverts surface)
+val DarkPage = Color(0xFF141414)
+val DarkCard = Color(0xFF1E1E1E)
+val DarkCardElevated = Color(0xFF252525)
+val DarkBodyGrey = Color(0xFFC9C9C9)
+val DarkMutedGrey = Color(0xFFA6A6A6)
+val DarkHairline = Color(0xFF3A3A3A)
+val DarkBorderAlt = Color(0xFF4A4A4A)
+val DarkChipGrey = Color(0xFF2A2A2A)
+
+// ============================================================================
+// BACKWARD-COMPAT MAPPING — old Neo-Vedic names -> Editorial ramp
+// Keeps ~100 existing screens compiling while the visual language changes.
+// ============================================================================
+
+// Primary Palette — ink replaces indigo
+val CosmicIndigo = InkBlack
+val CosmicIndigoLight = Color(0xFF2D2D2D)
+val CosmicIndigoDark = InkBlack
+
+// Background Palette — warm grey ramp
+val Vellum = PagePaper
+val PressedPaper = PaperCard
+val PaperHover = Color(0xFFF0F0F0)
+val PaperDark = BorderAltGrey
+
+// Accent — Editorial refuses a brand colour; gold becomes ink, kept for API compat
+val VedicGold = InkBlack
+val VedicGoldLight = Color(0xFF4A4A4A)
+val VedicGoldDark = InkBlack
+val VedicGoldSubtle = Color(0x14000000)
+
+// Mars Red -> Editorial error red
+val MarsRed = ErrorRed
 val MarsRedLight = Color(0xFFE07070)
-val MarsRedDark = Color(0xFF5A2222)
-val MarsRedSubtle = Color(0x0D8B3A3A)
+val MarsRedDark = Color(0xFF8A0A1B)
+val MarsRedSubtle = NegativeWash
 
-// Secondary Accent - Teal
-val VedicTeal = Color(0xFF2E5A6A)
-val VedicTealLight = Color(0xFF5DA0B8)
-val VedicTealDark = Color(0xFF1A3540)
+// Secondary Accent — neutralised to ink/grey
+val VedicTeal = InkBlack
+val VedicTealLight = MutedGrey
+val VedicTealDark = InkBlack
 
-// Muted Text - Slate
-val SlateMuted = Color(0xFF4A4A5A)
-val SlateLight = Color(0xFFA0A4B0)
-val SlateDark = Color(0xFF5A6070)
+// Muted Text
+val SlateMuted = BodyGrey
+val SlateLight = MutedGrey
+val SlateDark = BodyGrey
 
-// Border Color
-val BorderSubtle = Color(0xFFD8DAE0)
-val BorderStrong = Color(0xFFB8BAC0)
-
-// ============================================================================
-// DARK MODE PALETTE - Deep Cosmic Night
-// ============================================================================
-val DarkVellum = Color(0xFF0F1018)
-val DarkPaper = Color(0xFF181922)
-val DarkPaperHover = Color(0xFF222430)
-val DarkBorderSubtle = Color(0xFF303440)
-val DarkBorderStrong = Color(0xFF505468)
-val DarkSlateMuted = Color(0xFF7A7E8A)
+// Border Color — the signature hairline
+val BorderSubtle = HairlineGrey
+val BorderStrong = HairlineGrey
 
 // ============================================================================
-// FEATURE ACCENT TOKENS (paired bg/fg)
-// Synchronized with AstroWeb --color-orange-bg/fg etc.
+// DARK MODE PALETTE
 // ============================================================================
-val OrangeBg = Color(0xFFFEF3C7)
-val OrangeFg = Color(0xFF92400E)
-val PurpleBg = Color(0xFFEDE9FE)
-val PurpleFg = Color(0xFF5B21B6)
-val GreenBg = Color(0xFFD1FAE5)
-val GreenFg = Color(0xFF065F46)
-val BlueBg = Color(0xFFDBEAFE)
-val BlueFg = Color(0xFF1E40AF)
-val RedBg = Color(0xFFFEE2E2)
-val RedFg = Color(0xFF991B1B)
-val AmberBg = Color(0xFFFEF3C7)
-val AmberFg = Color(0xFF92400E)
-val TealBg = Color(0xFFCCFBF1)
-val TealFg = Color(0xFF115E59)
-val IndigoBg = Color(0xFFE0E7FF)
-val IndigoFg = Color(0xFF3730A3)
-val CyanBg = Color(0xFFCFFAFE)
-val CyanFg = Color(0xFF155E75)
-val PinkBg = Color(0xFFFCE7F3)
-val PinkFg = Color(0xFF9D174D)
-
-// Dark theme feature accent tokens
-val DarkOrangeBg = Color(0xFF3A2A0A)
-val DarkOrangeFg = Color(0xFFF0C060)
-val DarkPurpleBg = Color(0xFF2A1A4A)
-val DarkPurpleFg = Color(0xFFC0A0E0)
-val DarkGreenBg = Color(0xFF0A2A1A)
-val DarkGreenFg = Color(0xFFA0E8C0)
-val DarkBlueBg = Color(0xFF0A1A3A)
-val DarkBlueFg = Color(0xFF80B0E0)
-val DarkRedBg = Color(0xFF3A1414)
-val DarkRedFg = Color(0xFFF0A0A0)
-val DarkAmberBg = Color(0xFF3A2A0A)
-val DarkAmberFg = Color(0xFFF0C060)
-val DarkTealBg = Color(0xFF0A2A2A)
-val DarkTealFg = Color(0xFF80D0D0)
-val DarkIndigoBg = Color(0xFF1A1A4A)
-val DarkIndigoFg = Color(0xFFA0A0E0)
-val DarkCyanBg = Color(0xFF0A2A3A)
-val DarkCyanFg = Color(0xFF80C0E0)
-val DarkPinkBg = Color(0xFF3A1A2A)
-val DarkPinkFg = Color(0xFFE0A0C0)
+val DarkVellum = DarkPage
+val DarkPaper = DarkCard
+val DarkPaperHover = DarkCardElevated
+val DarkBorderSubtle = DarkHairline
+val DarkBorderStrong = DarkBorderAlt
+val DarkSlateMuted = DarkMutedGrey
 
 // ============================================================================
-// LEGACY COMPAT - Keep old names mapped to new palette
+// FEATURE ACCENT TOKENS — neutralised to washes + chip (no hue per Editorial)
+// Positive = blue wash, negative = red wash, neutral = chip grey.
+// Names kept for compat; values now monochrome.
+// ============================================================================
+val OrangeBg = PaleYellowChip
+val OrangeFg = InkBlack
+val PurpleBg = ChipGrey
+val PurpleFg = InkBlack
+val GreenBg = PaleGreenChip
+val GreenFg = InkBlack
+val BlueBg = Color(0x4D90CAF3)
+val BlueFg = InkBlack
+val RedBg = Color(0x4DF39090)
+val RedFg = ErrorRed
+val AmberBg = PaleYellowChip
+val AmberFg = InkBlack
+val TealBg = ChipGrey
+val TealFg = InkBlack
+val IndigoBg = ChipGrey
+val IndigoFg = InkBlack
+val CyanBg = Color(0x4D90CAF3)
+val CyanFg = InkBlack
+val PinkBg = Color(0x4DF39090)
+val PinkFg = InkBlack
+
+// Dark theme feature accent tokens — washes on dark
+val DarkOrangeBg = Color(0xFF2A2415)
+val DarkOrangeFg = Color(0xFFE8DCC0)
+val DarkPurpleBg = DarkChipGrey
+val DarkPurpleFg = DarkBodyGrey
+val DarkGreenBg = Color(0xFF16241A)
+val DarkGreenFg = Color(0xFFC8DCC8)
+val DarkBlueBg = Color(0xFF15202A)
+val DarkBlueFg = Color(0xFFB8D4E8)
+val DarkRedBg = Color(0xFF2A1515)
+val DarkRedFg = Color(0xFFE8B8B8)
+val DarkAmberBg = Color(0xFF2A2415)
+val DarkAmberFg = Color(0xFFE8DCC0)
+val DarkTealBg = DarkChipGrey
+val DarkTealFg = DarkBodyGrey
+val DarkIndigoBg = DarkChipGrey
+val DarkIndigoFg = DarkBodyGrey
+val DarkCyanBg = Color(0xFF15202A)
+val DarkCyanFg = Color(0xFFB8D4E8)
+val DarkPinkBg = Color(0xFF2A1515)
+val DarkPinkFg = Color(0xFFE8B8B8)
+
+// ============================================================================
+// LEGACY COMPAT
 // ============================================================================
 val PrimaryDark = CosmicIndigo
 val PrimaryLight = CosmicIndigoLight
-val PrimaryContainer = Color(0xFFE8E9EE)
+val PrimaryContainer = ChipGrey
 val OnPrimaryContainer = CosmicIndigo
 
 val SecondaryDark = VedicTeal
-val SecondaryLight = Color(0xFFDCEAF0)
-val SecondaryContainer = Color(0xFF1A3540)
-val OnSecondaryContainer = Color(0xFFA8D4E8)
+val SecondaryLight = ChipGrey
+val SecondaryContainer = Color(0xFF1A1A1A)
+val OnSecondaryContainer = Color(0xFFD8D8D8)
 
 val TertiaryDark = MarsRed
 val TertiaryLight = MarsRedLight
-val TertiaryContainer = Color(0xFFF0DFDF)
+val TertiaryContainer = NegativeWash
 val OnTertiaryContainer = MarsRedDark
 
 val BackgroundDark = DarkVellum
 val SurfaceDark = DarkPaper
 val SurfaceVariant = DarkPaperHover
-val SurfaceElevated = Color(0xFF252B3B)
-val SurfaceHighest = Color(0xFF2D3446)
+val SurfaceElevated = Color(0xFF252525)
+val SurfaceHighest = Color(0xFF2D2D2D)
 
-val OnBackgroundDark = Color(0xFFE8EAEE)
-val OnSurfaceDark = Color(0xFFE8EAEE)
-val OnSurfaceVariant = Color(0xFFA0A4B0)
+val OnBackgroundDark = Color(0xFFFBFBFB)
+val OnSurfaceDark = Color(0xFFFBFBFB)
+val OnSurfaceVariant = Color(0xFFA6A6A6)
 val TextMuted = SlateMuted
 val TextSubtle = SlateDark
 
 val OutlineDark = DarkBorderSubtle
-val OutlineVariant = Color(0xFF303440)
+val OutlineVariant = Color(0xFF3A3A3A)
 
 val ErrorDark = Color(0xFFEF5350)
-val ErrorContainer = Color(0xFF3A1414)
-val SuccessDark = Color(0xFFA0E8C0)
-val SuccessContainer = Color(0xFF0A2A1A)
-val WarningDark = Color(0xFFE8A317)
-val WarningContainer = Color(0xFF3A2A0A)
+val ErrorContainer = Color(0xFF2A1515)
+val SuccessDark = Color(0xFFA0D8A0)
+val SuccessContainer = Color(0xFF16241A)
+val WarningDark = Color(0xFFE8C060)
+val WarningContainer = Color(0xFF2A2415)
 
-// Chart-specific colors
+// Chart-specific colors — hairline SVG wheel (DESIGN.md §5.8: 36 paths/29 lines)
 val ChartBackground = PressedPaper
 val ChartBorder = CosmicIndigo
 val ChartHouseLine = CosmicIndigo
 val ChartPlanetText = CosmicIndigo
-val ChartAscendant = VedicGold
+val ChartAscendant = CosmicIndigo
 val ChartHouseNumber = SlateMuted
 val ChartRetrogradeIndicator = MarsRed
 
-// Planet-specific colors - Traditional Vedic associations
-val PlanetSun = Color(0xFFD2691E)
-val PlanetMoon = Color(0xFF8C8F96)
-val PlanetMars = Color(0xFFB85C5C)
-val PlanetMercury = Color(0xFF4A8B5E)
-val PlanetJupiter = Color(0xFFC5A059)
-val PlanetVenus = Color(0xFF9370DB)
-val PlanetSaturn = Color(0xFF4169E1)
-val PlanetRahu = Color(0xFF5C5C8A)
-val PlanetKetu = Color(0xFF8B6B5C)
+// Planet glyphs — rendered as monochrome Unicode inline in prose per Editorial
+// (DESIGN.md §5.8 / §10). Kept distinct only where calculation semantics need it.
+val PlanetSun = Color(0xFF141414)
+val PlanetMoon = Color(0xFF575657)
+val PlanetMars = Color(0xFF8A0A1B)
+val PlanetMercury = Color(0xFF3A3A3A)
+val PlanetJupiter = Color(0xFF141414)
+val PlanetVenus = Color(0xFF575657)
+val PlanetSaturn = Color(0xFF141414)
+val PlanetRahu = Color(0xFF575657)
+val PlanetKetu = Color(0xFF575657)

@@ -32,8 +32,9 @@ import com.astro.vajra.data.repository.SavedChart
 import com.astro.vajra.data.preferences.ThemeManager
 import com.astro.vajra.ui.components.ProfileHeaderRow
 import com.astro.vajra.ui.components.ProfileSwitcherBottomSheet
+import com.astro.vajra.ui.components.common.PerspectiveGridBackground
 import com.astro.vajra.ui.theme.AppTheme
-import com.astro.vajra.ui.theme.CinzelDecorativeFamily
+import com.astro.vajra.ui.theme.CormorantGaramondFamily
 import com.astro.vajra.ui.theme.NeoVedicTokens
 import com.astro.vajra.ui.theme.PoppinsFontFamily
 import com.astro.vajra.ui.theme.SpaceGroteskFamily
@@ -214,6 +215,7 @@ fun MainScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
+            PerspectiveGridBackground {
             Crossfade(
                 targetState = selectedTab,
                 label = "tab_crossfade"
@@ -350,7 +352,7 @@ fun MainScreen(
 }
 
 // ============================================================================
-// NEO-VEDIC TOP BAR
+// TOP BAR — 40px transparent, hairline rule
 // Flat parchment surface with app logo + logotype + profile switcher
 // Hairline bottom border, no elevation shadows
 // ============================================================================
@@ -377,7 +379,7 @@ private fun NeoVedicTopBar(
                     color = borderColor,
                     start = Offset(0f, size.height),
                     end = Offset(size.width, size.height),
-                    strokeWidth = NeoVedicTokens.BorderWidth.toPx()
+                    strokeWidth = NeoVedicTokens.HairlineWidth.toPx()
                 )
             }
     ) {
@@ -394,11 +396,11 @@ private fun NeoVedicTopBar(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "ASTROVAJRA",
-                    fontFamily = CinzelDecorativeFamily,
+                    text = "AstroVajra.",
+                    fontFamily = CormorantGaramondFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S17,
-                    letterSpacing = 2.sp,
+                    fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S22,
+                    letterSpacing = 0.sp,
                     color = colors.TextPrimary
                 )
             }
@@ -413,7 +415,7 @@ private fun NeoVedicTopBar(
 }
 
 // ============================================================================
-// NEO-VEDIC BOTTOM NAVIGATION
+// BOTTOM NAVIGATION — active by weight, hairline rule
 // Flat surface, hairline top border, Space Grotesk labels
 // Vedic Gold active indicator, no rounded corners
 // ============================================================================
@@ -438,7 +440,7 @@ private fun NeoVedicBottomNavigation(
                     color = borderColor,
                     start = Offset(0f, 0f),
                     end = Offset(size.width, 0f),
-                    strokeWidth = NeoVedicTokens.BorderWidth.toPx()
+                    strokeWidth = NeoVedicTokens.HairlineWidth.toPx()
                 )
             }
     ) {

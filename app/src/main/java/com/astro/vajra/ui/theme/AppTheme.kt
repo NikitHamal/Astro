@@ -122,43 +122,43 @@ data class AppThemeColors(
 // DARK THEME - Deep Cosmic Night (synchronized with AstroWeb .dark-theme)
 // ============================================================================
 val DarkAppThemeColors = AppThemeColors(
-    // Primary Background Colors
+    // Primary Background Colors — dark inversion of Editorial ramp
     ScreenBackground = DarkVellum,
-    CardBackground = DarkPaper,
-    CardBackgroundElevated = DarkPaperHover,
-    SurfaceColor = Color(0xFF1E2030),
+    CardBackground = PaperWhite,
+    CardBackgroundElevated = PaperWhite,
+    SurfaceColor = DarkVellum,
 
-    // Accent Colors
-    AccentPrimary = Color(0xFFE0E4EC),
-    AccentSecondary = VedicTealLight,
-    AccentGold = VedicGold,
-    AccentTeal = Color(0xFF5DA0B8),
+    // Accent Colors — monochrome: ink/white inversion on press (§5.2)
+    AccentPrimary = PaperCard,
+    AccentSecondary = MutedGrey,
+    AccentGold = PaperCard,
+    AccentTeal = MutedGrey,
 
     // Text Colors
-    TextPrimary = Color(0xFFE8EAEE),
-    TextSecondary = Color(0xFFA0A4B0),
+    TextPrimary = Color(0xFFFBFBFB),
+    TextSecondary = DarkBodyGrey,
     TextMuted = DarkSlateMuted,
-    TextSubtle = Color(0xFF505468),
+    TextSubtle = Color(0xFF6A6A6A),
 
-    // Border and Divider Colors
+    // Border and Divider Colors — hairlines
     BorderColor = DarkBorderStrong,
-    DividerColor = Color(0xFF303440),
+    DividerColor = Color(0xFF3A3A3A),
 
-    // Interactive Element Colors
-    ChipBackground = DarkPaperHover,
-    ChipBackgroundSelected = Color(0xFF303450),
-    ButtonBackground = VedicGold,
-    ButtonText = CosmicIndigoDark,
+    // Interactive Element Colors — full inversion on press, no tint
+    ChipBackground = DarkChipGrey,
+    ChipBackgroundSelected = Color(0xFF3A3A3A),
+    ButtonBackground = PaperCard,
+    ButtonText = InkBlack,
 
-    // Status Colors
-    SuccessColor = Color(0xFFA0E8C0),
-    WarningColor = Color(0xFFE8A317),
-    ErrorColor = Color(0xFFEF5350),
+    // Status Colors — washes carry meaning, type stays full contrast
+    SuccessColor = Color(0xFFA0D8A0),
+    WarningColor = Color(0xFFE8C060),
+    ErrorColor = ErrorRed,
     InfoColor = Color(0xFF8A9AB0),
 
-    // Chart-Specific Colors
+    // Chart-Specific Colors — hairline SVG wheel
     ChartBackground = DarkVellum,
-    ChartBorder = Color(0xFFE0E4EC),
+    ChartBorder = Color(0xFFFBFBFB),
 
     // Planet Colors
     PlanetSun = Color(0xFFD2691E),
@@ -171,20 +171,20 @@ val DarkAppThemeColors = AppThemeColors(
     PlanetRahu = Color(0xFF7A7AAF),
     PlanetKetu = Color(0xFFA08070),
 
-    // Navigation Colors
+    // Navigation Colors — active by weight, not colour (§8.1)
     NavBarBackground = DarkVellum,
-    NavItemSelected = VedicGold,
+    NavItemSelected = Color(0xFFFBFBFB),
     NavItemUnselected = DarkSlateMuted,
-    NavIndicator = Color(0x1AC5A059),
+    NavIndicator = Color(0x14FFFFFF),
 
     // Bottom Sheet Colors
-    BottomSheetBackground = DarkPaper,
+    BottomSheetBackground = DarkCard,
     BottomSheetHandle = DarkBorderStrong,
 
     // Prediction Card Colors
-    PredictionCardToday = DarkPaper,
-    PredictionCardTomorrow = DarkPaperHover,
-    PredictionCardWeekly = Color(0xFF222430),
+    PredictionCardToday = DarkCard,
+    PredictionCardTomorrow = DarkCardElevated,
+    PredictionCardWeekly = Color(0xFF222222),
 
     // Life Area Colors
     LifeAreaCareer = VedicGold,
@@ -217,8 +217,8 @@ val DarkAppThemeColors = AppThemeColors(
     PinkFg = DarkPinkFg,
 
     // Additional Colors
-    InputBackground = DarkPaper,
-    DialogBackground = DarkPaper,
+    InputBackground = SoftInk,
+    DialogBackground = DarkCard,
     ScrimColor = Color(0x80000000),
 
     // Is dark theme flag
@@ -229,41 +229,41 @@ val DarkAppThemeColors = AppThemeColors(
 // LIGHT THEME - Clean Neutral (synchronized with AstroWeb :root)
 // ============================================================================
 val LightAppThemeColors = AppThemeColors(
-    // Primary Background Colors
+    // Primary Background Colors — Editorial page + white app cards over grid (§8.1)
     ScreenBackground = Vellum,
     CardBackground = Color.White,
-    CardBackgroundElevated = Color(0xFFFAFAFA),
+    CardBackgroundElevated = Color.White,
     SurfaceColor = Vellum,
 
-    // Accent Colors
+    // Accent Colors — monochrome inversion
     AccentPrimary = CosmicIndigo,
-    AccentSecondary = VedicTeal,
-    AccentGold = VedicGold,
-    AccentTeal = VedicTeal,
+    AccentSecondary = SlateMuted,
+    AccentGold = CosmicIndigo,
+    AccentTeal = SlateMuted,
 
-    // Text Colors
+    // Text Colors — body #575657, headline #141414, muted #a6a6a6
     TextPrimary = CosmicIndigo,
     TextSecondary = SlateMuted,
-    TextMuted = SlateDark,
+    TextMuted = SlateLight,
     TextSubtle = SlateLight,
 
-    // Border and Divider Colors
+    // Border and Divider Colors — .5px hairline #c7c7c7
     BorderColor = BorderStrong,
     DividerColor = BorderSubtle,
 
-    // Interactive Element Colors
-    ChipBackground = PressedPaper,
-    ChipBackgroundSelected = Color(0xFFE8E9EE),
+    // Interactive Element Colors — full inversion #141414<->#fbfbfb (§5.2)
+    ChipBackground = ChipGrey,
+    ChipBackgroundSelected = InkBlack,
     ButtonBackground = CosmicIndigo,
     ButtonText = Color.White,
 
-    // Status Colors
-    SuccessColor = Color(0xFF065F46),
-    WarningColor = Color(0xFFB45309),
-    ErrorColor = Color(0xFFC62828),
-    InfoColor = Color(0xFF1E40AF),
+    // Status Colors — washes as highlight backgrounds, type at full contrast
+    SuccessColor = Color(0xFF2E6B34),
+    WarningColor = Color(0xFF8A5A00),
+    ErrorColor = ErrorRed,
+    InfoColor = BodyGrey,
 
-    // Chart-Specific Colors
+    // Chart-Specific Colors — hairline SVG wheel
     ChartBackground = PressedPaper,
     ChartBorder = CosmicIndigo,
 
@@ -278,20 +278,20 @@ val LightAppThemeColors = AppThemeColors(
     PlanetRahu = Color(0xFF5C5C8A),
     PlanetKetu = Color(0xFF8B6B5C),
 
-    // Navigation Colors
+    // Navigation Colors — active by weight not colour
     NavBarBackground = Vellum,
     NavItemSelected = CosmicIndigo,
-    NavItemUnselected = SlateDark,
-    NavIndicator = Color(0x1A1B1B2F),
+    NavItemUnselected = SlateLight,
+    NavIndicator = Color(0x14000000),
 
     // Bottom Sheet Colors
     BottomSheetBackground = Color.White,
     BottomSheetHandle = BorderStrong,
 
     // Prediction Card Colors
-    PredictionCardToday = PressedPaper,
-    PredictionCardTomorrow = Color(0xFFE8E9EE),
-    PredictionCardWeekly = Color(0xFFD8DAE0),
+    PredictionCardToday = Color.White,
+    PredictionCardTomorrow = PressedPaper,
+    PredictionCardWeekly = ChipGrey,
 
     // Life Area Colors
     LifeAreaCareer = VedicGoldDark,
