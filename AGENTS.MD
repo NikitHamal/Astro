@@ -24,7 +24,7 @@
 | Compose compiler | Automatic via `buildFeatures.compose` | Never set `kotlinCompilerExtensionVersion` or the compose plugin |
 | Serialization plugin | 2.2.10 | Matches AGP-embedded Kotlin; stdlib pinned to 2.2.10 in all modules |
 | `android.builtInKotlin` | unset (default `true`) | Deprecated flag; must not be set to `false` |
-| compileSdk / targetSdk | 36 / 36 | JDK 17 in CI (`actions/setup-java@v6`, Temurin) |
+| compileSdk / targetSdk | 37 / 36 | JDK 17 in CI (`actions/setup-java@v6`, Temurin) |
 | Compose BOM | 2026.09.00 | Hilt 2.60.1, Room 2.8.5, Places 5.3.0 |
 
 ## 3. Commands
