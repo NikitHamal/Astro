@@ -32,7 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Timeline
-import androidx.compose.material3.ripple.rememberRipple
+import androidx.compose.material3.ripple
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -697,7 +697,7 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
                         .fillMaxWidth()
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
-                            indication = rememberRipple(),
+                            indication = ripple(),
                             onClick = {
                                 expandedMahadashaKeys = if (isExpanded) {
                                     expandedMahadashaKeys - cardKey

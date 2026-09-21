@@ -40,7 +40,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.ripple.rememberRipple
+import androidx.compose.material3.ripple
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -382,7 +382,7 @@ private fun ProfileItem(
             .background(backgroundColor)
             .clickable(
                 interactionSource = interactionSource,
-                indication = rememberRipple(color = AppTheme.AccentPrimary.copy(alpha = 0.12f)),
+                indication = ripple(color = AppTheme.AccentPrimary.copy(alpha = 0.12f)),
                 onClick = onClick,
                 role = Role.Button
             )
@@ -553,7 +553,7 @@ private fun AddNewChartButton(onClick: () -> Unit) {
             .fillMaxWidth()
             .clickable(
                 interactionSource = interactionSource,
-                indication = rememberRipple(color = AppTheme.AccentPrimary.copy(alpha = 0.12f)),
+                indication = ripple(color = AppTheme.AccentPrimary.copy(alpha = 0.12f)),
                 onClick = onClick,
                 role = Role.Button
             )
@@ -619,7 +619,7 @@ fun ProfileHeaderRow(
             .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius))
             .clickable(
                 interactionSource = interactionSource,
-                indication = rememberRipple(
+                indication = ripple(
                     bounded = true,
                     color = AppTheme.AccentPrimary.copy(alpha = 0.1f)
                 ),

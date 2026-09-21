@@ -41,7 +41,7 @@ import androidx.compose.material.icons.outlined.PersonOff
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Timeline
-import androidx.compose.material3.ripple.rememberRipple
+import androidx.compose.material3.ripple
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -985,7 +985,7 @@ private fun YoginiMahadashaCard(
                 .clip(RoundedCornerShape(NeoVedicTokens.CardCornerRadius))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
-                    indication = rememberRipple(color = yoginiColor.copy(alpha = 0.3f))
+                    indication = ripple(color = yoginiColor.copy(alpha = 0.3f))
                 ) { isExpanded = !isExpanded },
             shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
             color = if (isCurrent) {
@@ -1358,7 +1358,7 @@ private fun AboutYoginiDashaCard() {
             .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
-                indication = rememberRipple()
+                indication = ripple()
             ) { isExpanded = !isExpanded },
         shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
         color = AppTheme.CardBackground
