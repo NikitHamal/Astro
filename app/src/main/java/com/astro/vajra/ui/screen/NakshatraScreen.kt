@@ -785,7 +785,7 @@ private fun NakshatraOverviewTab(
         Surface(
             modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
             color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
         ) {
             Column(
@@ -848,7 +848,7 @@ private fun NakshatraOverviewTab(
         Surface(
             modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
             color = AppTheme.CardElevated,
-            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -880,7 +880,7 @@ private fun NakshatraOverviewTab(
         Surface(
             modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
             color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -1024,7 +1024,7 @@ private fun PlanetaryNakshatraCard(
                 onClick = onToggle
             ),
         colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -1107,7 +1107,7 @@ private fun NakshatraCompatibilityTab(
         Surface(
             modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
             color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -1147,7 +1147,7 @@ private fun NakshatraCompatibilityTab(
         Surface(
             modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
             color = AppTheme.CardElevated,
-            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -1199,7 +1199,7 @@ private fun NakshatraCompatibilityTab(
             Card(
                 modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
                 colors = CardDefaults.cardColors(containerColor = AppTheme.WarningColor.copy(alpha = 0.08f)),
-                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
@@ -1274,7 +1274,7 @@ private fun NakshatraRemediesTab(
         Card(
             modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
             colors = CardDefaults.cardColors(containerColor = AppTheme.AccentGold.copy(alpha = 0.08f)),
-            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
@@ -1315,7 +1315,7 @@ private fun NakshatraRemediesTab(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
             border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
         ) {
                 Row(
@@ -1463,7 +1463,6 @@ private fun NakshatraInfoDialog(onDismiss: () -> Unit) {
         containerColor = AppTheme.CardBackground
     )
 }
-
 
 
 

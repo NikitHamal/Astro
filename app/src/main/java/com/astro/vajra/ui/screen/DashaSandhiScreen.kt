@@ -311,7 +311,7 @@ private fun VolatilityScoreCard(score: Int) {
             .vedicCornerMarkers(color = scoreColor),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier
@@ -421,7 +421,7 @@ private fun StatCard(
         modifier = modifier,
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier
@@ -453,7 +453,7 @@ private fun GuidanceCard(guidance: String) {
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Row(
             modifier = Modifier
@@ -505,7 +505,7 @@ private fun CurrentStatusCard(sandhi: DashaSandhiAnalyzer.SandhiAnalysis) {
         modifier = Modifier.fillMaxWidth(),
         color = intensityColor.copy(alpha = 0.08f),
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, intensityColor.copy(alpha = 0.2f))
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, intensityColor.copy(alpha = 0.2f))
     ) {
         Column(
             modifier = Modifier
@@ -634,7 +634,7 @@ private fun SandhiDetailCard(
             .animateContentSize(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             // Header
@@ -894,7 +894,7 @@ private fun UpcomingSandhiSection(analysis: DashaSandhiAnalyzer.CompleteSandhiAn
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardBackground,
                 shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-                border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+                border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
             ) {
                 Column(
                     modifier = Modifier
@@ -933,7 +933,7 @@ private fun CalendarSection(analysis: DashaSandhiAnalyzer.CompleteSandhiAnalysis
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardBackground,
                 shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-                border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+                border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
             ) {
                 Column(
                     modifier = Modifier
@@ -991,7 +991,7 @@ private fun CalendarEntryCard(entry: DashaSandhiAnalyzer.SandhiCalendarEntry) {
         modifier = Modifier.fillMaxWidth(),
         color = intensityColor.copy(alpha = 0.08f),
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, intensityColor.copy(alpha = 0.2f))
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, intensityColor.copy(alpha = 0.2f))
     ) {
         Row(
             modifier = Modifier

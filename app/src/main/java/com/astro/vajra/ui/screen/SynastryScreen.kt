@@ -309,8 +309,8 @@ private fun ChartSelectionSection(
             .fillMaxWidth()
             .padding(16.dp),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(
@@ -405,7 +405,7 @@ private fun ChartSelectionSection(
                 Spacer(modifier = Modifier.height(16.dp))
                 Surface(
                     color = AppTheme.InfoColor.copy(alpha = 0.1f),
-                    shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+                    shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -455,7 +455,7 @@ private fun SynastryChartCard(
                 onClick = onClick
             ),
         color = if (chart != null) color.copy(alpha = 0.08f) else AppTheme.ChipBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
         border = if (chart != null)
             androidx.compose.foundation.BorderStroke(1.5.dp, color.copy(alpha = 0.3f))
         else null
@@ -569,8 +569,8 @@ private fun SynastryOverviewTab(
         Surface(
             modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = getCompatibilityColor(result.overallCompatibility), strokeWidth = 1.dp),
             color = AppTheme.CardBackground,
-            border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-            shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+            border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
         ) {
             Column(
                 modifier = Modifier.padding(24.dp),
@@ -700,8 +700,8 @@ private fun SynastryOverviewTab(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = AppTheme.CardBackground,
-            border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-            shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+            border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 result.compatibilityCategories.forEach { category ->
@@ -722,8 +722,8 @@ private fun SynastryOverviewTab(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = AppTheme.CardBackground,
-            border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-            shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+            border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
@@ -761,8 +761,8 @@ private fun SynastryOverviewTab(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardElevated,
-                border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+                border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     result.keyFindings.forEach { finding ->
@@ -942,7 +942,7 @@ private fun AspectCard(aspect: SynastryAspect, language: Language) {
             AspectNature.CHALLENGING -> AppTheme.WarningColor.copy(alpha = 0.05f)
             else -> AppTheme.CardBackground
         },
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
         shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
     ) {
         Row(
@@ -1061,7 +1061,7 @@ private fun HouseOverlayCard(overlay: HouseOverlay, chartName: String) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
         shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
     ) {
         Row(
@@ -1127,8 +1127,8 @@ private fun PracticalBreakdownCard(result: SynastryAnalysisResult) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
@@ -1184,8 +1184,8 @@ private fun CompatibilityDetailCard(category: CompatibilityCategory) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1269,8 +1269,8 @@ private fun SynastryErrorCard(error: String, onRetry: () -> Unit) {
             .fillMaxWidth()
             .padding(16.dp),
         color = AppTheme.ErrorColor.copy(alpha = 0.08f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.ErrorColor.copy(alpha = 0.2f)),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.ErrorColor.copy(alpha = 0.2f)),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -1388,7 +1388,7 @@ private fun ChartSelectorBottomSheet(
                             border = if (isSelected)
                                 androidx.compose.foundation.BorderStroke(1.5.dp, accentColor)
                             else
-                                androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor.copy(alpha = 0.5f))
+                                androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor.copy(alpha = 0.5f))
                         ) {
                             Row(
                                 modifier = Modifier
@@ -1486,7 +1486,6 @@ private fun getCompatibilityColor(score: Double): Color {
         else -> AppTheme.ErrorColor
     }
 }
-
 
 
 

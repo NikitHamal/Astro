@@ -455,7 +455,7 @@ private fun CurrentYoginiPeriodCard(
             .vedicCornerMarkers(color = AppTheme.AccentGold),
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(NeoVedicTokens.ScreenPadding)) {
             // Header
@@ -602,7 +602,7 @@ private fun CurrentYoginiEffects(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         color = AppTheme.CardBackgroundElevated
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -656,7 +656,7 @@ private fun BirthBalanceCard(
             .vedicCornerMarkers(color = getYoginiColor(balance.yogini)),
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -807,7 +807,7 @@ private fun YoginiSequenceCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Text(
@@ -894,7 +894,7 @@ private fun TimelineHeaderCard(
             .vedicCornerMarkers(color = AppTheme.AccentGold),
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -994,9 +994,9 @@ private fun YoginiMahadashaCard(
                 AppTheme.CardBackground
             },
             border = if (isCurrent) {
-                androidx.compose.foundation.BorderStroke(1.dp, yoginiColor.copy(alpha = 0.3f))
+                androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, yoginiColor.copy(alpha = 0.3f))
             } else {
-                androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+                androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
             }
         ) {
             Column(
@@ -1226,7 +1226,7 @@ private fun YoginiDetailCard(
             .clickable { isExpanded = !isExpanded },
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier
@@ -1701,7 +1701,6 @@ private fun resolveZoneId(timezone: String?): ZoneId {
     return com.astro.vajra.util.TimezoneSanitizer.resolveZoneIdOrNull(timezone)
         ?: ZoneId.systemDefault()
 }
-
 
 
 

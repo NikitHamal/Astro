@@ -304,7 +304,7 @@ private fun KalaBalaScoreCard(analysis: KalaBalaCalculator.KalaBalaAnalysis) {
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier
@@ -461,7 +461,7 @@ private fun KalaBalaInsightsCard(analysis: KalaBalaCalculator.KalaBalaAnalysis) 
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -576,7 +576,7 @@ private fun KalaBalaComponentCard(component: KalaBalaCalculator.ComponentSummary
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
@@ -663,7 +663,7 @@ private fun PlanetKalaBalaCard(planetBala: KalaBalaCalculator.PlanetKalaBala) {
             .animateContentSize(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(

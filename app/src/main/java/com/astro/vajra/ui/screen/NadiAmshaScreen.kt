@@ -276,7 +276,7 @@ private fun NadiSummaryCard(result: NadiAmshaResult) {
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
@@ -309,7 +309,7 @@ private fun NadiPlanetItem(position: NadiAmshaCalculator.NadiPosition) {
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -385,7 +385,7 @@ private fun RectificationCandidateCard(candidate: NadiAmshaCalculator.Rectificat
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),

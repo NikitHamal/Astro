@@ -276,7 +276,7 @@ private fun BhriguBinduOverviewTab(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
             Column(
                 modifier = Modifier.padding(24.dp),
@@ -381,7 +381,7 @@ private fun BhriguBinduOverviewTab(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardElevated,
         shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
@@ -415,7 +415,7 @@ private fun BhriguBinduOverviewTab(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = getStrengthBackgroundColor(analysis.strengthAssessment.overallStrength),
-            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Row(
@@ -476,7 +476,7 @@ private fun BhriguBinduOverviewTab(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
@@ -507,7 +507,7 @@ private fun BhriguBinduOverviewTab(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardElevated,
-                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -552,7 +552,7 @@ private fun BhriguBinduAnalysisTab(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = AppTheme.AccentGold.copy(alpha = 0.08f),
-            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -589,7 +589,7 @@ private fun BhriguBinduAnalysisTab(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
@@ -678,7 +678,7 @@ private fun BhriguBinduTransitsTab(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardBackground,
-                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
             ) {
                 Column(
                     modifier = Modifier
@@ -742,7 +742,7 @@ private fun BhriguBinduTransitsTab(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = AppTheme.AccentTeal.copy(alpha = 0.08f),
-            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -814,7 +814,7 @@ private fun BhriguBinduRemediesTab(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = AppTheme.AccentGold.copy(alpha = 0.08f),
-            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1030,7 +1030,7 @@ private fun StrengthFactorCard(
             ),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -1104,7 +1104,7 @@ private fun LifeAreaCard(
                 onClick = onToggle
             ),
         color = AppTheme.CardElevated,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -1181,7 +1181,7 @@ private fun AspectingPlanetCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -1247,7 +1247,7 @@ private fun TransitCard(
                 AppTheme.AccentGold.copy(alpha = 0.08f)
             else
                 AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -1322,7 +1322,7 @@ private fun UpcomingTransitCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardElevated,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -1399,8 +1399,8 @@ private fun RemedyCard(remedy: BhriguBinduCalculator.RemedialMeasure) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardElevated,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(1.dp, priorityColor.copy(alpha = 0.3f))
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, priorityColor.copy(alpha = 0.3f))
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(

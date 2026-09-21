@@ -296,7 +296,7 @@ private fun AshtakavargaSummaryCard(
         modifier = Modifier
             .fillMaxWidth()
             .vedicCornerMarkers(color = AppTheme.AccentGold),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
         color = AppTheme.CardBackground
     ) {
@@ -376,7 +376,7 @@ private fun AshtakavargaSummaryCard(
             // Overall strength bar
             Surface(
                 modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
-                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
                 color = AppTheme.CardBackgroundElevated
             ) {
@@ -455,7 +455,7 @@ private fun HouseStrengthDistribution(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
         color = AppTheme.CardBackground
     ) {
@@ -952,7 +952,7 @@ private fun PlanetAshtakavargaCard(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = rememberRipple(color = planetColor.copy(alpha = 0.3f))
             ) { onToggleExpand() },
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
         color = AppTheme.CardBackground
     ) {
@@ -1129,7 +1129,7 @@ private fun HouseDetailCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
         color = AppTheme.CardBackground
     ) {
@@ -1141,7 +1141,7 @@ private fun HouseDetailCard(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Surface(
-                        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+                        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
                         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.ThinBorderWidth, getBinduColor(totalBindus).copy(alpha = 0.3f)),
                         color = getBinduColor(totalBindus).copy(alpha = 0.15f)
                     ) {
@@ -1379,7 +1379,6 @@ private fun getHouseSignification(house: Int, language: Language): String {
     }
     return key?.let { StringResources.get(it, language) } ?: ""
 }
-
 
 
 

@@ -55,8 +55,9 @@ data class TabItem(
 )
 
 /**
- * Modern chip-based tab row with smooth animations.
- * Replaces the old pill-container style with individual chips matching the Shadbala screen style.
+ * Square mono-caps tab row with full inversion.
+ * Selected tab: ink fill + paper text. Unselected: transparent + hairline border.
+ * No pills, no tinted backgrounds.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,23 +85,18 @@ fun ModernPillTabRow(
         modifier = modifier
             .fillMaxWidth()
             .background(containerColor),
-        horizontalArrangement = Arrangement.spacedBy(NeoVedicTokens.PillGap),
+        horizontalArrangement = Arrangement.spacedBy(NeoVedicTokens.SpaceXS),
         contentPadding = PaddingValues(horizontal = NeoVedicTokens.PillHorizontalPadding + contentPadding)
     ) {
         itemsIndexed(tabs) { index, tab ->
             val isSelected = index == selectedIndex
-            val accentColor = if (tab.accentColor == Color.Unspecified) {
-                AppTheme.AccentPrimary
-            } else {
-                tab.accentColor
-            }
             FilterChip(
                 selected = isSelected,
                 onClick = { onTabSelected(index) },
                 label = {
                     Text(
-                        text = tab.title,
-                        style = MaterialTheme.typography.labelLarge,
+                        text = tab.title.uppercase(),
+                        style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
                     )
                 },
@@ -114,18 +110,18 @@ fun ModernPillTabRow(
                     }
                 },
                 colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = accentColor.copy(alpha = 0.15f),
-                    selectedLabelColor = accentColor,
-                    containerColor = AppTheme.ChipBackground,
+                    selectedContainerColor = AppTheme.AccentPrimary,
+                    selectedLabelColor = AppTheme.ButtonText,
+                    containerColor = Color.Transparent,
                     labelColor = AppTheme.TextSecondary
                 ),
                 border = FilterChipDefaults.filterChipBorder(
                     enabled = true,
                     selected = isSelected,
-                    borderColor = Color.Transparent,
-                    selectedBorderColor = accentColor.copy(alpha = 0.2f),
-                    borderWidth = NeoVedicTokens.BorderWidth,
-                    selectedBorderWidth = NeoVedicTokens.BorderWidth
+                    borderColor = AppTheme.BorderColor,
+                    selectedBorderColor = AppTheme.AccentPrimary,
+                    borderWidth = NeoVedicTokens.HairlineWidth,
+                    selectedBorderWidth = NeoVedicTokens.HairlineWidth
                 ),
                 shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius)
             )
@@ -170,18 +166,18 @@ fun CompactChipTabs(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = NeoVedicTokens.SpaceMD),
-        horizontalArrangement = Arrangement.spacedBy(NeoVedicTokens.PillGap)
+        horizontalArrangement = Arrangement.spacedBy(NeoVedicTokens.SpaceXS)
     ) {
         tabs.forEachIndexed { index, title ->
             val isSelected = index == selectedIndex
             val backgroundColor by animateColorAsState(
-                targetValue = if (isSelected) accentColor.copy(alpha = 0.15f)
-                else AppTheme.ChipBackground,
+                targetValue = if (isSelected) accentColor
+                else Color.Transparent,
                 animationSpec = tween(200),
                 label = "chipBg"
             )
             val textColor by animateColorAsState(
-                targetValue = if (isSelected) accentColor else AppTheme.TextMuted,
+                targetValue = if (isSelected) AppTheme.ButtonText else AppTheme.TextMuted,
                 animationSpec = tween(200),
                 label = "chipText"
             )
@@ -192,14 +188,18 @@ fun CompactChipTabs(
                     .clip(RoundedCornerShape(NeoVedicTokens.ChipCornerRadius))
                     .clickable { onTabSelected(index) },
                 color = backgroundColor,
-                shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius)
+                shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius),
+                border = BorderStroke(
+                    NeoVedicTokens.HairlineWidth,
+                    if (isSelected) accentColor else AppTheme.BorderColor
+                )
             ) {
                 Box(
                     modifier = Modifier.padding(vertical = NeoVedicTokens.PillVerticalPadding),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = title,
+                        text = title.uppercase(),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                         color = textColor,
@@ -227,8 +227,9 @@ fun SegmentedControlTabs(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = NeoVedicTokens.SpaceMD),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius)
+        color = Color.Transparent,
+        shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius),
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Row(
             modifier = Modifier.padding(NeoVedicTokens.SpaceXXS)
@@ -241,7 +242,7 @@ fun SegmentedControlTabs(
                     label = "segmentBg"
                 )
                 val textColor by animateColorAsState(
-                    targetValue = if (isSelected) Color.White else AppTheme.TextMuted,
+                    targetValue = if (isSelected) AppTheme.ButtonText else AppTheme.TextMuted,
                     animationSpec = tween(200),
                     label = "segmentText"
                 )
@@ -256,7 +257,7 @@ fun SegmentedControlTabs(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = title,
+                        text = title.uppercase(),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = textColor

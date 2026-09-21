@@ -170,7 +170,7 @@ fun ProfileCard(
                 onClick = onClick
             ),
         color = if (chart != null) color.copy(alpha = 0.08f) else AppTheme.ChipBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = if (chart != null) null else androidx.compose.foundation.BorderStroke(
             1.dp, AppTheme.BorderColor.copy(alpha = 0.5f)
         )
@@ -293,8 +293,8 @@ fun CompatibilityScoreCard(
             .fillMaxWidth()
             .padding(16.dp),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Box(
             modifier = Modifier
@@ -700,8 +700,8 @@ fun ErrorCard(
             .fillMaxWidth()
             .padding(16.dp),
         color = AppTheme.ErrorColor.copy(alpha = 0.08f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.ErrorColor.copy(alpha = 0.2f)),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.ErrorColor.copy(alpha = 0.2f)),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -752,7 +752,7 @@ fun ManglikPersonCard(
             .fillMaxWidth()
             .padding(vertical = 6.dp),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
         shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius)
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
@@ -912,6 +912,5 @@ fun RemedyItem(number: Int, remedy: String) {
         )
     }
 }
-
 
 

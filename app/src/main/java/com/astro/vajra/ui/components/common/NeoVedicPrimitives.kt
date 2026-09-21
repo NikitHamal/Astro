@@ -52,68 +52,69 @@ fun NeoVedicPageHeader(
     subtitleContent: @Composable (ColumnScope.() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = AppTheme.ScreenBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        tonalElevation = NeoVedicTokens.SurfaceElevation,
-        shadowElevation = NeoVedicTokens.SurfaceElevation,
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
+    val language = LocalLanguage.current
+    // Editorial header: transparent surface, serif title, mono-caps eyebrow,
+    // hairline bottom rule. No boxed card.
+    Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
                 .padding(horizontal = NeoVedicTokens.ScreenPadding, vertical = NeoVedicTokens.SpaceSM),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
                 modifier = Modifier
                     .weight(1f)
                     .padding(end = NeoVedicTokens.SpaceSM),
-                verticalAlignment = Alignment.Top
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 if (onBack != null) {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = null,
-                            tint = AppTheme.TextPrimary
-                        )
+                    Surface(
+                        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                        color = Color.Transparent,
+                        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+                    ) {
+                        IconButton(onClick = onBack, modifier = Modifier.size(40.dp)) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = null,
+                                tint = AppTheme.TextPrimary
+                            )
+                        }
                     }
                     Spacer(modifier = Modifier.size(NeoVedicTokens.SpaceXS))
                 }
-                Column(modifier = Modifier.padding(top = NeoVedicTokens.SpaceXXS)) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = AppTheme.TextPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                Column {
                     if (subtitleContent != null) {
                         subtitleContent()
                     } else if (!subtitle.isNullOrBlank()) {
-                        Spacer(modifier = Modifier.height(NeoVedicTokens.SpaceXXS))
                         Text(
-                            text = subtitle,
+                            text = if (language == Language.NEPALI) subtitle else subtitle.uppercase(),
                             style = MaterialTheme.typography.labelMedium,
-                            color = AppTheme.AccentGold,
+                            color = AppTheme.TextMuted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = AppTheme.TextPrimary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
 
             if (actionIcon != null && onAction != null) {
                 Surface(
-                    shape = CircleShape,
-                    color = AppTheme.CardBackground,
-                    border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+                    shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                    color = Color.Transparent,
+                    border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
                 ) {
-                    IconButton(onClick = onAction) {
+                    IconButton(onClick = onAction, modifier = Modifier.size(40.dp)) {
                         Icon(
                             imageVector = actionIcon,
                             contentDescription = null,
@@ -125,6 +126,12 @@ fun NeoVedicPageHeader(
 
             actions()
         }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(NeoVedicTokens.HairlineWidth)
+                .background(AppTheme.DividerColor)
+        )
     }
 }
 
@@ -169,14 +176,15 @@ fun NeoVedicStatusPill(
     containerColor: Color,
     modifier: Modifier = Modifier
 ) {
+    val language = LocalLanguage.current
     Surface(
         modifier = modifier,
         color = containerColor,
         shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, textColor.copy(alpha = 0.35f))
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Text(
-            text = text,
+            text = if (language == Language.NEPALI) text else text.uppercase(),
             modifier = Modifier.padding(horizontal = NeoVedicTokens.SpaceXS, vertical = NeoVedicTokens.SpaceXXS),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Medium,
@@ -784,11 +792,15 @@ fun NeoVedicCard(
     borderColor: Color = AppTheme.BorderColor,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    // App card: white floating surface in light mode (no border), hairline in dark.
+    val colors = AppTheme.current
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = backgroundColor,
+        color = if (colors.isDark) backgroundColor else Color.White,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, borderColor)
+        border = if (colors.isDark) {
+            androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, borderColor)
+        } else null
     ) {
         Column(modifier = Modifier.padding(NeoVedicTokens.ScreenPadding)) {
             content()
@@ -857,11 +869,12 @@ fun NeoVedicButton(
     containerColor: Color = AppTheme.AccentPrimary,
     contentColor: Color = AppTheme.ButtonText
 ) {
+    val language = LocalLanguage.current
     androidx.compose.material3.Button(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp),
+            .height(48.dp),
         enabled = enabled && !isLoading,
         shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
         colors = androidx.compose.material3.ButtonDefaults.buttonColors(
@@ -891,9 +904,9 @@ fun NeoVedicButton(
                     Spacer(modifier = Modifier.width(8.dp))
                 }
                 Text(
-                    text = text,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    text = if (language == Language.NEPALI) text else text.uppercase(),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Medium
                 )
             }
         }

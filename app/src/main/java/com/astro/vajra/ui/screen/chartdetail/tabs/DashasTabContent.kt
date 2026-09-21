@@ -959,7 +959,7 @@ private fun CurrentPeriodSummary(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         color = ChartDetailColors.CardBackgroundElevated
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -1964,7 +1964,6 @@ private fun formatDehadashaDurationLocalized(durationMinutes: Long, language: La
         }
     }
 }
-
 
 
 

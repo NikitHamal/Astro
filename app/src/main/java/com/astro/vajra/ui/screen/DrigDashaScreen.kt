@@ -307,7 +307,7 @@ private fun OverviewTab(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
                 color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+                border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
             ) {
                 Column(
                     modifier = Modifier
@@ -370,7 +370,7 @@ private fun LongevityCard(
             .vedicCornerMarkers(color = spanColor),
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
         color = spanColor.copy(alpha = 0.05f),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, spanColor.copy(alpha = 0.2f))
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, spanColor.copy(alpha = 0.2f))
     ) {
         Column(
             modifier = Modifier
@@ -463,7 +463,7 @@ private fun CurrentPeriodCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier
@@ -616,7 +616,7 @@ private fun KeySignsCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier
@@ -994,7 +994,7 @@ private fun MarakaAnalysisTab(
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
                 color = AppTheme.WarningColor.copy(alpha = 0.1f),
                 border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.WarningColor.copy(alpha = 0.2f))
             ) {
@@ -1070,7 +1070,7 @@ private fun MarakaAnalysisTab(
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
                 color = AppTheme.CardBackground,
                 border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
             ) {
@@ -1123,7 +1123,7 @@ private fun MarakaPeriodCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         color = AppTheme.CardBackground,
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
     ) {
@@ -1187,7 +1187,7 @@ private fun SthiraKarakasTab(
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
                 color = AppTheme.AccentPrimary.copy(alpha = 0.1f),
                 border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.AccentPrimary.copy(alpha = 0.2f))
             ) {
@@ -1236,7 +1236,7 @@ private fun SthiraKarakaCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         color = AppTheme.CardBackground,
         border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
     ) {
@@ -1329,7 +1329,6 @@ private fun getSignColor(sign: ZodiacSign): Color {
         else -> AppTheme.PlanetMars
     }
 }
-
 
 
 

@@ -386,7 +386,9 @@ fun SentenceField(
     placeholder: String,
     modifier: Modifier = Modifier,
     isError: Boolean = false,
-    singleLine: Boolean = true
+    singleLine: Boolean = true,
+    keyboardOptions: androidx.compose.foundation.text.KeyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default,
+    keyboardActions: androidx.compose.foundation.text.KeyboardActions = androidx.compose.foundation.text.KeyboardActions.Default
 ) {
     val underline = if (isError) AppTheme.ErrorColor else AppTheme.TextMuted
     BasicTextField(
@@ -405,6 +407,8 @@ fun SentenceField(
         },
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = AppTheme.TextPrimary),
         singleLine = singleLine,
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
         decorationBox = { inner ->
             if (value.isEmpty()) {
                 Text(text = placeholder, style = MaterialTheme.typography.bodyLarge, color = AppTheme.TextMuted)

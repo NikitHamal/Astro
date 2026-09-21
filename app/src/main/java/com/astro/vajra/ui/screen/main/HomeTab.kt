@@ -57,6 +57,7 @@ import com.astro.vajra.data.localization.stringResource
 import com.astro.vajra.ephemeris.DashaCalculator
 import com.astro.vajra.ui.theme.AppTheme
 import com.astro.vajra.ui.theme.CinzelDecorativeFamily
+import com.astro.vajra.ui.theme.CormorantGaramondFamily
 import com.astro.vajra.ui.theme.NeoVedicTokens
 import com.astro.vajra.ui.theme.PoppinsFontFamily
 import com.astro.vajra.ui.theme.SpaceGroteskFamily
@@ -415,7 +416,7 @@ private fun HeroDashaCard(
                         ) {
                             Text(
                                 text = currentDasha.planet.getLocalizedName(language).take(2),
-                                fontFamily = CinzelDecorativeFamily,
+                                fontFamily = CormorantGaramondFamily,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S16,
                                 color = planetColor
@@ -428,7 +429,7 @@ private fun HeroDashaCard(
                             // Planet name in Cinzel
                             Text(
                                 text = "${currentDasha.planet.getLocalizedName(language)} ${stringResource(StringKey.HOME_DASHA_LABEL)}",
-                                fontFamily = CinzelDecorativeFamily,
+                                fontFamily = CormorantGaramondFamily,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S19,
                                 color = colors.TextPrimary
@@ -576,7 +577,7 @@ private fun AiAstrologerCard(
                 ) {
                     Text(
                         text = stringResource(StringKey.FEATURE_AI_CHAT),
-                        fontFamily = CinzelDecorativeFamily,
+                        fontFamily = CormorantGaramondFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S15,
                         color = colors.TextPrimary
@@ -925,7 +926,7 @@ private fun FeatureCategoryCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = title,
-                        fontFamily = CinzelDecorativeFamily,
+                        fontFamily = CormorantGaramondFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S14,
                         color = colors.TextPrimary
@@ -1146,7 +1147,7 @@ private fun EmptyHomeState(
 
             Text(
                 text = stringResource(StringKey.NO_PROFILE_SELECTED),
-                fontFamily = CinzelDecorativeFamily,
+                fontFamily = CormorantGaramondFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S17,
                 color = colors.TextPrimary,

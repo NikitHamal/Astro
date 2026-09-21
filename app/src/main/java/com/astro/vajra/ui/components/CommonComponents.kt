@@ -53,28 +53,14 @@ fun SectionHeader(
                 vertical = NeoVedicTokens.SpaceXS
             ),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.Bottom
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(NeoVedicTokens.SpaceXS)
-        ) {
-            if (icon != null) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = AppTheme.AccentPrimary,
-                    modifier = Modifier.size(NeoVedicTokens.SpaceLG)
-                )
-            }
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-        }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineSmall,
+            color = AppTheme.TextPrimary,
+            modifier = Modifier.weight(1f)
+        )
         action?.invoke()
     }
 }
@@ -95,25 +81,32 @@ fun InfoCard(
         modifier = modifier,
         backgroundColor = backgroundColor
     ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(NeoVedicTokens.SpaceXS)
-        ) {
-            items.forEach { (label, value) ->
+        Column {
+            items.forEachIndexed { index, (label, value) ->
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = NeoVedicTokens.SpaceXS),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = label,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = AppTheme.TextMuted
+                        text = label.uppercase(),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = AppTheme.TextMuted,
+                        modifier = Modifier.weight(1f)
                     )
                     Text(
                         text = value,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
-                        color = AppTheme.TextPrimary
+                        color = AppTheme.TextPrimary,
+                        modifier = Modifier.weight(1f),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.End
                     )
+                }
+                if (index < items.lastIndex) {
+                    HorizontalDivider(color = AppTheme.DividerColor, thickness = NeoVedicTokens.HairlineWidth)
                 }
             }
         }
@@ -215,8 +208,8 @@ fun EmptyState(
 @Composable
 fun Chip(
     text: String,
-    backgroundColor: Color = AppTheme.AccentPrimary.copy(alpha = 0.15f),
-    textColor: Color = AppTheme.AccentPrimary,
+    backgroundColor: Color = AppTheme.ChipBackground,
+    textColor: Color = AppTheme.TextPrimary,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -224,17 +217,17 @@ fun Chip(
         shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius),
         color = backgroundColor,
         border = BorderStroke(
-            width = NeoVedicTokens.ThinBorderWidth,
-            color = textColor.copy(alpha = 0.35f)
+            width = NeoVedicTokens.HairlineWidth,
+            color = AppTheme.BorderColor
         )
     ) {
         Text(
-            text = text,
+            text = text.uppercase(),
             modifier = Modifier.padding(
                 horizontal = NeoVedicTokens.SpaceXS,
                 vertical = NeoVedicTokens.SpaceXXS
             ),
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Medium,
             color = textColor
         )

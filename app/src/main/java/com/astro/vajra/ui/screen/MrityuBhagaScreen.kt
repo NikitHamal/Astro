@@ -290,7 +290,7 @@ private fun OverviewTab(analysis: SensitiveDegreesAnalysis, language: Language) 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.SuccessColor.copy(alpha = 0.1f),
-                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
                 border = BorderStroke(NeoVedicTokens.ThinBorderWidth, AppTheme.SuccessColor.copy(alpha = 0.2f))
             ) {
                 Row(
@@ -361,7 +361,7 @@ private fun OverallAssessmentCard(analysis: SensitiveDegreesAnalysis) {
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, iconColor.copy(alpha = 0.3f))
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, iconColor.copy(alpha = 0.3f))
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -489,8 +489,8 @@ private fun MrityuBhagaPlanetCard(result: MrityuBhagaResult, language: Language)
             .animateContentSize()
             .clickable { expanded = !expanded },
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -676,8 +676,8 @@ private fun GandantaPlanetCard(result: GandantaResult, language: Language) {
             .animateContentSize()
             .clickable { expanded = !expanded },
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -789,7 +789,7 @@ private fun PushkaraNavamsaCard(result: PushkaraNavamsaResult, language: Languag
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.SuccessColor.copy(alpha = 0.08f),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = BorderStroke(NeoVedicTokens.ThinBorderWidth, AppTheme.SuccessColor.copy(alpha = 0.2f))
     ) {
         Row(
@@ -835,7 +835,7 @@ private fun PushkaraBhagaCard(result: PushkaraBhagaResult, language: Language) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.AccentGold.copy(alpha = 0.08f),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = BorderStroke(NeoVedicTokens.ThinBorderWidth, AppTheme.AccentGold.copy(alpha = 0.2f))
     ) {
         Row(
@@ -889,8 +889,8 @@ private fun SignDegreesTab(analysis: SensitiveDegreesAnalysis, language: Languag
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardBackground,
-                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+                shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+                border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -968,8 +968,8 @@ private fun RemediesTab(analysis: SensitiveDegreesAnalysis, language: Language) 
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-            border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+            border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1033,8 +1033,8 @@ private fun RemediesTab(analysis: SensitiveDegreesAnalysis, language: Language) 
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         color = AppTheme.CardBackground,
-                        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+                        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+                        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1104,8 +1104,8 @@ private fun RemediesTab(analysis: SensitiveDegreesAnalysis, language: Language) 
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         color = AppTheme.CardBackground,
-                        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                        border = BorderStroke(NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+                        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
+                        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1151,7 +1151,7 @@ private fun RemediesTab(analysis: SensitiveDegreesAnalysis, language: Language) 
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = AppTheme.InfoColor.copy(alpha = 0.08f),
-            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+            shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
             border = BorderStroke(NeoVedicTokens.ThinBorderWidth, AppTheme.InfoColor.copy(alpha = 0.2f))
         ) {
             Column(modifier = Modifier.padding(20.dp)) {

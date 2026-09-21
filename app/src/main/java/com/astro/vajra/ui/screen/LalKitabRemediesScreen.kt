@@ -316,8 +316,8 @@ private fun OverviewTab(analysis: LalKitabAnalysis, language: Language) {
             Surface(
                 modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.InfoColor, strokeWidth = 1.dp),
                 color = AppTheme.InfoColor.copy(alpha = 0.1f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.InfoColor.copy(alpha = 0.2f)),
-                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+                border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.InfoColor.copy(alpha = 0.2f)),
+                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
             ) {
                 Row(
                     modifier = Modifier.padding(16.dp),
@@ -428,8 +428,8 @@ private fun PlanetaryAfflictionCard(affliction: PlanetaryAffliction, language: L
             .fillMaxWidth()
             .clickable { expanded = !expanded },
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -553,8 +553,8 @@ private fun RemedyCard(remedy: LalKitabRemedy, language: Language) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.SuccessColor.copy(alpha = 0.05f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.SuccessColor.copy(alpha = 0.2f)),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.SuccessColor.copy(alpha = 0.2f)),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -628,8 +628,8 @@ private fun GeneralRecommendationsCard(recommendations: List<String>) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -682,8 +682,8 @@ private fun KarmicDebtsTab(analysis: LalKitabAnalysis, language: Language) {
             Surface(
                 modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentPrimary, strokeWidth = 1.dp),
                 color = AppTheme.AccentPrimary.copy(alpha = 0.08f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.AccentPrimary.copy(alpha = 0.2f)),
-                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+                border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.AccentPrimary.copy(alpha = 0.2f)),
+                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
@@ -714,8 +714,8 @@ private fun KarmicDebtsTab(analysis: LalKitabAnalysis, language: Language) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     color = AppTheme.SuccessColor.copy(alpha = 0.1f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.SuccessColor.copy(alpha = 0.2f)),
-                    shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+                    border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.SuccessColor.copy(alpha = 0.2f)),
+                    shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
                 ) {
                     Row(
                         modifier = Modifier.padding(20.dp),
@@ -769,8 +769,8 @@ private fun KarmicDebtCard(debt: KarmicDebt, language: Language) {
             .fillMaxWidth()
             .clickable { expanded = !expanded },
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -915,8 +915,8 @@ private fun DebtTypesReferenceCard() {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Text(
@@ -1004,8 +1004,8 @@ private fun WeeklyRemedyCard(entry: AnnualRemedyEntry, language: Language) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -1122,8 +1122,8 @@ private fun ColorRemedyCard(remedy: ColorRemedy, language: Language) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1226,8 +1226,8 @@ private fun DirectionRemedyCard(remedy: DirectionRemedy, language: Language) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1304,7 +1304,6 @@ private fun DirectionRemedyCard(remedy: DirectionRemedy, language: Language) {
         }
     }
 }
-
 
 
 

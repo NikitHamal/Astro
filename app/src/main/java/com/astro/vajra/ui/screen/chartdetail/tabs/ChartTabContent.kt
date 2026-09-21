@@ -352,9 +352,9 @@ private fun MainChartCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onChartClick(chartInfo.first, currentChartData) },
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -365,10 +365,8 @@ private fun MainChartCard(
                 Column {
                     Text(
                         text = chartInfo.first,
-                        fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S16,
-                        fontWeight = FontWeight.SemiBold,
-                        color = ChartDetailColors.AccentGold,
-                        fontFamily = com.astro.vajra.ui.theme.CinzelDecorativeFamily
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = ChartDetailColors.TextPrimary
                     )
                     if (chartInfo.second.isNotEmpty()) {
                         Text(
@@ -387,14 +385,14 @@ private fun MainChartCard(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Surface(
-                        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+                        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ChipCornerRadius),
                         color = ChartDetailColors.AccentGold.copy(alpha = 0.15f)
                     ) {
                         Text(
                             text = chartInfo.third,
-                            fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S14,
+                            style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = ChartDetailColors.AccentGold,
+                            color = ChartDetailColors.TextPrimary,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                         )
                     }
@@ -454,7 +452,7 @@ private fun MainChartCard(
 private fun ChartLegend() {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         color = ChartDetailColors.ChartBackground
     ) {
         Column(
@@ -541,9 +539,9 @@ private fun BirthDetailsCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -563,10 +561,8 @@ private fun BirthDetailsCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(StringKeyAnalysis.CHART_BIRTH_DETAILS),
-                        fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S16,
-                        fontWeight = FontWeight.SemiBold,
-                        color = ChartDetailColors.TextPrimary,
-                        fontFamily = com.astro.vajra.ui.theme.CinzelDecorativeFamily
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = ChartDetailColors.TextPrimary
                     )
                 }
                 Icon(
@@ -765,9 +761,9 @@ private fun ChartDetailsCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -783,10 +779,8 @@ private fun ChartDetailsCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = stringResource(StringKeyAnalysis.CHART_PLANETARY_POSITIONS),
-                    fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S16,
-                    fontWeight = FontWeight.SemiBold,
-                    color = ChartDetailColors.TextPrimary,
-                    fontFamily = com.astro.vajra.ui.theme.CinzelDecorativeFamily
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = ChartDetailColors.TextPrimary
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
@@ -824,7 +818,7 @@ private fun AscendantRow(chart: VedicChart) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         color = ChartDetailColors.AccentGold.copy(alpha = 0.1f)
     ) {
         Row(
@@ -864,81 +858,42 @@ private fun ClickablePlanetPositionRow(
     onClick: () -> Unit
 ) {
     val language = LocalLanguage.current
-    val color = ChartDetailColors.getPlanetColor(position.planet)
-
-    Surface(
+    // Analysis-block grammar: PLANET · SIGN + DEGREE · HOUSE + hairline.
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 2.dp)
-            .clickable { onClick() },
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        color = Color.Transparent
+            .clickable { onClick() }
+            .padding(vertical = 10.dp)
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 6.dp, horizontal = 4.dp),
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
+            Text(
+                text = position.planet.getLocalizedName(language).uppercase(),
+                style = MaterialTheme.typography.labelMedium,
+                color = ChartDetailColors.TextMuted,
                 modifier = Modifier.weight(1f)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .background(color, CircleShape)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = position.planet.getLocalizedName(language),
-                    fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S13,
-                    fontWeight = FontWeight.Medium,
-                    color = color,
-                    modifier = Modifier.width(70.dp)
-                )
-                if (position.isRetrograde) {
-                    Surface(
-                        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                        color = ChartDetailColors.WarningColor.copy(alpha = 0.2f),
-                        modifier = Modifier.padding(start = 4.dp)
-                    ) {
-                        Text(
-                            text = "R",
-                            fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S10,
-                            fontWeight = FontWeight.Bold,
-                            color = ChartDetailColors.WarningColor,
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
-                        )
-                    }
+            )
+            if (position.isRetrograde) {
+                Surface(
+                    shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ChipCornerRadius),
+                    color = ChartDetailColors.WarningColor.copy(alpha = 0.15f),
+                    border = androidx.compose.foundation.BorderStroke(
+                        com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth,
+                        ChartDetailColors.WarningColor
+                    )
+                ) {
+                    Text(
+                        text = "R",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = ChartDetailColors.WarningColor,
+                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                    )
                 }
             }
-
-            Text(
-                text = position.sign.getLocalizedName(language),
-                fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S13,
-                color = ChartDetailColors.AccentTeal,
-                modifier = Modifier.width(80.dp),
-                textAlign = TextAlign.Center
-            )
-
-            Text(
-                text = "${(position.longitude % 30.0).toInt()}\u00B0",
-                fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S13,
-                color = ChartDetailColors.TextSecondary,
-                modifier = Modifier.width(40.dp),
-                textAlign = TextAlign.Center
-            )
-
-            Text(
-                text = "H${position.house}",
-                fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S12,
-                color = ChartDetailColors.TextMuted,
-                modifier = Modifier.width(30.dp),
-                textAlign = TextAlign.End
-            )
-
             Icon(
                 Icons.Default.ChevronRight,
                 contentDescription = stringResource(StringKey.ACC_VIEW_DETAILS),
@@ -946,6 +901,22 @@ private fun ClickablePlanetPositionRow(
                 modifier = Modifier.size(16.dp)
             )
         }
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+            text = "${position.sign.getLocalizedName(language).uppercase()}, ${ChartDetailUtils.formatDegree(position.longitude)}",
+            style = MaterialTheme.typography.labelMedium,
+            color = ChartDetailColors.TextPrimary
+        )
+        Text(
+            text = "HOUSE ${position.house}",
+            style = MaterialTheme.typography.labelMedium,
+            color = ChartDetailColors.TextMuted
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        HorizontalDivider(
+            color = ChartDetailColors.DividerColor,
+            thickness = com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth
+        )
     }
 }
 
@@ -963,9 +934,9 @@ private fun HouseCuspsCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -985,10 +956,8 @@ private fun HouseCuspsCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(StringKeyAnalysis.CHART_HOUSE_CUSPS),
-                        fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S16,
-                        fontWeight = FontWeight.SemiBold,
-                        color = ChartDetailColors.TextPrimary,
-                        fontFamily = com.astro.vajra.ui.theme.CinzelDecorativeFamily
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = ChartDetailColors.TextPrimary
                     )
                 }
                 Icon(
@@ -1046,7 +1015,7 @@ private fun HouseCuspItem(
 
     Surface(
         modifier = modifier.clickable { onClick() },
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ChipCornerRadius),
         color = ChartDetailColors.CardBackgroundElevated
     ) {
         Row(
@@ -1089,9 +1058,9 @@ private fun AstronomicalDataCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.CardCornerRadius),
         color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(com.astro.vajra.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -1111,10 +1080,8 @@ private fun AstronomicalDataCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(StringKeyAnalysis.CHART_ASTRONOMICAL_DATA),
-                        fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S16,
-                        fontWeight = FontWeight.SemiBold,
-                        color = ChartDetailColors.TextPrimary,
-                        fontFamily = com.astro.vajra.ui.theme.CinzelDecorativeFamily
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = ChartDetailColors.TextPrimary
                     )
                 }
                 Icon(
