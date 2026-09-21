@@ -20,7 +20,7 @@ val mapsApiKey: String = providers.environmentVariable("MAPS_API_KEY")
 
 android {
     namespace = "com.astro.vajra"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.astro.vajra"
