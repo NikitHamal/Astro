@@ -68,6 +68,10 @@ sealed class ProviderConfig {
         val token: String? = null
     ) : ProviderConfig()
 
+    data class QwenCloudConfig(
+        val token: String? = null
+    ) : ProviderConfig()
+
     data class ByokConfig(
         val apiKey: String,
         val baseUrl: String = "https://api.paxsenix.org/v1"

@@ -34,6 +34,54 @@ object ProviderRegistry {
                 supportsToolCalls = true
             )
         )
+        val tryingOpenProvider = TryingOpenProvider()
+        register(
+            provider = tryingOpenProvider,
+            info = ProviderInfo(
+                id = AiProvider.TRYINGOPEN,
+                name = "TryingOpen (Free)",
+                description = "16 open models via TryingOpen - Free, no authentication required",
+                isOfficial = false,
+                isFree = true,
+                requiresApiKey = false,
+                models = TryingOpenProvider.MODELS,
+                supportsStreaming = true,
+                supportsThinking = true,
+                supportsToolCalls = false
+            )
+        )
+        val unikeyProvider = UnikeyProvider()
+        register(
+            provider = unikeyProvider,
+            info = ProviderInfo(
+                id = AiProvider.UNIKEY,
+                name = "Unikey (Free trial)",
+                description = "GPT, Gemini, Grok, DeepSeek, Claude via Unikey anonymous trial",
+                isOfficial = false,
+                isFree = true,
+                requiresApiKey = false,
+                models = UnikeyProvider.MODELS,
+                supportsStreaming = true,
+                supportsThinking = true,
+                supportsToolCalls = false
+            )
+        )
+        val deepAiProvider = DeepAIProvider()
+        register(
+            provider = deepAiProvider,
+            info = ProviderInfo(
+                id = AiProvider.DEEPAI,
+                name = "DeepAI (Free)",
+                description = "DeepAI anonymous try-it chat - Free, no authentication required",
+                isOfficial = false,
+                isFree = true,
+                requiresApiKey = false,
+                models = DeepAIProvider.MODELS,
+                supportsStreaming = true,
+                supportsThinking = true,
+                supportsToolCalls = false
+            )
+        )
     }
 
     fun register(provider: AiProvider, info: ProviderInfo) {

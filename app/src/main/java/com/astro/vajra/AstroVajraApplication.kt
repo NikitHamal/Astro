@@ -2,6 +2,7 @@ package com.astro.vajra
 
 import android.app.Application
 import android.util.Log
+import com.astro.vajra.data.api.PlacesApi
 import com.astro.vajra.data.localization.LocalizationManager
 import com.astro.vajra.ephemeris.SwissEphemerisEngine
 import com.astro.vajra.util.GlobalExceptionHandler
@@ -26,6 +27,7 @@ class AstroVajraApplication : Application() {
 
         try {
             localizationManager.migrateOldPreferences()
+            PlacesApi.ensureInitialized(this)
             Log.i("AstroVajraApplication", "SwissEphemerisEngine initialized: $ephemerisEngine")
         } catch (e: Exception) {
             Log.e("AstroVajraApplication", "Error during app initialization", e)

@@ -27,6 +27,10 @@ interface AiProvider {
 
     companion object {
         const val QWEN = "qwen"
+        const val QWENCLOUD = "qwencloud"
+        const val TRYINGOPEN = "tryingopen"
+        const val UNIKEY = "unikey"
+        const val DEEPAI = "deepai"
         const val BYOK = "byok"
         const val GEMINI = "gemini"
         const val OPENAI_COMPATIBLE = "openai_compatible"
