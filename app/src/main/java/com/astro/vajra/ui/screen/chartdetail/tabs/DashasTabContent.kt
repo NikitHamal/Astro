@@ -38,7 +38,7 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.Timeline
-import androidx.compose.material3.ripple.rememberRipple
+import androidx.compose.material3.ripple
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -520,7 +520,7 @@ private fun SandhiAlertsCard(
             .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
-                indication = rememberRipple(color = ChartDetailColors.AccentOrange)
+                indication = ripple(color = ChartDetailColors.AccentOrange)
             ) { onToggleExpand(!isExpanded) },
         shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
         color = ChartDetailColors.AccentOrange.copy(alpha = 0.08f)
@@ -1172,7 +1172,7 @@ private fun MahadashaCard(
             .clip(RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
-                indication = rememberRipple(color = planetColor.copy(alpha = 0.3f))
+                indication = ripple(color = planetColor.copy(alpha = 0.3f))
             ) { onToggleExpand(!isExpanded) },
         shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
         color = if (isCurrentMahadasha) {
