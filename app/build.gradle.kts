@@ -35,10 +35,6 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
-
-        ksp {
-            arg("room.schemaLocation", "${projectDir.relativeTo(rootProject.projectDir)}/schemas")
-        }
     }
 
     signingConfigs {
