@@ -47,6 +47,9 @@ jobs:
           cache-overwrite-existing: true
 
       - name: Build Release APK
+        env:
+          # Empty when the repo secret is unset; the app falls back to Nominatim.
+          MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
         run: |
           chmod +x ./gradlew
           # Optimize gradle.properties for CI to bypass shell/JVM quoting issues

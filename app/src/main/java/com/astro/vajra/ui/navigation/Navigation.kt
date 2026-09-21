@@ -1530,6 +1530,7 @@ fun AstroVajraNavigation(
                     chatViewModel.loadConversation(conversationId)
                 }
                 chatViewModel.setCurrentProfileId(selectedChartId)
+                chatViewModel.loadQwenCloudToken()
             }
 
             AiChatScreen(
@@ -1553,7 +1554,9 @@ fun AstroVajraNavigation(
                     navController.navigate(Screen.AiChat.createNewRoute())
                 },
                 onDismissError = { chatViewModel.clearError() },
-                onCancelProcessing = { chatViewModel.cancelProcessing() }
+                onCancelProcessing = { chatViewModel.cancelProcessing() },
+                qwenCloudToken = chatViewModel.qwenCloudToken.collectAsState().value,
+                onQwenCloudTokenChange = { chatViewModel.setQwenCloudToken(it) }
             )
         }
 

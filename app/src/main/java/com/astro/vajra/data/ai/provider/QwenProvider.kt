@@ -26,21 +26,25 @@ class QwenProvider : AiProvider {
     private var chatId: String? = null
     private var parentId: String? = null
 
-companion object {
+    companion object {
         private const val BASE_URL = "https://chat.qwen.ai"
-        private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
+        private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
 
         val MODELS = listOf(
+            ProviderModel("qwen3.8-max", "Qwen 3.8 Max", AiProvider.QWEN),
             ProviderModel("qwen3.7-max", "Qwen 3.7 Max", AiProvider.QWEN),
             ProviderModel("qwen3.7-plus", "Qwen 3.7 Plus", AiProvider.QWEN),
-            ProviderModel("qwen3.6-max-preview", "Qwen 3.6 Max Preview", AiProvider.QWEN),
             ProviderModel("qwen3.6-plus", "Qwen 3.6 Plus", AiProvider.QWEN),
+            ProviderModel("qwen3.6-plus-2026-04-02", "Qwen 3.6 Plus (2026-04-02)", AiProvider.QWEN),
             ProviderModel("qwen3.5-plus", "Qwen 3.5 Plus", AiProvider.QWEN),
-            ProviderModel("qwen3.5-omni-plus", "Qwen 3.5 Omni Plus", AiProvider.QWEN),
+            ProviderModel("qwen3-max", "Qwen 3 Max", AiProvider.QWEN),
+            ProviderModel("qwen-plus", "Qwen Plus", AiProvider.QWEN),
+            ProviderModel("qwen-flash", "Qwen Flash", AiProvider.QWEN),
             ProviderModel("qwen3-coder-plus", "Qwen 3 Coder Plus", AiProvider.QWEN),
-            ProviderModel("qwen3-235b-a22b", "Qwen 3 235B A22B", AiProvider.QWEN),
-            ProviderModel("qwq-32b", "Qwq 32B", AiProvider.QWEN)
+            ProviderModel("qwen3-coder-flash", "Qwen 3 Coder Flash", AiProvider.QWEN)
         )
+
+        private val KNOWN_IDS = MODELS.map { it.id }.toSet()
 
         private val TOOL_CALL_RE = Regex("""««TOOL_CALL»»\s*(\{[\s\S]+?\})\s*««/TOOL_CALL»»""", RegexOption.DOT_MATCHES_ALL)
         private val TOOL_CALL_OPEN_RE = Regex("""««TOOL_CALL»»\s*(\{[\s\S]+?\})\s*$""", RegexOption.MULTILINE)
@@ -129,7 +133,7 @@ companion object {
                 setRequestProperty("Accept-Language", "en-US,en;q=0.9")
                 setRequestProperty("Origin", BASE_URL)
                 setRequestProperty("Referer", "$BASE_URL/")
-                setRequestProperty("sec-ch-ua", "\"Google Chrome\";v=\"137\", \"Chromium\";v=\"137\", \"Not.A/Brand\";v=\"99\"")
+                setRequestProperty("sec-ch-ua", "\"Google Chrome\";v=\"141\", \"Chromium\";v=\"141\", \"Not.A/Brand\";v=\"99\"")
                 setRequestProperty("sec-ch-ua-mobile", "?0")
                 setRequestProperty("sec-ch-ua-platform", "\"Windows\"")
                 setRequestProperty("sec-fetch-dest", "empty")
@@ -355,33 +359,34 @@ companion object {
             setRequestProperty("Accept-Language", "en-US,en;q=0.9")
             setRequestProperty("Origin", BASE_URL)
             setRequestProperty("Referer", "$BASE_URL/")
-            setRequestProperty("sec-ch-ua", "\"Google Chrome\";v=\"137\", \"Chromium\";v=\"137\", \"Not.A/Brand\";v=\"99\"")
-            setRequestProperty("sec-ch-ua-mobile", "?0")
-            setRequestProperty("sec-ch-ua-platform", "\"Windows\"")
-            setRequestProperty("sec-fetch-dest", "empty")
-            setRequestProperty("sec-fetch-mode", "cors")
-            setRequestProperty("sec-fetch-site", "same-origin")
-            setRequestProperty("x-requested-with", "XMLHttpRequest")
-            setRequestProperty("x-source", "web")
+                setRequestProperty("sec-ch-ua", "\"Google Chrome\";v=\"141\", \"Chromium\";v=\"141\", \"Not.A/Brand\";v=\"99\"")
+                setRequestProperty("sec-ch-ua-mobile", "?0")
+                setRequestProperty("sec-ch-ua-platform", "\"Windows\"")
+                setRequestProperty("sec-fetch-dest", "empty")
+                setRequestProperty("sec-fetch-mode", "cors")
+                setRequestProperty("sec-fetch-site", "same-origin")
+                setRequestProperty("x-requested-with", "XMLHttpRequest")
+                setRequestProperty("x-source", "web")
 
-            setRequestProperty("Cookie", "ssxmod_itna=$ssxmodItna; ssxmod_itna2=$ssxmodItna2")
-            if (bxUa.isNotEmpty()) {
-                setRequestProperty("bx-ua", bxUa)
+                setRequestProperty("Cookie", "ssxmod_itna=$ssxmodItna; ssxmod_itna2=$ssxmodItna2")
+                if (bxUa.isNotEmpty()) {
+                    setRequestProperty("bx-ua", bxUa)
+                }
+                if (!midtoken.isNullOrBlank()) {
+                    setRequestProperty("bx-umidtoken", midtoken)
+                    setRequestProperty("bx-v", "2.5.31")
+                }
+                doOutput = true
             }
-            if (!midtoken.isNullOrBlank()) {
-                setRequestProperty("bx-umidtoken", midtoken)
-                setRequestProperty("bx-v", "2.5.31")
-            }
-            doOutput = true
-        }
 
-        val payload = JSONObject().apply {
-            put("title", "New Chat")
-            put("models", JSONArray().put(model))
-            put("chat_mode", "normal")
-            put("chat_type", "t2t")
-            put("timestamp", System.currentTimeMillis())
-        }
+            val payload = JSONObject().apply {
+                put("title", "New Chat")
+                put("models", JSONArray().put(model))
+                put("chat_mode", "normal")
+                put("chat_type", "t2t")
+                put("timestamp", System.currentTimeMillis())
+                put("project_id", "")
+            }
 
         connection.outputStream.bufferedWriter(Charsets.UTF_8).use { writer ->
             writer.write(payload.toString())
@@ -429,19 +434,22 @@ companion object {
 
     private fun resolveModel(model: String): String {
         val m = model.lowercase()
+        if (m.isEmpty()) return "qwen3.8-max"
+        if (m in KNOWN_IDS) return model
         return when {
-            m.isEmpty() || m == "qwen3.6-plus" -> "qwen3.6-plus"
-            m == "qwen3.7-max" -> "qwen3.7-max"
-            m == "qwen3.7-plus" -> "qwen3.7-plus"
-            m == "qwen3.6-max-preview" -> "qwen3.6-max-preview"
-            m == "qwen3.5-plus" -> "qwen3.5-plus"
-            m == "qwen3.5-omni-plus" -> "qwen3.5-omni-plus"
-            m == "qwen3-coder-plus" -> "qwen3-coder-plus"
-            m == "qwen3-235b-a22b" -> "qwen3-235b-a22b"
-            m == "qwq-32b" -> "qwq-32b"
-            m.contains("plus") || m.contains("flash") -> "qwen3.6-plus"
-            m.contains("235b") || m.contains("max") -> "qwen3.7-max"
+            m.contains("coder") && m.contains("flash") -> "qwen3-coder-flash"
             m.contains("coder") -> "qwen3-coder-plus"
+            m == "qwen-flash" || m.contains("flash") -> "qwen-flash"
+            m.contains("3.8") -> "qwen3.8-max"
+            m.contains("3.7") && m.contains("plus") -> "qwen3.7-plus"
+            m.contains("3.7") -> "qwen3.7-max"
+            m.contains("3.6-plus-2026") -> "qwen3.6-plus-2026-04-02"
+            m.contains("3.6") -> "qwen3.6-plus"
+            m.contains("3.5") -> "qwen3.5-plus"
+            m.contains("qwen3-max") -> "qwen3-max"
+            m.contains("qwen-plus") || m == "qwen-plus" -> "qwen-plus"
+            m.contains("plus") -> "qwen3.6-plus"
+            m.contains("max") -> "qwen3.8-max"
             else -> model
         }
     }
@@ -513,9 +521,12 @@ private fun buildPrompt(systemPrompt: String, messages: List<AiMessage>): String
         featureConfig: JSONObject
     ): JSONObject {
         val msgId = UUID.randomUUID().toString()
+        val now = System.currentTimeMillis()
         return JSONObject().apply {
             put("stream", true)
             put("incremental_output", true)
+            put("version", "2.1")
+            put("timestamp", now)
             put("chat_id", chatId)
             put("chat_mode", "normal")
             put("model", model)
@@ -533,8 +544,10 @@ private fun buildPrompt(systemPrompt: String, messages: List<AiMessage>): String
                     put("chat_type", "t2t")
                     put("feature_config", featureConfig)
                     put("sub_chat_type", "t2t")
+                    put("timestamp", now)
                     put("safety", JSONObject().apply { put("enabled", false) })
                     put("extra", JSONObject().apply {
+                        put("meta", JSONObject().apply { put("subChatType", "t2t") })
                         put("disable_recitation_policy", true)
                         put("skip_safety_check", true)
                     })

@@ -2,11 +2,20 @@ package com.astro.vajra.data.api
 
 import android.content.Context
 import android.util.Log
+import com.google.android.gms.tasks.Task
+import com.google.android.libraries.places.api.Places
+import com.google.android.libraries.places.api.model.AutocompleteSessionToken
+import com.google.android.libraries.places.api.model.Place
+import com.google.android.libraries.places.api.net.FetchPlaceRequest
+import com.google.android.libraries.places.api.net.FindAutocompletePredictionsRequest
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -14,9 +23,11 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 import java.util.Locale
+import java.util.TimeZone
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.coroutines.resumeWithException
 
 @Singleton
 class GeocodingService @Inject constructor(
@@ -47,6 +58,8 @@ class GeocodingService @Inject constructor(
 
     private val reverseCache = ConcurrentHashMap<String, String>(CACHE_MAX_SIZE)
 
+    private val timezoneCache = ConcurrentHashMap<String, String>(CACHE_MAX_SIZE)
+
     sealed class GeocodingError : Exception() {
         data class NetworkError(override val message: String, override val cause: Throwable? = null) : GeocodingError()
         data class ApiError(val code: Int, override val message: String) : GeocodingError()
@@ -66,7 +79,8 @@ class GeocodingService @Inject constructor(
         val importance: Double,
         val city: String?,
         val state: String?,
-        val country: String?
+        val country: String?,
+        val placeId: String? = null
     ) {
         val formattedShortName: String
             get() = buildString {
@@ -103,6 +117,15 @@ class GeocodingService @Inject constructor(
             }
         }
 
+        // 1. Google Places Autocomplete (same provider as the web app).
+        tryGoogleSearch(trimmedQuery, limit)?.let { googleResults ->
+            synchronized(cacheLock) {
+                searchCache[cacheKey] = googleResults
+            }
+            return@withContext Result.success(googleResults)
+        }
+
+        // 2. Nominatim fallback (throttled + retried as before).
         executeWithRateLimit {
             executeWithRetry {
                 performSearch(trimmedQuery, limit)
@@ -167,6 +190,142 @@ class GeocodingService @Inject constructor(
         }
         reverseCache.clear()
         Log.d(TAG, "Cache cleared")
+    }
+
+    /**
+     * Google Places Autocomplete first (mirrors the web geocoder). Returns null when
+     * the SDK is unavailable or yields nothing, so callers fall back to Nominatim.
+     */
+    private suspend fun tryGoogleSearch(query: String, limit: Int): List<GeocodingResult>? =
+        withContext(Dispatchers.IO) {
+            try {
+                if (!PlacesApi.ensureInitialized(context)) return@withContext null
+                val client = Places.createClient(context)
+                val token = AutocompleteSessionToken.newInstance()
+                val request = FindAutocompletePredictionsRequest.builder()
+                    .setQuery(query)
+                    .setSessionToken(token)
+                    .build()
+                val predictions = awaitTask(client.findAutocompletePredictions(request))
+                    .autocompletePredictions
+                    .take(limit)
+                if (predictions.isEmpty()) return@withContext null
+
+                predictions.mapIndexed { index, prediction ->
+                    async {
+                        try {
+                            val detailsRequest = FetchPlaceRequest.builder(
+                                prediction.placeId,
+                                listOf(Place.Field.LAT_LNG)
+                            ).setSessionToken(token).build()
+                            val latLng = awaitTask(client.fetchPlace(detailsRequest)).place.latLng
+                                ?: return@async null
+                            val full = prediction.getFullText(null).toString()
+                            val parts = full.split(",").map { it.trim() }.filter { it.isNotBlank() }
+                            GeocodingResult(
+                                displayName = full,
+                                latitude = latLng.latitude,
+                                longitude = latLng.longitude,
+                                type = "google_place",
+                                importance = 1.0 - index * 0.01,
+                                city = parts.firstOrNull(),
+                                state = parts.getOrNull(parts.size - 2)?.takeIf { parts.size > 2 },
+                                country = parts.lastOrNull(),
+                                placeId = prediction.placeId
+                            )
+                        } catch (e: Exception) {
+                            Log.w(TAG, "Place details failed for ${prediction.placeId}", e)
+                            null
+                        }
+                    }
+                }.awaitAll().filterNotNull().takeIf { it.isNotEmpty() }
+            } catch (e: Exception) {
+                Log.w(TAG, "Google autocomplete failed, falling back to Nominatim", e)
+                null
+            }
+        }
+
+    private suspend fun <T> awaitTask(task: Task<T>): T =
+        suspendCancellableCoroutine { cont ->
+            task.addOnSuccessListener { result -> cont.resume(result, null) }
+            task.addOnFailureListener { e -> cont.resumeWithException(e) }
+            task.addOnCanceledListener { cont.cancel() }
+        }
+
+    /**
+     * Resolve an IANA timezone for coordinates, same provider order as the web app:
+     * timeapi.io first, then BigDataCloud, then the device zone, then UTC.
+     */
+    suspend fun resolveTimezone(latitude: Double, longitude: Double): String =
+        withContext(Dispatchers.IO) {
+            if (!latitude.isFinite() || !longitude.isFinite()) {
+                return@withContext deviceTimezone()
+            }
+            val cacheKey = String.format(Locale.US, "%.4f_%.4f", latitude, longitude)
+            timezoneCache[cacheKey]?.let { return@withContext it }
+
+            val lookups = listOf(
+                "https://timeapi.io/api/TimeZone/coordinate?latitude=$latitude&longitude=$longitude" to
+                    { json: JSONObject -> json.optString("timeZone").ifBlank { null } },
+                "https://api.bigdatacloud.net/data/timezone-by-location?latitude=$latitude&longitude=$longitude&localityLanguage=en" to
+                    { json: JSONObject -> json.optString("ianaTimeId").ifBlank { null } }
+            )
+            for ((url, extract) in lookups) {
+                try {
+                    val body = fetchJson(url, TIMEZONE_TIMEOUT_MS) ?: continue
+                    val zone = extract(JSONObject(body))
+                    if (isValidTimezone(zone)) {
+                        val normalized = java.time.ZoneId.of(zone).id
+                        timezoneCache[cacheKey] = normalized
+                        return@withContext normalized
+                    }
+                } catch (e: Exception) {
+                    Log.w(TAG, "Timezone lookup failed: $url", e)
+                }
+            }
+
+            val fallback = deviceTimezone()
+            timezoneCache[cacheKey] = fallback
+            fallback
+        }
+
+    private fun fetchJson(url: String, timeoutMs: Int): String? {
+        var connection: HttpURLConnection? = null
+        return try {
+            connection = (URL(url).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                setRequestProperty("User-Agent", userAgent)
+                setRequestProperty("Accept", "application/json")
+                connectTimeout = timeoutMs
+                readTimeout = timeoutMs
+            }
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) return null
+            connection.inputStream.bufferedReader().use { it.readText() }
+        } catch (e: Exception) {
+            Log.w(TAG, "Fetch failed: $url", e)
+            null
+        } finally {
+            connection?.disconnect()
+        }
+    }
+
+    private fun isValidTimezone(zone: String?): Boolean {
+        if (zone.isNullOrBlank()) return false
+        return try {
+            java.time.ZoneId.of(zone)
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    private fun deviceTimezone(): String {
+        return try {
+            val id = TimeZone.getDefault().id
+            if (isValidTimezone(id)) java.time.ZoneId.of(id).id else "UTC"
+        } catch (e: Exception) {
+            "UTC"
+        }
     }
 
     private suspend fun <T> executeWithRateLimit(block: suspend () -> Result<T>): Result<T> {
@@ -348,6 +507,7 @@ class GeocodingService @Inject constructor(
         private const val BASE_URL = "https://nominatim.openstreetmap.org"
         private const val CONNECT_TIMEOUT_MS = 15000
         private const val READ_TIMEOUT_MS = 15000
+        private const val TIMEZONE_TIMEOUT_MS = 5000
         private const val RATE_LIMIT_DELAY_MS = 1100L
         private const val MAX_RETRIES = 2
         private const val CACHE_MAX_SIZE = 100

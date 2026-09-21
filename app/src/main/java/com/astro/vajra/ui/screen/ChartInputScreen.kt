@@ -30,6 +30,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import com.astro.vajra.core.common.BikramSambatConverter
 import com.astro.vajra.core.common.DateSystem
 import com.astro.vajra.core.common.Language
@@ -95,6 +96,7 @@ fun ChartInputScreen(
         emptyList()
     }
     val focusManager = LocalFocusManager.current
+    val scope = rememberCoroutineScope()
     val language = LocalLanguage.current
     val dateSystem = LocalDateSystem.current
     val colors = LocalAppThemeColors.current
@@ -251,6 +253,11 @@ fun ChartInputScreen(
                     locationLabel = location
                     latitude = String.format(java.util.Locale.US, "%.6f", lat)
                     longitude = String.format(java.util.Locale.US, "%.6f", lon)
+                    // Auto-resolve timezone like the web app, user can still override below.
+                    scope.launch {
+                        val resolved = viewModel.resolveTimezone(lat, lon)
+                        selectedTimezone = normalizeTimezoneForStorage(resolved)
+                    }
                 },
                 onSearch = viewModel::searchLocation,
                 label = stringResource(StringKey.INPUT_LOCATION),

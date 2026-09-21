@@ -161,10 +161,7 @@ class AstroAgent @Inject constructor(
     }.flowOn(Dispatchers.IO)
 
     private fun getProvider(providerId: String): AiProvider {
-        return when (providerId) {
-            AiProvider.QWEN -> qwenProvider
-            else -> qwenProvider
-        }
+        return ProviderRegistry.get(providerId) ?: qwenProvider
     }
 
     private fun buildConversation(

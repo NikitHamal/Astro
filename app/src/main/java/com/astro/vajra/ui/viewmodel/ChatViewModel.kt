@@ -26,7 +26,7 @@ data class ChatUiState(
     val conversationId: Long? = null,
     val conversationTitle: String = "",
     val providerId: String = AiProvider.QWEN,
-    val modelId: String = "qwen3.6-plus"
+    val modelId: String = "qwen3.8-max"
 )
 
 @HiltViewModel
@@ -35,6 +35,7 @@ class ChatViewModel @Inject constructor(
     private val agent: AstroAgent,
     private val conversationRepository: ConversationRepository,
     private val qwenProvider: QwenProvider,
+    private val qwenCloudProvider: QwenCloudProvider,
     private val toolExecutor: AstroToolExecutor
 ) : ViewModel() {
 
@@ -399,6 +400,18 @@ class ChatViewModel @Inject constructor(
 
     fun getAvailableModels(providerId: String): List<ProviderModel> {
         return ProviderRegistry.getInfo(providerId)?.models ?: emptyList()
+    }
+
+    private val _qwenCloudToken = MutableStateFlow("")
+    val qwenCloudToken: StateFlow<String> = _qwenCloudToken.asStateFlow()
+
+    fun loadQwenCloudToken() {
+        _qwenCloudToken.value = qwenCloudProvider.getRiskToken()
+    }
+
+    fun setQwenCloudToken(token: String) {
+        qwenCloudProvider.setRiskToken(token)
+        _qwenCloudToken.value = token.trim()
     }
 
     override fun onCleared() {

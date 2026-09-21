@@ -4,10 +4,14 @@ import android.content.Context
 import com.astro.vajra.data.ai.agent.AstroAgent
 import com.astro.vajra.data.ai.agent.AstroToolExecutor
 import com.astro.vajra.data.ai.provider.AiProvider
+import com.astro.vajra.data.ai.provider.DeepAIProvider
 import com.astro.vajra.data.ai.provider.ProviderInfo
 import com.astro.vajra.data.ai.provider.ProviderModel
 import com.astro.vajra.data.ai.provider.ProviderRegistry
+import com.astro.vajra.data.ai.provider.QwenCloudProvider
 import com.astro.vajra.data.ai.provider.QwenProvider
+import com.astro.vajra.data.ai.provider.TryingOpenProvider
+import com.astro.vajra.data.ai.provider.UnikeyProvider
 import com.astro.vajra.data.local.ChartDao
 import com.astro.vajra.data.local.ChartDatabase
 import com.astro.vajra.data.local.ConversationDao
@@ -58,7 +62,39 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideProviderRegistry(qwenProvider: QwenProvider): ProviderRegistry {
+    fun provideTryingOpenProvider(): TryingOpenProvider {
+        return TryingOpenProvider()
+    }
+
+    @Provides
+    @Singleton
+    fun provideUnikeyProvider(): UnikeyProvider {
+        return UnikeyProvider()
+    }
+
+    @Provides
+    @Singleton
+    fun provideDeepAIProvider(): DeepAIProvider {
+        return DeepAIProvider()
+    }
+
+    @Provides
+    @Singleton
+    fun provideQwenCloudProvider(
+        @ApplicationContext context: Context
+    ): QwenCloudProvider {
+        return QwenCloudProvider(context)
+    }
+
+    @Provides
+    @Singleton
+    fun provideProviderRegistry(
+        qwenProvider: QwenProvider,
+        tryingOpenProvider: TryingOpenProvider,
+        unikeyProvider: UnikeyProvider,
+        deepAiProvider: DeepAIProvider,
+        qwenCloudProvider: QwenCloudProvider
+    ): ProviderRegistry {
         val registry = ProviderRegistry
         registry.register(
             provider = qwenProvider,
@@ -73,6 +109,66 @@ object AppModule {
                 supportsStreaming = true,
                 supportsThinking = true,
                 supportsToolCalls = true
+            )
+        )
+        registry.register(
+            provider = tryingOpenProvider,
+            info = ProviderInfo(
+                id = AiProvider.TRYINGOPEN,
+                name = "TryingOpen (Free)",
+                description = "16 open models via TryingOpen - Free, no authentication required",
+                isOfficial = false,
+                isFree = true,
+                requiresApiKey = false,
+                models = TryingOpenProvider.MODELS,
+                supportsStreaming = true,
+                supportsThinking = true,
+                supportsToolCalls = false
+            )
+        )
+        registry.register(
+            provider = unikeyProvider,
+            info = ProviderInfo(
+                id = AiProvider.UNIKEY,
+                name = "Unikey (Free trial)",
+                description = "GPT, Gemini, Grok, DeepSeek, Claude via Unikey anonymous trial",
+                isOfficial = false,
+                isFree = true,
+                requiresApiKey = false,
+                models = UnikeyProvider.MODELS,
+                supportsStreaming = true,
+                supportsThinking = true,
+                supportsToolCalls = false
+            )
+        )
+        registry.register(
+            provider = deepAiProvider,
+            info = ProviderInfo(
+                id = AiProvider.DEEPAI,
+                name = "DeepAI (Free)",
+                description = "DeepAI anonymous try-it chat - Free, no authentication required",
+                isOfficial = false,
+                isFree = true,
+                requiresApiKey = false,
+                models = DeepAIProvider.MODELS,
+                supportsStreaming = true,
+                supportsThinking = true,
+                supportsToolCalls = false
+            )
+        )
+        registry.register(
+            provider = qwenCloudProvider,
+            info = ProviderInfo(
+                id = AiProvider.QWENCLOUD,
+                name = "QwenCloud (Free)",
+                description = "Alibaba QwenCloud playground - needs a browser risk token, see model sheet",
+                isOfficial = false,
+                isFree = true,
+                requiresApiKey = false,
+                models = QwenCloudProvider.MODELS,
+                supportsStreaming = true,
+                supportsThinking = true,
+                supportsToolCalls = false
             )
         )
         return registry

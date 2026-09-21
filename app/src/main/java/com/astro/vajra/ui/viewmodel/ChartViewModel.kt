@@ -119,6 +119,13 @@ class ChartViewModel @Inject constructor(
     }
 
     /**
+     * Resolve the IANA timezone for coordinates (same providers as the web app).
+     */
+    suspend fun resolveTimezone(latitude: Double, longitude: Double): String {
+        return geocodingService.resolveTimezone(latitude, longitude)
+    }
+
+    /**
      * Calculate a new Vedic chart
      */
     fun calculateChart(

@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.sp
 import com.astro.vajra.data.ai.provider.ProviderModel
 import com.astro.vajra.data.ai.provider.ProviderInfo
 import com.astro.vajra.data.ai.provider.AiProvider
-import com.astro.vajra.data.ai.provider.QwenProvider
 import com.astro.vajra.data.repository.ChatMessage
 import com.astro.vajra.ui.theme.AppTheme
 import com.astro.vajra.ui.theme.NeoVedicTokens
@@ -62,7 +61,9 @@ fun AiChatScreen(
     onBack: () -> Unit,
     onNewConversation: () -> Unit,
     onDismissError: () -> Unit,
-    onCancelProcessing: () -> Unit = {}
+    onCancelProcessing: () -> Unit = {},
+    qwenCloudToken: String = "",
+    onQwenCloudTokenChange: (String) -> Unit = {}
 ) {
     val colors = AppTheme.current
     var inputText by remember { mutableStateOf(TextFieldValue("")) }
@@ -255,7 +256,9 @@ fun AiChatScreen(
                 onSelectModel(it)
                 showModelSelector = false
             },
-            onDismiss = { showModelSelector = false }
+            onDismiss = { showModelSelector = false },
+            qwenCloudToken = qwenCloudToken,
+            onQwenCloudTokenChange = onQwenCloudTokenChange
         )
     }
 }
@@ -568,7 +571,9 @@ private fun ModelSelectorSheet(
     models: List<ProviderModel>,
     onSelectProvider: (String) -> Unit,
     onSelectModel: (String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    qwenCloudToken: String = "",
+    onQwenCloudTokenChange: (String) -> Unit = {}
 ) {
     val colors = AppTheme.current
 
@@ -667,10 +672,47 @@ private fun ModelSelectorSheet(
                     )
                 }
             }
+
+            if (currentProviderId == AiProvider.QWENCLOUD) {
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    "QwenCloud risk token",
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 13.sp,
+                    color = colors.TextMuted
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                var tokenDraft by remember(qwenCloudToken) { mutableStateOf(qwenCloudToken) }
+                OutlinedTextField(
+                    value = tokenDraft,
+                    onValueChange = { tokenDraft = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text("Paste bx-umidtoken…", fontFamily = PoppinsFontFamily, color = colors.TextMuted) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = colors.AccentGold,
+                        unfocusedBorderColor = colors.BorderColor,
+                        cursorColor = colors.AccentGold,
+                        focusedTextColor = colors.TextPrimary,
+                        unfocusedTextColor = colors.TextPrimary
+                    ),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { onQwenCloudTokenChange(tokenDraft) })
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    "Saved on this device. Refresh it from a desktop browser when chats fail.",
+                    fontFamily = PoppinsFontFamily,
+                    fontSize = 11.sp,
+                    color = colors.TextMuted
+                )
+            }
         }
     }
 }
 
 private fun formatModelName(modelId: String): String {
-    return QwenProvider.MODELS.find { it.id == modelId }?.label ?: modelId
+    return ProviderRegistry.getAllModels().find { it.id == modelId }?.label ?: modelId
 }
