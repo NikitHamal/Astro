@@ -19,9 +19,11 @@
 |---|---|---|
 | Gradle wrapper | 9.7.1 | `gradle/wrapper/gradle-wrapper.properties` |
 | Android Gradle Plugin | 9.4.1 | Needs Gradle ≥ 9.6, JDK 17 |
-| Kotlin (KGP) | 2.2.20 | KSP must match exactly: `2.2.20-2.0.4` |
-| Compose compiler | Kotlin plugin `org.jetbrains.kotlin.plugin.compose` 2.2.20 | Never re-add `kotlinCompilerExtensionVersion` — it conflicts |
-| `android.builtInKotlin` | `false` (gradle.properties) | Documented AGP 9 opt-out; keeps KGP applied explicitly until AGP 10 |
+| Kotlin | AGP built-in (embedded KGP 2.2.10) | NEVER apply `org.jetbrains.kotlin.android` — it conflicts |
+| KSP | 2.3.12 | Decoupled from KGP since 2.3.0; needs ≥ 2.3.6 for AGP 9 |
+| Compose compiler | Automatic via `buildFeatures.compose` | Never set `kotlinCompilerExtensionVersion` or the compose plugin |
+| Serialization plugin | 2.2.10 | Matches AGP-embedded Kotlin; stdlib pinned to 2.2.10 in all modules |
+| `android.builtInKotlin` | unset (default `true`) | Deprecated flag; must not be set to `false` |
 | compileSdk / targetSdk | 36 / 36 | JDK 17 in CI (`actions/setup-java@v6`, Temurin) |
 | Compose BOM | 2026.09.00 | Hilt 2.60.1, Room 2.8.5, Places 5.3.0 |
 
@@ -139,8 +141,9 @@ enabled on the key or Android silently rides the fallback.
   checkouts `F:/AstroWeb` (web parity) and `F:/Neb` (AI proxy reference)
   are read-only sources — never edit them from here.
 - CI gotchas: Gradle/AGP majors move together (AGP table first); KSP must
-  match KGP exactly; Kotlin ≥ 2.2 has no KSP for 2.4-line; compose compiler
-  comes from the Kotlin compose plugin, never `kotlinCompilerExtensionVersion`.
+  be ≥ 2.3.6 for AGP 9 and is decoupled from the Kotlin version (AGP 9.4
+  embeds KGP 2.2.10 — match serialization/stdlib to that); never apply
+  `org.jetbrains.kotlin.android` or set `android.builtInKotlin=false`.
 - Workflow pins: `actions/{checkout→v7, setup-java→v6, upload-artifact→v7}`,
   `gradle/actions/setup-gradle→v6`, `runs-on: ubuntu-24.04`.
 
