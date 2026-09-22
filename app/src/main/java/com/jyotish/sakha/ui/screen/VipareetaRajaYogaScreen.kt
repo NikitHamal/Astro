@@ -79,6 +79,7 @@ import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.ephemeris.VipareetaRajaYogaCalculator
+import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -1108,16 +1109,7 @@ private fun VipareetaLoadingContent(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(color = AppTheme.LifeAreaSpiritual)
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(StringKeyDosha.VIPAREETA_ANALYZING),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                color = AppTheme.TextMuted
-            )
-        }
+        CalculatingState(label = stringResource(StringKeyDosha.VIPAREETA_ANALYZING))
     }
 }
 

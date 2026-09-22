@@ -124,3 +124,45 @@ fun MascotState(
         }
     }
 }
+
+/**
+ * The one way to say "working on it".
+ *
+ * Every calculation screen had its own `Box(fillMaxSize) { CircularProgressIndicator + label }`.
+ * A Material spinner is the one element on those screens that does not belong to
+ * the editorial language, and it appears at the exact moment the user is waiting
+ * and looking hardest. This turns the wait into the app's own drawing: a slowly
+ * orbiting wheel over the caption the screen already supplied.
+ */
+@Composable
+fun CalculatingState(
+    label: String,
+    modifier: Modifier = Modifier,
+    art: JyotishArt = JyotishArt.ZodiacWheel,
+    artSize: Dp = 104.dp
+) {
+    val colors = AppTheme.current
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 32.dp, vertical = 28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        JyotishIllustration(
+            art = art,
+            modifier = Modifier.orbiting(JyotishMotion.OrbitMillis * 2),
+            sizeDp = artSize
+        )
+        Text(
+            text = label,
+            modifier = Modifier
+                .padding(top = 20.dp)
+                .widthIn(max = 300.dp),
+            fontFamily = PoppinsFontFamily,
+            fontSize = NeoVedicFontSizes.S14,
+            color = colors.TextSecondary,
+            textAlign = TextAlign.Center
+        )
+    }
+}

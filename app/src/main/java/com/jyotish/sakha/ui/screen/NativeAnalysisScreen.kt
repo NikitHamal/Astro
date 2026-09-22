@@ -92,6 +92,7 @@ import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.ephemeris.nativeanalysis.*
 import com.jyotish.sakha.ephemeris.nativeanalysis.NativeAnalysisCalculator
+import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.viewmodel.NativeAnalysisUiState
 import com.jyotish.sakha.ui.viewmodel.NativeAnalysisViewModel
@@ -2576,16 +2577,7 @@ private fun NativeLoadingContent(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(color = AppTheme.AccentPrimary)
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(StringKeyNative.LABEL_ANALYZING_CHART),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                color = AppTheme.TextMuted
-            )
-        }
+        CalculatingState(label = stringResource(StringKeyNative.LABEL_ANALYZING_CHART))
     }
 }
 

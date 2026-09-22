@@ -45,6 +45,7 @@ import com.jyotish.sakha.ephemeris.PlanetaryShadbala
 import com.jyotish.sakha.ephemeris.ShadbalaAnalysis
 import com.jyotish.sakha.ephemeris.ShadbalaCalculator
 import com.jyotish.sakha.ephemeris.StrengthRating
+import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.NeoVedicTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
@@ -144,19 +145,7 @@ fun ShadbalaScreen(
                     .padding(paddingValues),
                 contentAlignment = Alignment.Center
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(48.dp),
-                        color = AppTheme.AccentPrimary,
-                        strokeWidth = 4.dp
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        stringResource(StringKeyDosha.SHADBALA_CALCULATING),
-                        fontFamily = PoppinsFontFamily,
-                        color = AppTheme.TextMuted
-                    )
-                }
+                CalculatingState(label = stringResource(StringKeyDosha.SHADBALA_CALCULATING))
             }
         } else if (shadbalaAnalysis == null) {
             Box(

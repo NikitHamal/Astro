@@ -46,6 +46,7 @@ import com.jyotish.sakha.ephemeris.ArgalaCalculator.ArgalaStrength
 import com.jyotish.sakha.ephemeris.ArgalaCalculator.ArgalaType
 import com.jyotish.sakha.ephemeris.ArgalaCalculator.HouseArgalaResult
 import com.jyotish.sakha.ephemeris.ArgalaCalculator.PlanetArgalaResult
+import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.NeoVedicTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
@@ -142,20 +143,7 @@ fun ArgalaScreen(
                     .padding(paddingValues),
                 contentAlignment = Alignment.Center
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(48.dp),
-                        color = AppTheme.AccentPrimary,
-                        strokeWidth = 4.dp
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        stringResource(StringKeyAnalysis.ARGALA_CALCULATING),
-                        fontFamily = PoppinsFontFamily,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = AppTheme.TextMuted
-                    )
-                }
+                CalculatingState(label = stringResource(StringKeyAnalysis.ARGALA_CALCULATING))
             }
         } else if (argalaAnalysis == null) {
             Box(

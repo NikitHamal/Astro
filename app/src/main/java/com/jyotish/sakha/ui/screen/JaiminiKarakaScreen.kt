@@ -49,6 +49,7 @@ import com.jyotish.sakha.ephemeris.jaimini.JaiminiKarakaCalculator.KarakaAssignm
 import com.jyotish.sakha.ephemeris.jaimini.JaiminiKarakaCalculator.KarakamshaAnalysis
 import com.jyotish.sakha.ephemeris.jaimini.JaiminiKarakaCalculator.SwamshaAnalysis
 import com.jyotish.sakha.ephemeris.jaimini.JaiminiKarakaCalculator.KarakenshiYoga
+import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.NeoVedicTokens
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
@@ -1063,15 +1064,7 @@ private fun LoadingStateSS(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(color = AppTheme.AccentPrimary)
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = StringResources.get(StringKeyJaimini.LOADING_JAIMINI, language),
-                fontFamily = PoppinsFontFamily,
-                color = AppTheme.TextMuted
-            )
-        }
+        CalculatingState(label = StringResources.get(StringKeyJaimini.LOADING_JAIMINI, language))
     }
 }
 

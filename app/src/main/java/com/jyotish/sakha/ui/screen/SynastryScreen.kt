@@ -50,6 +50,7 @@ import com.jyotish.sakha.ephemeris.synastry.HouseOverlay
 import com.jyotish.sakha.ephemeris.synastry.SynastryAnalysisResult
 import com.jyotish.sakha.ephemeris.synastry.SynastryAspect
 import com.jyotish.sakha.ephemeris.synastry.SynastryCalculator
+import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.viewmodel.ChartViewModel
 import kotlinx.coroutines.Dispatchers
@@ -1241,20 +1242,7 @@ private fun SynastryCalculatingState() {
             .height(200.dp),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(48.dp),
-                color = AppTheme.AccentPrimary,
-                strokeWidth = 4.dp
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                stringResource(StringKeyDosha.SYNASTRY_ANALYZING),
-                fontSize = 14.sp,
-                fontFamily = PoppinsFontFamily,
-                color = AppTheme.TextMuted
-            )
-        }
+        CalculatingState(label = stringResource(StringKeyDosha.SYNASTRY_ANALYZING))
     }
 }
 

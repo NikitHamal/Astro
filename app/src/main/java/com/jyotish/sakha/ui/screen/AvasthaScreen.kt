@@ -80,6 +80,7 @@ import com.jyotish.sakha.data.localization.localizedAbbr
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.ephemeris.AvasthaCalculator
+import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.NeoVedicTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
@@ -1325,16 +1326,7 @@ private fun AvasthaLoadingContent(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(color = AppTheme.AccentGold)
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(StringKeyDosha.AVASTHA_ANALYZING),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                color = AppTheme.TextMuted
-            )
-        }
+        CalculatingState(label = stringResource(StringKeyDosha.AVASTHA_ANALYZING))
     }
 }
 

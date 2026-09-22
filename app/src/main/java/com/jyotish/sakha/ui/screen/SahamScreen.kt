@@ -77,6 +77,7 @@ import com.jyotish.sakha.core.common.getLocalizedName
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.ephemeris.SahamCalculator
+import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.NeoVedicTypeScale
 import com.jyotish.sakha.ui.theme.AppTheme
 import kotlinx.coroutines.Dispatchers
@@ -869,18 +870,7 @@ private fun SahamLoadingContent(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(
-                color = AppTheme.AccentPrimary,
-                modifier = Modifier.size(48.dp)
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(StringKeyShadbala.SAHAM_ANALYZING),
-                style = MaterialTheme.typography.bodyMedium,
-                color = AppTheme.TextMuted
-            )
-        }
+        CalculatingState(label = stringResource(StringKeyShadbala.SAHAM_ANALYZING))
     }
 }
 

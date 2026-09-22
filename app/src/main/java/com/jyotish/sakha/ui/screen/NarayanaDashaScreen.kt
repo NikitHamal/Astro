@@ -87,6 +87,7 @@ import com.jyotish.sakha.ui.components.common.ModernPillTabRow
 import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
 import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
 import com.jyotish.sakha.ui.components.common.TabItem
+import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
@@ -230,11 +231,7 @@ private fun LoadingContent() {
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(color = AppTheme.AccentGold)
-            Spacer(modifier = Modifier.height(16.dp))
-            Text("Calculating Narayana Dasha...", color = AppTheme.TextMuted, fontFamily = PoppinsFontFamily)
-        }
+        CalculatingState(label = "Calculating Narayana Dasha...")
     }
 }
 

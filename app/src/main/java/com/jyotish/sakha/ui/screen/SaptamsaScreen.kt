@@ -45,6 +45,7 @@ import com.jyotish.sakha.ephemeris.varga.SaptamsaAnalyzer.FifthHouseAnalysis
 import com.jyotish.sakha.ephemeris.varga.SaptamsaAnalyzer.JupiterAnalysis
 import com.jyotish.sakha.ui.components.common.ModernPillTabRow
 import com.jyotish.sakha.ui.components.common.TabItem
+import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.NeoVedicTokens
 import kotlinx.coroutines.Dispatchers
@@ -1399,16 +1400,7 @@ private fun LoadingStateSS(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(color = AppTheme.AccentPrimary)
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = StringResources.get(StringKeySaptamsa.ANALYZING_SAPTAMSA, language),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                color = AppTheme.TextMuted
-            )
-        }
+        CalculatingState(label = StringResources.get(StringKeySaptamsa.ANALYZING_SAPTAMSA, language))
     }
 }
 

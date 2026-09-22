@@ -125,6 +125,7 @@ import com.jyotish.sakha.ephemeris.muhurta.*
 import com.jyotish.sakha.ephemeris.muhurta.MuhurtaCalculator
 import com.jyotish.sakha.ui.components.common.ModernPillTabRow
 import com.jyotish.sakha.ui.components.common.TabItem
+import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -551,19 +552,7 @@ private fun LoadingContent() {
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            CircularProgressIndicator(color = AppTheme.AccentPrimary, strokeWidth = 3.dp)
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                stringResource(StringKeyMatch.MUHURTA_CALCULATING),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                color = AppTheme.TextMuted
-            )
-        }
+        CalculatingState(label = stringResource(StringKeyMatch.MUHURTA_CALCULATING))
     }
 }
 
@@ -1872,16 +1861,7 @@ private fun SearchingState() {
             .height(200.dp),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(color = AppTheme.AccentPrimary, strokeWidth = 3.dp)
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                stringResource(StringKeyMatch.MUHURTA_FINDING),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                color = AppTheme.TextMuted
-            )
-        }
+        CalculatingState(label = stringResource(StringKeyMatch.MUHURTA_FINDING))
     }
 }
 

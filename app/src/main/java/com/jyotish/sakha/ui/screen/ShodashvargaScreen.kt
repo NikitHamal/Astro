@@ -49,6 +49,7 @@ import com.jyotish.sakha.ephemeris.ShodashvargaCalculator.VargaDignity
 import com.jyotish.sakha.ephemeris.ShodashvargaCalculator.VargaType
 import com.jyotish.sakha.ui.components.common.ModernPillTabRow
 import com.jyotish.sakha.ui.components.common.TabItem
+import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -141,19 +142,7 @@ fun ShodashvargaScreen(
                     .padding(paddingValues),
                 contentAlignment = Alignment.Center
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(48.dp),
-                        color = AppTheme.AccentPrimary,
-                        strokeWidth = 4.dp
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        stringResource(StringKey.DASHA_CALCULATING),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = AppTheme.TextMuted
-                    )
-                }
+                CalculatingState(label = stringResource(StringKey.DASHA_CALCULATING))
             }
         } else if (shodashvargaAnalysis == null) {
             Box(

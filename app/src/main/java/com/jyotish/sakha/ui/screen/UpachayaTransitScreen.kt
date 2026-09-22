@@ -51,6 +51,7 @@ import com.jyotish.sakha.ephemeris.TransitReference
 import com.jyotish.sakha.ephemeris.HouseTransitAnalysis
 import com.jyotish.sakha.ephemeris.UpachayaAlert
 import com.jyotish.sakha.ephemeris.UpcomingUpachayaTransit
+import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.NeoVedicTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
@@ -235,15 +236,7 @@ private fun LoadingContent(paddingValues: PaddingValues) {
             .padding(paddingValues),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(color = AppTheme.AccentPrimary)
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                stringResource(StringKeyDosha.SCREEN_CALCULATING),
-                fontFamily = PoppinsFontFamily,
-                color = AppTheme.TextMuted
-            )
-        }
+        CalculatingState(label = stringResource(StringKeyDosha.SCREEN_CALCULATING))
     }
 }
 

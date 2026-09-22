@@ -47,6 +47,7 @@ import com.jyotish.sakha.ephemeris.ArudhaPadaCalculator.ArudhaStrength
 import com.jyotish.sakha.ephemeris.ArudhaPadaCalculator.YogaStrength
 import com.jyotish.sakha.ui.components.common.ModernPillTabRow
 import com.jyotish.sakha.ui.components.common.TabItem
+import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.NeoVedicTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
@@ -175,21 +176,7 @@ private fun LoadingContent(paddingValues: PaddingValues) {
             .padding(paddingValues),
         contentAlignment = Alignment.Center
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            CircularProgressIndicator(
-                color = AppTheme.AccentPrimary,
-                modifier = Modifier.size(48.dp)
-            )
-            Text(
-                text = stringResource(StringKeyDosha.ARUDHA_CALCULATING),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                color = AppTheme.TextMuted
-            )
-        }
+        CalculatingState(label = stringResource(StringKeyDosha.ARUDHA_CALCULATING))
     }
 }
 

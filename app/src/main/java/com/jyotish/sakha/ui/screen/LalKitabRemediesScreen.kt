@@ -47,6 +47,7 @@ import com.jyotish.sakha.ephemeris.RemedyCategory
 import com.jyotish.sakha.ephemeris.ColorRemedy
 import com.jyotish.sakha.ephemeris.DirectionRemedy
 import com.jyotish.sakha.ephemeris.AnnualRemedyEntry
+import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.NeoVedicTypeScale
 import com.jyotish.sakha.ui.theme.AppTheme
 import kotlinx.coroutines.Dispatchers
@@ -236,14 +237,7 @@ private fun LoadingContent(paddingValues: PaddingValues) {
             .padding(paddingValues),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(color = AppTheme.AccentPrimary)
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                stringResource(StringKeyDosha.SCREEN_CALCULATING),
-                color = AppTheme.TextMuted
-            )
-        }
+        CalculatingState(label = stringResource(StringKeyDosha.SCREEN_CALCULATING))
     }
 }
 

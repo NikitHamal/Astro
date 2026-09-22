@@ -79,6 +79,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppThemeColors
 import com.jyotish.sakha.core.common.StringKeyMatch
 import com.jyotish.sakha.core.common.StringKeyAdvanced
@@ -1434,15 +1435,7 @@ private fun AnalysisTab(
 @Composable
 private fun LoadingStateSS(modifier: Modifier = Modifier, language: Language) {
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(color = AppTheme.current.AccentPrimary)
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(StringKeyAdvanced.COMMON_LOADING),
-                fontFamily = PoppinsFontFamily,
-                color = AppTheme.current.TextMuted
-            )
-        }
+        CalculatingState(label = stringResource(StringKeyAdvanced.COMMON_LOADING))
     }
 }
 
