@@ -38,6 +38,12 @@ android {
     }
 
     signingConfigs {
+        create("release") {
+            storeFile = file("../keystore/release.jks")
+            storePassword = "astrostorm2024"
+            keyAlias = "astrostorm"
+            keyPassword = "astrostorm2024"
+        }
         create("debugConfig") {
             storeFile = file("${rootDir}/debug.keystore")
             storePassword = "android"
@@ -47,6 +53,15 @@ android {
     }
 
     buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            signingConfig = signingConfigs.getByName("release")
+        }
         debug {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("debugConfig")
