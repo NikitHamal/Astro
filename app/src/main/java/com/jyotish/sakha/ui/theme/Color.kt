@@ -16,7 +16,10 @@ val PaperWhite = Color(0xFFFFFFFF)         // forms, inputs
 val InkBlack = Color(0xFF141414)           // ink / dark surface / headings
 val SoftInk = Color(0xFF252525)        // inputs inside dark sections
 val BodyGrey = Color(0xFF575657)          // workhorse body text
-val MutedGrey = Color(0xFFA6A6A6)         // labels, secondary meta
+// Labels and secondary meta. Was #A6A6A6, which measures 2.4:1 on the white
+// card and 2.3:1 on the page - under the 4.5:1 WCAG AA floor, and the reason
+// the light theme read as washed out. #6E6E6E clears it at 5.1:1 / 4.7:1.
+val MutedGrey = Color(0xFF6E6E6E)
 val HairlineGrey = Color(0xFFC7C7C7)      // signature 0.5px card outline
 val BorderAltGrey = Color(0xFFD6D6D6)     // input borders, dark-section borders
 val ChipGrey = Color(0xFFE8E8E8)          // inline span chips in cards
@@ -83,7 +86,7 @@ val SlateDark = BodyGrey
 
 // Border Color — the signature hairline
 val BorderSubtle = HairlineGrey
-val BorderStrong = HairlineGrey
+val BorderStrong = Color(0xFFBDBDBD)   // card outline: present without being a rule
 
 // ============================================================================
 // DARK MODE PALETTE

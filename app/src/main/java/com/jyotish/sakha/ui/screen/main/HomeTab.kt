@@ -87,9 +87,9 @@ private object HomeDesignTokens {
     val SectionSpacing = NeoVedicTokens.SectionSpacing
     val CardSpacing = NeoVedicTokens.CardSpacing
     val CardCornerRadius = NeoVedicTokens.CardCornerRadius
-    val QuickActionCardHeight = 74.dp
-    val QuickActionIconContainer = 34.dp
-    val QuickActionIconSize = 18.dp
+    val QuickActionCardHeight = 80.dp
+    val QuickActionIconContainer = 38.dp
+    val QuickActionIconSize = 20.dp
     val HeroCardMinHeight = 160.dp
     val SnapshotCardMinHeight = 148.dp
     val BorderWidth = NeoVedicTokens.BorderWidth
@@ -714,10 +714,10 @@ private fun QuickActionItem(
                     text = feature.getLocalizedTitle(language),
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.Medium,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    letterSpacing = 0.2.sp,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                    letterSpacing = 0.1.sp,
                     color = colors.TextPrimary,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
@@ -912,7 +912,7 @@ private fun FeatureCategoryCard(
                     imageVector = icon,
                     contentDescription = null,
                     tint = accentColor,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(20.dp)
                 )
 
                 Spacer(modifier = Modifier.width(14.dp))
@@ -922,15 +922,17 @@ private fun FeatureCategoryCard(
                         text = title,
                         fontFamily = CormorantGaramondFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        color = colors.TextPrimary
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18,
+                        color = colors.TextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(3.dp))
                     Text(
                         text = subtitle,
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
-                        color = colors.TextMuted,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                        color = colors.TextSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -941,9 +943,9 @@ private fun FeatureCategoryCard(
                     text = features.size.toString(),
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     letterSpacing = 0.5.sp,
-                    color = colors.TextMuted
+                    color = colors.TextSecondary
                 )
 
                 Spacer(modifier = Modifier.width(12.dp))
@@ -1027,33 +1029,35 @@ private fun CompactFeatureCard(
         shape = RoundedCornerShape(HomeDesignTokens.CardCornerRadius),
         color = colors.ChipBackground,
         border = androidx.compose.foundation.BorderStroke(
-            0.5.dp,
-            colors.BorderColor.copy(alpha = 0.5f)
+            HomeDesignTokens.BorderWidth,
+            colors.BorderColor
         ),
         onClick = onClick
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .heightIn(min = 56.dp)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 imageVector = feature.icon,
                 contentDescription = null,
-                tint = colors.TextPrimary.copy(alpha = 0.75f),
-                modifier = Modifier.size(18.dp)
+                tint = colors.TextPrimary,
+                modifier = Modifier.size(20.dp)
             )
 
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(12.dp))
 
             Text(
                 text = feature.getLocalizedTitle(language),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Medium,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18,
                 color = colors.TextPrimary,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
         }
@@ -1077,9 +1081,9 @@ private fun SectionHeader(
             text = homeLabelText(title, language),
             fontFamily = homeLabelFont(language),
             fontWeight = FontWeight.SemiBold,
-            fontSize = homeLabelSize(com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11, language, nepaliScale = 1.2f),
-            letterSpacing = homeLabelSpacing(2.sp, language),
-            color = colors.TextMuted
+            fontSize = homeLabelSize(com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, language, nepaliScale = 1.2f),
+            letterSpacing = homeLabelSpacing(1.6.sp, language),
+            color = colors.TextSecondary
         )
         if (subtitle != null) {
             Spacer(modifier = Modifier.height(4.dp))

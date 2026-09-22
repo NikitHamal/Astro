@@ -25,6 +25,9 @@ import kotlinx.coroutines.delay
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -577,138 +580,190 @@ private fun ModelSelectorSheet(
     onQwenCloudTokenChange: (String) -> Unit = {}
 ) {
     val colors = AppTheme.current
+    // skipPartiallyExpanded: the sheet lists every provider and every model, so
+    // it should open at full height rather than half-covered.
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    // The list itself scrolls. It used to be a plain Column inside the sheet,
+    // which does not scroll, so any model past the fold was unreachable.
+    val maxListHeight = (LocalConfiguration.current.screenHeightDp * 0.72f).dp
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        sheetState = sheetState,
         containerColor = colors.CardBackground
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = NeoVedicTokens.ScreenPadding)
-                .padding(bottom = 32.dp)
         ) {
             Text(
-                "Select Model",
+                "Select model",
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
+                fontSize = 20.sp,
                 color = colors.TextPrimary
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                "${providers.size} providers \u00b7 ${models.size} models",
+                fontFamily = PoppinsFontFamily,
+                fontSize = 13.sp,
+                color = colors.TextSecondary
             )
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text(
-                "Provider",
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = 13.sp,
-                color = colors.TextMuted
-            )
-            Spacer(modifier = Modifier.height(8.dp))
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = maxListHeight),
+                contentPadding = PaddingValues(bottom = 32.dp)
+            ) {
+                item(key = "provider_header") {
+                    SelectorSectionLabel("Provider")
+                }
 
-            providers.forEach { provider ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onSelectProvider(provider.id) }
-                        .padding(vertical = 8.dp, horizontal = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    RadioButton(
+                items(providers, key = { "p_" + it.id }) { provider ->
+                    SelectorRow(
                         selected = provider.id == currentProviderId,
-                        onClick = { onSelectProvider(provider.id) },
-                        colors = RadioButtonDefaults.colors(selectedColor = colors.AccentGold)
+                        title = provider.name,
+                        subtitle = if (provider.isFree) "Free" else null,
+                        subtitleColor = colors.SuccessColor,
+                        onClick = { onSelectProvider(provider.id) }
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Column {
+                }
+
+                item(key = "model_header") {
+                    Spacer(modifier = Modifier.height(20.dp))
+                    SelectorSectionLabel("Model")
+                }
+
+                if (models.isEmpty()) {
+                    item(key = "no_models") {
                         Text(
-                            provider.name,
-                            fontFamily = SpaceGroteskFamily,
-                            fontWeight = FontWeight.SemiBold,
+                            "This provider exposes no models.",
+                            fontFamily = PoppinsFontFamily,
                             fontSize = 14.sp,
-                            color = colors.TextPrimary
+                            color = colors.TextSecondary,
+                            modifier = Modifier.padding(vertical = 12.dp, horizontal = 4.dp)
                         )
-                        if (provider.isFree) {
-                            Text(
-                                "Free",
-                                fontFamily = PoppinsFontFamily,
-                                fontSize = 11.sp,
-                                color = colors.SuccessColor
-                            )
-                        }
+                    }
+                } else {
+                    items(models, key = { "m_" + it.id }) { model ->
+                        SelectorRow(
+                            selected = model.id == currentModelId,
+                            title = model.label,
+                            onClick = { onSelectModel(model.id) }
+                        )
+                    }
+                }
+
+                if (currentProviderId == AiProvider.QWENCLOUD) {
+                    item(key = "qwen_token") {
+                        Spacer(modifier = Modifier.height(20.dp))
+                        SelectorSectionLabel("QwenCloud risk token")
+                        Spacer(modifier = Modifier.height(8.dp))
+                        var tokenDraft by remember(qwenCloudToken) { mutableStateOf(qwenCloudToken) }
+                        OutlinedTextField(
+                            value = tokenDraft,
+                            onValueChange = { tokenDraft = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            placeholder = {
+                                Text(
+                                    "Paste bx-umidtoken\u2026",
+                                    fontFamily = PoppinsFontFamily,
+                                    color = colors.TextSecondary
+                                )
+                            },
+                            singleLine = true,
+                            shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = colors.AccentGold,
+                                unfocusedBorderColor = colors.BorderColor,
+                                cursorColor = colors.AccentGold,
+                                focusedTextColor = colors.TextPrimary,
+                                unfocusedTextColor = colors.TextPrimary
+                            ),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                            keyboardActions = KeyboardActions(onDone = { onQwenCloudTokenChange(tokenDraft) })
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            "Saved on this device. Refresh it from a desktop browser when chats fail.",
+                            fontFamily = PoppinsFontFamily,
+                            fontSize = 12.sp,
+                            color = colors.TextSecondary
+                        )
                     }
                 }
             }
+        }
+    }
+}
 
-            Spacer(modifier = Modifier.height(16.dp))
+@Composable
+private fun SelectorSectionLabel(text: String) {
+    Text(
+        text = text.uppercase(),
+        fontFamily = SpaceGroteskFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        letterSpacing = 1.4.sp,
+        color = AppTheme.current.TextSecondary,
+        modifier = Modifier.padding(bottom = 8.dp, start = 4.dp)
+    )
+}
 
-            Text(
-                "Model",
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = 13.sp,
-                color = colors.TextMuted
+/** One selectable row. The whole row is the target, not just the radio button. */
+@Composable
+private fun SelectorRow(
+    selected: Boolean,
+    title: String,
+    onClick: () -> Unit,
+    subtitle: String? = null,
+    subtitleColor: Color = AppTheme.current.TextSecondary
+) {
+    val colors = AppTheme.current
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
+        color = if (selected) colors.ChipBackground else Color.Transparent,
+        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        onClick = onClick
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 52.dp)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            RadioButton(
+                selected = selected,
+                onClick = onClick,
+                colors = RadioButtonDefaults.colors(selectedColor = colors.AccentGold)
             )
-            Spacer(modifier = Modifier.height(8.dp))
-
-            models.forEach { model ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onSelectModel(model.id) }
-                        .padding(vertical = 6.dp, horizontal = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    RadioButton(
-                        selected = model.id == currentModelId,
-                        onClick = { onSelectModel(model.id) },
-                        colors = RadioButtonDefaults.colors(selectedColor = colors.AccentGold)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Column(modifier = Modifier.weight(1f, fill = false)) {
+                Text(
+                    title,
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    fontSize = 15.sp,
+                    color = colors.TextPrimary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (subtitle != null) {
                     Text(
-                        model.label,
+                        subtitle,
                         fontFamily = PoppinsFontFamily,
-                        fontSize = 14.sp,
-                        color = if (model.id == currentModelId) colors.AccentGold else colors.TextPrimary
+                        fontSize = 12.sp,
+                        color = subtitleColor,
+                        maxLines = 1
                     )
                 }
-            }
-
-            if (currentProviderId == AiProvider.QWENCLOUD) {
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    "QwenCloud risk token",
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 13.sp,
-                    color = colors.TextMuted
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                var tokenDraft by remember(qwenCloudToken) { mutableStateOf(qwenCloudToken) }
-                OutlinedTextField(
-                    value = tokenDraft,
-                    onValueChange = { tokenDraft = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Paste bx-umidtoken…", fontFamily = PoppinsFontFamily, color = colors.TextMuted) },
-                    singleLine = true,
-                    shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = colors.AccentGold,
-                        unfocusedBorderColor = colors.BorderColor,
-                        cursorColor = colors.AccentGold,
-                        focusedTextColor = colors.TextPrimary,
-                        unfocusedTextColor = colors.TextPrimary
-                    ),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { onQwenCloudTokenChange(tokenDraft) })
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    "Saved on this device. Refresh it from a desktop browser when chats fail.",
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = 11.sp,
-                    color = colors.TextMuted
-                )
             }
         }
     }

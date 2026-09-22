@@ -33,15 +33,19 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.data.localization.LocalLanguage
+import com.jyotish.sakha.core.common.StringKey
+import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.PositiveWash
 import com.jyotish.sakha.ui.theme.GridConverge
 import com.jyotish.sakha.ui.theme.GridLine
 import com.jyotish.sakha.ui.theme.NegativeWash
 import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
+import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
 import com.jyotish.sakha.ui.theme.NeoVedicTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 
@@ -253,7 +257,15 @@ fun PlacementAnalysisBlock(
     }
 }
 
-/** Big Three identity unit: `☉ Leo  ☽ Scorpio  ↑ Aries` inline (DESIGN.md §8.1). */
+/**
+ * Big Three identity unit: Sun, Moon and Ascendant as three labelled columns
+ * (DESIGN.md §8.1).
+ *
+ * This used to render the astronomical glyphs inline. Poppins carries none of
+ * them, so Android fell back per-glyph and the ascendant arrow in particular
+ * came out as stray letters. Spelled-out labels also localise, which the
+ * symbols never did.
+ */
 @Composable
 fun BigThreeLine(
     sun: String,
@@ -261,14 +273,58 @@ fun BigThreeLine(
     rising: String,
     modifier: Modifier = Modifier
 ) {
-    Text(
-        text = "☉ $sun   ☽ $moon   ↑ $rising",
-        modifier = modifier,
-        style = MaterialTheme.typography.bodyLarge,
-        color = AppTheme.TextPrimary,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis
-    )
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        BigThreeItem(
+            label = stringResource(StringKey.PLANET_SUN),
+            value = sun,
+            modifier = Modifier.weight(1f)
+        )
+        BigThreeItem(
+            label = stringResource(StringKey.PLANET_MOON),
+            value = moon,
+            modifier = Modifier.weight(1f)
+        )
+        BigThreeItem(
+            label = stringResource(StringKey.CHART_ASCENDANT),
+            value = rising,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
+private fun BigThreeItem(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier
+) {
+    val language = LocalLanguage.current
+    Column(modifier = modifier) {
+        Text(
+            text = caps(label, language),
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = NeoVedicFontSizes.S10,
+            letterSpacing = if (language == Language.NEPALI) 0.sp else 1.4.sp,
+            color = AppTheme.TextSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Spacer(modifier = Modifier.height(3.dp))
+        Text(
+            text = value,
+            fontFamily = CormorantGaramondFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = NeoVedicFontSizes.S18,
+            lineHeight = NeoVedicFontSizes.S22,
+            color = AppTheme.TextPrimary,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
 }
 
 /** Do / Don't two-column grid in serif with mono-caps labels (DESIGN.md §8.1). */
