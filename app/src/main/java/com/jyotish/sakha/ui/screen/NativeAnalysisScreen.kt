@@ -1005,7 +1005,7 @@ private fun PersonalityStrengthCard(strength: StrengthLevel, language: Language)
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f, fill = false)) {
                 Text(
                     text = stringResource(StringKeyNative.LABEL_PERSONALITY_FOUNDATION),
                     fontFamily = SpaceGroteskFamily,
@@ -1319,7 +1319,7 @@ private fun MarriageTimingCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f, fill = false)) {
                 Text(
                     text = stringResource(StringKeyNative.LABEL_MARRIAGE_TIMING),
                     fontFamily = SpaceGroteskFamily,
@@ -1360,7 +1360,7 @@ private fun VenusStrengthCard(strength: StrengthLevel, language: Language) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f, fill = false)) {
                 Text(
                     text = stringResource(StringKeyNative.LABEL_VENUS_STRENGTH),
                     fontFamily = SpaceGroteskFamily,
@@ -1506,7 +1506,7 @@ private fun ConstitutionCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f, fill = false)) {
                 Text(
                     text = stringResource(StringKeyDeepHealth.CONSTITUTION_TITLE),
                     fontFamily = SpaceGroteskFamily,
@@ -1984,7 +1984,7 @@ private fun MercuryStrengthCard(strength: StrengthLevel, language: Language) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f, fill = false)) {
                 Text(
                     text = stringResource(StringKeyNative.LABEL_MERCURY_STRENGTH),
                     fontFamily = SpaceGroteskFamily,
@@ -2324,7 +2324,7 @@ private fun StrengthIndicatorCard(title: String, strength: StrengthLevel, langua
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f, fill = false)) {
                 Text(
                     text = title,
                     fontFamily = SpaceGroteskFamily,
@@ -2805,7 +2805,7 @@ private fun JyotishAshtakavargaCard(houseName: String, bindus: Int, language: La
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f, fill = false)) {
                 Text(
                     text = stringResource(StringKeyNative.LABEL_ASHTAKAVARGA_BINDUS),
                     fontFamily = SpaceGroteskFamily,

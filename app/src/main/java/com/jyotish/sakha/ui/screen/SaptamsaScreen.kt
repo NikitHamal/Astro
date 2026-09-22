@@ -959,7 +959,7 @@ private fun FertilityOverviewCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f, fill = false)) {
                     Text(
                         text = StringResources.get(StringKeySaptamsa.OVERALL_FERTILITY_SCORE, language),
                         fontFamily = SpaceGroteskFamily,

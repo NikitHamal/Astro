@@ -719,7 +719,7 @@ private fun SummaryCard(reading: AshtamangalaReading) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f, fill = false)) {
                     Text(
                         text = stringResource(StringKeyAshtamangala.POS_DOMINANT),
                         style = MaterialTheme.typography.labelSmall,

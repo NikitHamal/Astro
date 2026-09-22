@@ -347,7 +347,7 @@ private fun TodaySummaryCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f, fill = false)) {
                     Text(
                         text = todayDate.format(panchangaFullDateFormatter(language)),
                         style = MaterialTheme.typography.titleMedium,
@@ -910,7 +910,7 @@ private fun BirthSummaryCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f, fill = false)) {
                     Text(
                         text = stringResource(StringKeyAnalysis.UI_BIRTH_PANCHANGA),
                         style = MaterialTheme.typography.titleMedium,

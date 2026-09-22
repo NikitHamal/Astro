@@ -228,7 +228,7 @@ private fun AgeSelector(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f, fill = false)) {
                     Text(
                         stringResource(StringKeyDosha.SUDARSHANA_AGE),
                         color = AppTheme.TextMuted,

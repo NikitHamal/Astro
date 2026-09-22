@@ -228,7 +228,7 @@ private fun KakshaSummaryCard(summary: com.jyotish.sakha.ui.viewmodel.KakshaSumm
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f, fill = false)) {
                     Text(
                         text = stringResource(StringKeyAdvanced.KAKSHYA_OVERALL_QUALITY),
                         fontFamily = SpaceGroteskFamily,

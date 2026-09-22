@@ -649,7 +649,7 @@ private fun CurrentPeriodCard(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(modifier = Modifier.weight(1f, fill = false)) {
                             Text(
                                 text = stringResource(StringKey.DASHA_ANTARDASHA).uppercase(),
                                 color = AppTheme.TextSecondary,

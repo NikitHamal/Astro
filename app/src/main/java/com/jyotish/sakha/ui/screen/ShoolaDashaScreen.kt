@@ -579,7 +579,7 @@ private fun CurrentPeriodCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f, fill = false)) {
                     Text(
                         text = stringResource(StringKeyAdvanced.SHOOLA_CURRENT_PERIOD),
                         fontFamily = SpaceGroteskFamily,
@@ -1170,7 +1170,7 @@ private fun VulnerabilityCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f, fill = false)) {
                     Text(
                         text = "${vulnerability.dashaSign.displayName} Period",
                         style = MaterialTheme.typography.bodyMedium,

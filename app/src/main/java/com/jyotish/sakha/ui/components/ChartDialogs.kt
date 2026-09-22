@@ -950,7 +950,7 @@ fun NakshatraDetailDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(modifier = Modifier.weight(1f, fill = false)) {
                             Text(
                                 text = nakshatra.getLocalizedName(language),
                                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S22,
@@ -1093,7 +1093,7 @@ fun HouseDetailDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(modifier = Modifier.weight(1f, fill = false)) {
                             Text(
                                 text = "${stringResource(StringKeyAnalysis.HOUSE)} $houseNumber",
                                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S22,
@@ -1241,7 +1241,7 @@ fun ShadbalaDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(modifier = Modifier.weight(1f, fill = false)) {
                             Text(
                                 text = stringResource(StringKeyAnalysis.DIALOG_SHADBALA_ANALYSIS),
                                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S22,

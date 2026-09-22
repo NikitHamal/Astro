@@ -703,7 +703,7 @@ private fun PlanetDetailCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f, fill = false)) {
                         Text(
                             planet.getLocalizedName(language),
                             style = MaterialTheme.typography.headlineSmall,

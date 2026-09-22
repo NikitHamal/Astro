@@ -540,7 +540,7 @@ private fun TimelineTab(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Column {
+                                    Column(modifier = Modifier.weight(1f, fill = false)) {
                                         Text(
                                             text = ad.sign.localizedName(),
                                             fontFamily = PoppinsFontFamily,
