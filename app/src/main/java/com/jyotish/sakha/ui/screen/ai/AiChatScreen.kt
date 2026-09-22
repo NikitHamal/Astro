@@ -10,6 +10,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -40,6 +42,9 @@ import com.jyotish.sakha.data.ai.provider.ProviderInfo
 import com.jyotish.sakha.data.ai.provider.AiProvider
 import com.jyotish.sakha.data.repository.ChatMessage
 import com.jyotish.sakha.ui.theme.AppTheme
+import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
+import com.jyotish.sakha.ui.illustration.SakhaPose
+import com.jyotish.sakha.ui.illustration.SakhaMascot
 import com.jyotish.sakha.ui.theme.NeoVedicTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
@@ -376,21 +381,17 @@ private fun ChatEmptyState(onSuggestionClick: (String) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = NeoVedicTokens.ScreenPadding, vertical = 48.dp),
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = NeoVedicTokens.ScreenPadding, vertical = 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(
-            Icons.Outlined.AutoAwesome,
-            contentDescription = null,
-            modifier = Modifier.size(56.dp),
-            tint = colors.AccentGold
-        )
-        Spacer(modifier = Modifier.height(16.dp))
+        SakhaMascot(pose = SakhaPose.Consulting, sizeDp = 132.dp)
+        Spacer(modifier = Modifier.height(18.dp))
         Text(
             "How can I help you?",
-            fontFamily = SpaceGroteskFamily,
+            fontFamily = CormorantGaramondFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 22.sp,
+            fontSize = 24.sp,
             color = colors.TextPrimary
         )
         Spacer(modifier = Modifier.height(8.dp))
@@ -404,20 +405,27 @@ private fun ChatEmptyState(onSuggestionClick: (String) -> Unit) {
         )
         Spacer(modifier = Modifier.height(24.dp))
         suggestions.forEach { suggestion ->
-            OutlinedButton(
+            // Left-aligned and free to wrap: these read as things you might
+            // say, not as centred button captions.
+            Surface(
                 onClick = { onSuggestionClick(suggestion) },
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = colors.TextSecondary,
-                    containerColor = colors.CardBackground.copy(alpha = 0.5f)
-                ),
-                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, colors.BorderColor)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                shape = RoundedCornerShape(14.dp),
+                color = colors.CardBackground,
+                border = androidx.compose.foundation.BorderStroke(
+                    com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth,
+                    colors.BorderColor
+                )
             ) {
                 Text(
                     suggestion,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
                     fontFamily = PoppinsFontFamily,
-                    fontSize = 13.sp
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                    color = colors.TextPrimary
                 )
             }
         }
@@ -443,6 +451,9 @@ private fun MessageBubble(
         horizontalAlignment = if (isUser) Alignment.End else Alignment.Start
     ) {
         Card(
+            // A bubble that runs the full width of the screen stops reading as
+            // a bubble; the side it sits on is the only cue to who said it.
+            modifier = Modifier.fillMaxWidth(if (isUser) 0.88f else 0.94f),
             colors = CardDefaults.cardColors(
                 containerColor = if (isUser) colors.AccentGold.copy(alpha = 0.15f) else colors.CardBackground
             ),
