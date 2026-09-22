@@ -270,7 +270,9 @@ private fun OverallScoreCard(analysis: DrigBalaCalculator.DrigBalaAnalysis) {
                 fontFamily = SpaceGroteskFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 letterSpacing = 1.sp,
-                color = AppTheme.TextMuted
+                color = AppTheme.TextMuted,
+                maxLines = 1,
+                softWrap = false
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
@@ -325,7 +327,9 @@ private fun StrongestWeakestRow(analysis: DrigBalaCalculator.DrigBalaAnalysis) {
                     fontFamily = SpaceGroteskFamily,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     letterSpacing = 1.sp,
-                    color = AppTheme.SuccessColor
+                    color = AppTheme.SuccessColor,
+                    maxLines = 1,
+                    softWrap = false
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
@@ -371,7 +375,9 @@ private fun StrongestWeakestRow(analysis: DrigBalaCalculator.DrigBalaAnalysis) {
                     fontFamily = SpaceGroteskFamily,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     letterSpacing = 1.sp,
-                    color = AppTheme.ErrorColor
+                    color = AppTheme.ErrorColor,
+                    maxLines = 1,
+                    softWrap = false
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
@@ -509,7 +515,9 @@ private fun DrigBalaAspectsSection(analysis: DrigBalaCalculator.DrigBalaAnalysis
             letterSpacing = 2.sp,
             fontWeight = FontWeight.SemiBold,
             color = AppTheme.TextMuted,
-            modifier = Modifier.padding(bottom = 4.dp)
+            modifier = Modifier.padding(bottom = 4.dp),
+            maxLines = 1,
+            softWrap = false
         )
 
         // Group aspects by aspecting planet
@@ -869,7 +877,9 @@ private fun DrigBalaHousesSection(analysis: DrigBalaCalculator.DrigBalaAnalysis)
             letterSpacing = 2.sp,
             fontWeight = FontWeight.SemiBold,
             color = AppTheme.TextMuted,
-            modifier = Modifier.padding(bottom = 4.dp)
+            modifier = Modifier.padding(bottom = 4.dp),
+            maxLines = 1,
+            softWrap = false
         )
 
         analysis.houseAspects.forEach { houseAspect ->

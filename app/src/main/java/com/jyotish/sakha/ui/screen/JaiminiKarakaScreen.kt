@@ -416,7 +416,9 @@ private fun KarakamshaDetailCardSS(
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 letterSpacing = 2.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
+                color = AppTheme.TextPrimary,
+                maxLines = 1,
+                softWrap = false
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -837,7 +839,9 @@ private fun AtmakarakaAnalysisCardSS(
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 letterSpacing = 2.sp,
                 fontWeight = FontWeight.Bold,
-                color = AppTheme.TextPrimary
+                color = AppTheme.TextPrimary,
+                maxLines = 1,
+                softWrap = false
             )
 
             Spacer(modifier = Modifier.height(16.dp))

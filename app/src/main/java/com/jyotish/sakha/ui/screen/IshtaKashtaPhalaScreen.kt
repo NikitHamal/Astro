@@ -301,7 +301,9 @@ private fun OverallDispositionCard(analysis: IshtaKashtaPhalaCalculator.IshtaKas
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     letterSpacing = 1.sp,
                     color = AppTheme.SuccessColor,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    softWrap = false
                 )
                 Text(
                     text = stringResource(StringKeyDosha.ISHTA_KASHTA_KASHTA).uppercase(),
@@ -309,7 +311,9 @@ private fun OverallDispositionCard(analysis: IshtaKashtaPhalaCalculator.IshtaKas
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     letterSpacing = 1.sp,
                     color = AppTheme.ErrorColor,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
             Spacer(modifier = Modifier.height(4.dp))

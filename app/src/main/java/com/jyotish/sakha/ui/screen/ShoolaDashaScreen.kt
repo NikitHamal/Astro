@@ -369,7 +369,9 @@ private fun LongevityStatusCard(
                 fontSize = NeoVedicFontSizes.S12,
                 color = AppTheme.TextMuted,
                 fontWeight = FontWeight.Medium,
-                letterSpacing = 1.sp
+                letterSpacing = 1.sp,
+                maxLines = 1,
+                softWrap = false
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
@@ -584,7 +586,9 @@ private fun CurrentPeriodCard(
                         fontSize = NeoVedicFontSizes.S13,
                         color = AppTheme.TextMuted,
                         fontWeight = FontWeight.Medium,
-                        letterSpacing = 1.sp
+                        letterSpacing = 1.sp,
+                        maxLines = 1,
+                        softWrap = false
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(

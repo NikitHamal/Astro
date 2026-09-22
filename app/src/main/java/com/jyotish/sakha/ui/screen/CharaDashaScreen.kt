@@ -555,7 +555,9 @@ private fun SignDashaRow(
                     fontFamily = SpaceGroteskFamily,
                     color = AppTheme.TextMuted,
                     fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 1.sp
+                    letterSpacing = 1.sp,
+                    maxLines = 1,
+                    softWrap = false
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {

@@ -316,7 +316,9 @@ private fun KalaBalaScoreCard(analysis: KalaBalaCalculator.KalaBalaAnalysis) {
                 fontFamily = SpaceGroteskFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 letterSpacing = 1.sp,
-                color = AppTheme.TextMuted
+                color = AppTheme.TextMuted,
+                maxLines = 1,
+                softWrap = false
             )
             Spacer(modifier = Modifier.height(8.dp))
             val scoreText = if (language == Language.NEPALI) com.jyotish.sakha.core.common.BikramSambatConverter.toNepaliNumerals(analysis.overallScore.toInt()) else String.format("%.0f", analysis.overallScore)
@@ -375,7 +377,9 @@ private fun KalaBalaStrongestWeakestRow(analysis: KalaBalaCalculator.KalaBalaAna
                     fontFamily = SpaceGroteskFamily,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     letterSpacing = 1.sp,
-                    color = AppTheme.SuccessColor
+                    color = AppTheme.SuccessColor,
+                    maxLines = 1,
+                    softWrap = false
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
@@ -421,7 +425,9 @@ private fun KalaBalaStrongestWeakestRow(analysis: KalaBalaCalculator.KalaBalaAna
                     fontFamily = SpaceGroteskFamily,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     letterSpacing = 1.sp,
-                    color = AppTheme.ErrorColor
+                    color = AppTheme.ErrorColor,
+                    maxLines = 1,
+                    softWrap = false
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
@@ -552,7 +558,9 @@ private fun KalaBalaComponentsSection(analysis: KalaBalaCalculator.KalaBalaAnaly
             letterSpacing = 2.sp,
             fontWeight = FontWeight.SemiBold,
             color = AppTheme.TextPrimary,
-            modifier = Modifier.padding(bottom = 4.dp)
+            modifier = Modifier.padding(bottom = 4.dp),
+            maxLines = 1,
+            softWrap = false
         )
 
         analysis.componentSummary.forEach { component ->

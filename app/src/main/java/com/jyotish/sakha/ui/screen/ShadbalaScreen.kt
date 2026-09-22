@@ -370,7 +370,9 @@ private fun ShadbalaOverviewTab(
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     letterSpacing = 2.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextMuted
+                    color = AppTheme.TextMuted,
+                    maxLines = 1,
+                    softWrap = false
                 )
 
                 Spacer(modifier = Modifier.height(NeoVedicTokens.SpaceMD))
@@ -459,7 +461,9 @@ private fun StrongestWeakestCard(
                 fontFamily = SpaceGroteskFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 letterSpacing = 1.sp,
-                color = AppTheme.TextMuted
+                color = AppTheme.TextMuted,
+                maxLines = 1,
+                softWrap = false
             )
 
             Spacer(modifier = Modifier.height(NeoVedicTokens.SpaceSM))
@@ -717,7 +721,9 @@ private fun PlanetShadbalaDetailCard(
                             fontFamily = SpaceGroteskFamily,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             letterSpacing = 1.sp,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
 
@@ -739,7 +745,9 @@ private fun PlanetShadbalaDetailCard(
                             fontFamily = SpaceGroteskFamily,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             letterSpacing = 1.sp,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
 
@@ -761,7 +769,9 @@ private fun PlanetShadbalaDetailCard(
                             fontFamily = SpaceGroteskFamily,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             letterSpacing = 1.sp,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
@@ -812,7 +822,9 @@ private fun PlanetShadbalaDetailCard(
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     letterSpacing = 2.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextMuted
+                    color = AppTheme.TextMuted,
+                    maxLines = 1,
+                    softWrap = false
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -893,7 +905,9 @@ private fun PlanetShadbalaDetailCard(
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     letterSpacing = 2.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextMuted
+                    color = AppTheme.TextMuted,
+                    maxLines = 1,
+                    softWrap = false
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -922,7 +936,9 @@ private fun PlanetShadbalaDetailCard(
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     letterSpacing = 2.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextMuted
+                    color = AppTheme.TextMuted,
+                    maxLines = 1,
+                    softWrap = false
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -1035,7 +1051,9 @@ private fun ShadbalaComparisonTab(
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     letterSpacing = 2.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextMuted
+                    color = AppTheme.TextMuted,
+                    maxLines = 1,
+                    softWrap = false
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -1070,7 +1088,9 @@ private fun ShadbalaComparisonTab(
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     letterSpacing = 2.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextMuted
+                    color = AppTheme.TextMuted,
+                    maxLines = 1,
+                    softWrap = false
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))

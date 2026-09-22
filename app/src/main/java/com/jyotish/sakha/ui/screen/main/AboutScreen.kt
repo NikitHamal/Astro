@@ -156,7 +156,9 @@ fun AboutScreen(
                 color = AppTheme.AccentGold,
                 letterSpacing = 1.6.sp,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 4.dp)
+                modifier = Modifier.padding(top = 4.dp),
+                maxLines = 1,
+                softWrap = false
             )
 
             Spacer(modifier = Modifier.height(18.dp))
@@ -181,7 +183,9 @@ fun AboutScreen(
                         fontSize = NeoVedicFontSizes.S13,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 1.2.sp,
-                        color = AppTheme.AccentPrimary
+                        color = AppTheme.AccentPrimary,
+                        maxLines = 1,
+                        softWrap = false
                     )
                     Text(
                         text = "JyotishSakha is a modern Vedic astrology workspace focused on practical clarity. It combines classical systems like Dashas, Yogas, Panchanga, transit layers and divisional analysis into one clean, high-speed interface.",
@@ -221,7 +225,9 @@ fun AboutScreen(
                         fontSize = NeoVedicFontSizes.S13,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 1.2.sp,
-                        color = AppTheme.TextMuted
+                        color = AppTheme.TextMuted,
+                        maxLines = 1,
+                        softWrap = false
                     )
                     Text(
                         text = "Nikit Hamal",
@@ -275,7 +281,9 @@ fun AboutScreen(
                         fontSize = NeoVedicFontSizes.S13,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 1.2.sp,
-                        color = AppTheme.TextMuted
+                        color = AppTheme.TextMuted,
+                        maxLines = 1,
+                        softWrap = false
                     )
                     socialActions.chunked(3).forEach { row ->
                         Row(

@@ -408,7 +408,9 @@ private fun LongevityCard(
                 color = AppTheme.TextMuted,
                 fontWeight = FontWeight.Medium,
                 fontFamily = SpaceGroteskFamily,
-                letterSpacing = 1.sp
+                letterSpacing = 1.sp,
+                maxLines = 1,
+                softWrap = false
             )
 
             Spacer(modifier = Modifier.height(8.dp))

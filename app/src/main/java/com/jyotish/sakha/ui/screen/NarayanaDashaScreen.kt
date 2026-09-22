@@ -348,7 +348,9 @@ private fun OverviewTab(
                             fontSize = NeoVedicFontSizes.S12,
                             fontWeight = FontWeight.SemiBold,
                             color = AppTheme.AccentGold,
-                            letterSpacing = 1.sp
+                            letterSpacing = 1.sp,
+                            maxLines = 1,
+                            softWrap = false
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
@@ -519,7 +521,9 @@ private fun TimelineTab(
                                 fontSize = NeoVedicFontSizes.S12,
                                 fontWeight = FontWeight.SemiBold,
                                 color = AppTheme.TextSecondary,
-                                letterSpacing = 1.sp
+                                letterSpacing = 1.sp,
+                                maxLines = 1,
+                                softWrap = false
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             

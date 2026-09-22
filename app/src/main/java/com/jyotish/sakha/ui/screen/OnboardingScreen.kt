@@ -323,7 +323,9 @@ fun OnboardingScreen(
                                 fontWeight = FontWeight.Medium,
                                 letterSpacing = 4.sp,
                                 color = onBgColor.copy(alpha = 0.85f)
-                            )
+                            ),
+                            maxLines = 1,
+                            softWrap = false
                         )
                     } else {
                         JyotishSakhaLogo(
@@ -800,7 +802,9 @@ private fun NameStepContent(
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 2.sp,
                 color = onBgColor.copy(alpha = 0.5f)
-            )
+            ),
+            maxLines = 1,
+            softWrap = false
         )
 
         Spacer(modifier = Modifier.height(10.dp))
@@ -1205,7 +1209,9 @@ private fun BirthPlaceStepContent(
                 color = onBgColor.copy(alpha = 0.7f),
                 textAlign = TextAlign.Center
             ),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            maxLines = 1,
+            softWrap = false
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -1219,7 +1225,9 @@ private fun BirthPlaceStepContent(
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 1.5.sp,
                 color = onBgColor.copy(alpha = 0.5f)
-            )
+            ),
+            maxLines = 1,
+            softWrap = false
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -1409,7 +1417,9 @@ private fun CitySearchBottomSheet(
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 1.5.sp,
                     color = onBgColor.copy(alpha = 0.5f)
-                )
+                ),
+                maxLines = 1,
+                softWrap = false
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -2086,7 +2096,9 @@ private fun SkyBigThreeCard(
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 1.2.sp,
                         color = onBgColor.copy(alpha = 0.55f)
-                    )
+                    ),
+                    maxLines = 1,
+                    softWrap = false
                 )
 
                 Text(
@@ -2171,7 +2183,9 @@ private fun BenefitsStepContent(
                 fontSize = 14.sp,
                 letterSpacing = 1.sp,
                 color = onBgColor.copy(alpha = 0.6f)
-            )
+            ),
+            maxLines = 1,
+            softWrap = false
         )
 
         Spacer(modifier = Modifier.height(32.dp))

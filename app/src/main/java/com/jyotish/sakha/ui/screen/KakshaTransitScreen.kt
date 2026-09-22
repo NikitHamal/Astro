@@ -199,7 +199,9 @@ private fun CurrentKakshaTab(
                 letterSpacing = 2.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = AppTheme.TextMuted,
-                modifier = Modifier.padding(bottom = 4.dp)
+                modifier = Modifier.padding(bottom = 4.dp),
+                maxLines = 1,
+                softWrap = false
             )
         }
 
@@ -514,7 +516,9 @@ private fun PlanetsKakshaTab(
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                             letterSpacing = 1.5.sp,
                             fontWeight = FontWeight.Bold,
-                            color = AppTheme.SuccessColor
+                            color = AppTheme.SuccessColor,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                     items(favorable) { period ->
@@ -530,7 +534,9 @@ private fun PlanetsKakshaTab(
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                             letterSpacing = 1.5.sp,
                             fontWeight = FontWeight.Bold,
-                            color = AppTheme.AccentPrimary
+                            color = AppTheme.AccentPrimary,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                     items(changes) { change ->

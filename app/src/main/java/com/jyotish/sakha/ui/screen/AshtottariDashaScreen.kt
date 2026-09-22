@@ -600,7 +600,9 @@ private fun CurrentPeriodCard(
                             fontFamily = SpaceGroteskFamily,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = NeoVedicFontSizes.S12,
-                            letterSpacing = 1.sp
+                            letterSpacing = 1.sp,
+                            maxLines = 1,
+                            softWrap = false
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
@@ -654,7 +656,9 @@ private fun CurrentPeriodCard(
                                 fontFamily = SpaceGroteskFamily,
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = NeoVedicFontSizes.S12,
-                                letterSpacing = 1.sp
+                                letterSpacing = 1.sp,
+                                maxLines = 1,
+                                softWrap = false
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(

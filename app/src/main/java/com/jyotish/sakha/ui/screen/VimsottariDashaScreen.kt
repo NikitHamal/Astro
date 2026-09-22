@@ -400,7 +400,9 @@ private fun VimsottariAboutTab(timeline: DashaCalculator.DashaTimeline) {
                                 fontSize = NeoVedicFontSizes.S13,
                                 fontWeight = FontWeight.SemiBold,
                                 color = AppTheme.TextMuted,
-                                letterSpacing = 1.sp
+                                letterSpacing = 1.sp,
+                                maxLines = 1,
+                                softWrap = false
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
@@ -543,7 +545,9 @@ private fun ActiveLevelRow(
                 fontSize = NeoVedicFontSizes.S12,
                 fontWeight = FontWeight.SemiBold,
                 color = AppTheme.TextSecondary,
-                letterSpacing = 1.sp
+                letterSpacing = 1.sp,
+                maxLines = 1,
+                softWrap = false
             )
             Text(
                 text = planet.getLocalizedName(language),
@@ -989,7 +993,9 @@ private fun PeriodInterpretationCard(
                     fontSize = NeoVedicFontSizes.S12,
                     fontWeight = FontWeight.SemiBold,
                     color = AppTheme.TextSecondary,
-                    letterSpacing = 1.sp
+                    letterSpacing = 1.sp,
+                    maxLines = 1,
+                    softWrap = false
                 )
                  Surface(
                     shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius),

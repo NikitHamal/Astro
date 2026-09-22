@@ -700,7 +700,9 @@ private fun PeriodSelectorItem(
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                 color = textColor,
-                letterSpacing = 1.5.sp
+                letterSpacing = 1.5.sp,
+                maxLines = 1,
+                softWrap = false
             )
             if (!isAvailable) {
                 Spacer(modifier = Modifier.width(4.dp))
@@ -752,7 +754,9 @@ private fun DailyHoroscopeHeader(
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     fontWeight = FontWeight.Medium,
                     color = AppTheme.TextMuted,
-                    letterSpacing = 1.5.sp
+                    letterSpacing = 1.5.sp,
+                    maxLines = 1,
+                    softWrap = false
                 )
                 if (isTomorrow) {
                     Box(
@@ -772,7 +776,9 @@ private fun DailyHoroscopeHeader(
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             fontWeight = FontWeight.Medium,
                             color = AppTheme.AccentPrimary,
-                            letterSpacing = 1.5.sp
+                            letterSpacing = 1.5.sp,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
@@ -914,7 +920,9 @@ private fun EnergyCard(overallEnergy: Int) {
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 fontWeight = FontWeight.SemiBold,
                 color = AppTheme.TextPrimary,
-                letterSpacing = 2.sp
+                letterSpacing = 2.sp,
+                maxLines = 1,
+                softWrap = false
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -1012,7 +1020,9 @@ private fun LifeAreasSection(lifeAreas: List<HoroscopeCalculator.LifeAreaPredict
             fontWeight = FontWeight.SemiBold,
             color = AppTheme.TextPrimary,
             letterSpacing = 2.sp,
-            modifier = Modifier.padding(bottom = 12.dp)
+            modifier = Modifier.padding(bottom = 12.dp),
+            maxLines = 1,
+            softWrap = false
         )
 
         lifeAreas.forEachIndexed { index, prediction ->
@@ -1209,7 +1219,9 @@ private fun LuckyElementsCard(lucky: HoroscopeCalculator.LuckyElements) {
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 fontWeight = FontWeight.SemiBold,
                 color = AppTheme.TextPrimary,
-                letterSpacing = 2.sp
+                letterSpacing = 2.sp,
+                maxLines = 1,
+                softWrap = false
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -1262,7 +1274,9 @@ private fun LuckyElement(icon: ImageVector, label: String, value: String) {
             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             fontWeight = FontWeight.Medium,
             color = AppTheme.TextMuted,
-            letterSpacing = 1.5.sp
+            letterSpacing = 1.5.sp,
+            maxLines = 1,
+            softWrap = false
         )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
@@ -1298,7 +1312,9 @@ private fun RecommendationsCard(recommendations: List<StringKey>, cautions: List
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     fontWeight = FontWeight.SemiBold,
                     color = AppTheme.SuccessColor,
-                    letterSpacing = 2.sp
+                    letterSpacing = 2.sp,
+                    maxLines = 1,
+                    softWrap = false
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 recommendations.forEach { recKey ->
@@ -1322,7 +1338,9 @@ private fun RecommendationsCard(recommendations: List<StringKey>, cautions: List
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     fontWeight = FontWeight.SemiBold,
                     color = AppTheme.WarningColor,
-                    letterSpacing = 2.sp
+                    letterSpacing = 2.sp,
+                    maxLines = 1,
+                    softWrap = false
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 cautions.forEach { cautionKey ->
@@ -1419,7 +1437,9 @@ private fun AffirmationCard(affirmationKey: StringKey) {
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     fontWeight = FontWeight.Medium,
                     color = AppTheme.AccentGold,
-                    letterSpacing = 2.sp
+                    letterSpacing = 2.sp,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
@@ -1453,7 +1473,9 @@ private fun WeeklyOverviewHeader(weekly: HoroscopeCalculator.WeeklyHoroscope) {
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 fontWeight = FontWeight.Medium,
                 color = AppTheme.TextMuted,
-                letterSpacing = 1.5.sp
+                letterSpacing = 1.5.sp,
+                maxLines = 1,
+                softWrap = false
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
@@ -1495,7 +1517,9 @@ private fun WeeklyEnergyChart(dailyHighlights: List<HoroscopeCalculator.DailyHig
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 fontWeight = FontWeight.SemiBold,
                 color = AppTheme.TextPrimary,
-                letterSpacing = 2.sp
+                letterSpacing = 2.sp,
+                maxLines = 1,
+                softWrap = false
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -1552,7 +1576,9 @@ private fun DailyEnergyBar(highlight: HoroscopeCalculator.DailyHighlight) {
             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             fontWeight = FontWeight.Medium,
             color = AppTheme.TextMuted,
-            letterSpacing = 1.sp
+            letterSpacing = 1.sp,
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
@@ -1569,7 +1595,9 @@ private fun KeyDatesSection(keyDates: List<HoroscopeCalculator.KeyDate>) {
             fontWeight = FontWeight.SemiBold,
             color = AppTheme.TextPrimary,
             letterSpacing = 2.sp,
-            modifier = Modifier.padding(bottom = 12.dp)
+            modifier = Modifier.padding(bottom = 12.dp),
+            maxLines = 1,
+            softWrap = false
         )
 
         keyDates.forEachIndexed { index, keyDate ->
@@ -1662,7 +1690,9 @@ private fun WeeklyPredictionsSection(predictions: Map<HoroscopeCalculator.LifeAr
             fontWeight = FontWeight.SemiBold,
             color = AppTheme.TextPrimary,
             letterSpacing = 2.sp,
-            modifier = Modifier.padding(bottom = 12.dp)
+            modifier = Modifier.padding(bottom = 12.dp),
+            maxLines = 1,
+            softWrap = false
         )
 
         val entries = remember(predictions) { predictions.entries.toList() }
@@ -1796,7 +1826,9 @@ private fun WeeklyAdviceCard(advice: String) {
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                         fontWeight = FontWeight.SemiBold,
                         color = AppTheme.AccentPrimary,
-                        letterSpacing = 2.sp
+                        letterSpacing = 2.sp,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
                 Spacer(modifier = Modifier.height(12.dp))
@@ -1847,7 +1879,9 @@ private fun CurrentDashaCard(
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     fontWeight = FontWeight.SemiBold,
                     color = AppTheme.TextPrimary,
-                    letterSpacing = 2.sp
+                    letterSpacing = 2.sp,
+                    maxLines = 1,
+                    softWrap = false
                 )
 
                 Box(
@@ -1867,7 +1901,9 @@ private fun CurrentDashaCard(
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         fontWeight = FontWeight.Medium,
                         color = AppTheme.SuccessColor,
-                        letterSpacing = 1.5.sp
+                        letterSpacing = 1.5.sp,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -1940,7 +1976,9 @@ private fun PratyantardashaRow(pratyantardasha: DashaCalculator.Pratyantardasha)
             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             fontWeight = FontWeight.Medium,
             color = AppTheme.TextMuted,
-            letterSpacing = 1.5.sp
+            letterSpacing = 1.5.sp,
+            maxLines = 1,
+            softWrap = false
         )
         Spacer(modifier = Modifier.width(8.dp))
         Box(
@@ -2052,7 +2090,9 @@ private fun DashaPeriodRow(
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     fontWeight = FontWeight.Medium,
                     color = AppTheme.TextMuted,
-                    letterSpacing = 1.sp
+                    letterSpacing = 1.sp,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
@@ -2118,7 +2158,9 @@ private fun DashaTimelinePreview(
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 fontWeight = FontWeight.SemiBold,
                 color = AppTheme.TextPrimary,
-                letterSpacing = 2.sp
+                letterSpacing = 2.sp,
+                maxLines = 1,
+                softWrap = false
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -2269,7 +2311,9 @@ private fun PlanetaryTransitsSection(influences: List<HoroscopeCalculator.Planet
             fontWeight = FontWeight.SemiBold,
             color = AppTheme.TextPrimary,
             letterSpacing = 2.sp,
-            modifier = Modifier.padding(bottom = 12.dp)
+            modifier = Modifier.padding(bottom = 12.dp),
+            maxLines = 1,
+            softWrap = false
         )
 
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -2467,7 +2511,9 @@ private fun EmptyInsightsState(
                     fontFamily = SpaceGroteskFamily,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 1.5.sp
+                    letterSpacing = 1.5.sp,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }

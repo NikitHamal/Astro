@@ -710,7 +710,9 @@ private fun SelectorSectionLabel(text: String) {
         fontSize = 12.sp,
         letterSpacing = 1.4.sp,
         color = AppTheme.current.TextSecondary,
-        modifier = Modifier.padding(bottom = 8.dp, start = 4.dp)
+        modifier = Modifier.padding(bottom = 8.dp, start = 4.dp),
+        maxLines = 1,
+        softWrap = false
     )
 }
 
