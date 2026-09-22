@@ -23,9 +23,11 @@ import com.astro.vajra.data.preferences.OnboardingManager
 import com.astro.vajra.data.preferences.ThemeManager
 import com.astro.vajra.data.preferences.ThemeMode
 import com.astro.vajra.ephemeris.GocharaVedhaCalculator
+import com.astro.vajra.ephemeris.SwissEphemerisEngine
 import com.astro.vajra.ephemeris.TarabalaCalculator
 import com.astro.vajra.ephemeris.TransitAnalyzer
 import com.astro.vajra.ui.navigation.AstroVajraNavigation
+import com.astro.vajra.ui.screen.AnimatedSplashScreen
 import com.astro.vajra.ui.screen.OnboardingScreen
 import com.astro.vajra.ui.theme.AstroVajraTheme
 import com.astro.vajra.ui.theme.LocalAppThemeColors
@@ -57,6 +59,9 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var astrologySettingsManager: AstrologySettingsManager
 
+    @Inject
+    lateinit var ephemerisEngine: SwissEphemerisEngine
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -72,6 +77,7 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme
             }
 
+            var showSplash by remember { mutableStateOf(true) }
             val hasCompletedOnboarding by onboardingManager.hasCompletedOnboarding.collectAsState()
             var showOnboarding by remember { mutableStateOf(false) }
 
@@ -88,11 +94,21 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize(),
                         color = colors.ScreenBackground
                     ) {
-                        if (showOnboarding) {
+                        val viewModel: ChartViewModel = hiltViewModel()
+
+                        if (showSplash) {
+                            AnimatedSplashScreen(
+                                onSplashComplete = {
+                                    showSplash = false
+                                }
+                            )
+                        } else if (showOnboarding) {
                             OnboardingScreen(
                                 themeManager = themeManager,
                                 localizationManager = localizationManager,
                                 onboardingManager = onboardingManager,
+                                ephemerisEngine = ephemerisEngine,
+                                viewModel = viewModel,
                                 onComplete = { shouldNavigateToChartInput ->
                                     onboardingManager.completeOnboarding()
                                     navigateToChartInputAfterOnboarding = shouldNavigateToChartInput
@@ -101,7 +117,6 @@ class MainActivity : ComponentActivity() {
                             )
                         } else {
                             val navController = rememberNavController()
-                            val viewModel: ChartViewModel = hiltViewModel()
 
                             // Navigate to chart input if coming from onboarding
                             LaunchedEffect(navigateToChartInputAfterOnboarding) {

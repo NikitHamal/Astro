@@ -45,11 +45,11 @@ class ThemeManager @Inject constructor(
      * Get the persisted theme from SharedPreferences
      */
     private fun getPersistedTheme(): ThemeMode {
-        val savedTheme = prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.name)
+        val savedTheme = prefs.getString(KEY_THEME_MODE, ThemeMode.LIGHT.name)
         return try {
-            ThemeMode.valueOf(savedTheme ?: ThemeMode.SYSTEM.name)
+            ThemeMode.valueOf(savedTheme ?: ThemeMode.LIGHT.name)
         } catch (e: IllegalArgumentException) {
-            ThemeMode.SYSTEM // Default to system mode
+            ThemeMode.LIGHT // Default to light mode
         }
     }
 

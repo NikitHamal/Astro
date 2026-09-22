@@ -117,24 +117,42 @@ class GeocodingService @Inject constructor(
             }
         }
 
+        // Offline catalog lookup (e.g. Nepal districts, major cities)
+        val offlineMatches = OfflineLocationCatalog.search(trimmedQuery, limit)
+            .map { it.toGeocodingResult() }
+
         // 1. Google Places Autocomplete (same provider as the web app).
         tryGoogleSearch(trimmedQuery, limit)?.let { googleResults ->
+            val merged = (offlineMatches + googleResults).distinctBy { it.displayName }.take(limit)
             synchronized(cacheLock) {
-                searchCache[cacheKey] = googleResults
+                searchCache[cacheKey] = merged
             }
-            return@withContext Result.success(googleResults)
+            return@withContext Result.success(merged)
         }
 
         // 2. Nominatim fallback (throttled + retried as before).
-        executeWithRateLimit {
+        val nominatimResult = executeWithRateLimit {
             executeWithRetry {
                 performSearch(trimmedQuery, limit)
             }
-        }.also { result ->
-            result.onSuccess { results ->
+        }
+
+        if (nominatimResult.isSuccess) {
+            val onlineResults = nominatimResult.getOrDefault(emptyList())
+            val merged = (offlineMatches + onlineResults).distinctBy { it.displayName }.take(limit)
+            synchronized(cacheLock) {
+                searchCache[cacheKey] = merged
+            }
+            Result.success(merged)
+        } else {
+            // If network request failed (e.g. offline mode), return offline catalog results if available
+            if (offlineMatches.isNotEmpty()) {
                 synchronized(cacheLock) {
-                    searchCache[cacheKey] = results
+                    searchCache[cacheKey] = offlineMatches
                 }
+                Result.success(offlineMatches)
+            } else {
+                nominatimResult
             }
         }
     }

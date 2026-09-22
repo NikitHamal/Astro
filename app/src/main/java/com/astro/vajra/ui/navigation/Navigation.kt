@@ -345,6 +345,16 @@ fun AstroVajraNavigation(
         }
     }
 
+    // Fallback: If currentChart is null but savedCharts exist, load the active or first chart
+    LaunchedEffect(selectedChartId, savedCharts) {
+        if (currentChart == null) {
+            val chartId = selectedChartId ?: savedCharts.firstOrNull()?.id
+            if (chartId != null) {
+                viewModel.loadChart(chartId)
+            }
+        }
+    }
+
     NavHost(
         navController = navController,
         startDestination = Screen.Main.route

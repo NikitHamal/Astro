@@ -124,21 +124,21 @@ data class AppThemeColors(
 val DarkAppThemeColors = AppThemeColors(
     // Primary Background Colors — dark inversion of Editorial ramp
     ScreenBackground = DarkVellum,
-    CardBackground = PaperWhite,
-    CardBackgroundElevated = PaperWhite,
-    SurfaceColor = DarkVellum,
+    CardBackground = DarkPaper,
+    CardBackgroundElevated = DarkPaperHover,
+    SurfaceColor = DarkPaper,
 
     // Accent Colors — monochrome: ink/white inversion on press (§5.2)
-    AccentPrimary = PaperCard,
+    AccentPrimary = Color(0xFFFBFBFB),
     AccentSecondary = MutedGrey,
-    AccentGold = PaperCard,
+    AccentGold = Color(0xFFD4AF37),
     AccentTeal = MutedGrey,
 
     // Text Colors
     TextPrimary = Color(0xFFFBFBFB),
     TextSecondary = DarkBodyGrey,
     TextMuted = DarkSlateMuted,
-    TextSubtle = Color(0xFF6A6A6A),
+    TextSubtle = Color(0xFF8A8A8A),
 
     // Border and Divider Colors — hairlines
     BorderColor = DarkBorderStrong,
@@ -147,7 +147,7 @@ val DarkAppThemeColors = AppThemeColors(
     // Interactive Element Colors — full inversion on press, no tint
     ChipBackground = DarkChipGrey,
     ChipBackgroundSelected = Color(0xFF3A3A3A),
-    ButtonBackground = PaperCard,
+    ButtonBackground = Color(0xFFFBFBFB),
     ButtonText = InkBlack,
 
     // Status Colors — washes carry meaning, type stays full contrast
@@ -165,7 +165,7 @@ val DarkAppThemeColors = AppThemeColors(
     PlanetMoon = Color(0xFF8C8F96),
     PlanetMars = MarsRedLight,
     PlanetMercury = Color(0xFF5AAF6E),
-    PlanetJupiter = VedicGoldLight,
+    PlanetJupiter = Color(0xFFD4AF37),
     PlanetVenus = Color(0xFF9370DB),
     PlanetSaturn = Color(0xFF4169E1),
     PlanetRahu = Color(0xFF7A7AAF),
@@ -187,11 +187,11 @@ val DarkAppThemeColors = AppThemeColors(
     PredictionCardWeekly = Color(0xFF222222),
 
     // Life Area Colors
-    LifeAreaCareer = VedicGold,
+    LifeAreaCareer = Color(0xFFD4AF37),
     LifeAreaLove = MarsRedLight,
     LifeAreaHealth = Color(0xFFA0E8C0),
     LifeAreaGrowth = Color(0xFF80B0E0),
-    LifeAreaFinance = VedicGoldLight,
+    LifeAreaFinance = Color(0xFFE8C060),
     LifeAreaSpiritual = Color(0xFFC0A0E0),
 
     // Feature Accent Colors (dark theme)
