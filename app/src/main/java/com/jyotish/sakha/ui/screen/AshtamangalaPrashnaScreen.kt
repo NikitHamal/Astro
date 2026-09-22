@@ -617,7 +617,7 @@ private fun CowrieShell(
             text = positionLabel,
             style = MaterialTheme.typography.labelSmall,
             color = AppTheme.TextSubtle,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S8
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12
         )
     }
 }

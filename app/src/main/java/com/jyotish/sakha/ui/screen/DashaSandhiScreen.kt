@@ -355,7 +355,7 @@ private fun VolatilityScoreCard(score: Int) {
                     )
                     Text(
                         text = getVolatilityLabel(score),
-                        fontSize = NeoVedicFontSizes.S11,
+                        fontSize = NeoVedicFontSizes.S13,
                         color = AppTheme.TextMuted,
                         fontFamily = PoppinsFontFamily
                     )
@@ -435,7 +435,7 @@ private fun StatCard(
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = title,
-                fontSize = NeoVedicFontSizes.S11,
+                fontSize = NeoVedicFontSizes.S13,
                 color = AppTheme.TextMuted,
                 fontFamily = PoppinsFontFamily
             )
@@ -682,7 +682,7 @@ private fun SandhiDetailCard(
                     ) {
                         Text(
                             text = sandhi.intensity.displayName,
-                            fontSize = NeoVedicFontSizes.S10,
+                            fontSize = NeoVedicFontSizes.S12,
                             fontWeight = FontWeight.Bold,
                             color = intensityColor,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -707,13 +707,13 @@ private fun SandhiDetailCard(
             ) {
                 Text(
                     text = "${stringResource(StringKeyDosha.UI_START)} ${sandhi.sandhi.sandhiStartDate.format(monthDayYearFormatter)}",
-                    fontSize = NeoVedicFontSizes.S11,
+                    fontSize = NeoVedicFontSizes.S13,
                     color = AppTheme.TextSecondary,
                     fontFamily = SpaceGroteskFamily
                 )
                 Text(
                     text = "${stringResource(StringKeyDosha.UI_END)} ${sandhi.sandhi.sandhiEndDate.format(monthDayYearFormatter)}",
-                    fontSize = NeoVedicFontSizes.S11,
+                    fontSize = NeoVedicFontSizes.S13,
                     color = AppTheme.TextSecondary,
                     fontFamily = SpaceGroteskFamily
                 )
@@ -814,7 +814,7 @@ private fun KeyDateItem(keyDate: DashaSandhiAnalyzer.KeyDatePrediction) {
             )
             Text(
                 text = keyDate.significance,
-                fontSize = NeoVedicFontSizes.S11,
+                fontSize = NeoVedicFontSizes.S13,
                 color = AppTheme.TextMuted,
                 fontFamily = PoppinsFontFamily
             )
@@ -865,7 +865,7 @@ private fun RemedyItem(remedy: DashaSandhiAnalyzer.SandhiRemedy) {
             ) {
                 Text(
                     text = remedy.type.name.replace("_", " "),
-                    fontSize = NeoVedicFontSizes.S11,
+                    fontSize = NeoVedicFontSizes.S13,
                     fontWeight = FontWeight.Bold,
                     color = AppTheme.AccentPrimary,
                     fontFamily = SpaceGroteskFamily
@@ -1022,7 +1022,7 @@ private fun CalendarEntryCard(entry: DashaSandhiAnalyzer.SandhiCalendarEntry) {
                     )
                     Text(
                         text = entry.date.format(weekdayFormatter),
-                        fontSize = NeoVedicFontSizes.S11,
+                        fontSize = NeoVedicFontSizes.S13,
                         color = AppTheme.TextMuted,
                         fontFamily = PoppinsFontFamily
                     )
@@ -1055,7 +1055,7 @@ private fun CalendarEntryCard(entry: DashaSandhiAnalyzer.SandhiCalendarEntry) {
             ) {
                 Text(
                     text = entry.intensity.displayName,
-                    fontSize = NeoVedicFontSizes.S10,
+                    fontSize = NeoVedicFontSizes.S12,
                     fontWeight = FontWeight.Bold,
                     color = intensityColor,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),

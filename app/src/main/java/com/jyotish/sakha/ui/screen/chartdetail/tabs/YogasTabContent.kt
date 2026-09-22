@@ -309,7 +309,7 @@ private fun TopYogasSection(topYogas: List<Yoga>, language: Language) {
                 }
                 Text(
                     text = getLocalizedStrength(yoga.strength, language),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     color = ChartDetailColors.TextMuted
                 )
             }
@@ -435,7 +435,7 @@ private fun YogaCard(
                         )
                         Text(
                             text = getCategoryDisplayName(yoga.category, language),
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                             color = ChartDetailColors.TextMuted
                         )
                     }
@@ -493,7 +493,7 @@ private fun YogaCard(
                             ) {
                                 Text(
                                     text = planet.getLocalizedName(language),
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                                     color = ChartDetailColors.getPlanetColor(planet),
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                     maxLines = 1,
@@ -509,7 +509,7 @@ private fun YogaCard(
                             ) {
                                 Text(
                                     text = "${stringResource(StringKey.YOGA_HOUSE_PREFIX)}${formatNumber(house, language)}",
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                                     color = ChartDetailColors.AccentPurple,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                     maxLines = 1,
@@ -548,7 +548,7 @@ private fun YogaCard(
                     if (yoga.activationPeriod.isNotEmpty()) {
                         Text(
                             text = "${stringResource(StringKey.YOGA_ACTIVATION)}: ${yoga.activationPeriod}",
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                             color = ChartDetailColors.AccentTeal,
                             modifier = Modifier.padding(top = 8.dp)
                         )
@@ -600,7 +600,7 @@ private fun YogaStrengthBadge(strength: Double, language: Language) {
     ) {
         Text(
             text = formatPercentage(strength, language),
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
             fontWeight = FontWeight.Bold,
             color = color,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -751,7 +751,7 @@ private fun DetailedAnalysisSummary(result: Any, onViewDeepAnalysis: () -> Unit)
 
                 Text(
                     text = stringResource(com.jyotish.sakha.core.common.StringKeyAnalysis.YOGA_VIEW_MORE),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     fontWeight = FontWeight.Bold,
                     color = theme.AccentGold,
                     modifier = Modifier

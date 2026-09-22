@@ -505,7 +505,7 @@ private fun DateSelectorBar(
                         Text(
                             text = stringResource(StringKeyMatch.MUHURTA_TODAY),
                             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = AppTheme.AccentPrimary
                         )
                     }
@@ -693,7 +693,7 @@ private fun CurrentMuhurtaCard(muhurta: MuhurtaDetails) {
                             color = AppTheme.TextPrimary
                         )
                         Text(stringResource(StringKeyMatch.MUHURTA_SCORE), fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10, color = AppTheme.TextMuted)
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextMuted)
                     }
                 }
 
@@ -818,7 +818,7 @@ private fun PanchangaItem(
     Surface(modifier = modifier, color = AppTheme.CardBackgroundElevated, shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(label, fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10, color = AppTheme.TextMuted)
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextMuted)
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 value,
@@ -1059,7 +1059,7 @@ private fun InauspiciousPeriodRow(
                                 Text(
                                     stringResource(StringKeyMatch.MUHURTA_ACTIVE),
                                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -1072,7 +1072,7 @@ private fun InauspiciousPeriodRow(
                     Text(
                         description,
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -1140,7 +1140,7 @@ private fun ChoghadiyaCard(
                 Text(
                     stringResource(StringKeyMatch.MUHURTA_PERIODS, dayChoghadiyaList.size + nightChoghadiyaList.size),
                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = AppTheme.TextMuted
                 )
             }
@@ -1251,7 +1251,7 @@ private fun ChoghadiyaRow(
                                 Text(
                                     stringResource(StringKeyMatch.MUHURTA_NOW),
                                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -1264,7 +1264,7 @@ private fun ChoghadiyaRow(
                     Text(
                         choghadiya.choghadiya.nature.getLocalizedName(currentLanguage()),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = choghadiyaColor
                     )
                 }
@@ -1417,7 +1417,7 @@ private fun RecommendationsCard(recommendations: List<String>) {
                                 Text(
                                     "${index + 1}",
                                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                     fontWeight = FontWeight.Bold,
                                     color = AppTheme.InfoColor
                                 )
@@ -1757,7 +1757,7 @@ private fun DatePickerButton(
             Text(
                 label,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = AppTheme.TextMuted
             )
             Spacer(modifier = Modifier.height(4.dp))
@@ -2053,7 +2053,7 @@ private fun SearchResultCard(result: MuhurtaSearchResult) {
                         Text(
                             stringResource(StringKeyMatch.MUHURTA_SCORE),
                             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = scoreColor.copy(alpha = 0.8f)
                         )
                     }
@@ -2157,7 +2157,7 @@ private fun ResultDetailChip(
             Text(
                 label,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = AppTheme.TextMuted
             )
             Spacer(modifier = Modifier.height(2.dp))

@@ -490,7 +490,7 @@ private fun StatItem(
         )
         Text(
             label,
-            fontSize = 10.sp,
+            fontSize = 12.sp,
             fontFamily = SpaceGroteskFamily,
             color = AppTheme.TextMuted
         )
@@ -653,7 +653,7 @@ private fun EssentialRemedyRow(remedy: Remedy) {
             )
             Text(
                 remedy.category.displayName,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 fontFamily = SpaceGroteskFamily,
                 color = AppTheme.TextMuted
             )
@@ -767,7 +767,7 @@ private fun WeekDayChip(
         ) {
             Text(
                 day,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 fontFamily = SpaceGroteskFamily,
                 color = if (remedyCount > 0) planetColor else AppTheme.TextMuted
             )
@@ -787,7 +787,7 @@ private fun WeekDayChip(
                 ) {
                     Text(
                         "$remedyCount",
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         fontFamily = SpaceGroteskFamily,
                         color = Color.White,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
@@ -1191,7 +1191,7 @@ private fun RemedyCard(
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             remedy.priority.getLocalizedName(LocalLanguage.current),
-                            fontSize = 10.sp,
+                            fontSize = 12.sp,
                             fontFamily = SpaceGroteskFamily,
                             color = getPriorityColor(remedy.priority)
                         )

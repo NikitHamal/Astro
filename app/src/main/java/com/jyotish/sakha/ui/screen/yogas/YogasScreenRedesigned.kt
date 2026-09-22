@@ -426,7 +426,7 @@ private fun YogaStatItem(
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = label,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 fontWeight = FontWeight.Medium,
                 color = AppTheme.TextMuted
             )
@@ -545,7 +545,7 @@ private fun CategoryHeader(
         ) {
             Text(
                 text = "$count $yogasSuffix",
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 color = AppTheme.TextMuted,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -656,7 +656,7 @@ private fun YogaCard(
                             ) {
                                 Text(
                                     text = yoga.category.getLocalizedName(language),
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                     fontWeight = FontWeight.Medium,
                                     fontFamily = SpaceGroteskFamily,
                                     color = categoryColor,
@@ -672,7 +672,7 @@ private fun YogaCard(
                             ) {
                                 Text(
                                     text = "${yoga.strengthPercentage.toInt()}%",
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = SpaceGroteskFamily,
                                     color = strengthColor,
@@ -793,13 +793,13 @@ private fun YogaCard(
                             ) {
                                 Text(modifier = Modifier.weight(1f, fill = false), 
                                     text = stringResource(StringKey.YOGA_STRENGTH_LABEL),
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                                     fontWeight = FontWeight.Medium,
                                     color = AppTheme.TextMuted
                                 )
                                 Text(
                                     text = yoga.strength.getLocalizedName(language),
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                                     fontWeight = FontWeight.SemiBold,
                                     fontFamily = SpaceGroteskFamily,
                                     color = strengthColor
@@ -877,7 +877,7 @@ private fun YogaCard(
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
                             text = stringResource(StringKey.YOGA_CANCELLATION_FACTORS),
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                             fontWeight = FontWeight.SemiBold,
                             color = AppTheme.WarningColor,
                             modifier = Modifier.padding(bottom = 4.dp)
@@ -889,13 +889,13 @@ private fun YogaCard(
                             ) {
                                 Text(
                                     text = "\u2022",
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                                     color = AppTheme.WarningColor
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = factor,
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                                     color = AppTheme.TextMuted
                                 )
                             }
@@ -956,7 +956,7 @@ private fun DetailedAnalysisSummary(result: Any, onViewDeepAnalysis: () -> Unit)
 
                 Text(
                     text = stringResource(com.jyotish.sakha.core.common.StringKeyAnalysis.YOGA_VIEW_MORE),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     fontWeight = FontWeight.Bold,
                     color = theme.AccentGold,
                     modifier = Modifier

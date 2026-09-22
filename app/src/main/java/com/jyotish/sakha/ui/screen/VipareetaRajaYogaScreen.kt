@@ -410,7 +410,7 @@ private fun VipareetaStatCard(
             Text(
                 text = title,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -566,7 +566,7 @@ private fun VipareetaYogaCard(yoga: VipareetaRajaYogaCalculator.VipareetaYoga) {
                             Text(
                                 text = yoga.strength.displayName,
                                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                 fontWeight = FontWeight.SemiBold,
                                 color = yogaColor,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -604,7 +604,7 @@ private fun VipareetaYogaCard(yoga: VipareetaRajaYogaCalculator.VipareetaYoga) {
                                 Text(
                                     text = "H${yoga.placedInHouse}",
                                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                     color = AppTheme.TextSecondary,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                     maxLines = 1,
@@ -618,7 +618,7 @@ private fun VipareetaYogaCard(yoga: VipareetaRajaYogaCalculator.VipareetaYoga) {
                                 Text(
                                     text = yoga.placedInSign.getLocalizedName(language),
                                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                     color = AppTheme.TextSecondary,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                     maxLines = 1,
@@ -641,7 +641,7 @@ private fun VipareetaYogaCard(yoga: VipareetaRajaYogaCalculator.VipareetaYoga) {
                                         else -> stringResource(StringKey.DIGNITY_NEUTRAL_STATUS)
                                     },
                                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                     color = when {
                                         yoga.isExalted -> AppTheme.SuccessColor
                                         yoga.isDebilitated -> AppTheme.ErrorColor
@@ -669,7 +669,7 @@ private fun VipareetaYogaCard(yoga: VipareetaRajaYogaCalculator.VipareetaYoga) {
                         Text(
                             text = stringResource(StringKeyDosha.VIPAREETA_BENEFITS),
                             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             fontWeight = FontWeight.SemiBold,
                             color = AppTheme.SuccessColor
                         )
@@ -677,7 +677,7 @@ private fun VipareetaYogaCard(yoga: VipareetaRajaYogaCalculator.VipareetaYoga) {
                             Text(
                                 text = "\u2022 $benefit",
                                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                 color = AppTheme.TextMuted
                             )
                         }
@@ -714,7 +714,7 @@ private fun DusthanaExchangeCard(exchange: VipareetaRajaYogaCalculator.DusthanaE
                     Text(
                         text = "${com.jyotish.sakha.data.localization.stringResource(com.jyotish.sakha.core.common.StringKeyUIExtra.HOUSE_PREFIX_SHORT)}${exchange.house1}-${com.jyotish.sakha.data.localization.stringResource(com.jyotish.sakha.core.common.StringKeyUIExtra.HOUSE_PREFIX_SHORT)}${exchange.house2}",
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.AccentGold,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                         maxLines = 1,
@@ -954,7 +954,7 @@ private fun ActivationPeriodRow(period: VipareetaRajaYogaCalculator.ActivationPe
                         Text(
                             text = stringResource(type.nameKey).split(" ").first(),
                             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = yogaColor,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             maxLines = 1,
@@ -967,7 +967,7 @@ private fun ActivationPeriodRow(period: VipareetaRajaYogaCalculator.ActivationPe
             Text(
                 text = period.description,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = AppTheme.TextMuted
             )
             if (period.expectedEffects.isNotEmpty()) {
@@ -983,7 +983,7 @@ private fun ActivationPeriodRow(period: VipareetaRajaYogaCalculator.ActivationPe
                             Text(
                                 text = effect,
                                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                 color = AppTheme.TextMuted,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                 maxLines = 1,

@@ -525,7 +525,7 @@ private fun ReferencePointsCard(analysis: UpachayaTransitAnalysis, language: Lan
                         )
                     }
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(stringResource(StringKeyDosha.UPACHAYA_MOON_SIGN), fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11, color = AppTheme.TextMuted)
+                    Text(stringResource(StringKeyDosha.UPACHAYA_MOON_SIGN), fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextMuted)
                     Text(
                         analysis.moonSign.getLocalizedName(language),
                         fontFamily = PoppinsFontFamily,
@@ -551,7 +551,7 @@ private fun ReferencePointsCard(analysis: UpachayaTransitAnalysis, language: Lan
                         )
                     }
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(stringResource(StringKeyDosha.UPACHAYA_LAGNA), fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11, color = AppTheme.TextMuted)
+                    Text(stringResource(StringKeyDosha.UPACHAYA_LAGNA), fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextMuted)
                     Text(
                         analysis.lagnaSign.getLocalizedName(language),
                         fontFamily = PoppinsFontFamily,
@@ -651,7 +651,7 @@ private fun AlertCard(alert: UpachayaAlert, language: Language) {
                         stringResource(com.jyotish.sakha.core.common.StringKeySaham.ACTIVATED),
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         fontWeight = FontWeight.Bold,
                         color = iconColor,
                         maxLines = 1,
@@ -719,7 +719,7 @@ private fun SignificantTransitCard(transit: UpachayaTransit, language: Language)
                             transit.transitQuality.getLocalizedName(language),
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                             fontWeight = FontWeight.Medium,
                             color = qualityColor,
                             maxLines = 1,
@@ -909,7 +909,7 @@ private fun HouseAnalysisCard(analysis: HouseTransitAnalysis, language: Language
                         analysis.strength.getLocalizedName(language),
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                         fontWeight = FontWeight.Medium,
                         color = strengthColor,
                         maxLines = 1,
@@ -976,7 +976,7 @@ private fun HouseAnalysisCard(analysis: HouseTransitAnalysis, language: Language
             Text(
                 analysis.timing,
                 fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 color = AppTheme.TextMuted,
                 fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
             )
@@ -1107,7 +1107,7 @@ private fun TransitDetailCard(transit: UpachayaTransit, language: Language) {
                         Text(
                             stringResource(StringKeyDosha.UPACHAYA_SCREEN_TITLE).uppercase(),
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             fontWeight = FontWeight.Bold,
                             color = AppTheme.SuccessColor
                         )
@@ -1308,7 +1308,7 @@ private fun UpcomingTransitCard(transit: UpcomingUpachayaTransit, language: Lang
                         transit.expectedDate.toString(),
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.AccentPrimary,
                         maxLines = 1,
                         softWrap = false

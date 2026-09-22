@@ -397,7 +397,7 @@ private fun QuickStatCard(
             Text(
                 text = title,
                 fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
@@ -691,7 +691,7 @@ private fun DailyInfoItem(value: String, label: String) {
         Text(
             text = label,
             fontFamily = PoppinsFontFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = AppTheme.TextMuted
         )
     }
@@ -726,7 +726,7 @@ private fun ActivitiesCard(title: String, activities: List<String>, color: Color
                         Text(
                             text = activity,
                             fontFamily = PoppinsFontFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = color,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             maxLines = 1,
@@ -826,7 +826,7 @@ private fun VedhaCard(vedha: SarvatobhadraChakraCalculator.NakshatraVedha) {
                         Text(
                             text = "${vedha.vedhaType.displayName} \u2022 ${vedha.effect.displayName}",
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = effectColor,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -900,7 +900,7 @@ private fun SarvatobhadraNameSection(analysis: SarvatobhadraChakraCalculator.Sar
                 Text(
                     text = stringResource(StringKeyShadbala.SARVATOBHADRA_FIRST_LETTER),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = AppTheme.TextMuted
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -951,7 +951,7 @@ private fun SarvatobhadraNameSection(analysis: SarvatobhadraChakraCalculator.Sar
                                 Text(
                                     text = stringResource(StringKeyShadbala.SARVATOBHADRA_ASSOCIATED_VOWEL),
                                     fontFamily = SpaceGroteskFamily,
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                     color = AppTheme.TextMuted
                                 )
                                 Text(
@@ -967,7 +967,7 @@ private fun SarvatobhadraNameSection(analysis: SarvatobhadraChakraCalculator.Sar
                                     Text(
                                         text = stringResource(StringKeyShadbala.SARVATOBHADRA_PLANETARY_INFLUENCE),
                                         fontFamily = SpaceGroteskFamily,
-                                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                         color = AppTheme.TextMuted
                                     )
                                     Row {
@@ -1070,7 +1070,7 @@ private fun SarvatobhadraInfoDialog(onDismiss: () -> Unit) {
                 Text(
                     text = stringResource(StringKeyShadbala.SARVATOBHADRA_VEDIC_REF),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = AppTheme.TextMuted,
                     fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
                 )

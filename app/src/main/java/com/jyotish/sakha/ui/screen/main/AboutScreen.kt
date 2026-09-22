@@ -178,7 +178,7 @@ fun AboutScreen(
                     Text(
                         text = "About The App",
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = NeoVedicFontSizes.S11,
+                        fontSize = NeoVedicFontSizes.S13,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 1.2.sp,
                         color = AppTheme.AccentPrimary
@@ -218,7 +218,7 @@ fun AboutScreen(
                     Text(
                         text = "Built By",
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = NeoVedicFontSizes.S11,
+                        fontSize = NeoVedicFontSizes.S13,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 1.2.sp,
                         color = AppTheme.TextMuted
@@ -272,7 +272,7 @@ fun AboutScreen(
                     Text(
                         text = "Connect",
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = NeoVedicFontSizes.S11,
+                        fontSize = NeoVedicFontSizes.S13,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 1.2.sp,
                         color = AppTheme.TextMuted

@@ -316,7 +316,7 @@ private fun SahamScoreCard(analysis: SahamCalculator.SahamAnalysis) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
                             text = stringResource(StringKeySaham.STRONGEST),
-                            fontSize = 10.sp,
+                            fontSize = 12.sp,
                             fontFamily = SpaceGroteskFamily,
                             color = AppTheme.TextMuted
                         )
@@ -332,7 +332,7 @@ private fun SahamScoreCard(analysis: SahamCalculator.SahamAnalysis) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = stringResource(StringKeySaham.NEEDS_FOCUS),
-                                fontSize = 10.sp,
+                                fontSize = 12.sp,
                                 fontFamily = SpaceGroteskFamily,
                                 color = AppTheme.TextMuted
                             )
@@ -409,7 +409,7 @@ private fun SahamStatCard(
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = title,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 fontFamily = SpaceGroteskFamily,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
@@ -675,7 +675,7 @@ private fun SahamCard(saham: SahamCalculator.SahamResult) {
                     ) {
                         Text(
                             text = saham.strength.displayName,
-                            fontSize = 10.sp,
+                            fontSize = 12.sp,
                             fontFamily = SpaceGroteskFamily,
                             fontWeight = FontWeight.SemiBold,
                             color = strengthColor,
@@ -801,7 +801,7 @@ private fun SahamCard(saham: SahamCalculator.SahamResult) {
                                 Text("\u2713", color = AppTheme.SuccessColor, fontWeight = FontWeight.Bold)
                                 Text(
                                     text = stringResource(StringKeySaham.ACTIVATED),
-                                    fontSize = 10.sp,
+                                    fontSize = 12.sp,
                                     fontFamily = SpaceGroteskFamily,
                                     color = AppTheme.SuccessColor
                                 )
@@ -848,7 +848,7 @@ private fun DetailItem(label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = label,
-            fontSize = 10.sp,
+            fontSize = 12.sp,
             fontFamily = SpaceGroteskFamily,
             color = AppTheme.TextMuted
         )

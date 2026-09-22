@@ -796,7 +796,7 @@ private fun NameStepContent(
             text = "YOUR NAME",
             style = TextStyle(
                 fontFamily = SpaceGroteskFamily,
-                fontSize = 11.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 2.sp,
                 color = onBgColor.copy(alpha = 0.5f)
@@ -1215,7 +1215,7 @@ private fun BirthPlaceStepContent(
             text = "BIRTHPLACE",
             style = TextStyle(
                 fontFamily = SpaceGroteskFamily,
-                fontSize = 11.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 1.5.sp,
                 color = onBgColor.copy(alpha = 0.5f)
@@ -1405,7 +1405,7 @@ private fun CitySearchBottomSheet(
                 text = if (query.isBlank()) "POPULAR CITIES & DISTRICTS" else "SEARCH RESULTS",
                 style = TextStyle(
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = 11.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 1.5.sp,
                     color = onBgColor.copy(alpha = 0.5f)
@@ -1882,7 +1882,7 @@ private fun CalculatingStepContent(
             text = statusText,
             style = TextStyle(
                 fontFamily = SpaceGroteskFamily,
-                fontSize = 11.sp,
+                fontSize = 13.sp,
                 color = onBgColor.copy(alpha = 0.60f),
                 textAlign = TextAlign.Center
             )
@@ -2082,7 +2082,7 @@ private fun SkyBigThreeCard(
                     text = eyebrow,
                     style = TextStyle(
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = 11.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 1.2.sp,
                         color = onBgColor.copy(alpha = 0.55f)

@@ -243,7 +243,7 @@ private fun SummaryItem(
         )
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -364,7 +364,7 @@ private fun SAVSignBox(
     ) {
         Text(
             text = sign.abbreviation,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
             fontWeight = FontWeight.Medium,
             color = ChartDetailColors.TextSecondary
         )
@@ -414,7 +414,7 @@ private fun LegendItem(color: Color, label: String) {
         Spacer(modifier = Modifier.width(4.dp))
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S9,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -541,7 +541,7 @@ private fun BAVTable(ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis) 
             ) {
                 Text(
                     text = stringResource(StringKeyAnalysis.ASHTAK_TOTAL),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     fontWeight = FontWeight.Bold,
                     color = ChartDetailColors.AccentGold
                 )

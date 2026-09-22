@@ -468,7 +468,7 @@ private fun StrongestWeakestCard(
             Text(
                 title.uppercase(),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 letterSpacing = 1.sp,
                 color = AppTheme.TextMuted
             )
@@ -726,7 +726,7 @@ private fun PlanetShadbalaDetailCard(
                         Text(
                             stringResource(StringKeyDosha.SHADBALA_RUPAS).uppercase(),
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             letterSpacing = 1.sp,
                             color = AppTheme.TextMuted
                         )
@@ -748,7 +748,7 @@ private fun PlanetShadbalaDetailCard(
                         Text(
                             stringResource(StringKeyDosha.SHADBALA_REQUIRED).uppercase(),
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             letterSpacing = 1.sp,
                             color = AppTheme.TextMuted
                         )
@@ -770,7 +770,7 @@ private fun PlanetShadbalaDetailCard(
                         Text(
                             stringResource(StringKeyDosha.SHADBALA_PERCENTAGE).uppercase(),
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             letterSpacing = 1.sp,
                             color = AppTheme.TextMuted
                         )
@@ -1094,16 +1094,16 @@ private fun ShadbalaComparisonTab(
                     Text(
                         stringResource(StringKey.REPORT_PLANET).uppercase(),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         fontWeight = FontWeight.SemiBold,
                         color = AppTheme.TextMuted,
                         modifier = Modifier.weight(1f, fill = false).width(60.dp)
                     )
-                    Text(stringResource(StringKeyDosha.SHADBALA_STHANA).uppercase(), fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10, color = AppTheme.TextMuted, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
-                    Text(stringResource(StringKeyDosha.SHADBALA_DIG).uppercase(), fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10, color = AppTheme.TextMuted, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
-                    Text(stringResource(StringKeyDosha.SHADBALA_KALA).uppercase(), fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10, color = AppTheme.TextMuted, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
-                    Text(stringResource(StringKeyDosha.SHADBALA_CHESTA).uppercase(), fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10, color = AppTheme.TextMuted, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
-                    Text(stringResource(StringKeyDosha.SHADBALA_TOTAL).uppercase(), fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10, color = AppTheme.TextMuted, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                    Text(stringResource(StringKeyDosha.SHADBALA_STHANA).uppercase(), fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextMuted, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                    Text(stringResource(StringKeyDosha.SHADBALA_DIG).uppercase(), fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextMuted, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                    Text(stringResource(StringKeyDosha.SHADBALA_KALA).uppercase(), fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextMuted, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                    Text(stringResource(StringKeyDosha.SHADBALA_CHESTA).uppercase(), fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextMuted, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                    Text(stringResource(StringKeyDosha.SHADBALA_TOTAL).uppercase(), fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextMuted, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))

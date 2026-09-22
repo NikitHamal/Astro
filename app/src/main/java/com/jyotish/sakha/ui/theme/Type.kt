@@ -155,8 +155,8 @@ val Typography = Typography(
     labelSmall = TextStyle(
         fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 11.sp,
-        lineHeight = 16.sp,
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
         letterSpacing = 1.0.sp
     )
 )

@@ -156,7 +156,7 @@ fun ConditionChip(
     ) {
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
             color = color,
             modifier = Modifier.padding(
                 horizontal = NeoVedicTokens.SpaceXS,
@@ -189,7 +189,7 @@ fun LegendChip(
         Spacer(modifier = Modifier.width(NeoVedicTokens.SpaceXXS))
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -249,7 +249,7 @@ fun ExpandableSectionCard(
                     hint?.let {
                         Text(
                             text = it,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                             color = ChartDetailColors.TextMuted
                         )
                         Spacer(modifier = Modifier.width(NeoVedicTokens.SpaceXS))
@@ -354,7 +354,7 @@ fun LabeledProgressIndicator(
         Spacer(modifier = Modifier.height(NeoVedicTokens.SpaceXXS))
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = ChartDetailColors.TextMuted
         )
     }

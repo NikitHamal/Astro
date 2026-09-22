@@ -376,7 +376,7 @@ private fun MarakaStatCard(
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = title,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 fontFamily = SpaceGroteskFamily,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
@@ -597,7 +597,7 @@ private fun MarakaPlanetCard(
                     ) {
                         Text(
                             text = maraka.severity.displayName,
-                            fontSize = 10.sp,
+                            fontSize = 12.sp,
                             fontFamily = SpaceGroteskFamily,
                             fontWeight = FontWeight.SemiBold,
                             color = severityColor,
@@ -631,7 +631,7 @@ private fun MarakaPlanetCard(
                     ) {
                         Text(
                             text = maraka.marakaType.displayName,
-                            fontSize = 10.sp,
+                            fontSize = 12.sp,
                             fontFamily = SpaceGroteskFamily,
                             color = AppTheme.TextSecondary,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -1050,7 +1050,7 @@ private fun MarakaRemedyCard(remedy: MarakaCalculator.MarakaRemedy) {
                 ) {
                     Text(
                         text = categoryName,
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         fontFamily = SpaceGroteskFamily,
                         color = categoryColor,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -1082,7 +1082,7 @@ private fun MarakaRemedyCard(remedy: MarakaCalculator.MarakaRemedy) {
             if (!remedy.fasting.isNullOrEmpty()) {
                 Text(
                     text = "${stringResource(StringKeyDosha.UI_TIMING)}: ${remedy.fasting}",
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     fontFamily = SpaceGroteskFamily,
                     color = AppTheme.TextMuted,
                     modifier = Modifier.padding(top = 4.dp)

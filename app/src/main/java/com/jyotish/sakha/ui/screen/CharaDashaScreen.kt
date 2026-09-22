@@ -585,7 +585,7 @@ private fun SignDashaRow(
                 )
                 Text(
                     text = formatDateRange(startDate, endDate),
-                    fontSize = NeoVedicFontSizes.S11,
+                    fontSize = NeoVedicFontSizes.S13,
                     fontFamily = SpaceGroteskFamily,
                     color = AppTheme.TextMuted
                 )
@@ -1032,7 +1032,7 @@ private fun KarakaCard(
                     )
                     Text(
                         text = karaka.sign.getLocalizedName(language),
-                        fontSize = NeoVedicFontSizes.S11,
+                        fontSize = NeoVedicFontSizes.S13,
                         fontFamily = PoppinsFontFamily,
                         color = AppTheme.TextMuted
                     )
@@ -1200,7 +1200,7 @@ private fun CharaMahadashaCard(
                                     Text(
                                         text = stringResource(StringKeyMatch.MISC_CURRENT).uppercase(),
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                        fontSize = NeoVedicFontSizes.S9,
+                                        fontSize = NeoVedicFontSizes.S12,
                                         fontWeight = FontWeight.Bold,
                                         fontFamily = SpaceGroteskFamily,
                                         color = AppTheme.ScreenBackground,
@@ -1351,7 +1351,7 @@ private fun AntardashaRow(
                 )
                 Text(
                     text = formatDateRange(antardasha.startDate, antardasha.endDate),
-                    fontSize = NeoVedicFontSizes.S10,
+                    fontSize = NeoVedicFontSizes.S12,
                     fontFamily = SpaceGroteskFamily,
                     color = AppTheme.TextMuted,
                     maxLines = 2,

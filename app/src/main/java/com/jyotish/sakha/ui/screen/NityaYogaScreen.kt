@@ -321,7 +321,7 @@ private fun CurrentYogaCard(analysis: NityaYogaCalculator.NityaYogaAnalysis) {
                     Text(
                         text = stringResource(StringKeyDosha.NITYA_YOGA_NUM, analysis.yogaIndex),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -329,7 +329,7 @@ private fun CurrentYogaCard(analysis: NityaYogaCalculator.NityaYogaAnalysis) {
                     Text(
                         text = stringResource(StringKeyDosha.NITYA_RULING, yoga.rulingPlanet.getLocalizedName(language)),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -337,7 +337,7 @@ private fun CurrentYogaCard(analysis: NityaYogaCalculator.NityaYogaAnalysis) {
                     Text(
                         text = analysis.strength.displayName,
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -403,7 +403,7 @@ private fun NityaStatCard(
             Text(
                 text = title,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = AppTheme.TextMuted
             )
         }
@@ -756,7 +756,7 @@ private fun NityaActivitiesSection(analysis: NityaYogaCalculator.NityaYogaAnalys
                                     Text(
                                         text = recommendation.category.displayName,
                                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                         color = AppTheme.AccentGold,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                         maxLines = 1,
@@ -781,7 +781,7 @@ private fun NityaActivitiesSection(analysis: NityaYogaCalculator.NityaYogaAnalys
                             Text(
                                 text = stringResource(StringKeyDosha.NITYA_TIMING_LABEL, recommendation.timing),
                                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                 color = AppTheme.TextSecondary
                             )
                         }
@@ -1034,7 +1034,7 @@ private fun YogaListItem(yoga: NityaYogaCalculator.NityaYogaType) {
                         Text(
                             text = yoga.auspiciousness.displayName.take(10),
                             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = color,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                             maxLines = 1,
@@ -1072,13 +1072,13 @@ private fun YogaListItem(yoga: NityaYogaCalculator.NityaYogaType) {
                         Text(
                             text = stringResource(StringKeyDosha.NITYA_RULER, yoga.rulingPlanet.getLocalizedName(language)),
                             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = AppTheme.TextMuted
                         )
                         Text(
                             text = "${stringResource(StringKeyDosha.NITYA_NATURE)} ${yoga.nature}",
                             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = AppTheme.TextMuted
                         )
                     }

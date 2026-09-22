@@ -300,7 +300,7 @@ private fun YearSelector(
                     Text(
                         stringResource(StringKeyMatch.VARSHAPHALA_YEAR_OF_LIFE, currentYear - birthYear + 1),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -547,7 +547,7 @@ private fun SolarReturnCard(result: VarshaphalaResult) {
                     Text(
                         stringResource(StringKeyAnalysis.VARSHAPHALA_SUN_RETURNS),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -572,7 +572,7 @@ private fun SolarReturnCard(result: VarshaphalaResult) {
                     Text(
                         stringResource(StringKeyAnalysis.VARSHAPHALA_RETURN_DATE),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     Spacer(modifier = Modifier.height(4.dp))
@@ -632,7 +632,7 @@ private fun InfoChip(
             Text(
                 label,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = AppTheme.TextMuted
             )
             Text(
@@ -646,7 +646,7 @@ private fun InfoChip(
                 Text(
                     it,
                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = AppTheme.TextSecondary
                 )
             }
@@ -702,7 +702,7 @@ private fun YearLordMunthaCard(result: VarshaphalaResult) {
                         Text(
                             stringResource(StringKey.VARSHAPHALA_YEAR_LORD),
                             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = AppTheme.TextMuted
                         )
                         Text(
@@ -779,7 +779,7 @@ private fun YearLordMunthaCard(result: VarshaphalaResult) {
                             Text(
                                 stringResource(StringKey.VARSHAPHALA_MUNTHA),
                                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                 color = AppTheme.TextMuted
                             )
                             Text(
@@ -812,7 +812,7 @@ private fun YearLordMunthaCard(result: VarshaphalaResult) {
                             Text(
                                 stringResource(StringKeyAnalysis.VARSHAPHALA_IN_HOUSE, result.muntha.lordHouse),
                                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                 color = AppTheme.TextMuted
                             )
                         }
@@ -829,7 +829,7 @@ private fun YearLordMunthaCard(result: VarshaphalaResult) {
                                 Text(
                                     theme,
                                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                     color = AppTheme.AccentGold,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                     maxLines = 1,
@@ -863,7 +863,7 @@ private fun StrengthBadge(strength: String, language: com.jyotish.sakha.core.com
         Text(
             strength,
             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             fontWeight = FontWeight.SemiBold,
             color = getStrengthColor(strength, language),
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -1022,7 +1022,7 @@ private fun SouthIndianChart(
             val textLayout = textMeasurer.measure(
                 text = getZodiacSymbol(sign),
                 style = TextStyle(
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = textMuted
                 )
             )
@@ -1144,7 +1144,7 @@ private fun ChartLegendItem(label: String, color: Color) {
         Text(
             label,
             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = AppTheme.TextMuted
         )
     }
@@ -1190,7 +1190,7 @@ private fun PanchaVargiyaBalaCard(result: VarshaphalaResult) {
                         Text(
                             stringResource(StringKeyAnalysis.VARSHAPHALA_FIVEFOLD_STRENGTH),
                             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = AppTheme.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -1270,7 +1270,7 @@ private fun PlanetBalaRow(bala: PanchaVargiyaBala) {
             Text(
                 bala.category.take(3),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = getStrengthColor(bala.category, currentLanguage()),
                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                 maxLines = 1,
@@ -1321,7 +1321,7 @@ private fun TriPatakiChakraCard(result: VarshaphalaResult) {
                         Text(
                             stringResource(StringKeyAnalysis.VARSHAPHALA_THREE_FLAG),
                             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = AppTheme.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -1408,7 +1408,7 @@ private fun TriPatakiSectorRow(sector: TriPatakiSector) {
             Text(
                 stringResource(StringKeyAnalysis.VARSHAPHALA_NO_PLANETS),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = AppTheme.TextMuted
             )
         }
@@ -1416,7 +1416,7 @@ private fun TriPatakiSectorRow(sector: TriPatakiSector) {
         Text(
             sector.influence,
             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = AppTheme.TextSecondary
         )
     }
@@ -1468,7 +1468,7 @@ private fun MajorThemesCard(result: VarshaphalaResult) {
                             Text(
                                 "${index + 1}",
                                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                 fontWeight = FontWeight.Bold,
                                 color = AppTheme.AccentGold
                             )
@@ -1523,7 +1523,7 @@ private fun MonthsCard(result: VarshaphalaResult) {
                     Text(
                         stringResource(StringKey.VARSHAPHALA_FAVORABLE),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.SuccessColor
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -1536,7 +1536,7 @@ private fun MonthsCard(result: VarshaphalaResult) {
                                 Text(
                                     getMonthName(month),
                                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                     color = AppTheme.SuccessColor,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                     maxLines = 1,
@@ -1553,7 +1553,7 @@ private fun MonthsCard(result: VarshaphalaResult) {
                     Text(
                         stringResource(StringKeyAnalysis.VARSHAPHALA_CHALLENGING),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.WarningColor
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -1566,7 +1566,7 @@ private fun MonthsCard(result: VarshaphalaResult) {
                                 Text(
                                     getMonthName(month),
                                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                     color = AppTheme.WarningColor,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                     maxLines = 1,
@@ -1624,7 +1624,7 @@ private fun KeyDatesCard(result: VarshaphalaResult) {
                         Text(
                             stringResource(StringKeyAnalysis.VARSHAPHALA_IMPORTANT_DATES, result.keyDates.size),
                             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = AppTheme.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -1674,14 +1674,14 @@ private fun KeyDatesCard(result: VarshaphalaResult) {
                                 Text(
                                     keyDate.description,
                                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                     color = AppTheme.TextSecondary
                                 )
                             }
                             Text(
                                 keyDate.date.format(dateFormatter),
                                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                 color = AppTheme.TextMuted
                             )
                         }
@@ -1796,7 +1796,7 @@ private fun TajikaAspectsHeader(aspects: List<TajikaAspectResult>) {
                     Text(
                         stringResource(StringKey.VARSHAPHALA_FAVORABLE),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -1815,7 +1815,7 @@ private fun TajikaAspectsHeader(aspects: List<TajikaAspectResult>) {
                     Text(
                         stringResource(StringKeyAnalysis.VARSHAPHALA_CHALLENGING),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -1834,7 +1834,7 @@ private fun TajikaAspectsHeader(aspects: List<TajikaAspectResult>) {
                     Text(
                         stringResource(StringKeyAnalysis.VARSHAPHALA_TOTAL),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -1893,7 +1893,7 @@ private fun TajikaAspectCard(aspect: TajikaAspectResult) {
                         Text(
                             aspect.type.getDisplayName(language),
                             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             fontWeight = FontWeight.SemiBold,
                             color = color,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -1906,7 +1906,7 @@ private fun TajikaAspectCard(aspect: TajikaAspectResult) {
                 Text(
                     stringResource(StringKeyAnalysis.VARSHA_SIGN_DEGREE_FORMAT, aspect.aspectAngle, aspect.orb),
                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = AppTheme.TextMuted
                 )
             }
@@ -1928,13 +1928,13 @@ private fun TajikaAspectCard(aspect: TajikaAspectResult) {
             ) {
                 Text(stringResource(StringKeyAnalysis.VARSHAPHALA_HOUSES_PREFIX) + aspect.relatedHouses.joinToString(", "), modifier = Modifier.weight(1f, fill = false),
                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = AppTheme.TextMuted
                 )
                 Text(
                     aspect.strength.getDisplayName(language),
                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     fontWeight = FontWeight.Medium,
                     color = getAspectStrengthColor(aspect.strength)
                 )
@@ -2032,7 +2032,7 @@ private fun SahamCard(saham: SahamResult) {
                     Text(
                         saham.sanskritName,
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -2045,7 +2045,7 @@ private fun SahamCard(saham: SahamResult) {
                         Text(
                             stringResource(StringKeyAnalysis.VARSHAPHALA_ACTIVE),
                             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             fontWeight = FontWeight.SemiBold,
                             color = AppTheme.SuccessColor,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -2211,7 +2211,7 @@ private fun MuddaDashaPeriodCard(period: MuddaDashaPeriod) {
                                 Text(
                                     stringResource(StringKeyAnalysis.VARSHAPHALA_CURRENT),
                                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -2224,7 +2224,7 @@ private fun MuddaDashaPeriodCard(period: MuddaDashaPeriod) {
                     Text(
                         "${period.startDate.format(shortDateFormatter)} - ${period.endDate.format(shortDateFormatter)}",
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -2269,7 +2269,7 @@ private fun MuddaDashaPeriodCard(period: MuddaDashaPeriod) {
                                 Text(
                                     keyword,
                                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                     color = getPlanetColor(period.planet),
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                     maxLines = 1,
@@ -2294,7 +2294,7 @@ private fun MuddaDashaPeriodCard(period: MuddaDashaPeriod) {
                         Text(
                             stringResource(StringKeyAnalysis.VARSHAPHALA_RULES_HOUSES, period.houseRuled.joinToString(", ")),
                             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = AppTheme.TextMuted
                         )
                     }
@@ -2367,7 +2367,7 @@ private fun HousePredictionCard(prediction: HousePrediction) {
                     Text(
                         stringResource(StringKeyAnalysis.VARSHAPHALA_LORD_IN_HOUSE, prediction.houseLord.getLocalizedName(currentLanguage()), prediction.lordPosition),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -2395,7 +2395,7 @@ private fun HousePredictionCard(prediction: HousePrediction) {
                     Text(
                         stringResource(StringKeyAnalysis.VARSHAPHALA_PLANETS),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     prediction.planetsInHouse.forEach { planet ->
@@ -2425,7 +2425,7 @@ private fun HousePredictionCard(prediction: HousePrediction) {
                                 Text(
                                     keyword,
                                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                     color = AppTheme.TextSecondary,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                     maxLines = 1,
@@ -2629,7 +2629,7 @@ private fun TajikaYogasCard(analysis: TajikaYogaCalculator.TajikaYogaAnalysis) {
                             else 
                                 stringResource(StringKeyAnalysis.VARSHAPHALA_YOGAS_ACTIVE_FMT, analysis.yogasFound.size),
                             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = AppTheme.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -2705,7 +2705,7 @@ private fun TajikaYogaItem(yoga: TajikaYogaCalculator.TajikaYoga) {
                  Text(
                      "${stringResource(StringKeyAnalysis.VARSHAPHALA_STRENGTH_SHORT)} ${String.format("%.1f", yoga.strength)}",
                      fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                      modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
                      color = AppTheme.TextSecondary,
                      maxLines = 1,

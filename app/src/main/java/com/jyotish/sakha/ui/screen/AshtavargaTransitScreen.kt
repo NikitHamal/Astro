@@ -508,7 +508,7 @@ private fun SummaryStatisticsCard(
                             Text(
                                 text = StringResources.get(StringKeyAnalysis.ASHTAVARGA_TRANSIT_NEXT, language),
                                 fontFamily = SpaceGroteskFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                 color = colors.TextMuted
                             )
                             Text(
@@ -549,7 +549,7 @@ private fun StatItemSS(
         Text(
             text = label,
             fontFamily = PoppinsFontFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = AppTheme.current.TextMuted
         )
     }
@@ -850,20 +850,20 @@ private fun CurrentTransitCard(
                     Text(modifier = Modifier.weight(1f, fill = false), 
                         text = transit.entryDate?.format(formatMonthDay(language)) ?: "-",
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = colors.TextMuted
                     )
                     Text(
                         text = "${transit.progressPercent.toInt()}%",
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         fontWeight = FontWeight.Medium,
                         color = qualityColor
                     )
                     Text(
                         text = transit.exitDate?.format(formatMonthDay(language)) ?: "-",
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = colors.TextMuted
                     )
                 }
@@ -897,7 +897,7 @@ private fun CurrentTransitCard(
                             text = if (language == Language.NEPALI) transit.quality.displayNameNe else transit.quality.displayName,
                             fontFamily = SpaceGroteskFamily,
                             fontWeight = FontWeight.Medium,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                             color = qualityColor,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                             maxLines = 1,
@@ -981,7 +981,7 @@ private fun ScoreBadgeSS(label: String, value: Int, maxValue: Int) {
             Text(
                 text = label,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = colors.TextMuted
             )
             Text(
@@ -1003,7 +1003,7 @@ private fun InfoItemSS(label: String, value: String) {
         Text(
             text = label,
             fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = colors.TextMuted
         )
         Text(
@@ -1122,7 +1122,7 @@ private fun UpcomingTransitCard(
                     Text(
                         text = transit.transitDate.format(formatMonth(language)),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = colors.TextMuted
                     )
                     Text(
@@ -1168,7 +1168,7 @@ private fun UpcomingTransitCard(
                             String.format(stringResource(StringKeyAnalysis.UI_IN_DAYS_FMT), daysUntil)
                         },
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = colors.AccentPrimary
                     )
                 }
@@ -1183,7 +1183,7 @@ private fun UpcomingTransitCard(
                     Text(
                         text = if (language == Language.NEPALI) transit.quality.displayNameNe else transit.quality.displayName,
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = qualityColor,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         maxLines = 1,
@@ -1194,7 +1194,7 @@ private fun UpcomingTransitCard(
                 Text(
                     text = "${StringResources.get(StringKeyAshtavarga.BAV_LABEL, language)}: ${transit.bavScore} | ${StringResources.get(StringKeyAshtavarga.SAV_LABEL, language)}: ${transit.savScore}",
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = colors.TextMuted
                 )
             }
@@ -1343,7 +1343,7 @@ private fun PlanetDetailCardSS(
                         Text(
                             text = StringResources.get(StringKeyAnalysis.ASHTAVARGA_TRANSIT_BEST_SIGN, language),
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = colors.TextMuted
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1370,7 +1370,7 @@ private fun PlanetDetailCardSS(
                         Text(
                             text = StringResources.get(StringKeyAshtavarga.WEAK_SIGN, language),
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = colors.TextMuted
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1404,7 +1404,7 @@ private fun PlanetDetailCardSS(
                     Text(
                         text = stringResource(StringKeyMatch.MATCH_AVERAGE),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = colors.TextMuted
                     )
                     Text(

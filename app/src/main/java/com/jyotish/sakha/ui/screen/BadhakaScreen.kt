@@ -407,7 +407,7 @@ private fun BadhakaStatCard(
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = title,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 fontFamily = SpaceGroteskFamily,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
@@ -595,7 +595,7 @@ private fun BadhakaPlanetCard(
                     ) {
                         Text(
                             text = badhaka.severity.displayName,
-                            fontSize = 10.sp,
+                            fontSize = 12.sp,
                             fontFamily = SpaceGroteskFamily,
                             fontWeight = FontWeight.SemiBold,
                             color = severityColor,
@@ -629,7 +629,7 @@ private fun BadhakaPlanetCard(
                         ) {
                             Text(
                                 text = stringResource(StringKeyDosha.BADHAKA_LORD),
-                                fontSize = 10.sp,
+                                fontSize = 12.sp,
                                 fontFamily = SpaceGroteskFamily,
                                 color = AppTheme.ErrorColor,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -797,7 +797,7 @@ private fun ObstacleAreaRow(area: BadhakaCalculator.AffectedLifeArea) {
                 ) {
                     Text(
                         text = "${area.impactLevel}%",
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         fontFamily = SpaceGroteskFamily,
                         fontWeight = FontWeight.SemiBold,
                         color = areaColor,
@@ -822,7 +822,7 @@ private fun ObstacleAreaRow(area: BadhakaCalculator.AffectedLifeArea) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = area.description,
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     fontFamily = SpaceGroteskFamily,
                     color = AppTheme.TextMuted
                 )
@@ -949,7 +949,7 @@ private fun BadhakaDashaPeriodRow(period: BadhakaCalculator.BadhakaDashaPeriod) 
             ) {
                 Text(
                     text = "${period.obstructionLevel.level * 20}%",
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
                     color = riskColor,
@@ -1040,7 +1040,7 @@ private fun BadhakaRemedyCard(remedy: BadhakaCalculator.BadhakaRemedy) {
                 ) {
                     Text(
                         text = remedy.remedyType,
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         fontFamily = SpaceGroteskFamily,
                         color = categoryColor,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -1050,7 +1050,7 @@ private fun BadhakaRemedyCard(remedy: BadhakaCalculator.BadhakaRemedy) {
                 }
                 Text(
                     text = remedy.planet?.displayName ?: "General",
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     fontFamily = SpaceGroteskFamily,
                     color = AppTheme.TextMuted
                 )
@@ -1072,7 +1072,7 @@ private fun BadhakaRemedyCard(remedy: BadhakaCalculator.BadhakaRemedy) {
             if (!remedy.ritual.isNullOrEmpty()) {
                 Text(
                     text = stringResource(StringKeyDosha.UI_TIMING) + stringResource(StringKeyUIExtra.COLON_SPACE) + remedy.ritual,
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     fontFamily = SpaceGroteskFamily,
                     color = AppTheme.TextMuted,
                     modifier = Modifier.padding(top = 4.dp)

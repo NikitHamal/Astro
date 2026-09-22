@@ -439,7 +439,7 @@ private fun AshtakavargaStatItem(
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = label,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 fontWeight = FontWeight.Medium,
                 color = AppTheme.TextMuted
             )
@@ -536,7 +536,7 @@ private fun HouseStrengthDistribution(
                         )
                         Text(
                             text = "${house}H",
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = AppTheme.TextMuted
                         )
                     }
@@ -569,7 +569,7 @@ private fun LegendItem(color: Color, label: String) {
         Spacer(modifier = Modifier.width(4.dp))
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = AppTheme.TextMuted
         )
     }
@@ -608,7 +608,7 @@ private fun AshtakavargaInsightsCard(
             // Strongest houses
             Text(
                 text = stringResource(StringKeyDosha.ASHTAKAVARGA_STRONGEST),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 fontWeight = FontWeight.Medium,
                 color = AppTheme.SuccessColor,
                 letterSpacing = 0.5.sp,
@@ -635,7 +635,7 @@ private fun AshtakavargaInsightsCard(
             // Weakest houses
             Text(
                 text = stringResource(StringKeyDosha.ASHTAKAVARGA_WEAKEST),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 fontWeight = FontWeight.Medium,
                 color = AppTheme.WarningColor,
                 letterSpacing = 0.5.sp,
@@ -688,13 +688,13 @@ private fun InsightHouseChip(
             )
             Text(
                 text = "${house}H",
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 fontWeight = FontWeight.Medium,
                 color = AppTheme.TextPrimary
             )
             Text(
                 text = "$bindus " + stringResource(StringKeyDosha.ASHTAKAVARGA_BINDUS_SUFFIX),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = AppTheme.TextMuted
             )
         }
@@ -879,7 +879,7 @@ private fun SarvashtakavargaHouseCard(
 
             Text(
                 text = getBinduLabel(bindus, language),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = color,
                 fontWeight = FontWeight.Medium
             )
@@ -1071,7 +1071,7 @@ private fun PlanetAshtakavargaCard(
                                 }
                                 Text(
                                     text = "${house}H",
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S9,
+                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                     color = AppTheme.TextMuted
                                 )
                             }
@@ -1177,7 +1177,7 @@ private fun HouseDetailCard(
                         )
                         Text(
                             text = getHouseSignification(house, language),
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                             color = AppTheme.TextMuted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -1194,7 +1194,7 @@ private fun HouseDetailCard(
                     )
                     Text(
                         text = stringResource(StringKeyDosha.ASHTAKAVARGA_BINDUS_SUFFIX),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -1227,7 +1227,7 @@ private fun HouseDetailCard(
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = bindus.toString(),
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                             fontWeight = FontWeight.SemiBold,
                             color = AppTheme.TextPrimary
                         )

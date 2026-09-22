@@ -1002,7 +1002,7 @@ private fun AspectCard(aspect: SynastryAspect, language: Language) {
                 Text(
                     if (aspect.isApplying) stringResource(StringKeyDosha.SYNASTRY_APPLYING)
                     else stringResource(StringKeyDosha.SYNASTRY_SEPARATING),
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     fontFamily = SpaceGroteskFamily,
                     color = AppTheme.TextSubtle
                 )

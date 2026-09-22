@@ -243,7 +243,7 @@ private fun AgeSelector(
                     Text(
                         "${stringResource(StringKeyDosha.CURRENT_LABEL)}: $currentAge ${stringResource(StringKey.YEARS)}",
                         color = AppTheme.AccentPrimary,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                         fontWeight = FontWeight.Medium
                     )
                 }
@@ -488,7 +488,7 @@ private fun SignIndicator(
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
             color = AppTheme.TextMuted
         )
         Text(
@@ -499,7 +499,7 @@ private fun SignIndicator(
         )
         Text(
             stringResource(StringKeyUIExtra.HOUSE_PREFIX_SHORT) + house,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
             color = color
         )
     }
@@ -550,7 +550,7 @@ private fun ChakraCard(
                         )
                         Text(
                             subtitle,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                             color = AppTheme.TextMuted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -761,7 +761,7 @@ private fun StrengthBadge(level: StrengthLevel, color: Color) {
             text,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             color = badgeColor,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             softWrap = false
@@ -955,7 +955,7 @@ private fun TimelineYearCard(
                     )
                     Text(
                         stringResource(StringKey.YEARS),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     if (isCurrent) {
@@ -1006,13 +1006,13 @@ private fun SignSmall(prefix: String, sign: ZodiacSign, color: Color) {
     ) {
         Text(
             prefix,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = color,
             fontWeight = FontWeight.Bold
         )
         Text(
             stringResource(StringKeyUICommon.COLON),
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = AppTheme.TextMuted
         )
         Text(

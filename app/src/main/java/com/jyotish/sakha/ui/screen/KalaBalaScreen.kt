@@ -277,7 +277,7 @@ private fun BirthContextCard(context: KalaBalaCalculator.BirthContext) {
                 Text(
                     text = stringResource(StringKeyShadbala.KALA_HORA_LABEL) + stringResource(StringKeyUICommon.COLON) + " ${context.horaLord.displayName} " + stringResource(StringKeyUICommon.BULLET) + " " + stringResource(StringKeyShadbala.KALA_DAY_LABEL) + stringResource(StringKeyUICommon.COLON) + " ${context.dayLord.displayName}",
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = AppTheme.TextMuted
                 )
             }
@@ -372,7 +372,7 @@ private fun KalaBalaStrongestWeakestRow(analysis: KalaBalaCalculator.KalaBalaAna
                 Text(
                     text = stringResource(StringKeyShadbala.STHANA_STRONG).uppercase(),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     letterSpacing = 1.sp,
                     color = AppTheme.SuccessColor
                 )
@@ -396,7 +396,7 @@ private fun KalaBalaStrongestWeakestRow(analysis: KalaBalaCalculator.KalaBalaAna
                     Text(
                         text = "$perc" + stringResource(StringKeyUIExtra.PERCENT),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.SuccessColor
                     )
                 }
@@ -418,7 +418,7 @@ private fun KalaBalaStrongestWeakestRow(analysis: KalaBalaCalculator.KalaBalaAna
                 Text(
                     text = stringResource(StringKeyShadbala.STHANA_WEAK).uppercase(),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     letterSpacing = 1.sp,
                     color = AppTheme.ErrorColor
                 )
@@ -442,7 +442,7 @@ private fun KalaBalaStrongestWeakestRow(analysis: KalaBalaCalculator.KalaBalaAna
                     Text(
                         text = "$perc" + stringResource(StringKeyUIExtra.PERCENT),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.ErrorColor
                     )
                 }
@@ -593,7 +593,7 @@ private fun KalaBalaComponentCard(component: KalaBalaCalculator.ComponentSummary
                     Text(
                         text = component.description,
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -608,7 +608,7 @@ private fun KalaBalaComponentCard(component: KalaBalaCalculator.ComponentSummary
                     Text(
                         text = stringResource(StringKeyUIExtra.SLASH) + " ${String.format("%.0f", component.maxVirupas)}",
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -702,7 +702,7 @@ private fun PlanetKalaBalaCard(planetBala: KalaBalaCalculator.PlanetKalaBala) {
                         Text(
                             text = planetBala.strengthRating,
                             fontFamily = PoppinsFontFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = scoreColor,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -724,7 +724,7 @@ private fun PlanetKalaBalaCard(planetBala: KalaBalaCalculator.PlanetKalaBala) {
                     Text(
                         text = "$rupas ${stringResource(StringKeyShadbala.COMMON_RUPAS)}",
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -855,7 +855,7 @@ private fun KalaBalaInfoDialog(onDismiss: () -> Unit) {
                 Text(
                     text = stringResource(StringKeyShadbala.KALA_VEDIC_REF),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = AppTheme.TextMuted,
                     fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
                 )

@@ -239,15 +239,15 @@ private fun GenericVargaTab(analysis: GenericVargaAnalysis, language: Language) 
                     
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Column(modifier = Modifier.weight(1f, fill = false), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(stringResource(StringKeyAnalysis.CHART_ASCENDANT_LAGNA), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11, color = AppTheme.TextMuted)
+                            Text(stringResource(StringKeyAnalysis.CHART_ASCENDANT_LAGNA), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextMuted)
                             Text(analysis.ascendantSign.getLocalizedName(language), fontWeight = FontWeight.SemiBold, color = AppTheme.TextPrimary)
                         }
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(stringResource(StringKeyAnalysis.DIVISIONAL_OVERALL_STRENGTH), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11, color = AppTheme.TextMuted)
+                            Text(stringResource(StringKeyAnalysis.DIVISIONAL_OVERALL_STRENGTH), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextMuted)
                             Text("${analysis.overallStrengthScore}%", fontWeight = FontWeight.SemiBold, color = AppTheme.AccentGold)
                         }
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(stringResource(StringKeyAnalysis.DIVISIONAL_DOMINANT_PLANET), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11, color = AppTheme.TextMuted)
+                            Text(stringResource(StringKeyAnalysis.DIVISIONAL_DOMINANT_PLANET), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextMuted)
                             Text(analysis.dominantPlanet?.getLocalizedName(language) ?: stringResource(StringKeyAnalysis.UI_NONE), fontWeight = FontWeight.SemiBold, color = AppTheme.AccentTeal)
                         }
                     }
@@ -302,7 +302,7 @@ private fun GenericVargaTab(analysis: GenericVargaAnalysis, language: Language) 
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp)) {
-                                        Text("${stringResource(StringKeyAnalysis.HOUSE)} ${house.houseNumber}", fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11, color = AppTheme.AccentGold, fontWeight = FontWeight.Bold)
+                                        Text("${stringResource(StringKeyAnalysis.HOUSE)} ${house.houseNumber}", fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.AccentGold, fontWeight = FontWeight.Bold)
                                         if (house.planetsInHouse.isEmpty()) {
                                             Text(stringResource(StringKeyAnalysis.DIVISIONAL_HOUSE_EMPTY), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextMuted)
                                         } else {
@@ -713,11 +713,11 @@ private fun CourageAnalysisCard(analysis: CourageAnalysis) {
 
             Row(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(StringKeyDosha.COURAGE_PHYSICAL), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11, color = AppTheme.TextMuted)
+                    Text(stringResource(StringKeyDosha.COURAGE_PHYSICAL), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextMuted)
                     Text(analysis.physicalCourage, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextPrimary)
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(StringKeyDosha.COURAGE_MENTAL), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11, color = AppTheme.TextMuted)
+                    Text(stringResource(StringKeyDosha.COURAGE_MENTAL), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextMuted)
                     Text(analysis.mentalCourage, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextPrimary)
                 }
             }
@@ -768,7 +768,7 @@ private fun SiblingIndicatorsCard(indicators: SiblingIndicators, language: Langu
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Column {
-                    Text(stringResource(StringKeyDosha.DREKKANA_YOUNGER), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11, color = AppTheme.TextMuted)
+                    Text(stringResource(StringKeyDosha.DREKKANA_YOUNGER), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextMuted)
                     Text(
                         "${indicators.estimatedYoungerSiblings.first}-${indicators.estimatedYoungerSiblings.last}",
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
@@ -777,7 +777,7 @@ private fun SiblingIndicatorsCard(indicators: SiblingIndicators, language: Langu
                     )
                 }
                 Column {
-                    Text(stringResource(StringKeyDosha.DREKKANA_ELDER), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11, color = AppTheme.TextMuted)
+                    Text(stringResource(StringKeyDosha.DREKKANA_ELDER), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextMuted)
                     Text(
                         "${indicators.estimatedElderSiblings.first}-${indicators.estimatedElderSiblings.last}",
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
@@ -786,7 +786,7 @@ private fun SiblingIndicatorsCard(indicators: SiblingIndicators, language: Langu
                     )
                 }
                 Column {
-                    Text(stringResource(StringKeyDosha.DREKKANA_RELATIONSHIP), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11, color = AppTheme.TextMuted)
+                    Text(stringResource(StringKeyDosha.DREKKANA_RELATIONSHIP), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextMuted)
                     Text(
                         indicators.relationshipQuality.getLocalizedName(language),
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
@@ -847,7 +847,7 @@ private fun CommunicationCard(analysis: CommunicationAnalysis) {
                             Text(
                                 talent,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                                 color = AppTheme.TextSecondary,
                                 maxLines = 1,
                                 softWrap = false
@@ -949,7 +949,7 @@ private fun SpouseCharacteristicsCard(
                             Text(
                                 profession,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                                 color = AppTheme.TextSecondary,
                                 maxLines = 1,
                                 softWrap = false
@@ -1007,7 +1007,7 @@ private fun MarriageTimingCard(factors: MarriageTimingFactors, language: Languag
                             Text(
                                 planet.getLocalizedName(language),
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                                 color = AppTheme.SuccessColor,
                                 maxLines = 1,
                                 softWrap = false
@@ -1024,7 +1024,7 @@ private fun MarriageTimingCard(factors: MarriageTimingFactors, language: Languag
 private fun StatColumn(label: String, value: String, color: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(value, fontWeight = FontWeight.Bold, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18, color = color)
-        Text(label, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11, color = AppTheme.TextMuted)
+        Text(label, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextMuted)
     }
 }
 
@@ -1235,7 +1235,7 @@ private fun CareerTypesCard(careerTypes: List<CareerType>) {
                     }
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         items(career.industries.take(3)) { industry ->
-                            Text(industry, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11, color = AppTheme.TextMuted)
+                            Text(industry, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextMuted)
                         }
                     }
                 }
@@ -1336,7 +1336,7 @@ private fun GovernmentServiceCard(analysis: GovernmentServiceAnalysis) {
                             Text(
                                 dept,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                                 color = AppTheme.TextSecondary,
                                 maxLines = 1,
                                 softWrap = false

@@ -697,7 +697,7 @@ private fun PeriodSelectorItem(
             Text(
                 text = period.getLocalizedTitle(language).uppercase(),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                 color = textColor,
                 letterSpacing = 1.5.sp
@@ -749,7 +749,7 @@ private fun DailyHoroscopeHeader(
                 Text(
                     text = dateText.uppercase(),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     fontWeight = FontWeight.Medium,
                     color = AppTheme.TextMuted,
                     letterSpacing = 1.5.sp
@@ -769,7 +769,7 @@ private fun DailyHoroscopeHeader(
                         Text(
                             text = stringResource(StringKey.BTN_PREVIEW).uppercase(),
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S9,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             fontWeight = FontWeight.Medium,
                             color = AppTheme.AccentPrimary,
                             letterSpacing = 1.5.sp
@@ -873,7 +873,7 @@ private fun InfoChip(
         Text(
             text = label,
             fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             fontWeight = FontWeight.Medium,
             color = AppTheme.TextSecondary,
             maxLines = 1,
@@ -911,7 +911,7 @@ private fun EnergyCard(overallEnergy: Int) {
             Text(
                 text = stringResource(StringKey.INSIGHTS_OVERALL_ENERGY).uppercase(),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 fontWeight = FontWeight.SemiBold,
                 color = AppTheme.TextPrimary,
                 letterSpacing = 2.sp
@@ -1008,7 +1008,7 @@ private fun LifeAreasSection(lifeAreas: List<HoroscopeCalculator.LifeAreaPredict
         Text(
             text = stringResource(StringKey.INSIGHTS_LIFE_AREAS).uppercase(),
             fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
             fontWeight = FontWeight.SemiBold,
             color = AppTheme.TextPrimary,
             letterSpacing = 2.sp,
@@ -1206,7 +1206,7 @@ private fun LuckyElementsCard(lucky: HoroscopeCalculator.LuckyElements) {
             Text(
                 text = stringResource(StringKey.INSIGHTS_LUCKY_ELEMENTS).uppercase(),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 fontWeight = FontWeight.SemiBold,
                 color = AppTheme.TextPrimary,
                 letterSpacing = 2.sp
@@ -1259,7 +1259,7 @@ private fun LuckyElement(icon: ImageVector, label: String, value: String) {
         Text(
             text = label.uppercase(),
             fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S9,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             fontWeight = FontWeight.Medium,
             color = AppTheme.TextMuted,
             letterSpacing = 1.5.sp
@@ -1295,7 +1295,7 @@ private fun RecommendationsCard(recommendations: List<StringKey>, cautions: List
                 Text(
                     text = stringResource(StringKey.INSIGHTS_RECOMMENDATIONS).uppercase(),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     fontWeight = FontWeight.SemiBold,
                     color = AppTheme.SuccessColor,
                     letterSpacing = 2.sp
@@ -1319,7 +1319,7 @@ private fun RecommendationsCard(recommendations: List<StringKey>, cautions: List
                 Text(
                     text = stringResource(StringKey.INSIGHTS_CAUTIONS).uppercase(),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     fontWeight = FontWeight.SemiBold,
                     color = AppTheme.WarningColor,
                     letterSpacing = 2.sp
@@ -1416,7 +1416,7 @@ private fun AffirmationCard(affirmationKey: StringKey) {
                 Text(
                     text = stringResource(StringKey.INSIGHTS_TODAYS_AFFIRMATION).uppercase(),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S9,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     fontWeight = FontWeight.Medium,
                     color = AppTheme.AccentGold,
                     letterSpacing = 2.sp
@@ -1450,7 +1450,7 @@ private fun WeeklyOverviewHeader(weekly: HoroscopeCalculator.WeeklyHoroscope) {
             Text(
                 text = dateRange.uppercase(),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 fontWeight = FontWeight.Medium,
                 color = AppTheme.TextMuted,
                 letterSpacing = 1.5.sp
@@ -1492,7 +1492,7 @@ private fun WeeklyEnergyChart(dailyHighlights: List<HoroscopeCalculator.DailyHig
             Text(
                 text = stringResource(StringKey.INSIGHTS_WEEKLY_ENERGY).uppercase(),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 fontWeight = FontWeight.SemiBold,
                 color = AppTheme.TextPrimary,
                 letterSpacing = 2.sp
@@ -1549,7 +1549,7 @@ private fun DailyEnergyBar(highlight: HoroscopeCalculator.DailyHighlight) {
         Text(
             text = dayAbbrev.uppercase(),
             fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S9,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             fontWeight = FontWeight.Medium,
             color = AppTheme.TextMuted,
             letterSpacing = 1.sp
@@ -1565,7 +1565,7 @@ private fun KeyDatesSection(keyDates: List<HoroscopeCalculator.KeyDate>) {
         Text(
             text = stringResource(StringKey.INSIGHTS_KEY_DATES).uppercase(),
             fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
             fontWeight = FontWeight.SemiBold,
             color = AppTheme.TextPrimary,
             letterSpacing = 2.sp,
@@ -1793,7 +1793,7 @@ private fun WeeklyAdviceCard(advice: String) {
                     Text(
                         text = stringResource(StringKey.INSIGHTS_WEEKLY_ADVICE).uppercase(),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                         fontWeight = FontWeight.SemiBold,
                         color = AppTheme.AccentPrimary,
                         letterSpacing = 2.sp
@@ -1844,7 +1844,7 @@ private fun CurrentDashaCard(
                 Text(modifier = Modifier.weight(1f, fill = false), 
                     text = stringResource(StringKey.DASHA_CURRENT_PERIOD).uppercase(),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     fontWeight = FontWeight.SemiBold,
                     color = AppTheme.TextPrimary,
                     letterSpacing = 2.sp
@@ -1864,7 +1864,7 @@ private fun CurrentDashaCard(
                     Text(
                         text = stringResource(StringKey.DASHA_ACTIVE).uppercase(),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S9,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         fontWeight = FontWeight.Medium,
                         color = AppTheme.SuccessColor,
                         letterSpacing = 1.5.sp
@@ -1937,7 +1937,7 @@ private fun PratyantardashaRow(pratyantardasha: DashaCalculator.Pratyantardasha)
         Text(
             text = stringResource(StringKey.DASHA_PRATYANTARDASHA).uppercase(),
             fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S9,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             fontWeight = FontWeight.Medium,
             color = AppTheme.TextMuted,
             letterSpacing = 1.5.sp
@@ -2031,7 +2031,7 @@ private fun DashaPeriodRow(
             Text(
                 text = dateRange,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = AppTheme.TextMuted,
                 letterSpacing = 0.5.sp
             )
@@ -2049,7 +2049,7 @@ private fun DashaPeriodRow(
                 Text(
                     text = stringResource(StringKey.DASHA_REMAINING).uppercase(),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S9,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     fontWeight = FontWeight.Medium,
                     color = AppTheme.TextMuted,
                     letterSpacing = 1.sp
@@ -2115,7 +2115,7 @@ private fun DashaTimelinePreview(
             Text(
                 text = stringResource(StringKey.DASHA_UPCOMING).uppercase(),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 fontWeight = FontWeight.SemiBold,
                 color = AppTheme.TextPrimary,
                 letterSpacing = 2.sp
@@ -2238,7 +2238,7 @@ private fun UpcomingPeriodItem(
             Text(
                 text = stringResource(StringKey.DASHA_STARTS, formattedDate),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = AppTheme.TextMuted,
                 letterSpacing = 0.5.sp
             )
@@ -2248,7 +2248,7 @@ private fun UpcomingPeriodItem(
             Text(
                 text = stringResource(StringKeyMatch.TIME_IN, durationText),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 fontWeight = FontWeight.Medium,
                 color = if (isFirst) AppTheme.AccentPrimary else AppTheme.TextMuted,
                 letterSpacing = 0.5.sp
@@ -2265,7 +2265,7 @@ private fun PlanetaryTransitsSection(influences: List<HoroscopeCalculator.Planet
         Text(
             text = stringResource(StringKey.TRANSITS_CURRENT).uppercase(),
             fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
             fontWeight = FontWeight.SemiBold,
             color = AppTheme.TextPrimary,
             letterSpacing = 2.sp,

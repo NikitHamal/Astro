@@ -425,7 +425,7 @@ private fun HeroDashaCard(
                             text = "${(progress * 100).toInt()}%",
                             fontFamily = SpaceGroteskFamily,
                             fontWeight = FontWeight.Medium,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                             letterSpacing = 0.5.sp,
                             color = colors.TextMuted
                         )
@@ -511,14 +511,14 @@ private fun HeroDashaCard(
                         Text(modifier = Modifier.weight(1f, fill = false), 
                             text = currentDasha.startDate.format(homeMonthYearFormatter(language)),
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             letterSpacing = 0.5.sp,
                             color = colors.TextMuted
                         )
                         Text(
                             text = currentDasha.endDate.format(homeMonthYearFormatter(language)),
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             letterSpacing = 0.5.sp,
                             color = colors.TextMuted
                         )
@@ -778,7 +778,7 @@ private fun TodaySnapshotSection(
                 Text(
                     text = stringResource(StringKey.FEATURE_PANCHANGA_DESC),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     letterSpacing = 0.5.sp,
                     color = colors.TextMuted
                 )

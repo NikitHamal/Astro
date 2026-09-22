@@ -405,7 +405,7 @@ private fun KemadrumaStatCard(
             Text(
                 text = title,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = AppTheme.TextMuted
             )
         }
@@ -588,7 +588,7 @@ private fun MoonAnalysisSection(analysis: KemadrumaYogaCalculator.KemadrumaAnaly
                     Text(
                         text = stringResource(StringKeyDosha.KEMA_MOON_STRENGTH),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     LinearProgressIndicator(
@@ -604,7 +604,7 @@ private fun MoonAnalysisSection(analysis: KemadrumaYogaCalculator.KemadrumaAnaly
                         text = moonAnalysis.brightness.name.replace("_", " ").lowercase()
                             .replaceFirstChar { it.uppercase() },
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         fontWeight = FontWeight.SemiBold,
                         color = getMoonBrightnessColor(moonAnalysis.brightness)
                     )
@@ -748,7 +748,7 @@ private fun HouseStatusBox(
         Text(
             text = label,
             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = AppTheme.TextMuted
         )
     }
@@ -956,7 +956,7 @@ private fun BhangaCard(bhanga: KemadrumaYogaCalculator.KemadrumaBhanga) {
                         Text(
                             text = "+${bhanga.strength}%",
                             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             fontWeight = FontWeight.SemiBold,
                             color = AppTheme.SuccessColor,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -1120,7 +1120,7 @@ private fun ImpactCard(
                         Text(
                             text = level.replace("_", " "),
                             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             fontWeight = FontWeight.SemiBold,
                             color = getImpactLevelColor(level),
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -1234,7 +1234,7 @@ private fun ActivationPeriodsCard(periods: List<KemadrumaYogaCalculator.Activati
                             Text(
                                 text = period.reason,
                                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                 color = AppTheme.TextMuted
                             )
                         }
@@ -1245,7 +1245,7 @@ private fun ActivationPeriodsCard(periods: List<KemadrumaYogaCalculator.Activati
                             Text(
                                 text = getIntensityLabel(period.intensity),
                                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                 fontWeight = FontWeight.SemiBold,
                                 color = getIntensityColorFromInt(period.intensity),
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -1372,7 +1372,7 @@ private fun RemedyCategoryCard(
                         Text(
                             text = "${remedies.size}",
                             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = AppTheme.TextMuted,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                             maxLines = 1,
@@ -1431,7 +1431,7 @@ private fun RemedyItem(remedy: KemadrumaYogaCalculator.KemadrumaRemedy) {
                     Text(
                         text = getPriorityLabelFromInt(remedy.priority),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         fontWeight = FontWeight.Medium,
                         color = getPriorityColorFromInt(remedy.priority),
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -1445,7 +1445,7 @@ private fun RemedyItem(remedy: KemadrumaYogaCalculator.KemadrumaRemedy) {
                 Text(
                     text = "Timing: ${remedy.timing}",
                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = AppTheme.TextMuted
                 )
             }

@@ -605,7 +605,7 @@ private fun CurrentPeriodCard(
                             color = AppTheme.TextSecondary,
                             fontFamily = SpaceGroteskFamily,
                             fontWeight = FontWeight.SemiBold,
-                            fontSize = NeoVedicFontSizes.S10,
+                            fontSize = NeoVedicFontSizes.S12,
                             letterSpacing = 1.sp
                         )
                         Spacer(modifier = Modifier.height(4.dp))
@@ -627,7 +627,7 @@ private fun CurrentPeriodCard(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                 fontFamily = SpaceGroteskFamily,
                                 color = AppTheme.TextSecondary,
-                                fontSize = NeoVedicFontSizes.S11,
+                                fontSize = NeoVedicFontSizes.S13,
                                 maxLines = 1,
                                 softWrap = false
                             )
@@ -659,7 +659,7 @@ private fun CurrentPeriodCard(
                                 color = AppTheme.TextSecondary,
                                 fontFamily = SpaceGroteskFamily,
                                 fontWeight = FontWeight.SemiBold,
-                                fontSize = NeoVedicFontSizes.S10,
+                                fontSize = NeoVedicFontSizes.S12,
                                 letterSpacing = 1.sp
                             )
                             Spacer(modifier = Modifier.height(4.dp))
@@ -689,14 +689,14 @@ private fun CurrentPeriodCard(
                         text = stringResource(StringKey.DASHA_PROGRESS),
                         fontFamily = SpaceGroteskFamily,
                         color = AppTheme.TextMuted,
-                        fontSize = NeoVedicFontSizes.S11
+                        fontSize = NeoVedicFontSizes.S13
                     )
                     Text(
                         text = "${(progress * 100).toInt()}%",
                         fontFamily = SpaceGroteskFamily,
                         color = AppTheme.AccentPrimary,
                         fontWeight = FontWeight.Bold,
-                        fontSize = NeoVedicFontSizes.S11
+                        fontSize = NeoVedicFontSizes.S13
                     )
                 }
                 Spacer(modifier = Modifier.height(6.dp))
@@ -734,7 +734,7 @@ private fun RelationshipChip(relationship: PlanetRelationship) {
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             color = color,
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S10,
+            fontSize = NeoVedicFontSizes.S12,
             fontWeight = FontWeight.Bold,
             letterSpacing = 0.5.sp,
             maxLines = 1,
@@ -931,7 +931,7 @@ private fun MahadashaTimelineCard(
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                         color = AppTheme.SuccessColor,
                                         fontFamily = SpaceGroteskFamily,
-                                        fontSize = NeoVedicFontSizes.S9,
+                                        fontSize = NeoVedicFontSizes.S12,
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 1,
                                         softWrap = false
@@ -943,7 +943,7 @@ private fun MahadashaTimelineCard(
                             text = "${String.format("%.1f", mahadasha.actualYears)} ${stringResource(StringKey.YEARS)}",
                             fontFamily = SpaceGroteskFamily,
                             color = AppTheme.TextMuted,
-                            fontSize = NeoVedicFontSizes.S11,
+                            fontSize = NeoVedicFontSizes.S13,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -956,13 +956,13 @@ private fun MahadashaTimelineCard(
                             text = mahadasha.startDate.format(dateFormatter),
                             fontFamily = SpaceGroteskFamily,
                             color = AppTheme.TextSecondary,
-                            fontSize = NeoVedicFontSizes.S11
+                            fontSize = NeoVedicFontSizes.S13
                         )
                         Text(
                             text = mahadasha.endDate.format(dateFormatter),
                             fontFamily = SpaceGroteskFamily,
                             color = AppTheme.TextSecondary,
-                            fontSize = NeoVedicFontSizes.S11
+                            fontSize = NeoVedicFontSizes.S13
                         )
                     }
                     Spacer(modifier = Modifier.width(8.dp))
@@ -1069,7 +1069,7 @@ private fun AntardashaRow(
             text = "${antardasha.startDate.format(dateFormatter)} - ${antardasha.endDate.format(dateFormatter)}",
             fontFamily = SpaceGroteskFamily,
             color = AppTheme.TextMuted,
-            fontSize = NeoVedicFontSizes.S11
+            fontSize = NeoVedicFontSizes.S13
         )
     }
 }

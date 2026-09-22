@@ -463,7 +463,7 @@ private fun BirthNakshatraInfo(timeline: DashaCalculator.DashaTimeline) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(StringKeyMatch.DASHA_BIRTH_NAKSHATRA),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     color = ChartDetailColors.TextMuted,
                     fontWeight = FontWeight.Medium,
                     letterSpacing = 0.5.sp
@@ -480,7 +480,7 @@ private fun BirthNakshatraInfo(timeline: DashaCalculator.DashaTimeline) {
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = stringResource(StringKeyMatch.DASHA_LORD),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     color = ChartDetailColors.TextMuted,
                     fontWeight = FontWeight.Medium
                 )
@@ -686,7 +686,7 @@ private fun SandhiAlertRow(
                 Spacer(modifier = Modifier.height(1.dp))
                 Text(
                     text = "$levelLabel ${stringResource(StringKeyMatch.DASHA_TRANSITION)}",
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     color = ChartDetailColors.TextMuted
                 )
             }
@@ -712,7 +712,7 @@ private fun SandhiAlertRow(
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = "${formatDate(sandhi.sandhiStartDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.MONTH_YEAR)} \u2013 ${formatDate(sandhi.sandhiEndDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.MONTH_YEAR)}",
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = ChartDetailColors.TextMuted.copy(alpha = 0.8f)
                     )
                 }
@@ -1131,7 +1131,7 @@ private fun DashaTimelineCard(
                         ) {
                             Text(
                                 text = formatDurationYearsLocalized(dasha.durationYears, language),
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                                 fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal,
                                 color = if (isCurrent) planetColor else ChartDetailColors.TextMuted,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -1234,7 +1234,7 @@ private fun MahadashaCard(
                                 ) {
                                     Text(
                                         text = stringResource(StringKey.DASHA_ACTIVE),
-                                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                         fontWeight = FontWeight.Bold,
                                         color = planetColor,
                                         modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
@@ -1247,7 +1247,7 @@ private fun MahadashaCard(
                         Spacer(modifier = Modifier.height(3.dp))
                         Text(
                             text = "${formatDurationYearsLocalized(mahadasha.durationYears, language)} \u2022 ${formatDate(mahadasha.startDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.FULL)} \u2013 ${formatDate(mahadasha.endDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.FULL)}",
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                             color = ChartDetailColors.TextMuted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -1257,7 +1257,7 @@ private fun MahadashaCard(
                             val percentComplete = String.format(java.util.Locale.ENGLISH, "%.1f", mahadasha.getProgressPercent(asOf))
                             Text(
                                 text = "${stringResource(StringKeyMatch.DASHA_PERCENT_COMPLETE, percentComplete)} \u2022 ${formatRemainingYearsLocalized(mahadasha.getRemainingYears(asOf), language)}",
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                 color = ChartDetailColors.AccentTeal,
                                 fontWeight = FontWeight.Medium
                             )
@@ -1305,7 +1305,7 @@ private fun MahadashaCard(
                         ) {
                             Text(
                                 text = stringResource(StringKeyMatch.DASHA_SUB_PERIODS, mahadasha.antardashas.size),
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                 color = ChartDetailColors.TextMuted,
                                 fontWeight = FontWeight.Medium,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -1398,7 +1398,7 @@ private fun AntardashaRow(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "${String.format(java.util.Locale.ENGLISH, "%.0f", antardasha.getProgressPercent(asOf))}%",
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             fontWeight = FontWeight.Bold,
                             color = planetColor.copy(alpha = 0.9f)
                         )
@@ -1410,7 +1410,7 @@ private fun AntardashaRow(
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = remaining,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = ChartDetailColors.AccentTeal,
                             fontWeight = FontWeight.Medium
                         )
@@ -1422,13 +1422,13 @@ private fun AntardashaRow(
         Column(horizontalAlignment = Alignment.End) {
             Text(
                 text = "${formatDate(antardasha.startDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.MONTH_YEAR)} \u2013 ${formatDate(antardasha.endDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.MONTH_YEAR)}",
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 color = ChartDetailColors.TextMuted
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = formatDurationYearsLocalized(antardasha.durationYears, language),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = ChartDetailColors.TextMuted.copy(alpha = 0.8f)
             )
         }
@@ -1649,7 +1649,7 @@ private fun DashaLevelsInfo(includeMicroLevels: Boolean) {
                         )
                         Text(
                             text = description,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = ChartDetailColors.TextMuted
                         )
                     }

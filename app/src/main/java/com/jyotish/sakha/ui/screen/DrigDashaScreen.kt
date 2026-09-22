@@ -527,7 +527,7 @@ private fun CurrentPeriodCard(
                             stringResource(StringKeyDosha.DRIG_MARAKA)
                         else
                             stringResource(StringKeyDosha.DRIG_NORMAL),
-                        fontSize = NeoVedicFontSizes.S10,
+                        fontSize = NeoVedicFontSizes.S12,
                         fontWeight = FontWeight.SemiBold,
                         color = if (period.isMarakaPeriod)
                             AppTheme.WarningColor
@@ -550,20 +550,20 @@ private fun CurrentPeriodCard(
             ) {
                 Text(modifier = Modifier.weight(1f, fill = false), 
                     text = period.startDate.format(dateFormatter),
-                    fontSize = NeoVedicFontSizes.S11,
+                    fontSize = NeoVedicFontSizes.S13,
                     color = AppTheme.TextMuted,
                     fontFamily = SpaceGroteskFamily
                 )
                 Text(
                     text = "${period.durationYears} " + stringResource(StringKeyDosha.DRIG_YEARS),
-                    fontSize = NeoVedicFontSizes.S11,
+                    fontSize = NeoVedicFontSizes.S13,
                     fontWeight = FontWeight.SemiBold,
                     color = signColor,
                     fontFamily = SpaceGroteskFamily
                 )
                 Text(
                     text = period.endDate.format(dateFormatter),
-                    fontSize = NeoVedicFontSizes.S11,
+                    fontSize = NeoVedicFontSizes.S13,
                     color = AppTheme.TextMuted,
                     fontFamily = SpaceGroteskFamily
                 )
@@ -594,7 +594,7 @@ private fun CurrentPeriodCard(
                     stringResource(StringKeyDosha.DRIG_YEARS_REMAINING, remainingYears, remainingMonths)
                 else
                     stringResource(StringKeyDosha.DRIG_MONTHS_REMAINING, remainingMonths),
-                fontSize = NeoVedicFontSizes.S11,
+                fontSize = NeoVedicFontSizes.S13,
                 color = AppTheme.TextSecondary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
@@ -702,7 +702,7 @@ private fun TrimurtiSignItem(
 
         Text(
             text = title,
-            fontSize = NeoVedicFontSizes.S11,
+            fontSize = NeoVedicFontSizes.S13,
             fontWeight = FontWeight.Bold,
             color = color,
             fontFamily = SpaceGroteskFamily
@@ -718,7 +718,7 @@ private fun TrimurtiSignItem(
 
         Text(
             text = description,
-            fontSize = NeoVedicFontSizes.S10,
+            fontSize = NeoVedicFontSizes.S12,
             color = AppTheme.TextMuted,
             textAlign = TextAlign.Center,
             fontFamily = PoppinsFontFamily
@@ -843,7 +843,7 @@ private fun DashaPeriodCard(
                             ) {
                                 Text(
                                     text = stringResource(StringKeyDosha.UI_CURRENT).uppercase(),
-                                    fontSize = NeoVedicFontSizes.S9,
+                                    fontSize = NeoVedicFontSizes.S12,
                                     color = AppTheme.AccentPrimary,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                     fontWeight = FontWeight.Bold,
@@ -857,7 +857,7 @@ private fun DashaPeriodCard(
 
                     Text(
                         text = "${period.startDate.format(dateFormatter)} - ${period.endDate.format(dateFormatter)}",
-                        fontSize = NeoVedicFontSizes.S11,
+                        fontSize = NeoVedicFontSizes.S13,
                         color = AppTheme.TextMuted,
                         fontFamily = PoppinsFontFamily
                     )
@@ -874,7 +874,7 @@ private fun DashaPeriodCard(
                         ) {
                             Text(
                                 text = stringResource(StringKeyDosha.DRIG_MARAKA).uppercase(),
-                                fontSize = NeoVedicFontSizes.S9,
+                                fontSize = NeoVedicFontSizes.S12,
                                 color = AppTheme.WarningColor,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                 fontWeight = FontWeight.Bold,
@@ -982,7 +982,7 @@ private fun AntardashaRow(
 
         Text(
             text = "${antardasha.startDate.format(dateFormatter)} - ${antardasha.endDate.format(dateFormatter)}",
-            fontSize = NeoVedicFontSizes.S11,
+            fontSize = NeoVedicFontSizes.S13,
             color = AppTheme.TextMuted,
             fontFamily = SpaceGroteskFamily
         )

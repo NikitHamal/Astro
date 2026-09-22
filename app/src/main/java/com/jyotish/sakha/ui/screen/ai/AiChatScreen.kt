@@ -110,7 +110,7 @@ fun AiChatScreen(
                         Text(
                             formatModelName(modelId),
                             fontFamily = PoppinsFontFamily,
-                            fontSize = 11.sp,
+                            fontSize = 13.sp,
                             color = colors.TextMuted
                         )
                     }
@@ -472,7 +472,7 @@ private fun MessageBubble(
                         Text(
                             if (showThinking) "Hide reasoning" else "Reasoning",
                             fontFamily = PoppinsFontFamily,
-                            fontSize = 11.sp,
+                            fontSize = 13.sp,
                             color = colors.AccentTeal,
                             fontWeight = FontWeight.Medium
                         )

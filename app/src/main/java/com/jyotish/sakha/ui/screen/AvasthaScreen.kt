@@ -381,7 +381,7 @@ private fun StrengthExtremeCards(analysis: AvasthaCalculator.AvasthaAnalysis) {
                     Text(
                         text = stringResource(StringKeyDosha.AVASTHA_STRONGEST).uppercase(),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -430,7 +430,7 @@ private fun StrengthExtremeCards(analysis: AvasthaCalculator.AvasthaAnalysis) {
                     Text(
                         text = stringResource(StringKeyDosha.AVASTHA_NEEDS_ATTENTION).uppercase(),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -604,7 +604,7 @@ private fun AvasthaRecommendationsCard(recommendations: List<AvasthaCalculator.A
                                Text(
                                    text = rec.priority.getLocalizedName(language),
                                    fontFamily = SpaceGroteskFamily,
-                                   fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                                   fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                    color = priorityColor,
                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                    maxLines = 1,
@@ -794,7 +794,7 @@ private fun AvasthaBadge(label: String, color: Color) {
         Text(
             text = label,
             fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = color,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             maxLines = 1,
@@ -936,7 +936,7 @@ private fun BaladiPlanetCard(avastha: AvasthaCalculator.PlanetaryAvastha) {
                     Text(
                         text = stringResource(StringKeyDosha.AVASTHA_RESULT_CAPACITY, avastha.baladiAvastha.resultPercentage),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
@@ -1054,7 +1054,7 @@ private fun JagradadiPlanetCard(avastha: AvasthaCalculator.PlanetaryAvastha) {
                     Text(
                         text = stringResource(StringKeyDosha.AVASTHA_RESULT_CAPACITY, avastha.jagradadiAvastha.resultPercentage),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis

@@ -257,7 +257,7 @@ private fun NadiInfoItem(label: String, value: String) {
         Text(
             label,
             fontFamily = PoppinsFontFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
             color = AppTheme.TextMuted
         )
         Text(
@@ -421,7 +421,7 @@ private fun RectificationCandidateCard(candidate: NadiAmshaCalculator.Rectificat
                     "${candidate.confidence}%",
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     fontWeight = FontWeight.Bold,
                     color = AppTheme.AccentPrimary,
                     maxLines = 1,

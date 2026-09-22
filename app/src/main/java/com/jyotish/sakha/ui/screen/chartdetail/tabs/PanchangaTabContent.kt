@@ -293,7 +293,7 @@ private fun SunTimeIndicator(
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = ChartDetailColors.TextMuted
         )
         Text(
@@ -317,7 +317,7 @@ private fun MoonPhaseIndicator(phase: Double, paksha: String) {
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = paksha,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = ChartDetailColors.TextMuted
         )
         Text(
@@ -382,12 +382,12 @@ private fun PanchangaElement(
     ) {
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
             color = ChartDetailColors.TextMuted
         )
         Text(
             text = sanskrit,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S9,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = ChartDetailColors.TextMuted.copy(alpha = 0.7f)
         )
         Spacer(modifier = Modifier.height(6.dp))
@@ -667,7 +667,7 @@ private fun ExpandableDetailCard(
                         }
                         Text(
                             text = subtitle,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                             color = ChartDetailColors.TextMuted
                         )
                     }
@@ -733,7 +733,7 @@ private fun QualityBadge(quality: Quality) {
     ) {
         Text(
             text = text,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S9,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             fontWeight = FontWeight.Medium,
             color = color,
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -933,7 +933,7 @@ private fun PanchangaInfoCard(
                         )
                         Text(
                             text = stringResource(StringKeyAnalysis.PANCHANGA_ABOUT_SUBTITLE),
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                             color = ChartDetailColors.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -998,7 +998,7 @@ private fun PanchangaInfoCard(
                                 )
                                 Text(
                                     text = subtitle,
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                                     color = ChartDetailColors.TextMuted
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))

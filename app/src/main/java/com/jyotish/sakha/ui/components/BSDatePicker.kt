@@ -958,7 +958,7 @@ private fun WeekdayHeader(
             val isSaturday = weekday == BSWeekday.SATURDAY
             Text(
                 text = weekday.getName(language, short = true),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 fontWeight = FontWeight.Medium,
                 color = if (isSaturday) colors.saturdayColor else colors.textMuted,
                 textAlign = TextAlign.Center,

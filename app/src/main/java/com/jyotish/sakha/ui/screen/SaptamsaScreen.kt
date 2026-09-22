@@ -310,7 +310,7 @@ private fun ChildCountSummaryCard(
                     Text(
                         text = if (displayCount == 1) StringResources.get(StringKeySaptamsa.CHILD, language) else StringResources.get(StringKeySaptamsa.CHILDREN, language),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = countColor.copy(alpha = 0.8f)
                     )
                 }
@@ -372,7 +372,7 @@ private fun StrengthIndicator(
             Text(
                 text = "${(strength * 100).toInt()}%",
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 fontWeight = FontWeight.Bold,
                 color = color
             )
@@ -383,7 +383,7 @@ private fun StrengthIndicator(
         Text(
             text = label,
             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = AppTheme.TextMuted
         )
     }
@@ -456,7 +456,7 @@ private fun D7LagnaCard(
                     Text(
                         text = StringResources.get(StringKeySaptamsa.LAGNA_LORD, language),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     Text(
@@ -472,7 +472,7 @@ private fun D7LagnaCard(
                     Text(
                         text = StringResources.get(StringKeySaptamsa.LORD_POSITION, language),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     Text(
@@ -577,7 +577,7 @@ private fun InfoItem(
         Text(
             text = label,
             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = AppTheme.TextMuted
         )
         Text(
@@ -749,7 +749,7 @@ private fun ChildIndicationCard(
                     Text(
                         text = StringResources.get(StringKeySaptamsa.SIGNIFICATOR, language),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     Text(
@@ -765,7 +765,7 @@ private fun ChildIndicationCard(
                     Text(
                         text = StringResources.get(StringKeySaptamsa.RELATIONSHIP, language),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     Text(
@@ -795,7 +795,7 @@ private fun ChildIndicationCard(
                 Text(
                     text = StringResources.get(StringKeySaptamsa.CHARACTERISTICS_LABEL, language),
                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     fontWeight = FontWeight.SemiBold,
                     color = AppTheme.TextMuted
                 )
@@ -811,7 +811,7 @@ private fun ChildIndicationCard(
                             Text(
                                 text = StringResources.get(trait, language),
                                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                 color = AppTheme.TextSecondary,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                 maxLines = 1,
@@ -1047,7 +1047,7 @@ private fun FertilityFactorItem(
         Text(
             text = label,
             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = AppTheme.TextMuted
         )
         Text(
@@ -1293,7 +1293,7 @@ private fun SanthanaYogaCard(
                     Text(
                         text = if (isPositive) StringResources.get(StringKeySaptamsa.YOGA_POSITIVE, language) else StringResources.get(StringKeySaptamsa.YOGA_CAUTION, language),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         fontWeight = FontWeight.SemiBold,
                         color = yogaColor,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),

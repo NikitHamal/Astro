@@ -303,7 +303,7 @@ private fun OverviewTab(
                             Text(
                                 text = "Jaimini rule comparing 1st and 7th houses",
                                 fontFamily = PoppinsFontFamily,
-                                fontSize = NeoVedicFontSizes.S11,
+                                fontSize = NeoVedicFontSizes.S13,
                                 color = AppTheme.TextMuted
                             )
                         }
@@ -348,7 +348,7 @@ private fun OverviewTab(
                         Text(
                             text = "ACTIVE TIMING INSIGHT",
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = NeoVedicFontSizes.S10,
+                            fontSize = NeoVedicFontSizes.S12,
                             fontWeight = FontWeight.SemiBold,
                             color = AppTheme.AccentGold,
                             letterSpacing = 1.sp
@@ -380,14 +380,14 @@ private fun OverviewTab(
                                 text = "Mahadasha Progress",
                                 fontFamily = SpaceGroteskFamily,
                                 color = AppTheme.TextMuted,
-                                fontSize = NeoVedicFontSizes.S11
+                                fontSize = NeoVedicFontSizes.S13
                             )
                             Text(
                                 text = "${progress.toInt()}%",
                                 fontFamily = SpaceGroteskFamily,
                                 color = AppTheme.AccentGold,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = NeoVedicFontSizes.S11
+                                fontSize = NeoVedicFontSizes.S13
                             )
                         }
                         Spacer(modifier = Modifier.height(6.dp))
@@ -469,7 +469,7 @@ private fun TimelineTab(
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                             color = AppTheme.AccentGold,
                                             fontFamily = SpaceGroteskFamily,
-                                            fontSize = 9.sp,
+                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
                                             maxLines = 1,
                                             softWrap = false
@@ -519,7 +519,7 @@ private fun TimelineTab(
                             Text(
                                 text = "ANTARDASHAS (SUB-PERIODS)",
                                 fontFamily = SpaceGroteskFamily,
-                                fontSize = NeoVedicFontSizes.S10,
+                                fontSize = NeoVedicFontSizes.S12,
                                 fontWeight = FontWeight.SemiBold,
                                 color = AppTheme.TextSecondary,
                                 letterSpacing = 1.sp
@@ -550,7 +550,7 @@ private fun TimelineTab(
                                         Text(
                                             text = "${ad.startDate.formatLocalized(DateFormat.DAY_MONTH)} - ${ad.endDate.formatLocalized(DateFormat.DAY_MONTH)}",
                                             fontFamily = SpaceGroteskFamily,
-                                            fontSize = NeoVedicFontSizes.S10,
+                                            fontSize = NeoVedicFontSizes.S12,
                                             color = AppTheme.TextMuted
                                         )
                                     }
@@ -710,7 +710,7 @@ private fun InfoItem(label: String, value: String, color: Color) {
         Text(
             text = label.uppercase(),
             fontFamily = SpaceGroteskFamily,
-            fontSize = 9.sp,
+            fontSize = 12.sp,
             color = AppTheme.TextMuted,
             letterSpacing = 0.5.sp
         )

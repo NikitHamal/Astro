@@ -542,7 +542,7 @@ private fun MrityuBhagaPlanetCard(result: MrityuBhagaResult, language: Language)
                         result.severity.getLocalizedName(language),
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                         fontWeight = FontWeight.Medium,
                         color = severityColor,
                         maxLines = 1,
@@ -641,7 +641,7 @@ private fun MrityuBhagaPlanetCard(result: MrityuBhagaResult, language: Language)
                                         area,
                                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                                         fontFamily = PoppinsFontFamily,
-                                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                                         color = AppTheme.TextSecondary,
                                         maxLines = 1,
                                         softWrap = false
@@ -734,7 +734,7 @@ private fun GandantaPlanetCard(result: GandantaResult, language: Language) {
                         result.severity.getLocalizedName(language),
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                         fontWeight = FontWeight.Medium,
                         color = severityColor,
                         maxLines = 1,
@@ -831,7 +831,7 @@ private fun PushkaraNavamsaCard(result: PushkaraNavamsaResult, language: Languag
                     Text(
                         result.benefits.first(),
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                         color = AppTheme.SuccessColor
                     )
                 }

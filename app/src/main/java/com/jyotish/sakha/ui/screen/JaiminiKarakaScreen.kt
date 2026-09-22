@@ -272,7 +272,7 @@ private fun KarakaCardSS(
                 Text(
                     text = StringResources.get(StringKeyJaimini.DEGREE_LABEL, language, String.format("%.2f", assignment.degreeInSign)),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     color = AppTheme.TextMuted
                 )
 
@@ -280,7 +280,7 @@ private fun KarakaCardSS(
                 Text(
                     text = karakaType.primarySignification,
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     color = planetColor,
                     modifier = Modifier.padding(top = 4.dp),
                     fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
@@ -391,7 +391,7 @@ private fun KarakamshaDetailCardSS(
                     Text(
                         text = StringResources.get(StringKeyJaimini.SIGN_LABEL, language),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                         color = AppTheme.TextMuted
                     )
                     Text(
@@ -494,7 +494,7 @@ private fun SwamshaDetailCardSS(
                     Text(
                         text = StringResources.get(StringKeyJaimini.SWAMSHA_LAGNA_LABEL, language),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                         color = AppTheme.TextMuted
                     )
                     Text(
@@ -689,7 +689,7 @@ private fun KarakenshiYogaCardSS(
                         Text(
                             text = StringResources.get(StringKeyJaimini.STRENGTH_LABEL, language, String.format("%.0f", yoga.strength * 100)),
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = AppTheme.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -705,7 +705,7 @@ private fun KarakenshiYogaCardSS(
                     Text(
                         text = if (yoga.isAuspicious) StringResources.get(StringKeyJaimini.YOGA_BENEFIC, language) else StringResources.get(StringKeyJaimini.YOGA_CHALLENGING, language),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         fontWeight = FontWeight.SemiBold,
                         color = yogaColor,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -733,7 +733,7 @@ private fun KarakenshiYogaCardSS(
                 Text(
                     text = StringResources.get(StringKeyJaimini.PLANETS_LABEL, language).uppercase(),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = AppTheme.TextMuted
                 )
                 Spacer(modifier = Modifier.width(6.dp))
@@ -871,7 +871,7 @@ private fun AtmakarakaAnalysisCardSS(
                     Text(
                         text = StringResources.get(StringKeyJaimini.AK_SOUL_PLANET_LABEL, language),
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                         color = AppTheme.TextMuted
                     )
                     Text(
@@ -1041,7 +1041,7 @@ private fun InfoCardSS(
                 Text(
                     text = title,
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     fontWeight = FontWeight.SemiBold,
                     color = AppTheme.TextMuted
                 )

@@ -510,7 +510,7 @@ private fun TriMurtiRow(
             Text(
                 text = subtitle,
                 fontFamily = PoppinsFontFamily,
-                fontSize = NeoVedicFontSizes.S11,
+                fontSize = NeoVedicFontSizes.S13,
                 color = AppTheme.TextMuted
             )
         }
@@ -580,7 +580,7 @@ private fun CurrentPeriodCard(
                     Text(
                         text = stringResource(StringKeyAdvanced.SHOOLA_CURRENT_PERIOD),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = NeoVedicFontSizes.S11,
+                        fontSize = NeoVedicFontSizes.S13,
                         color = AppTheme.TextMuted,
                         fontWeight = FontWeight.Medium,
                         letterSpacing = 1.sp
@@ -601,7 +601,7 @@ private fun CurrentPeriodCard(
                     Text(
                         text = (if (language == Language.NEPALI) period.nature.displayNameNe else period.nature.displayName).uppercase(),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = NeoVedicFontSizes.S10,
+                        fontSize = NeoVedicFontSizes.S12,
                         fontWeight = FontWeight.Bold,
                         color = natureColor,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -633,20 +633,20 @@ private fun CurrentPeriodCard(
                     Text(modifier = Modifier.weight(1f, fill = false), 
                         text = period.startDate.format(dateFormatter),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = NeoVedicFontSizes.S11,
+                        fontSize = NeoVedicFontSizes.S13,
                         color = AppTheme.TextMuted
                     )
                     Text(
                         text = "${(progress * 100).toInt()}%",
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = NeoVedicFontSizes.S11,
+                        fontSize = NeoVedicFontSizes.S13,
                         fontWeight = FontWeight.Bold,
                         color = natureColor
                     )
                     Text(
                         text = period.endDate.format(dateFormatter),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = NeoVedicFontSizes.S11,
+                        fontSize = NeoVedicFontSizes.S13,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -663,7 +663,7 @@ private fun CurrentPeriodCard(
                     Text(
                         text = stringResource(StringKeyAdvanced.SHOOLA_SIGN_LORD),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = NeoVedicFontSizes.S11,
+                        fontSize = NeoVedicFontSizes.S13,
                         color = AppTheme.TextMuted
                     )
                     Spacer(modifier = Modifier.height(2.dp))
@@ -679,7 +679,7 @@ private fun CurrentPeriodCard(
                     Text(
                         text = stringResource(StringKeyAdvanced.SHOOLA_HEALTH_SEVERITY),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = NeoVedicFontSizes.S11,
+                        fontSize = NeoVedicFontSizes.S13,
                         color = AppTheme.TextMuted
                     )
                     Spacer(modifier = Modifier.height(2.dp))
@@ -875,7 +875,7 @@ private fun ShoolaPeriodCard(
                     ) {
                         Text(
                             text = statusLabel.uppercase(),
-                            fontSize = NeoVedicFontSizes.S10,
+                            fontSize = NeoVedicFontSizes.S12,
                             fontWeight = FontWeight.Bold,
                             color = if (isCurrent) natureColor else AppTheme.TextMuted,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -909,7 +909,7 @@ private fun ShoolaPeriodCard(
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = stringResource(StringKeyAdvanced.SHOOLA_PERIOD_NATURE),
-                                fontSize = NeoVedicFontSizes.S11,
+                                fontSize = NeoVedicFontSizes.S13,
                                 color = AppTheme.TextMuted,
                                 fontFamily = SpaceGroteskFamily
                             )
@@ -934,7 +934,7 @@ private fun ShoolaPeriodCard(
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = stringResource(StringKeyAdvanced.SHOOLA_HEALTH_SEVERITY),
-                                fontSize = NeoVedicFontSizes.S11,
+                                fontSize = NeoVedicFontSizes.S13,
                                 color = AppTheme.TextMuted,
                                 fontFamily = SpaceGroteskFamily
                             )
@@ -974,7 +974,7 @@ private fun ShoolaPeriodCard(
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = stringResource(StringKeyAdvanced.SHOOLA_SIGNIFICANT_PLANETS),
-                            fontSize = NeoVedicFontSizes.S11,
+                            fontSize = NeoVedicFontSizes.S13,
                             fontWeight = FontWeight.Bold,
                             color = AppTheme.TextMuted,
                             fontFamily = SpaceGroteskFamily
@@ -990,7 +990,7 @@ private fun ShoolaPeriodCard(
                                 ) {
                                     Text(
                                         text = planet.displayName,
-                                        fontSize = NeoVedicFontSizes.S11,
+                                        fontSize = NeoVedicFontSizes.S13,
                                         color = AppTheme.TextSecondary,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                         fontFamily = PoppinsFontFamily,
@@ -1367,7 +1367,7 @@ private fun ShoolaRemedyCard(
                     Text(
                         text = if (language == Language.NEPALI) remedy.remedyType.displayNameNe
                         else remedy.remedyType.displayName,
-                        fontSize = NeoVedicFontSizes.S10,
+                        fontSize = NeoVedicFontSizes.S12,
                         color = typeColor,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         fontWeight = FontWeight.Bold,
@@ -1388,7 +1388,7 @@ private fun ShoolaRemedyCard(
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
                     text = "${remedy.effectiveness}%",
-                    fontSize = NeoVedicFontSizes.S10,
+                    fontSize = NeoVedicFontSizes.S12,
                     fontWeight = FontWeight.SemiBold,
                     color = typeColor,
                     fontFamily = SpaceGroteskFamily
@@ -1409,7 +1409,7 @@ private fun ShoolaRemedyCard(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = mantra,
-                    fontSize = NeoVedicFontSizes.S11,
+                    fontSize = NeoVedicFontSizes.S13,
                     color = AppTheme.AccentGold,
                     fontWeight = FontWeight.Medium,
                     fontFamily = PoppinsFontFamily
@@ -1424,13 +1424,13 @@ private fun ShoolaRemedyCard(
                     Column {
                         Text(
                             text = stringResource(StringKeyAdvanced.SHOOLA_DEITY),
-                            fontSize = NeoVedicFontSizes.S10,
+                            fontSize = NeoVedicFontSizes.S12,
                             color = AppTheme.TextMuted,
                             fontFamily = SpaceGroteskFamily
                         )
                         Text(
                             text = if (language == Language.NEPALI) remedy.deityNe ?: deity else deity,
-                            fontSize = NeoVedicFontSizes.S11,
+                            fontSize = NeoVedicFontSizes.S13,
                             color = AppTheme.TextSecondary,
                             fontFamily = PoppinsFontFamily
                         )
@@ -1440,13 +1440,13 @@ private fun ShoolaRemedyCard(
                     Column {
                         Text(
                             text = stringResource(StringKeyAdvanced.SHOOLA_BEST_DAY),
-                            fontSize = NeoVedicFontSizes.S10,
+                            fontSize = NeoVedicFontSizes.S12,
                             color = AppTheme.TextMuted,
                             fontFamily = SpaceGroteskFamily
                         )
                         Text(
                             text = if (language == Language.NEPALI) remedy.bestDayNe ?: day else day,
-                            fontSize = NeoVedicFontSizes.S11,
+                            fontSize = NeoVedicFontSizes.S13,
                             color = AppTheme.TextSecondary,
                             fontFamily = PoppinsFontFamily
                         )

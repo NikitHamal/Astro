@@ -668,7 +668,7 @@ private fun ActiveWarsTab(analysis: GrahaYuddhaAnalysis) {
                 Text(
                     text = stringResource(StringKeyDosha.GRAHA_NO_WARS_DESC),
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = AppTheme.TextSubtle
                 )
             }
@@ -818,7 +818,7 @@ private fun WarCardHeader(
                 text = war.intensityLevel.displayName,
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 fontWeight = FontWeight.SemiBold,
                 color = intensityColor,
                 maxLines = 1,
@@ -845,7 +845,7 @@ private fun WarCardSummary(war: GrahaYuddhaResult) {
             Text(
                 text = stringResource(StringKeyDosha.GRAHA_IN_HOUSE_MSG, war.warSign.displayName, war.warHouse),
                 fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = AppTheme.TextMuted
             )
         }
@@ -913,7 +913,7 @@ private fun WarCardExpandedContent(war: GrahaYuddhaResult) {
             items(war.loserEffects.weaknessAreas) { area ->
                 SuggestionChip(
                     onClick = {},
-                    label = { Text(area, fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10) },
+                    label = { Text(area, fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12) },
                     colors = SuggestionChipDefaults.suggestionChipColors(
                         containerColor = AppTheme.ChipBackground,
                         labelColor = AppTheme.TextMuted
@@ -1166,7 +1166,7 @@ private fun RemediesTab(analysis: GrahaYuddhaAnalysis) {
                 Text(
                     text = stringResource(StringKeyDosha.GRAHA_NO_REMEDIES_DESC),
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = AppTheme.TextSubtle
                 )
             }

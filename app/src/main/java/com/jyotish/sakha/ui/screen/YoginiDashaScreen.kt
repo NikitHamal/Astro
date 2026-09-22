@@ -483,7 +483,7 @@ private fun CurrentYoginiPeriodCard(
                     Text(
                         text = stringResource(StringKey.DASHA_CURRENT_PERIOD),
                         fontFamily = PoppinsFontFamily,
-                        fontSize = NeoVedicFontSizes.S11,
+                        fontSize = NeoVedicFontSizes.S13,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -554,7 +554,7 @@ private fun ActiveYoginiLevelRow(
             Text(modifier = Modifier.weight(1f, fill = false), 
                 text = label.uppercase(),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S10,
+                fontSize = NeoVedicFontSizes.S12,
                 fontWeight = FontWeight.SemiBold,
                 color = AppTheme.TextSecondary,
                 letterSpacing = 1.sp
@@ -586,7 +586,7 @@ private fun ActiveYoginiLevelRow(
             Text(
                 text = dateRange,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S10,
+                fontSize = NeoVedicFontSizes.S12,
                 color = AppTheme.TextMuted
             )
         }
@@ -872,7 +872,7 @@ private fun RowScope.YoginiSequenceItem(
                 )
                 Text(
                     text = formatYearsLocalized(yogini.years, language),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = AppTheme.TextMuted
                 )
             }
@@ -1043,7 +1043,7 @@ private fun YoginiMahadashaCard(
                                     ) {
                                         Text(
                                             text = stringResource(StringKey.DASHA_ACTIVE).uppercase(),
-                                            fontSize = NeoVedicFontSizes.S9,
+                                            fontSize = NeoVedicFontSizes.S12,
                                             fontWeight = FontWeight.Bold,
                                             fontFamily = SpaceGroteskFamily,
                                             color = yoginiColor,
@@ -1161,7 +1161,7 @@ private fun YoginiAntardashaRow(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = String.format("%.0f", antardasha.getProgressPercent(asOfDate)) + stringResource(StringKeyUIExtra.PERCENT),
-                            fontSize = NeoVedicFontSizes.S10,
+                            fontSize = NeoVedicFontSizes.S12,
                             fontWeight = FontWeight.Bold,
                             fontFamily = SpaceGroteskFamily,
                             color = yoginiColor.copy(alpha = 0.9f)
@@ -1174,7 +1174,7 @@ private fun YoginiAntardashaRow(
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = remaining,
-                            fontSize = NeoVedicFontSizes.S10,
+                            fontSize = NeoVedicFontSizes.S12,
                             color = AppTheme.AccentTeal,
                             fontFamily = SpaceGroteskFamily,
                             fontWeight = FontWeight.Medium
@@ -1187,14 +1187,14 @@ private fun YoginiAntardashaRow(
         Column(horizontalAlignment = Alignment.End) {
             Text(
                 text = "${antardasha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} \u2013 ${antardasha.endDate.formatLocalized(DateFormat.MONTH_YEAR)}",
-                fontSize = NeoVedicFontSizes.S11,
+                fontSize = NeoVedicFontSizes.S13,
                 fontFamily = SpaceGroteskFamily,
                 color = AppTheme.TextMuted
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = String.format("%.1f", antardasha.durationMonths) + " " + stringResource(StringKey.UNIT_MONTHS),
-                fontSize = NeoVedicFontSizes.S10,
+                fontSize = NeoVedicFontSizes.S12,
                 fontFamily = SpaceGroteskFamily,
                 color = AppTheme.TextMuted.copy(alpha = 0.8f)
             )
@@ -1278,7 +1278,7 @@ private fun YoginiDetailCard(
                             ) {
                                 Text(
                                     text = yogini.nature.getLocalizedName(language).uppercase(),
-                                    fontSize = NeoVedicFontSizes.S9,
+                                    fontSize = NeoVedicFontSizes.S12,
                                     fontWeight = FontWeight.Bold,
                                     color = natureColor,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -1430,7 +1430,7 @@ private fun InfoItem(label: String, value: String, color: Color) {
     Column {
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
             color = AppTheme.TextMuted,
             fontWeight = FontWeight.Medium
         )

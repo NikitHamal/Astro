@@ -296,7 +296,7 @@ private fun LocationResultItem(
                     stringResource(StringKeyUIExtra.DEGREE)
                 ),
                 color = colors.TextMuted,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 letterSpacing = 0.3.sp
             )
         }

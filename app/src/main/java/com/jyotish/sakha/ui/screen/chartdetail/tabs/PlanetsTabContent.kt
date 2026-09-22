@@ -508,7 +508,7 @@ private fun NakshatraChip(
         ) {
             Text(
                 text = "${nakshatra.localizedName()} ${pada.localized()}",
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 color = ChartDetailColors.AccentPurple
             )
             Spacer(modifier = Modifier.width(2.dp))
@@ -578,7 +578,7 @@ private fun ShadbalaProgressSection(shadbala: PlanetaryShadbala) {
                 formattedRequired,
                 formattedPercentage
             ),
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -647,7 +647,7 @@ private fun TapForDetailsHint() {
     ) {
         Text(
             text = stringResource(StringKey.ACC_VIEW_DETAILS),
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
             color = ChartDetailColors.TextMuted
         )
         Icon(

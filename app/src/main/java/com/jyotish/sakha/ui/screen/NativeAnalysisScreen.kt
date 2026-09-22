@@ -420,7 +420,7 @@ private fun KeySignsCard(character: CharacterAnalysis, language: Language) {
                     Text(
                         text = stringResource(StringKeyAnalysis.PANCHANGA_ELEMENT),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     Text(
@@ -437,7 +437,7 @@ private fun KeySignsCard(character: CharacterAnalysis, language: Language) {
                     Text(
                         text = stringResource(StringKeyAnalysis.DIALOG_MOTION),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     Text(
@@ -477,7 +477,7 @@ private fun SignBadge(label: String, sign: String, color: Color) {
         Text(
             text = label,
             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = AppTheme.TextMuted
         )
         Text(
@@ -552,7 +552,7 @@ private fun KeyStrengthsCard(
                             Text(
                                 text = planet.displayName,
                                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                 color = AppTheme.TextMuted,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                 maxLines = 1,
@@ -628,7 +628,7 @@ private fun KeyChallengesCard(
                             Text(
                                 text = planet.displayName,
                                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                 color = AppTheme.TextMuted,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                 maxLines = 1,
@@ -691,7 +691,7 @@ private fun QuickInsightCard(
             Text(
                 text = title,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = AppTheme.TextMuted,
                 maxLines = 1
             )
@@ -1789,7 +1789,7 @@ private fun WealthLordsCard(wealth: WealthAnalysis, language: Language) {
                     Text(
                         text = stringResource(StringKeyAnalysis.HOUSE_LORD_2),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     Text(
@@ -1802,7 +1802,7 @@ private fun WealthLordsCard(wealth: WealthAnalysis, language: Language) {
                     Text(
                         text = getStrengthLabel(wealth.secondLordStrength, language),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = getStrengthColor(wealth.secondLordStrength)
                     )
                 }
@@ -1810,7 +1810,7 @@ private fun WealthLordsCard(wealth: WealthAnalysis, language: Language) {
                     Text(
                         text = stringResource(StringKeyAnalysis.HOUSE_LORD_11),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     Text(
@@ -1823,7 +1823,7 @@ private fun WealthLordsCard(wealth: WealthAnalysis, language: Language) {
                     Text(
                         text = getStrengthLabel(wealth.eleventhLordStrength, language),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = getStrengthColor(wealth.eleventhLordStrength)
                     )
                 }
@@ -1831,7 +1831,7 @@ private fun WealthLordsCard(wealth: WealthAnalysis, language: Language) {
                     Text(
                         text = Planet.JUPITER.getLocalizedName(language),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     Text(
@@ -1844,7 +1844,7 @@ private fun WealthLordsCard(wealth: WealthAnalysis, language: Language) {
                     Text(
                         text = getStrengthLabel(wealth.jupiterStrength, language),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = getStrengthColor(wealth.jupiterStrength)
                     )
                 }
@@ -2174,7 +2174,7 @@ private fun SpiritualLordsCard(
                     Text(
                         text = stringResource(StringKeyAnalysis.HOUSE_LORD_9),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     Text(
@@ -2189,7 +2189,7 @@ private fun SpiritualLordsCard(
                     Text(
                         text = stringResource(StringKeyAnalysis.HOUSE_LORD_12),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     Text(
@@ -2204,7 +2204,7 @@ private fun SpiritualLordsCard(
                     Text(
                         text = Planet.JUPITER.getLocalizedName(language),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     Text(
@@ -2393,7 +2393,7 @@ private fun HouseLordCard(
                     Text(
                         text = stringResource(StringKeyAnalysis.PANCHANGA_LORD),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     Text(
@@ -2408,7 +2408,7 @@ private fun HouseLordCard(
                     Text(
                         text = stringResource(StringKeyNative.LABEL_IN_HOUSE),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     Text(
@@ -2423,7 +2423,7 @@ private fun HouseLordCard(
                     Text(
                         text = stringResource(StringKeyAnalysis.DIALOG_DIGNITY),
                         fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     Text(
@@ -2688,7 +2688,7 @@ private fun NativeInfoDialog(onDismiss: () -> Unit) {
                 Text(
                     text = stringResource(StringKeyNative.REPORT_DISCLAIMER),
                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = AppTheme.TextMuted,
                     fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
                 )
@@ -2835,7 +2835,7 @@ private fun JyotishAshtakavargaCard(houseName: String, bindus: Int, language: La
                 Text(
                     text = strengthLabel,
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     fontWeight = FontWeight.Bold,
                     color = strengthColor,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),

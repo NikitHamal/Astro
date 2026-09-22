@@ -465,7 +465,7 @@ fun WorldMapPrecisionViewfinder(
                     text = "1x",
                     style = TextStyle(
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = 11.sp,
+                        fontSize = 13.sp,
                         fontWeight = if (!isZoomed4x) FontWeight.Bold else FontWeight.Medium,
                         letterSpacing = 0.5.sp,
                         color = if (!isZoomed4x) contentColor else contentColor.copy(alpha = 0.45f)
@@ -490,7 +490,7 @@ fun WorldMapPrecisionViewfinder(
                     text = "4x",
                     style = TextStyle(
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = 11.sp,
+                        fontSize = 13.sp,
                         fontWeight = if (isZoomed4x) FontWeight.Bold else FontWeight.Medium,
                         letterSpacing = 0.5.sp,
                         color = if (isZoomed4x) contentColor else contentColor.copy(alpha = 0.45f)

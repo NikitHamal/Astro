@@ -330,7 +330,7 @@ private fun VimsottariAboutTab(timeline: DashaCalculator.DashaTimeline) {
                                     text = formatDurationYearsMonths(years.toDouble()),
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                                     fontFamily = SpaceGroteskFamily,
-                                    fontSize = NeoVedicFontSizes.S11,
+                                    fontSize = NeoVedicFontSizes.S13,
                                     color = AppTheme.TextSecondary,
                                     maxLines = 1,
                                     softWrap = false
@@ -397,7 +397,7 @@ private fun VimsottariAboutTab(timeline: DashaCalculator.DashaTimeline) {
                             Text(
                                 text = stringResource(StringKeyMatch.DASHA_NEXT_PERIOD).uppercase(),
                                 fontFamily = SpaceGroteskFamily,
-                                fontSize = NeoVedicFontSizes.S11,
+                                fontSize = NeoVedicFontSizes.S13,
                                 fontWeight = FontWeight.SemiBold,
                                 color = AppTheme.TextMuted,
                                 letterSpacing = 1.sp
@@ -480,7 +480,7 @@ private fun ActiveDashaCard(
                     Text(
                         text = stringResource(StringKey.DASHA_CURRENT_PERIOD),
                         fontFamily = PoppinsFontFamily,
-                        fontSize = NeoVedicFontSizes.S11,
+                        fontSize = NeoVedicFontSizes.S13,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -540,7 +540,7 @@ private fun ActiveLevelRow(
             Text(modifier = Modifier.weight(1f, fill = false), 
                 text = label.uppercase(),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S10,
+                fontSize = NeoVedicFontSizes.S12,
                 fontWeight = FontWeight.SemiBold,
                 color = AppTheme.TextSecondary,
                 letterSpacing = 1.sp
@@ -572,7 +572,7 @@ private fun ActiveLevelRow(
             Text(
                 text = dateRange,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S10,
+                fontSize = NeoVedicFontSizes.S12,
                 color = AppTheme.TextMuted
             )
         }
@@ -741,7 +741,7 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
                                             text = stringResource(StringKeyMatch.MISC_CURRENT).uppercase(),
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                             fontFamily = SpaceGroteskFamily,
-                                            fontSize = NeoVedicFontSizes.S9,
+                                            fontSize = NeoVedicFontSizes.S12,
                                             fontWeight = FontWeight.Bold,
                                             color = AppTheme.AccentPrimary,
                                             maxLines = 1,
@@ -753,7 +753,7 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
                             Text(
                                 text = "${formatDurationYearsMonths(mahadasha.durationYears)} | ${formatDate(mahadasha.startDate.toLocalDate(), dateSystem, language, DateFormat.MONTH_YEAR)} - ${formatDate(mahadasha.endDate.toLocalDate(), dateSystem, language, DateFormat.MONTH_YEAR)}",
                                 fontFamily = SpaceGroteskFamily,
-                                fontSize = NeoVedicFontSizes.S11,
+                                fontSize = NeoVedicFontSizes.S13,
                                 color = AppTheme.TextMuted
                             )
                         }
@@ -821,7 +821,7 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
                                         Text(
                                             text = "${formatDate(antardasha.startDate.toLocalDate(), dateSystem, language, DateFormat.MONTH_YEAR)} - ${formatDate(antardasha.endDate.toLocalDate(), dateSystem, language, DateFormat.MONTH_YEAR)}",
                                             fontFamily = SpaceGroteskFamily,
-                                            fontSize = NeoVedicFontSizes.S11,
+                                            fontSize = NeoVedicFontSizes.S13,
                                             color = AppTheme.TextMuted
                                         )
                                     }
@@ -858,7 +858,7 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
                                                     Text(
                                                         text = "${praty.planet.getLocalizedName(language)} | ${formatDate(praty.startDate.toLocalDate(), dateSystem, language, DateFormat.DAY_MONTH)} - ${formatDate(praty.endDate.toLocalDate(), dateSystem, language, DateFormat.DAY_MONTH)}",
                                                         fontFamily = SpaceGroteskFamily,
-                                                        fontSize = NeoVedicFontSizes.S10,
+                                                        fontSize = NeoVedicFontSizes.S12,
                                                         color = if (isCurrentPraty) AppTheme.AccentGold else AppTheme.TextMuted
                                                     )
                                                     if (isCurrentPraty) {
@@ -871,7 +871,7 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
                                                                 text = "NOW",
                                                                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
                                                                 fontFamily = SpaceGroteskFamily,
-                                                                fontSize = 8.sp,
+                                                                fontSize = 12.sp,
                                                                 fontWeight = FontWeight.Bold,
                                                                 color = AppTheme.AccentGold,
                                                                 maxLines = 1,
@@ -986,7 +986,7 @@ private fun PeriodInterpretationCard(
                  Text(modifier = Modifier.weight(1f, fill = false), 
                     text = title.uppercase(),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S10,
+                    fontSize = NeoVedicFontSizes.S12,
                     fontWeight = FontWeight.SemiBold,
                     color = AppTheme.TextSecondary,
                     letterSpacing = 1.sp
@@ -999,7 +999,7 @@ private fun PeriodInterpretationCard(
                         text = dateRange,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = NeoVedicFontSizes.S10,
+                        fontSize = NeoVedicFontSizes.S12,
                         fontWeight = FontWeight.Medium,
                         color = color,
                         maxLines = 1,

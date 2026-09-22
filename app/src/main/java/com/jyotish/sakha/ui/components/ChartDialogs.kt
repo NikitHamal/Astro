@@ -1388,7 +1388,7 @@ private fun PlanetStrengthCard(shadbala: PlanetaryShadbala, language: Language) 
                     )
                     Text(
                         text = stringResource(StringKeyDosha.LABEL_REQUIRED_VALUE, String.format("%.2f", shadbala.requiredRupas)),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -1416,7 +1416,7 @@ private fun PlanetStrengthCard(shadbala: PlanetaryShadbala, language: Language) 
 
             Text(
                 text = stringResource(StringKeyDosha.LABEL_PERCENT_REQUIRED_VALUE, String.format("%.1f", shadbala.percentageOfRequired)),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 color = AppTheme.TextMuted
             )
         }

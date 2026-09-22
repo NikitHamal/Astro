@@ -440,7 +440,7 @@ private fun MainChartCard(
 
             Text(
                 text = stringResource(StringKeyAnalysis.CHART_TAP_FULLSCREEN),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 color = ChartDetailColors.TextMuted,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
@@ -501,7 +501,7 @@ private fun TextLegendItem(
         )
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -701,7 +701,7 @@ private fun ArrowLegendItem(
         }
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -743,7 +743,7 @@ private fun ShapeLegendItem(
         }
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -788,7 +788,7 @@ private fun ChartDetailsCard(
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
                     text = stringResource(StringKeyAnalysis.CHART_TAP_FOR_DETAILS),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     color = ChartDetailColors.TextMuted
                 )
             }
@@ -1042,7 +1042,7 @@ private fun HouseCuspItem(
                 )
                 Text(
                     text = "${degreeInSign.toInt()}\u00B0",
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     color = ChartDetailColors.TextMuted
                 )
             }

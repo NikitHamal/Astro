@@ -307,7 +307,7 @@ private fun BigThreeItem(
             text = caps(label, language),
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = NeoVedicFontSizes.S10,
+            fontSize = NeoVedicFontSizes.S12,
             letterSpacing = if (language == Language.NEPALI) 0.sp else 1.4.sp,
             color = AppTheme.TextSecondary,
             maxLines = 1,

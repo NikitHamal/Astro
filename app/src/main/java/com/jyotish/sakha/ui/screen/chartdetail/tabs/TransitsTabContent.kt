@@ -336,7 +336,7 @@ private fun CurrentTransitsCard(analysis: TransitAnalyzer.TransitAnalysis) {
                             )
                             Text(
                                 text = "${position.sign.displayName} ${ChartDetailUtils.formatDegreeInSign(position.longitude)}",
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                                 color = ChartDetailColors.TextMuted,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
@@ -351,7 +351,7 @@ private fun CurrentTransitsCard(analysis: TransitAnalyzer.TransitAnalysis) {
                         ) {
                             Text(
                                 text = "R",
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                 fontWeight = FontWeight.Bold,
                                 color = ChartDetailColors.WarningColor,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -475,14 +475,14 @@ private fun GocharaResultRow(result: TransitAnalyzer.GocharaResult) {
                     )
                     Text(
                         text = " \u2022 ${stringResource(StringKeyAnalysis.TRANSIT_HOUSE_FROM_MOON, result.houseFromMoon)}",
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                         color = ChartDetailColors.TextMuted
                     )
                 }
                 if (result.isVedhaAffected) {
                     Text(
                         text = stringResource(StringKeyAnalysis.TRANSIT_VEDHA_FROM, result.vedhaSource?.displayName ?: stringResource(StringKeyMatch.MISC_UNKNOWN)),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         color = ChartDetailColors.WarningColor
                     )
                 }
@@ -501,7 +501,7 @@ private fun GocharaResultRow(result: TransitAnalyzer.GocharaResult) {
             Spacer(modifier = Modifier.width(4.dp))
             Text(
                 text = stringResource(result.effect.key),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = effectColor
             )
         }
@@ -604,7 +604,7 @@ private fun TransitAspectRow(aspect: TransitAnalyzer.TransitAspect) {
             }
             Text(
                 text = " ${stringResource(aspect.aspectKey)} ",
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 color = ChartDetailColors.TextSecondary
             )
             Box(
@@ -625,12 +625,12 @@ private fun TransitAspectRow(aspect: TransitAnalyzer.TransitAspect) {
         Column(horizontalAlignment = Alignment.End) {
             Text(
                 text = stringResource(StringKeyAnalysis.TRANSIT_ORB, String.format("%.1f", aspect.orb)),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = ChartDetailColors.TextMuted
             )
             Text(
                 text = applyingText,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = if (aspect.isApplying) ChartDetailColors.AccentTeal else ChartDetailColors.TextMuted
             )
         }
@@ -703,7 +703,7 @@ private fun SignificantPeriodRow(period: TransitAnalyzer.SignificantPeriod) {
             ) {
                 Text(
                     text = stringResource(StringKeyAnalysis.TRANSIT_INTENSITY, period.intensity),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = intensityColor,
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                     maxLines = 1,

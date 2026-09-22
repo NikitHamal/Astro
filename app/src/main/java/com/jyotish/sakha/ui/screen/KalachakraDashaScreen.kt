@@ -429,7 +429,7 @@ private fun CurrentPeriodCard(
                     Text(
                         text = stringResource(StringKey.DASHA_CURRENT_PERIOD),
                         fontFamily = PoppinsFontFamily,
-                        fontSize = NeoVedicFontSizes.S11,
+                        fontSize = NeoVedicFontSizes.S13,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -497,7 +497,7 @@ private fun ActiveKalachakraLevelRow(
             Text(modifier = Modifier.weight(1f, fill = false), 
                 text = label.uppercase(),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S10,
+                fontSize = NeoVedicFontSizes.S12,
                 fontWeight = FontWeight.SemiBold,
                 color = AppTheme.TextSecondary,
                 letterSpacing = 1.sp
@@ -529,7 +529,7 @@ private fun ActiveKalachakraLevelRow(
             Text(
                 text = dateRange,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S10,
+                fontSize = NeoVedicFontSizes.S12,
                 color = AppTheme.TextMuted
             )
         }
@@ -1075,7 +1075,7 @@ private fun DehaJeevaOverviewCard(
                     )
                     Text(
                         text = "(${stringResource(StringKeyDosha.KALACHAKRA_BODY)})",
-                        fontSize = NeoVedicFontSizes.S11,
+                        fontSize = NeoVedicFontSizes.S13,
                         color = AppTheme.TextMuted,
                         fontFamily = PoppinsFontFamily
                     )
@@ -1132,7 +1132,7 @@ private fun DehaJeevaOverviewCard(
                     )
                     Text(
                         text = "(${stringResource(StringKeyDosha.KALACHAKRA_SOUL)})",
-                        fontSize = NeoVedicFontSizes.S11,
+                        fontSize = NeoVedicFontSizes.S13,
                         color = AppTheme.TextMuted,
                         fontFamily = PoppinsFontFamily
                     )
@@ -1575,7 +1575,7 @@ private fun MahadashaCard(
                                     ) {
                                         Text(
                                             text = stringResource(StringKey.DASHA_ACTIVE).uppercase(),
-                                            fontSize = NeoVedicFontSizes.S9,
+                                            fontSize = NeoVedicFontSizes.S12,
                                             fontWeight = FontWeight.Bold,
                                             color = signColor,
                                             fontFamily = SpaceGroteskFamily,
@@ -1632,7 +1632,7 @@ private fun MahadashaCard(
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = getHealthLocalizedName(mahadasha.healthIndicator, language),
-                                    fontSize = NeoVedicFontSizes.S11,
+                                    fontSize = NeoVedicFontSizes.S13,
                                     fontWeight = FontWeight.Medium,
                                     color = healthColor,
                                     fontFamily = SpaceGroteskFamily
@@ -1731,7 +1731,7 @@ private fun AntardashaRow(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "${antardasha.getProgressPercent(asOfDate).toInt().localized()}%",
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             fontWeight = FontWeight.Bold,
                             color = signColor.copy(alpha = 0.9f)
                         )
@@ -1751,7 +1751,7 @@ private fun AntardashaRow(
                             ) {
                                 Text(
                                     text = stringResource(StringKeyDosha.KALACHAKRA_DEHA),
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S8,
+                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                     fontWeight = FontWeight.Bold,
                                     color = AppTheme.SuccessColor,
                                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
@@ -1767,7 +1767,7 @@ private fun AntardashaRow(
                             ) {
                                 Text(
                                     text = stringResource(StringKeyDosha.KALACHAKRA_JEEVA),
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S8,
+                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                     fontWeight = FontWeight.Bold,
                                     color = AppTheme.InfoColor,
                                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
@@ -1784,13 +1784,13 @@ private fun AntardashaRow(
         Column(horizontalAlignment = Alignment.End) {
             Text(
                 text = "${antardasha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} \u2013 ${antardasha.endDate.formatLocalized(DateFormat.MONTH_YEAR)}",
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 color = AppTheme.TextMuted
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = "${antardasha.durationMonths.localized(1)} ${stringResource(StringKey.UNIT_MONTHS)}",
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = AppTheme.TextMuted.copy(alpha = 0.8f)
             )
         }
@@ -1806,7 +1806,7 @@ private fun InfoItem(label: String, value: String, color: Color) {
     Column {
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
             color = AppTheme.TextMuted,
             fontWeight = FontWeight.Medium
         )
