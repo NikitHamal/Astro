@@ -55,6 +55,7 @@ import com.astro.vajra.core.model.VedicChart
 import com.astro.vajra.data.localization.LocalLanguage
 import com.astro.vajra.data.localization.stringResource
 import com.astro.vajra.ephemeris.DashaCalculator
+import com.astro.vajra.ui.components.SnakeWavyProgressBar
 import com.astro.vajra.ui.theme.AppTheme
 import com.astro.vajra.ui.theme.CinzelDecorativeFamily
 import com.astro.vajra.ui.theme.CormorantGaramondFamily
@@ -258,7 +259,7 @@ fun HomeTab(
                 title = stringResource(StringKey.CATEGORY_CORE_ANALYSIS),
                 subtitle = stringResource(StringKey.CATEGORY_CORE_DESC),
                 icon = Icons.Outlined.GridView,
-                accentColor = colors.AccentPrimary,
+                accentColor = colors.TextPrimary,
                 features = FeatureCategory.CORE.features,
                 onFeatureClick = onFeatureClick,
                 language = language
@@ -270,7 +271,7 @@ fun HomeTab(
                 title = stringResource(StringKey.CATEGORY_TIMING_SYSTEMS),
                 subtitle = stringResource(StringKey.CATEGORY_TIMING_DESC),
                 icon = Icons.Outlined.Timeline,
-                accentColor = colors.LifeAreaSpiritual,
+                accentColor = colors.TextPrimary,
                 features = FeatureCategory.TIMING_SYSTEMS.features,
                 onFeatureClick = onFeatureClick,
                 language = language
@@ -282,7 +283,7 @@ fun HomeTab(
                 title = stringResource(StringKey.CATEGORY_PREDICTIONS),
                 subtitle = stringResource(StringKey.CATEGORY_PREDICTIONS_DESC),
                 icon = Icons.Outlined.AutoAwesome,
-                accentColor = colors.AccentGold,
+                accentColor = colors.TextPrimary,
                 features = FeatureCategory.PREDICTIONS.features,
                 onFeatureClick = onFeatureClick,
                 language = language
@@ -294,7 +295,7 @@ fun HomeTab(
                 title = stringResource(StringKey.CATEGORY_STRENGTH_ANALYSIS),
                 subtitle = stringResource(StringKey.CATEGORY_STRENGTH_DESC),
                 icon = Icons.Outlined.Speed,
-                accentColor = colors.SuccessColor,
+                accentColor = colors.TextPrimary,
                 features = FeatureCategory.STRENGTH_ANALYSIS.features,
                 onFeatureClick = onFeatureClick,
                 language = language
@@ -306,7 +307,7 @@ fun HomeTab(
                 title = stringResource(StringKey.CATEGORY_ADVANCED),
                 subtitle = stringResource(StringKey.CATEGORY_ADVANCED_DESC),
                 icon = Icons.Outlined.Psychology,
-                accentColor = colors.AccentTeal,
+                accentColor = colors.TextPrimary,
                 features = FeatureCategory.ADVANCED.features,
                 onFeatureClick = onFeatureClick,
                 language = language
@@ -318,7 +319,7 @@ fun HomeTab(
                 title = stringResource(StringKey.CATEGORY_REMEDIAL),
                 subtitle = stringResource(StringKey.CATEGORY_REMEDIAL_DESC),
                 icon = Icons.Outlined.Spa,
-                accentColor = colors.LifeAreaHealth,
+                accentColor = colors.TextPrimary,
                 features = FeatureCategory.REMEDIAL.features,
                 onFeatureClick = onFeatureClick,
                 language = language
@@ -333,7 +334,7 @@ fun HomeTab(
 
 // ============================================================================
 // HERO DASHA CARD - Maha Dasha Period Display
-// Neo-Vedic: Sharp corners, hairline border, Cinzel header, Space Grotesk data
+// Neo-Vedic: Monochromatic hairline border, sacred corner markers, SnakeWavyProgressBar
 // ============================================================================
 @Composable
 private fun HeroDashaCard(
@@ -343,8 +344,7 @@ private fun HeroDashaCard(
     onClick: () -> Unit
 ) {
     val colors = AppTheme.current
-
-    val planetColor = currentDasha?.planet?.let { getPlanetDisplayColor(it) } ?: AppTheme.AccentGold
+    val monoAccent = colors.TextPrimary
 
     Box(
         modifier = Modifier
@@ -355,7 +355,7 @@ private fun HeroDashaCard(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .vedicCornerMarkers(color = planetColor)
+                .vedicCornerMarkers(color = monoAccent.copy(alpha = 0.35f))
                 .clickable(onClick = onClick),
             shape = RoundedCornerShape(HomeDesignTokens.CardCornerRadius),
             color = colors.CardBackground,
@@ -385,7 +385,7 @@ private fun HeroDashaCard(
                         fontWeight = FontWeight.Medium,
                         fontSize = homeLabelSize(com.astro.vajra.ui.theme.NeoVedicFontSizes.S10, language, nepaliScale = 1.25f),
                         letterSpacing = homeLabelSpacing(2.sp, language),
-                        color = planetColor
+                        color = colors.TextMuted
                     )
 
                     Icon(
@@ -403,15 +403,16 @@ private fun HeroDashaCard(
                     Row(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Planet glyph circle
+                        // Planet glyph circle - Monochromatic hairline
                         Box(
                             modifier = Modifier
                                 .size(44.dp)
                                 .border(
                                     width = 1.dp,
-                                    color = planetColor.copy(alpha = 0.4f),
+                                    color = colors.BorderColor,
                                     shape = CircleShape
-                                ),
+                                )
+                                .background(colors.TextPrimary.copy(alpha = 0.04f), CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
@@ -419,14 +420,14 @@ private fun HeroDashaCard(
                                 fontFamily = CormorantGaramondFamily,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S16,
-                                color = planetColor
+                                color = colors.TextPrimary
                             )
                         }
 
                         Spacer(modifier = Modifier.width(16.dp))
 
                         Column {
-                            // Planet name in Cinzel
+                            // Planet name in Cormorant Garamond Serif
                             Text(
                                 text = "${currentDasha.planet.getLocalizedName(language)} ${stringResource(StringKey.HOME_DASHA_LABEL)}",
                                 fontFamily = CormorantGaramondFamily,
@@ -458,7 +459,7 @@ private fun HeroDashaCard(
 
                     Spacer(modifier = Modifier.height(20.dp))
 
-                    // Progress Bar - thin, elegant
+                    // Expressive Wavy Progress Bar
                     val totalDays = ChronoUnit.DAYS.between(currentDasha.startDate.toLocalDate(), currentDasha.endDate.toLocalDate()).toFloat()
                     val elapsedDays = ChronoUnit.DAYS.between(currentDasha.startDate.toLocalDate(), today).toFloat()
                     val progress = (elapsedDays / totalDays).coerceIn(0f, 1f)
@@ -486,14 +487,14 @@ private fun HeroDashaCard(
 
                         Spacer(modifier = Modifier.height(8.dp))
 
-                        // Thin progress track
-                        LinearProgressIndicator(
-                            progress = { progress },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(3.dp),
-                            color = planetColor,
-                            trackColor = colors.DividerColor
+                        SnakeWavyProgressBar(
+                            progress = progress,
+                            modifier = Modifier.fillMaxWidth(),
+                            activeColor = colors.TextPrimary,
+                            trackColor = colors.DividerColor,
+                            strokeWidth = 3.dp,
+                            amplitude = 3.dp,
+                            waveLength = 22.dp
                         )
                     }
                 } else {
@@ -511,7 +512,7 @@ private fun HeroDashaCard(
 }
 
 // ============================================================================
-// AI ASTROLOGER CARD - Neo-Vedic styled card below Dasha Card
+// AI ASTROLOGER CARD - Neo-Vedic monochromatic card below Dasha Card
 // ============================================================================
 @Composable
 private fun AiAstrologerCard(
@@ -519,7 +520,7 @@ private fun AiAstrologerCard(
     onClick: () -> Unit
 ) {
     val colors = AppTheme.current
-    val gold = colors.AccentGold
+    val monoColor = colors.TextPrimary
 
     Box(
         modifier = Modifier
@@ -529,7 +530,7 @@ private fun AiAstrologerCard(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .vedicCornerMarkers(color = gold)
+                .vedicCornerMarkers(color = monoColor.copy(alpha = 0.35f))
                 .clickable(onClick = onClick),
             shape = RoundedCornerShape(HomeDesignTokens.CardCornerRadius),
             color = colors.CardBackground,
@@ -551,22 +552,20 @@ private fun AiAstrologerCard(
                         .size(48.dp)
                         .border(
                             width = 1.dp,
-                            color = gold.copy(alpha = 0.4f),
+                            color = colors.BorderColor,
                             shape = CircleShape
                         )
                         .background(
-                            brush = Brush.radialGradient(
-                                colors = listOf(gold.copy(alpha = 0.15f), Color.Transparent),
-                                radius = 70f
-                            )
+                            color = monoColor.copy(alpha = 0.05f),
+                            shape = CircleShape
                         ),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.AutoAwesome,
                         contentDescription = null,
-                        tint = gold,
-                        modifier = Modifier.size(24.dp)
+                        tint = monoColor,
+                        modifier = Modifier.size(22.dp)
                     )
                 }
 
@@ -617,12 +616,12 @@ private fun QuickActionsSection(
 ) {
     val colors = AppTheme.current
     val quickActions = listOf(
-        QuickAction(InsightFeature.FULL_CHART, Icons.Outlined.GridView, colors.AccentPrimary),
-        QuickAction(InsightFeature.YOGAS, Icons.Outlined.AutoAwesome, colors.AccentGold),
-        QuickAction(InsightFeature.PREDICTIONS, Icons.Outlined.TipsAndUpdates, colors.LifeAreaSpiritual),
-        QuickAction(InsightFeature.MATCHMAKING, Icons.Outlined.Favorite, colors.LifeAreaLove),
-        QuickAction(InsightFeature.REMEDIES, Icons.Outlined.Spa, colors.LifeAreaHealth),
-        QuickAction(InsightFeature.LAL_KITAB, Icons.Outlined.MenuBook, colors.AccentTeal)
+        QuickAction(InsightFeature.FULL_CHART, Icons.Outlined.GridView),
+        QuickAction(InsightFeature.YOGAS, Icons.Outlined.AutoAwesome),
+        QuickAction(InsightFeature.PREDICTIONS, Icons.Outlined.TipsAndUpdates),
+        QuickAction(InsightFeature.MATCHMAKING, Icons.Outlined.Favorite),
+        QuickAction(InsightFeature.REMEDIES, Icons.Outlined.Spa),
+        QuickAction(InsightFeature.LAL_KITAB, Icons.Outlined.MenuBook)
     )
 
     Column(
@@ -646,7 +645,6 @@ private fun QuickActionsSection(
                         QuickActionItem(
                             feature = action.feature,
                             icon = action.icon,
-                            accentColor = action.color,
                             language = language,
                             onClick = { onFeatureClick(action.feature) },
                             modifier = Modifier.weight(1f)
@@ -665,13 +663,12 @@ private fun QuickActionsSection(
 private fun QuickActionItem(
     feature: InsightFeature,
     icon: ImageVector,
-    accentColor: Color,
     language: Language,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = AppTheme.current
-    val language = LocalLanguage.current
+    val monoColor = colors.TextPrimary
 
     Surface(
         modifier = modifier
@@ -699,13 +696,14 @@ private fun QuickActionItem(
                     modifier = Modifier
                         .size(HomeDesignTokens.QuickActionIconContainer)
                         .clip(CircleShape)
-                        .background(accentColor.copy(alpha = 0.12f)),
+                        .border(1.dp, colors.BorderColor, CircleShape)
+                        .background(monoColor.copy(alpha = 0.04f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
-                        tint = accentColor,
+                        tint = monoColor,
                         modifier = Modifier.size(HomeDesignTokens.QuickActionIconSize)
                     )
                 }
@@ -730,8 +728,7 @@ private fun QuickActionItem(
 
 private data class QuickAction(
     val feature: InsightFeature,
-    val icon: ImageVector,
-    val color: Color
+    val icon: ImageVector
 )
 
 // ============================================================================
@@ -765,7 +762,6 @@ private fun TodaySnapshotSection(
             SnapshotCard(
                 title = stringResource(StringKey.FEATURE_PANCHANGA),
                 icon = Icons.Outlined.CalendarMonth,
-                accentColor = colors.AccentGold,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight(),
@@ -773,8 +769,8 @@ private fun TodaySnapshotSection(
             ) {
                 Text(
                     text = today.format(homeWeekdayFormatter(language)),
-                    fontFamily = PoppinsFontFamily,
-                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = CormorantGaramondFamily,
+                    fontWeight = FontWeight.Bold,
                     fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S16,
                     color = colors.TextPrimary
                 )
@@ -792,7 +788,6 @@ private fun TodaySnapshotSection(
             SnapshotCard(
                 title = stringResource(StringKey.FEATURE_TRANSITS),
                 icon = Icons.Outlined.Sync,
-                accentColor = colors.AccentTeal,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight(),
@@ -800,9 +795,9 @@ private fun TodaySnapshotSection(
             ) {
                 Text(
                     text = stringResource(StringKey.VIEW_CURRENT_TRANSITS),
-                    fontFamily = PoppinsFontFamily,
+                    fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.Medium,
-                    fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S15,
+                    fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S13,
                     color = colors.TextSecondary
                 )
             }
@@ -814,7 +809,6 @@ private fun TodaySnapshotSection(
 private fun SnapshotCard(
     title: String,
     icon: ImageVector,
-    accentColor: Color,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
     content: @Composable ColumnScope.() -> Unit
@@ -845,7 +839,7 @@ private fun SnapshotCard(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = accentColor,
+                    tint = colors.TextPrimary,
                     modifier = Modifier.size(18.dp)
                 )
 
@@ -949,7 +943,7 @@ private fun FeatureCategoryCard(
                     fontWeight = FontWeight.SemiBold,
                     fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S12,
                     letterSpacing = 0.5.sp,
-                    color = accentColor
+                    color = colors.TextMuted
                 )
 
                 Spacer(modifier = Modifier.width(12.dp))
@@ -1047,7 +1041,7 @@ private fun CompactFeatureCard(
             Icon(
                 imageVector = feature.icon,
                 contentDescription = null,
-                tint = featureDisplayColor(feature),
+                tint = colors.TextPrimary.copy(alpha = 0.75f),
                 modifier = Modifier.size(18.dp)
             )
 
@@ -1129,16 +1123,16 @@ private fun EmptyHomeState(
                     .size(100.dp)
                     .border(
                         width = 1.dp,
-                        color = colors.AccentGold.copy(alpha = 0.4f),
+                        color = colors.BorderColor,
                         shape = CircleShape
                     )
-                    .vedicCornerMarkers(color = colors.AccentGold),
+                    .vedicCornerMarkers(color = colors.TextPrimary.copy(alpha = 0.35f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Outlined.PersonAddAlt,
                     contentDescription = null,
-                    tint = colors.AccentGold,
+                    tint = colors.TextPrimary,
                     modifier = Modifier.size(40.dp)
                 )
             }
@@ -1178,10 +1172,10 @@ private fun EmptyHomeState(
                 shape = RoundedCornerShape(com.astro.vajra.ui.theme.NeoVedicTokens.ElementCornerRadius),
                 border = androidx.compose.foundation.BorderStroke(
                     1.dp,
-                    colors.AccentGold
+                    colors.TextPrimary
                 ),
                 colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = colors.AccentGold
+                    contentColor = colors.TextPrimary
                 )
             ) {
                 Icon(

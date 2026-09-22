@@ -390,6 +390,32 @@ fun KundaliRevealVisual(
                         paint
                     )
                 }
+
+                // Minimal monochrome ASC (Ascendant/Lagna) badge in House 1
+                val ascPaint = android.graphics.Paint().apply {
+                    val isLightText = contentColor == Color.White ||
+                            (contentColor.red > 0.6f && contentColor.green > 0.6f && contentColor.blue > 0.6f)
+                    val rgb = if (isLightText) 255 else 30
+                    color = android.graphics.Color.argb(
+                        (signAlpha * 175).toInt(),
+                        rgb,
+                        rgb,
+                        rgb
+                    )
+                    textSize = 9.dp.toPx()
+                    isFakeBoldText = true
+                    isAntiAlias = true
+                    letterSpacing = 0.08f
+                    textAlign = android.graphics.Paint.Align.CENTER
+                }
+                // Center-bottom of House 1 diamond
+                val ascCenter = Offset(centerX, top + chartH * 0.31f)
+                drawContext.canvas.nativeCanvas.drawText(
+                    "ASC",
+                    ascCenter.x,
+                    ascCenter.y,
+                    ascPaint
+                )
             }
         }
     }
