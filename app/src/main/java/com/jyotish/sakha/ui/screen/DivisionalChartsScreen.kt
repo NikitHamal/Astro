@@ -970,7 +970,7 @@ private fun InfoRow(label: String, value: String) {
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(modifier = Modifier.weight(1f, fill = false), label, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextMuted)
+        Text(label, modifier = Modifier.weight(1f, fill = false), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextMuted)
         Text(value, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextPrimary, fontWeight = FontWeight.Medium)
     }
 }
@@ -1067,7 +1067,7 @@ private fun PlanetPositionRow(label: String, sign: String, color: Color) {
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(modifier = Modifier.weight(1f, fill = false), label, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextSecondary)
+        Text(label, modifier = Modifier.weight(1f, fill = false), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextSecondary)
         Surface(
             color = color.copy(alpha = 0.15f),
             shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
@@ -1230,7 +1230,7 @@ private fun CareerTypesCard(careerTypes: List<CareerType>) {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(modifier = Modifier.weight(1f, fill = false), career.name, fontWeight = FontWeight.Medium, color = AppTheme.TextPrimary)
+                        Text(career.name, modifier = Modifier.weight(1f, fill = false), fontWeight = FontWeight.Medium, color = AppTheme.TextPrimary)
                         Text(career.suitability, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.SuccessColor)
                     }
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {

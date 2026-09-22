@@ -904,8 +904,7 @@ private fun BBDetailRow(label: String, value: String) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(modifier = Modifier.weight(1f, fill = false), 
-            label,
+        Text(label, modifier = Modifier.weight(1f, fill = false),
             style = MaterialTheme.typography.bodyMedium,
             color = AppTheme.TextMuted
         )
@@ -925,8 +924,7 @@ private fun PlanetLordRow(label: String, planet: Planet, language: Language) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(modifier = Modifier.weight(1f, fill = false), 
-            label,
+        Text(label, modifier = Modifier.weight(1f, fill = false),
             style = MaterialTheme.typography.bodyMedium,
             color = AppTheme.TextMuted
         )
@@ -1416,8 +1414,7 @@ private fun RemedyCard(remedy: BhriguBinduCalculator.RemedialMeasure) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
-                    remedy.category.name.replace("_", " "),
+                Text(remedy.category.name.replace("_", " "), modifier = Modifier.weight(1f, fill = false),
                     style = MaterialTheme.typography.labelSmall,
                     color = AppTheme.TextMuted
                 )

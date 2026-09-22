@@ -315,8 +315,7 @@ private fun ChartSelectionSection(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
-                    stringResource(StringKeyDosha.SYNASTRY_SELECT_CHARTS),
+                Text(stringResource(StringKeyDosha.SYNASTRY_SELECT_CHARTS), modifier = Modifier.weight(1f, fill = false),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = AppTheme.TextPrimary

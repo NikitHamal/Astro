@@ -458,8 +458,7 @@ private fun TarabalaDetailCard(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(modifier = Modifier.weight(1f, fill = false), 
-                            stringResource(StringKeyAnalysis.TARABALA_TARA_TYPE),
+                        Text(stringResource(StringKeyAnalysis.TARABALA_TARA_TYPE), modifier = Modifier.weight(1f, fill = false),
                             fontFamily = PoppinsFontFamily,
                             style = MaterialTheme.typography.bodySmall,
                             color = AppTheme.TextMuted
@@ -477,8 +476,7 @@ private fun TarabalaDetailCard(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(modifier = Modifier.weight(1f, fill = false), 
-                            stringResource(StringKeyAnalysis.TARABALA_CYCLE),
+                        Text(stringResource(StringKeyAnalysis.TARABALA_CYCLE), modifier = Modifier.weight(1f, fill = false),
                             fontFamily = PoppinsFontFamily,
                             style = MaterialTheme.typography.bodySmall,
                             color = AppTheme.TextMuted

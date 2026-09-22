@@ -585,8 +585,7 @@ private fun PlanetStrengthRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
-                    planet.getLocalizedName(language),
+                Text(planet.getLocalizedName(language), modifier = Modifier.weight(1f, fill = false),
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
                     color = AppTheme.TextPrimary
@@ -1364,8 +1363,7 @@ private fun VargottamaPlanetCard(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(modifier = Modifier.weight(1f, fill = false), 
-                                vargottama.vargaType.name,
+                            Text(vargottama.vargaType.name, modifier = Modifier.weight(1f, fill = false),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = AppTheme.TextPrimary

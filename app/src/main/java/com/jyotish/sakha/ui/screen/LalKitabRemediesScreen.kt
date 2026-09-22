@@ -1028,8 +1028,7 @@ private fun WeeklyRemedyCard(entry: AnnualRemedyEntry, language: Language) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(modifier = Modifier.weight(1f, fill = false), 
-                        entry.day,
+                    Text(entry.day, modifier = Modifier.weight(1f, fill = false),
                         style = NeoVedicTypeScale.CardTitle,
                         fontWeight = FontWeight.SemiBold,
                         color = AppTheme.TextPrimary

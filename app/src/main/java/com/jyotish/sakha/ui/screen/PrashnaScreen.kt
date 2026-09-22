@@ -1124,8 +1124,7 @@ private fun ScoreIndicator(score: Int) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(modifier = Modifier.weight(1f, fill = false), 
-                stringResource(StringKeyAnalysis.PRASHNA_UNFAVORABLE),
+            Text(stringResource(StringKeyAnalysis.PRASHNA_UNFAVORABLE), modifier = Modifier.weight(1f, fill = false),
                 fontFamily = SpaceGroteskFamily,
                 style = MaterialTheme.typography.labelSmall,
                 color = AppTheme.TextMuted

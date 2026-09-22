@@ -551,8 +551,7 @@ private fun PlanetStrengthRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
-                    shadbala.planet.getLocalizedName(language),
+                Text(shadbala.planet.getLocalizedName(language), modifier = Modifier.weight(1f, fill = false),
                     fontFamily = PoppinsFontFamily,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
                     fontWeight = FontWeight.Medium,
@@ -1012,8 +1011,7 @@ private fun SubBalaRow(label: String, value: Double) {
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(modifier = Modifier.weight(1f, fill = false), 
-            label,
+        Text(label, modifier = Modifier.weight(1f, fill = false),
             fontFamily = PoppinsFontFamily,
             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = AppTheme.TextMuted

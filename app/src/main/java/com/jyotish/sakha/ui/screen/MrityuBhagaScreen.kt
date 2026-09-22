@@ -557,8 +557,7 @@ private fun MrityuBhagaPlanetCard(result: MrityuBhagaResult, language: Language)
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
-                    stringResource(StringKeyDosha.MRITYU_BHAGA_SENSITIVE_DEGREE),
+                Text(stringResource(StringKeyDosha.MRITYU_BHAGA_SENSITIVE_DEGREE), modifier = Modifier.weight(1f, fill = false),
                     fontFamily = PoppinsFontFamily,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = AppTheme.TextMuted
@@ -575,8 +574,7 @@ private fun MrityuBhagaPlanetCard(result: MrityuBhagaResult, language: Language)
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
-                    stringResource(StringKeyDosha.MRITYU_BHAGA_ORB),
+                Text(stringResource(StringKeyDosha.MRITYU_BHAGA_ORB), modifier = Modifier.weight(1f, fill = false),
                     fontFamily = PoppinsFontFamily,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = AppTheme.TextMuted
@@ -940,8 +938,7 @@ private fun SignDegreesTab(analysis: SensitiveDegreesAnalysis, language: Languag
                                 .padding(vertical = 4.dp),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(modifier = Modifier.weight(1f, fill = false), 
-                                result.sign.getLocalizedName(language),
+                            Text(result.sign.getLocalizedName(language), modifier = Modifier.weight(1f, fill = false),
                                 fontFamily = PoppinsFontFamily,
                                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                                 color = if (isInMrityu) AppTheme.WarningColor else AppTheme.TextSecondary

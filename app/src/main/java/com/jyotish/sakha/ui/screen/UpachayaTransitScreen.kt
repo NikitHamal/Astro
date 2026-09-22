@@ -706,8 +706,7 @@ private fun SignificantTransitCard(transit: UpachayaTransit, language: Language)
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(modifier = Modifier.weight(1f, fill = false), 
-                        transit.planet.getLocalizedName(language),
+                    Text(transit.planet.getLocalizedName(language), modifier = Modifier.weight(1f, fill = false),
                         fontWeight = FontWeight.SemiBold,
                         fontFamily = CinzelDecorativeFamily,
                         color = AppTheme.TextPrimary

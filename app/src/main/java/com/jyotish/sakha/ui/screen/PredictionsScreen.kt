@@ -739,8 +739,7 @@ private fun TransitHighlightChip(transit: TransitHighlight) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
-                    transit.planet.symbol,
+                Text(transit.planet.symbol, modifier = Modifier.weight(1f, fill = false),
                     fontFamily = CinzelDecorativeFamily,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
@@ -826,8 +825,7 @@ private fun YogaItem(yoga: ActiveYoga) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
-                    yoga.name,
+                Text(yoga.name, modifier = Modifier.weight(1f, fill = false),
                     fontFamily = PoppinsFontFamily,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,

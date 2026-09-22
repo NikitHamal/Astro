@@ -1926,8 +1926,7 @@ private fun TajikaAspectCard(aspect: TajikaAspectResult) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
-                    stringResource(StringKeyAnalysis.VARSHAPHALA_HOUSES_PREFIX) + aspect.relatedHouses.joinToString(", "),
+                Text(stringResource(StringKeyAnalysis.VARSHAPHALA_HOUSES_PREFIX) + aspect.relatedHouses.joinToString(", "), modifier = Modifier.weight(1f, fill = false),
                     fontFamily = SpaceGroteskFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                     color = AppTheme.TextMuted
@@ -2693,8 +2692,7 @@ private fun TajikaYogaItem(yoga: TajikaYogaCalculator.TajikaYoga) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(modifier = Modifier.weight(1f, fill = false), 
-                yoga.yogaType.displayName,
+            Text(yoga.yogaType.displayName, modifier = Modifier.weight(1f, fill = false),
                 fontFamily = CinzelDecorativeFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
                 fontWeight = FontWeight.Bold,

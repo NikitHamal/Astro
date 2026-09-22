@@ -367,8 +367,7 @@ private fun EnhancedProfileSelectionSection(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
-                    stringResource(StringKeyMatch.MATCH_SELECT_PROFILES),
+                Text(stringResource(StringKeyMatch.MATCH_SELECT_PROFILES), modifier = Modifier.weight(1f, fill = false),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = AppTheme.TextPrimary

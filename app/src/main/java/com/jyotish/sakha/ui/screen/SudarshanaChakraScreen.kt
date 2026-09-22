@@ -587,8 +587,7 @@ private fun ChakraCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
-                    stringResource(StringKeyDosha.STRENGTH_LABEL),
+                Text(stringResource(StringKeyDosha.STRENGTH_LABEL), modifier = Modifier.weight(1f, fill = false),
                     color = AppTheme.TextMuted,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12
                 )
@@ -837,8 +836,7 @@ private fun ConvergenceCard(result: SudarshanaChakraResult) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
-                    convergenceStrength,
+                Text(convergenceStrength, modifier = Modifier.weight(1f, fill = false),
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
                     fontWeight = FontWeight.Medium,
                     color = AppTheme.TextPrimary

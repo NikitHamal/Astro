@@ -1966,8 +1966,7 @@ private fun ResultsHeader(count: Int) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(modifier = Modifier.weight(1f, fill = false), 
-            stringResource(StringKeyMatch.MUHURTA_RESULTS_TITLE),
+        Text(stringResource(StringKeyMatch.MUHURTA_RESULTS_TITLE), modifier = Modifier.weight(1f, fill = false),
             fontFamily = CinzelDecorativeFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
             fontWeight = FontWeight.SemiBold,
