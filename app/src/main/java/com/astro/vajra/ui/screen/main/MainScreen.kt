@@ -396,13 +396,9 @@ private fun NeoVedicTopBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text(
-                    text = "AstroVajra.",
-                    fontFamily = CormorantGaramondFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = com.astro.vajra.ui.theme.NeoVedicFontSizes.S22,
-                    letterSpacing = 0.sp,
-                    color = colors.TextPrimary
+                com.astro.vajra.ui.components.AstroBuddyLogo(
+                    size = 28.dp,
+                    tint = colors.TextPrimary
                 )
             }
 

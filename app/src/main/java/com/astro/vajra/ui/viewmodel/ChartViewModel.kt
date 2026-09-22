@@ -106,6 +106,8 @@ class ChartViewModel @Inject constructor(
                     if (targetChartId != null && _selectedChartId.value == null) {
                         loadChart(targetChartId)
                     }
+                } else if (_uiState.value !is ChartUiState.Success) {
+                    loadChart(currentSelected)
                 }
             }
         }
@@ -316,6 +318,20 @@ class ChartViewModel @Inject constructor(
     }
 
     /**
+     * Synchronously save chart to repository on the calling dispatcher.
+     * Guarantees persistence, updates selected chart ID, and updates uiState to Success(chart).
+     */
+    suspend fun saveChartSync(chart: VedicChart): Long {
+        val chartHash = generateChartHash(chart)
+        val id = repository.saveChart(chart)
+        lastSavedChartHash = chartHash
+        _selectedChartId.value = id
+        prefs.edit().putLong("last_selected_chart_id", id).apply()
+        _uiState.value = ChartUiState.Success(chart)
+        return id
+    }
+
+    /**
      * Save current chart with duplicate prevention
      * Uses a hash of birth data to prevent saving the same chart multiple times
      * in rapid succession (e.g., due to recomposition or state changes)
@@ -328,19 +344,12 @@ class ChartViewModel @Inject constructor(
 
                 // Skip if this exact chart was just saved (prevents duplicates)
                 if (lastSavedChartHash == chartHash) {
-                    // Already saved this chart, just update state without saving again
-                    _uiState.value = ChartUiState.Saved
+                    // Already saved this chart, ensure UI state is Success
+                    _uiState.value = ChartUiState.Success(chart)
                     return@launch
                 }
 
-                val id = repository.saveChart(chart)
-                lastSavedChartHash = chartHash
-
-                // Set the newly saved chart as selected
-                _selectedChartId.value = id
-                prefs.edit().putLong("last_selected_chart_id", id).apply()
-
-                _uiState.value = ChartUiState.Saved
+                saveChartSync(chart)
             } catch (e: Exception) {
                 _uiState.value = ChartUiState.Error("Failed to save chart: ${e.message}")
             }
