@@ -50,7 +50,6 @@ import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyMatch
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
@@ -164,8 +163,7 @@ fun AboutScreen(
 
             Card(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .vedicCornerMarkers(color = AppTheme.AccentPrimary),
+                    .fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
                 shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
                 border = androidx.compose.foundation.BorderStroke(

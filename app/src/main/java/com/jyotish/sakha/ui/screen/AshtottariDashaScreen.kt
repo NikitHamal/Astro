@@ -78,7 +78,6 @@ import com.jyotish.sakha.ephemeris.PlanetRelationship
 import com.jyotish.sakha.ui.components.common.ModernPillTabRow
 import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
 import com.jyotish.sakha.ui.components.common.TabItem
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailColors
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
@@ -384,8 +383,7 @@ private fun ApplicabilityStatusCard(result: AshtottariDashaResult) {
 
     Surface(
         modifier = Modifier
-            .fillMaxWidth()
-            .vedicCornerMarkers(color = statusColor),
+            .fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
@@ -551,8 +549,7 @@ private fun CurrentPeriodCard(
 
     Surface(
         modifier = Modifier
-            .fillMaxWidth()
-            .vedicCornerMarkers(color = AppTheme.AccentPrimary),
+            .fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
@@ -870,10 +867,7 @@ private fun MahadashaTimelineCard(
 
     Surface(
         modifier = Modifier
-            .fillMaxWidth()
-            .vedicCornerMarkers(
-                 color = if (isCurrent) AppTheme.AccentPrimary else Color.Transparent
-            ),
+            .fillMaxWidth(),
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
         color = if (isCurrent) AppTheme.AccentPrimary.copy(alpha = 0.05f) else AppTheme.CardBackground,
         border = androidx.compose.foundation.BorderStroke(
@@ -1245,7 +1239,7 @@ private fun RecommendationsCard(recommendations: List<String>) {
     val language = LocalLanguage.current
 
     Surface(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.SuccessColor),
+        modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)

@@ -65,7 +65,6 @@ import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.NeoVedicTokens
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -339,8 +338,7 @@ private fun SummaryCard(result: RemediesResult) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp)
-            .vedicCornerMarkers(color = AppTheme.AccentPrimary, strokeWidth = 1.dp),
+            .padding(16.dp),
         color = AppTheme.CardBackground,
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)

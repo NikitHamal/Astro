@@ -84,7 +84,6 @@ import com.jyotish.sakha.ui.theme.NeoVedicTokens
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 import com.jyotish.sakha.ui.components.common.ModernPillTabRow
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
@@ -248,7 +247,7 @@ private fun CurrentYogaCard(analysis: NityaYogaCalculator.NityaYogaAnalysis) {
     val auspiciousnessColor = getAuspiciousnessColor(yoga.auspiciousness)
 
     Surface(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = auspiciousnessColor, 12.dp),
+        modifier = Modifier.fillMaxWidth(),
         color = auspiciousnessColor.copy(alpha = 0.1f),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -480,7 +479,7 @@ private fun NextYogaProgressCard(analysis: NityaYogaCalculator.NityaYogaAnalysis
 @Composable
 private fun NityaInterpretationCard(analysis: NityaYogaCalculator.NityaYogaAnalysis) {
     Surface(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold, 12.dp),
+        modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)

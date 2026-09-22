@@ -1,6 +1,5 @@
 ﻿package com.jyotish.sakha.ui.screen.chartdetail.tabs
 
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -128,7 +127,7 @@ fun AshtakavargaTabContent(chart: VedicChart) {
 @Composable
 private fun AshtakavargaSummaryCard(ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis) {
     Surface(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
         color = ChartDetailColors.CardBackground
@@ -262,7 +261,7 @@ private fun SarvashtakavargaCard(
     )
 
     Surface(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
         color = ChartDetailColors.CardBackground
@@ -433,7 +432,7 @@ private fun BhinnashtakavargaCard(
     )
 
     Surface(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
         color = ChartDetailColors.CardBackground
@@ -654,7 +653,7 @@ private fun InterpretationGuideCard(isExpanded: Boolean, onToggleExpand: (Boolea
     )
 
     Surface(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
         color = ChartDetailColors.CardBackground

@@ -67,7 +67,6 @@ import com.jyotish.sakha.core.model.ZodiacSign
 import com.jyotish.sakha.ephemeris.PlanetaryShadbala
 import com.jyotish.sakha.ephemeris.RetrogradeCombustionCalculator
 import com.jyotish.sakha.ephemeris.ShadbalaCalculator
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailColors
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailUtils
 import com.jyotish.sakha.ui.screen.chartdetail.components.ConditionChip
@@ -216,7 +215,7 @@ private fun PlanetaryConditionsSummary(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth()
-            .vedicCornerMarkers(color = ChartDetailColors.AccentGold),
+            ,
         onClick = onClick ?: {},
         enabled = onClick != null,
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
@@ -361,7 +360,6 @@ private fun PlanetDetailCard(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .vedicCornerMarkers(color = planetColor)
             .semantics {
                 role = Role.Button
                 contentDescription = buildString {

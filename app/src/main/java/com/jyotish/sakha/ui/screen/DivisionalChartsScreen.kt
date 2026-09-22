@@ -1,6 +1,5 @@
 ﻿package com.jyotish.sakha.ui.screen
 
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
@@ -213,7 +212,7 @@ private fun GenericVargaTab(analysis: GenericVargaAnalysis, language: Language) 
     ) {
         item {
             Card(
-                modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+                modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
                 shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -260,7 +259,7 @@ private fun GenericVargaTab(analysis: GenericVargaAnalysis, language: Language) 
             item {
                 SectionHeader(stringResource(StringKeyAnalysis.DIVISIONAL_VARGOTTAMA_PLANETS), Icons.Default.Star, AppTheme.AccentGold)
                 Card(
-                    modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+                    modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
                     shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -287,7 +286,7 @@ private fun GenericVargaTab(analysis: GenericVargaAnalysis, language: Language) 
         item {
             SectionHeader(stringResource(StringKeyAnalysis.DIVISIONAL_HOUSE_PLACEMENTS), Icons.Default.Home, AppTheme.AccentPrimary)
             Card(
-                modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+                modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
                 shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -480,7 +479,7 @@ private fun WealthPotentialCard(analysis: HoraAnalysis) {
     }
 
     Card(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.1f)),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -521,7 +520,7 @@ private fun WealthPotentialCard(analysis: HoraAnalysis) {
 @Composable
 private fun PlanetChipsCard(planets: List<Planet>, description: String, language: Language) {
     Card(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -553,7 +552,7 @@ private fun PlanetChipsCard(planets: List<Planet>, description: String, language
 @Composable
 private fun WealthIndicatorCard(indicator: WealthIndicator, language: Language) {
     Card(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -633,7 +632,7 @@ private fun DrekkanaTab(analysis: DrekkanaAnalysis, language: Language) {
         if (analysis.shortJourneyIndicators.isNotEmpty()) {
             item {
                 Card(
-                    modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+                    modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
                     shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -683,7 +682,7 @@ private fun CourageAnalysisCard(analysis: CourageAnalysis) {
     }
 
     Card(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.1f)),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -742,7 +741,7 @@ private fun SiblingIndicatorsCard(indicators: SiblingIndicators, language: Langu
     }
 
     Card(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -810,7 +809,7 @@ private fun SiblingIndicatorsCard(indicators: SiblingIndicators, language: Langu
 @Composable
 private fun CommunicationCard(analysis: CommunicationAnalysis) {
     Card(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -902,7 +901,7 @@ private fun SpouseCharacteristicsCard(
     direction: String
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = AppTheme.AccentPrimary.copy(alpha = 0.08f)
         ),
@@ -973,7 +972,7 @@ private fun InfoRow(label: String, value: String) {
 @Composable
 private fun MarriageTimingCard(factors: MarriageTimingFactors, language: Language) {
     Card(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -1024,7 +1023,7 @@ private fun StatColumn(label: String, value: String, color: Color) {
 @Composable
 private fun NavamsaKeyPlanetsCard(analysis: NavamsaMarriageAnalysis, language: Language) {
     Card(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -1082,7 +1081,7 @@ private fun MultipleMarriageCard(indicators: MultipleMarriageIndicators) {
     if (!indicators.hasStrongIndicators && indicators.riskFactors.isEmpty()) return
 
     Card(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = if (indicators.hasStrongIndicators) AppTheme.WarningColor.copy(alpha = 0.1f)
             else AppTheme.CardBackground
@@ -1152,7 +1151,7 @@ private fun DashamsaTab(analysis: DashamsaAnalysis, language: Language) {
         if (analysis.professionalStrengths.isNotEmpty()) {
             item {
                 Card(
-                    modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+                    modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
                     shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -1189,7 +1188,7 @@ private fun DashamsaTab(analysis: DashamsaAnalysis, language: Language) {
 @Composable
 private fun CareerTypesCard(careerTypes: List<CareerType>) {
     Card(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = AppTheme.AccentPrimary.copy(alpha = 0.08f)
         ),
@@ -1238,7 +1237,7 @@ private fun CareerTypesCard(careerTypes: List<CareerType>) {
 @Composable
 private fun BusinessVsServiceCard(analysis: BusinessVsServiceAnalysis) {
     Card(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -1287,7 +1286,7 @@ private fun BusinessVsServiceCard(analysis: BusinessVsServiceAnalysis) {
 @Composable
 private fun GovernmentServiceCard(analysis: GovernmentServiceAnalysis) {
     Card(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -1367,7 +1366,7 @@ private fun DwadasamsaTab(analysis: DwadasamsaAnalysis, language: Language) {
         if (analysis.ancestralPropertyIndicators.isNotEmpty()) {
             item {
                 Card(
-                    modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+                    modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
                     shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -1414,7 +1413,7 @@ private fun ParentAnalysisCard(
     color: Color
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.08f)),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -1446,7 +1445,7 @@ private fun ParentAnalysisCard(
 @Composable
 private fun InheritanceCard(analysis: InheritanceAnalysis) {
     Card(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -1481,7 +1480,7 @@ private fun InheritanceCard(analysis: InheritanceAnalysis) {
 @Composable
 private fun LongevityCard(indicators: ParentalLongevityIndicators) {
     Card(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -1529,7 +1528,7 @@ private fun LongevityCard(indicators: ParentalLongevityIndicators) {
 @Composable
 private fun RecommendationsCard(recommendations: List<String>) {
     Card(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)

@@ -56,14 +56,16 @@ import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.DashaCalculator
 import com.jyotish.sakha.ui.components.SnakeWavyProgressBar
+import com.jyotish.sakha.ui.illustration.JyotishArt
+import com.jyotish.sakha.ui.illustration.JyotishIllustration
+import com.jyotish.sakha.ui.illustration.SakhaMascot
+import com.jyotish.sakha.ui.illustration.SakhaPose
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
 import com.jyotish.sakha.ui.theme.NeoVedicTokens
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
-import com.jyotish.sakha.ui.components.common.AppCard
 import com.jyotish.sakha.ui.components.common.BigThreeLine
 import com.jyotish.sakha.ui.components.common.EyebrowLabel
 import com.jyotish.sakha.ui.components.common.SerifHeadline
@@ -182,7 +184,7 @@ fun HomeTab(
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(HomeDesignTokens.SectionSpacing)
     ) {
-        // Identity header — serif greeting + Big Three inline (glyph + sign)
+        // Identity header — dated masthead + Big Three inline (glyph + sign)
         item(key = "identity_header") {
             val sunSign = remember(chart) {
                 chart.planetPositions.find { it.planet == Planet.SUN }?.sign
@@ -192,18 +194,32 @@ fun HomeTab(
                 chart.planetPositions.find { it.planet == Planet.MOON }?.sign ?: sunSign
             }
             val risingSign = remember(chart) { ZodiacSign.fromLongitude(chart.ascendant) }
-            AppCard(modifier = Modifier.padding(horizontal = HomeDesignTokens.ScreenPadding)) {
-                EyebrowLabel(text = homeLabelText("Today at a glance", language))
-                Spacer(modifier = Modifier.height(4.dp))
+            // A masthead, not a card. The first thing on the screen should be the
+            // reader's own name and sky, set on the page rather than boxed on it —
+            // and the date replaces the old hardcoded English greeting, so the
+            // header finally localises.
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = HomeDesignTokens.ScreenPadding)
+                    .padding(top = 10.dp)
+            ) {
+                EyebrowLabel(text = today.format(homeFullDateFormatter(language)))
+                Spacer(modifier = Modifier.height(6.dp))
                 SerifHeadline(
-                    text = "Good day, ${chart.birthData.name}.",
+                    text = chart.birthData.name,
                     color = colors.TextPrimary
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
                 BigThreeLine(
                     sun = sunSign.getLocalizedName(language),
                     moon = moonSign.getLocalizedName(language),
                     rising = risingSign.getLocalizedName(language)
+                )
+                Spacer(modifier = Modifier.height(18.dp))
+                HorizontalDivider(
+                    thickness = HomeDesignTokens.BorderWidth,
+                    color = colors.DividerColor
                 )
             }
         }
@@ -344,7 +360,6 @@ private fun HeroDashaCard(
     onClick: () -> Unit
 ) {
     val colors = AppTheme.current
-    val monoAccent = colors.TextPrimary
 
     Box(
         modifier = Modifier
@@ -355,7 +370,6 @@ private fun HeroDashaCard(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .vedicCornerMarkers(color = monoAccent.copy(alpha = 0.35f))
                 .clickable(onClick = onClick),
             shape = RoundedCornerShape(HomeDesignTokens.CardCornerRadius),
             color = colors.CardBackground,
@@ -370,15 +384,31 @@ private fun HeroDashaCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = HomeDesignTokens.HeroCardMinHeight)
-                    .padding(24.dp)
+                    .padding(22.dp)
             ) {
-                // Header Row
+                // Guarded: a zero-length dasha would previously divide by zero and
+                // feed NaN straight into the progress bar.
+                val progress = currentDasha?.let { dasha ->
+                    val totalDays = ChronoUnit.DAYS.between(
+                        dasha.startDate.toLocalDate(),
+                        dasha.endDate.toLocalDate()
+                    ).toFloat()
+                    if (totalDays <= 0f) {
+                        0f
+                    } else {
+                        val elapsedDays = ChronoUnit.DAYS.between(
+                            dasha.startDate.toLocalDate(),
+                            today
+                        ).toFloat()
+                        (elapsedDays / totalDays).coerceIn(0f, 1f)
+                    }
+                }
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Label - Space Grotesk uppercase
                     Text(
                         text = homeLabelText(stringResource(StringKey.CURRENT_MAHA_DASHA), language),
                         fontFamily = homeLabelFont(language),
@@ -388,27 +418,29 @@ private fun HeroDashaCard(
                         color = colors.TextMuted
                     )
 
-                    Icon(
-                        imageVector = Icons.Default.KeyboardArrowRight,
-                        contentDescription = stringResource(StringKey.BTN_VIEW_DETAILS),
-                        tint = colors.TextMuted,
-                        modifier = Modifier.size(18.dp)
-                    )
+                    // The elapsed share of the period reads as information; the old
+                    // chevron pointed at a card that is already entirely tappable.
+                    if (progress != null) {
+                        Text(
+                            text = "${(progress * 100).toInt()}%",
+                            fontFamily = SpaceGroteskFamily,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                            letterSpacing = 0.5.sp,
+                            color = colors.TextMuted
+                        )
+                    }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(22.dp))
 
                 if (currentDasha != null) {
-                    // Planet Name Row
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        // Planet glyph circle - Monochromatic hairline
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             modifier = Modifier
-                                .size(44.dp)
+                                .size(46.dp)
                                 .border(
-                                    width = 1.dp,
+                                    width = HomeDesignTokens.BorderWidth,
                                     color = colors.BorderColor,
                                     shape = CircleShape
                                 )
@@ -426,19 +458,20 @@ private fun HeroDashaCard(
 
                         Spacer(modifier = Modifier.width(16.dp))
 
-                        Column {
-                            // Planet name in Cormorant Garamond Serif
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "${currentDasha.planet.getLocalizedName(language)} ${stringResource(StringKey.HOME_DASHA_LABEL)}",
                                 fontFamily = CormorantGaramondFamily,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S19,
-                                color = colors.TextPrimary
+                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S22,
+                                lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S26,
+                                color = colors.TextPrimary,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
                             )
 
-                            Spacer(modifier = Modifier.height(4.dp))
+                            Spacer(modifier = Modifier.height(3.dp))
 
-                            // Remaining time in Space Grotesk
                             val remainingDays = ChronoUnit.DAYS.between(today, currentDasha.endDate.toLocalDate())
                             val years = remainingDays / 365
                             val months = (remainingDays % 365) / 30
@@ -457,44 +490,37 @@ private fun HeroDashaCard(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
 
-                    // Expressive Wavy Progress Bar
-                    val totalDays = ChronoUnit.DAYS.between(currentDasha.startDate.toLocalDate(), currentDasha.endDate.toLocalDate()).toFloat()
-                    val elapsedDays = ChronoUnit.DAYS.between(currentDasha.startDate.toLocalDate(), today).toFloat()
-                    val progress = (elapsedDays / totalDays).coerceIn(0f, 1f)
+                    SnakeWavyProgressBar(
+                        progress = progress ?: 0f,
+                        modifier = Modifier.fillMaxWidth(),
+                        activeColor = colors.TextPrimary,
+                        trackColor = colors.DividerColor,
+                        strokeWidth = 3.dp,
+                        amplitude = 3.dp,
+                        waveLength = 22.dp
+                    )
 
-                    Column {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = currentDasha.startDate.format(homeMonthYearFormatter(language)),
-                                fontFamily = SpaceGroteskFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
-                                letterSpacing = 0.5.sp,
-                                color = colors.TextMuted
-                            )
-                            Text(
-                                text = currentDasha.endDate.format(homeMonthYearFormatter(language)),
-                                fontFamily = SpaceGroteskFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
-                                letterSpacing = 0.5.sp,
-                                color = colors.TextMuted
-                            )
-                        }
+                    Spacer(modifier = Modifier.height(10.dp))
 
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        SnakeWavyProgressBar(
-                            progress = progress,
-                            modifier = Modifier.fillMaxWidth(),
-                            activeColor = colors.TextPrimary,
-                            trackColor = colors.DividerColor,
-                            strokeWidth = 3.dp,
-                            amplitude = 3.dp,
-                            waveLength = 22.dp
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = currentDasha.startDate.format(homeMonthYearFormatter(language)),
+                            fontFamily = SpaceGroteskFamily,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                            letterSpacing = 0.5.sp,
+                            color = colors.TextMuted
+                        )
+                        Text(
+                            text = currentDasha.endDate.format(homeMonthYearFormatter(language)),
+                            fontFamily = SpaceGroteskFamily,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                            letterSpacing = 0.5.sp,
+                            color = colors.TextMuted
                         )
                     }
                 } else {
@@ -520,7 +546,6 @@ private fun AiAstrologerCard(
     onClick: () -> Unit
 ) {
     val colors = AppTheme.current
-    val monoColor = colors.TextPrimary
 
     Box(
         modifier = Modifier
@@ -530,7 +555,6 @@ private fun AiAstrologerCard(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .vedicCornerMarkers(color = monoColor.copy(alpha = 0.35f))
                 .clickable(onClick = onClick),
             shape = RoundedCornerShape(HomeDesignTokens.CardCornerRadius),
             color = colors.CardBackground,
@@ -544,61 +568,37 @@ private fun AiAstrologerCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp),
+                    .padding(start = 20.dp, top = 18.dp, bottom = 18.dp, end = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .border(
-                            width = 1.dp,
-                            color = colors.BorderColor,
-                            shape = CircleShape
-                        )
-                        .background(
-                            color = monoColor.copy(alpha = 0.05f),
-                            shape = CircleShape
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.AutoAwesome,
-                        contentDescription = null,
-                        tint = monoColor,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(16.dp))
-
-                Column(
-                    modifier = Modifier.weight(1f)
-                ) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(StringKey.FEATURE_AI_CHAT),
                         fontFamily = CormorantGaramondFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18,
                         color = colors.TextPrimary
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(3.dp))
                     Text(
                         text = stringResource(StringKey.FEATURE_AI_CHAT_DESC),
                         fontFamily = PoppinsFontFamily,
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
                         color = colors.TextMuted,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
 
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(12.dp))
 
-                Icon(
-                    imageVector = Icons.Default.KeyboardArrowRight,
-                    contentDescription = stringResource(StringKey.BTN_VIEW_DETAILS),
-                    tint = colors.TextMuted,
-                    modifier = Modifier.size(18.dp)
+                // The drawn spark carries the affordance now, so the bordered icon
+                // chip and the trailing chevron both come out.
+                JyotishIllustration(
+                    art = JyotishArt.AiSpark,
+                    sizeDp = 62.dp,
+                    strokeScale = 0.9f
                 )
             }
         }
@@ -776,7 +776,7 @@ private fun TodaySnapshotSection(
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = today.format(homeFullDateFormatter(language)),
+                    text = stringResource(StringKey.FEATURE_PANCHANGA_DESC),
                     fontFamily = SpaceGroteskFamily,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
                     letterSpacing = 0.5.sp,
@@ -1117,27 +1117,11 @@ private fun EmptyHomeState(
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.fillMaxWidth()
         ) {
-            // Vedic geometric icon
-            Box(
-                modifier = Modifier
-                    .size(100.dp)
-                    .border(
-                        width = 1.dp,
-                        color = colors.BorderColor,
-                        shape = CircleShape
-                    )
-                    .vedicCornerMarkers(color = colors.TextPrimary.copy(alpha = 0.35f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.PersonAddAlt,
-                    contentDescription = null,
-                    tint = colors.TextPrimary,
-                    modifier = Modifier.size(40.dp)
-                )
-            }
+            // Sakha greeting the reader: a first-run screen is the one place the
+            // app can introduce itself rather than show an icon in a circle.
+            SakhaMascot(pose = SakhaPose.Namaste, sizeDp = 152.dp)
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             Text(
                 text = stringResource(StringKey.NO_PROFILE_SELECTED),

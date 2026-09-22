@@ -59,7 +59,6 @@ import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.NeoVedicTokens
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 
 /**
  * Synastry/Chart Comparison Screen
@@ -565,7 +564,7 @@ private fun SynastryOverviewTab(
     Column(modifier = Modifier.padding(16.dp)) {
         // Overall Score Card
         Surface(
-            modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = getCompatibilityColor(result.overallCompatibility), strokeWidth = 1.dp),
+            modifier = Modifier.fillMaxWidth(),
             color = AppTheme.CardBackground,
             border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
             shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)

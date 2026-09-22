@@ -85,7 +85,6 @@ import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.NeoVedicTokens
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 
 /**
  * Badhaka Analysis Screen
@@ -251,7 +250,7 @@ private fun BadhakaSthanaCard(analysis: BadhakaCalculator.BadhakaAnalysis) {
     }
 
     Surface(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = modalityColor, strokeWidth = 1.dp),
+        modifier = Modifier.fillMaxWidth(),
         color = modalityColor.copy(alpha = 0.1f),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, modalityColor.copy(alpha = 0.2f)),
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)

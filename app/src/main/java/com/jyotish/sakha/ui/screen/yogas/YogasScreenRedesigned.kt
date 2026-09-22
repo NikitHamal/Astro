@@ -96,7 +96,6 @@ import com.jyotish.sakha.ephemeris.yoga.Yoga
 import com.jyotish.sakha.ephemeris.yoga.YogaAnalysis
 import com.jyotish.sakha.ephemeris.yoga.YogaCategory
 import com.jyotish.sakha.ephemeris.yoga.YogaStrength
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailColors
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
@@ -253,8 +252,7 @@ private fun YogasSummaryCard(
 
     Surface(
         modifier = Modifier
-            .fillMaxWidth()
-            .vedicCornerMarkers(color = AppTheme.AccentGold),
+            .fillMaxWidth(),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         color = AppTheme.CardBackground,
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)

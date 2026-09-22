@@ -86,7 +86,6 @@ import com.jyotish.sakha.ui.theme.NeoVedicTokens
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 
 /**
  * Panch Mahapurusha Yoga Screen
@@ -262,7 +261,7 @@ private fun StatusCard(analysis: PanchMahapurushaYogaCalculator.PanchMahapurusha
     val statusColor = if (hasYogas) AppTheme.AccentGold else AppTheme.TextMuted
 
     Surface(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = statusColor, 12.dp),
+        modifier = Modifier.fillMaxWidth(),
         color = statusColor.copy(alpha = 0.1f),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -409,7 +408,7 @@ private fun StatCard(
 @Composable
 private fun InterpretationCard(interpretation: PanchMahapurushaYogaCalculator.OverallInterpretation) {
     Surface(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold, 12.dp),
+        modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -470,7 +469,7 @@ private fun InterpretationCard(interpretation: PanchMahapurushaYogaCalculator.Ov
 @Composable
 private fun CombinedEffectsCard(combined: PanchMahapurushaYogaCalculator.CombinedYogaEffects) {
     Surface(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold, 12.dp),
+        modifier = Modifier.fillMaxWidth(),
         color = AppTheme.AccentGold.copy(alpha = 0.08f),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)

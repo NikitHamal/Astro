@@ -82,7 +82,6 @@ import com.jyotish.sakha.ui.components.common.ModernPillTabRow
 import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
 import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
 import com.jyotish.sakha.ui.components.common.TabItem
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailColors
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
@@ -278,8 +277,7 @@ private fun VimsottariAboutTab(timeline: DashaCalculator.DashaTimeline) {
         item {
             Surface(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .vedicCornerMarkers(color = AppTheme.AccentTeal),
+                    .fillMaxWidth(),
                 shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
                 color = AppTheme.CardBackground,
                 border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
@@ -446,8 +444,7 @@ private fun ActiveDashaCard(
 
     Surface(
         modifier = Modifier
-            .fillMaxWidth()
-            .vedicCornerMarkers(color = AppTheme.AccentPrimary),
+            .fillMaxWidth(),
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
         color = AppTheme.CardBackground,
         border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
@@ -681,10 +678,7 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
 
             Surface(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .vedicCornerMarkers(
-                        color = if (isCurrent) AppTheme.AccentPrimary else Color.Transparent
-                    ),
+                    .fillMaxWidth(),
                 shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
                 color = if (isCurrent) AppTheme.AccentPrimary.copy(alpha = 0.05f) else AppTheme.CardBackground,
                 border = androidx.compose.foundation.BorderStroke(

@@ -1,6 +1,5 @@
 ﻿package com.jyotish.sakha.ui.screen
 
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -783,7 +782,7 @@ private fun NakshatraOverviewTab(
     Column(modifier = Modifier.padding(16.dp)) {
         // Birth Nakshatra Card
         Surface(
-            modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+            modifier = Modifier.fillMaxWidth(),
             color = AppTheme.CardBackground,
             shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -846,7 +845,7 @@ private fun NakshatraOverviewTab(
 
         // Deity and Symbol Card
         Surface(
-            modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+            modifier = Modifier.fillMaxWidth(),
             color = AppTheme.CardElevated,
             shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -878,7 +877,7 @@ private fun NakshatraOverviewTab(
 
         // Characteristics
         Surface(
-            modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+            modifier = Modifier.fillMaxWidth(),
             color = AppTheme.CardBackground,
             shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -1017,7 +1016,6 @@ private fun PlanetaryNakshatraCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .vedicCornerMarkers(color = AppTheme.AccentGold)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -1105,7 +1103,7 @@ private fun NakshatraCompatibilityTab(
     Column(modifier = Modifier.padding(16.dp)) {
         // Tarabala section
         Surface(
-            modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+            modifier = Modifier.fillMaxWidth(),
             color = AppTheme.CardBackground,
             shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -1145,7 +1143,7 @@ private fun NakshatraCompatibilityTab(
 
         // Rajju
         Surface(
-            modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+            modifier = Modifier.fillMaxWidth(),
             color = AppTheme.CardElevated,
             shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -1197,7 +1195,7 @@ private fun NakshatraCompatibilityTab(
         // Vedha Pairs
         if (analysis.compatibility.vedhaPartners.isNotEmpty()) {
             Card(
-                modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+                modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = AppTheme.WarningColor.copy(alpha = 0.08f)),
                 shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -1240,7 +1238,7 @@ private fun TarabalaSummaryChip(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier.vedicCornerMarkers(color = color),
+        modifier = modifier,
         color = color.copy(alpha = 0.1f),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.ThinBorderWidth, color.copy(alpha = 0.5f))
@@ -1272,7 +1270,7 @@ private fun NakshatraRemediesTab(
     Column(modifier = Modifier.padding(16.dp)) {
         // Mantra Card
         Card(
-            modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+            modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = AppTheme.AccentGold.copy(alpha = 0.08f)),
             shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -1359,8 +1357,7 @@ private fun NakshatraRemediesTab(
         Row(modifier = Modifier.fillMaxWidth()) {
             Card(
                 modifier = Modifier
-                    .weight(1f)
-                    .vedicCornerMarkers(color = AppTheme.AccentGold),
+                    .weight(1f),
                 colors = CardDefaults.cardColors(containerColor = AppTheme.CardElevated),
                 shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -1385,8 +1382,7 @@ private fun NakshatraRemediesTab(
 
             Card(
                 modifier = Modifier
-                    .weight(1f)
-                    .vedicCornerMarkers(color = AppTheme.AccentGold),
+                    .weight(1f),
                 colors = CardDefaults.cardColors(containerColor = AppTheme.CardElevated),
                 shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -1412,7 +1408,7 @@ private fun NakshatraRemediesTab(
 
         // Favorable Days
         Surface(
-            modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+            modifier = Modifier.fillMaxWidth(),
             color = AppTheme.CardBackground,
             shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)

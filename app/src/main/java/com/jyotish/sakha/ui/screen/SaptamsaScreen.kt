@@ -57,7 +57,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 
 /**
  * SaptamsaScreen - D7 (Saptamsa) Children/Progeny Analysis Screen
@@ -250,7 +249,7 @@ private fun ChildCountSummaryCard(
     }
 
     Surface(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = countColor, 12.dp),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         color = countColor.copy(alpha = 0.1f),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -934,7 +933,7 @@ private fun FertilityOverviewCard(
     }
 
     Surface(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = overallColor, 12.dp),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         color = overallColor.copy(alpha = 0.1f),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)

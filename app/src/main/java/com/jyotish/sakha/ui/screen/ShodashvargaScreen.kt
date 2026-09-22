@@ -1,6 +1,5 @@
 ﻿package com.jyotish.sakha.ui.screen
 
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -259,7 +258,7 @@ private fun OverviewTab(
     Column(modifier = Modifier.padding(16.dp)) {
         // Overall Strength Card
         Card(
-            modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+            modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
             shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -375,7 +374,7 @@ private fun OverviewTab(
         // Key Insights
         if (analysis.overallAssessment.keyInsights.isNotEmpty()) {
             Card(
-                modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+                modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = AppTheme.CardElevated),
                 shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -423,7 +422,7 @@ private fun OverviewTab(
 
         // Planet Summary List
         Card(
-            modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+            modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
             shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -700,7 +699,7 @@ private fun PlanetDetailCard(
     Column {
         // Header Card
         Card(
-            modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+            modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(
                 containerColor = accentColor.copy(alpha = 0.08f)
             ),
@@ -847,7 +846,7 @@ private fun PlanetDetailCard(
 
         // Varga Positions Table
         Card(
-            modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+            modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
             shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -880,7 +879,7 @@ private fun PlanetDetailCard(
 
         // Interpretation Card
         Card(
-            modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+            modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = AppTheme.CardElevated),
             shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -1025,7 +1024,7 @@ private fun VimsopakaTab(
     Column(modifier = Modifier.padding(16.dp)) {
         // Info Card
         Card(
-            modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+            modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = AppTheme.CardElevated),
             shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -1081,7 +1080,7 @@ private fun VimsopakaCard(
     language: Language
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -1212,7 +1211,7 @@ private fun VargottamaTab(
     Column(modifier = Modifier.padding(16.dp)) {
         // Info Card
         Card(
-            modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+            modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = AppTheme.CardElevated),
             shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -1249,7 +1248,7 @@ private fun VargottamaTab(
 
         if (analysis.vargottamaPlanets.isEmpty()) {
             Card(
-                modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+                modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
                 shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -1296,7 +1295,7 @@ private fun VargottamaPlanetCard(
     language: Language
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = AppTheme.AccentGold.copy(alpha = 0.08f)
         ),

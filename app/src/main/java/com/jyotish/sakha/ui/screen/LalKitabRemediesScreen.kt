@@ -56,7 +56,6 @@ import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.NeoVedicTokens
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 
 /**
  * Lal Kitab Remedies Screen
@@ -312,7 +311,7 @@ private fun OverviewTab(analysis: LalKitabAnalysis, language: Language) {
         // System Note Banner
         item {
             Surface(
-                modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.InfoColor, strokeWidth = 1.dp),
+                modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.InfoColor.copy(alpha = 0.1f),
                 border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.InfoColor.copy(alpha = 0.2f)),
                 shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
@@ -678,7 +677,7 @@ private fun KarmicDebtsTab(analysis: LalKitabAnalysis, language: Language) {
         // Introduction Card
         item {
             Surface(
-                modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentPrimary, strokeWidth = 1.dp),
+                modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.AccentPrimary.copy(alpha = 0.08f),
                 border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.AccentPrimary.copy(alpha = 0.2f)),
                 shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)

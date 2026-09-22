@@ -1,6 +1,5 @@
 ﻿package com.jyotish.sakha.ui.screen.ashtakavarga
 
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -294,8 +293,7 @@ private fun AshtakavargaSummaryCard(
 
     Surface(
         modifier = Modifier
-            .fillMaxWidth()
-            .vedicCornerMarkers(color = AppTheme.AccentGold),
+            .fillMaxWidth(),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
         color = AppTheme.CardBackground
@@ -375,7 +373,7 @@ private fun AshtakavargaSummaryCard(
 
             // Overall strength bar
             Surface(
-                modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+                modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
                 color = AppTheme.CardBackgroundElevated
@@ -454,7 +452,7 @@ private fun HouseStrengthDistribution(
     ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis
 ) {
     Surface(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
         color = AppTheme.CardBackground
@@ -593,7 +591,7 @@ private fun AshtakavargaInsightsCard(
         .map { it.key to it.value }
 
     Surface(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
         color = AppTheme.CardBackground
@@ -710,7 +708,7 @@ private fun PlanetQuickView(
     val language = LocalLanguage.current
 
     Surface(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
         color = AppTheme.CardBackground
@@ -946,7 +944,6 @@ private fun PlanetAshtakavargaCard(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .vedicCornerMarkers(color = planetColor)
             .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -1128,7 +1125,7 @@ private fun HouseDetailCard(
     val language = LocalLanguage.current
 
     Surface(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.AccentGold),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
         color = AppTheme.CardBackground

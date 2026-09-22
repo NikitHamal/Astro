@@ -87,7 +87,6 @@ import com.jyotish.sakha.ui.components.common.ModernPillTabRow
 import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
 import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
 import com.jyotish.sakha.ui.components.common.TabItem
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
@@ -366,8 +365,7 @@ private fun LongevityCard(
 
     Surface(
         modifier = Modifier
-            .fillMaxWidth()
-            .vedicCornerMarkers(color = spanColor),
+            .fillMaxWidth(),
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
         color = spanColor.copy(alpha = 0.05f),
         border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, spanColor.copy(alpha = 0.2f))

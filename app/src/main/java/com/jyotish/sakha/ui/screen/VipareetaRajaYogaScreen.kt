@@ -87,7 +87,6 @@ import com.jyotish.sakha.ui.theme.NeoVedicTokens
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 
 /**
  * Vipareeta Raja Yoga Screen
@@ -253,7 +252,7 @@ private fun VipareetaStatusCard(analysis: VipareetaRajaYogaCalculator.VipareetaR
     }
 
     Surface(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = statusColor, 12.dp),
+        modifier = Modifier.fillMaxWidth(),
         color = statusColor.copy(alpha = 0.1f),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -420,7 +419,7 @@ private fun VipareetaStatCard(
 @Composable
 private fun VipareetaSummaryCard(analysis: VipareetaRajaYogaCalculator.VipareetaRajaYogaAnalysis) {
     Surface(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = AppTheme.LifeAreaSpiritual, 12.dp),
+        modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)

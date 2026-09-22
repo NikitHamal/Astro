@@ -101,7 +101,6 @@ import com.jyotish.sakha.ui.theme.NeoVedicTokens
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 
 /**
  * Native Analysis Screen - Comprehensive personality and life profile
@@ -305,7 +304,7 @@ private fun OverallScoreCard(score: Double) {
     }
 
     Surface(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = scoreColor, 12.dp),
+        modifier = Modifier.fillMaxWidth(),
         color = scoreColor.copy(alpha = 0.1f),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)

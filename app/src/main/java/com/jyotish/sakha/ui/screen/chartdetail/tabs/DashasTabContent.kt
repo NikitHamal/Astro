@@ -89,7 +89,6 @@ import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.ephemeris.DashaCalculator
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailColors
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.delay
@@ -278,11 +277,7 @@ private fun CurrentPeriodCard(
 
     Surface(
         modifier = Modifier
-            .fillMaxWidth()
-            .vedicCornerMarkers(
-                color = ChartDetailColors.AccentGold,
-                strokeWidth = com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth
-            ),
+            .fillMaxWidth(),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         color = ChartDetailColors.CardBackground,
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, ChartDetailColors.BorderColor)
@@ -999,11 +994,7 @@ private fun DashaTimelineCard(
 
     Surface(
         modifier = Modifier
-            .fillMaxWidth()
-            .vedicCornerMarkers(
-                color = ChartDetailColors.AccentTeal,
-                strokeWidth = com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth
-            ),
+            .fillMaxWidth(),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         color = ChartDetailColors.CardBackground,
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, ChartDetailColors.BorderColor)
@@ -1448,11 +1439,7 @@ private fun DashaInfoCard(
 
     Surface(
         modifier = Modifier
-            .fillMaxWidth()
-            .vedicCornerMarkers(
-                color = ChartDetailColors.AccentTeal,
-                strokeWidth = com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth
-            ),
+            .fillMaxWidth(),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         color = ChartDetailColors.CardBackground,
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, ChartDetailColors.BorderColor)

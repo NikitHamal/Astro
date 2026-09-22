@@ -72,7 +72,6 @@ import com.jyotish.sakha.ui.theme.NeoVedicTokens
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 
 /**
  * VarshaphalaScreen - Annual Horoscope (Tajika System)
@@ -660,8 +659,7 @@ private fun YearLordMunthaCard(result: VarshaphalaResult) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .vedicCornerMarkers(color = AppTheme.AccentGold, 12.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -879,7 +877,6 @@ private fun AnnualChartVisualization(result: VarshaphalaResult) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
-            .vedicCornerMarkers(color = AppTheme.AccentPrimary, 12.dp)
             .clickable { isExpanded = !isExpanded },
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
@@ -1832,8 +1829,7 @@ private fun TajikaAspectCard(aspect: TajikaAspectResult) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .vedicCornerMarkers(color = AppTheme.PlanetSun, 12.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         color = AppTheme.CardBackground,
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)

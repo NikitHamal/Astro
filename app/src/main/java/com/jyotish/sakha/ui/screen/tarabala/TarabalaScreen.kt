@@ -20,7 +20,6 @@ import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.material3.IconButton
 import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 import com.jyotish.sakha.ui.components.common.ModernPillTabRow
 import com.jyotish.sakha.ui.components.common.TabItem
 import androidx.compose.runtime.*
@@ -270,8 +269,7 @@ private fun DailyStrengthScoreCard(
 
     Surface(
         modifier = Modifier
-            .fillMaxWidth()
-            .vedicCornerMarkers(color = scoreColor, strokeWidth = NeoVedicTokens.BorderWidth),
+            .fillMaxWidth(),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
         color = AppTheme.CardBackground,
         border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)

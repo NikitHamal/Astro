@@ -87,7 +87,6 @@ import com.jyotish.sakha.ui.components.common.ModernPillTabRow
 import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
 import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
 import com.jyotish.sakha.ui.components.common.TabItem
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
@@ -272,8 +271,7 @@ private fun OverviewTab(
         item {
             Surface(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .vedicCornerMarkers(color = AppTheme.AccentGold),
+                    .fillMaxWidth(),
                 shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
                 color = AppTheme.CardBackground,
                 border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
@@ -436,7 +434,6 @@ private fun TimelineTab(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .vedicCornerMarkers(color = if (isActive) AppTheme.AccentGold else Color.Transparent)
                     .clip(RoundedCornerShape(NeoVedicTokens.CardCornerRadius))
                     .clickable { expandedIndex = if (isExpanded) -1 else index },
                 shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),

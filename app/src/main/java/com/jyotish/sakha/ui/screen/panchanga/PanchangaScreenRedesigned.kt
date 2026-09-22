@@ -48,7 +48,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -336,11 +335,7 @@ private fun TodaySummaryCard(
 
     Surface(
         modifier = Modifier
-            .fillMaxWidth()
-            .vedicCornerMarkers(
-                color = AppTheme.AccentPrimary,
-                strokeWidth = com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth
-            ),
+            .fillMaxWidth(),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         color = AppTheme.CardBackground,
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
@@ -898,11 +893,7 @@ private fun BirthSummaryCard(
     val language = LocalLanguage.current
     Surface(
         modifier = Modifier
-            .fillMaxWidth()
-            .vedicCornerMarkers(
-                color = AppTheme.AccentGold,
-                strokeWidth = com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth
-            ),
+            .fillMaxWidth(),
         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
         color = AppTheme.CardBackground,
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)

@@ -87,7 +87,6 @@ import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.NeoVedicTokens
-import com.jyotish.sakha.ui.components.common.vedicCornerMarkers
 
 /**
  * Saham (Arabic Parts/Lots) Analysis Screen
@@ -255,7 +254,7 @@ private fun SahamScoreCard(analysis: SahamCalculator.SahamAnalysis) {
     }
 
     Surface(
-        modifier = Modifier.fillMaxWidth().vedicCornerMarkers(color = scoreColor, strokeWidth = 1.dp),
+        modifier = Modifier.fillMaxWidth(),
         color = scoreColor.copy(alpha = 0.1f),
         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, scoreColor.copy(alpha = 0.2f)),
         shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
