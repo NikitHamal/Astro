@@ -87,7 +87,7 @@ private object HomeDesignTokens {
     val SectionSpacing = NeoVedicTokens.SectionSpacing
     val CardSpacing = NeoVedicTokens.CardSpacing
     val CardCornerRadius = NeoVedicTokens.CardCornerRadius
-    val QuickActionCardHeight = 80.dp
+    val QuickActionCardHeight = 108.dp
     val QuickActionIconContainer = 38.dp
     val QuickActionIconSize = 20.dp
     val HeroCardMinHeight = 160.dp
@@ -634,7 +634,7 @@ private fun QuickActionsSection(
             modifier = Modifier.padding(bottom = 12.dp)
         )
 
-        val actionRows = quickActions.chunked(2)
+        val actionRows = quickActions.chunked(3)
         Column(
             verticalArrangement = Arrangement.spacedBy(HomeDesignTokens.CardSpacing)
         ) {
@@ -652,7 +652,7 @@ private fun QuickActionsSection(
                             modifier = Modifier.weight(1f)
                         )
                     }
-                    repeat((2 - row.size).coerceAtLeast(0)) {
+                    repeat((3 - row.size).coerceAtLeast(0)) {
                         Spacer(modifier = Modifier.weight(1f))
                     }
                 }
@@ -688,42 +688,40 @@ private fun QuickActionItem(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.Center
+                .padding(horizontal = 8.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
+            Box(
+                modifier = Modifier
+                    .size(HomeDesignTokens.QuickActionIconContainer)
+                    .clip(CircleShape)
+                    .border(1.dp, colors.BorderColor, CircleShape)
+                    .background(monoColor.copy(alpha = 0.04f)),
+                contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(HomeDesignTokens.QuickActionIconContainer)
-                        .clip(CircleShape)
-                        .border(1.dp, colors.BorderColor, CircleShape)
-                        .background(monoColor.copy(alpha = 0.04f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = monoColor,
-                        modifier = Modifier.size(HomeDesignTokens.QuickActionIconSize)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(10.dp))
-
-                Text(
-                    text = feature.getLocalizedTitle(language),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                    letterSpacing = 0.1.sp,
-                    color = colors.TextPrimary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = monoColor,
+                    modifier = Modifier.size(HomeDesignTokens.QuickActionIconSize)
                 )
             }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Text(
+                text = feature.getLocalizedTitle(language),
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
+                letterSpacing = 0.1.sp,
+                color = colors.TextPrimary,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
@@ -853,7 +851,9 @@ private fun SnapshotCard(
                     fontWeight = FontWeight.Medium,
                     fontSize = homeLabelSize(com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, language, nepaliScale = 1.2f),
                     letterSpacing = homeLabelSpacing(1.5.sp, language),
-                    color = colors.TextMuted
+                    color = colors.TextMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
