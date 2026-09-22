@@ -226,7 +226,7 @@ private fun AshtamangalaModeDisclosure(mode: AshtamangalaMode) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            Text(modifier = Modifier.weight(1f, fill = false), 
                 text = stringResource(StringKey.SETTINGS_ASHTAMANGALA_MODE),
                 style = MaterialTheme.typography.bodySmall,
                 color = AppTheme.TextSecondary
@@ -919,7 +919,9 @@ private fun YesNoProbabilityCard(probability: YesNoProbability) {
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Medium,
-                        color = confidenceColor
+                        color = confidenceColor,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -1071,7 +1073,7 @@ private fun InfoRow(label: String, value: String) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(
+        Text(modifier = Modifier.weight(1f, fill = false), 
             text = label,
             style = MaterialTheme.typography.bodySmall,
             color = AppTheme.TextMuted
@@ -1105,7 +1107,9 @@ private fun IndicationBadge(indication: IndicationStrength) {
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Medium,
-            color = color
+            color = color,
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
@@ -1341,7 +1345,7 @@ private fun PositionCard(position: PositionResult, isDominant: Boolean) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
+                Row(modifier = Modifier.weight(1f, fill = false), 
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -1367,12 +1371,16 @@ private fun PositionCard(position: PositionResult, isDominant: Boolean) {
                             text = position.deity,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = position.direction,
                             style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -1387,7 +1395,9 @@ private fun PositionCard(position: PositionResult, isDominant: Boolean) {
                             text = if (position.isActive) stringResource(StringKeyAshtamangala.ACTIVE) else stringResource(StringKeyAshtamangala.INACTIVE),
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (position.isActive) AppTheme.SuccessColor else AppTheme.TextMuted
+                            color = if (position.isActive) AppTheme.SuccessColor else AppTheme.TextMuted,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                     if (isDominant) {
@@ -1493,7 +1503,7 @@ private fun TimingTab(reading: AshtamangalaReading) {
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(
+                            Text(modifier = Modifier.weight(1f, fill = false), 
                                 text = stringResource(StringKeyAshtamangala.TIME_BEST_DAY),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = AppTheme.TextMuted
@@ -1513,7 +1523,7 @@ private fun TimingTab(reading: AshtamangalaReading) {
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(
+                            Text(modifier = Modifier.weight(1f, fill = false), 
                                 text = stringResource(StringKeyAshtamangala.TIME_AVOID_DAY),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = AppTheme.TextMuted
@@ -1532,7 +1542,7 @@ private fun TimingTab(reading: AshtamangalaReading) {
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(
+                            Text(modifier = Modifier.weight(1f, fill = false), 
                                 text = stringResource(StringKeyAshtamangala.TITHI_SUGGESTION),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = AppTheme.TextMuted

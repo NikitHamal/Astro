@@ -331,7 +331,9 @@ private fun VimsottariAboutTab(timeline: DashaCalculator.DashaTimeline) {
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                                     fontFamily = SpaceGroteskFamily,
                                     fontSize = NeoVedicFontSizes.S11,
-                                    color = AppTheme.TextSecondary
+                                    color = AppTheme.TextSecondary,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -419,7 +421,9 @@ private fun VimsottariAboutTab(timeline: DashaCalculator.DashaTimeline) {
                                 fontFamily = SpaceGroteskFamily,
                                 fontSize = NeoVedicFontSizes.S12,
                                 color = AppTheme.AccentPrimary,
-                                fontWeight = FontWeight.Medium
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -533,7 +537,7 @@ private fun ActiveLevelRow(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            Text(modifier = Modifier.weight(1f, fill = false), 
                 text = label.uppercase(),
                 fontFamily = SpaceGroteskFamily,
                 fontSize = NeoVedicFontSizes.S10,
@@ -739,7 +743,9 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
                                             fontFamily = SpaceGroteskFamily,
                                             fontSize = NeoVedicFontSizes.S9,
                                             fontWeight = FontWeight.Bold,
-                                            color = AppTheme.AccentPrimary
+                                            color = AppTheme.AccentPrimary,
+                                            maxLines = 1,
+                                            softWrap = false
                                         )
                                     }
                                 }
@@ -804,7 +810,7 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text(
+                                        Text(modifier = Modifier.weight(1f, fill = false), 
                                             text = antardasha.planet.getLocalizedName(language),
                                             fontFamily = PoppinsFontFamily,
                                             fontSize = NeoVedicFontSizes.S14,
@@ -867,7 +873,9 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
                                                                 fontFamily = SpaceGroteskFamily,
                                                                 fontSize = 8.sp,
                                                                 fontWeight = FontWeight.Bold,
-                                                                color = AppTheme.AccentGold
+                                                                color = AppTheme.AccentGold,
+                                                                maxLines = 1,
+                                                                softWrap = false
                                                             )
                                                         }
                                                     }
@@ -975,7 +983,7 @@ private fun PeriodInterpretationCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                 Text(
+                 Text(modifier = Modifier.weight(1f, fill = false), 
                     text = title.uppercase(),
                     fontFamily = SpaceGroteskFamily,
                     fontSize = NeoVedicFontSizes.S10,
@@ -993,7 +1001,9 @@ private fun PeriodInterpretationCard(
                         fontFamily = SpaceGroteskFamily,
                         fontSize = NeoVedicFontSizes.S10,
                         fontWeight = FontWeight.Medium,
-                        color = color
+                        color = color,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }

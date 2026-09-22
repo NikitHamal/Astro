@@ -1,5 +1,6 @@
 package com.jyotish.sakha.ui.components.dialogs
 
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
@@ -132,7 +133,7 @@ private fun PlanetDialogHeader(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
                         .size(48.dp)
@@ -154,12 +155,16 @@ private fun PlanetDialogHeader(
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S22,
                         fontWeight = FontWeight.Bold,
                         color = DialogColors.TextPrimary,
-                        fontFamily = CinzelDecorativeFamily
+                        fontFamily = CinzelDecorativeFamily,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = "${planetPosition.sign.getLocalizedName(LocalLanguage.current)} • ${stringResource(StringKeyAnalysis.HOUSE)} ${planetPosition.house}",
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        color = DialogColors.TextSecondary
+                        color = DialogColors.TextSecondary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -199,7 +204,7 @@ private fun ShadbalaCard(shadbala: PlanetaryShadbala) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(
+                    Text(modifier = Modifier.weight(1f, fill = false), 
                         text = stringResource(StringKeyAnalysis.DIALOG_OVERALL, String.format("%.2f", shadbala.totalRupas), String.format("%.2f", shadbala.requiredRupas)),
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
                         fontWeight = FontWeight.SemiBold,

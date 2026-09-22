@@ -272,7 +272,7 @@ fun TimezonePickerDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
+                    Text(modifier = Modifier.weight(1f, fill = false), 
                         text = if (language == Language.NEPALI) {
                                     stringResource(StringKeyUIExtra.TIMEZONES_COUNT_FMT, com.jyotish.sakha.core.common.BikramSambatConverter.toNepaliNumerals(filteredTimezones.size))
                         } else {
@@ -314,7 +314,9 @@ fun TimezonePickerDialog(
                                 modifier = Modifier.padding(
                                     horizontal = NeoVedicTokens.SectionHorizontalPadding,
                                     vertical = NeoVedicTokens.SpaceXS
-                                )
+                                ),
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -345,7 +347,9 @@ fun TimezonePickerDialog(
                                     modifier = Modifier.padding(
                                         horizontal = NeoVedicTokens.SectionHorizontalPadding,
                                         vertical = NeoVedicTokens.SpaceSM
-                                    )
+                                    ),
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -397,7 +401,7 @@ private fun TimezoneDialogHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
+        Row(modifier = Modifier.weight(1f, fill = false), 
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(

@@ -716,7 +716,9 @@ private fun CurrentMuhurtaCard(muhurta: MuhurtaDetails) {
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
                         fontWeight = FontWeight.Medium,
                         color = choghadiyaColor,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
 
@@ -1060,7 +1062,9 @@ private fun InauspiciousPeriodRow(
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -1250,7 +1254,9 @@ private fun ChoghadiyaRow(
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -1960,7 +1966,7 @@ private fun ResultsHeader(count: Int) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
+        Text(modifier = Modifier.weight(1f, fill = false), 
             stringResource(StringKeyMatch.MUHURTA_RESULTS_TITLE),
             fontFamily = CinzelDecorativeFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
@@ -1977,7 +1983,9 @@ private fun ResultsHeader(count: Int) {
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 fontWeight = FontWeight.Medium,
                 color = AppTheme.SuccessColor,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                maxLines = 1,
+                softWrap = false
             )
         }
     }

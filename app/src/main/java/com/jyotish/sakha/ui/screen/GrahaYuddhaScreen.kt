@@ -420,7 +420,9 @@ private fun ImpactAssessmentCard(analysis: GrahaYuddhaAnalysis) {
                         fontFamily = SpaceGroteskFamily,
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         fontWeight = FontWeight.Medium,
-                        color = impactColor
+                        color = impactColor,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -483,7 +485,9 @@ private fun PlanetChip(planet: com.jyotish.sakha.core.model.Planet, isWinner: Bo
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             fontFamily = SpaceGroteskFamily,
             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-            color = color
+            color = color,
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
@@ -745,7 +749,7 @@ private fun WarCardHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
+        Row(modifier = Modifier.weight(1f, fill = false), 
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -780,7 +784,9 @@ private fun WarCardHeader(
                 Text(
                     text = stringResource(StringKeyDosha.GRAHA_VS),
                     style = MaterialTheme.typography.labelSmall,
-                    color = AppTheme.TextMuted
+                    color = AppTheme.TextMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
@@ -814,7 +820,9 @@ private fun WarCardHeader(
                 fontFamily = SpaceGroteskFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                 fontWeight = FontWeight.SemiBold,
-                color = intensityColor
+                color = intensityColor,
+                maxLines = 1,
+                softWrap = false
             )
         }
     }

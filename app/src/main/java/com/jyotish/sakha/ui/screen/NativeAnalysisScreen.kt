@@ -532,7 +532,7 @@ private fun KeyStrengthsCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
+                    Row(modifier = Modifier.weight(1f, fill = false), 
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -554,7 +554,9 @@ private fun KeyStrengthsCard(
                                 fontFamily = SpaceGroteskFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                                 color = AppTheme.TextMuted,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -606,7 +608,7 @@ private fun KeyChallengesCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
+                    Row(modifier = Modifier.weight(1f, fill = false), 
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -628,7 +630,9 @@ private fun KeyChallengesCard(
                                 fontFamily = SpaceGroteskFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                                 color = AppTheme.TextMuted,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -2464,7 +2468,9 @@ private fun PlanetsInHouseCard(houseNumber: Int, planets: List<String>, color: C
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             fontWeight = FontWeight.Medium,
                             color = color,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
@@ -2832,7 +2838,9 @@ private fun JyotishAshtakavargaCard(houseName: String, bindus: Int, language: La
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                     fontWeight = FontWeight.Bold,
                     color = strengthColor,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }

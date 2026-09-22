@@ -652,7 +652,7 @@ private fun TransitCard(transit: GocharaVedhaCalculator.PlanetTransitVedha) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
+                Row(modifier = Modifier.weight(1f, fill = false), 
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -677,13 +677,17 @@ private fun TransitCard(transit: GocharaVedhaCalculator.PlanetTransitVedha) {
                             fontFamily = CinzelDecorativeFamily,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = "in ${transit.transitSign.getLocalizedName(language)} (${transit.houseFromMoon}H from Moon)",
                             fontFamily = PoppinsFontFamily,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -702,7 +706,9 @@ private fun TransitCard(transit: GocharaVedhaCalculator.PlanetTransitVedha) {
                             fontWeight = FontWeight.SemiBold,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = getEffectivenessColor(transit.effectiveStrength),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                     Icon(
@@ -743,7 +749,9 @@ private fun TransitCard(transit: GocharaVedhaCalculator.PlanetTransitVedha) {
                             fontWeight = FontWeight.Bold,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                             color = AppTheme.ErrorColor,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
@@ -928,7 +936,9 @@ private fun VedhaInteractionCard(vedha: GocharaVedhaCalculator.VedhaInteraction)
                         fontWeight = FontWeight.SemiBold,
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                         color = getVedhaSeverityColor(vedha.severity),
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }

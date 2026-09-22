@@ -739,7 +739,7 @@ private fun PrashnaInstructionsCard() {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Outlined.Info,
                         contentDescription = null,
@@ -1057,7 +1057,9 @@ private fun ConfidenceBadge(confidence: Int) {
                 style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Medium,
             color = color,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
@@ -1074,7 +1076,9 @@ private fun CertaintyBadge(certainty: CertaintyLevel) {
                 style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Medium,
             color = AppTheme.InfoColor,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
@@ -1120,7 +1124,7 @@ private fun ScoreIndicator(score: Int) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
+            Text(modifier = Modifier.weight(1f, fill = false), 
                 stringResource(StringKeyAnalysis.PRASHNA_UNFAVORABLE),
                 fontFamily = SpaceGroteskFamily,
                 style = MaterialTheme.typography.labelSmall,
@@ -1283,7 +1287,9 @@ private fun MoonAnalysisCard(moonAnalysis: MoonAnalysis) {
                 style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Medium,
                         color = strengthColor,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }

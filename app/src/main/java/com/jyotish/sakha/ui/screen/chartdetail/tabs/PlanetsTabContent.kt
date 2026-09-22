@@ -1,5 +1,6 @@
 ﻿package com.jyotish.sakha.ui.screen.chartdetail.tabs
 
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
@@ -427,7 +428,7 @@ private fun PlanetCardHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
             PlanetSymbolBadge(
                 symbol = position.planet.localizedAbbr(),
                 color = planetColor
@@ -438,12 +439,16 @@ private fun PlanetCardHeader(
                     text = position.planet.localizedName(),
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
                     fontWeight = FontWeight.SemiBold,
-                    color = ChartDetailColors.TextPrimary
+                    color = ChartDetailColors.TextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = "${position.sign.localizedName()} \u2022 ${stringResource(StringKey.CHART_HOUSE)} ${position.house.localized()}",
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = ChartDetailColors.TextSecondary
+                    color = ChartDetailColors.TextSecondary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -539,7 +544,7 @@ private fun ShadbalaProgressSection(shadbala: PlanetaryShadbala) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
+            Text(modifier = Modifier.weight(1f, fill = false), 
                 text = stringResource(StringKeyAnalysis.PLANETS_SHADBALA),
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = ChartDetailColors.TextSecondary

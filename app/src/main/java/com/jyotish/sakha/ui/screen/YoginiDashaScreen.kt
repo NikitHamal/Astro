@@ -551,7 +551,7 @@ private fun ActiveYoginiLevelRow(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            Text(modifier = Modifier.weight(1f, fill = false), 
                 text = label.uppercase(),
                 fontFamily = SpaceGroteskFamily,
                 fontSize = NeoVedicFontSizes.S10,
@@ -1047,7 +1047,9 @@ private fun YoginiMahadashaCard(
                                             fontWeight = FontWeight.Bold,
                                             fontFamily = SpaceGroteskFamily,
                                             color = yoginiColor,
-                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                                            maxLines = 1,
+                                            softWrap = false
                                         )
                                     }
                                 }
@@ -1234,7 +1236,7 @@ private fun YoginiDetailCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(52.dp)
@@ -1257,7 +1259,9 @@ private fun YoginiDetailCard(
                             fontSize = NeoVedicFontSizes.S16,
                             fontWeight = FontWeight.Bold,
                             fontFamily = CinzelDecorativeFamily,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1278,7 +1282,9 @@ private fun YoginiDetailCard(
                                     fontWeight = FontWeight.Bold,
                                     color = natureColor,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                    fontFamily = SpaceGroteskFamily
+                                    fontFamily = SpaceGroteskFamily,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -1369,7 +1375,7 @@ private fun AboutYoginiDashaCard() {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(42.dp)
@@ -1569,7 +1575,9 @@ private fun YoginiDashaErrorContent(
                 Text(
                     text = stringResource(StringKey.BTN_TRY_AGAIN),
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
@@ -1624,7 +1632,9 @@ private fun YoginiDashaEmptyContent(onBack: () -> Unit) {
                 Text(
                     text = stringResource(StringKey.BTN_GO_BACK),
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }

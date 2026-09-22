@@ -727,7 +727,9 @@ private fun DateSystemToggle(
                     fontWeight = if (!useBSPicker) FontWeight.SemiBold else FontWeight.Normal,
                     fontFamily = SpaceGroteskFamily,
                     color = if (!useBSPicker) colors.ButtonText else colors.TextSecondary,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
 
@@ -743,7 +745,9 @@ private fun DateSystemToggle(
                     fontWeight = if (useBSPicker) FontWeight.SemiBold else FontWeight.Normal,
                     fontFamily = SpaceGroteskFamily,
                     color = if (useBSPicker) colors.ButtonText else colors.TextSecondary,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }

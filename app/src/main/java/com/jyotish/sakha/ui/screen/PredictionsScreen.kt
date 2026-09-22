@@ -584,7 +584,9 @@ private fun KarmicPatternsCard(patterns: List<KarmicPatternView>) {
                             color = AppTheme.AccentGold,
                             fontFamily = SpaceGroteskFamily,
                             fontWeight = FontWeight.Bold,
-                            style = MaterialTheme.typography.labelLarge
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                     Spacer(modifier = Modifier.width(12.dp))
@@ -629,7 +631,7 @@ private fun CurrentPeriodCard(period: CurrentPeriodAnalysis) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Outlined.Schedule,
                         contentDescription = null,
@@ -737,7 +739,7 @@ private fun TransitHighlightChip(transit: TransitHighlight) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     transit.planet.symbol,
                     fontFamily = CinzelDecorativeFamily,
                     style = MaterialTheme.typography.titleMedium,
@@ -824,7 +826,7 @@ private fun YogaItem(yoga: ActiveYoga) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     yoga.name,
                     fontFamily = PoppinsFontFamily,
                     style = MaterialTheme.typography.bodyLarge,

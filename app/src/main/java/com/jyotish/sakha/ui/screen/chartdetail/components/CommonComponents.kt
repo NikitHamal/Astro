@@ -62,7 +62,7 @@ fun InfoRow(
             .padding(vertical = NeoVedicTokens.SpaceXXS),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(
+        Text(modifier = Modifier.weight(1f, fill = false), 
             text = label,
             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
             color = ChartDetailColors.TextMuted
@@ -161,7 +161,9 @@ fun ConditionChip(
             modifier = Modifier.padding(
                 horizontal = NeoVedicTokens.SpaceXS,
                 vertical = NeoVedicTokens.SpaceXXS
-            )
+            ),
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
@@ -228,7 +230,7 @@ fun ExpandableSectionCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         icon,
                         contentDescription = null,

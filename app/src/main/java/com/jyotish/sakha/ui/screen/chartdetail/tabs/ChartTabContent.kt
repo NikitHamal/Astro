@@ -394,7 +394,9 @@ private fun MainChartCard(
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             color = ChartDetailColors.TextPrimary,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
@@ -552,7 +554,7 @@ private fun BirthDetailsCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Outlined.Info,
                         contentDescription = null,
@@ -829,7 +831,7 @@ private fun AscendantRow(chart: VedicChart) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            Text(modifier = Modifier.weight(1f, fill = false), 
                 text = stringResource(StringKeyAnalysis.CHART_ASCENDANT_LAGNA),
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 fontWeight = FontWeight.Medium,
@@ -891,7 +893,9 @@ private fun ClickablePlanetPositionRow(
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = ChartDetailColors.WarningColor,
-                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -947,7 +951,7 @@ private fun HouseCuspsCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Outlined.Home,
                         contentDescription = null,
@@ -1024,7 +1028,7 @@ private fun HouseCuspItem(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            Text(modifier = Modifier.weight(1f, fill = false), 
                 text = "H$houseNumber",
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 fontWeight = FontWeight.Bold,
@@ -1071,7 +1075,7 @@ private fun AstronomicalDataCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Outlined.Info,
                         contentDescription = null,
@@ -1118,7 +1122,7 @@ private fun InfoRow(label: String, value: String) {
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(
+        Text(modifier = Modifier.weight(1f, fill = false), 
             text = label,
             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
             color = ChartDetailColors.TextMuted,

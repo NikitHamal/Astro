@@ -409,7 +409,7 @@ private fun HeroDashaCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
+                    Text(modifier = Modifier.weight(1f, fill = false), 
                         text = homeLabelText(stringResource(StringKey.CURRENT_MAHA_DASHA), language),
                         fontFamily = homeLabelFont(language),
                         fontWeight = FontWeight.Medium,
@@ -508,7 +508,7 @@ private fun HeroDashaCard(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(
+                        Text(modifier = Modifier.weight(1f, fill = false), 
                             text = currentDasha.startDate.format(homeMonthYearFormatter(language)),
                             fontFamily = SpaceGroteskFamily,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,

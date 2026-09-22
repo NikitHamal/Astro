@@ -294,7 +294,7 @@ private fun OverallDispositionCard(analysis: IshtaKashtaPhalaCalculator.IshtaKas
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     text = stringResource(StringKeyDosha.ISHTA_KASHTA_ISHTA).uppercase(),
                     fontFamily = SpaceGroteskFamily,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
@@ -334,7 +334,7 @@ private fun OverallDispositionCard(analysis: IshtaKashtaPhalaCalculator.IshtaKas
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     text = String.format("%.1f", analysis.overallIshtaScore),
                     fontFamily = SpaceGroteskFamily,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
@@ -548,7 +548,7 @@ private fun PlanetPhalaCard(phala: IshtaKashtaPhalaCalculator.PlanetaryPhala) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
+                Row(modifier = Modifier.weight(1f, fill = false), 
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -588,7 +588,9 @@ private fun PlanetPhalaCard(phala: IshtaKashtaPhalaCalculator.PlanetaryPhala) {
                                         fontFamily = SpaceGroteskFamily,
                                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                                         color = AppTheme.SuccessColor,
-                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
                             }
@@ -602,7 +604,9 @@ private fun PlanetPhalaCard(phala: IshtaKashtaPhalaCalculator.PlanetaryPhala) {
                                         fontFamily = SpaceGroteskFamily,
                                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                                         color = AppTheme.ErrorColor,
-                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
                             }
@@ -616,7 +620,9 @@ private fun PlanetPhalaCard(phala: IshtaKashtaPhalaCalculator.PlanetaryPhala) {
                                         fontFamily = SpaceGroteskFamily,
                                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                                         color = AppTheme.AccentPrimary,
-                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
                             }
@@ -625,7 +631,9 @@ private fun PlanetPhalaCard(phala: IshtaKashtaPhalaCalculator.PlanetaryPhala) {
                             text = "${phala.sign.getLocalizedName(language)} \u2022 H${phala.house}",
                             fontFamily = PoppinsFontFamily,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -643,7 +651,9 @@ private fun PlanetPhalaCard(phala: IshtaKashtaPhalaCalculator.PlanetaryPhala) {
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             fontWeight = FontWeight.SemiBold,
                             color = categoryColor,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                     Icon(
@@ -786,7 +796,9 @@ private fun PlanetPhalaCard(phala: IshtaKashtaPhalaCalculator.PlanetaryPhala) {
                                         fontFamily = PoppinsFontFamily,
                                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                                         color = categoryColor,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
                             }
@@ -895,7 +907,9 @@ private fun LifeAreaImpactRow(impact: IshtaKashtaPhalaCalculator.LifeAreaImpact)
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             fontWeight = FontWeight.SemiBold,
                             color = scoreColor,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                     Icon(
@@ -1027,7 +1041,7 @@ private fun PeriodPredictionCard(period: IshtaKashtaPhalaCalculator.PhalaPeriod)
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
+                Row(modifier = Modifier.weight(1f, fill = false), 
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -1043,13 +1057,17 @@ private fun PeriodPredictionCard(period: IshtaKashtaPhalaCalculator.PhalaPeriod)
                             fontFamily = PoppinsFontFamily,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
                             fontWeight = FontWeight.Medium,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = period.overallTendency.uppercase(),
                             fontFamily = SpaceGroteskFamily,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }

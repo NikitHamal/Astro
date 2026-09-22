@@ -315,7 +315,7 @@ private fun ChartSelectionSection(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     stringResource(StringKeyDosha.SYNASTRY_SELECT_CHARTS),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -1152,7 +1152,7 @@ private fun PracticalMetricRow(label: String, score: Double) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
+            Text(modifier = Modifier.weight(1f, fill = false), 
                 text = label,
                 style = MaterialTheme.typography.bodySmall,
                 color = AppTheme.TextSecondary

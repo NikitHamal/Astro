@@ -634,7 +634,7 @@ private fun PlanetSthanaBalaCard(planetBala: SthanaBalaCalculator.PlanetSthanaBa
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
+                Row(modifier = Modifier.weight(1f, fill = false), 
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -658,13 +658,17 @@ private fun PlanetSthanaBalaCard(planetBala: SthanaBalaCalculator.PlanetSthanaBa
                             fontFamily = CinzelDecorativeFamily,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
                             fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = "${planetBala.strengthRating} \u2022 ${planetBala.ucchaBala.dignityType.displayName}",
                             fontFamily = PoppinsFontFamily,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
-                            color = scoreColor
+                            color = scoreColor,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -738,7 +742,7 @@ private fun ComponentBreakdownRow(name: String, value: Double, max: Double) {
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(
+        Text(modifier = Modifier.weight(1f, fill = false), 
             text = name,
             fontFamily = PoppinsFontFamily,
             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,

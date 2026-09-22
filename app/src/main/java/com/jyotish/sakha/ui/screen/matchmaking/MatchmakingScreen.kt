@@ -367,7 +367,7 @@ private fun EnhancedProfileSelectionSection(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     stringResource(StringKeyMatch.MATCH_SELECT_PROFILES),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -885,7 +885,9 @@ private fun EnhancedGunaScoreBar(guna: GunaAnalysis) {
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     color = if (guna.isPositive) AppTheme.SuccessColor else AppTheme.WarningColor,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
@@ -1181,7 +1183,9 @@ private fun AnimatedGunaCard(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = if (guna.isPositive) AppTheme.SuccessColor else AppTheme.WarningColor,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -1361,7 +1365,7 @@ private fun EnhancedManglikPersonCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(40.dp)
@@ -1383,7 +1387,9 @@ private fun EnhancedManglikPersonCard(
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = accentColor,
-                            fontFamily = CinzelDecorativeFamily
+                            fontFamily = CinzelDecorativeFamily,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         if (analysis.marsHouse > 0) {
                             Text(
@@ -1405,7 +1411,9 @@ private fun EnhancedManglikPersonCard(
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = getManglikSeverityColor(analysis.effectiveDosha),
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -1487,7 +1495,7 @@ private fun NadiDoshaCard(result: MatchmakingResult) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Outlined.Bloodtype,
                         contentDescription = null,
@@ -1501,13 +1509,17 @@ private fun NadiDoshaCard(result: MatchmakingResult) {
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = AppTheme.TextPrimary,
-                            fontFamily = CinzelDecorativeFamily
+                            fontFamily = CinzelDecorativeFamily,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             stringResource(StringKeyMatch.MATCH_HEALTH_PROGENY),
                             style = MaterialTheme.typography.bodySmall,
                             color = AppTheme.TextMuted,
-                            fontFamily = PoppinsFontFamily
+                            fontFamily = PoppinsFontFamily,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -1521,7 +1533,9 @@ private fun NadiDoshaCard(result: MatchmakingResult) {
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = if (hasNadiDosha) AppTheme.ErrorColor else AppTheme.SuccessColor,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -1593,7 +1607,7 @@ private fun BhakootDoshaCard(result: MatchmakingResult) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Outlined.CurrencyExchange,
                         contentDescription = null,
@@ -1607,13 +1621,17 @@ private fun BhakootDoshaCard(result: MatchmakingResult) {
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = AppTheme.TextPrimary,
-                            fontFamily = CinzelDecorativeFamily
+                            fontFamily = CinzelDecorativeFamily,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             stringResource(StringKeyMatch.MATCH_FINANCIAL_HARMONY),
                             style = MaterialTheme.typography.bodySmall,
                             color = AppTheme.TextMuted,
-                            fontFamily = PoppinsFontFamily
+                            fontFamily = PoppinsFontFamily,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -1627,7 +1645,9 @@ private fun BhakootDoshaCard(result: MatchmakingResult) {
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = if (hasBhakootDosha) AppTheme.WarningColor else AppTheme.SuccessColor,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -1764,7 +1784,7 @@ private fun RajjuAnalysisCard(result: MatchmakingResult) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Outlined.Link,
                         contentDescription = null,
@@ -1778,13 +1798,17 @@ private fun RajjuAnalysisCard(result: MatchmakingResult) {
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = AppTheme.TextPrimary,
-                            fontFamily = CinzelDecorativeFamily
+                            fontFamily = CinzelDecorativeFamily,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             stringResource(StringKeyMatch.MATCH_LONGEVITY),
                             style = MaterialTheme.typography.bodySmall,
                             color = AppTheme.TextMuted,
-                            fontFamily = PoppinsFontFamily
+                            fontFamily = PoppinsFontFamily,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -1798,7 +1822,9 @@ private fun RajjuAnalysisCard(result: MatchmakingResult) {
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = if (hasRajjuDosha) AppTheme.ErrorColor else AppTheme.SuccessColor,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -1834,7 +1860,7 @@ private fun VedhaAnalysisCard(result: MatchmakingResult) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Outlined.Block,
                         contentDescription = null,
@@ -1848,13 +1874,17 @@ private fun VedhaAnalysisCard(result: MatchmakingResult) {
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = AppTheme.TextPrimary,
-                            fontFamily = CinzelDecorativeFamily
+                            fontFamily = CinzelDecorativeFamily,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             stringResource(StringKeyMatch.MATCH_OBSTRUCTION_CHECK),
                             style = MaterialTheme.typography.bodySmall,
                             color = AppTheme.TextMuted,
-                            fontFamily = PoppinsFontFamily
+                            fontFamily = PoppinsFontFamily,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -1868,7 +1898,9 @@ private fun VedhaAnalysisCard(result: MatchmakingResult) {
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = if (hasVedha) AppTheme.WarningColor else AppTheme.SuccessColor,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }

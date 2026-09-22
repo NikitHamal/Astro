@@ -1,5 +1,6 @@
 ﻿package com.jyotish.sakha.ui.screen.chartdetail.tabs
 
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -400,7 +401,9 @@ private fun PanchangaElement(
                 fontWeight = FontWeight.SemiBold,
                 color = color,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                maxLines = 1,
+                softWrap = false
             )
         }
     }
@@ -680,7 +683,9 @@ private fun ExpandableDetailCard(
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             fontWeight = FontWeight.Medium,
                             color = iconColor,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                     Spacer(modifier = Modifier.width(8.dp))
@@ -731,7 +736,9 @@ private fun QualityBadge(quality: Quality) {
             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S9,
             fontWeight = FontWeight.Medium,
             color = color,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
@@ -749,7 +756,7 @@ private fun DetailRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
+        Text(modifier = Modifier.weight(1f, fill = false), 
             text = label,
             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
             color = ChartDetailColors.TextMuted
@@ -776,7 +783,7 @@ private fun ProgressRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
+        Text(modifier = Modifier.weight(1f, fill = false), 
             text = label,
             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
             color = ChartDetailColors.TextMuted
@@ -907,7 +914,7 @@ private fun PanchangaInfoCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Outlined.Info,
                         contentDescription = null,
@@ -920,12 +927,16 @@ private fun PanchangaInfoCard(
                             text = stringResource(StringKeyAnalysis.PANCHANGA_ABOUT),
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
                             fontWeight = FontWeight.SemiBold,
-                            color = ChartDetailColors.TextPrimary
+                            color = ChartDetailColors.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = stringResource(StringKeyAnalysis.PANCHANGA_ABOUT_SUBTITLE),
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
-                            color = ChartDetailColors.TextMuted
+                            color = ChartDetailColors.TextMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }

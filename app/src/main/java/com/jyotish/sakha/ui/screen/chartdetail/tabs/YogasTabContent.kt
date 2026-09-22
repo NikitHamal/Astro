@@ -249,7 +249,7 @@ private fun OverallStrengthBar(strength: Double, language: Language) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
+            Text(modifier = Modifier.weight(1f, fill = false), 
                 text = stringResource(StringKey.YOGA_OVERALL_STRENGTH),
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 color = ChartDetailColors.TextSecondary
@@ -293,7 +293,7 @@ private fun TopYogasSection(topYogas: List<Yoga>, language: Language) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         if (yoga.isAuspicious) Icons.Outlined.CheckCircle else Icons.Outlined.Warning,
                         contentDescription = null,
@@ -495,7 +495,9 @@ private fun YogaCard(
                                     text = planet.getLocalizedName(language),
                                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
                                     color = ChartDetailColors.getPlanetColor(planet),
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -509,7 +511,9 @@ private fun YogaCard(
                                     text = "${stringResource(StringKey.YOGA_HOUSE_PREFIX)}${formatNumber(house, language)}",
                                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
                                     color = ChartDetailColors.AccentPurple,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -599,7 +603,9 @@ private fun YogaStrengthBadge(strength: Double, language: Language) {
             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
             fontWeight = FontWeight.Bold,
             color = color,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            maxLines = 1,
+            softWrap = false
         )
     }
 }

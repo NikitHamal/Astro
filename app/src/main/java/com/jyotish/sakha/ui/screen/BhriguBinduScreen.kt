@@ -904,7 +904,7 @@ private fun BBDetailRow(label: String, value: String) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(
+        Text(modifier = Modifier.weight(1f, fill = false), 
             label,
             style = MaterialTheme.typography.bodyMedium,
             color = AppTheme.TextMuted
@@ -925,7 +925,7 @@ private fun PlanetLordRow(label: String, planet: Planet, language: Language) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
+        Text(modifier = Modifier.weight(1f, fill = false), 
             label,
             style = MaterialTheme.typography.bodyMedium,
             color = AppTheme.TextMuted
@@ -1155,7 +1155,9 @@ private fun LifeAreaCard(
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Medium,
                             color = getAreaInfluenceColor(lifeAreaInfluence.influence),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
 
@@ -1255,7 +1257,7 @@ private fun TransitCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(36.dp)
@@ -1275,12 +1277,16 @@ private fun TransitCard(
                             transit.planet.getLocalizedName(language),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             String.format("%.2f\u00B0 from BB", transit.distanceFromBB),
                             style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -1295,7 +1301,9 @@ private fun TransitCard(
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = AppTheme.AccentGold,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
@@ -1408,7 +1416,7 @@ private fun RemedyCard(remedy: BhriguBinduCalculator.RemedialMeasure) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     remedy.category.name.replace("_", " "),
                     style = MaterialTheme.typography.labelSmall,
                     color = AppTheme.TextMuted
@@ -1421,7 +1429,9 @@ private fun RemedyCard(remedy: BhriguBinduCalculator.RemedialMeasure) {
                         remedy.priority.name,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                         style = MaterialTheme.typography.labelSmall,
-                        color = priorityColor
+                        color = priorityColor,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }

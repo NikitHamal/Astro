@@ -472,7 +472,7 @@ private fun ConditionDetailsCard(result: AshtottariDashaResult) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     text = stringResource(StringKeyDosha.BIRTH_NAKSHATRA),
                     fontFamily = PoppinsFontFamily,
                     color = AppTheme.TextMuted,
@@ -495,7 +495,7 @@ private fun ConditionDetailsCard(result: AshtottariDashaResult) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     text = stringResource(StringKeyDosha.ASHTOTTARI_STARTING_LORD),
                     fontFamily = PoppinsFontFamily,
                     color = AppTheme.TextMuted,
@@ -518,7 +518,7 @@ private fun ConditionDetailsCard(result: AshtottariDashaResult) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     text = stringResource(StringKeyDosha.ASHTOTTARI_BALANCE),
                     fontFamily = PoppinsFontFamily,
                     color = AppTheme.TextMuted,
@@ -627,7 +627,9 @@ private fun CurrentPeriodCard(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                 fontFamily = SpaceGroteskFamily,
                                 color = AppTheme.TextSecondary,
-                                fontSize = NeoVedicFontSizes.S11
+                                fontSize = NeoVedicFontSizes.S11,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -683,7 +685,7 @@ private fun CurrentPeriodCard(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(
+                    Text(modifier = Modifier.weight(1f, fill = false), 
                         text = stringResource(StringKey.DASHA_PROGRESS),
                         fontFamily = SpaceGroteskFamily,
                         color = AppTheme.TextMuted,
@@ -734,7 +736,9 @@ private fun RelationshipChip(relationship: PlanetRelationship) {
             fontFamily = SpaceGroteskFamily,
             fontSize = NeoVedicFontSizes.S10,
             fontWeight = FontWeight.Bold,
-            letterSpacing = 0.5.sp
+            letterSpacing = 0.5.sp,
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
@@ -885,7 +889,7 @@ private fun MahadashaTimelineCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     // Planet indicator
                     Box(
                         modifier = Modifier
@@ -928,7 +932,9 @@ private fun MahadashaTimelineCard(
                                         color = AppTheme.SuccessColor,
                                         fontFamily = SpaceGroteskFamily,
                                         fontSize = NeoVedicFontSizes.S9,
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
                             }
@@ -937,7 +943,9 @@ private fun MahadashaTimelineCard(
                             text = "${String.format("%.1f", mahadasha.actualYears)} ${stringResource(StringKey.YEARS)}",
                             fontFamily = SpaceGroteskFamily,
                             color = AppTheme.TextMuted,
-                            fontSize = NeoVedicFontSizes.S11
+                            fontSize = NeoVedicFontSizes.S11,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -1039,7 +1047,7 @@ private fun AntardashaRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
                     .size(8.dp)
@@ -1109,7 +1117,9 @@ private fun InterpretationContent(result: AshtottariDashaResult) {
                                         color = AppTheme.AccentPrimary,
                                         fontFamily = SpaceGroteskFamily,
                                         fontSize = NeoVedicFontSizes.S13,
-                                        fontWeight = FontWeight.Medium
+                                        fontWeight = FontWeight.Medium,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
                             }

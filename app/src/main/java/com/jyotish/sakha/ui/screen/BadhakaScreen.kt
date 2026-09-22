@@ -297,7 +297,9 @@ private fun BadhakaSthanaCard(analysis: BadhakaCalculator.BadhakaAnalysis) {
                         fontSize = 12.sp,
                         fontFamily = SpaceGroteskFamily,
                         color = modalityColor,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
                 Text(
@@ -546,7 +548,7 @@ private fun BadhakaPlanetCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
+                Row(modifier = Modifier.weight(1f, fill = false), 
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -569,13 +571,17 @@ private fun BadhakaPlanetCard(
                             fontSize = 16.sp,
                             fontFamily = CinzelDecorativeFamily,
                             fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = badhaka.position.sign.getLocalizedName(language) + stringResource(StringKeyUIExtra.BULLET_SPACE) + stringResource(StringKeyUIExtra.HOUSE_PREFIX_SHORT) + badhaka.position.house,
                             fontSize = 12.sp,
                             fontFamily = PoppinsFontFamily,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -593,7 +599,9 @@ private fun BadhakaPlanetCard(
                             fontFamily = SpaceGroteskFamily,
                             fontWeight = FontWeight.SemiBold,
                             color = severityColor,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                     Icon(
@@ -624,7 +632,9 @@ private fun BadhakaPlanetCard(
                                 fontSize = 10.sp,
                                 fontFamily = SpaceGroteskFamily,
                                 color = AppTheme.ErrorColor,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -774,7 +784,7 @@ private fun ObstacleAreaRow(area: BadhakaCalculator.AffectedLifeArea) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     text = area.area,
                     fontSize = 14.sp,
                     fontFamily = PoppinsFontFamily,
@@ -791,7 +801,9 @@ private fun ObstacleAreaRow(area: BadhakaCalculator.AffectedLifeArea) {
                         fontFamily = SpaceGroteskFamily,
                         fontWeight = FontWeight.SemiBold,
                         color = areaColor,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -941,7 +953,9 @@ private fun BadhakaDashaPeriodRow(period: BadhakaCalculator.BadhakaDashaPeriod) 
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
                     color = riskColor,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
@@ -1029,7 +1043,9 @@ private fun BadhakaRemedyCard(remedy: BadhakaCalculator.BadhakaRemedy) {
                         fontSize = 10.sp,
                         fontFamily = SpaceGroteskFamily,
                         color = categoryColor,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
                 Text(

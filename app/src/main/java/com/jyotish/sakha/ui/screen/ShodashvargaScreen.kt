@@ -585,7 +585,7 @@ private fun PlanetStrengthRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     planet.getLocalizedName(language),
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
@@ -995,7 +995,9 @@ private fun VargaPositionRow(
                     getLocalizedDignity(position.dignity, language),
                     style = MaterialTheme.typography.labelSmall,
                     color = getDignityColor(position.dignity),
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
 
@@ -1091,7 +1093,7 @@ private fun VimsopakaCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(36.dp)
@@ -1123,7 +1125,9 @@ private fun VimsopakaCard(
                         getLocalizedStrengthGrade(strength.strengthGrade, language),
                         style = MaterialTheme.typography.labelSmall,
                         color = getStrengthGradeColor(strength.strengthGrade),
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -1360,7 +1364,7 @@ private fun VargottamaPlanetCard(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(
+                            Text(modifier = Modifier.weight(1f, fill = false), 
                                 vargottama.vargaType.name,
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,

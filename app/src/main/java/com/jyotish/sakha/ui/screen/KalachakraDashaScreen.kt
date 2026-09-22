@@ -494,7 +494,7 @@ private fun ActiveKalachakraLevelRow(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            Text(modifier = Modifier.weight(1f, fill = false), 
                 text = label.uppercase(),
                 fontFamily = SpaceGroteskFamily,
                 fontSize = NeoVedicFontSizes.S10,
@@ -658,7 +658,7 @@ private fun NakshatraGroupCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     text = stringResource(StringKeyDosha.KALACHAKRA_APPLICABILITY),
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = AppTheme.TextMuted
@@ -672,7 +672,9 @@ private fun NakshatraGroupCard(
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         fontWeight = FontWeight.Bold,
                         color = getApplicabilityColor(result.applicabilityScore),
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -801,7 +803,7 @@ private fun InterpretationCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(40.dp)
@@ -905,7 +907,7 @@ private fun AboutKalachakraCard() {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(42.dp)
@@ -1577,7 +1579,9 @@ private fun MahadashaCard(
                                             fontWeight = FontWeight.Bold,
                                             color = signColor,
                                             fontFamily = SpaceGroteskFamily,
-                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                                            maxLines = 1,
+                                            softWrap = false
                                         )
                                     }
                                 }
@@ -1750,7 +1754,9 @@ private fun AntardashaRow(
                                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S8,
                                     fontWeight = FontWeight.Bold,
                                     color = AppTheme.SuccessColor,
-                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -1764,7 +1770,9 @@ private fun AntardashaRow(
                                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S8,
                                     fontWeight = FontWeight.Bold,
                                     color = AppTheme.InfoColor,
-                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -1943,7 +1951,9 @@ private fun ErrorContent(
                 Text(
                     text = stringResource(StringKey.BTN_TRY_AGAIN),
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
@@ -1998,7 +2008,9 @@ private fun EmptyContent(onBack: () -> Unit) {
                 Text(
                     text = stringResource(StringKey.BTN_GO_BACK),
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }

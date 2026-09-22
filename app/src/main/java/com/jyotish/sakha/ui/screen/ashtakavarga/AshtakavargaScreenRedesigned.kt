@@ -384,7 +384,7 @@ private fun AshtakavargaSummaryCard(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
+                        Text(modifier = Modifier.weight(1f, fill = false), 
                             text = stringResource(StringKeyDosha.ASHTAKAVARGA_CHART_STRENGTH),
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             fontWeight = FontWeight.Medium,
@@ -1009,7 +1009,9 @@ private fun PlanetAshtakavargaCard(
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         fontWeight = FontWeight.Bold,
                         color = getBinduColor(totalBindus / 12),
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
 
@@ -1136,7 +1138,7 @@ private fun HouseDetailCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Surface(
                         shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
                         border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.ThinBorderWidth, getBinduColor(totalBindus).copy(alpha = 0.3f)),
@@ -1169,7 +1171,9 @@ private fun HouseDetailCard(
                             text = sign.displayName,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
                             fontWeight = FontWeight.Medium,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = getHouseSignification(house, language),

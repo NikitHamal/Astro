@@ -327,7 +327,9 @@ private fun DailyStrengthScoreCard(
                     fontFamily = SpaceGroteskFamily,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = scoreColor
+                    color = scoreColor,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
 
@@ -369,7 +371,7 @@ private fun TarabalaDetailCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(40.dp)
@@ -391,13 +393,17 @@ private fun TarabalaDetailCard(
                             fontFamily = CinzelDecorativeFamily,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             stringResource(StringKeyAnalysis.TARABALA_STAR_STRENGTH),
                             fontFamily = PoppinsFontFamily,
                             style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -415,7 +421,9 @@ private fun TarabalaDetailCard(
                         fontFamily = SpaceGroteskFamily,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = taraColor
+                        color = taraColor,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -450,7 +458,7 @@ private fun TarabalaDetailCard(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
+                        Text(modifier = Modifier.weight(1f, fill = false), 
                             stringResource(StringKeyAnalysis.TARABALA_TARA_TYPE),
                             fontFamily = PoppinsFontFamily,
                             style = MaterialTheme.typography.bodySmall,
@@ -469,7 +477,7 @@ private fun TarabalaDetailCard(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(
+                        Text(modifier = Modifier.weight(1f, fill = false), 
                             stringResource(StringKeyAnalysis.TARABALA_CYCLE),
                             fontFamily = PoppinsFontFamily,
                             style = MaterialTheme.typography.bodySmall,
@@ -557,7 +565,7 @@ private fun ChandrabalaDetailCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(40.dp)
@@ -579,13 +587,17 @@ private fun ChandrabalaDetailCard(
                             fontFamily = CinzelDecorativeFamily,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             stringResource(StringKeyAnalysis.CHANDRABALA_MOON_STRENGTH),
                             fontFamily = PoppinsFontFamily,
                             style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -600,7 +612,9 @@ private fun ChandrabalaDetailCard(
                         fontFamily = SpaceGroteskFamily,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = strengthColor
+                        color = strengthColor,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -971,7 +985,7 @@ private fun DailyStrengthCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     // Day indicator
                     Box(
                         modifier = Modifier
@@ -1025,7 +1039,9 @@ private fun DailyStrengthCard(
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                         fontFamily = SpaceGroteskFamily,
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = AppTheme.SuccessColor
+                                        color = AppTheme.SuccessColor,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
                             }
@@ -1034,7 +1050,9 @@ private fun DailyStrengthCard(
                             "${dailyStrength.tarabala.tara.sanskritName} + ${dailyStrength.chandrabala.houseFromMoon}H",
                             fontFamily = PoppinsFontFamily,
                             style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -1051,7 +1069,9 @@ private fun DailyStrengthCard(
                             fontFamily = SpaceGroteskFamily,
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Bold,
-                            color = scoreColor
+                            color = scoreColor,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
 
@@ -1141,7 +1161,7 @@ private fun TaraGroupCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(32.dp)
@@ -1163,13 +1183,17 @@ private fun TaraGroupCard(
                             fontFamily = CinzelDecorativeFamily,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             tara.englishMeaning,
                             fontFamily = PoppinsFontFamily,
                             style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -1201,7 +1225,9 @@ private fun TaraGroupCard(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             fontFamily = PoppinsFontFamily,
                             style = MaterialTheme.typography.labelMedium,
-                            color = AppTheme.TextSecondary
+                            color = AppTheme.TextSecondary,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }

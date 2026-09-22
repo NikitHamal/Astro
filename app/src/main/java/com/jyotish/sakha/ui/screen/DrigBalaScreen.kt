@@ -541,7 +541,7 @@ private fun AspectGroupCard(planet: Planet, aspects: List<DrigBalaCalculator.Asp
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
+                Row(modifier = Modifier.weight(1f, fill = false), 
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -565,14 +565,18 @@ private fun AspectGroupCard(planet: Planet, aspects: List<DrigBalaCalculator.Asp
                             fontFamily = PoppinsFontFamily,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
                             fontWeight = FontWeight.Medium,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         val aspectsCount = if (language == Language.NEPALI) com.jyotish.sakha.core.common.BikramSambatConverter.toNepaliNumerals(aspects.size) else aspects.size.toString()
                         Text(
                             text = stringResource(StringKeyAnalysis.TRANSIT_ASPECTS_TO_NATAL) + " " + stringResource(StringKeyUIExtra.PAREN_START) + aspectsCount + stringResource(StringKeyUIExtra.PAREN_END),
                             fontFamily = SpaceGroteskFamily,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -615,7 +619,7 @@ private fun AspectDetailRow(aspect: DrigBalaCalculator.AspectInfo) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
+        Row(modifier = Modifier.weight(1f, fill = false), 
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -630,13 +634,17 @@ private fun AspectDetailRow(aspect: DrigBalaCalculator.AspectInfo) {
                     text = aspect.aspectedPlanet?.displayName ?: stringResource(StringKeyAnalysis.TRANSIT_HOUSE_LABEL),
                     fontFamily = PoppinsFontFamily,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextPrimary
+                    color = AppTheme.TextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = aspect.aspectType.displayName,
                     fontFamily = PoppinsFontFamily,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
-                    color = AppTheme.TextMuted
+                    color = AppTheme.TextMuted,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -703,7 +711,7 @@ private fun PlanetDrigBalaCard(planetBala: DrigBalaCalculator.PlanetDrigBala) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
+                Row(modifier = Modifier.weight(1f, fill = false), 
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -727,13 +735,17 @@ private fun PlanetDrigBalaCard(planetBala: DrigBalaCalculator.PlanetDrigBala) {
                             fontFamily = CinzelDecorativeFamily,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
                             fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = planetBala.strengthRating,
                             fontFamily = PoppinsFontFamily,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
-                            color = netColor
+                            color = netColor,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -887,7 +899,7 @@ private fun HouseAspectCard(houseAspect: DrigBalaCalculator.HouseAspects) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
+            Row(modifier = Modifier.weight(1f, fill = false), 
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -913,13 +925,17 @@ private fun HouseAspectCard(houseAspect: DrigBalaCalculator.HouseAspects) {
                         fontFamily = PoppinsFontFamily,
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
                         fontWeight = FontWeight.Medium,
-                        color = AppTheme.TextPrimary
+                        color = AppTheme.TextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = houseAspect.netEffect.displayName,
                         fontFamily = SpaceGroteskFamily,
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
-                        color = netColor
+                        color = netColor,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }

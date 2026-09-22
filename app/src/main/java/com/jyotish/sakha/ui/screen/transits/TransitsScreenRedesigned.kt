@@ -452,7 +452,7 @@ private fun TransitAspectsMode(analysis: TransitAnalyzer.TransitAnalysis) {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             // Planet glyphs with aspect glyph
-                            Row(
+                            Row(modifier = Modifier.weight(1f, fill = false), 
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(NeoVedicTokens.SpaceXS)
                             ) {

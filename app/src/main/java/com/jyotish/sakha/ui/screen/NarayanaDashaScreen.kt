@@ -376,7 +376,7 @@ private fun OverviewTab(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(
+                            Text(modifier = Modifier.weight(1f, fill = false), 
                                 text = "Mahadasha Progress",
                                 fontFamily = SpaceGroteskFamily,
                                 color = AppTheme.TextMuted,
@@ -470,7 +470,9 @@ private fun TimelineTab(
                                             color = AppTheme.AccentGold,
                                             fontFamily = SpaceGroteskFamily,
                                             fontSize = 9.sp,
-                                            fontWeight = FontWeight.Bold
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            softWrap = false
                                         )
                                     }
                                 }

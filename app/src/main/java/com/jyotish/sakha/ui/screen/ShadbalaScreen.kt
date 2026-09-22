@@ -551,7 +551,7 @@ private fun PlanetStrengthRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     shadbala.planet.getLocalizedName(language),
                     fontFamily = PoppinsFontFamily,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
@@ -1012,7 +1012,7 @@ private fun SubBalaRow(label: String, value: Double) {
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(
+        Text(modifier = Modifier.weight(1f, fill = false), 
             label,
             fontFamily = PoppinsFontFamily,
             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
@@ -1099,7 +1099,7 @@ private fun ShadbalaComparisonTab(
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                         fontWeight = FontWeight.SemiBold,
                         color = AppTheme.TextMuted,
-                        modifier = Modifier.width(60.dp)
+                        modifier = Modifier.weight(1f, fill = false).width(60.dp)
                     )
                     Text(stringResource(StringKeyDosha.SHADBALA_STHANA).uppercase(), fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10, color = AppTheme.TextMuted, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
                     Text(stringResource(StringKeyDosha.SHADBALA_DIG).uppercase(), fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10, color = AppTheme.TextMuted, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
@@ -1127,7 +1127,7 @@ private fun ShadbalaComparisonTab(
                                                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
                                                 fontWeight = FontWeight.Bold,
                                                 color = AppTheme.getPlanetColor(shadbala.planet),
-                                                modifier = Modifier.width(60.dp)
+                                                modifier = Modifier.weight(1f, fill = false).width(60.dp)
                                             )
                 
                         Text(

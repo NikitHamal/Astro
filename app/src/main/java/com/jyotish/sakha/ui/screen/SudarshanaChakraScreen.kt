@@ -532,7 +532,7 @@ private fun ChakraCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(12.dp)
@@ -544,7 +544,9 @@ private fun ChakraCard(
                             title,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             subtitle,
@@ -585,7 +587,7 @@ private fun ChakraCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     stringResource(StringKeyDosha.STRENGTH_LABEL),
                     color = AppTheme.TextMuted,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12
@@ -761,7 +763,9 @@ private fun StrengthBadge(level: StrengthLevel, color: Color) {
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             color = badgeColor,
             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
@@ -779,7 +783,9 @@ private fun PlanetChip(planet: Planet) {
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             color = getPlanetColor(planet),
             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
@@ -831,7 +837,7 @@ private fun ConvergenceCard(result: SudarshanaChakraResult) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     convergenceStrength,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
                     fontWeight = FontWeight.Medium,

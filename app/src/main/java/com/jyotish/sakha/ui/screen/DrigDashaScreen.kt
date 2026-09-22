@@ -473,7 +473,7 @@ private fun CurrentPeriodCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
+                Row(modifier = Modifier.weight(1f, fill = false), 
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
@@ -498,14 +498,18 @@ private fun CurrentPeriodCard(
                             text = stringResource(StringKeyDosha.DRIG_CURRENT_DASHA),
                             fontSize = NeoVedicFontSizes.S12,
                             color = AppTheme.TextMuted,
-                            fontFamily = SpaceGroteskFamily
+                            fontFamily = SpaceGroteskFamily,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = period.sign.getLocalizedName(language),
                             fontSize = NeoVedicFontSizes.S18,
                             fontWeight = FontWeight.Bold,
                             color = AppTheme.TextPrimary,
-                            fontFamily = CinzelDecorativeFamily
+                            fontFamily = CinzelDecorativeFamily,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -530,7 +534,9 @@ private fun CurrentPeriodCard(
                         else
                             AppTheme.SuccessColor,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        fontFamily = SpaceGroteskFamily
+                        fontFamily = SpaceGroteskFamily,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -542,7 +548,7 @@ private fun CurrentPeriodCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     text = period.startDate.format(dateFormatter),
                     fontSize = NeoVedicFontSizes.S11,
                     color = AppTheme.TextMuted,
@@ -841,7 +847,9 @@ private fun DashaPeriodCard(
                                     color = AppTheme.AccentPrimary,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                     fontWeight = FontWeight.Bold,
-                                    fontFamily = SpaceGroteskFamily
+                                    fontFamily = SpaceGroteskFamily,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -870,7 +878,9 @@ private fun DashaPeriodCard(
                                 color = AppTheme.WarningColor,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = SpaceGroteskFamily
+                                fontFamily = SpaceGroteskFamily,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }

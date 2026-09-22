@@ -1841,7 +1841,7 @@ private fun CurrentDashaCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     text = stringResource(StringKey.DASHA_CURRENT_PERIOD).uppercase(),
                     fontFamily = SpaceGroteskFamily,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
@@ -2305,7 +2305,7 @@ private fun TransitCard(influence: HoroscopeCalculator.PlanetaryInfluence) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
-                    modifier = Modifier
+                    modifier = Modifier.weight(1f, fill = false)
                         .size(36.dp)
                         .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius))
                         .background(planetColor.copy(alpha = 0.15f)),

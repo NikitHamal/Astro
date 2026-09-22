@@ -305,7 +305,9 @@ private fun CurrentYogaCard(analysis: NityaYogaCalculator.NityaYogaAnalysis) {
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     fontWeight = FontWeight.SemiBold,
                     color = auspiciousnessColor,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
 
@@ -422,7 +424,7 @@ private fun NextYogaProgressCard(analysis: NityaYogaCalculator.NityaYogaAnalysis
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     text = stringResource(StringKeyDosha.NITYA_CURRENT_PROGRESS),
                     fontFamily = CinzelDecorativeFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
@@ -458,7 +460,7 @@ private fun NextYogaProgressCard(analysis: NityaYogaCalculator.NityaYogaAnalysis
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(
+                    Text(modifier = Modifier.weight(1f, fill = false), 
                         text = "${stringResource(StringKeyDosha.NITYA_NEXT)} ${nextYoga.displayName}",
                         fontFamily = PoppinsFontFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
@@ -656,7 +658,9 @@ private fun NityaActivitiesSection(analysis: NityaYogaCalculator.NityaYogaAnalys
                                 fontFamily = PoppinsFontFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                 color = AppTheme.SuccessColor,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -705,7 +709,9 @@ private fun NityaActivitiesSection(analysis: NityaYogaCalculator.NityaYogaAnalys
                                 fontFamily = PoppinsFontFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                 color = AppTheme.ErrorColor,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -752,7 +758,9 @@ private fun NityaActivitiesSection(analysis: NityaYogaCalculator.NityaYogaAnalys
                                         fontFamily = SpaceGroteskFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                                         color = AppTheme.AccentGold,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
                             }
@@ -976,7 +984,7 @@ private fun YogaListItem(yoga: NityaYogaCalculator.NityaYogaType) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
+                Row(modifier = Modifier.weight(1f, fill = false), 
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -1001,13 +1009,17 @@ private fun YogaListItem(yoga: NityaYogaCalculator.NityaYogaType) {
                             fontFamily = PoppinsFontFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
                             fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = yoga.meaning,
                             fontFamily = PoppinsFontFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -1024,7 +1036,9 @@ private fun YogaListItem(yoga: NityaYogaCalculator.NityaYogaType) {
                             fontFamily = SpaceGroteskFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                             color = color,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                     Icon(

@@ -1,5 +1,6 @@
 ﻿package com.jyotish.sakha.ui.screen.chartdetail.tabs
 
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -251,7 +252,7 @@ private fun OverallTransitAssessment(analysis: TransitAnalyzer.TransitAnalysis) 
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
+            Text(modifier = Modifier.weight(1f, fill = false), 
                 text = stringResource(StringKeyAnalysis.TRANSIT_OVERALL_SCORE),
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 color = ChartDetailColors.TextSecondary
@@ -309,7 +310,7 @@ private fun CurrentTransitsCard(analysis: TransitAnalyzer.TransitAnalysis) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             modifier = Modifier
                                 .size(28.dp)
@@ -329,12 +330,16 @@ private fun CurrentTransitsCard(analysis: TransitAnalyzer.TransitAnalysis) {
                                 text = position.planet.displayName,
                                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                                 fontWeight = FontWeight.Medium,
-                                color = ChartDetailColors.TextPrimary
+                                color = ChartDetailColors.TextPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 text = "${position.sign.displayName} ${ChartDetailUtils.formatDegreeInSign(position.longitude)}",
                                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
-                                color = ChartDetailColors.TextMuted
+                                color = ChartDetailColors.TextMuted,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -349,7 +354,9 @@ private fun CurrentTransitsCard(analysis: TransitAnalyzer.TransitAnalysis) {
                                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                                 fontWeight = FontWeight.Bold,
                                 color = ChartDetailColors.WarningColor,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -387,7 +394,7 @@ private fun GocharaResultsCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Outlined.Info,
                         contentDescription = null,
@@ -530,7 +537,7 @@ private fun TransitAspectsCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Outlined.Info,
                         contentDescription = null,
@@ -698,7 +705,9 @@ private fun SignificantPeriodRow(period: TransitAnalyzer.SignificantPeriod) {
                     text = stringResource(StringKeyAnalysis.TRANSIT_INTENSITY, period.intensity),
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                     color = intensityColor,
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }

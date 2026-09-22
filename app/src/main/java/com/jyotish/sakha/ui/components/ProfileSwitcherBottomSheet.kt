@@ -264,7 +264,9 @@ private fun ProfileSwitcherHeader() {
         modifier = Modifier.padding(
             horizontal = NeoVedicTokens.SectionHorizontalPadding,
             vertical = NeoVedicTokens.ScreenPadding
-        )
+        ),
+        maxLines = 1,
+        softWrap = false
     )
 }
 

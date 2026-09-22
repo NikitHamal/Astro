@@ -543,7 +543,7 @@ private fun CurrentStatusCard(sandhi: DashaSandhiAnalyzer.SandhiAnalysis) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     text = "${stringResource(StringKeyDosha.SANDHI_INTENSITY)} ${sandhi.intensity.displayName}",
                     fontSize = NeoVedicFontSizes.S12,
                     color = AppTheme.TextSecondary,
@@ -641,7 +641,7 @@ private fun SandhiDetailCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
+                Row(modifier = Modifier.weight(1f, fill = false), 
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -658,13 +658,17 @@ private fun SandhiDetailCard(
                             fontSize = NeoVedicFontSizes.S15,
                             fontWeight = FontWeight.SemiBold,
                             color = AppTheme.TextPrimary,
-                            fontFamily = CinzelDecorativeFamily
+                            fontFamily = CinzelDecorativeFamily,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = sandhi.transitionType.name.replace("_", " "),
                             fontSize = NeoVedicFontSizes.S12,
                             color = AppTheme.TextMuted,
-                            fontFamily = PoppinsFontFamily
+                            fontFamily = PoppinsFontFamily,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -682,7 +686,9 @@ private fun SandhiDetailCard(
                             fontWeight = FontWeight.Bold,
                             color = intensityColor,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            fontFamily = SpaceGroteskFamily
+                            fontFamily = SpaceGroteskFamily,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                     Icon(
@@ -1053,7 +1059,9 @@ private fun CalendarEntryCard(entry: DashaSandhiAnalyzer.SandhiCalendarEntry) {
                     fontWeight = FontWeight.Bold,
                     color = intensityColor,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    fontFamily = SpaceGroteskFamily
+                    fontFamily = SpaceGroteskFamily,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }

@@ -653,7 +653,9 @@ private fun AlertCard(alert: UpachayaAlert, language: Language) {
                         fontFamily = SpaceGroteskFamily,
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                         fontWeight = FontWeight.Bold,
-                        color = iconColor
+                        color = iconColor,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -704,7 +706,7 @@ private fun SignificantTransitCard(transit: UpachayaTransit, language: Language)
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
+                    Text(modifier = Modifier.weight(1f, fill = false), 
                         transit.planet.getLocalizedName(language),
                         fontWeight = FontWeight.SemiBold,
                         fontFamily = CinzelDecorativeFamily,
@@ -720,7 +722,9 @@ private fun SignificantTransitCard(transit: UpachayaTransit, language: Language)
                             fontFamily = SpaceGroteskFamily,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
                             fontWeight = FontWeight.Medium,
-                            color = qualityColor
+                            color = qualityColor,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
@@ -862,7 +866,7 @@ private fun HouseAnalysisCard(analysis: HouseTransitAnalysis, language: Language
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(44.dp)
@@ -883,13 +887,17 @@ private fun HouseAnalysisCard(analysis: HouseTransitAnalysis, language: Language
                             "${getHouseName(analysis.house, language)} ${stringResource(StringKeyDosha.HOUSE_LABEL)}",
                             fontWeight = FontWeight.SemiBold,
                             fontFamily = CinzelDecorativeFamily,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             analysis.houseTheme,
                             fontFamily = PoppinsFontFamily,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -904,7 +912,9 @@ private fun HouseAnalysisCard(analysis: HouseTransitAnalysis, language: Language
                         fontFamily = SpaceGroteskFamily,
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
                         fontWeight = FontWeight.Medium,
-                        color = strengthColor
+                        color = strengthColor,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -932,7 +942,9 @@ private fun HouseAnalysisCard(analysis: HouseTransitAnalysis, language: Language
                                 fontFamily = PoppinsFontFamily,
                                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                                 fontWeight = FontWeight.Medium,
-                                color = AppTheme.getPlanetColor(planet)
+                                color = AppTheme.getPlanetColor(planet),
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -1047,7 +1059,7 @@ private fun TransitDetailCard(transit: UpachayaTransit, language: Language) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(40.dp)
@@ -1069,13 +1081,17 @@ private fun TransitDetailCard(transit: UpachayaTransit, language: Language) {
                             transit.planet.getLocalizedName(language),
                             fontFamily = CinzelDecorativeFamily,
                             fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             "${transit.transitSign.getLocalizedName(language)} ${String.format("%.1f", transit.transitDegree)}\u00B0",
                             fontFamily = SpaceGroteskFamily,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -1294,7 +1310,9 @@ private fun UpcomingTransitCard(transit: UpcomingUpachayaTransit, language: Lang
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
                         fontFamily = SpaceGroteskFamily,
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
-                        color = AppTheme.AccentPrimary
+                        color = AppTheme.AccentPrimary,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }

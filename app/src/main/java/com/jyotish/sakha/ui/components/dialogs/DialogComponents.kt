@@ -83,7 +83,7 @@ fun DetailRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(
+        Text(modifier = Modifier.weight(1f, fill = false), 
             text = label,
             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
             color = DialogColors.TextMuted,
@@ -113,7 +113,7 @@ fun StatusChip(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
+        Text(modifier = Modifier.weight(1f, fill = false), 
             text = label,
             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
             color = DialogColors.TextSecondary,
@@ -132,7 +132,9 @@ fun StatusChip(
                     horizontal = NeoVedicTokens.SpaceSM,
                     vertical = NeoVedicTokens.SpaceXXS
                 ),
-                fontFamily = SpaceGroteskFamily
+                fontFamily = SpaceGroteskFamily,
+                maxLines = 1,
+                softWrap = false
             )
         }
     }

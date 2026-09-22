@@ -238,7 +238,7 @@ private fun GenericVargaTab(analysis: GenericVargaAnalysis, language: Language) 
                     Spacer(modifier = Modifier.height(20.dp))
                     
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Column(modifier = Modifier.weight(1f, fill = false), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(stringResource(StringKeyAnalysis.CHART_ASCENDANT_LAGNA), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11, color = AppTheme.TextMuted)
                             Text(analysis.ascendantSign.getLocalizedName(language), fontWeight = FontWeight.SemiBold, color = AppTheme.TextPrimary)
                         }
@@ -274,7 +274,7 @@ private fun GenericVargaTab(analysis: GenericVargaAnalysis, language: Language) 
                                     shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
                                     border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.ThinBorderWidth, AppTheme.getPlanetColor(planet).copy(alpha = 0.3f))
                                 ) {
-                                    Text(planet.getLocalizedName(language), modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, fontWeight = FontWeight.Medium, color = AppTheme.getPlanetColor(planet))
+                                    Text(planet.getLocalizedName(language), modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, fontWeight = FontWeight.Medium, color = AppTheme.getPlanetColor(planet), maxLines = 1, softWrap = false)
                                 }
                             }
                         }
@@ -538,7 +538,9 @@ private fun PlanetChipsCard(planets: List<Planet>, description: String, language
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                             fontWeight = FontWeight.Medium,
-                            color = AppTheme.getPlanetColor(planet)
+                            color = AppTheme.getPlanetColor(planet),
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
@@ -846,7 +848,9 @@ private fun CommunicationCard(analysis: CommunicationAnalysis) {
                                 talent,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
-                                color = AppTheme.TextSecondary
+                                color = AppTheme.TextSecondary,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -946,7 +950,9 @@ private fun SpouseCharacteristicsCard(
                                 profession,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
-                                color = AppTheme.TextSecondary
+                                color = AppTheme.TextSecondary,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -964,7 +970,7 @@ private fun InfoRow(label: String, value: String) {
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(label, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextMuted)
+        Text(modifier = Modifier.weight(1f, fill = false), label, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextMuted)
         Text(value, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextPrimary, fontWeight = FontWeight.Medium)
     }
 }
@@ -1002,7 +1008,9 @@ private fun MarriageTimingCard(factors: MarriageTimingFactors, language: Languag
                                 planet.getLocalizedName(language),
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
-                                color = AppTheme.SuccessColor
+                                color = AppTheme.SuccessColor,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -1059,7 +1067,7 @@ private fun PlanetPositionRow(label: String, sign: String, color: Color) {
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(label, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextSecondary)
+        Text(modifier = Modifier.weight(1f, fill = false), label, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextSecondary)
         Surface(
             color = color.copy(alpha = 0.15f),
             shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
@@ -1070,7 +1078,9 @@ private fun PlanetPositionRow(label: String, sign: String, color: Color) {
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 fontWeight = FontWeight.Medium,
-                color = color
+                color = color,
+                maxLines = 1,
+                softWrap = false
             )
         }
     }
@@ -1220,7 +1230,7 @@ private fun CareerTypesCard(careerTypes: List<CareerType>) {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(career.name, fontWeight = FontWeight.Medium, color = AppTheme.TextPrimary)
+                        Text(modifier = Modifier.weight(1f, fill = false), career.name, fontWeight = FontWeight.Medium, color = AppTheme.TextPrimary)
                         Text(career.suitability, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.SuccessColor)
                     }
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1327,7 +1337,9 @@ private fun GovernmentServiceCard(analysis: GovernmentServiceAnalysis) {
                                 dept,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
-                                color = AppTheme.TextSecondary
+                                color = AppTheme.TextSecondary,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }

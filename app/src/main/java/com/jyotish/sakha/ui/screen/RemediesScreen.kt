@@ -790,7 +790,9 @@ private fun WeekDayChip(
                         fontSize = 10.sp,
                         fontFamily = SpaceGroteskFamily,
                         color = Color.White,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -866,7 +868,9 @@ private fun LifeAreaRow(area: LifeArea, remedyCount: Int, language: Language) {
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Bold,
                 color = areaColor,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                maxLines = 1,
+                softWrap = false
             )
         }
     }
@@ -1057,7 +1061,9 @@ private fun CategoryFilter(
                                     "$count",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (selectedCategory == category) Color.White else AppTheme.TextMuted,
-                                    modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                                    modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -1708,7 +1714,9 @@ private fun StatusChip(text: String, color: Color) {
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Medium,
             color = color,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            maxLines = 1,
+            softWrap = false
         )
     }
 }

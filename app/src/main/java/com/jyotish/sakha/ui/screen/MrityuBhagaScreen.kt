@@ -496,7 +496,7 @@ private fun MrityuBhagaPlanetCard(result: MrityuBhagaResult, language: Language)
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(40.dp)
@@ -518,13 +518,17 @@ private fun MrityuBhagaPlanetCard(result: MrityuBhagaResult, language: Language)
                             result.planet.getLocalizedName(language),
                             fontFamily = PoppinsFontFamily,
                             fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             "${result.sign.getLocalizedName(language)} ${String.format("%.1f", result.actualDegree)}\u00B0",
                             fontFamily = SpaceGroteskFamily,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -540,7 +544,9 @@ private fun MrityuBhagaPlanetCard(result: MrityuBhagaResult, language: Language)
                         fontFamily = SpaceGroteskFamily,
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
                         fontWeight = FontWeight.Medium,
-                        color = severityColor
+                        color = severityColor,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -551,7 +557,7 @@ private fun MrityuBhagaPlanetCard(result: MrityuBhagaResult, language: Language)
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     stringResource(StringKeyDosha.MRITYU_BHAGA_SENSITIVE_DEGREE),
                     fontFamily = PoppinsFontFamily,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
@@ -569,7 +575,7 @@ private fun MrityuBhagaPlanetCard(result: MrityuBhagaResult, language: Language)
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     stringResource(StringKeyDosha.MRITYU_BHAGA_ORB),
                     fontFamily = PoppinsFontFamily,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
@@ -638,7 +644,9 @@ private fun MrityuBhagaPlanetCard(result: MrityuBhagaResult, language: Language)
                                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                                         fontFamily = PoppinsFontFamily,
                                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
-                                        color = AppTheme.TextSecondary
+                                        color = AppTheme.TextSecondary,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
                             }
@@ -683,7 +691,7 @@ private fun GandantaPlanetCard(result: GandantaResult, language: Language) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(40.dp)
@@ -704,14 +712,18 @@ private fun GandantaPlanetCard(result: GandantaResult, language: Language) {
                             result.planet.getLocalizedName(language),
                             fontFamily = CinzelDecorativeFamily,
                             fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             gandantaTypeName,
                             fontFamily = SpaceGroteskFamily,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = severityColor,
-                            fontWeight = FontWeight.Medium
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -726,7 +738,9 @@ private fun GandantaPlanetCard(result: GandantaResult, language: Language) {
                         fontFamily = SpaceGroteskFamily,
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
                         fontWeight = FontWeight.Medium,
-                        color = severityColor
+                        color = severityColor,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -926,7 +940,7 @@ private fun SignDegreesTab(analysis: SensitiveDegreesAnalysis, language: Languag
                                 .padding(vertical = 4.dp),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(
+                            Text(modifier = Modifier.weight(1f, fill = false), 
                                 result.sign.getLocalizedName(language),
                                 fontFamily = PoppinsFontFamily,
                                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,

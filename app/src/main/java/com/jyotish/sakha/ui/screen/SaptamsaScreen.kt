@@ -607,7 +607,9 @@ private fun PlanetChip(
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             fontWeight = FontWeight.SemiBold,
             color = planetColor,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
@@ -674,7 +676,7 @@ private fun ChildIndicationCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
+                Row(modifier = Modifier.weight(1f, fill = false), 
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
@@ -701,13 +703,17 @@ private fun ChildIndicationCard(
                             fontFamily = CinzelDecorativeFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
                             fontWeight = FontWeight.Bold,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = StringResources.get(indication.gender.key, language),
                             fontFamily = PoppinsFontFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = genderColor
+                            color = genderColor,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -723,7 +729,9 @@ private fun ChildIndicationCard(
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         fontWeight = FontWeight.Bold,
                         color = getStrengthColor(indication.genderConfidence),
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -805,7 +813,9 @@ private fun ChildIndicationCard(
                                 fontFamily = SpaceGroteskFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                                 color = AppTheme.TextSecondary,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -1232,7 +1242,7 @@ private fun SanthanaYogaCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
+                Row(modifier = Modifier.weight(1f, fill = false), 
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
@@ -1261,13 +1271,17 @@ private fun SanthanaYogaCard(
                             fontFamily = CinzelDecorativeFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
                             fontWeight = FontWeight.Bold,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = StringResources.get(StringKeySaptamsa.YOGA_STRENGTH, language, (yoga.strength * 100).toInt()),
                             fontFamily = PoppinsFontFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -1282,7 +1296,9 @@ private fun SanthanaYogaCard(
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                         fontWeight = FontWeight.SemiBold,
                         color = yogaColor,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }

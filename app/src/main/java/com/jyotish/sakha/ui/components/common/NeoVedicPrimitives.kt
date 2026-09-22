@@ -153,7 +153,7 @@ fun NeoVedicTimelineSectionHeader(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            Text(modifier = Modifier.weight(1f, fill = false), 
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 color = AppTheme.TextPrimary
@@ -188,7 +188,9 @@ fun NeoVedicStatusPill(
             modifier = Modifier.padding(horizontal = NeoVedicTokens.SpaceXS, vertical = NeoVedicTokens.SpaceXXS),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Medium,
-            color = textColor
+            color = textColor,
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
@@ -205,7 +207,7 @@ fun NeoVedicStatRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
+        Text(modifier = Modifier.weight(1f, fill = false), 
             text = label,
             style = MaterialTheme.typography.bodySmall,
             color = AppTheme.TextMuted
@@ -369,7 +371,7 @@ fun NeoVedicEphemerisDateHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
+        Text(modifier = Modifier.weight(1f, fill = false), 
             text = dateLabel,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
@@ -555,7 +557,7 @@ fun NeoVedicStrengthIndicator(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            Text(modifier = Modifier.weight(1f, fill = false), 
                 text = label,
                 style = MaterialTheme.typography.bodySmall,
                 color = AppTheme.TextMuted
@@ -612,7 +614,7 @@ fun NeoVedicPlanetCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Planet glyph and name
-                Row(
+                Row(modifier = Modifier.weight(1f, fill = false), 
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(NeoVedicTokens.SpaceSM)
                 ) {
@@ -633,7 +635,9 @@ fun NeoVedicPlanetCard(
                             text = planetName,
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         if (!secondaryLabel.isNullOrBlank() && !secondaryValue.isNullOrBlank()) {
                             Text(

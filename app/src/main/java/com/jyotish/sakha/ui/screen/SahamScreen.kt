@@ -628,7 +628,7 @@ private fun SahamCard(saham: SahamCalculator.SahamResult) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
+                Row(modifier = Modifier.weight(1f, fill = false), 
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -651,13 +651,17 @@ private fun SahamCard(saham: SahamCalculator.SahamResult) {
                             fontSize = 16.sp,
                             fontFamily = CinzelDecorativeFamily,
                             fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = saham.type.nepaliName,
                             fontSize = 12.sp,
                             fontFamily = PoppinsFontFamily,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -675,7 +679,9 @@ private fun SahamCard(saham: SahamCalculator.SahamResult) {
                             fontFamily = SpaceGroteskFamily,
                             fontWeight = FontWeight.SemiBold,
                             color = strengthColor,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                     Icon(
@@ -721,7 +727,7 @@ private fun SahamCard(saham: SahamCalculator.SahamResult) {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(
+                        Text(modifier = Modifier.weight(1f, fill = false), 
                             text = stringResource(StringKeyShadbala.SAHAM_NAKSHATRA),
                             fontSize = 12.sp,
                             fontFamily = SpaceGroteskFamily,
@@ -743,7 +749,7 @@ private fun SahamCard(saham: SahamCalculator.SahamResult) {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(
+                        Text(modifier = Modifier.weight(1f, fill = false), 
                             text = stringResource(StringKeyShadbala.SAHAM_FORMULA),
                             fontSize = 12.sp,
                             fontFamily = SpaceGroteskFamily,
@@ -765,7 +771,7 @@ private fun SahamCard(saham: SahamCalculator.SahamResult) {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(
+                        Text(modifier = Modifier.weight(1f, fill = false), 
                             text = stringResource(StringKeyShadbala.SAHAM_POSITION),
                             fontSize = 12.sp,
                             fontFamily = SpaceGroteskFamily,
@@ -966,7 +972,9 @@ private fun SahamInfoDialog(onDismiss: () -> Unit) {
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = AppTheme.AccentPrimary,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }

@@ -1,5 +1,6 @@
 package com.jyotish.sakha.ui.components
 
+import androidx.compose.ui.text.style.TextOverflow
 import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
@@ -186,7 +187,7 @@ fun FullScreenChartDialog(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     text = chartTitle,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
                     fontWeight = FontWeight.Bold,
@@ -297,7 +298,9 @@ fun FullScreenChartDialog(
                         text = "${(scale * 100).toInt()}%",
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        color = AppTheme.TextSecondary
+                        color = AppTheme.TextSecondary,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -501,7 +504,7 @@ private fun PlanetDialogHeader(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
                         .size(48.dp)
@@ -526,12 +529,16 @@ private fun PlanetDialogHeader(
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S22,
                         fontWeight = FontWeight.Bold,
                         color = AppTheme.TextPrimary,
-                        fontFamily = CinzelDecorativeFamily
+                        fontFamily = CinzelDecorativeFamily,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = "${planetPosition.sign.getLocalizedName(language)} • ${stringResource(StringKeyAnalysis.HOUSE)} ${planetPosition.house}",
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        color = AppTheme.TextSecondary
+                        color = AppTheme.TextSecondary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -572,7 +579,7 @@ private fun ShadbalaCard(shadbala: PlanetaryShadbala) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(
+                    Text(modifier = Modifier.weight(1f, fill = false), 
                         text = stringResource(StringKeyAnalysis.DIALOG_OVERALL, String.format("%.2f", shadbala.totalRupas), String.format("%.2f", shadbala.requiredRupas)),
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
                         fontWeight = FontWeight.SemiBold,
@@ -843,7 +850,7 @@ private fun StatusChip(label: String, value: String, color: Color) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = label, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextSecondary, fontFamily = SpaceGroteskFamily)
+        Text(modifier = Modifier.weight(1f, fill = false), text = label, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextSecondary, fontFamily = SpaceGroteskFamily)
         Surface(
             shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius),
             color = color.copy(alpha = 0.15f)
@@ -854,7 +861,9 @@ private fun StatusChip(label: String, value: String, color: Color) {
                 fontWeight = FontWeight.SemiBold,
                 color = color,
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                fontFamily = SpaceGroteskFamily
+                fontFamily = SpaceGroteskFamily,
+                maxLines = 1,
+                softWrap = false
             )
         }
     }
@@ -900,7 +909,7 @@ private fun DetailRow(label: String, value: String, valueColor: Color) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(text = label, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextMuted, fontFamily = SpaceGroteskFamily)
+        Text(modifier = Modifier.weight(1f, fill = false), text = label, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextMuted, fontFamily = SpaceGroteskFamily)
         Text(text = value, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, fontWeight = FontWeight.Medium, color = valueColor, fontFamily = SpaceGroteskFamily)
     }
 }
@@ -1149,7 +1158,7 @@ fun HouseDetailDialog(
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                                                 Box(
                                                     modifier = Modifier
                                                         .size(8.dp)
@@ -1329,7 +1338,7 @@ private fun PlanetStrengthCard(shadbala: PlanetaryShadbala, language: Language) 
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(40.dp)
@@ -1352,7 +1361,9 @@ private fun PlanetStrengthCard(shadbala: PlanetaryShadbala, language: Language) 
                             text = shadbala.planet.getLocalizedName(language),
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
                             fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = shadbala.strengthRating.getLocalizedName(language),
@@ -1361,7 +1372,9 @@ private fun PlanetStrengthCard(shadbala: PlanetaryShadbala, language: Language) 
                                 shadbala.isStrong -> AppTheme.SuccessColor
                                 shadbala.percentageOfRequired >= 85 -> AppTheme.WarningColor
                                 else -> AppTheme.ErrorColor
-                            }
+                            },
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }

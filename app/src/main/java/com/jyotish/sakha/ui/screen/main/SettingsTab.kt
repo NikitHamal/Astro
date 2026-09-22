@@ -256,7 +256,9 @@ private fun SettingsSectionHeader(titleKey: StringKey) {
         },
         fontWeight = FontWeight.SemiBold,
         color = AppTheme.TextMuted,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        maxLines = 1,
+        softWrap = false
     )
 }
 

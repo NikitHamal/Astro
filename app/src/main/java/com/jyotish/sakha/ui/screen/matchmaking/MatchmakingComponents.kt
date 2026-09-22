@@ -493,7 +493,9 @@ fun GunaScoreBar(guna: GunaAnalysis) {
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     color = if (guna.isPositive) AppTheme.SuccessColor else AppTheme.WarningColor,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
@@ -560,7 +562,9 @@ fun ComparisonRow(
                 style = MaterialTheme.typography.labelSmall,
                 color = AppTheme.TextMuted,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                fontFamily = SpaceGroteskFamily
+                fontFamily = SpaceGroteskFamily,
+                maxLines = 1,
+                softWrap = false
             )
         }
         Text(
@@ -611,7 +615,9 @@ fun NakshatraComparisonRow(
                 style = MaterialTheme.typography.labelSmall,
                 color = AppTheme.TextMuted,
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                fontFamily = SpaceGroteskFamily
+                fontFamily = SpaceGroteskFamily,
+                maxLines = 1,
+                softWrap = false
             )
         }
         Column(
@@ -761,7 +767,7 @@ fun ManglikPersonCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(40.dp)
@@ -782,7 +788,9 @@ fun ManglikPersonCard(
                             analysis.person,
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
-                            color = accentColor
+                            color = accentColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         if (analysis.marsHouse > 0) {
                             Text(
@@ -804,7 +812,9 @@ fun ManglikPersonCard(
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = getManglikSeverityColor(analysis.effectiveDosha),
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }

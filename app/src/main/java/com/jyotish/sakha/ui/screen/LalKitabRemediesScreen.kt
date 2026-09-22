@@ -15,6 +15,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
+import com.jyotish.sakha.ui.components.common.StatusChip
 import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -434,7 +435,7 @@ private fun PlanetaryAfflictionCard(affliction: PlanetaryAffliction, language: L
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(40.dp)
@@ -455,30 +456,21 @@ private fun PlanetaryAfflictionCard(affliction: PlanetaryAffliction, language: L
                             affliction.planet.getLocalizedName(language),
                             style = NeoVedicTypeScale.CardTitle,
                             fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             "House ${affliction.house} \u2022 $afflictionTypeName",
                             style = NeoVedicTypeScale.DataLabel,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
 
-                Surface(
-                    color = severityColor.copy(alpha = 0.2f),
-                    shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
-                ) {
-                    Text(
-                        affliction.severity.name,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        style = NeoVedicTypeScale.ChipLabel.copy(
-                            fontFamily = SpaceGroteskFamily,
-                            fontWeight = FontWeight.Medium
-                        ),
-                        color = severityColor
-                    )
-                }
+                StatusChip(text = affliction.severity.name, color = severityColor)
             }
 
             AnimatedVisibility(visible = expanded) {
@@ -611,7 +603,9 @@ private fun RemedyCard(remedy: LalKitabRemedy, language: Language) {
                             remedy.effectiveness,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                             style = NeoVedicTypeScale.ChipLabel.copy(fontFamily = SpaceGroteskFamily),
-                            color = AppTheme.SuccessColor
+                            color = AppTheme.SuccessColor,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
@@ -775,7 +769,7 @@ private fun KarmicDebtCard(debt: KarmicDebt, language: Language) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(44.dp)
@@ -796,12 +790,16 @@ private fun KarmicDebtCard(debt: KarmicDebt, language: Language) {
                             title,
                             style = NeoVedicTypeScale.CardTitle,
                             fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             debt.description,
                             style = NeoVedicTypeScale.BodyCompact,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -1030,7 +1028,7 @@ private fun WeeklyRemedyCard(entry: AnnualRemedyEntry, language: Language) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(
+                    Text(modifier = Modifier.weight(1f, fill = false), 
                         entry.day,
                         style = NeoVedicTypeScale.CardTitle,
                         fontWeight = FontWeight.SemiBold,
@@ -1047,7 +1045,9 @@ private fun WeeklyRemedyCard(entry: AnnualRemedyEntry, language: Language) {
                                 fontFamily = SpaceGroteskFamily,
                                 fontWeight = FontWeight.Medium
                             ),
-                            color = AppTheme.getPlanetColor(entry.planet)
+                            color = AppTheme.getPlanetColor(entry.planet),
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
@@ -1172,7 +1172,9 @@ private fun ColorRemedyCard(remedy: ColorRemedy, language: Language) {
                                     color,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                     style = NeoVedicTypeScale.ChipLabel.copy(fontFamily = SpaceGroteskFamily),
-                                    color = AppTheme.TextSecondary
+                                    color = AppTheme.TextSecondary,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -1198,7 +1200,9 @@ private fun ColorRemedyCard(remedy: ColorRemedy, language: Language) {
                                     color,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                     style = NeoVedicTypeScale.ChipLabel.copy(fontFamily = SpaceGroteskFamily),
-                                    color = AppTheme.TextSecondary
+                                    color = AppTheme.TextSecondary,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -1257,7 +1261,7 @@ private fun DirectionRemedyCard(remedy: DirectionRemedy, language: Language) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Filled.Check,
                         contentDescription = null,

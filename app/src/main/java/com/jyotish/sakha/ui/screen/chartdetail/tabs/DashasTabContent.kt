@@ -530,7 +530,7 @@ private fun SandhiAlertsCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(42.dp)
@@ -554,13 +554,17 @@ private fun SandhiAlertsCard(
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
                             fontWeight = FontWeight.SemiBold,
                             color = ChartDetailColors.TextPrimary,
-                            letterSpacing = (-0.2).sp
+                            letterSpacing = (-0.2).sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = stringResource(StringKeyMatch.DASHA_UPCOMING_TRANSITIONS, sandhis.size, 90),
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = ChartDetailColors.TextMuted
+                            color = ChartDetailColors.TextMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -1130,7 +1134,9 @@ private fun DashaTimelineCard(
                                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
                                 fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal,
                                 color = if (isCurrent) planetColor else ChartDetailColors.TextMuted,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -1231,7 +1237,9 @@ private fun MahadashaCard(
                                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                                         fontWeight = FontWeight.Bold,
                                         color = planetColor,
-                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
                             }
@@ -1300,7 +1308,9 @@ private fun MahadashaCard(
                                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                                 color = ChartDetailColors.TextMuted,
                                 fontWeight = FontWeight.Medium,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -1454,7 +1464,7 @@ private fun DashaInfoCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(42.dp)

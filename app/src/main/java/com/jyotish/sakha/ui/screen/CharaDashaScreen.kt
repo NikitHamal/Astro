@@ -672,7 +672,7 @@ private fun InfoRow(label: String, value: String) {
             .padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(
+        Text(modifier = Modifier.weight(1f, fill = false), 
             text = label,
             fontSize = NeoVedicFontSizes.S13,
             fontFamily = PoppinsFontFamily,
@@ -720,7 +720,7 @@ private fun CharaDashaInterpretationCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(32.dp)
@@ -983,7 +983,7 @@ private fun KarakaCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(40.dp)
@@ -1007,13 +1007,17 @@ private fun KarakaCard(
                             fontSize = NeoVedicFontSizes.S15,
                             fontWeight = FontWeight.Bold,
                             fontFamily = SpaceGroteskFamily,
-                            color = AppTheme.TextPrimary
+                            color = AppTheme.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = karaka.planet.getLocalizedName(language),
                             fontSize = NeoVedicFontSizes.S12,
                             fontFamily = PoppinsFontFamily,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -1055,7 +1059,7 @@ private fun KarakaCard(
                     .padding(10.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     text = "Navamsa:",
                     fontSize = NeoVedicFontSizes.S12,
                     fontFamily = PoppinsFontFamily,
@@ -1159,7 +1163,7 @@ private fun CharaMahadashaCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(40.dp)
@@ -1199,7 +1203,9 @@ private fun CharaMahadashaCard(
                                         fontSize = NeoVedicFontSizes.S9,
                                         fontWeight = FontWeight.Bold,
                                         fontFamily = SpaceGroteskFamily,
-                                        color = AppTheme.ScreenBackground
+                                        color = AppTheme.ScreenBackground,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
                             }
@@ -1208,7 +1214,9 @@ private fun CharaMahadashaCard(
                             text = "${mahadasha.signLord.getLocalizedName(language)} \u2022 ${mahadasha.durationYears} ${stringResource(StringKeyMatch.MISC_YEARS)}",
                             fontSize = NeoVedicFontSizes.S12,
                             fontFamily = PoppinsFontFamily,
-                            color = AppTheme.TextMuted
+                            color = AppTheme.TextMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -1313,7 +1321,7 @@ private fun AntardashaRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
                     .size(24.dp)
@@ -1337,13 +1345,17 @@ private fun AntardashaRow(
                     fontSize = NeoVedicFontSizes.S13,
                     fontWeight = FontWeight.Medium,
                     fontFamily = PoppinsFontFamily,
-                    color = AppTheme.TextPrimary
+                    color = AppTheme.TextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = formatDateRange(antardasha.startDate, antardasha.endDate),
                     fontSize = NeoVedicFontSizes.S10,
                     fontFamily = SpaceGroteskFamily,
-                    color = AppTheme.TextMuted
+                    color = AppTheme.TextMuted,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -1466,7 +1478,9 @@ private fun CharaDashaErrorContent(
                 Text(
                     text = stringResource(StringKey.BTN_TRY_AGAIN),
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
@@ -1521,7 +1535,9 @@ private fun CharaDashaEmptyContent(onBack: () -> Unit) {
                 Text(
                     text = stringResource(StringKey.BTN_GO_BACK),
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }

@@ -370,7 +370,9 @@ private fun OverallScoreCard(
                     fontWeight = FontWeight.SemiBold,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = qualityColor,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
 
@@ -566,7 +568,9 @@ private fun LifeAreaChipSS(area: LifeArea, language: Language) {
             fontFamily = SpaceGroteskFamily,
             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             color = colors.AccentPrimary,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
@@ -790,7 +794,7 @@ private fun CurrentTransitCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Planet Info
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(40.dp)
@@ -813,13 +817,17 @@ private fun CurrentTransitCard(
                             fontFamily = CinzelDecorativeFamily,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
-                            color = colors.TextPrimary
+                            color = colors.TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = StringResources.get(StringKeyAshtavarga.TRANSIT_IN_SIGN, language, transit.currentSign.getLocalizedName(language)),
                             fontFamily = PoppinsFontFamily,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = colors.TextMuted
+                            color = colors.TextMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -839,7 +847,7 @@ private fun CurrentTransitCard(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(
+                    Text(modifier = Modifier.weight(1f, fill = false), 
                         text = transit.entryDate?.format(formatMonthDay(language)) ?: "-",
                         fontFamily = SpaceGroteskFamily,
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
@@ -891,7 +899,9 @@ private fun CurrentTransitCard(
                             fontWeight = FontWeight.Medium,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
                             color = qualityColor,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
 
@@ -1033,7 +1043,7 @@ private fun UpcomingTransitsTab(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     text = "${filteredTransits.size} ${stringResource(StringKeyAnalysis.UI_UPCOMING_TRANSITS)}",
                     fontFamily = CinzelDecorativeFamily,
                     fontWeight = FontWeight.SemiBold,
@@ -1175,7 +1185,9 @@ private fun UpcomingTransitCard(
                         fontFamily = SpaceGroteskFamily,
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
                         color = qualityColor,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
                 Spacer(modifier = Modifier.height(4.dp))
@@ -1281,7 +1293,7 @@ private fun PlanetDetailCardSS(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = planet.getLocalizedName(language),
                         fontFamily = CinzelDecorativeFamily,
@@ -1311,7 +1323,9 @@ private fun PlanetDetailCardSS(
                             fontWeight = FontWeight.Medium,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             color = getQualityColorSS(transit.quality, colors),
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }

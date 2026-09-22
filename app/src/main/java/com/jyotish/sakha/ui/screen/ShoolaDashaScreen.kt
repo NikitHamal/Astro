@@ -604,7 +604,9 @@ private fun CurrentPeriodCard(
                         fontSize = NeoVedicFontSizes.S10,
                         fontWeight = FontWeight.Bold,
                         color = natureColor,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -628,7 +630,7 @@ private fun CurrentPeriodCard(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(
+                    Text(modifier = Modifier.weight(1f, fill = false), 
                         text = period.startDate.format(dateFormatter),
                         fontFamily = SpaceGroteskFamily,
                         fontSize = NeoVedicFontSizes.S11,
@@ -823,7 +825,7 @@ private fun ShoolaPeriodCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
+                Row(modifier = Modifier.weight(1f, fill = false), 
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -848,13 +850,17 @@ private fun ShoolaPeriodCard(
                             fontSize = NeoVedicFontSizes.S16,
                             fontWeight = FontWeight.Bold,
                             color = AppTheme.TextPrimary,
-                            fontFamily = CinzelDecorativeFamily
+                            fontFamily = CinzelDecorativeFamily,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = "${period.startDate.format(dateFormatter)} - ${period.endDate.format(dateFormatter)}",
                             fontSize = NeoVedicFontSizes.S12,
                             color = AppTheme.TextMuted,
-                            fontFamily = PoppinsFontFamily
+                            fontFamily = PoppinsFontFamily,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -873,7 +879,9 @@ private fun ShoolaPeriodCard(
                             fontWeight = FontWeight.Bold,
                             color = if (isCurrent) natureColor else AppTheme.TextMuted,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            fontFamily = SpaceGroteskFamily
+                            fontFamily = SpaceGroteskFamily,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                     Icon(
@@ -917,7 +925,9 @@ private fun ShoolaPeriodCard(
                                     color = natureColor,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                     fontWeight = FontWeight.Medium,
-                                    fontFamily = PoppinsFontFamily
+                                    fontFamily = PoppinsFontFamily,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -940,7 +950,9 @@ private fun ShoolaPeriodCard(
                                     color = getSeverityColor(period.healthSeverity),
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                     fontWeight = FontWeight.Medium,
-                                    fontFamily = PoppinsFontFamily
+                                    fontFamily = PoppinsFontFamily,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -981,7 +993,9 @@ private fun ShoolaPeriodCard(
                                         fontSize = NeoVedicFontSizes.S11,
                                         color = AppTheme.TextSecondary,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                        fontFamily = PoppinsFontFamily
+                                        fontFamily = PoppinsFontFamily,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
                             }
@@ -1357,7 +1371,9 @@ private fun ShoolaRemedyCard(
                         color = typeColor,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         fontWeight = FontWeight.Bold,
-                        fontFamily = SpaceGroteskFamily
+                        fontFamily = SpaceGroteskFamily,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
                 remedy.targetPlanet?.let { planet ->

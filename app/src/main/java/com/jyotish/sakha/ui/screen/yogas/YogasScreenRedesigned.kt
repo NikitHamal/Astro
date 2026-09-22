@@ -342,7 +342,7 @@ private fun YogasSummaryCard(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
+                        Text(modifier = Modifier.weight(1f, fill = false), 
                             text = stringResource(StringKey.YOGA_OVERALL_STRENGTH),
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             fontWeight = FontWeight.Medium,
@@ -376,7 +376,7 @@ private fun YogasSummaryCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                Text(modifier = Modifier.weight(1f, fill = false), 
                     text = stringResource(StringKey.YOGA_DOMINANT_CATEGORY),
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = AppTheme.TextMuted
@@ -390,7 +390,9 @@ private fun YogasSummaryCard(
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                         fontWeight = FontWeight.SemiBold,
                         color = getCategoryColor(analysis.dominantYogaCategory),
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -475,7 +477,9 @@ private fun YogaCategoryFilter(
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                         color = if (isSelected) AppTheme.AccentPrimary else AppTheme.TextSecondary,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -499,7 +503,9 @@ private fun YogaCategoryFilter(
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                         color = if (isSelected) categoryColor else AppTheme.TextSecondary,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -542,7 +548,9 @@ private fun CategoryHeader(
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
                 color = AppTheme.TextMuted,
                 fontWeight = FontWeight.Medium,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                maxLines = 1,
+                softWrap = false
             )
         }
     }
@@ -652,7 +660,9 @@ private fun YogaCard(
                                     fontWeight = FontWeight.Medium,
                                     fontFamily = SpaceGroteskFamily,
                                     color = categoryColor,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                             Spacer(modifier = Modifier.width(8.dp))
@@ -666,7 +676,9 @@ private fun YogaCard(
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = SpaceGroteskFamily,
                                     color = strengthColor,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -779,7 +791,7 @@ private fun YogaCard(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
+                                Text(modifier = Modifier.weight(1f, fill = false), 
                                     text = stringResource(StringKey.YOGA_STRENGTH_LABEL),
                                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
                                     fontWeight = FontWeight.Medium,

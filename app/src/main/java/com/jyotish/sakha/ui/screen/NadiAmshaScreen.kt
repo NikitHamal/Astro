@@ -423,7 +423,9 @@ private fun RectificationCandidateCard(candidate: NadiAmshaCalculator.Rectificat
                     fontFamily = SpaceGroteskFamily,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
                     fontWeight = FontWeight.Bold,
-                    color = AppTheme.AccentPrimary
+                    color = AppTheme.AccentPrimary,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
