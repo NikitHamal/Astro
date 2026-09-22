@@ -53,7 +53,6 @@ import com.jyotish.sakha.ephemeris.synastry.SynastryCalculator
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.viewmodel.ChartViewModel
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
@@ -126,7 +125,6 @@ fun SynastryScreen(
         if (chart1 != null && chart2 != null) {
             isCalculating = true
             errorMessage = null
-            delay(300)
             try {
                 synastryResult = withContext(Dispatchers.Default) {
                     SynastryCalculator.calculate(

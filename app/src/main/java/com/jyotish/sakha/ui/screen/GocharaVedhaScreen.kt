@@ -90,7 +90,6 @@ import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -134,7 +133,6 @@ fun GocharaVedhaScreen(
             return@LaunchedEffect
         }
         isCalculating = true
-        delay(300)
         try {
             vedhaAnalysis = withContext(Dispatchers.Default) {
                 vedhaCalculator.calculateCurrentVedha(chart, null)

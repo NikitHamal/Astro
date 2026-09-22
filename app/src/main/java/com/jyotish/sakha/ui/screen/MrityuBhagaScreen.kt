@@ -56,7 +56,6 @@ import com.jyotish.sakha.ui.components.common.ModernPillTabRow
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.BorderStroke
@@ -102,7 +101,6 @@ fun MrityuBhagaScreen(
     // Calculate analysis
     LaunchedEffect(chart, language) {
         isCalculating = true
-        delay(300)
         withContext(Dispatchers.Default) {
             analysisResult = MrityuBhagaCalculator.analyzeSensitiveDegrees(chart, language)
         }

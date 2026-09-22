@@ -42,7 +42,6 @@ import com.jyotish.sakha.ephemeris.varga.*
 import com.jyotish.sakha.ephemeris.varga.DivisionalChartAnalyzer
 import com.jyotish.sakha.ui.theme.AppTheme
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 import com.jyotish.sakha.ephemeris.DivisionalChartType
@@ -93,7 +92,6 @@ fun DivisionalChartsScreen(
     // Calculate analysis for selected tab
     LaunchedEffect(chart, selectedTab) {
         isCalculating = true
-        delay(200)
         val type = vargaTypes[selectedTab]
         withContext(Dispatchers.Default) {
             when (type) {

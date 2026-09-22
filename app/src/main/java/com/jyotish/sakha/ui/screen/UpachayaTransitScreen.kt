@@ -57,7 +57,6 @@ import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.BorderStroke
@@ -107,7 +106,6 @@ fun UpachayaTransitScreen(
     // Calculate analysis
     LaunchedEffect(chart, transitPositions, language) {
         isCalculating = true
-        delay(300)
         withContext(Dispatchers.Default) {
             analysisResult = UpachayaTransitTracker.analyzeUpachayaTransits(chart, transitPositions, language)
             upcomingTransits = UpachayaTransitTracker.getUpcomingTransits(chart, language)

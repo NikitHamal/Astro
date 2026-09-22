@@ -19,6 +19,13 @@ package com.jyotish.sakha.core.common
 object StringResources {
 
     /**
+     * Positional placeholder form ({0}, {1}, ...). Compiled once: this used to be
+     * built inline on every formatted lookup, and formatted lookups happen per
+     * recomposition across the whole UI.
+     */
+    private val POSITIONAL_PLACEHOLDER = Regex("\\{\\d+\\}")
+
+    /**
      * Get localized string for a given key
      */
     fun get(key: StringKeyInterface, language: Language): String {
@@ -32,17 +39,20 @@ object StringResources {
      * Get localized string with format arguments
      */
     fun get(key: StringKeyInterface, language: Language, vararg args: Any): String {
-        var template = get(key, language)
-        
+        val template = get(key, language)
+
         // If template contains {0}, {1}, etc, use direct replacement
-        // This avoids String.format messing up literal % characters in args
-        if (template.contains(Regex("\\{\\d+\\}"))) {
+        // This avoids String.format messing up literal % characters in args.
+        // The cheap indexOf guard skips the regex entirely for the common case
+        // of a template with no placeholders at all.
+        if (template.indexOf('{') >= 0 && POSITIONAL_PLACEHOLDER.containsMatchIn(template)) {
+            var result = template
             args.forEachIndexed { index, arg ->
-                template = template.replace("{$index}", arg.toString())
+                result = result.replace("{$index}", arg.toString())
             }
-            return template
+            return result
         }
-        
+
         return try {
             String.format(template, *args)
         } catch (e: Exception) {

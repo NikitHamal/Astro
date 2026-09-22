@@ -59,6 +59,28 @@ private class SafeSelectableTextView(context: Context) : TextView(context) {
  */
 object ContentCleaner {
 
+    /** Shortest repeated run that counts as model self-duplication. */
+    private const val MIN_DUPLICATION_CHUNK = 100
+
+    /** How far into the message a duplication window may start. */
+    private const val MAX_DUPLICATION_START = 500
+
+    /**
+     * cleanForDisplay is driven from composition, so the same message is cleaned
+     * again every time its bubble re-enters the composition (scrolling a long
+     * conversation, theme change, tab switch). The full pipeline is ~40 regex
+     * passes plus duplication detection, so memoise the most recent results.
+     */
+    private const val DISPLAY_CACHE_SIZE = 32
+    private val displayCache = object : LinkedHashMap<String, String>(
+        DISPLAY_CACHE_SIZE,
+        0.75f,
+        true
+    ) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>): Boolean =
+            size > DISPLAY_CACHE_SIZE
+    }
+
     // Pattern to match tool_call code blocks (various formats models might use)
     private val toolCallBlockPatterns = listOf(
         // Standard tool_call code block (greedy for nested braces)
@@ -177,6 +199,41 @@ object ContentCleaner {
         "<|tool_call_argument_begin|>"
     )
 
+    // Whitespace normalisation, shared by every cleaner. These used to be built
+    // inline with Regex(...) on each call, which recompiled the pattern for every
+    // rendered message.
+    private val excessNewlinesPattern = Regex("\\n{4,}")
+    private val trailingSpacePattern = Regex("[ \\t]+\\n")
+    private val whitespaceOnlyLinePattern = Regex("\\n[ \\t]+\\n")
+    private val whitespaceRunPattern = Regex("\\s+")
+    private val paragraphSplitPattern = Regex("\\n\\n+")
+    private val lineSplitPattern = Regex("\\n+")
+    private val sentenceSplitPattern = Regex("(?<=[.!?\\n])\\s*")
+    private val htmlTagPattern = Regex("""<[^>]+>""")
+
+    // Reasoning cleaners (both the full and the streaming variant) used to build
+    // this whole set per invocation.
+    private val nullArtifactPattern = Regex("""(?<![a-zA-Z])null(?![a-zA-Z])""")
+    private val undefinedArtifactPattern = Regex("""(?<![a-zA-Z])undefined(?![a-zA-Z])""")
+    private val sseDataPattern = Regex("""^data:\s*""", RegexOption.MULTILINE)
+    private val sseEventPattern = Regex("""^event:\s*\w+\s*$""", RegexOption.MULTILINE)
+    private val thinkTagPattern = Regex("""</?think(?:ing)?>""")
+    private val reasoningTagPattern = Regex("""</?reasoning>""")
+    private val reflectionTagPattern = Regex("""</?reflection>""")
+    private val toolMarkerLinePattern =
+        Regex("""(?m)^\s*<\|tool_[^|]+?\|>\s*$""", RegexOption.IGNORE_CASE)
+    private val functionCountLinePattern =
+        Regex("""(?m)^\s*(?:functions\.)?[a-zA-Z0-9_]+\s*:\s*\d+\s*$""", RegexOption.IGNORE_CASE)
+    private val toolArgLinePattern =
+        Regex("""(?m)^\s*(profile_id|partner_profile_id|dasha_type|years_ahead)\b.*$""", RegexOption.IGNORE_CASE)
+    private val toolCallLinePattern = Regex("""(?m)^\s*tool_call\s*$""")
+
+    private fun normalizeWhitespace(content: String): String = content
+        .replace(excessNewlinesPattern, "\n\n\n")
+        .replace(trailingSpacePattern, "\n")
+        .replace(whitespaceOnlyLinePattern, "\n\n")
+        .trim()
+
     /**
      * Clean content for display by removing tool calls, artifacts, and formatting issues.
      * This should be called before displaying generated response content.
@@ -184,6 +241,14 @@ object ContentCleaner {
     fun cleanForDisplay(content: String): String {
         if (content.isBlank()) return ""
 
+        synchronized(displayCache) { displayCache[content] }?.let { return it }
+
+        val result = cleanForDisplayUncached(content)
+        synchronized(displayCache) { displayCache[content] = result }
+        return result
+    }
+
+    private fun cleanForDisplayUncached(content: String): String {
         var cleaned = truncateAtToolProtocol(content)
 
         // Remove tool call blocks (all patterns)
@@ -226,11 +291,7 @@ object ContentCleaner {
         cleaned = truncateAtToolProtocol(cleaned)
 
         // Clean up excessive whitespace while preserving markdown formatting
-        cleaned = cleaned
-            .replace(Regex("\n{4,}"), "\n\n\n") // Max 3 newlines
-            .replace(Regex("[ \t]+\n"), "\n") // Remove trailing spaces
-            .replace(Regex("\n[ \t]+\n"), "\n\n") // Remove lines with only whitespace
-            .trim()
+        cleaned = normalizeWhitespace(cleaned)
 
         return cleaned
     }
@@ -268,11 +329,7 @@ object ContentCleaner {
             cleaned = pattern.replace(cleaned, "")
         }
 
-        return cleaned
-            .replace(Regex("\n{4,}"), "\n\n\n")
-            .replace(Regex("[ \t]+\n"), "\n")
-            .replace(Regex("\n[ \t]+\n"), "\n\n")
-            .trim()
+        return normalizeWhitespace(cleaned)
     }
 
     /**
@@ -280,10 +337,12 @@ object ContentCleaner {
      * This prevents model-internal tool protocol from leaking to user-visible text.
      */
     private fun truncateAtToolProtocol(content: String): String {
-        val lowered = content.lowercase()
+        // Case-insensitive indexOf scans in place; the previous implementation
+        // allocated a lowercase copy of the whole message (and of each constant
+        // marker) on every call, which is the hottest cleaner entry point.
         var cutIndex = -1
-        toolProtocolStartMarkers.forEach { marker ->
-            val idx = lowered.indexOf(marker.lowercase())
+        for (marker in toolProtocolStartMarkers) {
+            val idx = content.indexOf(marker, ignoreCase = true)
             if (idx >= 0 && (cutIndex == -1 || idx < cutIndex)) {
                 cutIndex = idx
             }
@@ -414,7 +473,7 @@ object ContentCleaner {
         }
 
         // Split into paragraphs (using double newlines as delimiter)
-        val paragraphs = content.split(Regex("\n\n+"))
+        val paragraphs = content.split(paragraphSplitPattern)
             .map { it.trim() }
             .filter { it.isNotEmpty() }
 
@@ -464,7 +523,7 @@ object ContentCleaner {
      * Line-based duplication detection for content without paragraph breaks.
      */
     private fun removeLineDuplications(content: String): String {
-        val lines = content.split(Regex("\n+"))
+        val lines = content.split(lineSplitPattern)
             .map { it.trim() }
             .filter { it.isNotEmpty() }
 
@@ -494,33 +553,61 @@ object ContentCleaner {
      * Example: "Hello world. How are you? Hello world. How are you?"
      */
     private fun detectAndRemoveMidDuplication(content: String): String {
-        val minChunkSize = 100 // Minimum chunk to consider as a duplicate
+        val length = content.length
+        val maxStart = minOf(length / 2, MAX_DUPLICATION_START)
 
-        // Look for repeating substring patterns
-        for (start in 0 until minOf(content.length / 2, 500)) {
-            for (chunkSize in minChunkSize until (content.length - start) / 2) {
-                val chunk = content.substring(start, start + chunkSize)
-                val remainingContent = content.substring(start + chunkSize)
+        // For a window [start, start + chunkSize) to recur later, its first
+        // MIN_DUPLICATION_CHUNK characters must recur too. So probe with the
+        // minimum-size prefix, then measure how far the repeat actually extends.
+        //
+        // The previous implementation grew chunkSize one character at a time and
+        // re-allocated both the chunk and the entire remainder on every step,
+        // making this cubic in message length and capable of blocking the main
+        // thread for seconds on a long answer.
+        for (start in 0 until maxStart) {
+            if (start + MIN_DUPLICATION_CHUNK > length) break
+            val probeEnd = start + MIN_DUPLICATION_CHUNK
+            val probe = content.substring(start, probeEnd)
 
-                // Check if this chunk appears again in the remaining content
-                if (remainingContent.contains(chunk)) {
-                    val repeatIndex = remainingContent.indexOf(chunk)
-                    // Verify it's a substantial repeat (not just a common phrase)
-                    if (repeatIndex < chunkSize * 2) { // Close enough to be a duplicate
-                        val beforeRepeat = content.substring(0, start + chunkSize + repeatIndex)
-                        val afterRepeat = content.substring(start + chunkSize + repeatIndex)
+            var searchFrom = probeEnd
+            while (searchFrom < length) {
+                val repeatAt = content.indexOf(probe, searchFrom)
+                if (repeatAt < 0) break
 
-                        // Check if afterRepeat continues the pattern
-                        if (calculateSimilarity(chunk, afterRepeat.take(chunk.length)) > 0.8) {
-                            // Found duplication - return content up to the repeat
-                            return beforeRepeat.trim()
-                        }
-                    }
+                val gap = repeatAt - start
+                // How long the two occurrences actually stay identical, capped so
+                // the source window cannot overlap its own repeat.
+                val matchLength = commonPrefixLength(content, start, repeatAt, gap)
+
+                // The original accepted a window of size L when the repeat started
+                // within 2L characters of the window's end, i.e. gap < 3L. The
+                // smallest L that satisfies that is gap / 3 + 1.
+                val smallestValidChunk = maxOf(MIN_DUPLICATION_CHUNK, gap / 3 + 1)
+                if (matchLength >= smallestValidChunk) {
+                    return content.substring(0, repeatAt).trim()
                 }
+
+                searchFrom = repeatAt + 1
             }
         }
 
         return content
+    }
+
+    /**
+     * Length of the identical run starting at [firstStart] and [secondStart],
+     * capped at [limit] characters (and at the end of the string).
+     */
+    private fun commonPrefixLength(
+        text: String,
+        firstStart: Int,
+        secondStart: Int,
+        limit: Int
+    ): Int {
+        val max = minOf(limit, text.length - secondStart)
+        var i = 0
+        while (i < max && text[firstStart + i] == text[secondStart + i]) i++
+        return i
     }
 
     /**
@@ -536,13 +623,17 @@ object ContentCleaner {
         // Quick length check - if very different lengths, probably not similar
         if (minLen.toFloat() / maxLen < 0.5f) return 0.0f
 
-        // Compare word sets for similarity
-        val wordsA = a.lowercase().split(Regex("\\s+")).toSet()
-        val wordsB = b.lowercase().split(Regex("\\s+")).toSet()
+        // Compare word sets for similarity (Jaccard).
+        val wordsA = a.lowercase().split(whitespaceRunPattern).toSet()
+        val wordsB = b.lowercase().split(whitespaceRunPattern).toSet()
 
-        val intersection = wordsA.intersect(wordsB).size
-        val union = wordsA.union(wordsB).size
+        // |A n B| counted directly, then |A u B| = |A| + |B| - |A n B|.
+        // intersect()/union() each built a throwaway LinkedHashSet.
+        var intersection = 0
+        val (smaller, larger) = if (wordsA.size <= wordsB.size) wordsA to wordsB else wordsB to wordsA
+        for (word in smaller) if (word in larger) intersection++
 
+        val union = wordsA.size + wordsB.size - intersection
         return if (union == 0) 0.0f else intersection.toFloat() / union
     }
 
@@ -555,7 +646,7 @@ object ContentCleaner {
         if (content.length < 150) return content // Too short for meaningful duplication
 
         // Split into sentences/lines for reasoning content
-        val lines = content.split(Regex("(?<=[.!?\\n])\\s*"))
+        val lines = content.split(sentenceSplitPattern)
             .map { it.trim() }
             .filter { it.isNotEmpty() }
 
@@ -567,7 +658,7 @@ object ContentCleaner {
 
         for (line in lines) {
             // Normalize line for comparison (lowercase, remove extra spaces)
-            val normalized = line.lowercase().replace(Regex("\\s+"), " ").trim()
+            val normalized = line.lowercase().replace(whitespaceRunPattern, " ").trim()
 
             // Skip if we've seen this exact or very similar line
             if (normalized.isNotEmpty() && normalized.length > 10) {
@@ -605,23 +696,23 @@ object ContentCleaner {
 
         // Remove null/undefined artifacts
         cleaned = cleaned
-            .replace(Regex("""(?<![a-zA-Z])null(?![a-zA-Z])"""), "")
-            .replace(Regex("""(?<![a-zA-Z])undefined(?![a-zA-Z])"""), "")
+            .replace(nullArtifactPattern, "")
+            .replace(undefinedArtifactPattern, "")
 
         // Remove SSE artifacts
         cleaned = cleaned
-            .replace(Regex("""^data:\s*""", RegexOption.MULTILINE), "")
-            .replace(Regex("""^event:\s*\w+\s*$""", RegexOption.MULTILINE), "")
+            .replace(sseDataPattern, "")
+            .replace(sseEventPattern, "")
 
         // Remove thinking tags if present (keep content)
         cleaned = cleaned
-            .replace(Regex("""</?think(?:ing)?>"""), "")
-            .replace(Regex("""</?reasoning>"""), "")
+            .replace(thinkTagPattern, "")
+            .replace(reasoningTagPattern, "")
 
         cleaned = cleaned
-            .replace(Regex("""</?reflection>"""), "")
-            .replace(Regex("""(?m)^\s*<\|tool_[^|]+?\|>\s*$""", RegexOption.IGNORE_CASE), "")
-            .replace(Regex("""(?m)^\s*(?:functions\.)?[a-zA-Z0-9_]+\s*:\s*\d+\s*$""", RegexOption.IGNORE_CASE), "")
+            .replace(reflectionTagPattern, "")
+            .replace(toolMarkerLinePattern, "")
+            .replace(functionCountLinePattern, "")
 
         // Apply deduplication to reasoning as well
         cleaned = removeReasoningDuplication(cleaned)
@@ -636,7 +727,7 @@ object ContentCleaner {
 
         // Clean up whitespace
         cleaned = cleaned
-            .replace(Regex("\n{4,}"), "\n\n\n")
+            .replace(excessNewlinesPattern, "\n\n\n")
             .trim()
 
         return cleaned
@@ -648,21 +739,25 @@ object ContentCleaner {
     fun cleanReasoningForStreaming(content: String): String {
         if (content.isBlank()) return ""
 
-        return truncateAtToolProtocol(content)
-            .replace(Regex("""^data:\s*""", RegexOption.MULTILINE), "")
-            .replace(Regex("""^event:\s*\w+\s*$""", RegexOption.MULTILINE), "")
-            .replace(Regex("""</?think(?:ing)?>"""), "")
-            .replace(Regex("""</?reasoning>"""), "")
-            .replace(Regex("""</?reflection>"""), "")
-            .replace(Regex("""(?<![a-zA-Z])null(?![a-zA-Z])"""), "")
-            .replace(Regex("""(?<![a-zA-Z])undefined(?![a-zA-Z])"""), "")
-            .replace(Regex("""(?i)\bi\s+(?:should\s+)?not use italics in (?:my\s+)?responses?(?:\s+as per the guidelines)?\.?"""), "")
-            .replace(Regex("""(?i)\bnever use italics in your responses\.?"""), "")
-            .replace(Regex("""(?m)^\s*tool_call\s*$"""), "")
-            .replace(Regex("""(?m)^\s*<\|tool_[^|]+?\|>\s*$""", RegexOption.IGNORE_CASE), "")
-            .replace(Regex("""(?m)^\s*(?:functions\.)?[a-zA-Z0-9_]+\s*:\s*\d+\s*$""", RegexOption.IGNORE_CASE), "")
-            .replace(Regex("""(?m)^\s*(profile_id|partner_profile_id|dasha_type|years_ahead)\b.*$""", RegexOption.IGNORE_CASE), "")
-            .replace(Regex("[ \t]+\n"), "\n")
+        var cleaned = truncateAtToolProtocol(content)
+            .replace(sseDataPattern, "")
+            .replace(sseEventPattern, "")
+            .replace(thinkTagPattern, "")
+            .replace(reasoningTagPattern, "")
+            .replace(reflectionTagPattern, "")
+            .replace(nullArtifactPattern, "")
+            .replace(undefinedArtifactPattern, "")
+
+        for (pattern in leakedInstructionPatterns) {
+            cleaned = pattern.replace(cleaned, "")
+        }
+
+        return cleaned
+            .replace(toolCallLinePattern, "")
+            .replace(toolMarkerLinePattern, "")
+            .replace(functionCountLinePattern, "")
+            .replace(toolArgLinePattern, "")
+            .replace(trailingSpacePattern, "\n")
             .trim()
     }
 
@@ -700,7 +795,7 @@ object ContentCleaner {
             if (match != null) {
                 // Extract content between tags
                 val inner = match.value
-                    .replace(Regex("""<[^>]+>"""), "")
+                    .replace(htmlTagPattern, "")
                     .trim()
                 if (inner.isNotEmpty()) return inner
             }

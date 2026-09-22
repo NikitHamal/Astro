@@ -55,7 +55,6 @@ import com.jyotish.sakha.ui.components.common.ModernPillTabRow
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.BorderStroke
@@ -103,7 +102,6 @@ fun ArgalaScreen(
     // Calculate Argala
     LaunchedEffect(chart) {
         isCalculating = true
-        delay(300)
         try {
             argalaAnalysis = withContext(Dispatchers.Default) {
                 ArgalaCalculator.analyzeArgala(chart)

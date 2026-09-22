@@ -53,7 +53,6 @@ import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.BorderStroke
 
@@ -101,7 +100,6 @@ fun ArudhaPadaScreen(
     // Calculate Arudha Padas
     LaunchedEffect(chart) {
         isCalculating = true
-        delay(300)
         try {
             arudhaAnalysis = withContext(Dispatchers.Default) {
                 ArudhaPadaCalculator.analyzeArudhaPadas(chart, language)

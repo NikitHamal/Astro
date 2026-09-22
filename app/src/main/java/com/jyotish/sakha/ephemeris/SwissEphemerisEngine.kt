@@ -24,7 +24,6 @@ import java.time.ZonedDateTime
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.concurrent.read
 import kotlin.concurrent.write
 
 class EphemerisInitializationException(
@@ -76,7 +75,9 @@ class SwissEphemerisEngine internal constructor(
         BASE_CALC_FLAGS
     }
 
-    private val calculationCache = LruCache<String, VedicChart>(10)
+    // Charts are small and expensive to recompute; a size of 10 evicted as soon as a
+    // user compared a few profiles or flipped ayanamsa/house-system settings.
+    private val calculationCache = LruCache<String, VedicChart>(CHART_CACHE_SIZE)
 
     companion object {
         private const val TAG = "SwissEphemerisEngine"
@@ -103,6 +104,16 @@ class SwissEphemerisEngine internal constructor(
         private const val HOURS_PER_DAY = 24.0
 
         private const val KETU_OFFSET = 180.0
+
+        private const val CHART_CACHE_SIZE = 48
+
+        /** Precision threshold for house boundary detection (approx 1 arc second). */
+        private const val CUSP_EPSILON = 1.0 / 3600.0
+
+        /** +/-0.01 deg as recommended in findings. */
+        private const val CUSP_PROXIMITY_THRESHOLD = 0.01
+
+        private const val HOUSE_COUNT = 12
 
         private const val EPHEMERIS_SUBDIR = "ephe"
 
@@ -304,7 +315,10 @@ class SwissEphemerisEngine internal constructor(
 
     fun getAyanamsa(julianDay: Double): Double {
         ensureOpen()
-        return lock.read {
+        // Write lock, not read: SwissEph keeps mutable internal state and the sidereal mode
+        // is switched under the write lock elsewhere. A shared read lock let this run
+        // concurrently with those mutations.
+        return lock.write {
             swissEph.swe_get_ayanamsa_ut(julianDay)
         }
     }
@@ -364,15 +378,24 @@ class SwissEphemerisEngine internal constructor(
         val ascendant = ascMcBuffer[ASC_INDEX]
         val midheaven = ascMcBuffer[MC_INDEX]
 
-        val houseCuspsCopy = (1..12).map { houseCuspsBuffer[it] }
+        // Primitive cusp array for the per-planet hot path: house lookup runs once per
+        // planet and previously boxed every comparison through List<Double>.
+        val houseCusps = DoubleArray(HOUSE_COUNT) { houseCuspsBuffer[it + 1] }
+
+        // Settings reads, sidereal-mode application and flag derivation are invariant across
+        // the planet loop. They used to be repeated for each of the ~11 planets.
+        val nodeSweId = nodeSweId(astroSettings.nodeMode.value)
+        val planetFlags = planetCalculationFlags(isSidereal)
 
         val planetPositions = Planet.ALL_PLANETS.map { planet ->
             calculatePlanetPositionInternal(
                 planet = planet,
                 julianDay = julianDay,
-                houseCusps = houseCuspsCopy,
+                houseCusps = houseCusps,
                 houseSystem = houseSystem,
-                ascendant = ascendant
+                ascendant = ascendant,
+                nodeSweId = nodeSweId,
+                planetFlags = planetFlags
             )
         }
 
@@ -384,7 +407,7 @@ class SwissEphemerisEngine internal constructor(
             ascendant = ascendant,
             midheaven = midheaven,
             planetPositions = planetPositions,
-            houseCusps = houseCuspsCopy,
+            houseCusps = houseCusps.toList(),
             houseSystem = houseSystem
         )
     }
@@ -416,45 +439,40 @@ class SwissEphemerisEngine internal constructor(
             ascMcBuffer
         )
 
-        val houseCuspsCopy = (1..12).map { houseCuspsBuffer[it] }
+        val houseCusps = DoubleArray(HOUSE_COUNT) { houseCuspsBuffer[it + 1] }
         return calculatePlanetPositionInternal(
             planet = planet,
             julianDay = julianDay,
-            houseCusps = houseCuspsCopy,
+            houseCusps = houseCusps,
             houseSystem = effectiveHouseSystem,
-            ascendant = ascMcBuffer[ASC_INDEX]
+            ascendant = ascMcBuffer[ASC_INDEX],
+            nodeSweId = nodeSweId(astroSettings.nodeMode.value),
+            planetFlags = planetCalculationFlags(isSidereal)
         )
     }
 
+    /**
+     * Callers are responsible for having applied the sidereal mode and for supplying the
+     * node id and calculation flags derived from the current settings, so that those
+     * settings lookups happen once per chart instead of once per planet.
+     */
     private fun calculatePlanetPositionInternal(
         planet: Planet,
         julianDay: Double,
-        houseCusps: List<Double>,
+        houseCusps: DoubleArray,
         houseSystem: HouseSystem,
-        ascendant: Double
+        ascendant: Double,
+        nodeSweId: Int,
+        planetFlags: Int
     ): PlanetPosition {
         planetResultBuffer.fill(0.0)
 
-        val nodeMode = astroSettings.nodeMode.value
-        val rahuId = if (nodeMode == com.jyotish.sakha.data.preferences.NodeCalculationMode.TRUE) {
-            SweConst.SE_TRUE_NODE
-        } else {
-            SweConst.SE_MEAN_NODE
-        }
-
-        val sweId = if (planet == Planet.KETU || planet == Planet.RAHU) rahuId else planet.swissEphId
-
-        val currentAyanamsa = astroSettings.ayanamsa.value
-        val isSidereal = currentAyanamsa.swissEphId != -1
-
-        applyAyanamsaModeIfNeeded(currentAyanamsa)
-
-        val currentCalculationFlags = planetCalculationFlags(isSidereal)
+        val sweId = if (planet == Planet.KETU || planet == Planet.RAHU) nodeSweId else planet.swissEphId
 
         val calcResult = swissEph.swe_calc_ut(
             julianDay,
             sweId,
-            currentCalculationFlags,
+            planetFlags,
             planetResultBuffer,
             null
         )
@@ -524,11 +542,11 @@ class SwissEphemerisEngine internal constructor(
         )
     }
 
-    private fun isNearHouseCusp(longitude: Double, houseCusps: List<Double>): Boolean {
-        val threshold = 0.01 // ±0.01° as recommended in findings
-        return houseCusps.any { cusp ->
-            angularDistance(longitude, cusp) <= threshold
+    private fun isNearHouseCusp(longitude: Double, houseCusps: DoubleArray): Boolean {
+        for (cusp in houseCusps) {
+            if (angularDistance(longitude, cusp) <= CUSP_PROXIMITY_THRESHOLD) return true
         }
+        return false
     }
 
     private fun determineWholeSignHouse(sign: ZodiacSign, ascendant: Double): Int {
@@ -536,20 +554,17 @@ class SwissEphemerisEngine internal constructor(
         return ((sign.number - ascendantSign.number + 12) % 12) + 1
     }
 
-    private fun determineHouse(longitude: Double, houseCusps: List<Double>): Int {
+    private fun determineHouse(longitude: Double, houseCusps: DoubleArray): Int {
         val normalizedLong = normalizeDegree(longitude)
-        
-        for (houseNum in 1..12) {
+
+        for (houseNum in 1..HOUSE_COUNT) {
             val cuspStart = houseCusps[houseNum - 1]
-            val cuspEnd = if (houseNum == 12) houseCusps[0] else houseCusps[houseNum]
+            val cuspEnd = if (houseNum == HOUSE_COUNT) houseCusps[0] else houseCusps[houseNum]
 
             val relativeLong = normalizeDegree(normalizedLong - cuspStart)
             val houseWidth = normalizeDegree(cuspEnd - cuspStart)
 
-            // Precision threshold for boundary detection (approx 1 arc second)
-            val epsilon = 1.0 / 3600.0
-
-            if (relativeLong < (houseWidth - epsilon)) {
+            if (relativeLong < (houseWidth - CUSP_EPSILON)) {
                 return houseNum
             }
         }
@@ -558,11 +573,11 @@ class SwissEphemerisEngine internal constructor(
         return findClosestHouse(normalizedLong, houseCusps)
     }
 
-    private fun findClosestHouse(longitude: Double, houseCusps: List<Double>): Int {
+    private fun findClosestHouse(longitude: Double, houseCusps: DoubleArray): Int {
         var closestHouse = 1
         var minDistance = DEGREES_PER_CIRCLE
 
-        for (houseNum in 1..12) {
+        for (houseNum in 1..HOUSE_COUNT) {
             val cusp = houseCusps[houseNum - 1]
             // Calculate distance to both start and center of house for better precision
             val distance = angularDistance(longitude, cusp)
@@ -585,6 +600,14 @@ class SwissEphemerisEngine internal constructor(
         if (lastSiderealMode != currentAyanamsa.swissEphId) {
             swissEph.swe_set_sid_mode(currentAyanamsa.swissEphId, 0.0, 0.0)
             lastSiderealMode = currentAyanamsa.swissEphId
+        }
+    }
+
+    private fun nodeSweId(nodeMode: com.jyotish.sakha.data.preferences.NodeCalculationMode): Int {
+        return if (nodeMode == com.jyotish.sakha.data.preferences.NodeCalculationMode.TRUE) {
+            SweConst.SE_TRUE_NODE
+        } else {
+            SweConst.SE_MEAN_NODE
         }
     }
 

@@ -52,7 +52,6 @@ import com.jyotish.sakha.ui.components.common.ModernPillTabRow
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.theme.AppTheme
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.style.TextOverflow
 
@@ -103,7 +102,6 @@ fun ShodashvargaScreen(
     // Calculate Shodashvarga
     LaunchedEffect(chart) {
         isCalculating = true
-        delay(300) // Brief delay for smooth UI
         try {
             shodashvargaAnalysis = withContext(Dispatchers.Default) {
                 ShodashvargaCalculator.analyzeShodashvarga(chart)

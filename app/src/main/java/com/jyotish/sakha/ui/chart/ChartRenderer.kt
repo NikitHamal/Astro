@@ -251,15 +251,26 @@ class ChartRenderer(
         Planet.PLUTO -> colorConfig.plutoColor
     }
 
+    private val SUPERSCRIPT_DIGITS = charArrayOf(
+        '\u2070', '\u00B9', '\u00B2', '\u00B3', '\u2074',
+        '\u2075', '\u2076', '\u2077', '\u2078', '\u2079'
+    )
+
+    /**
+     * Degrees within a sign are always 0..29, so the rendered forms are precomputed.
+     * This runs for every planet on every frame of the chart canvas; it used to
+     * allocate a CharArray, a String and a StringBuilder per planet per frame.
+     */
+    private val SUPERSCRIPT_DEGREES: Array<String> = Array(30) { degree ->
+        buildString {
+            degree.toString().forEach { char -> append(SUPERSCRIPT_DIGITS[char - '0']) }
+        }
+    }
+
     private fun toSuperscript(degree: Int): String {
-        val superscripts = charArrayOf(
-            '\u2070', '\u00B9', '\u00B2', '\u00B3', '\u2074',
-            '\u2075', '\u2076', '\u2077', '\u2078', '\u2079'
-        )
+        SUPERSCRIPT_DEGREES.getOrNull(degree)?.let { return it }
         return buildString {
-            degree.toString().forEach { char ->
-                append(superscripts[char - '0'])
-            }
+            degree.toString().forEach { char -> append(SUPERSCRIPT_DIGITS[char - '0']) }
         }
     }
 
@@ -453,12 +464,15 @@ class ChartRenderer(
         language: Language
     ) {
         val planetsByHouse = planetPositions.groupBy { it.house }
+        // All twelve polygons share thirteen vertices. Building them in one pass replaces
+        // 12 x (13 Offset + 1 List) allocations per frame with a single pass.
+        val housePolygons = buildHousePolygons(left, top, chartSize, centerX, centerY)
 
         for (houseNum in 1..12) {
-            val housePolygon = getHousePolygon(houseNum, left, top, chartSize, centerX, centerY)
+            val housePolygon = housePolygons[houseNum - 1]
             val houseCentroid = polygonCentroid(housePolygon)
-            val houseBounds = calculateHouseBounds(housePolygon, getHouseType(houseNum))
             val houseType = getHouseType(houseNum)
+            val houseBounds = calculateHouseBounds(housePolygon, houseType)
 
             val numberText = signNumberForHouse(houseNum, ascendantSign).toString()
 
@@ -556,14 +570,17 @@ class ChartRenderer(
         return items
     }
 
-    private fun getHousePolygon(
-        houseNum: Int,
+    /**
+     * Builds every house polygon for one chart geometry, indexed by `houseNum - 1`.
+     * The vertex set is identical for all twelve houses, so it is computed once.
+     */
+    private fun buildHousePolygons(
         left: Float,
         top: Float,
         chartSize: Float,
         centerX: Float,
         centerY: Float
-    ): List<Offset> {
+    ): Array<List<Offset>> {
         val right = left + chartSize
         val bottom = top + chartSize
 
@@ -587,21 +604,22 @@ class ChartRenderer(
         val r = Offset(left + threeQuarter, top + quarter)
         val s = Offset(left + quarter, top + threeQuarter)
 
-        return when (houseNum) {
-            1 -> listOf(e, r, o, p)
-            4 -> listOf(h, p, o, s)
-            7 -> listOf(g, q, o, s)
-            10 -> listOf(f, q, o, r)
-            2 -> listOf(a, e, p)
-            6 -> listOf(d, s, g)
-            8 -> listOf(c, q, g)
-            12 -> listOf(b, r, e)
-            3 -> listOf(a, p, h)
-            5 -> listOf(d, h, s)
-            9 -> listOf(c, f, q)
-            11 -> listOf(b, f, r)
-            else -> emptyList()
-        }
+        // Index 0..11 corresponds to houses 1..12; shapes are unchanged from the
+        // previous per-house `when`.
+        return arrayOf(
+            listOf(e, r, o, p),  // 1
+            listOf(a, e, p),     // 2
+            listOf(a, p, h),     // 3
+            listOf(h, p, o, s),  // 4
+            listOf(d, h, s),     // 5
+            listOf(d, s, g),     // 6
+            listOf(g, q, o, s),  // 7
+            listOf(c, q, g),     // 8
+            listOf(c, f, q),     // 9
+            listOf(f, q, o, r),  // 10
+            listOf(b, f, r),     // 11
+            listOf(b, r, e)      // 12
+        )
     }
 
     private fun calculateHouseBounds(polygon: List<Offset>, houseType: HouseType): HouseBounds {

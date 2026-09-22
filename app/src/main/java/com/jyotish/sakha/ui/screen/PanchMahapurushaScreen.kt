@@ -80,7 +80,6 @@ import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.ephemeris.PanchMahapurushaYogaCalculator
 import com.jyotish.sakha.ui.theme.AppTheme
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.style.TextOverflow
 import com.jyotish.sakha.ui.theme.NeoVedicTokens
@@ -122,7 +121,6 @@ fun PanchMahapurushaScreen(
             return@LaunchedEffect
         }
         isCalculating = true
-        delay(300)
         try {
             analysis = withContext(Dispatchers.Default) {
                 PanchMahapurushaYogaCalculator.analyzePanchMahapurushaYogas(chart)

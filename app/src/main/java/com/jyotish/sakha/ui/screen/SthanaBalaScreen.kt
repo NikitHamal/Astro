@@ -81,7 +81,6 @@ import com.jyotish.sakha.ui.components.common.ModernPillTabRow
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.BorderStroke
@@ -119,7 +118,6 @@ fun SthanaBalaScreen(
             return@LaunchedEffect
         }
         isCalculating = true
-        delay(300)
         try {
             analysis = withContext(Dispatchers.Default) {
                 SthanaBalaCalculator.analyzeSthanaBala(chart)

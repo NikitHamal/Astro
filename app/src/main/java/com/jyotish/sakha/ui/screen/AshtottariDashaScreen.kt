@@ -194,7 +194,6 @@ fun AshtottariDashaScreen(
     // Calculate Ashtottari Dasha
     LaunchedEffect(chart) {
         isCalculating = true
-        delay(300)
         try {
             dashaResult = withContext(Dispatchers.Default) {
                 AshtottariDashaCalculator.calculateAshtottariDasha(chart)

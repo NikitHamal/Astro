@@ -62,7 +62,6 @@ import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.BorderStroke
 
@@ -113,7 +112,6 @@ fun GrahaYuddhaScreen(
     // Calculate Graha Yuddha
     LaunchedEffect(chart) {
         isCalculating = true
-        delay(300)
         try {
             yuddhaAnalysis = withContext(Dispatchers.Default) {
                 GrahaYuddhaCalculator.analyzeGrahaYuddha(chart)

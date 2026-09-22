@@ -126,7 +126,6 @@ fun MatchmakingScreen(
         if (brideChart != null && groomChart != null) {
             isCalculating = true
             errorMessage = null
-            delay(300)
             try {
                 matchingResult = withContext(Dispatchers.Default) {
                     MatchmakingCalculator.calculateMatchmaking(

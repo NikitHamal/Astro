@@ -50,7 +50,6 @@ import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.theme.AppTheme
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.Period
@@ -110,7 +109,6 @@ fun SudarshanaChakraScreen(
     LaunchedEffect(chart, selectedAge) {
         if (selectedAge < 1) return@LaunchedEffect
         isCalculating = true
-        delay(200)
         try {
             chakraResult = withContext(Dispatchers.Default) {
                 SudarshanaChakraDashaCalculator.calculateSudarshanaChakra(chart, selectedAge, language)

@@ -80,7 +80,6 @@ import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.BorderStroke
@@ -124,7 +123,6 @@ fun IshtaKashtaPhalaScreen(
             return@LaunchedEffect
         }
         isCalculating = true
-        delay(300)
         try {
             analysis = withContext(Dispatchers.Default) {
                 IshtaKashtaPhalaCalculator.analyzeIshtaKashtaPhala(chart)

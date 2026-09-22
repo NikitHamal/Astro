@@ -94,7 +94,6 @@ import com.jyotish.sakha.ui.theme.NeoVedicTokens
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -131,7 +130,6 @@ fun DashaSandhiScreen(
             return@LaunchedEffect
         }
         isCalculating = true
-        delay(300) // Brief delay for smooth transition
         try {
             sandhiAnalysis = withContext(Dispatchers.Default) {
                 val dashaTimeline = DashaCalculator.calculateDashaTimeline(chart)

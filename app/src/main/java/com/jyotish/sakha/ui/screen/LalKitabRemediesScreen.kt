@@ -49,7 +49,6 @@ import com.jyotish.sakha.ephemeris.AnnualRemedyEntry
 import com.jyotish.sakha.ui.theme.NeoVedicTypeScale
 import com.jyotish.sakha.ui.theme.AppTheme
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.style.TextOverflow
 
@@ -106,7 +105,6 @@ fun LalKitabRemediesScreen(
         if (chart != null) {
             isCalculating = true
             errorMessage = null
-            delay(300)
             try {
                 val result = withContext(Dispatchers.Default) {
                     LalKitabRemediesCalculator.analyzeLalKitab(chart, language)
