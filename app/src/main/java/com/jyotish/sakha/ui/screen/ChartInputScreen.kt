@@ -1,0 +1,1024 @@
+﻿package com.jyotish.sakha.ui.screen
+
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
+import com.jyotish.sakha.core.common.BikramSambatConverter
+import com.jyotish.sakha.core.common.DateSystem
+import com.jyotish.sakha.core.common.Language
+import com.jyotish.sakha.data.localization.LocalDateSystem
+import com.jyotish.sakha.data.localization.LocalLanguage
+import com.jyotish.sakha.core.common.StringKey
+import com.jyotish.sakha.core.common.StringKeyMatch
+import com.jyotish.sakha.core.common.getLocalizedName
+import com.jyotish.sakha.data.localization.stringResource
+import com.jyotish.sakha.core.model.BirthData
+import com.jyotish.sakha.core.model.Gender
+import com.jyotish.sakha.data.repository.SavedChart
+import com.jyotish.sakha.ui.components.BSDatePickerDialog
+import com.jyotish.sakha.ui.components.LocationSearchField
+import com.jyotish.sakha.ui.components.TimezoneSelector
+import com.jyotish.sakha.ui.viewmodel.ChartUiState
+import com.jyotish.sakha.ui.viewmodel.ChartViewModel
+import com.jyotish.sakha.util.TimezoneSanitizer
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import com.jyotish.sakha.ui.theme.LocalAppThemeColors
+import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
+import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.PoppinsFontFamily
+import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.NeoVedicTextField
+import com.jyotish.sakha.ui.components.common.NeoVedicButton
+import com.jyotish.sakha.ui.components.common.AppCard
+import com.jyotish.sakha.ui.components.common.EyebrowLabel
+import com.jyotish.sakha.ui.components.common.SentenceField
+import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDefaults
+
+private val chartInputDateFormatter: DateTimeFormatter = DateTimeFormatter.ISO_LOCAL_DATE
+private val chartInputTimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ChartInputScreen(
+    viewModel: ChartViewModel,
+    editChartId: Long? = null,
+    onNavigateBack: () -> Unit,
+    onChartCalculated: () -> Unit
+) {
+    // Determine if we're in edit mode
+    val isEditMode = editChartId != null
+
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val savedCharts: List<SavedChart> = if (isEditMode) {
+        viewModel.savedCharts.collectAsStateWithLifecycle().value
+    } else {
+        emptyList()
+    }
+    val focusManager = LocalFocusManager.current
+    val scope = rememberCoroutineScope()
+    val language = LocalLanguage.current
+    val dateSystem = LocalDateSystem.current
+    val colors = LocalAppThemeColors.current
+
+    // Find the chart to edit (if in edit mode)
+    val chartToEdit = remember(editChartId, savedCharts) {
+        editChartId?.let { id -> savedCharts.find { it.id == id } }
+    }
+
+    var name by rememberSaveable { mutableStateOf("") }
+    var selectedGender by rememberSaveable { mutableStateOf(Gender.OTHER) }
+    var locationLabel by rememberSaveable { mutableStateOf("") }
+    var selectedDateMillis by rememberSaveable {
+        mutableStateOf(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli())
+    }
+    var selectedHour by rememberSaveable { mutableStateOf(10) }
+    var selectedMinute by rememberSaveable { mutableStateOf(0) }
+    var latitude by rememberSaveable { mutableStateOf("") }
+    var longitude by rememberSaveable { mutableStateOf("") }
+    var selectedTimezone by rememberSaveable { mutableStateOf(ZoneId.systemDefault().id) }
+
+    // Track if we've initialized from edit data (to prevent re-initialization)
+    var hasInitializedFromEdit by rememberSaveable { mutableStateOf(false) }
+
+    var showDatePicker by remember { mutableStateOf(false) }
+    var showBSDatePicker by remember { mutableStateOf(false) }
+    var showTimePicker by remember { mutableStateOf(false) }
+    // Allow users to select which date picker to use (independent of global setting)
+    var useBSPicker by remember { mutableStateOf(dateSystem == DateSystem.BS) }
+    var showErrorDialog by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf("") }
+    var errorKey by remember { mutableStateOf<StringKey?>(null) }
+    var chartCalculationInitiated by remember { mutableStateOf(false) }
+    // Guard to prevent duplicate saves - set to true after saveChart is called
+    var chartSaveRequested by remember { mutableStateOf(false) }
+
+    val selectedDate = remember(selectedDateMillis) {
+        java.time.Instant.ofEpochMilli(selectedDateMillis)
+            .atZone(ZoneId.systemDefault())
+            .toLocalDate()
+    }
+    val selectedTime = remember(selectedHour, selectedMinute) {
+        LocalTime.of(selectedHour, selectedMinute)
+    }
+
+    val latitudeFocusRequester = remember { FocusRequester() }
+    val longitudeFocusRequester = remember { FocusRequester() }
+
+    // Pre-populate fields when editing an existing chart
+    LaunchedEffect(chartToEdit) {
+        if (chartToEdit != null && !hasInitializedFromEdit) {
+            name = chartToEdit.name
+            selectedGender = chartToEdit.gender
+            locationLabel = chartToEdit.location
+            selectedDateMillis = chartToEdit.dateTime.toLocalDate()
+                .atStartOfDay(ZoneId.systemDefault())
+                .toInstant()
+                .toEpochMilli()
+            selectedHour = chartToEdit.dateTime.hour
+            selectedMinute = chartToEdit.dateTime.minute
+            latitude = String.format(java.util.Locale.US, "%.6f", chartToEdit.latitude)
+            longitude = String.format(java.util.Locale.US, "%.6f", chartToEdit.longitude)
+            selectedTimezone = chartToEdit.timezone
+            hasInitializedFromEdit = true
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (!isEditMode) {
+            viewModel.resetState()
+        }
+    }
+
+    LaunchedEffect(uiState) {
+        when (val state = uiState) {
+            is ChartUiState.Success -> {
+                // Only save if calculation was initiated from this screen and save hasn't been requested yet
+                if (chartCalculationInitiated && !chartSaveRequested) {
+                    if (isEditMode) {
+                        // In edit mode, calculation and update are handled in a single step in ViewModel
+                        // to avoid duplicate entries and ensure atomic updates.
+                        chartCalculationInitiated = false
+                        onChartCalculated()
+                    } else {
+                        // For new charts, we must save the calculation result to database
+                        chartSaveRequested = true
+                        viewModel.saveChart(state.chart)
+                    }
+                }
+            }
+            is ChartUiState.Saved -> {
+                if (chartCalculationInitiated) {
+                    chartCalculationInitiated = false
+                    chartSaveRequested = false
+                    onChartCalculated()
+                }
+            }
+            is ChartUiState.Error -> {
+                errorMessage = state.message
+                showErrorDialog = true
+                chartCalculationInitiated = false
+                chartSaveRequested = false
+            }
+            else -> {}
+        }
+    }
+
+    val scrollState = rememberScrollState()
+    val isCalculating = uiState is ChartUiState.Calculating
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.ScreenBackground)
+            .imePadding()
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(scrollState)
+                .padding(horizontal = 24.dp)
+                .padding(top = 16.dp, bottom = 32.dp)
+        ) {
+            NeoVedicPageHeader(
+                title = if (isEditMode) stringResource(StringKey.INPUT_EDIT_CHART) else stringResource(StringKey.INPUT_NEW_CHART),
+                onBack = onNavigateBack
+            )
+
+            Spacer(modifier = Modifier.height(28.dp))
+
+            SentenceSummary(
+                name = name,
+                location = locationLabel,
+                dateText = selectedDate.format(chartInputDateFormatter),
+                timeText = selectedTime.format(chartInputTimeFormatter)
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            IdentitySection(
+                name = name,
+                onNameChange = { name = it },
+                selectedGender = selectedGender,
+                onGenderChange = { selectedGender = it },
+                onFocusNext = { focusManager.clearFocus() }
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            LocationSearchField(
+                value = locationLabel,
+                onValueChange = { locationLabel = it },
+                onLocationSelected = { location, lat, lon ->
+                    locationLabel = location
+                    latitude = String.format(java.util.Locale.US, "%.6f", lat)
+                    longitude = String.format(java.util.Locale.US, "%.6f", lon)
+                    // Auto-resolve timezone like the web app, user can still override below.
+                    scope.launch {
+                        val resolved = viewModel.resolveTimezone(lat, lon)
+                        selectedTimezone = normalizeTimezoneForStorage(resolved)
+                    }
+                },
+                onSearch = viewModel::searchLocation,
+                label = stringResource(StringKey.INPUT_LOCATION),
+                placeholder = stringResource(StringKey.INPUT_SEARCH_LOCATION)
+            )
+
+            Spacer(modifier = Modifier.height(28.dp))
+
+            DateTimeSection(
+                selectedDate = selectedDate,
+                selectedTime = selectedTime,
+                selectedTimezone = selectedTimezone,
+                useBSPicker = useBSPicker,
+                language = language,
+                onShowDatePicker = {
+                    if (useBSPicker) {
+                        showBSDatePicker = true
+                    } else {
+                        showDatePicker = true
+                    }
+                },
+                onShowTimePicker = { showTimePicker = true },
+                onTimezoneSelected = { selectedTimezone = it },
+                onToggleDateSystem = { useBSPicker = !useBSPicker }
+            )
+
+            Spacer(modifier = Modifier.height(28.dp))
+
+            CoordinatesSection(
+                latitude = latitude,
+                longitude = longitude,
+                onLatitudeChange = { latitude = it },
+                onLongitudeChange = { longitude = it },
+                latitudeFocusRequester = latitudeFocusRequester,
+                longitudeFocusRequester = longitudeFocusRequester,
+                onDone = { focusManager.clearFocus() }
+            )
+
+            Spacer(modifier = Modifier.height(40.dp))
+
+            // Extract localized string outside the lambda (stringResource is @Composable)
+            val unknownText = stringResource(StringKeyMatch.MISC_UNKNOWN)
+
+            NeoVedicButton(
+                text = if (isEditMode) stringResource(StringKey.BTN_UPDATE_SAVE) else stringResource(StringKey.BTN_GENERATE_SAVE),
+                isLoading = isCalculating,
+                enabled = !isCalculating,
+                icon = Icons.Outlined.PlayArrow,
+                onClick = {
+                    val normalizedTimezone = normalizeTimezoneForStorage(selectedTimezone)
+
+                    if (isEditMode && chartToEdit != null) {
+                        val currentLat = parseCoordinate(latitude)
+                        val currentLon = parseCoordinate(longitude)
+                        val candidateBirthData = BirthData(
+                            name = name.ifBlank { unknownText },
+                            dateTime = LocalDateTime.of(selectedDate, selectedTime),
+                            latitude = currentLat ?: chartToEdit.latitude,
+                            longitude = currentLon ?: chartToEdit.longitude,
+                            timezone = normalizedTimezone,
+                            location = locationLabel.ifBlank { unknownText },
+                            gender = selectedGender
+                        )
+
+                        if (isSameAsExistingChartInput(candidateBirthData, chartToEdit)) {
+                            chartCalculationInitiated = false
+                            chartSaveRequested = false
+                            onChartCalculated()
+                            return@NeoVedicButton
+                        }
+                    }
+
+                    // Use comprehensive validation for all birth data fields
+                    val validationKey = validateBirthDataInput(
+                        name = name,
+                        latitude = latitude,
+                        longitude = longitude,
+                        selectedDate = selectedDate,
+                        locationLabel = locationLabel,
+                        timezone = normalizedTimezone
+                    )
+                    if (validationKey != null) {
+                        errorKey = validationKey
+                        showErrorDialog = true
+                        return@NeoVedicButton
+                    }
+
+                    // Use parseCoordinate to handle degree symbols and other formats
+                    val lat = parseCoordinate(latitude) ?: return@NeoVedicButton
+                    val lon = parseCoordinate(longitude) ?: return@NeoVedicButton
+                    val dateTime = LocalDateTime.of(selectedDate, selectedTime)
+
+                    val birthData = BirthData(
+                        name = name.ifBlank { unknownText },
+                        dateTime = dateTime,
+                        latitude = lat,
+                        longitude = lon,
+                        timezone = normalizedTimezone,
+                        location = locationLabel.ifBlank { unknownText },
+                        gender = selectedGender
+                    )
+
+                    chartCalculationInitiated = true
+                    if (isEditMode && editChartId != null) {
+                        // Update existing chart
+                        viewModel.calculateChartForUpdate(birthData, editChartId)
+                    } else {
+                        // Create new chart
+                        viewModel.calculateChart(birthData)
+                    }
+                }
+            )
+        }
+    }
+
+    if (showDatePicker) {
+        ChartDatePickerDialog(
+            initialDateMillis = selectedDateMillis,
+            onDismiss = { showDatePicker = false },
+            onConfirm = { millis ->
+                selectedDateMillis = millis
+                showDatePicker = false
+            }
+        )
+    }
+
+    // BS Date Picker (when date system is BS)
+    if (showBSDatePicker) {
+        val currentBSDate = remember(selectedDate) {
+            BikramSambatConverter.toBS(selectedDate) ?: BikramSambatConverter.today()
+        }
+        BSDatePickerDialog(
+            initialDate = currentBSDate,
+            onDismiss = { showBSDatePicker = false },
+            onConfirm = { bsDate ->
+                // Convert BS to AD and update selectedDateMillis
+                BikramSambatConverter.toAD(bsDate)?.let { adDate ->
+                    selectedDateMillis = adDate.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                }
+                showBSDatePicker = false
+            }
+        )
+    }
+
+    if (showTimePicker) {
+        ChartTimePickerDialog(
+            initialHour = selectedHour,
+            initialMinute = selectedMinute,
+            onDismiss = { showTimePicker = false },
+            onConfirm = { hour, minute ->
+                selectedHour = hour
+                selectedMinute = minute
+                showTimePicker = false
+            }
+        )
+    }
+
+    if (showErrorDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                val shouldReset = errorKey == null
+                showErrorDialog = false
+                errorKey = null
+                if (shouldReset) {
+                    viewModel.resetState()
+                }
+            },
+            title = {
+                Text(
+                    stringResource(StringKey.ERROR_INPUT),
+                    color = colors.TextPrimary,
+                    fontWeight = FontWeight.SemiBold
+                )
+            },
+            text = {
+                Text(
+                    errorKey?.let { stringResource(it) } ?: errorMessage,
+                    color = colors.TextSecondary
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val shouldReset = errorKey == null
+                    showErrorDialog = false
+                    errorKey = null
+                    if (shouldReset) {
+                        viewModel.resetState()
+                    }
+                }) {
+                    Text(
+                        text = stringResource(StringKey.BTN_OK),
+                        color = colors.AccentPrimary,
+                        fontFamily = SpaceGroteskFamily,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            containerColor = colors.CardBackground,
+            shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        )
+    }
+}
+
+private fun normalizeTimezoneForStorage(timezone: String): String {
+    return TimezoneSanitizer.normalizeTimezoneId(timezone)
+}
+
+private fun isSameAsExistingChartInput(
+    candidate: BirthData,
+    existing: SavedChart
+): Boolean {
+    val sameName = candidate.name.trim() == existing.name.trim()
+    val sameDateTime = candidate.dateTime == existing.dateTime
+    val sameLocation = candidate.location.trim() == existing.location.trim()
+    val sameTimezone = normalizeTimezoneForStorage(candidate.timezone) ==
+            normalizeTimezoneForStorage(existing.timezone)
+    val sameGender = candidate.gender == existing.gender
+    val sameLatitude = kotlin.math.abs(candidate.latitude - existing.latitude) < 1e-6
+    val sameLongitude = kotlin.math.abs(candidate.longitude - existing.longitude) < 1e-6
+
+    return sameName &&
+            sameDateTime &&
+            sameLocation &&
+            sameTimezone &&
+            sameGender &&
+            sameLatitude &&
+            sameLongitude
+}
+
+private fun parseCoordinate(value: String): Double? {
+    val cleaned = value.trim()
+        .replace("\u00B0", "")
+        .replace("'", "")
+        .replace("\"", "")
+        .replace("\u2032", "")
+        .replace("\u2033", "")
+        .replace(",", ".")
+        .trim()
+
+    return cleaned.toDoubleOrNull()
+}
+
+@Suppress("UNUSED_PARAMETER")
+private fun validateBirthDataInput(
+    name: String,
+    latitude: String,
+    longitude: String,
+    selectedDate: LocalDate,
+    locationLabel: String,
+    timezone: String
+): StringKey? {
+    if (name.length > 100) {
+        return StringKey.ERROR_NAME_TOO_LONG
+    }
+
+    if (selectedDate.isAfter(LocalDate.now())) {
+        return StringKey.ERROR_DATE_IN_FUTURE
+    }
+
+    if (selectedDate.year < 1800) {
+        return StringKey.ERROR_DATE_TOO_OLD
+    }
+
+    val lat = parseCoordinate(latitude)
+    val lon = parseCoordinate(longitude)
+
+    if (lat == null || lon == null) {
+        return StringKey.ERROR_INVALID_COORDS
+    }
+
+    if (lat < -90 || lat > 90) {
+        return StringKey.ERROR_LATITUDE_RANGE
+    }
+
+    if (lon < -180 || lon > 180) {
+        return StringKey.ERROR_LONGITUDE_RANGE
+    }
+
+    if (TimezoneSanitizer.resolveZoneIdOrNull(timezone) == null) {
+        return StringKey.ERROR_TIMEZONE_INVALID
+    }
+
+    return null
+}
+
+@Composable
+private fun SentenceSummary(
+    name: String,
+    location: String,
+    dateText: String,
+    timeText: String
+) {
+    val colors = LocalAppThemeColors.current
+    AppCard {
+        EyebrowLabel(text = "YOUR SENTENCE")
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = buildString {
+                append(if (name.isBlank()) "I" else name)
+                append(" was born in ")
+                append(location.ifBlank { "a city" })
+                append(" on ")
+                append(dateText)
+                append(" at ")
+                append(timeText)
+                append(".")
+            },
+            style = MaterialTheme.typography.headlineSmall,
+            color = colors.TextPrimary
+        )
+    }
+}
+
+@Composable
+private fun IdentitySection(
+    name: String,
+    onNameChange: (String) -> Unit,
+    selectedGender: Gender,
+    onGenderChange: (Gender) -> Unit,
+    onFocusNext: () -> Unit
+) {
+    val colors = LocalAppThemeColors.current
+    val language = LocalLanguage.current
+    Column {
+        SectionTitle(stringResource(StringKey.INPUT_IDENTITY))
+        Spacer(modifier = Modifier.height(12.dp))
+
+        EyebrowLabel(text = stringResource(StringKey.INPUT_FULL_NAME))
+        Spacer(modifier = Modifier.height(4.dp))
+        SentenceField(
+            value = name,
+            onValueChange = onNameChange,
+            placeholder = stringResource(StringKey.INPUT_FULL_NAME),
+            modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { onFocusNext() })
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = stringResource(StringKey.INPUT_GENDER),
+            fontSize = NeoVedicFontSizes.S14,
+            color = colors.TextSecondary,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Gender.entries.forEach { gender ->
+                GenderChip(
+                    text = gender.getLocalizedName(language),
+                    isSelected = selectedGender == gender,
+                    onClick = { onGenderChange(gender) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DateTimeSection(
+    selectedDate: LocalDate,
+    selectedTime: LocalTime,
+    selectedTimezone: String,
+    useBSPicker: Boolean,
+    language: Language,
+    onShowDatePicker: () -> Unit,
+    onShowTimePicker: () -> Unit,
+    onTimezoneSelected: (String) -> Unit,
+    onToggleDateSystem: () -> Unit
+) {
+    // Format date based on selected picker type
+    val dateDisplayText = remember(selectedDate, useBSPicker, language) {
+        if (useBSPicker) {
+            BikramSambatConverter.toBS(selectedDate)?.format(language)
+                ?: selectedDate.format(chartInputDateFormatter)
+        } else {
+            selectedDate.format(chartInputDateFormatter)
+        }
+    }
+
+    val selectDateText = stringResource(StringKey.INPUT_SELECT_DATE)
+    val selectTimeText = stringResource(StringKey.INPUT_SELECT_TIME)
+
+    Column {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            SectionTitle(stringResource(StringKey.INPUT_DATE_TIME))
+
+            // Date System Toggle (AD / BS)
+            DateSystemToggle(
+                useBSPicker = useBSPicker,
+                language = language,
+                onToggle = onToggleDateSystem
+            )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            DateTimeChip(
+                text = dateDisplayText,
+                onClick = onShowDatePicker,
+                modifier = Modifier.weight(1f),
+                contentDescription = selectDateText
+            )
+            DateTimeChip(
+                text = selectedTime.format(chartInputTimeFormatter),
+                onClick = onShowTimePicker,
+                modifier = Modifier.weight(0.7f),
+                contentDescription = selectTimeText
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Use the new searchable timezone selector
+        TimezoneSelector(
+            selectedTimezone = selectedTimezone,
+            onTimezoneSelected = onTimezoneSelected
+        )
+    }
+}
+
+/**
+ * Toggle component for switching between AD and BS date input
+ */
+@Composable
+private fun DateSystemToggle(
+    useBSPicker: Boolean,
+    language: Language,
+    onToggle: () -> Unit
+) {
+    val colors = LocalAppThemeColors.current
+    val adLabel = stringResource(StringKey.LABEL_AD)
+    val bsLabel = stringResource(StringKey.LABEL_BS)
+
+    Surface(
+        onClick = onToggle,
+        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        color = Color.Transparent,
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, colors.BorderColor)
+    ) {
+        Row(
+            modifier = Modifier.padding(2.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // AD option
+            Surface(
+                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                color = if (!useBSPicker) colors.AccentPrimary else Color.Transparent,
+                modifier = Modifier.padding(1.dp)
+            ) {
+                Text(
+                    text = adLabel,
+                    fontSize = NeoVedicFontSizes.S12,
+                    fontWeight = if (!useBSPicker) FontWeight.SemiBold else FontWeight.Normal,
+                    fontFamily = SpaceGroteskFamily,
+                    color = if (!useBSPicker) colors.ButtonText else colors.TextSecondary,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                )
+            }
+
+            // BS option
+            Surface(
+                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                color = if (useBSPicker) colors.AccentPrimary else Color.Transparent,
+                modifier = Modifier.padding(1.dp)
+            ) {
+                Text(
+                    text = bsLabel,
+                    fontSize = NeoVedicFontSizes.S12,
+                    fontWeight = if (useBSPicker) FontWeight.SemiBold else FontWeight.Normal,
+                    fontFamily = SpaceGroteskFamily,
+                    color = if (useBSPicker) colors.ButtonText else colors.TextSecondary,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CoordinatesSection(
+    latitude: String,
+    longitude: String,
+    onLatitudeChange: (String) -> Unit,
+    onLongitudeChange: (String) -> Unit,
+    latitudeFocusRequester: FocusRequester,
+    longitudeFocusRequester: FocusRequester,
+    onDone: () -> Unit
+) {
+    Column {
+        SectionTitle(stringResource(StringKey.INPUT_COORDINATES))
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            NeoVedicTextField(
+                value = latitude,
+                onValueChange = onLatitudeChange,
+                label = stringResource(StringKey.INPUT_LATITUDE),
+                modifier = Modifier
+                    .weight(1f)
+                    .focusRequester(latitudeFocusRequester),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Decimal,
+                    imeAction = ImeAction.Next
+                ),
+                keyboardActions = KeyboardActions(
+                    onNext = { longitudeFocusRequester.requestFocus() }
+                )
+            )
+
+            NeoVedicTextField(
+                value = longitude,
+                onValueChange = onLongitudeChange,
+                label = stringResource(StringKey.INPUT_LONGITUDE),
+                modifier = Modifier
+                    .weight(1f)
+                    .focusRequester(longitudeFocusRequester),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Decimal,
+                    imeAction = ImeAction.Done
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = { onDone() }
+                )
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ChartDatePickerDialog(
+    initialDateMillis: Long,
+    onDismiss: () -> Unit,
+    onConfirm: (Long) -> Unit
+) {
+    val colors = LocalAppThemeColors.current
+    val datePickerState = rememberDatePickerState(initialSelectedDateMillis = initialDateMillis)
+
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    datePickerState.selectedDateMillis?.let(onConfirm)
+                }
+            ) {
+                Text(
+                    stringResource(StringKey.BTN_OK),
+                    color = colors.AccentPrimary,
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(StringKey.BTN_CANCEL), color = colors.TextSecondary)
+            }
+        },
+        colors = DatePickerDefaults.colors(containerColor = colors.CardBackground)
+    ) {
+        DatePicker(
+            state = datePickerState,
+            colors = DatePickerDefaults.colors(
+                containerColor = colors.CardBackground,
+                titleContentColor = colors.TextPrimary,
+                headlineContentColor = colors.TextPrimary,
+                weekdayContentColor = colors.TextSecondary,
+                subheadContentColor = colors.TextSecondary,
+                yearContentColor = colors.TextPrimary,
+                currentYearContentColor = colors.AccentPrimary,
+                selectedYearContentColor = colors.ButtonText,
+                selectedYearContainerColor = colors.AccentPrimary,
+                dayContentColor = colors.TextPrimary,
+                selectedDayContentColor = colors.ButtonText,
+                selectedDayContainerColor = colors.AccentPrimary,
+                todayContentColor = colors.AccentPrimary,
+                todayDateBorderColor = colors.AccentPrimary,
+                navigationContentColor = colors.TextSecondary
+            )
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ChartTimePickerDialog(
+    initialHour: Int,
+    initialMinute: Int,
+    onDismiss: () -> Unit,
+    onConfirm: (hour: Int, minute: Int) -> Unit
+) {
+    val colors = LocalAppThemeColors.current
+    val timePickerState = rememberTimePickerState(
+        initialHour = initialHour,
+        initialMinute = initialMinute,
+        is24Hour = true
+    )
+
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+            color = colors.CardBackground,
+            tonalElevation = 6.dp
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = stringResource(StringKey.INPUT_SELECT_TIME),
+                    color = colors.TextPrimary,
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 20.dp)
+                )
+
+                TimePicker(
+                    state = timePickerState,
+                    colors = TimePickerDefaults.colors(
+                        containerColor = colors.CardBackground,
+                        clockDialColor = colors.ChipBackground,
+                        clockDialSelectedContentColor = colors.ButtonText,
+                        clockDialUnselectedContentColor = colors.TextPrimary,
+                        selectorColor = colors.AccentPrimary,
+                        periodSelectorBorderColor = colors.BorderColor,
+                        periodSelectorSelectedContainerColor = colors.AccentPrimary,
+                        periodSelectorUnselectedContainerColor = colors.CardBackground,
+                        periodSelectorSelectedContentColor = colors.ButtonText,
+                        periodSelectorUnselectedContentColor = colors.TextSecondary,
+                        timeSelectorSelectedContainerColor = colors.AccentPrimary,
+                        timeSelectorUnselectedContainerColor = colors.ChipBackground,
+                        timeSelectorSelectedContentColor = colors.ButtonText,
+                        timeSelectorUnselectedContentColor = colors.TextPrimary
+                    )
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    TextButton(onClick = onDismiss) {
+                        Text(
+                            stringResource(StringKey.BTN_CANCEL),
+                            color = colors.TextSecondary,
+                            fontFamily = SpaceGroteskFamily
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    TextButton(
+                        onClick = { onConfirm(timePickerState.hour, timePickerState.minute) }
+                    ) {
+                        Text(
+                            stringResource(StringKey.BTN_OK),
+                            color = colors.AccentPrimary,
+                            fontFamily = SpaceGroteskFamily,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.headlineSmall,
+        color = LocalAppThemeColors.current.TextPrimary
+    )
+}
+
+@Composable
+private fun DateTimeChip(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    contentDescription: String? = null
+) {
+    val colors = LocalAppThemeColors.current
+    Surface(
+        onClick = onClick,
+        modifier = modifier
+            .height(52.dp)
+            .then(
+                if (contentDescription != null) {
+                    Modifier.semantics { this.contentDescription = contentDescription }
+                } else Modifier
+            ),
+        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        color = colors.ChipBackground,
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, colors.BorderColor)
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.fillMaxSize()
+        ) {
+            Text(
+                text = text,
+                color = colors.TextPrimary,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Medium
+            )
+        }
+    }
+}
+
+@Composable
+private fun GenderChip(
+    text: String,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = LocalAppThemeColors.current
+    Surface(
+        onClick = onClick,
+        modifier = modifier.height(40.dp),
+        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        color = if (isSelected) colors.AccentPrimary else Color.Transparent,
+        border = BorderStroke(NeoVedicTokens.HairlineWidth, if (isSelected) colors.AccentPrimary else colors.BorderColor)
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp)
+        ) {
+            Text(
+                text = text.uppercase(),
+                color = if (isSelected) colors.ButtonText else colors.TextPrimary,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+
+
+
+

@@ -85,12 +85,12 @@ jobs:
           fi
           apk="${matches[0]}"
           echo "Packaged APK: $apk"
-          cp "$apk" "$apk_dir/astrovajra-release-${{ steps.set_sha.outputs.short_sha }}.apk"
+          cp "$apk" "$apk_dir/jyotishsakha-release-${{ steps.set_sha.outputs.short_sha }}.apk"
 
       - name: Upload Release APK
         uses: actions/upload-artifact@v7
         with:
           name: apk-release-${{ steps.set_sha.outputs.short_sha }}
-          path: app/build/outputs/apk/release/astrovajra-release-${{ steps.set_sha.outputs.short_sha }}.apk
+          path: app/build/outputs/apk/release/jyotishsakha-release-${{ steps.set_sha.outputs.short_sha }}.apk
           retention-days: 90
           compression-level: 0

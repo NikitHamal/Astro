@@ -1,4 +1,4 @@
-# AGENTS.md — AstroVajra (Astro)
+# AGENTS.md — JyotishSakha
 
 > Vedic astrology Android app (Jetpack Compose + Hilt). This file is the
 > single source of truth for agentic coding on this repo. Keep it current:
@@ -6,7 +6,7 @@
 
 ## 1. What this is
 
-- **Product:** AstroVajra — Vedic birth charts, dashas, yogas, transits,
+- **Product:** JyotishSakha — Vedic birth charts, dashas, yogas, transits,
   matchmaking, muhurta, remedies, and an AI astrologer chat. English + Nepali.
 - **Modules:** `:app` (UI, DI, services), `:core:model` (charts, planets,
   signs), `:core:common` (strings, localization, converters).
@@ -46,9 +46,9 @@
 ## 4. Architecture & key files
 
 ```
-app/src/main/java/com/astro/vajra/
+app/src/main/java/com/jyotish/sakha/
 ├── di/AppModule.kt                 # Hilt singletons: providers, registry, engine
-├── AstroVajraApplication.kt        # inits Places SDK (key may be absent)
+├── JyotishSakhaApplication.kt        # inits Places SDK (key may be absent)
 ├── ui/
 │   ├── theme/{Color,AppTheme,DesignTokens,Type,Theme}.kt
 │   ├── components/common/
@@ -155,4 +155,4 @@ enabled on the key or Android silently rides the fallback.
   Unikey trial quota) can break without notice — symptom is always
   `error` events; fix by re-porting from `F:/Neb`.
 - Places key in the APK is extractable: restrict it (Android app,
-  `com.astro.vajra`) in Cloud Console.
+  `com.jyotish.sakha`) in Cloud Console.

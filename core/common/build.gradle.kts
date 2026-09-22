@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.astro.vajra.core.common"
+    namespace = "com.jyotish.sakha.core.common"
     compileSdk = 37
 
     defaultConfig {

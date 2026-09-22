@@ -13,7 +13,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "AstroVajra"
+rootProject.name = "JyotishSakha"
 include(":app")
 include(":core:model")
 include(":core:common")
