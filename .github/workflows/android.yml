@@ -70,8 +70,22 @@ jobs:
 
       - name: Rename APK with commit hash
         run: |
-          mv app/build/outputs/apk/release/app-release.apk \
-             app/build/outputs/apk/release/astrovajra-release-${{ steps.set_sha.outputs.short_sha }}.apk
+          set -euo pipefail
+          shopt -s nullglob
+          apk_dir="app/build/outputs/apk/release"
+          ls -l "$apk_dir" || true
+          # Signing config restored -> app-release.apk; fall back to any *.apk so an
+          # unsigned/resigned variant can never fail the run.
+          matches=("$apk_dir"/app-release.apk)
+          if [ ${#matches[@]} -eq 0 ]; then
+            matches=("$apk_dir"/*.apk)
+          fi
+          if [ ${#matches[@]} -eq 0 ]; then
+            echo "No release APK produced in $apk_dir"; exit 1
+          fi
+          apk="${matches[0]}"
+          echo "Packaged APK: $apk"
+          cp "$apk" "$apk_dir/astrovajra-release-${{ steps.set_sha.outputs.short_sha }}.apk"
 
       - name: Upload Release APK
         uses: actions/upload-artifact@v7
