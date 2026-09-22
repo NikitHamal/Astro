@@ -384,7 +384,8 @@ private fun AshtakavargaSummaryCard(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(modifier = Modifier.weight(1f, fill = false), 
+                        Text(
+                            modifier = Modifier.weight(1f, fill = false),
                             text = stringResource(StringKeyDosha.ASHTAKAVARGA_CHART_STRENGTH),
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             fontWeight = FontWeight.Medium,

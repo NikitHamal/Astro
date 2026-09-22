@@ -272,7 +272,8 @@ fun TimezonePickerDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(modifier = Modifier.weight(1f, fill = false), 
+                    Text(
+                        modifier = Modifier.weight(1f, fill = false),
                         text = if (language == Language.NEPALI) {
                                     stringResource(StringKeyUIExtra.TIMEZONES_COUNT_FMT, com.jyotish.sakha.core.common.BikramSambatConverter.toNepaliNumerals(filteredTimezones.size))
                         } else {

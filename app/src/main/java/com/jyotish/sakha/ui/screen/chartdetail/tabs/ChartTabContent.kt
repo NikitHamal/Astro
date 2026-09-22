@@ -831,7 +831,8 @@ private fun AscendantRow(chart: VedicChart) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(modifier = Modifier.weight(1f, fill = false), 
+            Text(
+                modifier = Modifier.weight(1f, fill = false),
                 text = stringResource(StringKeyAnalysis.CHART_ASCENDANT_LAGNA),
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 fontWeight = FontWeight.Medium,
@@ -1028,7 +1029,8 @@ private fun HouseCuspItem(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(modifier = Modifier.weight(1f, fill = false), 
+            Text(
+                modifier = Modifier.weight(1f, fill = false),
                 text = "H$houseNumber",
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 fontWeight = FontWeight.Bold,
@@ -1122,7 +1124,8 @@ private fun InfoRow(label: String, value: String) {
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(modifier = Modifier.weight(1f, fill = false), 
+        Text(
+            modifier = Modifier.weight(1f, fill = false),
             text = label,
             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
             color = ChartDetailColors.TextMuted,

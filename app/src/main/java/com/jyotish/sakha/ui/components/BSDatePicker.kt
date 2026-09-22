@@ -342,7 +342,8 @@ private fun BSDatePickerHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(modifier = Modifier.weight(1f, fill = false), 
+        Text(
+            modifier = Modifier.weight(1f, fill = false),
             text = stringResource(StringKeyMatch.BS_DATE_PICKER_TITLE),
             fontWeight = FontWeight.SemiBold,
             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18
@@ -821,7 +822,8 @@ private fun DropdownSelector(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
+                Text(
+                    modifier = Modifier.weight(1f, fill = false),
                     text = text,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,

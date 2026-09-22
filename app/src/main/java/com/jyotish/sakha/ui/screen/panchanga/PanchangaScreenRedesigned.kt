@@ -843,7 +843,8 @@ private fun SunMoonTimeRow(label: String, time: String) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(modifier = Modifier.weight(1f, fill = false), 
+        Text(
+            modifier = Modifier.weight(1f, fill = false),
             text = label,
             style = MaterialTheme.typography.labelMedium,
             color = AppTheme.TextMuted

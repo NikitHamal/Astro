@@ -544,7 +544,8 @@ private fun ShadbalaProgressSection(shadbala: PlanetaryShadbala) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(modifier = Modifier.weight(1f, fill = false), 
+            Text(
+                modifier = Modifier.weight(1f, fill = false),
                 text = stringResource(StringKeyAnalysis.PLANETS_SHADBALA),
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 color = ChartDetailColors.TextSecondary

@@ -197,7 +197,8 @@ private fun AshtakavargaSummaryCard(ashtakavarga: AshtakavargaCalculator.Ashtaka
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
+                Text(
+                    modifier = Modifier.weight(1f, fill = false),
                     text = stringResource(StringKeyAnalysis.ASHTAK_FAVORABLE_SIGNS),
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     color = ChartDetailColors.TextMuted
@@ -213,7 +214,8 @@ private fun AshtakavargaSummaryCard(ashtakavarga: AshtakavargaCalculator.Ashtaka
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
+                Text(
+                    modifier = Modifier.weight(1f, fill = false),
                     text = stringResource(StringKeyAnalysis.ASHTAK_CHALLENGING_SIGNS),
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                     color = ChartDetailColors.TextMuted

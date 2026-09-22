@@ -494,7 +494,8 @@ private fun ActiveKalachakraLevelRow(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(modifier = Modifier.weight(1f, fill = false), 
+            Text(
+                modifier = Modifier.weight(1f, fill = false),
                 text = label.uppercase(),
                 fontFamily = SpaceGroteskFamily,
                 fontSize = NeoVedicFontSizes.S12,
@@ -660,7 +661,8 @@ private fun NakshatraGroupCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
+                Text(
+                    modifier = Modifier.weight(1f, fill = false),
                     text = stringResource(StringKeyDosha.KALACHAKRA_APPLICABILITY),
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = AppTheme.TextMuted

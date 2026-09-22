@@ -187,7 +187,8 @@ fun FullScreenChartDialog(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
+                Text(
+                    modifier = Modifier.weight(1f, fill = false),
                     text = chartTitle,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
                     fontWeight = FontWeight.Bold,
@@ -579,7 +580,8 @@ private fun ShadbalaCard(shadbala: PlanetaryShadbala) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(modifier = Modifier.weight(1f, fill = false), 
+                    Text(
+                        modifier = Modifier.weight(1f, fill = false),
                         text = stringResource(StringKeyAnalysis.DIALOG_OVERALL, String.format("%.2f", shadbala.totalRupas), String.format("%.2f", shadbala.requiredRupas)),
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
                         fontWeight = FontWeight.SemiBold,

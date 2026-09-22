@@ -466,7 +466,8 @@ private fun ConditionDetailsCard(result: AshtottariDashaResult) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
+                Text(
+                    modifier = Modifier.weight(1f, fill = false),
                     text = stringResource(StringKeyDosha.BIRTH_NAKSHATRA),
                     fontFamily = PoppinsFontFamily,
                     color = AppTheme.TextMuted,
@@ -489,7 +490,8 @@ private fun ConditionDetailsCard(result: AshtottariDashaResult) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
+                Text(
+                    modifier = Modifier.weight(1f, fill = false),
                     text = stringResource(StringKeyDosha.ASHTOTTARI_STARTING_LORD),
                     fontFamily = PoppinsFontFamily,
                     color = AppTheme.TextMuted,
@@ -512,7 +514,8 @@ private fun ConditionDetailsCard(result: AshtottariDashaResult) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
+                Text(
+                    modifier = Modifier.weight(1f, fill = false),
                     text = stringResource(StringKeyDosha.ASHTOTTARI_BALANCE),
                     fontFamily = PoppinsFontFamily,
                     color = AppTheme.TextMuted,
@@ -683,7 +686,8 @@ private fun CurrentPeriodCard(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(modifier = Modifier.weight(1f, fill = false), 
+                    Text(
+                        modifier = Modifier.weight(1f, fill = false),
                         text = stringResource(StringKey.DASHA_PROGRESS),
                         fontFamily = SpaceGroteskFamily,
                         color = AppTheme.TextMuted,

@@ -728,7 +728,8 @@ private fun SahamCard(saham: SahamCalculator.SahamResult) {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(modifier = Modifier.weight(1f, fill = false), 
+                        Text(
+                            modifier = Modifier.weight(1f, fill = false),
                             text = stringResource(StringKeyShadbala.SAHAM_NAKSHATRA),
                             fontSize = 12.sp,
                             fontFamily = SpaceGroteskFamily,
@@ -750,7 +751,8 @@ private fun SahamCard(saham: SahamCalculator.SahamResult) {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(modifier = Modifier.weight(1f, fill = false), 
+                        Text(
+                            modifier = Modifier.weight(1f, fill = false),
                             text = stringResource(StringKeyShadbala.SAHAM_FORMULA),
                             fontSize = 12.sp,
                             fontFamily = SpaceGroteskFamily,
@@ -772,7 +774,8 @@ private fun SahamCard(saham: SahamCalculator.SahamResult) {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(modifier = Modifier.weight(1f, fill = false), 
+                        Text(
+                            modifier = Modifier.weight(1f, fill = false),
                             text = stringResource(StringKeyShadbala.SAHAM_POSITION),
                             fontSize = 12.sp,
                             fontFamily = SpaceGroteskFamily,

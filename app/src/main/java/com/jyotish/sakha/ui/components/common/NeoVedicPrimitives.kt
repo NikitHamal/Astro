@@ -153,7 +153,8 @@ fun NeoVedicTimelineSectionHeader(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(modifier = Modifier.weight(1f, fill = false), 
+            Text(
+                modifier = Modifier.weight(1f, fill = false),
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 color = AppTheme.TextPrimary
@@ -207,7 +208,8 @@ fun NeoVedicStatRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(modifier = Modifier.weight(1f, fill = false), 
+        Text(
+            modifier = Modifier.weight(1f, fill = false),
             text = label,
             style = MaterialTheme.typography.bodySmall,
             color = AppTheme.TextMuted
@@ -371,7 +373,8 @@ fun NeoVedicEphemerisDateHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(modifier = Modifier.weight(1f, fill = false), 
+        Text(
+            modifier = Modifier.weight(1f, fill = false),
             text = dateLabel,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
@@ -557,7 +560,8 @@ fun NeoVedicStrengthIndicator(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(modifier = Modifier.weight(1f, fill = false), 
+            Text(
+                modifier = Modifier.weight(1f, fill = false),
                 text = label,
                 style = MaterialTheme.typography.bodySmall,
                 color = AppTheme.TextMuted

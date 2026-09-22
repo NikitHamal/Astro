@@ -409,11 +409,12 @@ private fun HeroDashaCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(modifier = Modifier.weight(1f, fill = false), 
+                    Text(
+                        modifier = Modifier.weight(1f, fill = false),
                         text = homeLabelText(stringResource(StringKey.CURRENT_MAHA_DASHA), language),
                         fontFamily = homeLabelFont(language),
                         fontWeight = FontWeight.Medium,
-                        fontSize = homeLabelSize(com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10, language, nepaliScale = 1.25f),
+                        fontSize = homeLabelSize(com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, language, nepaliScale = 1.25f),
                         letterSpacing = homeLabelSpacing(2.sp, language),
                         color = colors.TextMuted
                     )
@@ -508,7 +509,8 @@ private fun HeroDashaCard(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(modifier = Modifier.weight(1f, fill = false), 
+                        Text(
+                            modifier = Modifier.weight(1f, fill = false),
                             text = currentDasha.startDate.format(homeMonthYearFormatter(language)),
                             fontFamily = SpaceGroteskFamily,
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
@@ -849,7 +851,7 @@ private fun SnapshotCard(
                     text = homeLabelText(title, language),
                     fontFamily = homeLabelFont(language),
                     fontWeight = FontWeight.Medium,
-                    fontSize = homeLabelSize(com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10, language, nepaliScale = 1.2f),
+                    fontSize = homeLabelSize(com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, language, nepaliScale = 1.2f),
                     letterSpacing = homeLabelSpacing(1.5.sp, language),
                     color = colors.TextMuted
                 )

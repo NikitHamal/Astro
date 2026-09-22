@@ -226,7 +226,8 @@ private fun AshtamangalaModeDisclosure(mode: AshtamangalaMode) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(modifier = Modifier.weight(1f, fill = false), 
+            Text(
+                modifier = Modifier.weight(1f, fill = false),
                 text = stringResource(StringKey.SETTINGS_ASHTAMANGALA_MODE),
                 style = MaterialTheme.typography.bodySmall,
                 color = AppTheme.TextSecondary
@@ -1073,7 +1074,8 @@ private fun InfoRow(label: String, value: String) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(modifier = Modifier.weight(1f, fill = false), 
+        Text(
+            modifier = Modifier.weight(1f, fill = false),
             text = label,
             style = MaterialTheme.typography.bodySmall,
             color = AppTheme.TextMuted
@@ -1503,7 +1505,8 @@ private fun TimingTab(reading: AshtamangalaReading) {
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(modifier = Modifier.weight(1f, fill = false), 
+                            Text(
+                                modifier = Modifier.weight(1f, fill = false),
                                 text = stringResource(StringKeyAshtamangala.TIME_BEST_DAY),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = AppTheme.TextMuted
@@ -1523,7 +1526,8 @@ private fun TimingTab(reading: AshtamangalaReading) {
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(modifier = Modifier.weight(1f, fill = false), 
+                            Text(
+                                modifier = Modifier.weight(1f, fill = false),
                                 text = stringResource(StringKeyAshtamangala.TIME_AVOID_DAY),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = AppTheme.TextMuted
@@ -1542,7 +1546,8 @@ private fun TimingTab(reading: AshtamangalaReading) {
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(modifier = Modifier.weight(1f, fill = false), 
+                            Text(
+                                modifier = Modifier.weight(1f, fill = false),
                                 text = stringResource(StringKeyAshtamangala.TITHI_SUGGESTION),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = AppTheme.TextMuted

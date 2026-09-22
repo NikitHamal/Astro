@@ -484,7 +484,7 @@ private fun SarvatobhadraChakraGridSection(analysis: SarvatobhadraChakraCalculat
                         modifier = Modifier.size(20.dp)
                     )
                     Text(
-                        text = "9Ã—9 Chakra Grid",
+                        text = "9×9 Chakra Grid",
                         fontFamily = CinzelDecorativeFamily,
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
                         fontWeight = FontWeight.SemiBold,

@@ -342,7 +342,8 @@ private fun YogasSummaryCard(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(modifier = Modifier.weight(1f, fill = false), 
+                        Text(
+                            modifier = Modifier.weight(1f, fill = false),
                             text = stringResource(StringKey.YOGA_OVERALL_STRENGTH),
                             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                             fontWeight = FontWeight.Medium,
@@ -376,7 +377,8 @@ private fun YogasSummaryCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
+                Text(
+                    modifier = Modifier.weight(1f, fill = false),
                     text = stringResource(StringKey.YOGA_DOMINANT_CATEGORY),
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                     color = AppTheme.TextMuted
@@ -791,7 +793,8 @@ private fun YogaCard(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(modifier = Modifier.weight(1f, fill = false), 
+                                Text(
+                                    modifier = Modifier.weight(1f, fill = false),
                                     text = stringResource(StringKey.YOGA_STRENGTH_LABEL),
                                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                                     fontWeight = FontWeight.Medium,

@@ -674,7 +674,8 @@ private fun InfoRow(label: String, value: String) {
             .padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(modifier = Modifier.weight(1f, fill = false), 
+        Text(
+            modifier = Modifier.weight(1f, fill = false),
             text = label,
             fontSize = NeoVedicFontSizes.S13,
             fontFamily = PoppinsFontFamily,
@@ -1061,7 +1062,8 @@ private fun KarakaCard(
                     .padding(10.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
+                Text(
+                    modifier = Modifier.weight(1f, fill = false),
                     text = "Navamsa:",
                     fontSize = NeoVedicFontSizes.S12,
                     fontFamily = PoppinsFontFamily,

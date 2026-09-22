@@ -848,7 +848,8 @@ private fun CurrentTransitCard(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(modifier = Modifier.weight(1f, fill = false), 
+                    Text(
+                        modifier = Modifier.weight(1f, fill = false),
                         text = transit.entryDate?.format(formatMonthDay(language)) ?: "-",
                         fontFamily = SpaceGroteskFamily,
                         fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
@@ -1044,7 +1045,8 @@ private fun UpcomingTransitsTab(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
+                Text(
+                    modifier = Modifier.weight(1f, fill = false),
                     text = "${filteredTransits.size} ${stringResource(StringKeyAnalysis.UI_UPCOMING_TRANSITS)}",
                     fontFamily = CinzelDecorativeFamily,
                     fontWeight = FontWeight.SemiBold,

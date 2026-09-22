@@ -551,7 +551,8 @@ private fun CurrentPeriodCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
+                Text(
+                    modifier = Modifier.weight(1f, fill = false),
                     text = period.startDate.format(dateFormatter),
                     fontSize = NeoVedicFontSizes.S13,
                     color = AppTheme.TextMuted,

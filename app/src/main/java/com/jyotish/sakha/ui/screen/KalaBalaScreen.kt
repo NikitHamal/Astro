@@ -789,7 +789,8 @@ private fun KalaBalaBreakdownRow(name: String, value: Double, max: Double) {
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(modifier = Modifier.weight(1f, fill = false), 
+        Text(
+            modifier = Modifier.weight(1f, fill = false),
             text = name,
             fontFamily = PoppinsFontFamily,
             fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,

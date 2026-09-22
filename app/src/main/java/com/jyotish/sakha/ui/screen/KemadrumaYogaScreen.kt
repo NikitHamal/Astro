@@ -629,7 +629,8 @@ private fun MoonDetailRow(label: String, value: String) {
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(modifier = Modifier.weight(1f, fill = false), 
+        Text(
+            modifier = Modifier.weight(1f, fill = false),
             text = label,
             fontFamily = PoppinsFontFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,

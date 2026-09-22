@@ -539,7 +539,8 @@ private fun ActiveLevelRow(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(modifier = Modifier.weight(1f, fill = false), 
+            Text(
+                modifier = Modifier.weight(1f, fill = false),
                 text = label.uppercase(),
                 fontFamily = SpaceGroteskFamily,
                 fontSize = NeoVedicFontSizes.S12,
@@ -814,7 +815,8 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text(modifier = Modifier.weight(1f, fill = false), 
+                                        Text(
+                                            modifier = Modifier.weight(1f, fill = false),
                                             text = antardasha.planet.getLocalizedName(language),
                                             fontFamily = PoppinsFontFamily,
                                             fontSize = NeoVedicFontSizes.S14,
@@ -987,7 +989,8 @@ private fun PeriodInterpretationCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                 Text(modifier = Modifier.weight(1f, fill = false), 
+                 Text(
+                     modifier = Modifier.weight(1f, fill = false),
                     text = title.uppercase(),
                     fontFamily = SpaceGroteskFamily,
                     fontSize = NeoVedicFontSizes.S12,

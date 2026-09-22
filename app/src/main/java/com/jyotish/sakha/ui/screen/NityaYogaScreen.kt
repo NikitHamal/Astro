@@ -425,7 +425,8 @@ private fun NextYogaProgressCard(analysis: NityaYogaCalculator.NityaYogaAnalysis
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
+                Text(
+                    modifier = Modifier.weight(1f, fill = false),
                     text = stringResource(StringKeyDosha.NITYA_CURRENT_PROGRESS),
                     fontFamily = CinzelDecorativeFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
@@ -461,7 +462,8 @@ private fun NextYogaProgressCard(analysis: NityaYogaCalculator.NityaYogaAnalysis
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(modifier = Modifier.weight(1f, fill = false), 
+                    Text(
+                        modifier = Modifier.weight(1f, fill = false),
                         text = "${stringResource(StringKeyDosha.NITYA_NEXT)} ${nextYoga.displayName}",
                         fontFamily = PoppinsFontFamily,
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,

@@ -161,7 +161,8 @@ fun FullScreenChartDialog(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
+                Text(
+                    modifier = Modifier.weight(1f, fill = false),
                     text = chartTitle,
                     fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
                     fontWeight = FontWeight.Bold,

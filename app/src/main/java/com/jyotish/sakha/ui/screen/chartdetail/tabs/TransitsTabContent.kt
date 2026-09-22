@@ -252,7 +252,8 @@ private fun OverallTransitAssessment(analysis: TransitAnalyzer.TransitAnalysis) 
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(modifier = Modifier.weight(1f, fill = false), 
+            Text(
+                modifier = Modifier.weight(1f, fill = false),
                 text = stringResource(StringKeyAnalysis.TRANSIT_OVERALL_SCORE),
                 fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
                 color = ChartDetailColors.TextSecondary

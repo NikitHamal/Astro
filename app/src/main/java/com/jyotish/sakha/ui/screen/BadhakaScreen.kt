@@ -785,7 +785,8 @@ private fun ObstacleAreaRow(area: BadhakaCalculator.AffectedLifeArea) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
+                Text(
+                    modifier = Modifier.weight(1f, fill = false),
                     text = area.area,
                     fontSize = 14.sp,
                     fontFamily = PoppinsFontFamily,

@@ -375,7 +375,8 @@ private fun OverviewTab(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(modifier = Modifier.weight(1f, fill = false), 
+                            Text(
+                                modifier = Modifier.weight(1f, fill = false),
                                 text = "Mahadasha Progress",
                                 fontFamily = SpaceGroteskFamily,
                                 color = AppTheme.TextMuted,

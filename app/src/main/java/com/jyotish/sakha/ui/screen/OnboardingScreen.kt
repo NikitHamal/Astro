@@ -1324,7 +1324,8 @@ private fun CitySearchBottomSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
+                Text(
+                    modifier = Modifier.weight(1f, fill = false),
                     text = "Birthplace",
                     style = TextStyle(
                         fontFamily = SpaceGroteskFamily,
@@ -2088,7 +2089,8 @@ private fun SkyBigThreeCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(modifier = Modifier.weight(1f, fill = false), 
+                Text(
+                    modifier = Modifier.weight(1f, fill = false),
                     text = eyebrow,
                     style = TextStyle(
                         fontFamily = SpaceGroteskFamily,

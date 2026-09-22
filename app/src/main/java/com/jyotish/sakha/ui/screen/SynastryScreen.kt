@@ -1152,7 +1152,8 @@ private fun PracticalMetricRow(label: String, score: Double) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(modifier = Modifier.weight(1f, fill = false), 
+            Text(
+                modifier = Modifier.weight(1f, fill = false),
                 text = label,
                 style = MaterialTheme.typography.bodySmall,
                 color = AppTheme.TextSecondary
