@@ -8,17 +8,12 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,12 +27,9 @@ import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.data.localization.currentLanguage
 import com.jyotish.sakha.data.localization.LocalLanguage
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
@@ -59,7 +51,6 @@ import androidx.compose.material.icons.outlined.Flight
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.LocalHospital
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SelfImprovement
@@ -67,28 +58,40 @@ import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
-import androidx.compose.material3.TabRowDefaults.SecondaryIndicator
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.SectionLabel
+import androidx.compose.foundation.layout.heightIn
+import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.KitBadge
+import com.jyotish.sakha.ui.components.common.KitBody
+import com.jyotish.sakha.ui.components.common.KitBullet
+import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.KitCardHeader
+import com.jyotish.sakha.ui.components.common.KitDataRow
+import com.jyotish.sakha.ui.components.common.KitFieldLabel
+import com.jyotish.sakha.ui.components.common.KitIconBadge
+import com.jyotish.sakha.ui.components.common.KitMeter
+import com.jyotish.sakha.ui.components.common.KitNote
+import com.jyotish.sakha.ui.components.common.ScreenSpacing
+import com.jyotish.sakha.ui.components.common.StatusLine
+import com.jyotish.sakha.ui.components.common.screenContentPadding
+import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
+import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -104,7 +107,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -114,7 +116,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.core.common.StringKey
@@ -140,9 +141,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import com.jyotish.sakha.ui.theme.NeoVedicTokens
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 
 private sealed interface MuhurtaUiState {
     data object Loading : MuhurtaUiState
@@ -449,77 +448,76 @@ private fun DateSelectorBar(
 ) {
     val isToday = selectedDate == todayDate
     val interactionSource = remember { MutableInteractionSource() }
+    val prevDayDesc = stringResource(StringKeyMatch.MUHURTA_PREV_DAY_A11Y)
+    val nextDayDesc = stringResource(StringKeyMatch.MUHURTA_NEXT_DAY_A11Y)
 
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = ScreenSpacing.ScreenHorizontal, vertical = ScreenSpacing.TightGap),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+                .padding(horizontal = 4.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            val prevDayDesc = stringResource(StringKeyMatch.MUHURTA_PREV_DAY_A11Y)
             IconButton(
                 onClick = { onDateChange(selectedDate.minusDays(1)) },
                 modifier = Modifier.semantics { contentDescription = prevDayDesc }
             ) {
                 Icon(
-                    Icons.Filled.ChevronLeft,
+                    imageVector = Icons.Filled.ChevronLeft,
                     contentDescription = null,
                     tint = AppTheme.TextPrimary
                 )
             }
 
-            Row(
+            // The date takes the whole middle. It used to be one of three
+            // SpaceBetween children, so a long localized date pushed the
+            // chevrons off their own touch targets.
+            Column(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius))
+                    .weight(1f)
+                    .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius))
                     .clickable(
-    interactionSource = interactionSource,
-    indication = LocalIndication.current
-) { onShowDatePicker() }
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                        interactionSource = interactionSource,
+                        indication = LocalIndication.current
+                    ) { onShowDatePicker() }
+                    .padding(vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(
-                    Icons.Outlined.CalendarMonth,
-                    contentDescription = null,
-                    tint = AppTheme.AccentPrimary,
-                    modifier = Modifier.size(20.dp)
+                Text(
+                    text = selectedDate.format(MuhurtaFormatters.dateFormatter(currentLanguage())),
+                    fontFamily = CormorantGaramondFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = NeoVedicFontSizes.S22,
+                    lineHeight = NeoVedicFontSizes.S28,
+                    color = AppTheme.TextPrimary,
+                    textAlign = TextAlign.Center
                 )
-                Spacer(modifier = Modifier.width(8.dp))
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                if (isToday) {
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = selectedDate.format(MuhurtaFormatters.dateFormatter(currentLanguage())),
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
+                        text = stringResource(StringKeyMatch.MUHURTA_TODAY),
+                        fontFamily = SpaceGroteskFamily,
                         fontWeight = FontWeight.Medium,
-                        color = AppTheme.TextPrimary
+                        fontSize = NeoVedicFontSizes.S13,
+                        lineHeight = NeoVedicFontSizes.S18,
+                        color = AppTheme.AccentPrimary
                     )
-                    if (isToday) {
-                        Text(
-                            text = stringResource(StringKeyMatch.MUHURTA_TODAY),
-                            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = AppTheme.AccentPrimary
-                        )
-                    }
                 }
             }
 
-            val nextDayDesc = stringResource(StringKeyMatch.MUHURTA_NEXT_DAY_A11Y)
             IconButton(
                 onClick = { onDateChange(selectedDate.plusDays(1)) },
                 modifier = Modifier.semantics { contentDescription = nextDayDesc }
             ) {
                 Icon(
-                    Icons.Filled.ChevronRight,
+                    imageVector = Icons.Filled.ChevronRight,
                     contentDescription = null,
                     tint = AppTheme.TextPrimary
                 )
@@ -561,46 +559,58 @@ private fun ErrorContent(
     message: String,
     onRetry: () -> Unit
 ) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 40.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(32.dp)
+        Icon(
+            imageVector = Icons.Outlined.ErrorOutline,
+            contentDescription = null,
+            tint = AppTheme.ErrorColor,
+            modifier = Modifier.size(52.dp)
+        )
+        Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
+        Text(
+            text = stringResource(StringKeyMatch.MUHURTA_ERROR),
+            fontFamily = CormorantGaramondFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = NeoVedicFontSizes.S24,
+            lineHeight = NeoVedicFontSizes.S30,
+            color = AppTheme.TextPrimary,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
+        Text(
+            text = message,
+            fontFamily = SpaceGroteskFamily,
+            fontSize = NeoVedicFontSizes.S15,
+            lineHeight = NeoVedicFontSizes.S22,
+            color = AppTheme.TextSecondary,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
+        Button(
+            onClick = onRetry,
+            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+            colors = ButtonDefaults.buttonColors(containerColor = AppTheme.AccentPrimary),
+            modifier = Modifier.heightIn(min = 52.dp)
         ) {
             Icon(
-                Icons.Outlined.ErrorOutline,
+                imageVector = Icons.Filled.Refresh,
                 contentDescription = null,
-                tint = AppTheme.ErrorColor,
-                modifier = Modifier.size(64.dp)
+                modifier = Modifier.size(18.dp)
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
             Text(
-                stringResource(StringKeyMatch.MUHURTA_ERROR),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
+                text = stringResource(StringKey.BTN_RETRY),
+                fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
+                fontSize = NeoVedicFontSizes.S14,
+                color = AppTheme.ButtonText
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                message,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                color = AppTheme.TextMuted,
-                textAlign = TextAlign.Center
-            )
-            Spacer(modifier = Modifier.height(24.dp))
-            Button(
-                onClick = onRetry,
-                colors = ButtonDefaults.buttonColors(containerColor = AppTheme.AccentPrimary)
-            ) {
-                Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(StringKey.BTN_RETRY), color = AppTheme.ButtonText)
-            }
         }
     }
 }
@@ -615,8 +625,8 @@ private fun TodayTabList(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
         item(key = "current_muhurta") { CurrentMuhurtaCard(muhurta) }
         item(key = "panchanga") { PanchangaCard(muhurta) }
@@ -625,12 +635,20 @@ private fun TodayTabList(
         item(key = "choghadiya") { ChoghadiyaCard(dayChoghadiyaList, nightChoghadiyaList, highlightTime) }
         if (muhurta.suitableActivities.isNotEmpty()) {
             item(key = "suitable_activities") {
-                ActivitiesCard(title = stringResource(StringKeyMatch.MUHURTA_SUITABLE_ACTIVITIES), activities = muhurta.suitableActivities, isPositive = true)
+                ActivitiesCard(
+                    title = stringResource(StringKeyMatch.MUHURTA_SUITABLE_ACTIVITIES),
+                    activities = muhurta.suitableActivities,
+                    isPositive = true
+                )
             }
         }
         if (muhurta.avoidActivities.isNotEmpty()) {
             item(key = "avoid_activities") {
-                ActivitiesCard(title = stringResource(StringKeyMatch.MUHURTA_AVOID_ACTIVITIES), activities = muhurta.avoidActivities, isPositive = false)
+                ActivitiesCard(
+                    title = stringResource(StringKeyMatch.MUHURTA_AVOID_ACTIVITIES),
+                    activities = muhurta.avoidActivities,
+                    isPositive = false
+                )
             }
         }
         if (muhurta.recommendations.isNotEmpty()) {
@@ -639,190 +657,111 @@ private fun TodayTabList(
     }
 }
 
+/**
+ * The day's verdict.
+ *
+ * A 120dp ring used to hold the score at 24sp with the word "Score" under it
+ * at 12sp, and below that sat a choghadiya chip carrying `softWrap = false`,
+ * so in Nepali the chip simply ran past the card. The score is a badge, the
+ * bar carries the same information without a caption inside a circle, and
+ * choghadiya and hora share a meta line that wraps like any other text.
+ */
 @Composable
 private fun CurrentMuhurtaCard(muhurta: MuhurtaDetails) {
+    val language = currentLanguage()
     val scoreColor = remember(muhurta.overallScore) { getScoreColor(muhurta.overallScore) }
-    val choghadiyaColor = remember(muhurta.choghadiya.choghadiya) { getChoghadiyaColor(muhurta.choghadiya.choghadiya) }
+    val choghadiyaText = stringResource(
+        StringKeyMatch.MUHURTA_CHOGHADIYA_SUFFIX,
+        muhurta.choghadiya.choghadiya.getLocalizedName(language)
+    )
+    val horaText = stringResource(
+        StringKeyMatch.MUHURTA_HORA_SUFFIX,
+        muhurta.hora.lord.getLocalizedName(language)
+    )
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(scoreColor.copy(alpha = 0.1f), Color.Transparent)
-                    )
-                )
-        ) {
-            Column(
-                modifier = Modifier.padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Box(modifier = Modifier.size(120.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(
-                        progress = { muhurta.overallScore / 100f },
-                        modifier = Modifier.fillMaxSize(),
-                        strokeWidth = 12.dp,
-                        color = scoreColor,
-                        trackColor = AppTheme.ChipBackground
-                    )
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            "${muhurta.overallScore}",
-                            fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S24,
-                            fontWeight = FontWeight.Bold,
-                            color = AppTheme.TextPrimary
-                        )
-                        Text(stringResource(StringKeyMatch.MUHURTA_SCORE), fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextMuted)
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    text = if (muhurta.isAuspicious) stringResource(StringKeyMatch.MUHURTA_AUSPICIOUS_TIME) else stringResource(StringKeyMatch.MUHURTA_AVERAGE_TIME),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (muhurta.isAuspicious) AppTheme.SuccessColor else AppTheme.WarningColor
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Surface(color = choghadiyaColor.copy(alpha = 0.15f), shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)) {
-                    Text(
-                        stringResource(StringKeyMatch.MUHURTA_CHOGHADIYA_SUFFIX, muhurta.choghadiya.choghadiya.getLocalizedName(currentLanguage())),
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        fontWeight = FontWeight.Medium,
-                        color = choghadiyaColor,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    stringResource(StringKeyMatch.MUHURTA_HORA_SUFFIX, muhurta.hora.lord.getLocalizedName(currentLanguage())),
-                    fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextMuted
+    KitCard {
+        KitCardHeader(
+            title = if (muhurta.isAuspicious) {
+                stringResource(StringKeyMatch.MUHURTA_AUSPICIOUS_TIME)
+            } else {
+                stringResource(StringKeyMatch.MUHURTA_AVERAGE_TIME)
+            },
+            meta = "$choghadiyaText · $horaText",
+            badge = {
+                KitBadge(
+                    text = "${muhurta.overallScore}",
+                    color = scoreColor,
+                    size = 54.dp
                 )
             }
-        }
-    }
-}
+        )
 
-@Composable
-private fun PanchangaCard(muhurta: MuhurtaDetails) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.AutoAwesome,
-                    contentDescription = null,
-                    tint = AppTheme.AccentPrimary,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    stringResource(StringKeyMatch.MUHURTA_PANCHANGA),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    PanchangaItem(label = stringResource(StringKeyMatch.MUHURTA_VARA), value = muhurta.vara.getLocalizedName(currentLanguage()), modifier = Modifier.weight(1f))
-                    PanchangaItem(
-                        label = stringResource(StringKeyMatch.MUHURTA_TITHI),
-                        value = muhurta.tithi.name,
-                        isPositive = muhurta.tithi.isAuspicious,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    PanchangaItem(
-                        label = stringResource(StringKey.CHART_NAKSHATRA),
-                        value = "${muhurta.nakshatra.nakshatra.displayName} (${stringResource(StringKeyAnalysis.NAKSHATRA_PADA)} ${muhurta.nakshatra.pada})",
-                        modifier = Modifier.weight(1f)
-                    )
-                    PanchangaItem(
-                        label = stringResource(StringKeyMatch.MUHURTA_YOGA),
-                        value = muhurta.yoga.name,
-                        isPositive = muhurta.yoga.isAuspicious,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    PanchangaItem(
-                        label = stringResource(StringKeyMatch.MUHURTA_KARANA),
-                        value = muhurta.karana.name,
-                        isPositive = muhurta.karana.isAuspicious,
-                        modifier = Modifier.weight(1f)
-                    )
-                    PanchangaItem(
-                        label = stringResource(StringKeyMatch.MUHURTA_SUNRISE_SUNSET),
-                        value = "${muhurta.sunrise.format(MuhurtaFormatters.timeFormatter(currentLanguage()))} - ${muhurta.sunset.format(MuhurtaFormatters.timeFormatter(currentLanguage()))}",
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PanchangaItem(
-    label: String,
-    value: String,
-    isPositive: Boolean? = null,
-    modifier: Modifier = Modifier
-) {
-    Surface(modifier = modifier, color = AppTheme.CardBackgroundElevated, shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Text(label, fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextMuted)
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                value,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                fontWeight = FontWeight.Medium,
-                color = when (isPositive) {
-                    true -> AppTheme.SuccessColor
-                    false -> AppTheme.WarningColor
-                    null -> AppTheme.TextPrimary
-                },
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+        Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+            KitFieldLabel(
+                text = stringResource(StringKeyMatch.MUHURTA_SCORE),
+                color = AppTheme.TextSecondary
+            )
+            KitMeter(
+                fraction = muhurta.overallScore / 100f,
+                color = scoreColor
             )
         }
+    }
+}
+
+/**
+ * The five limbs, as rows.
+ *
+ * These were six tiles in a two-column grid, each one a 12sp value clamped to
+ * a single ellipsised line. At half the screen width that clamp ate the pada
+ * off the nakshatra and the sunset off the sunrise-sunset pair. Full-width
+ * rows give every value the room to say what it is.
+ */
+@Composable
+private fun PanchangaCard(muhurta: MuhurtaDetails) {
+    val language = currentLanguage()
+    val timeFormatter = MuhurtaFormatters.timeFormatter(language)
+
+    KitCard {
+        KitCardHeader(
+            title = stringResource(StringKeyMatch.MUHURTA_PANCHANGA),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.AutoAwesome,
+                    color = AppTheme.AccentPrimary,
+                    size = 36.dp
+                )
+            }
+        )
+
+        KitDataRow(
+            label = stringResource(StringKeyMatch.MUHURTA_VARA),
+            value = muhurta.vara.getLocalizedName(language)
+        )
+        KitDataRow(
+            label = stringResource(StringKeyMatch.MUHURTA_TITHI),
+            value = muhurta.tithi.name,
+            valueColor = if (muhurta.tithi.isAuspicious) AppTheme.SuccessColor else AppTheme.WarningColor
+        )
+        KitDataRow(
+            label = stringResource(StringKey.CHART_NAKSHATRA),
+            value = muhurta.nakshatra.nakshatra.getLocalizedName(language) +
+                    " (${stringResource(StringKeyAnalysis.NAKSHATRA_PADA)} ${muhurta.nakshatra.pada})"
+        )
+        KitDataRow(
+            label = stringResource(StringKeyMatch.MUHURTA_YOGA),
+            value = muhurta.yoga.name,
+            valueColor = if (muhurta.yoga.isAuspicious) AppTheme.SuccessColor else AppTheme.WarningColor
+        )
+        KitDataRow(
+            label = stringResource(StringKeyMatch.MUHURTA_KARANA),
+            value = muhurta.karana.name,
+            valueColor = if (muhurta.karana.isAuspicious) AppTheme.SuccessColor else AppTheme.WarningColor
+        )
+        KitDataRow(
+            label = stringResource(StringKeyMatch.MUHURTA_SUNRISE_SUNSET),
+            value = "${muhurta.sunrise.format(timeFormatter)} - ${muhurta.sunset.format(timeFormatter)}"
+        )
     }
 }
 
@@ -840,68 +779,53 @@ private fun PanchakaCard(panchaka: PanchakaAnalyzer.PanchakaAnalysis) {
         AppTheme.SuccessColor
     }
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.Warning,
-                    contentDescription = null,
-                    tint = if (isPanchaka) AppTheme.WarningColor else AppTheme.SuccessColor,
-                    modifier = Modifier.size(20.dp)
+    KitCard {
+        KitCardHeader(
+            title = StringResources.get(StringKeyMuhurta.PANCHAKA_TITLE, language),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.Warning,
+                    color = if (isPanchaka) AppTheme.WarningColor else AppTheme.SuccessColor,
+                    size = 36.dp
                 )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    StringResources.get(StringKeyMuhurta.PANCHAKA_TITLE, language),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
+            },
+            status = {
+                StatusLine(
+                    label = if (isPanchaka) {
+                        StringResources.get(
+                            StringKeyMuhurta.PANCHAKA_ACTIVE,
+                            language,
+                            StringResources.get(panchaka.panchakaType.key, language)
+                        )
+                    } else {
+                        StringResources.get(StringKeyMuhurta.PANCHAKA_NONE, language)
+                    },
+                    color = severityColor
                 )
             }
+        )
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                if (isPanchaka) StringResources.get(StringKeyMuhurta.PANCHAKA_ACTIVE, language, StringResources.get(panchaka.panchakaType.key, language)) else StringResources.get(StringKeyMuhurta.PANCHAKA_NONE, language),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                fontWeight = FontWeight.Bold,
-                color = severityColor
+        if (isPanchaka) {
+            KitBody(
+                StringResources.get(
+                    StringKeyMuhurta.PANCHAKA_SEVERITY,
+                    language,
+                    panchaka.panchakaType.getSeverityDescription(language)
+                )
             )
-
-            Spacer(modifier = Modifier.height(4.dp))
-            
-            if (isPanchaka) {
-                Text(
-                    StringResources.get(StringKeyMuhurta.PANCHAKA_SEVERITY, language, panchaka.panchakaType.getSeverityDescription(language)),
-                    fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextMuted
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                if (panchaka.avoidActivities.isNotEmpty()) {
-                    Text(
-                        StringResources.get(StringKeyMuhurta.PANCHAKA_AVOID, language, panchaka.avoidActivities.take(2).joinToString(", ")),
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.ErrorColor
-                    )
-                }
-            } else {
-                Text(
-                    StringResources.get(StringKeyMuhurta.PANCHAKA_FAVORABLE, language),
-                    fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextSecondary
+            if (panchaka.avoidActivities.isNotEmpty()) {
+                KitNote(
+                    text = StringResources.get(
+                        StringKeyMuhurta.PANCHAKA_AVOID,
+                        language,
+                        panchaka.avoidActivities.take(2).joinToString(", ")
+                    ),
+                    icon = Icons.Filled.Cancel,
+                    tone = AppTheme.ErrorColor
                 )
             }
+        } else {
+            KitBody(StringResources.get(StringKeyMuhurta.PANCHAKA_FAVORABLE, language))
         }
     }
 }
@@ -911,61 +835,45 @@ private fun InauspiciousPeriodsCard(
     muhurta: MuhurtaDetails,
     highlightTime: LocalTime?
 ) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.ErrorColor.copy(alpha = 0.05f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+    KitCard(
+        background = AppTheme.ErrorColor.copy(alpha = 0.05f),
+        border = AppTheme.ErrorColor.copy(alpha = 0.20f)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.Warning,
-                    contentDescription = null,
-                    tint = AppTheme.ErrorColor,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    stringResource(StringKeyMatch.MUHURTA_INAUSPICIOUS_PERIODS),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
+        KitCardHeader(
+            title = stringResource(StringKeyMatch.MUHURTA_INAUSPICIOUS_PERIODS),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.Warning,
+                    color = AppTheme.ErrorColor,
+                    size = 36.dp
                 )
             }
+        )
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                InauspiciousPeriodRow(
-                    name = stringResource(StringKeyMatch.MUHURTA_RAHUKALA),
-                    description = stringResource(StringKeyMatch.MUHURTA_RAHUKALA_DESC),
-                    startTime = muhurta.inauspiciousPeriods.rahukala.startTime,
-                    endTime = muhurta.inauspiciousPeriods.rahukala.endTime,
-                    severity = InauspiciousSeverity.HIGH,
-                    highlightTime = highlightTime
-                )
-                InauspiciousPeriodRow(
-                    name = stringResource(StringKeyMatch.MUHURTA_YAMAGHANTA),
-                    description = stringResource(StringKeyMatch.MUHURTA_YAMAGHANTA_DESC),
-                    startTime = muhurta.inauspiciousPeriods.yamaghanta.startTime,
-                    endTime = muhurta.inauspiciousPeriods.yamaghanta.endTime,
-                    severity = InauspiciousSeverity.MEDIUM,
-                    highlightTime = highlightTime
-                )
-                InauspiciousPeriodRow(
-                    name = stringResource(StringKeyMatch.MUHURTA_GULIKA_KALA),
-                    description = stringResource(StringKeyMatch.MUHURTA_GULIKA_KALA_DESC),
-                    startTime = muhurta.inauspiciousPeriods.gulikaKala.startTime,
-                    endTime = muhurta.inauspiciousPeriods.gulikaKala.endTime,
-                    severity = InauspiciousSeverity.MEDIUM,
-                    highlightTime = highlightTime
-                )
-                        }
-        }
+        InauspiciousPeriodRow(
+            name = stringResource(StringKeyMatch.MUHURTA_RAHUKALA),
+            description = stringResource(StringKeyMatch.MUHURTA_RAHUKALA_DESC),
+            startTime = muhurta.inauspiciousPeriods.rahukala.startTime,
+            endTime = muhurta.inauspiciousPeriods.rahukala.endTime,
+            severity = InauspiciousSeverity.HIGH,
+            highlightTime = highlightTime
+        )
+        InauspiciousPeriodRow(
+            name = stringResource(StringKeyMatch.MUHURTA_YAMAGHANTA),
+            description = stringResource(StringKeyMatch.MUHURTA_YAMAGHANTA_DESC),
+            startTime = muhurta.inauspiciousPeriods.yamaghanta.startTime,
+            endTime = muhurta.inauspiciousPeriods.yamaghanta.endTime,
+            severity = InauspiciousSeverity.MEDIUM,
+            highlightTime = highlightTime
+        )
+        InauspiciousPeriodRow(
+            name = stringResource(StringKeyMatch.MUHURTA_GULIKA_KALA),
+            description = stringResource(StringKeyMatch.MUHURTA_GULIKA_KALA_DESC),
+            startTime = muhurta.inauspiciousPeriods.gulikaKala.startTime,
+            endTime = muhurta.inauspiciousPeriods.gulikaKala.endTime,
+            severity = InauspiciousSeverity.MEDIUM,
+            highlightTime = highlightTime
+        )
     }
 }
 
@@ -980,6 +888,16 @@ private fun rememberCurrentDateTime(zoneId: ZoneId) = produceState(
     }
 }
 
+/**
+ * One inauspicious window.
+ *
+ * The name, an "ACTIVE" pill carrying `softWrap = false`, a description and a
+ * boxed time range all shared one `SpaceBetween` row. In Nepali the pill
+ * refused to shrink, so the name lost its tail and the description below it
+ * was already clipped by the row's height. Everything is stacked now: name
+ * and time on the first line, description on the second, the active marker on
+ * its own baseline where it cannot squeeze anything.
+ */
 @Composable
 private fun InauspiciousPeriodRow(
     name: String,
@@ -1005,91 +923,59 @@ private fun InauspiciousPeriodRow(
         }
     } ?: false
 
+    val timeFormatter = MuhurtaFormatters.timeFormatter(currentLanguage())
+
     Surface(
-        color = if (isActive) severityColor.copy(alpha = 0.1f) else Color.Transparent,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(
-                if (isActive) Modifier.border(1.dp, severityColor.copy(alpha = 0.3f), RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius))
-                else Modifier
-            )
+        modifier = Modifier.fillMaxWidth(),
+        color = if (isActive) severityColor.copy(alpha = 0.10f) else Color.Transparent,
+        border = androidx.compose.foundation.BorderStroke(
+            NeoVedicTokens.HairlineWidth,
+            if (isActive) severityColor.copy(alpha = 0.34f) else AppTheme.BorderColor
+        ),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                Box(
-                    modifier = Modifier
-                        .size(10.dp)
-                        .clip(CircleShape)
-                        .background(severityColor)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
+            ) {
+                Text(
+                    text = name,
+                    modifier = Modifier.weight(1f),
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Medium,
+                    fontSize = NeoVedicFontSizes.S15,
+                    lineHeight = NeoVedicFontSizes.S21,
+                    color = AppTheme.TextPrimary
                 )
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            name,
-                            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                            fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Normal,
-                            color = AppTheme.TextPrimary
-                        )
-                        if (isActive) {
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Surface(
-                                color = severityColor,
-                                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-                            ) {
-                                Text(
-                                    stringResource(StringKeyMatch.MUHURTA_ACTIVE),
-                                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
-                    }
-                    Text(
-                        description,
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                }
+                Text(
+                    text = "${startTime.format(timeFormatter)} - ${endTime.format(timeFormatter)}",
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = NeoVedicFontSizes.S14,
+                    lineHeight = NeoVedicFontSizes.S21,
+                    color = AppTheme.TextSecondary
+                )
             }
 
-            Surface(
-                color = AppTheme.CardBackgroundElevated,
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        Icons.Outlined.Schedule,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp),
-                        tint = AppTheme.TextMuted
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        "${startTime.format(MuhurtaFormatters.timeFormatter(currentLanguage()))} - ${endTime.format(MuhurtaFormatters.timeFormatter(currentLanguage()))}",
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        fontWeight = FontWeight.Medium,
-                        color = AppTheme.TextSecondary
-                    )
-                }
+            Text(
+                text = description,
+                fontFamily = SpaceGroteskFamily,
+                fontSize = NeoVedicFontSizes.S13,
+                lineHeight = NeoVedicFontSizes.S19,
+                color = AppTheme.TextMuted
+            )
+
+            if (isActive) {
+                Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
+                StatusLine(
+                    label = stringResource(StringKeyMatch.MUHURTA_ACTIVE),
+                    color = severityColor
+                )
             }
         }
     }
@@ -1101,70 +987,41 @@ private fun ChoghadiyaCard(
     nightChoghadiyaList: List<ChoghadiyaInfo>,
     highlightTime: LocalTime?
 ) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.AccessTime,
-                    contentDescription = null,
-                    tint = AppTheme.AccentPrimary,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    stringResource(StringKeyMuhurta.CHOGHADIYA_TITLE),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-                Spacer(modifier = Modifier.weight(1f))
-                Text(
-                    stringResource(StringKeyMatch.MUHURTA_PERIODS, dayChoghadiyaList.size + nightChoghadiyaList.size),
-                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextMuted
+    KitCard {
+        KitCardHeader(
+            title = stringResource(StringKeyMuhurta.CHOGHADIYA_TITLE),
+            meta = stringResource(
+                StringKeyMatch.MUHURTA_PERIODS,
+                dayChoghadiyaList.size + nightChoghadiyaList.size
+            ),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.AccessTime,
+                    color = AppTheme.AccentPrimary,
+                    size = 36.dp
                 )
             }
+        )
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = stringResource(StringKeyMuhurta.CHOGHADIYA_DAY_LABEL),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextMuted
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                dayChoghadiyaList.forEach { chog ->
-                    val isCurrent = highlightTime?.let { isTimeInPeriod(chog.startTime, chog.endTime, it) } ?: false
-                    ChoghadiyaRow(chog, isCurrent)
-                }
+        KitFieldLabel(
+            text = stringResource(StringKeyMuhurta.CHOGHADIYA_DAY_LABEL),
+            color = AppTheme.TextSecondary
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+            dayChoghadiyaList.forEach { chog ->
+                val isCurrent = highlightTime?.let { isTimeInPeriod(chog.startTime, chog.endTime, it) } ?: false
+                ChoghadiyaRow(chog, isCurrent)
             }
+        }
 
-            Spacer(modifier = Modifier.height(14.dp))
-            Text(
-                text = stringResource(StringKeyMuhurta.CHOGHADIYA_NIGHT_LABEL),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextMuted
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                nightChoghadiyaList.forEach { chog ->
-                    val isCurrent = highlightTime?.let { isTimeInPeriod(chog.startTime, chog.endTime, it) } ?: false
-                    ChoghadiyaRow(chog, isCurrent)
-                }
+        KitFieldLabel(
+            text = stringResource(StringKeyMuhurta.CHOGHADIYA_NIGHT_LABEL),
+            color = AppTheme.TextSecondary
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+            nightChoghadiyaList.forEach { chog ->
+                val isCurrent = highlightTime?.let { isTimeInPeriod(chog.startTime, chog.endTime, it) } ?: false
+                ChoghadiyaRow(chog, isCurrent)
             }
         }
     }
@@ -1178,148 +1035,102 @@ private fun isTimeInPeriod(start: LocalTime, end: LocalTime, time: LocalTime): B
     }
 }
 
+/**
+ * One choghadiya period.
+ *
+ * The 36dp medallion drew `getLocalizedName(language).take(2)`. In Devanagari
+ * that cuts between a consonant and its vowel sign and Android draws a dotted
+ * circle for the orphaned mark, so the badge read as a typo of the name
+ * printed right beside it. It is gone, along with the "NOW" pill that carried
+ * `softWrap = false` inside a nested row.
+ */
 @Composable
 private fun ChoghadiyaRow(
     choghadiya: ChoghadiyaInfo,
     isCurrent: Boolean
 ) {
+    val language = currentLanguage()
     val choghadiyaColor = remember(choghadiya.choghadiya) { getChoghadiyaColor(choghadiya.choghadiya) }
+    val timeFormatter = MuhurtaFormatters.timeFormatter(language)
 
     Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(
-                if (isCurrent) Modifier.border(
-                    width = 1.5.dp,
-                    color = choghadiyaColor.copy(alpha = 0.5f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-                ) else Modifier
-            ),
-        color = if (isCurrent) choghadiyaColor.copy(alpha = 0.12f) else AppTheme.CardBackgroundElevated,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+        modifier = Modifier.fillMaxWidth(),
+        color = if (isCurrent) choghadiyaColor.copy(alpha = 0.10f) else Color.Transparent,
+        border = androidx.compose.foundation.BorderStroke(
+            NeoVedicTokens.HairlineWidth,
+            if (isCurrent) choghadiyaColor.copy(alpha = 0.40f) else AppTheme.BorderColor
+        ),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(choghadiyaColor.copy(alpha = 0.2f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        choghadiya.choghadiya.getLocalizedName(currentLanguage()).take(2),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        fontWeight = FontWeight.Bold,
-                        color = choghadiyaColor
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            choghadiya.choghadiya.getLocalizedName(currentLanguage()),
-                            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                            fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal,
-                            color = AppTheme.TextPrimary
-                        )
-                        if (isCurrent) {
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Surface(
-                                color = choghadiyaColor,
-                                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-                            ) {
-                                Text(
-                                    stringResource(StringKeyMatch.MUHURTA_NOW),
-                                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
-                    }
-                    Text(
-                        choghadiya.choghadiya.nature.getLocalizedName(currentLanguage()),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = choghadiyaColor
-                    )
-                }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
+            ) {
+                Text(
+                    text = choghadiya.choghadiya.getLocalizedName(language),
+                    modifier = Modifier.weight(1f),
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Medium,
+                    fontSize = NeoVedicFontSizes.S15,
+                    lineHeight = NeoVedicFontSizes.S21,
+                    color = AppTheme.TextPrimary
+                )
+                Text(
+                    text = "${choghadiya.startTime.format(timeFormatter)} - ${choghadiya.endTime.format(timeFormatter)}",
+                    fontFamily = SpaceGroteskFamily,
+                    fontSize = NeoVedicFontSizes.S14,
+                    lineHeight = NeoVedicFontSizes.S21,
+                    color = AppTheme.TextSecondary
+                )
             }
 
             Text(
-                "${choghadiya.startTime.format(MuhurtaFormatters.timeFormatter(currentLanguage()))} - ${choghadiya.endTime.format(MuhurtaFormatters.timeFormatter(currentLanguage()))}",
+                text = choghadiya.choghadiya.nature.getLocalizedName(language),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = AppTheme.TextMuted
+                fontSize = NeoVedicFontSizes.S13,
+                lineHeight = NeoVedicFontSizes.S19,
+                color = choghadiyaColor
             )
+
+            if (isCurrent) {
+                Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
+                StatusLine(
+                    label = stringResource(StringKeyMatch.MUHURTA_NOW),
+                    color = choghadiyaColor
+                )
+            }
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ActivitiesCard(
     title: String,
     activities: List<ActivityType>,
     isPositive: Boolean
 ) {
-    val containerColor = if (isPositive)
-        AppTheme.SuccessColor.copy(alpha = 0.05f)
-    else
-        AppTheme.ErrorColor.copy(alpha = 0.05f)
-
     val accentColor = if (isPositive) AppTheme.SuccessColor else AppTheme.ErrorColor
     val icon = if (isPositive) Icons.Filled.CheckCircle else Icons.Filled.Cancel
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = containerColor,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+    KitCard(
+        background = accentColor.copy(alpha = 0.05f),
+        border = accentColor.copy(alpha = 0.20f)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    icon,
-                    contentDescription = null,
-                    tint = accentColor,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    title,
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
+        KitCardHeader(
+            title = title,
+            badge = {
+                KitIconBadge(icon = icon, color = accentColor, size = 36.dp)
             }
+        )
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                activities.forEach { activity ->
-                    ActivityChip(activity = activity, isPositive = isPositive)
-                }
+        ChipFlowRow {
+            activities.forEach { activity ->
+                ActivityChip(activity = activity, isPositive = isPositive)
             }
         }
     }
@@ -1330,31 +1141,34 @@ private fun ActivityChip(
     activity: ActivityType,
     isPositive: Boolean
 ) {
-    val chipColor = if (isPositive)
-        AppTheme.SuccessColor.copy(alpha = 0.12f)
-    else
-        AppTheme.ErrorColor.copy(alpha = 0.12f)
-
     val contentColor = if (isPositive) AppTheme.SuccessColor else AppTheme.ErrorColor
     val icon = remember(activity) { getActivityIcon(activity) }
 
-    Surface(color = chipColor, shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)) {
+    Surface(
+        color = contentColor.copy(alpha = 0.08f),
+        border = androidx.compose.foundation.BorderStroke(
+            NeoVedicTokens.HairlineWidth,
+            contentColor.copy(alpha = 0.28f)
+        ),
+        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+    ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                icon,
+                imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(16.dp),
                 tint = contentColor
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
             Text(
-                activity.getLocalizedName(currentLanguage()),
+                text = activity.getLocalizedName(currentLanguage()),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
                 fontWeight = FontWeight.Medium,
+                fontSize = NeoVedicFontSizes.S14,
+                lineHeight = NeoVedicFontSizes.S18,
                 color = contentColor
             )
         }
@@ -1363,71 +1177,31 @@ private fun ActivityChip(
 
 @Composable
 private fun RecommendationsCard(recommendations: List<String>) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.InfoColor.copy(alpha = 0.08f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+    KitCard(
+        background = AppTheme.InfoColor.copy(alpha = 0.06f),
+        border = AppTheme.InfoColor.copy(alpha = 0.22f)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.Lightbulb,
-                    contentDescription = null,
-                    tint = AppTheme.InfoColor,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    stringResource(StringKeyMatch.MUHURTA_RECOMMENDATIONS),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
+        KitCardHeader(
+            title = stringResource(StringKeyMatch.MUHURTA_RECOMMENDATIONS),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.Lightbulb,
+                    color = AppTheme.InfoColor,
+                    size = 36.dp
                 )
             }
+        )
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                recommendations.forEachIndexed { index, rec ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Surface(
-                            color = AppTheme.InfoColor.copy(alpha = 0.2f),
-                            shape = CircleShape,
-                            modifier = Modifier.size(20.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    "${index + 1}",
-                                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                    fontWeight = FontWeight.Bold,
-                                    color = AppTheme.InfoColor
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            rec,
-                            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = AppTheme.TextSecondary,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-            }
+        recommendations.forEachIndexed { index, rec ->
+            KitBullet(
+                text = rec,
+                marker = "${index + 1}.",
+                markerColor = AppTheme.InfoColor
+            )
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FindMuhurtaTabContent(
     todayDate: LocalDate,
@@ -1442,8 +1216,8 @@ private fun FindMuhurtaTabContent(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
         item(key = "activity_selector") {
             ActivitySelectorCard(
@@ -1504,79 +1278,71 @@ private fun FindMuhurtaTabContent(
     }
 }
 
+/**
+ * Every activity, visible at once.
+ *
+ * Eleven pills sat in a `LazyRow`, which meant the list began mid-word at the
+ * right edge and nothing on screen said there were more. A wrapping flow puts
+ * all of them in view; the card grows by two rows and nothing is hidden.
+ */
 @Composable
 private fun ActivitySelectorCard(
     selectedActivity: ActivityType,
     onActivityChange: (ActivityType) -> Unit
 ) {
+    val language = currentLanguage()
     val activities = remember { ActivityType.entries.toList() }
+    val pillColors = FilterChipDefaults.filterChipColors(
+        selectedContainerColor = AppTheme.AccentPrimary.copy(alpha = 0.16f),
+        selectedLabelColor = AppTheme.AccentPrimary,
+        selectedLeadingIconColor = AppTheme.AccentPrimary,
+        containerColor = AppTheme.ChipBackground,
+        labelColor = AppTheme.TextSecondary,
+        iconColor = AppTheme.TextMuted
+    )
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.Star,
-                    contentDescription = null,
-                    tint = AppTheme.AccentPrimary,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    stringResource(StringKeyMatch.MUHURTA_SELECT_ACTIVITY),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
+    KitCard {
+        KitCardHeader(
+            title = stringResource(StringKeyMatch.MUHURTA_SELECT_ACTIVITY),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.Star,
+                    color = AppTheme.AccentPrimary,
+                    size = 36.dp
                 )
             }
+        )
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(horizontal = 2.dp)
-            ) {
-                items(activities, key = { it.name }) { activity ->
-                    com.jyotish.sakha.ui.components.common.NeoVedicChoicePill(
-                        selected = activity == selectedActivity,
-                        onClick = { onActivityChange(activity) },
-                        label = {
-                            Text(
-                                activity.getLocalizedName(currentLanguage()),
-                                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12
-                            )
-                        },
-                        leadingIcon = {
-                            Icon(
-                                getActivityIcon(activity),
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = AppTheme.AccentPrimary.copy(alpha = 0.2f),
-                            selectedLabelColor = AppTheme.AccentPrimary,
-                            selectedLeadingIconColor = AppTheme.AccentPrimary,
-                            containerColor = AppTheme.ChipBackground,
-                            labelColor = AppTheme.TextSecondary,
-                            iconColor = AppTheme.TextMuted
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = activity == selectedActivity,
-                            borderColor = Color.Transparent,
-                            selectedBorderColor = AppTheme.AccentPrimary.copy(alpha = 0.5f)
+        ChipFlowRow {
+            activities.forEach { activity ->
+                val isSelected = activity == selectedActivity
+                com.jyotish.sakha.ui.components.common.NeoVedicChoicePill(
+                    selected = isSelected,
+                    onClick = { onActivityChange(activity) },
+                    label = {
+                        Text(
+                            text = activity.getLocalizedName(language),
+                            fontFamily = SpaceGroteskFamily,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = NeoVedicFontSizes.S14,
+                            lineHeight = NeoVedicFontSizes.S18
                         )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = getActivityIcon(activity),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    },
+                    colors = pillColors,
+                    border = FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = isSelected,
+                        borderColor = Color.Transparent,
+                        selectedBorderColor = AppTheme.AccentPrimary.copy(alpha = 0.5f)
                     )
-                }
+                )
             }
         }
     }
@@ -1584,60 +1350,21 @@ private fun ActivitySelectorCard(
 
 @Composable
 private fun ActivityInfoCard(selectedActivity: ActivityType) {
+    val language = currentLanguage()
     val icon = remember(selectedActivity) { getActivityIcon(selectedActivity) }
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackgroundElevated,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(
-                                AppTheme.AccentPrimary.copy(alpha = 0.2f),
-                                AppTheme.AccentPrimary.copy(alpha = 0.1f)
-                            )
-                        )
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    icon,
-                    contentDescription = null,
-                    tint = AppTheme.AccentPrimary,
-                    modifier = Modifier.size(24.dp)
+    KitCard(background = AppTheme.CardBackgroundElevated) {
+        KitCardHeader(
+            title = selectedActivity.getLocalizedName(language),
+            badge = {
+                KitIconBadge(
+                    icon = icon,
+                    color = AppTheme.AccentPrimary,
+                    size = 40.dp
                 )
             }
-            Spacer(modifier = Modifier.width(16.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    selectedActivity.getLocalizedName(currentLanguage()),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    selectedActivity.getLocalizedDescription(currentLanguage()),
-                    fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextMuted,
-                    lineHeight = MaterialTheme.typography.bodySmall.lineHeight * 1.2
-                )
-            }
-        }
+        )
+        KitBody(selectedActivity.getLocalizedDescription(language))
     }
 }
 
@@ -1652,51 +1379,42 @@ private fun DateRangeCard(
     var showStartPicker by remember { mutableStateOf(false) }
     var showEndPicker by remember { mutableStateOf(false) }
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.CalendarMonth,
-                    contentDescription = null,
-                    tint = AppTheme.AccentPrimary,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    stringResource(StringKeyMatch.MUHURTA_DATE_RANGE_LABEL),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
+    KitCard {
+        KitCardHeader(
+            title = stringResource(StringKeyMatch.MUHURTA_DATE_RANGE_LABEL),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.CalendarMonth,
+                    color = AppTheme.AccentPrimary,
+                    size = 36.dp
                 )
             }
+        )
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                DatePickerButton(
-                    label = stringResource(StringKeyMatch.MUHURTA_FROM),
-                    date = startDate,
-                    onClick = { showStartPicker = true },
-                    modifier = Modifier.weight(1f)
-                )
-                DatePickerButton(
-                    label = stringResource(StringKeyMatch.MUHURTA_TO),
-                    date = endDate,
-                    onClick = { showEndPicker = true },
-                    modifier = Modifier.weight(1f)
-                )
-            }
+        // IntrinsicSize.Max keeps the two buttons the same height when one
+        // date wraps to a second line and the other does not.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
+        ) {
+            DatePickerButton(
+                label = stringResource(StringKeyMatch.MUHURTA_FROM),
+                date = startDate,
+                onClick = { showStartPicker = true },
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            )
+            DatePickerButton(
+                label = stringResource(StringKeyMatch.MUHURTA_TO),
+                date = endDate,
+                onClick = { showEndPicker = true },
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            )
         }
     }
 
@@ -1737,24 +1455,26 @@ private fun DatePickerButton(
 ) {
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius))
+            .clip(RoundedCornerShape(NeoVedicTokens.CardCornerRadius))
             .clickable(onClick = onClick),
         color = AppTheme.CardBackgroundElevated,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        border = androidx.compose.foundation.BorderStroke(
+            NeoVedicTokens.HairlineWidth,
+            AppTheme.BorderColor
+        )
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
+        ) {
+            KitFieldLabel(text = label)
             Text(
-                label,
+                text = date.format(MuhurtaFormatters.shortDateFormatter(currentLanguage())),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = AppTheme.TextMuted
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                date.format(MuhurtaFormatters.shortDateFormatter(currentLanguage())),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = NeoVedicFontSizes.S15,
+                lineHeight = NeoVedicFontSizes.S21,
                 color = AppTheme.TextPrimary
             )
         }
@@ -1768,12 +1488,13 @@ private fun SearchButton(
 ) {
     Button(
         onClick = onSearch,
+        // The card gap around it already supplies the inset; the old hard
+        // `height(52.dp)` clipped the label at large system font scales.
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .height(52.dp),
+            .heightIn(min = 54.dp),
         colors = ButtonDefaults.buttonColors(containerColor = AppTheme.AccentPrimary),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
         enabled = !isSearching
     ) {
         AnimatedContent(
@@ -1789,22 +1510,30 @@ private fun SearchButton(
             ) {
                 if (searching) {
                     CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(18.dp),
                         color = AppTheme.ButtonText,
                         strokeWidth = 2.dp
                     )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(stringResource(StringKeyMatch.MUHURTA_SEARCHING), color = AppTheme.ButtonText, fontWeight = FontWeight.SemiBold)
                 } else {
                     Icon(
-                        Icons.Filled.Search,
+                        imageVector = Icons.Filled.Search,
                         contentDescription = null,
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(18.dp),
                         tint = AppTheme.ButtonText
                     )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(stringResource(StringKeyMatch.MUHURTA_FIND_DATES), color = AppTheme.ButtonText, fontWeight = FontWeight.SemiBold)
                 }
+                Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
+                Text(
+                    text = if (searching) {
+                        stringResource(StringKeyMatch.MUHURTA_SEARCHING)
+                    } else {
+                        stringResource(StringKeyMatch.MUHURTA_FIND_DATES)
+                    },
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = NeoVedicFontSizes.S15,
+                    color = AppTheme.ButtonText
+                )
             }
         }
     }
@@ -1812,44 +1541,59 @@ private fun SearchButton(
 
 @Composable
 private fun SearchEmptyState() {
-    Box(
+    SearchStateBlock(
+        icon = Icons.Outlined.Search,
+        tint = AppTheme.TextMuted,
+        title = stringResource(StringKeyMatch.MUHURTA_SEARCH_EMPTY),
+        body = stringResource(StringKeyMatch.MUHURTA_SEARCH_HELP)
+    )
+}
+
+/**
+ * The shared shape of the three inline search states.
+ *
+ * Each used to be a `Box` pinned to a hard 200dp or 240dp: at a large font
+ * scale, or with a long error message, the text simply ran out the bottom of
+ * the box. Vertical padding lets the block be as tall as its content needs.
+ */
+@Composable
+private fun SearchStateBlock(
+    icon: ImageVector,
+    tint: Color,
+    title: String,
+    body: String
+) {
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .height(240.dp),
-        contentAlignment = Alignment.Center
+            .padding(horizontal = 24.dp, vertical = 48.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(
-                modifier = Modifier
-                    .size(80.dp)
-                    .clip(CircleShape)
-                    .background(AppTheme.ChipBackground),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    Icons.Outlined.Search,
-                    contentDescription = null,
-                    tint = AppTheme.TextSubtle,
-                    modifier = Modifier.size(40.dp)
-                )
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                stringResource(StringKeyMatch.MUHURTA_SEARCH_EMPTY),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextSecondary
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                stringResource(StringKeyMatch.MUHURTA_SEARCH_HELP),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = AppTheme.TextMuted,
-                textAlign = TextAlign.Center
-            )
-        }
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(48.dp)
+        )
+        Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
+        Text(
+            text = title,
+            fontFamily = CormorantGaramondFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = NeoVedicFontSizes.S22,
+            lineHeight = NeoVedicFontSizes.S28,
+            color = AppTheme.TextPrimary,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
+        Text(
+            text = body,
+            fontFamily = SpaceGroteskFamily,
+            fontSize = NeoVedicFontSizes.S14,
+            lineHeight = NeoVedicFontSizes.S21,
+            color = AppTheme.TextSecondary,
+            textAlign = TextAlign.Center
+        )
     }
 }
 
@@ -1858,7 +1602,7 @@ private fun SearchingState() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(200.dp),
+            .padding(vertical = 48.dp),
         contentAlignment = Alignment.Center
     ) {
         CalculatingState(label = stringResource(StringKeyMatch.MUHURTA_FINDING))
@@ -1867,288 +1611,95 @@ private fun SearchingState() {
 
 @Composable
 private fun NoResultsState() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(200.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                Icons.Outlined.EventBusy,
-                contentDescription = null,
-                tint = AppTheme.WarningColor,
-                modifier = Modifier.size(56.dp)
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                stringResource(StringKeyMatch.MUHURTA_NO_RESULTS),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextSecondary
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                stringResource(StringKeyMatch.MUHURTA_NO_RESULTS_HELP),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = AppTheme.TextMuted
-            )
-        }
-    }
+    SearchStateBlock(
+        icon = Icons.Outlined.EventBusy,
+        tint = AppTheme.WarningColor,
+        title = stringResource(StringKeyMatch.MUHURTA_NO_RESULTS),
+        body = stringResource(StringKeyMatch.MUHURTA_NO_RESULTS_HELP)
+    )
 }
 
 @Composable
 private fun SearchErrorState(message: String) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(200.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(32.dp)
-        ) {
-            Icon(
-                Icons.Outlined.ErrorOutline,
-                contentDescription = null,
-                tint = AppTheme.ErrorColor,
-                modifier = Modifier.size(56.dp)
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                stringResource(StringKeyMatch.MUHURTA_SEARCH_ERROR),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextSecondary
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                message,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = AppTheme.TextMuted,
-                textAlign = TextAlign.Center
-            )
-        }
-    }
+    SearchStateBlock(
+        icon = Icons.Outlined.ErrorOutline,
+        tint = AppTheme.ErrorColor,
+        title = stringResource(StringKeyMatch.MUHURTA_SEARCH_ERROR),
+        body = message
+    )
 }
 
 @Composable
 private fun ResultsHeader(count: Int) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(stringResource(StringKeyMatch.MUHURTA_RESULTS_TITLE), modifier = Modifier.weight(1f, fill = false),
-            fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-            fontWeight = FontWeight.SemiBold,
-            color = AppTheme.TextPrimary
-        )
-        Surface(
-            color = AppTheme.SuccessColor.copy(alpha = 0.15f),
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-        ) {
-            Text(
-                stringResource(StringKeyMatch.MUHURTA_RESULTS_COUNT, count),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                fontWeight = FontWeight.Medium,
-                color = AppTheme.SuccessColor,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                maxLines = 1,
-                softWrap = false
-            )
-        }
-    }
+    SectionLabel(
+        title = stringResource(StringKeyMatch.MUHURTA_RESULTS_TITLE),
+        count = count,
+        accent = AppTheme.SuccessColor,
+        modifier = Modifier.padding(top = ScreenSpacing.TightGap)
+    )
 }
 
+/**
+ * One candidate date.
+ *
+ * Day, nakshatra and choghadiya used to be three chips at `weight(1f)` each,
+ * every value clamped to one ellipsised line. At a third of the screen that
+ * is roughly eight characters, so "Uttara Bhadrapada" arrived as "Uttara B…"
+ * and the chips taught the reader nothing. As stacked rows each value has the
+ * full width and reads in any language.
+ */
 @Composable
 private fun SearchResultCard(result: MuhurtaSearchResult) {
+    val language = currentLanguage()
     val scoreColor = remember(result.score) { getScoreColor(result.score) }
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        result.dateTime.format(MuhurtaFormatters.shortDateFormatter(currentLanguage())),
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.TextPrimary
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Outlined.AccessTime,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp),
-                            tint = AppTheme.AccentPrimary
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            result.dateTime.format(MuhurtaFormatters.timeFormatter(currentLanguage())),
-                            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                            fontWeight = FontWeight.Medium,
-                            color = AppTheme.AccentPrimary
-                        )
-                    }
-                }
-
-                Surface(
-                    color = scoreColor.copy(alpha = 0.15f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            "${result.score}",
-                            fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S21,
-                            fontWeight = FontWeight.Bold,
-                            color = scoreColor
-                        )
-                        Text(
-                            stringResource(StringKeyMatch.MUHURTA_SCORE),
-                            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = scoreColor.copy(alpha = 0.8f)
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                ResultDetailChip(
-                    label = stringResource(StringKeyMatch.MUHURTA_DETAIL_DAY),
-                    value = result.vara.getLocalizedName(LocalLanguage.current),
-                    modifier = Modifier.weight(1f)
-                )
-                ResultDetailChip(
-                    label = stringResource(StringKey.CHART_NAKSHATRA),
-                    value = result.nakshatra.getLocalizedName(LocalLanguage.current),
-                    modifier = Modifier.weight(1f)
-                )
-                ResultDetailChip(
-                    label = stringResource(StringKeyMatch.MUHURTA_DETAIL_CHOGHADIYA),
-                    value = result.choghadiya.getLocalizedName(LocalLanguage.current),
-                    modifier = Modifier.weight(1f)
+    KitCard {
+        KitCardHeader(
+            title = result.dateTime.format(MuhurtaFormatters.shortDateFormatter(language)),
+            meta = result.dateTime.format(MuhurtaFormatters.timeFormatter(language)),
+            badge = {
+                KitBadge(
+                    text = "${result.score}",
+                    color = scoreColor,
+                    size = 50.dp
                 )
             }
+        )
 
-            if (result.reasons.isNotEmpty() || result.warnings.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(12.dp))
-                HorizontalDivider(thickness = 1.dp, color = AppTheme.DividerColor.copy(alpha = 0.3f))
-                Spacer(modifier = Modifier.height(12.dp))
-            }
+        KitDataRow(
+            label = stringResource(StringKeyMatch.MUHURTA_DETAIL_DAY),
+            value = result.vara.getLocalizedName(language)
+        )
+        KitDataRow(
+            label = stringResource(StringKey.CHART_NAKSHATRA),
+            value = result.nakshatra.getLocalizedName(language)
+        )
+        KitDataRow(
+            label = stringResource(StringKeyMatch.MUHURTA_TITHI),
+            value = result.tithi
+        )
+        KitDataRow(
+            label = stringResource(StringKeyMatch.MUHURTA_DETAIL_CHOGHADIYA),
+            value = result.choghadiya.getLocalizedName(language)
+        )
 
-            if (result.reasons.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    result.reasons.forEach { reason ->
-                        Row(verticalAlignment = Alignment.Top) {
-                            Icon(
-                                Icons.Filled.Check,
-                                contentDescription = null,
-                                tint = AppTheme.SuccessColor,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                reason,
-                                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                color = AppTheme.TextSecondary
-                            )
-                        }
-                    }
-                }
-            }
-
-            if (result.warnings.isNotEmpty()) {
-                if (result.reasons.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    result.warnings.forEach { warning ->
-                        Row(verticalAlignment = Alignment.Top) {
-                            Icon(
-                                Icons.Filled.Warning,
-                                contentDescription = null,
-                                tint = AppTheme.WarningColor,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                warning,
-                                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                color = AppTheme.TextSecondary
-                            )
-                        }
-                    }
-                }
-            }
+        if (result.reasons.isNotEmpty() || result.warnings.isNotEmpty()) {
+            KitInnerDivider()
         }
-    }
-}
 
-@Composable
-private fun ResultDetailChip(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier,
-        color = AppTheme.CardBackgroundElevated,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                label,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = AppTheme.TextMuted
+        result.reasons.forEach { reason ->
+            KitBullet(
+                text = reason,
+                icon = Icons.Filled.Check,
+                markerColor = AppTheme.SuccessColor
             )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                value,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                fontWeight = FontWeight.Medium,
-                color = AppTheme.TextPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+        }
+
+        result.warnings.forEach { warning ->
+            KitBullet(
+                text = warning,
+                icon = Icons.Filled.Warning,
+                markerColor = AppTheme.WarningColor
             )
         }
     }
