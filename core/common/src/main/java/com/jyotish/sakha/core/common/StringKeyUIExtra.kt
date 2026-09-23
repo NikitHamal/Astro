@@ -164,6 +164,29 @@ enum class StringKeyUIExtra(override val en: String, override val ne: String) : 
     SANDHI_VOL_LOW("Low", "कम"),
     SANDHI_VOL_MINIMAL("Minimal", "न्यूनतम"),
 
+    // Chara Dasha — hand-redesigned screen
+    CHARA_TAB_KARAKAS("Karakas", "कारकहरू"),
+    CHARA_HOW_IT_WORKS("How This System Works", "यो प्रणाली कसरी काम गर्छ"),
+    CHARA_LAGNA_SIGN("Lagna Sign", "लग्न राशि"),
+    CHARA_LAGNA_PARITY("Lagna Parity", "लग्न को समता"),
+    CHARA_STARTING_SIGN("Starting Sign", "सुरुको राशि"),
+    CHARA_PERIODS_MAPPED("Periods Mapped", "गणना गरिएका अवधि"),
+    CHARA_SIGN_LORD("Sign Lord", "राशि स्वामी"),
+    CHARA_PERIOD_WINDOW("Period Window", "अवधि सीमा"),
+    CHARA_DURATION_LABEL("Duration", "अवधि"),
+    CHARA_PROGRESS_LABEL("Progress", "प्रगति"),
+    CHARA_PHASE_NOW("This Phase", "यो चरण"),
+    CHARA_OUTLOOK("The Road Ahead", "अगाडिको बाटो"),
+    CHARA_GUIDANCE("Guidance", "मार्गदर्शन"),
+    CHARA_SPECIAL_SIGNIFICANCE("Special Significance", "विशेष महत्त्व"),
+    CHARA_NO_ACTIVE_PERIOD("No Chara Dasha period covers today's date.", "आजको मितिमा कुनै चर दशा अवधि पर्दैन।"),
+    CHARA_NO_ANTARDASHA("No antardasha is running inside this period right now.", "अहिले यस अवधि भित्र कुनै अन्तर्दशा चलिरहेको छैन।"),
+    CHARA_ANTARDASHA_SUB("Sub-periods inside this sign dasha", "यस राशि दशा भित्रका उप-अवधिहरू"),
+    CHARA_NAVAMSA_LABEL("Navamsa", "नवांश"),
+    CHARA_DEGREE_LABEL("Degree in Sign", "राशिमा अंश"),
+    CHARA_KARAKA_ORDER("Karakas are ranked by planetary degree, the highest first. They change from chart to chart.", "कारकहरू ग्रहको अंश अनुसार क्रमबद्ध हुन्छन्, उच्चतम पहिले। यी प्रत्येक कुण्डलीमा फरक हुन्छन्।"),
+    CHARA_REFERENCE("Source · Jaimini Sutras", "स्रोत · जैमिनी सूत्र"),
+
     // Shadbala specific
     SHADBALA_SIXFOLD_COMP_TITLE("Six-fold Strength Comparison", "षडबल तुलना"),
 }
