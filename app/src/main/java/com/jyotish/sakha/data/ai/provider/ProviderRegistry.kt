@@ -16,6 +16,7 @@ data class ProviderInfo(
 object ProviderRegistry {
     private val providers = mutableMapOf<String, AiProvider>()
     private val infoMap = mutableMapOf<String, ProviderInfo>()
+    @Volatile private var qwenCloudRegistered = false
 
     init {
         val qwenProvider = QwenProvider()
@@ -87,6 +88,35 @@ object ProviderRegistry {
     fun register(provider: AiProvider, info: ProviderInfo) {
         providers[provider.id] = provider
         infoMap[provider.id] = info
+    }
+
+    /**
+     * QwenCloud needs an Android Context (risk-token prefs), so it cannot be
+     * built in [init]. The Application calls this once at startup; the Hilt
+     * path in AppModule re-registers the same id idempotently.
+     */
+    fun ensureQwenCloud(context: android.content.Context) {
+        if (qwenCloudRegistered) return
+        synchronized(this) {
+            if (qwenCloudRegistered) return
+            qwenCloudRegistered = true
+            val provider = QwenCloudProvider(context.applicationContext)
+            register(
+                provider = provider,
+                info = ProviderInfo(
+                    id = AiProvider.QWENCLOUD,
+                    name = "QwenCloud (Free)",
+                    description = "Alibaba QwenCloud playground - needs a browser risk token, see model sheet",
+                    isOfficial = false,
+                    isFree = true,
+                    requiresApiKey = false,
+                    models = QwenCloudProvider.MODELS,
+                    supportsStreaming = true,
+                    supportsThinking = true,
+                    supportsToolCalls = false
+                )
+            )
+        }
     }
 
     fun get(id: String): AiProvider? = providers[id]
