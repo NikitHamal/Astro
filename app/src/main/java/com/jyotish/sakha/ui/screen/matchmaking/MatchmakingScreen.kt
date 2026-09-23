@@ -2,15 +2,14 @@
 
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -22,10 +21,7 @@ import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -39,7 +35,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.data.repository.SavedChart
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.data.localization.LocalLanguage
@@ -52,8 +47,23 @@ import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.core.model.*
 import com.jyotish.sakha.ephemeris.MatchmakingCalculator
 import com.jyotish.sakha.ephemeris.VedicAstrologyUtils
+import com.jyotish.sakha.ui.components.common.ScreenSpacing
+import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.KitBadge
+import com.jyotish.sakha.ui.components.common.KitCardHeader
+import com.jyotish.sakha.ui.components.common.StatusLine
+import com.jyotish.sakha.ui.components.common.KitIconBadge
+import com.jyotish.sakha.ui.components.common.KitBullet
+import com.jyotish.sakha.ui.components.common.KitFieldLabel
+import com.jyotish.sakha.ui.components.common.KitBody
+import com.jyotish.sakha.ui.components.common.KitNote
+import com.jyotish.sakha.ui.components.common.KitMeter
+import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
+import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
+import java.util.Locale
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.NeoVedicTokens
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
@@ -62,7 +72,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -169,7 +178,13 @@ fun MatchmakingScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues),
-            contentPadding = PaddingValues(bottom = 32.dp)
+            // Each section owns its horizontal inset so the score card can bleed
+            // its gradient to the card edge; the list only owns vertical rhythm.
+            contentPadding = PaddingValues(
+                top = ScreenSpacing.ScreenTop,
+                bottom = ScreenSpacing.ScreenBottom
+            ),
+            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
         ) {
             item {
                 EnhancedProfileSelectionSection(
@@ -245,7 +260,6 @@ fun MatchmakingScreen(
                 }
 
                 item {
-                    Spacer(modifier = Modifier.height(8.dp))
                     TabSelector(
                         tabs = tabs,
                         selectedTab = selectedTab,
@@ -352,114 +366,89 @@ private fun EnhancedProfileSelectionSection(
 ) {
     val hasSelection = brideChart != null || groomChart != null
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        shadowElevation = 0.dp,
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(stringResource(StringKeyMatch.MATCH_SELECT_PROFILES), modifier = Modifier.weight(1f, fill = false),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-                
-                AnimatedVisibility(visible = hasSelection) {
-                    Row {
-                        if (brideChart != null && groomChart != null) {
-                            IconButton(
-                                onClick = onSwapProfiles,
-                                modifier = Modifier.size(36.dp)
-                            ) {
-                                Icon(
-                                    Icons.Filled.SwapHoriz,
-                                    contentDescription = stringResource(StringKeyMatch.MATCH_SWAP_PROFILES),
-                                    tint = AppTheme.AccentPrimary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                        IconButton(
-                            onClick = onClearSelection,
-                            modifier = Modifier.size(36.dp)
-                        ) {
+    KitCard(modifier = Modifier.padding(horizontal = ScreenSpacing.ScreenHorizontal)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                stringResource(StringKeyMatch.MATCH_SELECT_PROFILES),
+                modifier = Modifier.weight(1f),
+                fontFamily = CormorantGaramondFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = NeoVedicFontSizes.S20,
+                lineHeight = NeoVedicFontSizes.S26,
+                color = AppTheme.TextPrimary
+            )
+
+            AnimatedVisibility(visible = hasSelection) {
+                Row {
+                    if (brideChart != null && groomChart != null) {
+                        IconButton(onClick = onSwapProfiles, modifier = Modifier.size(36.dp)) {
                             Icon(
-                                Icons.Filled.Close,
-                                contentDescription = stringResource(StringKeyMatch.MATCH_CLEAR_SELECTION),
-                                tint = AppTheme.TextMuted,
-                                modifier = Modifier.size(18.dp)
+                                Icons.Filled.SwapHoriz,
+                                contentDescription = stringResource(StringKeyMatch.MATCH_SWAP_PROFILES),
+                                tint = AppTheme.AccentPrimary,
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                     }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                EnhancedProfileCard(
-                    label = stringResource(StringKeyMatch.MATCH_BRIDE),
-                    chart = brideChart,
-                    icon = Icons.Filled.Female,
-                    color = AppTheme.LifeAreaLove,
-                    onClick = onSelectBride,
-                    modifier = Modifier.weight(1f)
-                )
-
-                ConnectionIndicator(
-                    isConnected = brideChart != null && groomChart != null,
-                    modifier = Modifier.padding(horizontal = 8.dp)
-                )
-
-                EnhancedProfileCard(
-                    label = stringResource(StringKeyMatch.MATCH_GROOM),
-                    chart = groomChart,
-                    icon = Icons.Filled.Male,
-                    color = AppTheme.AccentTeal,
-                    onClick = onSelectGroom,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            if (savedCharts.isEmpty()) {
-                Spacer(modifier = Modifier.height(16.dp))
-                Surface(
-                    color = AppTheme.InfoColor.copy(alpha = 0.1f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    IconButton(onClick = onClearSelection, modifier = Modifier.size(36.dp)) {
                         Icon(
-                            Icons.Outlined.Info,
-                            contentDescription = null,
-                            tint = AppTheme.InfoColor,
+                            Icons.Filled.Close,
+                            contentDescription = stringResource(StringKeyMatch.MATCH_CLEAR_SELECTION),
+                            tint = AppTheme.TextMuted,
                             modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            stringResource(StringKeyMatch.MATCH_CREATE_CHARTS_FIRST),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.InfoColor
                         )
                     }
                 }
             }
+        }
+
+        Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
+
+        // IntrinsicSize.Min makes both cards as tall as the taller one, which
+        // is what lets the names inside wrap freely without the pair going
+        // ragged.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            EnhancedProfileCard(
+                label = stringResource(StringKeyMatch.MATCH_BRIDE),
+                chart = brideChart,
+                icon = Icons.Filled.Female,
+                color = AppTheme.LifeAreaLove,
+                onClick = onSelectBride,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            )
+
+            ConnectionIndicator(isConnected = brideChart != null && groomChart != null)
+
+            EnhancedProfileCard(
+                label = stringResource(StringKeyMatch.MATCH_GROOM),
+                chart = groomChart,
+                icon = Icons.Filled.Male,
+                color = AppTheme.AccentTeal,
+                onClick = onSelectGroom,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            )
+        }
+
+        if (savedCharts.isEmpty()) {
+            KitNote(
+                text = stringResource(StringKeyMatch.MATCH_CREATE_CHARTS_FIRST),
+                icon = Icons.Outlined.Info,
+                tone = AppTheme.InfoColor
+            )
         }
     }
 }
@@ -473,41 +462,40 @@ private fun EnhancedProfileCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val scale by animateFloatAsState(
-        targetValue = if (chart != null) 1f else 0.98f,
-        animationSpec = spring(dampingRatio = 0.8f),
-        label = "scale"
-    )
+    val isSelected = chart != null
 
     Surface(
-        modifier = modifier
-            .scale(scale)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onClick
-            ),
-        color = if (chart != null) color.copy(alpha = 0.08f) else AppTheme.ChipBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
+        modifier = modifier.clickable(
+            interactionSource = remember { MutableInteractionSource() },
+            indication = null,
+            onClick = onClick
+        ),
+        color = if (isSelected) color.copy(alpha = 0.07f) else AppTheme.CardBackground,
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
         shadowElevation = 0.dp,
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(
+            NeoVedicTokens.BorderWidth,
+            if (isSelected) color.copy(alpha = 0.45f) else AppTheme.BorderColor
+        )
     ) {
+        // The name was clamped to one line inside a half-width card, so almost
+        // every real name was ellipsised. It wraps now; the two cards keep the
+        // same height because the caller measures them on IntrinsicSize.Min.
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(ScreenSpacing.CardPadding),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
         ) {
             Box(
                 modifier = Modifier
-                    .size(60.dp)
+                    .size(56.dp)
                     .clip(CircleShape)
-                    .background(
-                        if (chart != null) color.copy(alpha = 0.15f) else AppTheme.ChipBackground
-                    )
+                    .background(if (isSelected) color.copy(alpha = 0.14f) else AppTheme.ChipBackground)
                     .border(
-                        width = 2.dp,
-                        color = if (chart != null) color else AppTheme.BorderColor,
+                        width = NeoVedicTokens.BorderWidth,
+                        color = if (isSelected) color else AppTheme.BorderColor,
                         shape = CircleShape
                     ),
                 contentAlignment = Alignment.Center
@@ -515,41 +503,133 @@ private fun EnhancedProfileCard(
                 Icon(
                     icon,
                     contentDescription = null,
-                    tint = if (chart != null) color else AppTheme.TextMuted,
-                    modifier = Modifier.size(30.dp)
+                    tint = if (isSelected) color else AppTheme.TextMuted,
+                    modifier = Modifier.size(26.dp)
                 )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                label,
-                style = MaterialTheme.typography.labelSmall,
-                color = if (chart != null) color else AppTheme.TextMuted,
-                fontWeight = FontWeight.Medium,
-                fontFamily = SpaceGroteskFamily
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
+            KitFieldLabel(text = label, color = if (isSelected) color else AppTheme.TextMuted)
 
             Text(
                 chart?.birthData?.name ?: stringResource(StringKeyMatch.MATCH_TAP_TO_SELECT),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (chart != null) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (chart != null) AppTheme.TextPrimary else AppTheme.TextSubtle,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                fontSize = NeoVedicFontSizes.S15,
+                lineHeight = NeoVedicFontSizes.S20,
+                color = if (isSelected) AppTheme.TextPrimary else AppTheme.TextMuted,
+                textAlign = TextAlign.Center
             )
 
             chart?.let {
-                Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     getNakshatraName(it),
-                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = SpaceGroteskFamily,
+                    fontSize = NeoVedicFontSizes.S13,
+                    lineHeight = NeoVedicFontSizes.S18,
                     color = AppTheme.TextMuted,
-                    maxLines = 1
+                    textAlign = TextAlign.Center
                 )
             }
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// SHARED SHELLS
+//
+// Almost every card below was the same shape: a 22dp icon, a one-line clamped
+// title, a two-line clamped subtitle, and a verdict word in a chip pinned with
+// softWrap = false. On a 360dp screen in Nepali the verdict was what broke.
+// These two shells put the verdict on its own baseline and stop clamping.
+// -----------------------------------------------------------------------------
+
+@Composable
+private fun MatchSectionCard(
+    title: String,
+    icon: ImageVector,
+    subtitle: String? = null,
+    accent: Color = AppTheme.AccentPrimary,
+    background: Color = AppTheme.CardBackground,
+    border: Color = AppTheme.BorderColor,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    KitCard(background = background, border = border) {
+        KitCardHeader(
+            title = title,
+            meta = subtitle,
+            badge = { KitIconBadge(icon = icon, color = accent, size = 40.dp) }
+        )
+        content()
+    }
+}
+
+@Composable
+private fun MatchStatusCard(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    statusLabel: String,
+    statusColor: Color,
+    background: Color = AppTheme.CardBackground,
+    content: @Composable ColumnScope.() -> Unit = {}
+) {
+    KitCard(background = background) {
+        KitCardHeader(
+            title = title,
+            meta = subtitle,
+            badge = { KitIconBadge(icon = icon, color = statusColor, size = 40.dp) },
+            status = { StatusLine(label = statusLabel, color = statusColor) }
+        )
+        content()
+    }
+}
+
+/**
+ * Bride and groom values side by side. SpaceEvenly used to centre two columns
+ * of unbounded text, which let a long rashi name from one side push into the
+ * other; each half is now weighted and anchored to its own edge.
+ */
+@Composable
+private fun MatchPairRow(
+    brideLabel: String,
+    brideValue: String,
+    groomLabel: String,
+    groomValue: String
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap),
+        verticalAlignment = Alignment.Top
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
+        ) {
+            KitFieldLabel(brideLabel)
+            Text(
+                brideValue,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = NeoVedicFontSizes.S15,
+                lineHeight = NeoVedicFontSizes.S20,
+                color = AppTheme.LifeAreaLove
+            )
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
+        ) {
+            KitFieldLabel(groomLabel)
+            Text(
+                groomValue,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = NeoVedicFontSizes.S15,
+                lineHeight = NeoVedicFontSizes.S20,
+                color = AppTheme.AccentTeal,
+                textAlign = TextAlign.End
+            )
         }
     }
 }
@@ -559,133 +639,125 @@ private fun EnhancedCompatibilityScoreCard(
     result: MatchmakingResult,
     animatedProgress: Float
 ) {
+    val language = LocalLanguage.current
     val displayScore = if (result.relationshipReadinessScore > 0.0) {
         result.relationshipReadinessScore
     } else {
         result.percentage
     }
+    val ratingColor = getRatingColor(result.rating)
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+    KitCard(
+        modifier = Modifier.padding(horizontal = ScreenSpacing.ScreenHorizontal),
+        padding = 0.dp
     ) {
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
                     Brush.verticalGradient(
-                        colors = listOf(
-                            getRatingColor(result.rating).copy(alpha = 0.05f),
-                            Color.Transparent
-                        )
+                        colors = listOf(ratingColor.copy(alpha = 0.06f), Color.Transparent)
                     )
                 )
+                .padding(horizontal = ScreenSpacing.CardPadding, vertical = 28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
         ) {
-            Column(
-                modifier = Modifier.padding(28.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+            Box(
+                modifier = Modifier.size(156.dp),
+                contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier.size(160.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(
-                        progress = { 1f },
-                        modifier = Modifier.fillMaxSize(),
-                        strokeWidth = 14.dp,
-                        color = AppTheme.ChipBackground,
-                        strokeCap = StrokeCap.Round
-                    )
-                    CircularProgressIndicator(
-                        progress = { animatedProgress },
-                        modifier = Modifier.fillMaxSize(),
-                        strokeWidth = 14.dp,
-                        color = getRatingColor(result.rating),
-                        strokeCap = StrokeCap.Round
-                    )
-
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = String.format("%.1f", displayScore),
-                            style = MaterialTheme.typography.displaySmall,
-                            fontWeight = FontWeight.Bold,
-                            color = AppTheme.TextPrimary,
-                            fontFamily = CinzelDecorativeFamily
-                        )
-                        Text(
-                            text = stringResource(StringKeyMatch.MATCH_OUT_OF, 100),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.TextMuted
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Surface(
-                    color = getRatingColor(result.rating).copy(alpha = 0.12f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            getRatingIcon(result.rating),
-                            contentDescription = null,
-                            tint = getRatingColor(result.rating),
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            result.rating.getLocalizedName(LocalLanguage.current),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = getRatingColor(result.rating)
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    text = buildAnnotatedString {
-                        withStyle(SpanStyle(
-                            fontWeight = FontWeight.SemiBold,
-                            color = getRatingColor(result.rating)
-                        )) {
-                            append(String.format("%.1f", displayScore))
-                            append(StringResources.get(StringKeyUIExtra.PERCENT, currentLanguage()))
-                        }
-                        append(" ${stringResource(StringKeyMatch.MATCH_COMPATIBILITY)}")
-                    },
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = AppTheme.TextSecondary
+                CircularProgressIndicator(
+                    progress = { 1f },
+                    modifier = Modifier.fillMaxSize(),
+                    strokeWidth = 12.dp,
+                    color = AppTheme.ChipBackground,
+                    strokeCap = StrokeCap.Round
+                )
+                CircularProgressIndicator(
+                    progress = { animatedProgress },
+                    modifier = Modifier.fillMaxSize(),
+                    strokeWidth = 12.dp,
+                    color = ratingColor,
+                    strokeCap = StrokeCap.Round
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = String.format(Locale.US, "%.1f", displayScore),
+                        fontFamily = CormorantGaramondFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = NeoVedicFontSizes.S40,
+                        color = AppTheme.TextPrimary
+                    )
+                    Text(
+                        text = stringResource(StringKeyMatch.MATCH_OUT_OF, 100),
+                        fontFamily = SpaceGroteskFamily,
+                        fontSize = NeoVedicFontSizes.S13,
+                        color = AppTheme.TextMuted
+                    )
+                }
+            }
 
-                Text(
-                    text = "Classical guna: ${String.format("%.1f", result.totalPoints)}/${result.maxPoints.toInt()}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AppTheme.TextMuted
+            Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
+
+            // Icon plus rating word, wrapping as a unit rather than as a chip
+            // that clipped its own label.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Icon(
+                    getRatingIcon(result.rating),
+                    contentDescription = null,
+                    tint = ratingColor,
+                    modifier = Modifier.size(22.dp)
                 )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
                 Text(
-                    text = result.rating.getLocalizedDescription(LocalLanguage.current),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = AppTheme.TextMuted,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 22.sp,
-                    modifier = Modifier.padding(horizontal = 8.dp)
+                    result.rating.getLocalizedName(language),
+                    fontFamily = CormorantGaramondFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = NeoVedicFontSizes.S24,
+                    lineHeight = NeoVedicFontSizes.S28,
+                    color = ratingColor,
+                    textAlign = TextAlign.Center
                 )
             }
+
+            Text(
+                text = buildAnnotatedString {
+                    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = ratingColor)) {
+                        append(String.format(Locale.US, "%.1f", displayScore))
+                        append(StringResources.get(StringKeyUIExtra.PERCENT, language))
+                    }
+                    append(" ${stringResource(StringKeyMatch.MATCH_COMPATIBILITY)}")
+                },
+                fontFamily = SpaceGroteskFamily,
+                fontSize = NeoVedicFontSizes.S15,
+                lineHeight = NeoVedicFontSizes.S20,
+                color = AppTheme.TextSecondary,
+                textAlign = TextAlign.Center
+            )
+
+            Text(
+                text = stringResource(StringKeyMatch.MATCH_CLASSICAL_GUNA) + " " +
+                    String.format(Locale.US, "%.1f", result.totalPoints) +
+                    StringResources.get(StringKeyUIExtra.SLASH, language) +
+                    result.maxPoints.toInt(),
+                fontFamily = SpaceGroteskFamily,
+                fontSize = NeoVedicFontSizes.S13,
+                color = AppTheme.TextMuted,
+                textAlign = TextAlign.Center
+            )
+
+            Text(
+                text = result.rating.getLocalizedDescription(language),
+                fontFamily = PoppinsFontFamily,
+                fontSize = NeoVedicFontSizes.S14,
+                lineHeight = NeoVedicFontSizes.S22,
+                color = AppTheme.TextMuted,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
@@ -693,69 +765,61 @@ private fun EnhancedCompatibilityScoreCard(
 @Composable
 private fun QuickInsightsRow(result: MatchmakingResult) {
     val language = LocalLanguage.current
-    LazyRow(
-        modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        val hasNadiDosha = result.gunaAnalyses.find { it.gunaType == GunaType.NADI }?.hasDosha == true
-        val hasBhakootDosha = result.gunaAnalyses.find { it.gunaType == GunaType.BHAKOOT }?.hasDosha == true
+    val hasNadiDosha = result.gunaAnalyses.find { it.gunaType == GunaType.NADI }?.hasDosha == true
+    val hasBhakootDosha = result.gunaAnalyses.find { it.gunaType == GunaType.BHAKOOT }?.hasDosha == true
 
-        item {
-            QuickInsightChip(
-                label = stringResource(StringKeyMatch.MATCH_MANGLIK),
-                value = result.getManglikQuickStatus(language),
-                color = getManglikStatusColor(result.manglikCompatibilityLevel)
-            )
-        }
+    // These were in a LazyRow, so the last chips sat off-screen with nothing
+    // to say they were there. They flow onto a second line instead.
+    ChipFlowRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = ScreenSpacing.ScreenHorizontal),
+        horizontalSpacing = 8.dp,
+        verticalSpacing = 8.dp
+    ) {
+        QuickInsightChip(
+            label = stringResource(StringKeyMatch.MATCH_MANGLIK),
+            value = result.getManglikQuickStatus(language),
+            color = getManglikStatusColor(result.manglikCompatibilityLevel)
+        )
 
         if (result.calibratedCompatibilityScore > 0.0) {
-            item {
-                QuickInsightChip(
-                    label = "Marriage Core",
-                    value = "${result.calibratedCompatibilityScore.toInt()}/100",
-                    color = if (result.calibratedCompatibilityScore >= 60.0) AppTheme.SuccessColor else AppTheme.WarningColor
-                )
-            }
+            QuickInsightChip(
+                label = stringResource(StringKeyMatch.MATCH_MARRIAGE_CORE),
+                value = "${result.calibratedCompatibilityScore.toInt()}/100",
+                color = if (result.calibratedCompatibilityScore >= 60.0) AppTheme.SuccessColor else AppTheme.WarningColor
+            )
         }
 
         if (result.practicalCompatibilityScore > 0.0) {
-            item {
-                QuickInsightChip(
-                    label = "Daily Life",
-                    value = "${result.practicalCompatibilityScore.toInt()}/100",
-                    color = if (result.practicalCompatibilityScore >= 60.0) AppTheme.SuccessColor else AppTheme.WarningColor
-                )
-            }
+            QuickInsightChip(
+                label = stringResource(StringKeyMatch.MATCH_DAILY_LIFE),
+                value = "${result.practicalCompatibilityScore.toInt()}/100",
+                color = if (result.practicalCompatibilityScore >= 60.0) AppTheme.SuccessColor else AppTheme.WarningColor
+            )
         }
 
         if (hasNadiDosha) {
-            item {
-                QuickInsightChip(
-                    label = stringResource(StringKeyMatch.MATCH_NADI),
-                    value = stringResource(StringKeyMatch.MATCH_DOSHA_PRESENT),
-                    color = AppTheme.ErrorColor
-                )
-            }
+            QuickInsightChip(
+                label = stringResource(StringKeyMatch.MATCH_NADI),
+                value = stringResource(StringKeyMatch.MATCH_DOSHA_PRESENT),
+                color = AppTheme.ErrorColor
+            )
         }
 
         if (hasBhakootDosha) {
-            item {
-                QuickInsightChip(
-                    label = stringResource(StringKeyMatch.MATCH_BHAKOOT),
-                    value = stringResource(StringKeyMatch.MATCH_NEEDS_ATTENTION),
-                    color = AppTheme.WarningColor
-                )
-            }
-        }
-
-        item {
             QuickInsightChip(
-                label = stringResource(StringKeyMatch.MATCH_GUNAS),
-                value = "${result.totalPoints.toInt()}/${result.maxPoints.toInt()}",
-                color = if (result.totalPoints >= 18) AppTheme.SuccessColor else AppTheme.WarningColor
+                label = stringResource(StringKeyMatch.MATCH_BHAKOOT),
+                value = stringResource(StringKeyMatch.MATCH_NEEDS_ATTENTION),
+                color = AppTheme.WarningColor
             )
         }
+
+        QuickInsightChip(
+            label = stringResource(StringKeyMatch.MATCH_GUNAS),
+            value = "${result.totalPoints.toInt()}/${result.maxPoints.toInt()}",
+            color = if (result.totalPoints >= 18) AppTheme.SuccessColor else AppTheme.WarningColor
+        )
     }
 }
 
@@ -775,8 +839,8 @@ private fun TabSelector(
         selectedIndex = selectedTab,
         onTabSelected = onTabSelected,
         modifier = Modifier.padding(
-            horizontal = com.jyotish.sakha.ui.theme.NeoVedicTokens.ScreenPadding,
-            vertical = com.jyotish.sakha.ui.theme.NeoVedicTokens.SpaceXS
+            horizontal = ScreenSpacing.ScreenHorizontal,
+            vertical = ScreenSpacing.TightGap
         )
     )
 }
@@ -787,51 +851,26 @@ private fun OverviewSection(
     brideChart: VedicChart?,
     groomChart: VedicChart?
 ) {
-    Column(modifier = Modifier.padding(horizontal = com.jyotish.sakha.ui.theme.NeoVedicTokens.ScreenPadding)) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp),
-            color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-            border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+    Column(
+        modifier = Modifier.padding(horizontal = ScreenSpacing.ScreenHorizontal),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
+    ) {
+        MatchSectionCard(
+            title = stringResource(StringKeyMatch.MATCH_GUNA_DISTRIBUTION),
+            icon = Icons.Outlined.BarChart
         ) {
-            Column(modifier = Modifier.padding(com.jyotish.sakha.ui.theme.NeoVedicTokens.ScreenPadding)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Outlined.BarChart,
-                        contentDescription = null,
-                        tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        stringResource(StringKeyMatch.MATCH_GUNA_DISTRIBUTION),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.TextPrimary,
-                        fontFamily = CinzelDecorativeFamily
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(com.jyotish.sakha.ui.theme.NeoVedicTokens.SpaceMD))
-
-                result.gunaAnalyses.forEachIndexed { index, guna ->
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                result.gunaAnalyses.forEach { guna ->
                     EnhancedGunaScoreBar(guna)
-                    if (index != result.gunaAnalyses.lastIndex) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                    }
                 }
             }
         }
 
         if (brideChart != null && groomChart != null) {
-            Spacer(modifier = Modifier.height(8.dp))
             ProfileComparisonCard(brideChart, groomChart)
         }
 
         if (result.specialConsiderations.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(8.dp))
             SpecialConsiderationsCard(result.specialConsiderations)
         }
     }
@@ -839,80 +878,51 @@ private fun OverviewSection(
 
 @Composable
 private fun EnhancedGunaScoreBar(guna: GunaAnalysis) {
-    val animatedProgress by animateFloatAsState(
-        targetValue = (guna.obtainedPoints / guna.maxPoints).toFloat(),
-        animationSpec = tween(800, easing = FastOutSlowInEasing),
-        label = "guna_progress"
-    )
+    // Name, "(description)" and the score chip shared one row; the description
+    // was ellipsised to nothing and the chip was pinned with softWrap = false.
+    // The score is genuinely short, so it keeps the top row and the
+    // description gets a line of its own.
+    val fraction = (guna.obtainedPoints / guna.maxPoints).toFloat().coerceIn(0f, 1f)
+    val accent = if (guna.isPositive) AppTheme.SuccessColor else AppTheme.WarningColor
 
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap),
+            verticalAlignment = Alignment.Top
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f, fill = false)
-            ) {
-                Text(
-                    guna.name,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = AppTheme.TextPrimary,
-                    maxLines = 1,
-                    fontFamily = CinzelDecorativeFamily
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    stringResource(StringKeyUIExtra.PAREN_START) + guna.description + stringResource(StringKeyUIExtra.PAREN_END),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AppTheme.TextMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    fontFamily = PoppinsFontFamily
-                )
-            }
-            Spacer(modifier = Modifier.width(8.dp))
-            Surface(
-                color = if (guna.isPositive) AppTheme.SuccessColor.copy(alpha = 0.1f) 
-                       else AppTheme.WarningColor.copy(alpha = 0.1f),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-            ) {
-                Text(
-                    "${guna.obtainedPoints.toInt()}${stringResource(StringKeyUIExtra.SLASH)}${guna.maxPoints.toInt()}",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = if (guna.isPositive) AppTheme.SuccessColor else AppTheme.WarningColor,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                    maxLines = 1,
-                    softWrap = false
-                )
-            }
-        }
-        Spacer(modifier = Modifier.height(6.dp))
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(8.dp)
-                .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius))
-                .background(AppTheme.ChipBackground)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(animatedProgress)
-                    .fillMaxHeight()
-                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius))
-                    .background(
-                        Brush.horizontalGradient(
-                            colors = if (guna.isPositive) 
-                                listOf(AppTheme.SuccessColor.copy(alpha = 0.7f), AppTheme.SuccessColor)
-                            else 
-                                listOf(AppTheme.WarningColor.copy(alpha = 0.7f), AppTheme.WarningColor)
-                        )
-                    )
+            Text(
+                guna.name,
+                modifier = Modifier.weight(1f),
+                fontFamily = CormorantGaramondFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = NeoVedicFontSizes.S18,
+                lineHeight = NeoVedicFontSizes.S22,
+                color = AppTheme.TextPrimary
+            )
+            Text(
+                "${guna.obtainedPoints.toInt()}${stringResource(StringKeyUIExtra.SLASH)}${guna.maxPoints.toInt()}",
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = NeoVedicFontSizes.S16,
+                lineHeight = NeoVedicFontSizes.S22,
+                color = accent,
+                maxLines = 1
             )
         }
+
+        if (guna.description.isNotBlank()) {
+            Text(
+                guna.description,
+                fontFamily = SpaceGroteskFamily,
+                fontSize = NeoVedicFontSizes.S13,
+                lineHeight = NeoVedicFontSizes.S18,
+                color = AppTheme.TextMuted
+            )
+        }
+
+        Spacer(modifier = Modifier.height(2.dp))
+        KitMeter(fraction = fraction, color = accent, height = 7.dp)
     }
 }
 
@@ -921,122 +931,49 @@ private fun ProfileComparisonCard(
     brideChart: VedicChart,
     groomChart: VedicChart
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+    val language = LocalLanguage.current
+
+    MatchSectionCard(
+        title = stringResource(StringKeyMatch.MATCH_PROFILE_COMPARISON),
+        icon = Icons.Outlined.Compare,
+        accent = AppTheme.AccentSecondary
     ) {
-        Column(modifier = Modifier.padding(com.jyotish.sakha.ui.theme.NeoVedicTokens.ScreenPadding)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.Compare,
-                    contentDescription = null,
-                    tint = AppTheme.AccentSecondary,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    stringResource(StringKeyMatch.MATCH_PROFILE_COMPARISON),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary,
-                    fontFamily = CinzelDecorativeFamily
-                )
-            }
+        MatchPairRow(
+            brideLabel = stringResource(StringKeyMatch.MATCH_BRIDE),
+            brideValue = brideChart.birthData.name ?: stringResource(StringKeyMatch.MATCH_BRIDE),
+            groomLabel = stringResource(StringKeyMatch.MATCH_GROOM),
+            groomValue = groomChart.birthData.name ?: stringResource(StringKeyMatch.MATCH_GROOM)
+        )
 
-            Spacer(modifier = Modifier.height(com.jyotish.sakha.ui.theme.NeoVedicTokens.SpaceMD))
+        KitInnerDivider()
 
-            Row(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        brideChart.birthData.name ?: stringResource(StringKeyMatch.MATCH_BRIDE),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = AppTheme.LifeAreaLove,
-                        fontFamily = PoppinsFontFamily
-                    )
-                }
-                Text(stringResource(StringKeyMatch.MATCH_VS), color = AppTheme.TextMuted, fontFamily = PoppinsFontFamily)
-                Column(
-                    modifier = Modifier.weight(1f),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        groomChart.birthData.name ?: stringResource(StringKeyMatch.MATCH_GROOM),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = AppTheme.AccentTeal,
-                        fontFamily = PoppinsFontFamily
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-            HorizontalDivider(color = AppTheme.DividerColor)
-            Spacer(modifier = Modifier.height(12.dp))
-
-            val language = LocalLanguage.current
-            ComparisonRow(stringResource(StringKeyMatch.MATCH_MOON_SIGN), MatchmakingReportUtils.getRashiName(brideChart, language), MatchmakingReportUtils.getRashiName(groomChart, language))
-            ComparisonRow(stringResource(StringKeyMatch.MATCH_NAKSHATRA), MatchmakingReportUtils.getNakshatraName(brideChart, language), MatchmakingReportUtils.getNakshatraName(groomChart, language))
-            ComparisonRow(stringResource(StringKeyMatch.MATCH_PADA), MatchmakingReportUtils.getPada(brideChart, language), MatchmakingReportUtils.getPada(groomChart, language))
-        }
+        ComparisonRow(
+            stringResource(StringKeyMatch.MATCH_MOON_SIGN),
+            MatchmakingReportUtils.getRashiName(brideChart, language),
+            MatchmakingReportUtils.getRashiName(groomChart, language)
+        )
+        ComparisonRow(
+            stringResource(StringKeyMatch.MATCH_NAKSHATRA),
+            MatchmakingReportUtils.getNakshatraName(brideChart, language),
+            MatchmakingReportUtils.getNakshatraName(groomChart, language)
+        )
+        ComparisonRow(
+            stringResource(StringKeyMatch.MATCH_PADA),
+            MatchmakingReportUtils.getPada(brideChart, language),
+            MatchmakingReportUtils.getPada(groomChart, language)
+        )
     }
 }
 
 @Composable
 private fun SpecialConsiderationsCard(considerations: List<String>) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+    MatchSectionCard(
+        title = stringResource(StringKeyMatch.MATCH_KEY_CONSIDERATIONS),
+        icon = Icons.Outlined.Lightbulb,
+        accent = AppTheme.InfoColor
     ) {
-        Column(modifier = Modifier.padding(com.jyotish.sakha.ui.theme.NeoVedicTokens.ScreenPadding)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.Lightbulb,
-                    contentDescription = null,
-                    tint = AppTheme.InfoColor,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    stringResource(StringKeyMatch.MATCH_KEY_CONSIDERATIONS),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary,
-                    fontFamily = CinzelDecorativeFamily
-                )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            considerations.forEach { consideration ->
-                Row(
-                    modifier = Modifier.padding(vertical = 6.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .padding(top = 6.dp)
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(AppTheme.AccentPrimary)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        consideration,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 20.sp,
-                        fontFamily = PoppinsFontFamily
-                    )
-                }
-            }
+        considerations.forEach { consideration ->
+            KitBullet(text = consideration, markerColor = AppTheme.AccentPrimary)
         }
     }
 }
@@ -1046,63 +983,71 @@ private fun GunaSummaryHeader(result: MatchmakingResult) {
     val positiveCount = result.gunaAnalyses.count { it.isPositive }
     val totalCount = result.gunaAnalyses.size
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                horizontal = com.jyotish.sakha.ui.theme.NeoVedicTokens.ScreenPadding,
-                vertical = com.jyotish.sakha.ui.theme.NeoVedicTokens.SpaceXS
-            ),
-        color = AppTheme.AccentPrimary.copy(alpha = 0.1f),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.AccentPrimary.copy(alpha = 0.2f)),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius)
+    KitCard(
+        modifier = Modifier.padding(
+            horizontal = ScreenSpacing.ScreenHorizontal,
+            vertical = ScreenSpacing.TightGap
+        ),
+        background = AppTheme.AccentPrimary.copy(alpha = 0.07f),
+        border = AppTheme.AccentPrimary.copy(alpha = 0.25f)
     ) {
+        // Three stats, each owning a third of the row with a caption that is
+        // allowed to wrap instead of being centred under a divider it can't
+        // fit beside.
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    "$positiveCount",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = AppTheme.SuccessColor
-                )
-                Text(stringResource(StringKeyMatch.MATCH_FAVORABLE), style = MaterialTheme.typography.labelSmall, color = AppTheme.TextMuted)
-            }
-            Box(
-                modifier = Modifier
-                    .width(1.dp)
-                    .height(40.dp)
-                    .background(AppTheme.DividerColor)
+            MatchStat(
+                value = "$positiveCount",
+                label = stringResource(StringKeyMatch.MATCH_FAVORABLE),
+                color = AppTheme.SuccessColor,
+                modifier = Modifier.weight(1f)
             )
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    "${totalCount - positiveCount}",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = AppTheme.WarningColor
-                )
-                Text(stringResource(StringKeyMatch.MATCH_NEEDS_ATTENTION), style = MaterialTheme.typography.labelSmall, color = AppTheme.TextMuted)
-            }
-            Box(
-                modifier = Modifier
-                    .width(1.dp)
-                    .height(40.dp)
-                    .background(AppTheme.DividerColor)
+            MatchStat(
+                value = "${totalCount - positiveCount}",
+                label = stringResource(StringKeyMatch.MATCH_NEEDS_ATTENTION),
+                color = AppTheme.WarningColor,
+                modifier = Modifier.weight(1f)
             )
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    String.format("%.1f", result.totalPoints),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = AppTheme.AccentPrimary
-                )
-                Text(stringResource(StringKeyMatch.MATCH_TOTAL_SCORE), style = MaterialTheme.typography.labelSmall, color = AppTheme.TextMuted)
-            }
+            MatchStat(
+                value = String.format(Locale.US, "%.1f", result.totalPoints),
+                label = stringResource(StringKeyMatch.MATCH_TOTAL_SCORE),
+                color = AppTheme.AccentPrimary,
+                modifier = Modifier.weight(1f)
+            )
         }
+    }
+}
+
+@Composable
+private fun MatchStat(
+    value: String,
+    label: String,
+    color: Color,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
+    ) {
+        Text(
+            value,
+            fontFamily = CormorantGaramondFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = NeoVedicFontSizes.S28,
+            color = color,
+            maxLines = 1
+        )
+        Text(
+            label,
+            fontFamily = SpaceGroteskFamily,
+            fontSize = NeoVedicFontSizes.S12,
+            lineHeight = NeoVedicFontSizes.S16,
+            color = AppTheme.TextMuted,
+            textAlign = TextAlign.Center
+        )
     }
 }
 
@@ -1114,153 +1059,47 @@ private fun AnimatedGunaCard(
     val gunaDescription = remember(guna.gunaType, language) {
         MatchmakingCalculator.getGunaDescription(guna.gunaType.displayName, language)
     }
+    val accent = if (guna.isPositive) AppTheme.SuccessColor else AppTheme.WarningColor
+
+    KitCard {
+        KitCardHeader(
+            title = guna.gunaType.getLocalizedName(language),
+            meta = gunaDescription,
+            badge = {
+                KitIconBadge(
+                    icon = if (guna.isPositive) Icons.Filled.CheckCircle else Icons.Outlined.Warning,
+                    color = accent
+                )
+            },
+            trailing = {
+                Text(
+                    "${guna.obtainedPoints.toInt()}/${guna.maxPoints.toInt()}",
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = NeoVedicFontSizes.S20,
+                    lineHeight = NeoVedicFontSizes.S26,
+                    color = accent,
+                    maxLines = 1
+                )
+            }
+        )
+
+        KitInnerDivider()
+
+        MatchPairRow(
+            brideLabel = stringResource(StringKeyMatch.MATCH_BRIDE),
+            brideValue = guna.brideValue,
+            groomLabel = stringResource(StringKeyMatch.MATCH_GROOM),
+            groomValue = guna.groomValue
+        )
 
         Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp),
-            color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-            border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+            color = AppTheme.ChipBackground,
+            shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+            modifier = Modifier.fillMaxWidth()
         ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius))
-                            .background(
-                                if (guna.isPositive) AppTheme.SuccessColor.copy(alpha = 0.12f)
-                                else AppTheme.WarningColor.copy(alpha = 0.12f)
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            if (guna.isPositive) Icons.Filled.CheckCircle else Icons.Outlined.Warning,
-                            contentDescription = null,
-                            tint = if (guna.isPositive) AppTheme.SuccessColor else AppTheme.WarningColor,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(14.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            guna.gunaType.getLocalizedName(language),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            fontFamily = CinzelDecorativeFamily
-                        )
-                        Text(
-                            gunaDescription,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.TextMuted,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            fontFamily = PoppinsFontFamily
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Surface(
-                    color = if (guna.isPositive) AppTheme.SuccessColor.copy(alpha = 0.12f)
-                    else AppTheme.WarningColor.copy(alpha = 0.12f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-                ) {
-                    Text(
-                        "${guna.obtainedPoints.toInt()}/${guna.maxPoints.toInt()}",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = if (guna.isPositive) AppTheme.SuccessColor else AppTheme.WarningColor,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-            HorizontalDivider(color = AppTheme.DividerColor)
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(AppTheme.LifeAreaLove)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            stringResource(StringKeyMatch.MATCH_BRIDE),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = AppTheme.TextMuted,
-                            fontFamily = SpaceGroteskFamily
-                        )
-                    }
-                    Text(
-                        guna.brideValue,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = AppTheme.LifeAreaLove
-                    )
-                }
-                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            stringResource(StringKeyMatch.MATCH_GROOM),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = AppTheme.TextMuted,
-                            fontFamily = SpaceGroteskFamily
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(AppTheme.AccentTeal)
-                        )
-                    }
-                    Text(
-                        guna.groomValue,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = AppTheme.AccentTeal,
-                        textAlign = TextAlign.End
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Surface(
-                color = AppTheme.ChipBackground,
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    guna.analysis,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AppTheme.TextSecondary,
-                    lineHeight = 20.sp,
-                    modifier = Modifier.padding(12.dp),
-                    fontFamily = PoppinsFontFamily
-                )
+            Box(modifier = Modifier.padding(14.dp)) {
+                KitBody(guna.analysis)
             }
         }
     }
@@ -1268,69 +1107,45 @@ private fun AnimatedGunaCard(
 
 @Composable
 private fun DoshaSection(result: MatchmakingResult) {
-    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp),
-            color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-            border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+    val statusColor = getManglikStatusColor(result.manglikCompatibilityLevel)
+
+    Column(
+        modifier = Modifier.padding(horizontal = ScreenSpacing.ScreenHorizontal),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
+    ) {
+        MatchSectionCard(
+            title = stringResource(StringKeyMatch.MATCH_MANGLIK_DOSHA_ANALYSIS),
+            subtitle = stringResource(StringKeyMatch.MATCH_MARS_PLACEMENT),
+            icon = Icons.Outlined.Shield,
+            accent = AppTheme.PlanetMars
         ) {
-            Column(modifier = Modifier.padding(20.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Outlined.Shield,
-                        contentDescription = null,
-                        tint = AppTheme.PlanetMars,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            stringResource(StringKeyMatch.MATCH_MANGLIK_DOSHA_ANALYSIS),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary,
-                            fontFamily = CinzelDecorativeFamily
-                        )
-                        Text(
-                            stringResource(StringKeyMatch.MATCH_MARS_PLACEMENT),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.TextMuted,
-                            fontFamily = PoppinsFontFamily
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                Surface(
-                    color = getManglikStatusColor(result.manglikCompatibilityLevel).copy(alpha = 0.12f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-                    modifier = Modifier.fillMaxWidth()
+            // The recommendation is a full sentence. It used to be centred in
+            // a Row beside an icon with no weight, so it overflowed sideways.
+            Surface(
+                color = statusColor.copy(alpha = 0.10f),
+                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.padding(14.dp),
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            getManglikStatusIcon(result.manglikCompatibilityLevel),
-                            contentDescription = null,
-                            tint = getManglikStatusColor(result.manglikCompatibilityLevel),
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            result.manglikCompatibilityRecommendation,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = getManglikStatusColor(result.manglikCompatibilityLevel),
-                            textAlign = TextAlign.Center,
-                            fontFamily = PoppinsFontFamily
-                        )
-                    }
+                    Icon(
+                        getManglikStatusIcon(result.manglikCompatibilityLevel),
+                        contentDescription = null,
+                        tint = statusColor,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        result.manglikCompatibilityRecommendation,
+                        modifier = Modifier.weight(1f),
+                        fontFamily = PoppinsFontFamily,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = NeoVedicFontSizes.S14,
+                        lineHeight = NeoVedicFontSizes.S22,
+                        color = statusColor
+                    )
                 }
             }
         }
@@ -1350,126 +1165,44 @@ private fun EnhancedManglikPersonCard(
     accentColor: Color
 ) {
     val language = LocalLanguage.current
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(accentColor.copy(alpha = 0.12f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            if (label == stringResource(StringKeyMatch.MATCH_BRIDE)) Icons.Filled.Female else Icons.Filled.Male,
-                            contentDescription = null,
-                            tint = accentColor,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            analysis.person,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = accentColor,
-                            fontFamily = CinzelDecorativeFamily,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        if (analysis.marsHouse > 0) {
-                            Text(
-                                stringResource(StringKeyMatch.MATCH_MARS_IN_HOUSE, analysis.marsHouse),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = AppTheme.TextMuted,
-                                fontFamily = PoppinsFontFamily
-                            )
-                        }
-                    }
-                }
+    val brideLabel = stringResource(StringKeyMatch.MATCH_BRIDE)
 
-                Surface(
-                    color = getManglikSeverityColor(analysis.effectiveDosha).copy(alpha = 0.12f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-                ) {
-                    Text(
-                        analysis.effectiveDosha.getLocalizedName(language),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = getManglikSeverityColor(analysis.effectiveDosha),
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
+    KitCard {
+        KitCardHeader(
+            title = analysis.person,
+            meta = if (analysis.marsHouse > 0) {
+                stringResource(StringKeyMatch.MATCH_MARS_IN_HOUSE, analysis.marsHouse)
+            } else null,
+            badge = {
+                KitIconBadge(
+                    icon = if (label == brideLabel) Icons.Filled.Female else Icons.Filled.Male,
+                    color = accentColor,
+                    size = 40.dp
+                )
+            },
+            status = {
+                StatusLine(
+                    label = analysis.effectiveDosha.getLocalizedName(language),
+                    color = getManglikSeverityColor(analysis.effectiveDosha)
+                )
             }
+        )
 
-            if (analysis.factors.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(14.dp))
-                Surface(
-                    color = AppTheme.WarningColor.copy(alpha = 0.08f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Text(
-                            stringResource(StringKeyMatch.MATCH_CONTRIBUTING_FACTORS),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.WarningColor
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        analysis.factors.forEach { factor ->
-                            Text(
-                                stringResource(StringKeyUIExtra.BULLET_SPACE) + factor,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = AppTheme.WarningColor.copy(alpha = 0.9f),
-                                fontFamily = PoppinsFontFamily
-                            )
-                        }
-                    }
-                }
-            }
+        if (analysis.factors.isNotEmpty()) {
+            ManglikFactorBlock(
+                title = stringResource(StringKeyMatch.MATCH_CONTRIBUTING_FACTORS),
+                items = analysis.factors,
+                tone = AppTheme.WarningColor
+            )
+        }
 
-            if (analysis.cancellations.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(10.dp))
-                Surface(
-                    color = AppTheme.SuccessColor.copy(alpha = 0.08f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Text(
-                            stringResource(StringKeyMatch.MATCH_CANCELLATION_FACTORS),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.SuccessColor
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        analysis.cancellations.forEach { cancellation ->
-                            Text(
-                                stringResource(StringKeyUIExtra.CHECKMARK_SPACE) + cancellation,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = AppTheme.SuccessColor.copy(alpha = 0.9f),
-                                fontFamily = PoppinsFontFamily
-                            )
-                        }
-                    }
-                }
-            }
+        if (analysis.cancellations.isNotEmpty()) {
+            ManglikFactorBlock(
+                title = stringResource(StringKeyMatch.MATCH_CANCELLATION_FACTORS),
+                items = analysis.cancellations,
+                tone = AppTheme.SuccessColor,
+                icon = Icons.Filled.Check
+            )
         }
     }
 }
@@ -1479,108 +1212,32 @@ private fun NadiDoshaCard(result: MatchmakingResult) {
     val nadiGuna = result.gunaAnalyses.find { it.gunaType == GunaType.NADI }
     val hasNadiDosha = nadiGuna?.obtainedPoints == 0.0
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp),
-        color = if (hasNadiDosha) AppTheme.ErrorColor.copy(alpha = 0.06f)
-                       else AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+    MatchStatusCard(
+        title = stringResource(StringKeyMatch.MATCH_NADI_DOSHA),
+        subtitle = stringResource(StringKeyMatch.MATCH_HEALTH_PROGENY),
+        icon = Icons.Outlined.Bloodtype,
+        statusLabel = if (hasNadiDosha) {
+            stringResource(StringKeyMatch.MATCH_PRESENT)
+        } else {
+            stringResource(StringKeyMatch.MATCH_ABSENT)
+        },
+        statusColor = if (hasNadiDosha) AppTheme.ErrorColor else AppTheme.SuccessColor,
+        background = if (hasNadiDosha) AppTheme.ErrorColor.copy(alpha = 0.05f) else AppTheme.CardBackground
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Outlined.Bloodtype,
-                        contentDescription = null,
-                        tint = if (hasNadiDosha) AppTheme.ErrorColor else AppTheme.SuccessColor,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            stringResource(StringKeyMatch.MATCH_NADI_DOSHA),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary,
-                            fontFamily = CinzelDecorativeFamily,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            stringResource(StringKeyMatch.MATCH_HEALTH_PROGENY),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.TextMuted,
-                            fontFamily = PoppinsFontFamily,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-                Surface(
-                    color = if (hasNadiDosha) AppTheme.ErrorColor.copy(alpha = 0.12f)
-                           else AppTheme.SuccessColor.copy(alpha = 0.12f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-                ) {
-                    Text(
-                        if (hasNadiDosha) stringResource(StringKeyMatch.MATCH_PRESENT) else stringResource(StringKeyMatch.MATCH_ABSENT),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (hasNadiDosha) AppTheme.ErrorColor else AppTheme.SuccessColor,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-            }
+        nadiGuna?.let { guna ->
+            MatchPairRow(
+                brideLabel = stringResource(StringKeyMatch.MATCH_BRIDE),
+                brideValue = guna.brideValue,
+                groomLabel = stringResource(StringKeyMatch.MATCH_GROOM),
+                groomValue = guna.groomValue
+            )
 
-            nadiGuna?.let { guna ->
-                Spacer(modifier = Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(stringResource(StringKeyMatch.MATCH_BRIDE), style = MaterialTheme.typography.labelSmall, color = AppTheme.TextMuted)
-                        Text(
-                            guna.brideValue,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
-                            color = AppTheme.LifeAreaLove
-                        )
-                    }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(stringResource(StringKeyMatch.MATCH_GROOM), style = MaterialTheme.typography.labelSmall, color = AppTheme.TextMuted)
-                        Text(
-                            guna.groomValue,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
-                            color = AppTheme.AccentTeal
-                        )
-                    }
-                }
-
-                if (hasNadiDosha) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Surface(
-                        color = AppTheme.InfoColor.copy(alpha = 0.1f),
-                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            stringResource(StringKeyMatch.MATCH_NADI_WARNING),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.InfoColor,
-                            modifier = Modifier.padding(12.dp),
-                            fontFamily = PoppinsFontFamily
-                        )
-                    }
-                }
+            if (hasNadiDosha) {
+                KitNote(
+                    text = stringResource(StringKeyMatch.MATCH_NADI_WARNING),
+                    icon = Icons.Outlined.Info,
+                    tone = AppTheme.InfoColor
+                )
             }
         }
     }
@@ -1591,92 +1248,25 @@ private fun BhakootDoshaCard(result: MatchmakingResult) {
     val bhakootGuna = result.gunaAnalyses.find { it.gunaType == GunaType.BHAKOOT }
     val hasBhakootDosha = bhakootGuna?.obtainedPoints == 0.0
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp),
-        color = if (hasBhakootDosha) AppTheme.WarningColor.copy(alpha = 0.06f)
-                       else AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+    MatchStatusCard(
+        title = stringResource(StringKeyMatch.MATCH_BHAKOOT_DOSHA),
+        subtitle = stringResource(StringKeyMatch.MATCH_FINANCIAL_HARMONY),
+        icon = Icons.Outlined.CurrencyExchange,
+        statusLabel = if (hasBhakootDosha) {
+            stringResource(StringKeyMatch.MATCH_PRESENT)
+        } else {
+            stringResource(StringKeyMatch.MATCH_ABSENT)
+        },
+        statusColor = if (hasBhakootDosha) AppTheme.WarningColor else AppTheme.SuccessColor,
+        background = if (hasBhakootDosha) AppTheme.WarningColor.copy(alpha = 0.05f) else AppTheme.CardBackground
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Outlined.CurrencyExchange,
-                        contentDescription = null,
-                        tint = if (hasBhakootDosha) AppTheme.WarningColor else AppTheme.SuccessColor,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            stringResource(StringKeyMatch.MATCH_BHAKOOT_DOSHA),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary,
-                            fontFamily = CinzelDecorativeFamily,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            stringResource(StringKeyMatch.MATCH_FINANCIAL_HARMONY),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.TextMuted,
-                            fontFamily = PoppinsFontFamily,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-                Surface(
-                    color = if (hasBhakootDosha) AppTheme.WarningColor.copy(alpha = 0.12f)
-                           else AppTheme.SuccessColor.copy(alpha = 0.12f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-                ) {
-                    Text(
-                        if (hasBhakootDosha) stringResource(StringKeyMatch.MATCH_PRESENT) else stringResource(StringKeyMatch.MATCH_ABSENT),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (hasBhakootDosha) AppTheme.WarningColor else AppTheme.SuccessColor,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-            }
-
-            bhakootGuna?.let { guna ->
-                Spacer(modifier = Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(stringResource(StringKeyMatch.MATCH_BRIDE_RASHI), style = MaterialTheme.typography.labelSmall, color = AppTheme.TextMuted)
-                        Text(
-                            guna.brideValue,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
-                            color = AppTheme.LifeAreaLove
-                        )
-                    }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(stringResource(StringKeyMatch.MATCH_GROOM_RASHI), style = MaterialTheme.typography.labelSmall, color = AppTheme.TextMuted)
-                        Text(
-                            guna.groomValue,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
-                            color = AppTheme.AccentTeal
-                        )
-                    }
-                }
-            }
+        bhakootGuna?.let { guna ->
+            MatchPairRow(
+                brideLabel = stringResource(StringKeyMatch.MATCH_BRIDE_RASHI),
+                brideValue = guna.brideValue,
+                groomLabel = stringResource(StringKeyMatch.MATCH_GROOM_RASHI),
+                groomValue = guna.groomValue
+            )
         }
     }
 }
@@ -1687,74 +1277,42 @@ private fun NakshatraSection(
     brideChart: VedicChart?,
     groomChart: VedicChart?
 ) {
-    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp),
-            color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-            border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+    Column(
+        modifier = Modifier.padding(horizontal = ScreenSpacing.ScreenHorizontal),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
+    ) {
+        MatchSectionCard(
+            title = stringResource(StringKeyMatch.MATCH_NAKSHATRA_COMPATIBILITY),
+            subtitle = stringResource(StringKeyMatch.MATCH_BIRTH_STAR),
+            icon = Icons.Outlined.AutoAwesome,
+            accent = AppTheme.AccentSecondary
         ) {
-            Column(modifier = Modifier.padding(20.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Outlined.AutoAwesome,
-                        contentDescription = null,
-                        tint = AppTheme.AccentSecondary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            stringResource(StringKeyMatch.MATCH_NAKSHATRA_COMPATIBILITY),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary,
-                            fontFamily = CinzelDecorativeFamily
-                        )
-                        Text(
-                            stringResource(StringKeyMatch.MATCH_BIRTH_STAR),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.TextMuted,
-                            fontFamily = PoppinsFontFamily
-                        )
-                    }
-                }
-
-                if (brideChart != null && groomChart != null) {
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    NakshatraComparisonRow(
-                        label = stringResource(StringKeyMatch.MATCH_BIRTH_NAKSHATRA),
-                        brideValue = getNakshatraName(brideChart),
-                        groomValue = getNakshatraName(groomChart)
-                    )
-
-                    NakshatraComparisonRow(
-                        label = stringResource(StringKeyMatch.MATCH_NAKSHATRA_LORD),
-                        brideValue = getNakshatraLord(brideChart),
-                        groomValue = getNakshatraLord(groomChart)
-                    )
-
-                    NakshatraComparisonRow(
-                        label = stringResource(StringKeyMatch.MATCH_PADA),
-                        brideValue = getPada(brideChart),
-                        groomValue = getPada(groomChart)
-                    )
-
-                    NakshatraComparisonRow(
-                        label = stringResource(StringKeyMatch.MATCH_GANA),
-                        brideValue = getGana(brideChart),
-                        groomValue = getGana(groomChart)
-                    )
-
-                    NakshatraComparisonRow(
-                        label = stringResource(StringKeyMatch.MATCH_YONI),
-                        brideValue = getYoni(brideChart),
-                        groomValue = getYoni(groomChart)
-                    )
-                }
+            if (brideChart != null && groomChart != null) {
+                NakshatraComparisonRow(
+                    label = stringResource(StringKeyMatch.MATCH_BIRTH_NAKSHATRA),
+                    brideValue = getNakshatraName(brideChart),
+                    groomValue = getNakshatraName(groomChart)
+                )
+                NakshatraComparisonRow(
+                    label = stringResource(StringKeyMatch.MATCH_NAKSHATRA_LORD),
+                    brideValue = getNakshatraLord(brideChart),
+                    groomValue = getNakshatraLord(groomChart)
+                )
+                NakshatraComparisonRow(
+                    label = stringResource(StringKeyMatch.MATCH_PADA),
+                    brideValue = getPada(brideChart),
+                    groomValue = getPada(groomChart)
+                )
+                NakshatraComparisonRow(
+                    label = stringResource(StringKeyMatch.MATCH_GANA),
+                    brideValue = getGana(brideChart),
+                    groomValue = getGana(groomChart)
+                )
+                NakshatraComparisonRow(
+                    label = stringResource(StringKeyMatch.MATCH_YONI),
+                    brideValue = getYoni(brideChart),
+                    groomValue = getYoni(groomChart)
+                )
             }
         }
 
@@ -1768,75 +1326,19 @@ private fun NakshatraSection(
 private fun RajjuAnalysisCard(result: MatchmakingResult) {
     val hasRajjuDosha = !result.additionalFactors.rajjuCompatible
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp),
-        color = if (hasRajjuDosha) AppTheme.ErrorColor.copy(alpha = 0.06f)
-                       else AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+    MatchStatusCard(
+        title = stringResource(StringKeyMatch.MATCH_RAJJU_MATCHING),
+        subtitle = stringResource(StringKeyMatch.MATCH_LONGEVITY),
+        icon = Icons.Outlined.Link,
+        statusLabel = if (hasRajjuDosha) {
+            stringResource(StringKeyMatch.MATCH_CONFLICT)
+        } else {
+            stringResource(StringKeyMatch.MATCH_COMPATIBLE)
+        },
+        statusColor = if (hasRajjuDosha) AppTheme.ErrorColor else AppTheme.SuccessColor,
+        background = if (hasRajjuDosha) AppTheme.ErrorColor.copy(alpha = 0.05f) else AppTheme.CardBackground
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Outlined.Link,
-                        contentDescription = null,
-                        tint = if (hasRajjuDosha) AppTheme.ErrorColor else AppTheme.SuccessColor,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            stringResource(StringKeyMatch.MATCH_RAJJU_MATCHING),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary,
-                            fontFamily = CinzelDecorativeFamily,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            stringResource(StringKeyMatch.MATCH_LONGEVITY),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.TextMuted,
-                            fontFamily = PoppinsFontFamily,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-                Surface(
-                    color = if (hasRajjuDosha) AppTheme.ErrorColor.copy(alpha = 0.12f)
-                           else AppTheme.SuccessColor.copy(alpha = 0.12f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-                ) {
-                    Text(
-                        if (hasRajjuDosha) stringResource(StringKeyMatch.MATCH_CONFLICT) else stringResource(StringKeyMatch.MATCH_COMPATIBLE),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (hasRajjuDosha) AppTheme.ErrorColor else AppTheme.SuccessColor,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                stringResource(StringKeyMatch.MATCH_RAJJU_DESCRIPTION),
-                style = MaterialTheme.typography.bodySmall,
-                color = AppTheme.TextSecondary,
-                lineHeight = 18.sp,
-                fontFamily = PoppinsFontFamily
-            )
-        }
+        KitBody(stringResource(StringKeyMatch.MATCH_RAJJU_DESCRIPTION))
     }
 }
 
@@ -1844,75 +1346,19 @@ private fun RajjuAnalysisCard(result: MatchmakingResult) {
 private fun VedhaAnalysisCard(result: MatchmakingResult) {
     val hasVedha = result.additionalFactors.vedhaPresent
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp),
-        color = if (hasVedha) AppTheme.WarningColor.copy(alpha = 0.06f)
-                       else AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+    MatchStatusCard(
+        title = stringResource(StringKeyMatch.MATCH_VEDHA_ANALYSIS),
+        subtitle = stringResource(StringKeyMatch.MATCH_OBSTRUCTION_CHECK),
+        icon = Icons.Outlined.Block,
+        statusLabel = if (hasVedha) {
+            stringResource(StringKeyMatch.MATCH_PRESENT)
+        } else {
+            stringResource(StringKeyMatch.MATCH_NONE)
+        },
+        statusColor = if (hasVedha) AppTheme.WarningColor else AppTheme.SuccessColor,
+        background = if (hasVedha) AppTheme.WarningColor.copy(alpha = 0.05f) else AppTheme.CardBackground
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Outlined.Block,
-                        contentDescription = null,
-                        tint = if (hasVedha) AppTheme.WarningColor else AppTheme.SuccessColor,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            stringResource(StringKeyMatch.MATCH_VEDHA_ANALYSIS),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary,
-                            fontFamily = CinzelDecorativeFamily,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            stringResource(StringKeyMatch.MATCH_OBSTRUCTION_CHECK),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.TextMuted,
-                            fontFamily = PoppinsFontFamily,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-                Surface(
-                    color = if (hasVedha) AppTheme.WarningColor.copy(alpha = 0.12f)
-                           else AppTheme.SuccessColor.copy(alpha = 0.12f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-                ) {
-                    Text(
-                        if (hasVedha) stringResource(StringKeyMatch.MATCH_PRESENT) else stringResource(StringKeyMatch.MATCH_NONE),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (hasVedha) AppTheme.WarningColor else AppTheme.SuccessColor,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                stringResource(StringKeyMatch.MATCH_VEDHA_DESCRIPTION),
-                style = MaterialTheme.typography.bodySmall,
-                color = AppTheme.TextSecondary,
-                lineHeight = 18.sp,
-                fontFamily = PoppinsFontFamily
-            )
-        }
+        KitBody(stringResource(StringKeyMatch.MATCH_VEDHA_DESCRIPTION))
     }
 }
 
@@ -1922,173 +1368,99 @@ private fun StreeDeerghCard(
     brideChart: VedicChart?,
     groomChart: VedicChart?
 ) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+    MatchSectionCard(
+        title = stringResource(StringKeyMatch.MATCH_STREE_DEERGHA),
+        subtitle = stringResource(StringKeyMatch.MATCH_PROSPERITY_FACTORS),
+        icon = Icons.Outlined.WbTwilight
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.WbTwilight,
-                    contentDescription = null,
-                    tint = AppTheme.AccentPrimary,
-                    modifier = Modifier.size(22.dp)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text(
-                        stringResource(StringKeyMatch.MATCH_STREE_DEERGHA),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.TextPrimary,
-                        fontFamily = CinzelDecorativeFamily
-                    )
-                    Text(
-                        stringResource(StringKeyMatch.MATCH_PROSPERITY_FACTORS),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppTheme.TextMuted,
-                        fontFamily = PoppinsFontFamily
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(
-                        Icons.Outlined.AccessTime,
-                        contentDescription = null,
-                        tint = AppTheme.SuccessColor,
-                        modifier = Modifier.size(32.dp)
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        stringResource(StringKeyMatch.MATCH_STREE_DEERGHA_LABEL),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = AppTheme.TextMuted
-                    )
-                    Text(
-                        stringResource(StringKeyMatch.MATCH_FAVORABLE),
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.SuccessColor
-                    )
-                }
-
-                Box(
-                    modifier = Modifier
-                        .width(1.dp)
-                        .height(50.dp)
-                        .background(AppTheme.DividerColor)
-                )
-
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(
-                        Icons.Outlined.TrendingUp,
-                        contentDescription = null,
-                        tint = AppTheme.SuccessColor,
-                        modifier = Modifier.size(32.dp)
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        stringResource(StringKeyMatch.MATCH_MAHENDRA),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = AppTheme.TextMuted
-                    )
-                    Text(
-                        stringResource(StringKeyMatch.MATCH_BENEFICIAL),
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.SuccessColor
-                    )
-                }
-            }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap),
+            verticalAlignment = Alignment.Top
+        ) {
+            StreeDeerghFactor(
+                icon = Icons.Outlined.AccessTime,
+                label = stringResource(StringKeyMatch.MATCH_STREE_DEERGHA_LABEL),
+                value = stringResource(StringKeyMatch.MATCH_FAVORABLE),
+                modifier = Modifier.weight(1f)
+            )
+            StreeDeerghFactor(
+                icon = Icons.Outlined.TrendingUp,
+                label = stringResource(StringKeyMatch.MATCH_MAHENDRA),
+                value = stringResource(StringKeyMatch.MATCH_BENEFICIAL),
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }
 
 @Composable
+private fun StreeDeerghFactor(
+    icon: ImageVector,
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
+    ) {
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = AppTheme.SuccessColor,
+            modifier = Modifier.size(28.dp)
+        )
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+            label,
+            fontFamily = SpaceGroteskFamily,
+            fontSize = NeoVedicFontSizes.S12,
+            lineHeight = NeoVedicFontSizes.S16,
+            color = AppTheme.TextMuted,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            value,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = NeoVedicFontSizes.S14,
+            lineHeight = NeoVedicFontSizes.S18,
+            color = AppTheme.SuccessColor,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
 private fun EnhancedRemediesSection(result: MatchmakingResult) {
-    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp),
-            color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-            border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+    Column(
+        modifier = Modifier.padding(horizontal = ScreenSpacing.ScreenHorizontal),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
+    ) {
+        MatchSectionCard(
+            title = stringResource(StringKeyMatch.MATCH_SUGGESTED_REMEDIES),
+            subtitle = stringResource(StringKeyMatch.MATCH_VEDIC_RECOMMENDATIONS),
+            icon = Icons.Outlined.Spa,
+            accent = AppTheme.LifeAreaHealth
         ) {
-            Column(modifier = Modifier.padding(20.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Outlined.Spa,
-                        contentDescription = null,
-                        tint = AppTheme.LifeAreaHealth,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            stringResource(StringKeyMatch.MATCH_SUGGESTED_REMEDIES),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary,
-                            fontFamily = CinzelDecorativeFamily
-                        )
-                        Text(
-                            stringResource(StringKeyMatch.MATCH_VEDIC_RECOMMENDATIONS),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.TextMuted,
-                            fontFamily = PoppinsFontFamily
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
+            Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)) {
                 result.remedies.forEachIndexed { index, remedy ->
                     RemedyItem(index + 1, remedy)
-                    if (index != result.remedies.lastIndex) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                    }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Surface(
-            color = AppTheme.InfoColor.copy(alpha = 0.08f),
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-            modifier = Modifier.fillMaxWidth()
+        KitCard(
+            background = AppTheme.InfoColor.copy(alpha = 0.07f),
+            border = AppTheme.InfoColor.copy(alpha = 0.22f)
         ) {
-            Row(
-                modifier = Modifier.padding(16.dp),
-                verticalAlignment = Alignment.Top
-            ) {
-                Icon(
-                    Icons.Outlined.Info,
-                    contentDescription = null,
-                    tint = AppTheme.InfoColor,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    stringResource(StringKeyMatch.MATCH_REMEDIES_DISCLAIMER),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AppTheme.InfoColor,
-                    lineHeight = 18.sp,
-                    fontFamily = PoppinsFontFamily
-                )
-            }
+            KitNote(
+                text = stringResource(StringKeyMatch.MATCH_REMEDIES_DISCLAIMER),
+                icon = Icons.Outlined.Info,
+                tone = AppTheme.InfoColor
+            )
         }
     }
 }
@@ -2099,60 +1471,66 @@ private fun EmptyMatchingState(
     hasGroom: Boolean,
     hasCharts: Boolean
 ) {
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .height(320.dp),
-        contentAlignment = Alignment.Center
+            .padding(horizontal = 32.dp, vertical = 48.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(
-                modifier = Modifier
-                    .size(100.dp)
-                    .clip(CircleShape)
-                    .background(AppTheme.ChipBackground),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    if (hasCharts) Icons.Outlined.FavoriteBorder else Icons.Outlined.PersonAddAlt,
-                    contentDescription = null,
-                    tint = AppTheme.TextSubtle,
-                    modifier = Modifier.size(48.dp)
-                )
-            }
-            Spacer(modifier = Modifier.height(24.dp))
-            Text(
-                text = stringResource(
-                    when {
-                        !hasCharts -> StringKeyMatch.MATCH_NO_CHARTS
-                        !hasBride && !hasGroom -> StringKeyMatch.MATCH_SELECT_BOTH
-                        !hasBride -> StringKeyMatch.MATCH_SELECT_BRIDE_PROFILE
-                        !hasGroom -> StringKeyMatch.MATCH_SELECT_GROOM_PROFILE
-                        else -> StringKeyMatch.MATCH_PREPARING_ANALYSIS
-                    }
-                ),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary,
-                textAlign = TextAlign.Center
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(
-                    when {
-                        !hasCharts -> StringKeyMatch.MATCH_CREATE_CHARTS
-                        !hasBride && !hasGroom -> StringKeyMatch.MATCH_SELECT_TAP_CARDS
-                        !hasBride -> StringKeyMatch.MATCH_TAP_BRIDE_CARD
-                        !hasGroom -> StringKeyMatch.MATCH_TAP_GROOM_CARD
-                        else -> StringKeyMatch.MATCH_CALCULATING
-                    }
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = AppTheme.TextMuted,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 48.dp)
+        // Was a fixed 320dp Box, so in Nepali the two lines of copy ran past
+        // the bottom edge. The column grows with its content instead.
+        Box(
+            modifier = Modifier
+                .size(96.dp)
+                .clip(CircleShape)
+                .background(AppTheme.ChipBackground),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                if (hasCharts) Icons.Outlined.FavoriteBorder else Icons.Outlined.PersonAddAlt,
+                contentDescription = null,
+                tint = AppTheme.TextMuted,
+                modifier = Modifier.size(44.dp)
             )
         }
+
+        Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
+
+        Text(
+            text = stringResource(
+                when {
+                    !hasCharts -> StringKeyMatch.MATCH_NO_CHARTS
+                    !hasBride && !hasGroom -> StringKeyMatch.MATCH_SELECT_BOTH
+                    !hasBride -> StringKeyMatch.MATCH_SELECT_BRIDE_PROFILE
+                    !hasGroom -> StringKeyMatch.MATCH_SELECT_GROOM_PROFILE
+                    else -> StringKeyMatch.MATCH_PREPARING_ANALYSIS
+                }
+            ),
+            fontFamily = CormorantGaramondFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = NeoVedicFontSizes.S24,
+            lineHeight = NeoVedicFontSizes.S28,
+            color = AppTheme.TextPrimary,
+            textAlign = TextAlign.Center
+        )
+
+        Text(
+            text = stringResource(
+                when {
+                    !hasCharts -> StringKeyMatch.MATCH_CREATE_CHARTS
+                    !hasBride && !hasGroom -> StringKeyMatch.MATCH_SELECT_TAP_CARDS
+                    !hasBride -> StringKeyMatch.MATCH_TAP_BRIDE_CARD
+                    !hasGroom -> StringKeyMatch.MATCH_TAP_GROOM_CARD
+                    else -> StringKeyMatch.MATCH_CALCULATING
+                }
+            ),
+            fontFamily = PoppinsFontFamily,
+            fontSize = NeoVedicFontSizes.S14,
+            lineHeight = NeoVedicFontSizes.S22,
+            color = AppTheme.TextMuted,
+            textAlign = TextAlign.Center
+        )
     }
 }
 
@@ -2175,7 +1553,11 @@ private fun EnhancedProfileSelectorBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = AppTheme.CardBackground,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        contentColor = AppTheme.TextPrimary,
+        shape = RoundedCornerShape(
+            topStart = NeoVedicTokens.CardCornerRadius,
+            topEnd = NeoVedicTokens.CardCornerRadius
+        ),
         dragHandle = {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -2184,9 +1566,9 @@ private fun EnhancedProfileSelectorBottomSheet(
                 Spacer(modifier = Modifier.height(12.dp))
                 Box(
                     modifier = Modifier
-                        .size(width = 40.dp, height = 4.dp)
-                        .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius))
-                        .background(AppTheme.TextSubtle.copy(alpha = 0.4f))
+                        .size(width = 36.dp, height = 4.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(AppTheme.TextSubtle.copy(alpha = 0.35f))
                 )
                 Spacer(modifier = Modifier.height(16.dp))
             }
@@ -2195,134 +1577,139 @@ private fun EnhancedProfileSelectorBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 32.dp)
+                .padding(horizontal = ScreenSpacing.ScreenHorizontal)
+                .padding(bottom = ScreenSpacing.ScreenBottom),
+            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(bottom = 20.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(accentColor.copy(alpha = 0.12f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        icon,
-                        contentDescription = null,
-                        tint = accentColor,
-                        modifier = Modifier.size(26.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(16.dp))
-                Column {
+            Row(verticalAlignment = Alignment.Top) {
+                KitIconBadge(icon = icon, color = accentColor)
+                Spacer(modifier = Modifier.width(14.dp))
+                // Title and count wrap freely. Clamped to one line the Nepali
+                // titles ("वधूको कुण्डली छान्नुहोस्") lost their last word.
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        title,
-                        style = MaterialTheme.typography.titleLarge,
+                        text = title,
+                        fontFamily = CormorantGaramondFamily,
                         fontWeight = FontWeight.Bold,
+                        fontSize = NeoVedicFontSizes.S22,
+                        lineHeight = NeoVedicFontSizes.S28,
                         color = AppTheme.TextPrimary
                     )
+                    Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
                     Text(
-                        stringResource(StringKeyMatch.MATCH_CHARTS_AVAILABLE, availableCharts.size),
-                        style = MaterialTheme.typography.bodySmall,
+                        text = stringResource(
+                            StringKeyMatch.MATCH_CHARTS_AVAILABLE,
+                            availableCharts.size
+                        ),
+                        fontFamily = SpaceGroteskFamily,
+                        fontSize = NeoVedicFontSizes.S13,
+                        lineHeight = NeoVedicFontSizes.S18,
                         color = AppTheme.TextMuted
                     )
                 }
             }
 
             if (availableCharts.isEmpty()) {
-                Box(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(150.dp),
-                    contentAlignment = Alignment.Center
+                        .padding(vertical = 32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            Icons.Outlined.SearchOff,
-                            contentDescription = null,
-                            tint = AppTheme.TextSubtle,
-                            modifier = Modifier.size(40.dp)
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            stringResource(StringKeyMatch.MATCH_NO_CHARTS_AVAILABLE),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = AppTheme.TextMuted
-                        )
-                    }
+                    Icon(
+                        Icons.Outlined.SearchOff,
+                        contentDescription = null,
+                        tint = AppTheme.TextSubtle,
+                        modifier = Modifier.size(40.dp)
+                    )
+                    Text(
+                        text = stringResource(StringKeyMatch.MATCH_NO_CHARTS_AVAILABLE),
+                        fontFamily = PoppinsFontFamily,
+                        fontSize = NeoVedicFontSizes.S14,
+                        lineHeight = NeoVedicFontSizes.S22,
+                        color = AppTheme.TextMuted,
+                        textAlign = TextAlign.Center
+                    )
                 }
             } else {
                 LazyColumn(
-                    modifier = Modifier.heightIn(max = 400.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    modifier = Modifier.heightIn(max = 420.dp),
+                    verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
                 ) {
                     items(availableCharts, key = { it.id }) { chart ->
-                        val isSelected = chart.id == selectedId
-
-                        Surface(
-                            onClick = { onSelect(chart.id) },
-                            color = if (isSelected) accentColor.copy(alpha = 0.1f) else Color.Transparent,
-                            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                            border = if (isSelected) androidx.compose.foundation.BorderStroke(
-                                1.5.dp, accentColor
-                            ) else androidx.compose.foundation.BorderStroke(
-                                1.dp, AppTheme.BorderColor.copy(alpha = 0.5f)
-                            )
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(44.dp)
-                                        .clip(CircleShape)
-                                        .background(
-                                            if (isSelected) accentColor.copy(alpha = 0.15f) 
-                                            else AppTheme.ChipBackground
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        chart.name.firstOrNull()?.uppercase() ?: "?",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (isSelected) accentColor else AppTheme.TextMuted
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(14.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        chart.name,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = AppTheme.TextPrimary
-                                    )
-                                    Text(
-                                        chart.location,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = AppTheme.TextMuted,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                                if (isSelected) {
-                                    Icon(
-                                        Icons.Filled.CheckCircle,
-                                        contentDescription = stringResource(StringKeyMatch.MATCH_SELECTED),
-                                        tint = accentColor,
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                }
-                            }
-                        }
+                        ProfilePickerRow(
+                            chart = chart,
+                            selected = chart.id == selectedId,
+                            accentColor = accentColor,
+                            onClick = { onSelect(chart.id) }
+                        )
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfilePickerRow(
+    chart: SavedChart,
+    selected: Boolean,
+    accentColor: Color,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        color = if (selected) accentColor.copy(alpha = 0.08f) else Color.Transparent,
+        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        border = BorderStroke(
+            width = if (selected) 1.5.dp else NeoVedicTokens.BorderWidth,
+            color = if (selected) accentColor else AppTheme.BorderColor
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            KitBadge(
+                text = chart.name.trim().firstOrNull()?.uppercase() ?: "?",
+                color = if (selected) accentColor else AppTheme.TextMuted,
+                size = 42.dp
+            )
+            Spacer(modifier = Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                // Saved names are free text and often two words; the old
+                // one-line clamp truncated them right where they matter.
+                Text(
+                    text = chart.name,
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = NeoVedicFontSizes.S15,
+                    lineHeight = NeoVedicFontSizes.S20,
+                    color = AppTheme.TextPrimary
+                )
+                Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
+                Text(
+                    text = chart.location,
+                    fontFamily = PoppinsFontFamily,
+                    fontSize = NeoVedicFontSizes.S12,
+                    lineHeight = NeoVedicFontSizes.S17,
+                    color = AppTheme.TextMuted,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (selected) {
+                Spacer(modifier = Modifier.width(12.dp))
+                Icon(
+                    Icons.Filled.CheckCircle,
+                    contentDescription = stringResource(StringKeyMatch.MATCH_SELECTED),
+                    tint = accentColor,
+                    modifier = Modifier.size(22.dp)
+                )
             }
         }
     }

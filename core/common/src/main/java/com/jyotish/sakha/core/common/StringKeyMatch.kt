@@ -1641,5 +1641,8 @@ enum class StringKeyMatch(override val en: String, override val ne: String) : St
     DIALOG_DELETE_PROFILE("Delete Profile", "प्रोफाइल मेटाउनुहोस्"),
     DIALOG_DELETE_CONFIRM("Are you sure you want to delete profile ''{0}''? This action cannot be undone.", "के तपाईं साँच्चिकै ''{0}'' प्रोफाइल मेटाउन चाहनुहुन्छ? यो कार्य पूर्ववत गर्न सकिँदैन।"),
     BTN_DELETE("Delete", "मेटाउनुहोस्"),
-    BTN_CANCEL("Cancel", "रद्ध गर्नुहोस्");
+    BTN_CANCEL("Cancel", "रद्ध गर्नुहोस्"),
+    MATCH_MARRIAGE_CORE("Marriage Core", "विवाह मूल"),
+    MATCH_DAILY_LIFE("Daily Life", "दैनिक जीवन"),
+    MATCH_CLASSICAL_GUNA("Classical guna", "शास्त्रीय गुण");
 }
