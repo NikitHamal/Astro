@@ -1,69 +1,105 @@
-﻿package com.jyotish.sakha.ui.screen
+package com.jyotish.sakha.ui.screen
 
-import androidx.compose.animation.*
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material3.*
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.ChildCare
+import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.HealthAndSafety
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.TipsAndUpdates
+import androidx.compose.material.icons.outlined.Warning
+import androidx.compose.material.icons.outlined.Work
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
+import com.jyotish.sakha.core.common.StringKey
+import com.jyotish.sakha.core.common.StringKeyAnalysis
+import com.jyotish.sakha.core.common.StringKeyDosha
+import com.jyotish.sakha.core.common.StringKeyInterface
+import com.jyotish.sakha.core.common.StringKeyNative
+import com.jyotish.sakha.core.common.StringKeySaptamsa
+import com.jyotish.sakha.core.common.StringKeyUICommon
+import com.jyotish.sakha.core.common.StringKeyUIExtra
+import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.core.common.getLocalizedName
 import com.jyotish.sakha.core.model.Planet
+import com.jyotish.sakha.core.model.PlanetPosition
 import com.jyotish.sakha.core.model.VedicChart
-import com.jyotish.sakha.core.model.ZodiacSign
 import com.jyotish.sakha.data.localization.LocalLanguage
+import com.jyotish.sakha.data.localization.localized
+import com.jyotish.sakha.ephemeris.VedicAstrologyUtils
 import com.jyotish.sakha.ephemeris.varga.SaptamsaAnalyzer
-import com.jyotish.sakha.ephemeris.varga.SaptamsaAnalyzer.SaptamsaAnalysis
 import com.jyotish.sakha.ephemeris.varga.SaptamsaAnalyzer.ChildCountFactors
 import com.jyotish.sakha.ephemeris.varga.SaptamsaAnalyzer.ChildIndication
-import com.jyotish.sakha.ephemeris.varga.SaptamsaAnalyzer.FertilityAnalysis
-import com.jyotish.sakha.ephemeris.varga.SaptamsaAnalyzer.SanthanaYoga
+import com.jyotish.sakha.ephemeris.varga.SaptamsaAnalyzer.ConceptionTiming
 import com.jyotish.sakha.ephemeris.varga.SaptamsaAnalyzer.D7LagnaAnalysis
+import com.jyotish.sakha.ephemeris.varga.SaptamsaAnalyzer.FertilityAnalysis
 import com.jyotish.sakha.ephemeris.varga.SaptamsaAnalyzer.FifthHouseAnalysis
 import com.jyotish.sakha.ephemeris.varga.SaptamsaAnalyzer.JupiterAnalysis
+import com.jyotish.sakha.ephemeris.varga.SaptamsaAnalyzer.SanthanaYoga
+import com.jyotish.sakha.ephemeris.varga.SaptamsaAnalyzer.SaptamsaAnalysis
+import com.jyotish.sakha.ui.components.common.KitBadge
+import com.jyotish.sakha.ui.components.common.KitBody
+import com.jyotish.sakha.ui.components.common.KitBullet
+import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.KitCardHeader
+import com.jyotish.sakha.ui.components.common.KitDataRow
+import com.jyotish.sakha.ui.components.common.KitFieldLabel
+import com.jyotish.sakha.ui.components.common.KitIconBadge
+import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitMeter
+import com.jyotish.sakha.ui.components.common.KitNote
 import com.jyotish.sakha.ui.components.common.ModernPillTabRow
+import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
+import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.ScreenSpacing
+import com.jyotish.sakha.ui.components.common.SectionLabel
+import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
+import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
+import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
 import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import com.jyotish.sakha.core.common.StringKey
-import com.jyotish.sakha.core.common.StringKeyInterface
-import com.jyotish.sakha.core.common.StringKeySaptamsa
-import com.jyotish.sakha.core.common.StringResources
-import androidx.compose.ui.text.style.TextOverflow
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 
 /**
- * SaptamsaScreen - D7 (Saptamsa) Children/Progeny Analysis Screen
+ * Saptamsa (D7) — children and progeny.
  *
- * Displays comprehensive analysis of the D7 divisional chart for
- * children indications, fertility analysis, and Santhana Yogas.
+ * Four tabs: the D7 chart itself, the individual child indications the
+ * analyzer derives, the fertility picture, and the Santhana yogas.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,1391 +109,799 @@ fun SaptamsaScreen(
 ) {
     val language = LocalLanguage.current
     var analysis by remember { mutableStateOf<SaptamsaAnalysis?>(null) }
-    var isLoading by remember { mutableStateOf(true) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var isLoading by remember { mutableStateOf(chart != null) }
+    var failure by remember { mutableStateOf<String?>(null) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
 
-    // Calculate Saptamsa Analysis
     LaunchedEffect(chart, language) {
         if (chart == null) {
+            analysis = null
+            failure = null
             isLoading = false
-            errorMessage = StringResources.get(StringKeySaptamsa.NO_CHART_AVAILABLE, language)
             return@LaunchedEffect
         }
-
         isLoading = true
-        errorMessage = null
-
-        withContext(Dispatchers.Default) {
-            try {
-                analysis = SaptamsaAnalyzer.analyzeSaptamsa(chart, language)
-            } catch (e: Exception) {
-                errorMessage = e.message ?: StringResources.get(StringKeySaptamsa.ERROR_ANALYZING, language)
-            }
+        failure = null
+        val outcome = withContext(Dispatchers.Default) {
+            runCatching { SaptamsaAnalyzer.analyzeSaptamsa(chart, language) }
         }
+        analysis = outcome.getOrNull()
+        failure = outcome.exceptionOrNull()?.message
         isLoading = false
     }
+
+    val tabs = listOf(
+        TabItem(title = stringOf(StringKeySaptamsa.TAB_OVERVIEW, language)),
+        TabItem(title = stringOf(StringKeySaptamsa.TAB_CHILDREN, language)),
+        TabItem(title = stringOf(StringKeySaptamsa.TAB_FERTILITY, language)),
+        TabItem(title = stringOf(StringKeySaptamsa.TAB_YOGAS, language))
+    )
 
     Scaffold(
         topBar = {
             NeoVedicPageHeader(
-                title = StringResources.get(StringKeySaptamsa.TITLE, language),
-                subtitle = StringResources.get(StringKeySaptamsa.SUBTITLE, language),
+                title = stringOf(StringKeySaptamsa.TITLE, language),
+                subtitle = stringOf(StringKeySaptamsa.SUBTITLE, language),
                 onBack = onBack
             )
         },
         containerColor = AppTheme.ScreenBackground
     ) { padding ->
-        when {
-            isLoading -> LoadingStateSS(modifier = Modifier.padding(padding))
-            errorMessage != null -> ErrorStateSS(errorMessage!!, modifier = Modifier.padding(padding))
-            analysis != null -> SaptamsaContent(
-                analysis = analysis!!,
-                language = language,
-                modifier = Modifier.padding(padding)
-            )
-        }
-    }
-}
-
-@Composable
-private fun SaptamsaContent(
-    analysis: SaptamsaAnalysis,
-    language: Language,
-    modifier: Modifier = Modifier
-) {
-    var selectedTab by remember { mutableStateOf(0) }
-    val tabs = listOf(
-        StringResources.get(StringKeySaptamsa.TAB_OVERVIEW, language),
-        StringResources.get(StringKeySaptamsa.TAB_CHILDREN, language),
-        StringResources.get(StringKeySaptamsa.TAB_FERTILITY, language),
-        StringResources.get(StringKeySaptamsa.TAB_YOGAS, language)
-    )
-    val tabItems = tabs.mapIndexed { index, title ->
-        TabItem(
-            title = title,
-            accentColor = when (index) {
-                0 -> AppTheme.AccentGold
-                1 -> AppTheme.AccentTeal
-                else -> AppTheme.AccentPrimary
-            }
-        )
-    }
-
-    Column(modifier = modifier.fillMaxSize()) {
-        ModernPillTabRow(
-            tabs = tabItems,
-            selectedIndex = selectedTab,
-            onTabSelected = { selectedTab = it },
-            modifier = Modifier.padding(
-                horizontal = NeoVedicTokens.ScreenPadding,
-                vertical = NeoVedicTokens.SpaceXS
-            )
-        )
-
-        // Tab Content
-        when (selectedTab) {
-            0 -> OverviewTabSS(analysis, language)
-            1 -> ChildrenTab(analysis, language)
-            2 -> FertilityTab(analysis, language)
-            3 -> YogasTabSS(analysis, language)
-        }
-    }
-}
-
-@Composable
-private fun OverviewTabSS(
-    analysis: SaptamsaAnalysis,
-    language: Language
-) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        // Child Count Summary Card
-        item {
-            ChildCountSummaryCard(analysis.childCountEstimate, language)
-        }
-
-        // D7 Lagna Card
-        item {
-            D7LagnaCard(analysis, language)
-        }
-
-        // Fifth House Summary
-        item {
-            FifthHouseCard(analysis, language)
-        }
-
-        // Overall Interpretation
-        item {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-                color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(20.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Description,
-                            contentDescription = null,
-                            tint = AppTheme.AccentPrimary,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = StringResources.get(StringKeySaptamsa.INTERPRETATION, language),
-                            fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                            fontWeight = FontWeight.Bold,
-                            color = AppTheme.TextPrimary
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Text(
-                        text = StringResources.get(StringKeySaptamsa.RANGE, language, analysis.childCountEstimate.estimatedRange.first, analysis.childCountEstimate.estimatedRange.last) + ". " +
-                                StringResources.get(StringKeySaptamsa.SUMMARY_FERTILITY_STATUS, language, StringResources.get(analysis.fertilityAnalysis.fertilityStatus.key, language)),
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 22.sp
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ChildCountSummaryCard(
-    estimate: ChildCountFactors,
-    language: Language
-) {
-    val displayCount = estimate.estimatedRange.last
-    val countColor = when {
-        displayCount >= 3 -> AppTheme.SuccessColor
-        displayCount >= 1 -> AppTheme.AccentGold
-        else -> AppTheme.WarningColor
-    }
-
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        color = countColor.copy(alpha = 0.1f),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.ChildCare,
-                    contentDescription = null,
-                    tint = countColor,
-                    modifier = Modifier.size(32.dp)
+        val result = analysis
+        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            when {
+                isLoading -> CalculatingState(
+                    label = stringOf(StringKeySaptamsa.ANALYZING_SAPTAMSA, language),
+                    modifier = Modifier.padding(top = ScreenSpacing.SectionGap)
                 )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = StringResources.get(StringKeySaptamsa.ESTIMATED_CHILDREN, language),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                    fontWeight = FontWeight.Bold,
-                    color = AppTheme.TextPrimary
+
+                chart == null -> NeoVedicEmptyState(
+                    title = stringOf(StringKeySaptamsa.NO_CHART_AVAILABLE, language),
+                    subtitle = stringOf(StringKeyNative.LABEL_NO_CHART_SELECTED, language),
+                    icon = Icons.Outlined.ChildCare
                 )
-            }
 
-            Spacer(modifier = Modifier.height(20.dp))
+                result == null -> NeoVedicEmptyState(
+                    title = stringOf(StringKeySaptamsa.ERROR_ANALYZING, language),
+                    subtitle = failure ?: stringOf(StringKeyUICommon.NO_DATA, language),
+                    icon = Icons.Outlined.Warning
+                )
 
-            // Estimated Count Display
-            Box(
-                modifier = Modifier
-                    .size(100.dp)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.radialGradient(
-                            colors = listOf(
-                                countColor.copy(alpha = 0.3f),
-                                countColor.copy(alpha = 0.1f)
-                            )
+                else -> {
+                    ModernPillTabRow(
+                        tabs = tabs,
+                        selectedIndex = selectedTab,
+                        onTabSelected = { selectedTab = it },
+                        modifier = Modifier.padding(
+                            horizontal = NeoVedicTokens.ScreenPadding,
+                            vertical = NeoVedicTokens.SpaceXS
                         )
                     )
-                    .border(3.dp, countColor.copy(alpha = 0.5f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "$displayCount",
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S24,
-                        fontWeight = FontWeight.Bold,
-                        color = countColor
-                    )
-                    Text(
-                        text = if (displayCount == 1) StringResources.get(StringKeySaptamsa.CHILD, language) else StringResources.get(StringKeySaptamsa.CHILDREN, language),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = countColor.copy(alpha = 0.8f)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // Range indicator
-            Text(
-                text = StringResources.get(StringKeySaptamsa.RANGE, language, estimate.estimatedRange.first, estimate.estimatedRange.last),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = AppTheme.TextMuted
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Strength Indicators
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                StrengthIndicator(
-                    label = StringResources.get(StringKeySaptamsa.FIFTH_HOUSE, language),
-                    strength = estimate.fifthLordStrength,
-                    color = AppTheme.AccentGold
-                )
-                StrengthIndicator(
-                    label = StringResources.get(StringKeySaptamsa.JUPITER, language),
-                    strength = estimate.jupiterStrength,
-                    color = AppTheme.PlanetJupiter
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun StrengthIndicator(
-    label: String,
-    strength: Double,
-    color: Color
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        // Circular progress
-        Box(
-            modifier = Modifier.size(48.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator(
-                progress = { strength.toFloat().coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxSize(),
-                color = color,
-                trackColor = color.copy(alpha = 0.1f),
-                strokeWidth = 4.dp
-            )
-            Text(
-                text = "${(strength * 100).toInt()}%",
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                fontWeight = FontWeight.Bold,
-                color = color
-            )
-        }
-
-        Spacer(modifier = Modifier.height(6.dp))
-
-        Text(
-            text = label,
-            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-            color = AppTheme.TextMuted
-        )
-    }
-}
-
-@Composable
-private fun D7LagnaCard(
-    analysis: SaptamsaAnalysis,
-    language: Language
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius))
-                        .background(AppTheme.AccentPrimary.copy(alpha = 0.15f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = analysis.d7LagnaAnalysis.lagnaSign.getLocalizedName(language).take(2),
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                        fontWeight = FontWeight.Bold,
-                        color = AppTheme.AccentPrimary
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(16.dp))
-
-                Column {
-                    Text(
-                        text = StringResources.get(StringKeySaptamsa.D7_LAGNA_TITLE, language),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                    Text(
-                        text = analysis.d7LagnaAnalysis.lagnaSign.getLocalizedName(language),
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S21,
-                        fontWeight = FontWeight.Bold,
-                        color = AppTheme.TextPrimary
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-            HorizontalDivider(color = AppTheme.DividerColor)
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // D7 Lagna Lord
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column {
-                    Text(
-                        text = StringResources.get(StringKeySaptamsa.LAGNA_LORD, language),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                    Text(
-                        text = analysis.d7LagnaAnalysis.lagnaLord.getLocalizedName(language),
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        fontWeight = FontWeight.SemiBold,
-                        color = getPlanetColorSS(analysis.d7LagnaAnalysis.lagnaLord)
-                    )
-                }
-
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = StringResources.get(StringKeySaptamsa.LORD_POSITION, language),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                    Text(
-                        text = (analysis.d7LagnaAnalysis.lagnaLordPosition?.sign ?: ZodiacSign.ARIES).getLocalizedName(language),
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.TextPrimary
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun FifthHouseCard(
-    analysis: SaptamsaAnalysis,
-    language: Language
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Home,
-                    contentDescription = null,
-                    tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = StringResources.get(StringKeySaptamsa.FIFTH_HOUSE_ANALYSIS, language),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                    fontWeight = FontWeight.Bold,
-                    color = AppTheme.TextPrimary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Fifth House Sign
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                InfoItem(
-                    label = StringResources.get(StringKeySaptamsa.SIGN, language),
-                    value = analysis.fifthHouseAnalysis.fifthSign.getLocalizedName(language),
-                    color = AppTheme.AccentGold
-                )
-                InfoItem(
-                    label = StringResources.get(StringKeySaptamsa.LORD, language),
-                    value = analysis.fifthHouseAnalysis.fifthLord.getLocalizedName(language),
-                    color = getPlanetColorSS(analysis.fifthHouseAnalysis.fifthLord)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Planets in Fifth House
-            if (analysis.fifthHouseAnalysis.planetsInFifth.isNotEmpty()) {
-                Text(
-                    text = StringResources.get(StringKeySaptamsa.PLANETS_IN_FIFTH, language),
-                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextMuted
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(analysis.fifthHouseAnalysis.planetsInFifth) { position ->
-                        PlanetChip(position.planet, language)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun InfoItem(
-    label: String,
-    value: String,
-    color: Color
-) {
-    Column {
-        Text(
-            text = label,
-            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-            color = AppTheme.TextMuted
-        )
-        Text(
-            text = value,
-            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-            fontWeight = FontWeight.SemiBold,
-            color = color
-        )
-    }
-}
-
-@Composable
-private fun PlanetChip(
-    planet: Planet,
-    language: Language
-) {
-    val planetColor = getPlanetColorSS(planet)
-
-    Surface(
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        color = planetColor.copy(alpha = 0.15f)
-    ) {
-        Text(
-            text = planet.getLocalizedName(language),
-            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-            fontWeight = FontWeight.SemiBold,
-            color = planetColor,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-            maxLines = 1,
-            softWrap = false
-        )
-    }
-}
-
-@Composable
-private fun ChildrenTab(
-    analysis: SaptamsaAnalysis,
-    language: Language
-) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item {
-            SectionHeaderSS(
-                title = StringResources.get(StringKeySaptamsa.INDIVIDUAL_CHILD_INDICATIONS, language),
-                subtitle = StringResources.get(StringKeySaptamsa.CHILD_CHARACTERISTICS_DESC, language),
-                icon = Icons.Outlined.ChildCare
-            )
-        }
-
-        if (analysis.childIndications.isEmpty()) {
-            item {
-                EmptyStateSS(StringResources.get(StringKeySaptamsa.EMPTY_CHILD_INDICATIONS, language))
-            }
-        } else {
-            itemsIndexed(analysis.childIndications) { index, indication ->
-                ChildIndicationCard(
-                    childNumber = index + 1,
-                    indication = indication,
-                    language = language
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ChildIndicationCard(
-    childNumber: Int,
-    indication: ChildIndication,
-    language: Language
-) {
-    val genderColor = when (indication.gender) {
-        SaptamsaAnalyzer.ChildGender.MALE -> AppTheme.AccentPrimary
-        SaptamsaAnalyzer.ChildGender.FEMALE -> AppTheme.LifeAreaLove
-        else -> AppTheme.AccentTeal
-    }
-
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(modifier = Modifier.weight(1f, fill = false), 
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(genderColor.copy(alpha = 0.15f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "$childNumber",
-                            fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                            fontWeight = FontWeight.Bold,
-                            color = genderColor
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Column {
-                        Text(
-                            text = StringResources.get(StringKeySaptamsa.CHILD_NUMBER, language, childNumber),
-                            fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                            fontWeight = FontWeight.Bold,
-                            color = AppTheme.TextPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = StringResources.get(indication.gender.key, language),
-                            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = genderColor,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                // Strength Badge
-                Surface(
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                    color = getStrengthColor(indication.genderConfidence).copy(alpha = 0.15f)
-                ) {
-                    Text(
-                        text = "${(indication.genderConfidence * 100).toInt()}%",
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        fontWeight = FontWeight.Bold,
-                        color = getStrengthColor(indication.genderConfidence),
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-            HorizontalDivider(color = AppTheme.DividerColor)
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Significator Planet
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column {
-                    Text(
-                        text = StringResources.get(StringKeySaptamsa.SIGNIFICATOR, language),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                    Text(
-                        text = indication.indicatingPlanet.getLocalizedName(language),
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        fontWeight = FontWeight.SemiBold,
-                        color = getPlanetColorSS(indication.indicatingPlanet)
-                    )
-                }
-
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = StringResources.get(StringKeySaptamsa.RELATIONSHIP, language),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                    Text(
-                        text = StringResources.get(indication.relationshipQuality.key, language),
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.TextPrimary
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Description
-            Text(
-                text = indication.characteristics.firstOrNull()?.let { StringResources.get(it, language) } ?: StringResources.get(StringKeySaptamsa.ERROR_NO_SPECIFIC_DESC, language),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = AppTheme.TextSecondary,
-                lineHeight = 18.sp
-            )
-
-            // Characteristics
-            if (indication.characteristics.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = StringResources.get(StringKeySaptamsa.CHARACTERISTICS_LABEL, language),
-                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextMuted
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    items(indication.characteristics) { trait ->
-                        Surface(
-                            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                            color = AppTheme.ChipBackground
+                    // Each tab owns its scroll position; sharing one would
+                    // carry an offset from a long tab into a short one.
+                    key(selectedTab) {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = screenContentPadding(),
+                            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
                         ) {
-                            Text(
-                                text = StringResources.get(trait, language),
-                                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                color = AppTheme.TextSecondary,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                maxLines = 1,
-                                softWrap = false
-                            )
+                            when (selectedTab) {
+                                0 -> overviewItems(result)
+                                1 -> childrenItems(result.childIndications)
+                                2 -> fertilityItems(result.fertilityAnalysis)
+                                else -> yogaItems(result.santhanaYogas, result.challengingYogas)
+                            }
                         }
                     }
                 }
             }
-
-            if (indication.timingIndicators.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(8.dp))
-                SectionHeaderSS(
-                    title = StringResources.get(StringKeySaptamsa.TIMING_INDICATORS, language),
-                    subtitle = StringResources.get(StringKeySaptamsa.TIMING_SUBTITLE, language),
-                    icon = Icons.Outlined.CalendarMonth
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                indication.timingIndicators.forEach { timing ->
-                    Text(
-                        text = "\u2022 $timing",
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextSecondary,
-                        modifier = Modifier.padding(start = 8.dp, top = 2.dp)
-                    )
-                }
-            }
-
-            if (indication.careerIndications.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(8.dp))
-                SectionHeaderSS(
-                    title = StringResources.get(StringKeySaptamsa.CAREER_INDICATIONS, language),
-                    subtitle = StringResources.get(StringKeySaptamsa.CAREER_SUBTITLE, language),
-                    icon = Icons.Outlined.Work
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                indication.careerIndications.forEach { career ->
-                    Text(
-                        text = "\u2022 ${StringResources.get(career, language)}",
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextSecondary,
-                        modifier = Modifier.padding(start = 8.dp, top = 2.dp)
-                    )
-                }
-            }
-
-            if (indication.healthIndications.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(8.dp))
-                SectionHeaderSS(
-                    title = StringResources.get(StringKeySaptamsa.HEALTH_INDICATIONS, language),
-                    subtitle = StringResources.get(StringKeySaptamsa.HEALTH_SUBTITLE, language),
-                    icon = Icons.Outlined.FavoriteBorder
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                indication.healthIndications.forEach { health ->
-                    Text(
-                        text = "\u2022 ${StringResources.get(health, language)}",
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextSecondary,
-                        modifier = Modifier.padding(start = 8.dp, top = 2.dp)
-                    )
-                }
-            }
         }
     }
 }
 
+// ---------------------------------------------------------------- helpers
+
+private fun stringOf(key: StringKeyInterface, language: Language): String =
+    StringResources.get(key, language)
+
+/** Analyzer strengths arrive on a 0..100 scale; scores arrive on 0..1. */
+private fun fractionOf(value: Double, outOf: Double): Float =
+    (value / outOf).toFloat().coerceIn(0f, 1f)
+
 @Composable
-private fun FertilityTab(
-    analysis: SaptamsaAnalysis,
-    language: Language
-) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item {
-            SectionHeaderSS(
-                title = StringResources.get(StringKeySaptamsa.FERTILITY_ANALYSIS, language),
-                subtitle = StringResources.get(StringKeySaptamsa.FERTILITY_SUBTITLE, language),
-                icon = Icons.Outlined.FavoriteBorder
-            )
-        }
+private fun percentOf(fraction: Float): String =
+    (fraction * 100f).roundToInt().localized() + "%"
 
-        // Fertility Overview Card
-        item {
-            FertilityOverviewCard(analysis.fertilityAnalysis, language)
-        }
-
-        // Favorable Periods
-        if (analysis.fertilityAnalysis.timingForConception.isNotEmpty()) {
-            item {
-                Text(
-                    text = StringResources.get(StringKeySaptamsa.FAVORABLE_PERIODS, language),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.Bold,
-                    color = AppTheme.TextPrimary
-                )
-            }
-
-            items(analysis.fertilityAnalysis.timingForConception) { period ->
-                FavorablePeriodCard(period.toString())
-            }
-        }
-
-        // Recommendations
-        if (analysis.fertilityAnalysis.remedies.isNotEmpty()) {
-            item {
-                RecommendationsCard(analysis.fertilityAnalysis.remedies.map { StringResources.get(it, language) }, language)
-            }
-        }
-    }
+@Composable
+private fun toneForFraction(fraction: Float): Color = when {
+    fraction >= 0.7f -> AppTheme.SuccessColor
+    fraction >= 0.4f -> AppTheme.AccentGold
+    else -> AppTheme.WarningColor
 }
 
 @Composable
-private fun FertilityOverviewCard(
-    fertility: FertilityAnalysis,
-    language: Language
-) {
-    val overallColor = when {
-        fertility.overallScore >= 0.7 -> AppTheme.SuccessColor
-        fertility.overallScore >= 0.4 -> AppTheme.AccentGold
-        else -> AppTheme.WarningColor
+private fun dignityLabel(dignity: VedicAstrologyUtils.PlanetaryDignity?, language: Language): String {
+    val key: StringKeyInterface = when (dignity) {
+        VedicAstrologyUtils.PlanetaryDignity.EXALTED -> StringKeyUICommon.EXALTED
+        VedicAstrologyUtils.PlanetaryDignity.MOOLATRIKONA -> StringKeyUICommon.MOOLATRIKONA
+        VedicAstrologyUtils.PlanetaryDignity.OWN_SIGN -> StringKeyUICommon.OWN_SIGN
+        VedicAstrologyUtils.PlanetaryDignity.FRIEND_SIGN -> StringKeyUICommon.FRIEND_SIGN
+        VedicAstrologyUtils.PlanetaryDignity.NEUTRAL_SIGN -> StringKeyUICommon.NEUTRAL_SIGN
+        VedicAstrologyUtils.PlanetaryDignity.ENEMY_SIGN -> StringKeyUICommon.ENEMY_SIGN
+        VedicAstrologyUtils.PlanetaryDignity.DEBILITATED -> StringKeyUICommon.DEBILITATED
+        null -> StringKeyUICommon.NO_DATA
     }
-
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        color = overallColor.copy(alpha = 0.1f),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f, fill = false)) {
-                    Text(
-                        text = StringResources.get(StringKeySaptamsa.OVERALL_FERTILITY_SCORE, language),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = StringResources.get(fertility.fertilityStatus.key, language),
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S19,
-                        fontWeight = FontWeight.Bold,
-                        color = overallColor
-                    )
-                }
-
-                Box(
-                    modifier = Modifier
-                        .size(80.dp)
-                        .clip(CircleShape)
-                        .background(overallColor.copy(alpha = 0.15f))
-                        .border(2.dp, overallColor.copy(alpha = 0.5f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "${(fertility.overallScore * 100).toInt()}%",
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S21,
-                        fontWeight = FontWeight.Bold,
-                        color = overallColor
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-            HorizontalDivider(color = overallColor.copy(alpha = 0.2f))
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // Factor Breakdown
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                FertilityFactorItem(
-                    label = StringResources.get(StringKeySaptamsa.FIFTH_HOUSE, language),
-                    score = fertility.fifthHouseScore,
-                    icon = Icons.Outlined.Home
-                )
-                FertilityFactorItem(
-                    label = StringResources.get(StringKeySaptamsa.JUPITER, language),
-                    score = fertility.jupiterScore,
-                    icon = Icons.Outlined.Stars
-                )
-                FertilityFactorItem(
-                    label = StringResources.get(StringKey.PLANET_MOON, language),
-                    score = fertility.moonScore,
-                    icon = Icons.Outlined.NightsStay
-                )
-            }
-        }
-    }
+    return stringOf(key, language)
 }
 
 @Composable
-private fun FertilityFactorItem(
+private fun planetList(planets: List<Planet>, language: Language): String {
+    if (planets.isEmpty()) return stringOf(StringKeyUICommon.NO_DATA, language)
+    return planets.joinToString(", ") { it.getLocalizedName(language) }
+}
+
+@Composable
+private fun positionList(positions: List<PlanetPosition>, language: Language): String =
+    planetList(positions.map { it.planet }, language)
+
+/**
+ * A labelled meter. The number sits beside the label on its own line so it
+ * can never be typeset inside the bar or clipped by it.
+ */
+@Composable
+private fun MeterRow(
     label: String,
-    score: Double,
-    icon: ImageVector
+    fraction: Float,
+    color: Color,
+    modifier: Modifier = Modifier
 ) {
-    val scoreColor = when {
-        score >= 0.7 -> AppTheme.SuccessColor
-        score >= 0.4 -> AppTheme.AccentGold
-        else -> AppTheme.WarningColor
-    }
-
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = scoreColor,
-            modifier = Modifier.size(24.dp)
-        )
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = label,
-            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-            color = AppTheme.TextMuted
-        )
-        Text(
-            text = "${(score * 100).toInt()}%",
-            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-            fontWeight = FontWeight.Bold,
-            color = scoreColor
-        )
-    }
-}
-
-@Composable
-private fun FavorablePeriodCard(
-    period: String
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = Icons.Outlined.CalendarMonth,
-                contentDescription = null,
-                tint = AppTheme.SuccessColor,
-                modifier = Modifier.size(24.dp)
-            )
-            Spacer(modifier = Modifier.width(12.dp))
+            KitFieldLabel(text = label, modifier = Modifier.weight(1f))
             Text(
-                text = period,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                color = AppTheme.TextPrimary
+                text = percentOf(fraction),
+                fontFamily = SpaceGroteskFamily,
+                fontSize = NeoVedicFontSizes.S13,
+                fontWeight = FontWeight.Bold,
+                color = color,
+                textAlign = TextAlign.End
             )
         }
+        KitMeter(fraction = fraction, color = color)
     }
 }
 
+/** A titled list of bullets, emitted as its own card so nothing nests. */
 @Composable
-private fun RecommendationsCard(
-    recommendations: List<String>,
-    language: Language
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Lightbulb,
-                    contentDescription = null,
-                    tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = StringResources.get(StringKeySaptamsa.RECOMMENDATIONS, language),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                    fontWeight = FontWeight.Bold,
-                    color = AppTheme.TextPrimary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            recommendations.forEach { rec ->
-                Row(
-                    modifier = Modifier.padding(bottom = 8.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .padding(top = 6.dp)
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(AppTheme.AccentGold)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = rec,
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 20.sp
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun YogasTabSS(
-    analysis: SaptamsaAnalysis,
-    language: Language
-) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        // Santhana Yogas (Positive)
-        item {
-            SectionHeaderSS(
-                title = StringResources.get(StringKeySaptamsa.SANTHANA_YOGAS, language),
-                subtitle = StringResources.get(StringKeySaptamsa.SANTHANA_YOGAS_SUBTITLE, language),
-                icon = Icons.Outlined.Stars
-            )
-        }
-
-        if (analysis.santhanaYogas.isEmpty()) {
-            item {
-                EmptyStateSS(StringResources.get(StringKeySaptamsa.EMPTY_SANTHANA_YOGAS, language))
-            }
-        } else {
-            items(analysis.santhanaYogas) { yoga ->
-                SanthanaYogaCard(yoga, isPositive = true, language = language)
-            }
-        }
-
-        // Challenging Yogas
-        if (analysis.challengingYogas.isNotEmpty()) {
-            item {
-                Spacer(modifier = Modifier.height(8.dp))
-                SectionHeaderSS(
-                    title = StringResources.get(StringKeySaptamsa.CHALLENGING_YOGAS, language),
-                    subtitle = StringResources.get(StringKeySaptamsa.CHALLENGING_YOGAS_SUBTITLE, language),
-                    icon = Icons.Outlined.Warning
-                )
-            }
-
-            items(analysis.challengingYogas) { challenge ->
-                Surface(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                    color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-                    Text(
-                        text = StringResources.get(challenge, language),
-                        modifier = Modifier.padding(16.dp),
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        color = AppTheme.TextSecondary
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SanthanaYogaCard(
-    yoga: SanthanaYoga,
-    isPositive: Boolean,
-    language: Language
-) {
-    val yogaColor = if (isPositive)
-        AppTheme.SuccessColor
-    else
-        AppTheme.WarningColor
-
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(modifier = Modifier.weight(1f, fill = false), 
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius))
-                            .background(yogaColor.copy(alpha = 0.15f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = if (isPositive)
-                                Icons.Outlined.Stars
-                            else
-                                Icons.Outlined.Warning,
-                            contentDescription = null,
-                            tint = yogaColor,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Column {
-                        Text(
-                            text = StringResources.get(yoga.nameKey, language),
-                            fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                            fontWeight = FontWeight.Bold,
-                            color = AppTheme.TextPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = StringResources.get(StringKeySaptamsa.YOGA_STRENGTH, language, (yoga.strength * 100).toInt()),
-                            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = AppTheme.TextMuted,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                Surface(
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                    color = yogaColor.copy(alpha = 0.15f)
-                ) {
-                    Text(
-                        text = if (isPositive) StringResources.get(StringKeySaptamsa.YOGA_POSITIVE, language) else StringResources.get(StringKeySaptamsa.YOGA_CAUTION, language),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        fontWeight = FontWeight.SemiBold,
-                        color = yogaColor,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                text = StringResources.get(yoga.effectKey, language),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = AppTheme.TextSecondary,
-                lineHeight = 18.sp
-            )
-        }
-    }
-}
-
-@Composable
-private fun SectionHeaderSS(
+private fun BulletCard(
     title: String,
-    subtitle: String,
-    icon: ImageVector
+    lines: List<String>,
+    icon: ImageVector,
+    tone: Color
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        color = AppTheme.AccentPrimary.copy(alpha = 0.1f),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = AppTheme.AccentPrimary,
-                modifier = Modifier.size(28.dp)
+    KitCard {
+        KitCardHeader(
+            title = title,
+            badge = { KitIconBadge(icon = icon, color = tone) }
+        )
+        KitInnerDivider()
+        lines.forEach { line ->
+            KitBullet(text = line, markerColor = tone)
+        }
+    }
+}
+
+@Composable
+private fun genderTone(gender: SaptamsaAnalyzer.ChildGender): Color = when (gender) {
+    SaptamsaAnalyzer.ChildGender.MALE -> AppTheme.AccentTeal
+    SaptamsaAnalyzer.ChildGender.FEMALE -> AppTheme.LifeAreaLove
+    else -> AppTheme.TextMuted
+}
+
+@Composable
+private fun relationshipTone(quality: SaptamsaAnalyzer.RelationshipQuality): Color = when (quality) {
+    SaptamsaAnalyzer.RelationshipQuality.EXCELLENT -> AppTheme.SuccessColor
+    SaptamsaAnalyzer.RelationshipQuality.GOOD -> AppTheme.SuccessColor
+    SaptamsaAnalyzer.RelationshipQuality.MODERATE -> AppTheme.AccentGold
+    SaptamsaAnalyzer.RelationshipQuality.CHALLENGING -> AppTheme.WarningColor
+    else -> AppTheme.ErrorColor
+}
+
+// ---------------------------------------------------------------- overview
+
+private fun LazyListScope.overviewItems(analysis: SaptamsaAnalysis) {
+    item(key = "ov-estimate-label") {
+        SectionLabel(title = stringOf(StringKeySaptamsa.ESTIMATED_CHILDREN, LocalLanguage.current))
+    }
+    item(key = "ov-estimate") {
+        ChildCountCard(estimate = analysis.childCountEstimate, overallScore = analysis.overallScore)
+    }
+    item(key = "ov-chart-label") {
+        SectionLabel(title = stringOf(StringKeySaptamsa.TITLE, LocalLanguage.current))
+    }
+    item(key = "ov-lagna") { D7LagnaCard(lagna = analysis.d7LagnaAnalysis) }
+    item(key = "ov-fifth") { FifthHouseCard(fifth = analysis.fifthHouseAnalysis) }
+    item(key = "ov-jupiter") { JupiterCard(jupiter = analysis.jupiterAnalysis) }
+
+    if (analysis.keyInsights.isNotEmpty()) {
+        item(key = "ov-insights-label") {
+            SectionLabel(
+                title = stringOf(StringKeyDosha.KEY_INSIGHTS, LocalLanguage.current),
+                count = analysis.keyInsights.size
             )
-            Spacer(modifier = Modifier.width(12.dp))
-            Column {
-                Text(
-                    text = title,
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                    fontWeight = FontWeight.Bold,
-                    color = AppTheme.TextPrimary
+        }
+        item(key = "ov-insights") {
+            BulletCard(
+                title = stringOf(StringKeyDosha.KEY_INSIGHTS, LocalLanguage.current),
+                lines = analysis.keyInsights,
+                icon = Icons.Outlined.Star,
+                tone = AppTheme.AccentGold
+            )
+        }
+    }
+    if (analysis.recommendations.isNotEmpty()) {
+        item(key = "ov-recs") {
+            BulletCard(
+                title = stringOf(StringKeySaptamsa.RECOMMENDATIONS, LocalLanguage.current),
+                lines = analysis.recommendations,
+                icon = Icons.Outlined.TipsAndUpdates,
+                tone = AppTheme.AccentTeal
+            )
+        }
+    }
+}
+
+@Composable
+private fun ChildCountCard(estimate: ChildCountFactors, overallScore: Double) {
+    val language = LocalLanguage.current
+    val range = StringResources.get(
+        StringKeyUIExtra.SAP_RANGE,
+        language,
+        estimate.estimatedRange.first.localized(),
+        estimate.estimatedRange.last.localized()
+    )
+    val unitKey: StringKeyInterface =
+        if (estimate.estimatedRange.last == 1) StringKeySaptamsa.CHILD else StringKeySaptamsa.CHILDREN
+    val fifthFraction = fractionOf(estimate.fifthLordStrength, 100.0)
+    val jupiterFraction = fractionOf(estimate.jupiterStrength, 100.0)
+    val overallFraction = fractionOf(overallScore, 100.0)
+
+    KitCard {
+        KitCardHeader(
+            title = range + " " + stringOf(unitKey, language),
+            meta = stringOf(StringKeySaptamsa.ESTIMATED_CHILDREN, language),
+            badge = { KitIconBadge(icon = Icons.Outlined.ChildCare, color = AppTheme.AccentGold) }
+        )
+        KitInnerDivider()
+        KitFieldLabel(text = stringOf(StringKeyUIExtra.SAP_COUNT_FACTORS, language))
+        KitDataRow(
+            label = stringOf(StringKeyUIExtra.SAP_PLANETS_IN_FIFTH_COUNT, language),
+            value = estimate.fifthHousePlanets.localized()
+        )
+        KitDataRow(
+            label = stringOf(StringKeyUIExtra.SAP_BENEFIC_INFLUENCE, language),
+            value = estimate.beneficInfluence.localized()
+        )
+        KitDataRow(
+            label = stringOf(StringKeyUIExtra.SAP_MALEFIC_INFLUENCE, language),
+            value = estimate.maleficInfluence.localized()
+        )
+        MeterRow(
+            label = stringOf(StringKeyUIExtra.SAP_FIFTH_LORD_STRENGTH, language),
+            fraction = fifthFraction,
+            color = toneForFraction(fifthFraction)
+        )
+        MeterRow(
+            label = stringOf(StringKeyUIExtra.SAP_JUPITER_STRENGTH, language),
+            fraction = jupiterFraction,
+            color = toneForFraction(jupiterFraction)
+        )
+        MeterRow(
+            label = stringOf(StringKeyUIExtra.SAP_OVERALL_PROGENY, language),
+            fraction = overallFraction,
+            color = toneForFraction(overallFraction)
+        )
+        estimate.modifyingFactors.forEach { factor ->
+            KitBullet(text = stringOf(factor, language), markerColor = AppTheme.TextMuted)
+        }
+        KitNote(text = stringOf(StringKeyUIExtra.SAP_ESTIMATE_NOTE, language), icon = Icons.Outlined.Info)
+    }
+}
+
+@Composable
+private fun D7LagnaCard(lagna: D7LagnaAnalysis) {
+    val language = LocalLanguage.current
+    KitCard {
+        KitCardHeader(
+            title = lagna.lagnaSign.getLocalizedName(language),
+            meta = stringOf(StringKeySaptamsa.D7_LAGNA_TITLE, language),
+            badge = { KitIconBadge(icon = Icons.Outlined.Public, color = AppTheme.AccentPrimary) }
+        )
+        KitInnerDivider()
+        KitDataRow(
+            label = stringOf(StringKeySaptamsa.LAGNA_LORD, language),
+            value = lagna.lagnaLord.getLocalizedName(language)
+        )
+        val lordPosition = lagna.lagnaLordPosition
+        if (lordPosition != null) {
+            KitDataRow(
+                label = stringOf(StringKeySaptamsa.LORD_POSITION, language),
+                value = lordPosition.sign.getLocalizedName(language)
+            )
+            KitDataRow(
+                label = stringOf(StringKeyUIExtra.SAP_LORD_HOUSE, language),
+                value = lordPosition.house.localized()
+            )
+        }
+        KitDataRow(
+            label = stringOf(StringKeyAnalysis.DIALOG_DIGNITY, language),
+            value = dignityLabel(lagna.lagnaLordDignity, language)
+        )
+        if (lagna.planetsInLagna.isNotEmpty()) {
+            KitDataRow(
+                label = stringOf(StringKeyUIExtra.SAP_PLANETS_IN_LAGNA, language),
+                value = positionList(lagna.planetsInLagna, language)
+            )
+        }
+        if (lagna.interpretation.isNotBlank()) {
+            KitBody(text = lagna.interpretation)
+        }
+        KitNote(
+            text = stringOf(StringKeyUIExtra.SAP_APPROACH, language) + ": " +
+                stringOf(lagna.approachToChildren, language),
+            icon = Icons.Outlined.Favorite,
+            tone = AppTheme.LifeAreaLove
+        )
+    }
+}
+
+@Composable
+private fun FifthHouseCard(fifth: FifthHouseAnalysis) {
+    val language = LocalLanguage.current
+    KitCard {
+        KitCardHeader(
+            title = fifth.fifthSign.getLocalizedName(language),
+            meta = stringOf(StringKeySaptamsa.FIFTH_HOUSE_ANALYSIS, language),
+            badge = { KitIconBadge(icon = Icons.Outlined.ChildCare, color = AppTheme.AccentGold) }
+        )
+        KitInnerDivider()
+        KitDataRow(
+            label = stringOf(StringKeySaptamsa.LORD, language),
+            value = fifth.fifthLord.getLocalizedName(language)
+        )
+        val lordPosition = fifth.fifthLordPosition
+        if (lordPosition != null) {
+            KitDataRow(
+                label = stringOf(StringKeySaptamsa.LORD_POSITION, language),
+                value = lordPosition.sign.getLocalizedName(language)
+            )
+            KitDataRow(
+                label = stringOf(StringKeyUIExtra.SAP_LORD_HOUSE, language),
+                value = lordPosition.house.localized()
+            )
+        }
+        KitDataRow(
+            label = stringOf(StringKeyAnalysis.DIALOG_DIGNITY, language),
+            value = dignityLabel(fifth.fifthLordDignity, language)
+        )
+        if (fifth.planetsInFifth.isNotEmpty()) {
+            KitDataRow(
+                label = stringOf(StringKeySaptamsa.PLANETS_IN_FIFTH, language),
+                value = positionList(fifth.planetsInFifth, language)
+            )
+        }
+        if (fifth.aspectsOnFifth.isNotEmpty()) {
+            KitDataRow(
+                label = stringOf(StringKeyUIExtra.SAP_ASPECTS_ON_FIFTH, language),
+                value = planetList(fifth.aspectsOnFifth, language)
+            )
+        }
+        if (fifth.interpretation.isNotBlank()) {
+            KitBody(text = fifth.interpretation)
+        }
+    }
+}
+
+@Composable
+private fun JupiterCard(jupiter: JupiterAnalysis) {
+    val language = LocalLanguage.current
+    val fraction = fractionOf(jupiter.strength, 100.0)
+    KitCard {
+        KitCardHeader(
+            title = stringOf(StringKeyUIExtra.SAP_PUTRAKARAKA, language),
+            meta = stringOf(StringKeyUIExtra.SAP_JUPITER_SUBTITLE, language),
+            badge = { KitIconBadge(icon = Icons.Outlined.Star, color = AppTheme.PlanetJupiter) }
+        )
+        KitInnerDivider()
+        val position = jupiter.position
+        if (position != null) {
+            KitDataRow(
+                label = stringOf(StringKeyUICommon.SIGN, language),
+                value = position.sign.getLocalizedName(language)
+            )
+        }
+        KitDataRow(
+            label = stringOf(StringKeyUICommon.HOUSE, language),
+            value = jupiter.house.localized()
+        )
+        KitDataRow(
+            label = stringOf(StringKeyAnalysis.DIALOG_DIGNITY, language),
+            value = dignityLabel(jupiter.dignity, language)
+        )
+        KitDataRow(
+            label = stringOf(StringKey.PLANET_RETROGRADE, language),
+            value = stringOf(
+                if (jupiter.isRetrograde) StringKeyUICommon.YES else StringKeyUICommon.NO,
+                language
+            )
+        )
+        KitDataRow(
+            label = stringOf(StringKeyAnalysis.CHART_LEGEND_COMBUST, language),
+            value = stringOf(
+                if (jupiter.isCombust) StringKeyUICommon.YES else StringKeyUICommon.NO,
+                language
+            ),
+            valueColor = if (jupiter.isCombust) AppTheme.WarningColor else AppTheme.TextPrimary
+        )
+        if (jupiter.aspects.isNotEmpty()) {
+            KitDataRow(
+                label = stringOf(StringKey.TAB_ASPECTS, language),
+                value = planetList(jupiter.aspects, language)
+            )
+        }
+        MeterRow(
+            label = stringOf(StringKeyUICommon.STRENGTH, language),
+            fraction = fraction,
+            color = toneForFraction(fraction)
+        )
+        if (jupiter.interpretation.isNotBlank()) {
+            KitBody(text = jupiter.interpretation)
+        }
+    }
+}
+
+// ---------------------------------------------------------------- children
+
+private fun LazyListScope.childrenItems(indications: List<ChildIndication>) {
+    item(key = "ch-label") {
+        SectionLabel(
+            title = stringOf(StringKeySaptamsa.INDIVIDUAL_CHILD_INDICATIONS, LocalLanguage.current),
+            count = indications.size
+        )
+    }
+    if (indications.isEmpty()) {
+        item(key = "ch-empty") {
+            val language = LocalLanguage.current
+            KitCard {
+                KitNote(
+                    text = stringOf(StringKeySaptamsa.EMPTY_CHILD_INDICATIONS, language),
+                    icon = Icons.Outlined.Info
                 )
-                Text(
-                    text = subtitle,
-                    fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextSecondary
+            }
+        }
+        return
+    }
+    item(key = "ch-intro") {
+        val language = LocalLanguage.current
+        KitCard {
+            KitBody(text = stringOf(StringKeySaptamsa.CHILD_CHARACTERISTICS_DESC, language))
+        }
+    }
+    itemsIndexed(
+        items = indications,
+        key = { index, indication -> "ch-" + index + "-" + indication.indicatingPlanet.name }
+    ) { index, indication ->
+        ChildCard(indication = indication, fallbackOrder = index + 1)
+    }
+}
+
+@Composable
+private fun ChildCard(indication: ChildIndication, fallbackOrder: Int) {
+    val language = LocalLanguage.current
+    val order = if (indication.orderNumber > 0) indication.orderNumber else fallbackOrder
+    val tone = genderTone(indication.gender)
+    val qualityTone = relationshipTone(indication.relationshipQuality)
+    val confidence = indication.genderConfidence.toFloat().coerceIn(0f, 1f)
+
+    KitCard {
+        KitCardHeader(
+            title = StringResources.get(StringKeySaptamsa.CHILD_NUMBER, language, order),
+            meta = stringOf(indication.gender.key, language),
+            badge = { KitBadge(text = order.localized(), color = tone) },
+            status = {
+                StatusLine(
+                    label = stringOf(indication.relationshipQuality.key, language),
+                    color = qualityTone
+                )
+            }
+        )
+        KitInnerDivider()
+        KitDataRow(
+            label = stringOf(StringKeySaptamsa.SIGNIFICATOR, language),
+            value = indication.indicatingPlanet.getLocalizedName(language)
+        )
+        KitDataRow(
+            label = stringOf(StringKeyUIExtra.SAP_BIRTH_ORDER, language),
+            value = order.localized()
+        )
+        MeterRow(
+            label = stringOf(StringKeyUIExtra.SAP_CONFIDENCE, language),
+            fraction = confidence,
+            color = tone
+        )
+        MeterRow(
+            label = stringOf(StringKeySaptamsa.RELATIONSHIP, language),
+            fraction = fractionOf(indication.relationshipQuality.score.toDouble(), 100.0),
+            color = qualityTone
+        )
+        if (indication.characteristics.isNotEmpty()) {
+            KitInnerDivider()
+            KitFieldLabel(text = stringOf(StringKeyUICommon.CHARACTERISTICS, language))
+            indication.characteristics.forEach { trait ->
+                KitBullet(text = stringOf(trait, language), markerColor = tone)
+            }
+        }
+        if (indication.timingIndicators.isNotEmpty()) {
+            KitInnerDivider()
+            KitFieldLabel(text = stringOf(StringKeySaptamsa.TIMING_INDICATORS, language))
+            indication.timingIndicators.forEach { timing ->
+                KitBullet(text = timing, icon = Icons.Outlined.Schedule, markerColor = AppTheme.TextMuted)
+            }
+        }
+        if (indication.careerIndications.isNotEmpty()) {
+            KitInnerDivider()
+            KitFieldLabel(text = stringOf(StringKeySaptamsa.CAREER_INDICATIONS, language))
+            indication.careerIndications.forEach { career ->
+                KitBullet(
+                    text = stringOf(career, language),
+                    icon = Icons.Outlined.Work,
+                    markerColor = AppTheme.AccentTeal
+                )
+            }
+        }
+        if (indication.healthIndications.isNotEmpty()) {
+            KitInnerDivider()
+            KitFieldLabel(text = stringOf(StringKeySaptamsa.HEALTH_INDICATIONS, language))
+            indication.healthIndications.forEach { health ->
+                KitBullet(
+                    text = stringOf(health, language),
+                    icon = Icons.Outlined.HealthAndSafety,
+                    markerColor = AppTheme.AccentGold
                 )
             }
         }
     }
 }
 
-@Composable
-private fun EmptyStateSS(message: String) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Info,
-                contentDescription = null,
-                tint = AppTheme.TextMuted,
-                modifier = Modifier.size(48.dp)
+// --------------------------------------------------------------- fertility
+
+private fun LazyListScope.fertilityItems(fertility: FertilityAnalysis) {
+    item(key = "fe-label") {
+        SectionLabel(title = stringOf(StringKeySaptamsa.FERTILITY_ANALYSIS, LocalLanguage.current))
+    }
+    item(key = "fe-overview") { FertilityCard(fertility = fertility) }
+
+    if (fertility.supportingFactors.isNotEmpty()) {
+        item(key = "fe-support") {
+            val language = LocalLanguage.current
+            BulletCard(
+                title = stringOf(StringKeyUIExtra.SAP_SUPPORTING_FACTORS, language),
+                lines = fertility.supportingFactors.map { stringOf(it, language) },
+                icon = Icons.Outlined.Star,
+                tone = AppTheme.SuccessColor
             )
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = message,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                color = AppTheme.TextMuted,
-                textAlign = TextAlign.Center
+        }
+    }
+    if (fertility.challengingFactors.isNotEmpty()) {
+        item(key = "fe-challenge") {
+            val language = LocalLanguage.current
+            BulletCard(
+                title = stringOf(StringKeyUIExtra.SAP_CHALLENGING_FACTORS, language),
+                lines = fertility.challengingFactors.map { stringOf(it, language) },
+                icon = Icons.Outlined.Warning,
+                tone = AppTheme.WarningColor
+            )
+        }
+    }
+
+    item(key = "fe-periods-label") {
+        SectionLabel(
+            title = stringOf(StringKeySaptamsa.FAVORABLE_PERIODS, LocalLanguage.current),
+            count = fertility.timingForConception.size
+        )
+    }
+    if (fertility.timingForConception.isEmpty()) {
+        item(key = "fe-periods-empty") {
+            KitCard {
+                KitNote(
+                    text = stringOf(StringKeyUIExtra.SAP_NO_PERIODS, LocalLanguage.current),
+                    icon = Icons.Outlined.Info
+                )
+            }
+        }
+    } else {
+        items(
+            items = fertility.timingForConception,
+            key = { timing -> "fe-period-" + timing.dashaLord.name }
+        ) { timing ->
+            ConceptionCard(timing = timing)
+        }
+    }
+
+    if (fertility.remedies.isNotEmpty()) {
+        item(key = "fe-remedies") {
+            val language = LocalLanguage.current
+            BulletCard(
+                title = stringOf(StringKeySaptamsa.RECOMMENDATIONS, language),
+                lines = fertility.remedies.map { stringOf(it, language) },
+                icon = Icons.Outlined.TipsAndUpdates,
+                tone = AppTheme.AccentTeal
+            )
+        }
+    }
+    item(key = "fe-note") {
+        KitCard {
+            KitNote(
+                text = stringOf(StringKeyUIExtra.SAP_FERTILITY_NOTE, LocalLanguage.current),
+                icon = Icons.Outlined.Info
             )
         }
     }
 }
 
 @Composable
-private fun LoadingStateSS(modifier: Modifier = Modifier) {
+private fun FertilityCard(fertility: FertilityAnalysis) {
     val language = LocalLanguage.current
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        CalculatingState(label = StringResources.get(StringKeySaptamsa.ANALYZING_SAPTAMSA, language))
+    val overall = fertility.overallScore.toFloat().coerceIn(0f, 1f)
+    val tone = toneForFraction(overall)
+    KitCard {
+        KitCardHeader(
+            title = stringOf(fertility.fertilityStatus.key, language),
+            meta = stringOf(StringKeySaptamsa.OVERALL_FERTILITY_SCORE, language),
+            badge = { KitIconBadge(icon = Icons.Outlined.Favorite, color = tone) }
+        )
+        KitInnerDivider()
+        MeterRow(
+            label = stringOf(StringKeySaptamsa.OVERALL_FERTILITY_SCORE, language),
+            fraction = overall,
+            color = tone
+        )
+        val fifth = fertility.fifthHouseScore.toFloat().coerceIn(0f, 1f)
+        MeterRow(
+            label = stringOf(StringKeySaptamsa.FIFTH_HOUSE, language),
+            fraction = fifth,
+            color = toneForFraction(fifth)
+        )
+        val jupiter = fertility.jupiterScore.toFloat().coerceIn(0f, 1f)
+        MeterRow(
+            label = stringOf(StringKeySaptamsa.JUPITER, language),
+            fraction = jupiter,
+            color = toneForFraction(jupiter)
+        )
+        val moon = fertility.moonScore.toFloat().coerceIn(0f, 1f)
+        MeterRow(
+            label = stringOf(StringKey.PLANET_MOON, language),
+            fraction = moon,
+            color = toneForFraction(moon)
+        )
+        KitBody(text = stringOf(StringKeySaptamsa.FERTILITY_SUBTITLE, language))
     }
 }
 
 @Composable
-private fun ErrorStateSS(message: String, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(32.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Error,
-                contentDescription = null,
-                tint = AppTheme.ErrorColor,
-                modifier = Modifier.size(48.dp)
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = message,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                color = AppTheme.TextMuted,
-                textAlign = TextAlign.Center
-            )
+private fun ConceptionCard(timing: ConceptionTiming) {
+    val language = LocalLanguage.current
+    val fraction = timing.favorabilityScore.toFloat().coerceIn(0f, 1f)
+    val tone = toneForFraction(fraction)
+    KitCard {
+        KitCardHeader(
+            title = timing.dashaLord.getLocalizedName(language),
+            meta = stringOf(StringKeyUIExtra.SAP_DASHA_PERIOD, language),
+            badge = { KitIconBadge(icon = Icons.Outlined.CalendarMonth, color = tone) }
+        )
+        KitInnerDivider()
+        MeterRow(
+            label = stringOf(StringKeyUIExtra.SAP_FAVOURABILITY, language),
+            fraction = fraction,
+            color = tone
+        )
+        if (timing.recommendation.isNotBlank()) {
+            KitBody(text = timing.recommendation)
+        }
+    }
+}
+
+// ------------------------------------------------------------------- yogas
+
+private fun LazyListScope.yogaItems(
+    yogas: List<SanthanaYoga>,
+    challenges: List<StringKeyInterface>
+) {
+    item(key = "yo-label") {
+        SectionLabel(
+            title = stringOf(StringKeySaptamsa.SANTHANA_YOGAS, LocalLanguage.current),
+            count = yogas.size
+        )
+    }
+    if (yogas.isEmpty()) {
+        item(key = "yo-empty") {
+            KitCard {
+                KitNote(
+                    text = stringOf(StringKeySaptamsa.EMPTY_SANTHANA_YOGAS, LocalLanguage.current),
+                    icon = Icons.Outlined.Info
+                )
+            }
+        }
+    } else {
+        items(items = yogas, key = { yoga -> "yo-" + yoga.nameKey.name }) { yoga ->
+            SanthanaCard(yoga = yoga)
+        }
+    }
+
+    item(key = "yo-challenge-label") {
+        SectionLabel(
+            title = stringOf(StringKeySaptamsa.CHALLENGING_YOGAS, LocalLanguage.current),
+            count = challenges.size
+        )
+    }
+    item(key = "yo-challenge") {
+        val language = LocalLanguage.current
+        KitCard {
+            if (challenges.isEmpty()) {
+                KitNote(
+                    text = stringOf(StringKeyUIExtra.SAP_NO_CHALLENGES, language),
+                    icon = Icons.Outlined.Info
+                )
+            } else {
+                KitBody(text = stringOf(StringKeySaptamsa.CHALLENGING_YOGAS_SUBTITLE, language))
+                KitInnerDivider()
+                challenges.forEach { challenge ->
+                    KitBullet(
+                        text = stringOf(challenge, language),
+                        icon = Icons.Outlined.Warning,
+                        markerColor = AppTheme.WarningColor
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun getPlanetColorSS(planet: Planet): Color {
-    return when (planet) {
-        Planet.SUN -> AppTheme.PlanetSun
-        Planet.MOON -> AppTheme.PlanetMoon
-        Planet.MARS -> AppTheme.PlanetMars
-        Planet.MERCURY -> AppTheme.PlanetMercury
-        Planet.JUPITER -> AppTheme.PlanetJupiter
-        Planet.VENUS -> AppTheme.PlanetVenus
-        Planet.SATURN -> AppTheme.PlanetSaturn
-        Planet.RAHU -> AppTheme.PlanetRahu
-        Planet.KETU -> AppTheme.PlanetKetu
-        else -> AppTheme.AccentPrimary
+private fun SanthanaCard(yoga: SanthanaYoga) {
+    val language = LocalLanguage.current
+    val fraction = fractionOf(yoga.strength, 100.0)
+    KitCard {
+        KitCardHeader(
+            title = stringOf(yoga.nameKey, language),
+            meta = stringOf(yoga.sanskritKey, language),
+            badge = { KitIconBadge(icon = Icons.Outlined.Star, color = AppTheme.SuccessColor) },
+            status = {
+                StatusLine(
+                    label = stringOf(StringKeySaptamsa.YOGA_POSITIVE, language),
+                    color = AppTheme.SuccessColor
+                )
+            }
+        )
+        KitInnerDivider()
+        if (yoga.involvedPlanets.isNotEmpty()) {
+            KitDataRow(
+                label = stringOf(StringKeyUIExtra.SAP_PLANETS_INVOLVED, language),
+                value = planetList(yoga.involvedPlanets, language)
+            )
+        }
+        MeterRow(
+            label = stringOf(StringKeyUICommon.STRENGTH, language),
+            fraction = fraction,
+            color = toneForFraction(fraction)
+        )
+        KitBody(text = stringOf(yoga.effectKey, language))
     }
 }
-
-@Composable
-private fun getStrengthColor(strength: Double): Color {
-    return when {
-        strength >= 0.7 -> AppTheme.SuccessColor
-        strength >= 0.4 -> AppTheme.AccentGold
-        else -> AppTheme.WarningColor
-    }
-}
-
-
-
-
 
