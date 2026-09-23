@@ -74,6 +74,7 @@ import com.jyotish.sakha.ephemeris.nativeanalysis.*
 import com.jyotish.sakha.ephemeris.nativeanalysis.NativeAnalysisCalculator
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
+import com.jyotish.sakha.ui.components.common.ChipFlowRow
 import com.jyotish.sakha.ui.components.common.enumLabel
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
