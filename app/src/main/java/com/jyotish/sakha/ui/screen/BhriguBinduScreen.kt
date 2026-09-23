@@ -1051,6 +1051,7 @@ private fun strengthName(strength: OverallStrength): String = when (strength) {
     OverallStrength.DIFFICULT -> stringResource(StringKeyDosha.BHRIGU_BINDU_DIFFICULT)
 }
 
+@Composable
 private fun strengthColor(strength: OverallStrength): Color = when (strength) {
     OverallStrength.EXCELLENT -> AppTheme.SuccessColor
     OverallStrength.GOOD -> AppTheme.AccentTeal
@@ -1074,6 +1075,7 @@ private fun lordStrengthName(strength: LordStrength): String = when (strength) {
     LordStrength.VERY_WEAK -> stringResource(StringKeyDosha.STRENGTH_VERY_WEAK)
 }
 
+@Composable
 private fun lordStrengthColor(strength: LordStrength): Color = when (strength) {
     LordStrength.VERY_STRONG -> AppTheme.SuccessColor
     LordStrength.STRONG -> AppTheme.AccentTeal
@@ -1092,6 +1094,7 @@ private fun factorName(influence: FactorInfluence): String = when (influence) {
     FactorInfluence.HIGHLY_NEGATIVE -> stringResource(StringKeyDosha.BB_FACTOR_HIGHLY_NEGATIVE)
 }
 
+@Composable
 private fun factorColor(influence: FactorInfluence): Color = when (influence) {
     FactorInfluence.HIGHLY_POSITIVE -> AppTheme.SuccessColor
     FactorInfluence.POSITIVE -> AppTheme.AccentTeal
@@ -1118,6 +1121,7 @@ private fun areaInfluenceName(influence: AreaInfluence): String = when (influenc
     AreaInfluence.NEEDS_ATTENTION -> stringResource(StringKeyAnalysis.INFLUENCE_NEEDS_ATTENTION)
 }
 
+@Composable
 private fun areaInfluenceColor(influence: AreaInfluence): Color = when (influence) {
     AreaInfluence.VERY_FAVORABLE -> AppTheme.SuccessColor
     AreaInfluence.FAVORABLE -> AppTheme.AccentTeal
@@ -1161,6 +1165,7 @@ private fun aspectName(aspect: AspectType): String = when (aspect) {
     AspectType.SPECIAL_ASPECT -> stringResource(StringKeyDosha.BB_ASPECT_SPECIAL)
 }
 
+@Composable
 private fun aspectColor(aspect: AspectType): Color = when (aspect) {
     AspectType.CONJUNCTION -> AppTheme.AccentGold
     AspectType.TRINE, AspectType.SEXTILE -> AppTheme.SuccessColor
@@ -1185,6 +1190,7 @@ private fun significanceName(significance: TransitSignificance): String = when (
     TransitSignificance.MINOR -> stringResource(StringKeyDosha.BB_SIG_MINOR)
 }
 
+@Composable
 private fun significanceColor(significance: TransitSignificance): Color = when (significance) {
     TransitSignificance.HIGHLY_SIGNIFICANT -> AppTheme.AccentGold
     TransitSignificance.SIGNIFICANT -> AppTheme.AccentTeal
@@ -1201,6 +1207,7 @@ private fun periodName(nature: PeriodNature): String = when (nature) {
     PeriodNature.TRANSFORMATIVE -> stringResource(StringKeyDosha.BB_PERIOD_TRANSFORMATIVE)
 }
 
+@Composable
 private fun periodColor(nature: PeriodNature): Color = when (nature) {
     PeriodNature.HIGHLY_AUSPICIOUS -> AppTheme.SuccessColor
     PeriodNature.AUSPICIOUS -> AppTheme.AccentTeal
@@ -1235,6 +1242,7 @@ private fun priorityName(priority: RemedyPriority): String = when (priority) {
     RemedyPriority.OPTIONAL -> stringResource(StringKeyRemedy.PRIORITY_OPTIONAL)
 }
 
+@Composable
 private fun priorityColor(priority: RemedyPriority): Color = when (priority) {
     RemedyPriority.ESSENTIAL -> AppTheme.ErrorColor
     RemedyPriority.RECOMMENDED -> AppTheme.AccentGold
