@@ -19,11 +19,11 @@ val mapsApiKey: String = providers.environmentVariable("MAPS_API_KEY")
     .getOrElse(localProperties.getProperty("MAPS_API_KEY", ""))
 
 android {
-    namespace = "com.astro.vajra"
+    namespace = "com.jyotish.sakha"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.astro.vajra"
+        applicationId = "com.jyotish.sakha"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

@@ -52,8 +52,12 @@ jobs:
           MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
         run: |
           chmod +x ./gradlew
-          # Optimize gradle.properties for CI to bypass shell/JVM quoting issues
-          echo "org.gradle.jvmargs=-Xmx3584m -XX:+UseParallelGC -XX:MaxMetaspaceSize=512m -XX:TieredStopAtLevel=1 -Dfile.encoding=UTF-8" >> gradle.properties
+          # Optimize gradle.properties for CI to bypass shell/JVM quoting issues.
+          # This line lands after the checked-in one and wins, so it has to carry
+          # ReservedCodeCacheSize too: with the Kotlin compiler running in-process,
+          # the default 240m code cache fills and AAPT2 workers then die with
+          # "Out of space in CodeCache for adapters" during resource verification.
+          echo "org.gradle.jvmargs=-Xmx3584m -XX:+UseParallelGC -XX:MaxMetaspaceSize=1g -XX:ReservedCodeCacheSize=512m -Dfile.encoding=UTF-8" >> gradle.properties
           echo "kotlin.incremental=false" >> gradle.properties
           echo "kotlin.compiler.execution.strategy=in-process" >> gradle.properties
           ./gradlew assembleRelease \
@@ -85,12 +89,12 @@ jobs:
           fi
           apk="${matches[0]}"
           echo "Packaged APK: $apk"
-          cp "$apk" "$apk_dir/astrovajra-release-${{ steps.set_sha.outputs.short_sha }}.apk"
+          cp "$apk" "$apk_dir/jyotishsakha-release-${{ steps.set_sha.outputs.short_sha }}.apk"
 
       - name: Upload Release APK
         uses: actions/upload-artifact@v7
         with:
           name: apk-release-${{ steps.set_sha.outputs.short_sha }}
-          path: app/build/outputs/apk/release/astrovajra-release-${{ steps.set_sha.outputs.short_sha }}.apk
+          path: app/build/outputs/apk/release/jyotishsakha-release-${{ steps.set_sha.outputs.short_sha }}.apk
           retention-days: 90
           compression-level: 0

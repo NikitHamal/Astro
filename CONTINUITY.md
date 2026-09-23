@@ -17,19 +17,19 @@ Fix Nepali readability regression where UI text appears optically smaller than E
     - issue:
       - release compile failed with `Unresolved reference: language` in `HomeTab.kt` around snapshot-card label rendering.
     - updated:
-      - `app/src/main/java/com/astro/vajra/ui/screen/main/HomeTab.kt`
+      - `app/src/main/java/com/jyotish/sakha/ui/screen/main/HomeTab.kt`
         - added missing `val language = LocalLanguage.current` inside `SnapshotCard(...)`.
   - Implemented Nepali readability patch set:
-    - `app/src/main/java/com/astro/vajra/ui/theme/Theme.kt`
+    - `app/src/main/java/com/jyotish/sakha/ui/theme/Theme.kt`
       - added Nepali-only typography scale (`1.12x`) through `CompositionLocalProvider(LocalDensity ...)`.
-    - `app/src/main/java/com/astro/vajra/ui/screen/main/MainScreen.kt`
+    - `app/src/main/java/com/jyotish/sakha/ui/screen/main/MainScreen.kt`
       - bottom nav labels now avoid uppercase for Nepali, use `PoppinsFontFamily`, and reduced tracking.
-    - `app/src/main/java/com/astro/vajra/ui/screen/main/HomeTab.kt`
+    - `app/src/main/java/com/jyotish/sakha/ui/screen/main/HomeTab.kt`
       - added localized micro-label helpers for case/font/spacing/size.
       - applied to home labels (`Current Maha Dasha`, snapshot card titles, section headers, create-chart CTA).
-    - `app/src/main/java/com/astro/vajra/ui/screen/main/SettingsTab.kt`
+    - `app/src/main/java/com/jyotish/sakha/ui/screen/main/SettingsTab.kt`
       - section headers now avoid uppercase for Nepali and switch to `PoppinsFontFamily`.
-    - `app/src/main/java/com/astro/vajra/ui/components/common/NeoVedicPrimitives.kt`
+    - `app/src/main/java/com/jyotish/sakha/ui/components/common/NeoVedicPrimitives.kt`
       - `NeoVedicSectionDivider` now avoids uppercase in Nepali.
 - Now:
   - Commit and push CI hotfix for `HomeTab.kt`.
@@ -40,11 +40,11 @@ Fix Nepali readability regression where UI text appears optically smaller than E
 - None.
 
 ## Working Set (files/ids/commands):
-- `app/src/main/java/com/astro/vajra/ui/theme/Theme.kt`
-- `app/src/main/java/com/astro/vajra/ui/screen/main/MainScreen.kt`
-- `app/src/main/java/com/astro/vajra/ui/screen/main/HomeTab.kt`
-- `app/src/main/java/com/astro/vajra/ui/screen/main/SettingsTab.kt`
-- `app/src/main/java/com/astro/vajra/ui/components/common/NeoVedicPrimitives.kt`
+- `app/src/main/java/com/jyotish/sakha/ui/theme/Theme.kt`
+- `app/src/main/java/com/jyotish/sakha/ui/screen/main/MainScreen.kt`
+- `app/src/main/java/com/jyotish/sakha/ui/screen/main/HomeTab.kt`
+- `app/src/main/java/com/jyotish/sakha/ui/screen/main/SettingsTab.kt`
+- `app/src/main/java/com/jyotish/sakha/ui/components/common/NeoVedicPrimitives.kt`
 - `CONTINUITY.md`
 - Commands:
   - `git status --short`
