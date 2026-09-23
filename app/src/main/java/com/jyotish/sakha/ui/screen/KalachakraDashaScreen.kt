@@ -1,23 +1,15 @@
 package com.jyotish.sakha.ui.screen
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,14 +17,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Favorite
@@ -41,19 +30,13 @@ import androidx.compose.material.icons.outlined.HealthAndSafety
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PersonOff
 import androidx.compose.material.icons.outlined.Psychology
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material.icons.outlined.Timeline
-import androidx.compose.material3.ripple
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -69,28 +52,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.jyotish.sakha.core.common.BikramSambatConverter
-import com.jyotish.sakha.core.common.DateSystem
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyDosha
 import com.jyotish.sakha.core.common.StringKeyMatch
 import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.core.common.getLocalizedName
-import com.jyotish.sakha.core.model.Nakshatra
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.core.model.ZodiacSign
 import com.jyotish.sakha.data.localization.DateFormat
@@ -103,12 +78,31 @@ import com.jyotish.sakha.ephemeris.KalachakraDashaCalculator
 import com.jyotish.sakha.ui.components.common.ModernPillTabRow
 import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
 import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import androidx.compose.foundation.layout.ColumnScope
+import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.KitBody
+import com.jyotish.sakha.ui.components.common.KitBullet
+import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.KitCardHeader
+import com.jyotish.sakha.ui.components.common.KitDataRow
+import com.jyotish.sakha.ui.components.common.KitExpandable
+import com.jyotish.sakha.ui.components.common.KitFieldLabel
+import com.jyotish.sakha.ui.components.common.KitIconBadge
+import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitMeter
+import com.jyotish.sakha.ui.components.common.KitNote
+import com.jyotish.sakha.ui.components.common.ScreenSpacing
+import com.jyotish.sakha.ui.components.common.SectionLabel
+import com.jyotish.sakha.ui.components.common.StatusLine
+import com.jyotish.sakha.ui.components.common.screenContentPadding
+import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
 import com.jyotish.sakha.ui.theme.NeoVedicTokens
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.viewmodel.KalachakraDashaUiState
 import com.jyotish.sakha.ui.viewmodel.KalachakraDashaViewModel
@@ -353,34 +347,23 @@ private fun CurrentPeriodTab(
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            horizontal = com.jyotish.sakha.ui.theme.NeoVedicTokens.ScreenPadding,
-            vertical = com.jyotish.sakha.ui.theme.NeoVedicTokens.ScreenPadding
-        ),
-        verticalArrangement = Arrangement.spacedBy(com.jyotish.sakha.ui.theme.NeoVedicTokens.SpaceMD)
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
         item(key = "current_period") {
             CurrentPeriodCard(activePeriod = activePeriod, language = language, asOfDate = asOfDate)
         }
-
         item(key = "nakshatra_info") {
             NakshatraGroupCard(result = result, language = language)
         }
-
         item(key = "health_indicator") {
             HealthIndicatorCard(currentMahadasha = activePeriod?.mahadasha, language = language)
         }
-
         item(key = "interpretation") {
             InterpretationCard(result = result, language = language)
         }
-
         item(key = "about_kalachakra") {
             AboutKalachakraCard()
-        }
-
-        item(key = "bottom_spacer") {
-            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 }
@@ -394,92 +377,62 @@ private fun CurrentPeriodCard(
     val currentMahadasha = activePeriod?.mahadasha
     val currentAntardasha = activePeriod?.antardasha
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth(),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(NeoVedicTokens.ScreenPadding)) {
-            // Header
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .background(AppTheme.AccentGold.copy(alpha = 0.12f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Timeline,
-                        contentDescription = null,
-                        tint = AppTheme.AccentGold,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text(
-                        text = stringResource(StringKeyDosha.KALACHAKRA_CURRENT),
-                        fontFamily = CinzelDecorativeFamily,
-                        fontSize = NeoVedicFontSizes.S17,
-                        fontWeight = FontWeight.Bold,
-                        color = AppTheme.TextPrimary
-                    )
-                    Text(
-                        text = stringResource(StringKey.DASHA_CURRENT_PERIOD),
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = NeoVedicFontSizes.S13,
-                        color = AppTheme.TextMuted
-                    )
-                }
+    KitCard {
+        KitCardHeader(
+            title = stringResource(StringKeyDosha.KALACHAKRA_CURRENT),
+            meta = stringResource(StringKey.DASHA_CURRENT_PERIOD),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.Timeline,
+                    color = AppTheme.AccentGold,
+                    size = 40.dp
+                )
             }
+        )
 
-            Spacer(modifier = Modifier.height(20.dp))
+        if (currentMahadasha != null) {
+            ActiveKalachakraLevelRow(
+                label = stringResource(StringKey.DASHA_MAHADASHA),
+                sign = currentMahadasha.sign,
+                dateRange = "${currentMahadasha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} - ${currentMahadasha.endDate.formatLocalized(DateFormat.MONTH_YEAR)}",
+                progress = currentMahadasha.getProgressPercent(asOfDate).toFloat() / 100f,
+                color = AppTheme.AccentPrimary
+            )
 
-            if (currentMahadasha != null) {
-                // Mahadasha Level
+            currentAntardasha?.let { ad ->
                 ActiveKalachakraLevelRow(
-                    label = stringResource(StringKey.DASHA_MAHADASHA),
-                    sign = currentMahadasha.sign,
-                    dateRange = "${currentMahadasha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} - ${currentMahadasha.endDate.formatLocalized(DateFormat.MONTH_YEAR)}",
-                    progress = currentMahadasha.getProgressPercent(asOfDate).toFloat() / 100f,
-                    color = AppTheme.AccentPrimary
-                )
-
-                // Antardasha Level
-                currentAntardasha?.let { ad ->
-                    ActiveKalachakraLevelRow(
-                        label = stringResource(StringKey.DASHA_ANTARDASHA),
-                        sign = ad.sign,
-                        dateRange = "${ad.startDate.formatLocalized(DateFormat.DAY_MONTH)} - ${ad.endDate.formatLocalized(DateFormat.DAY_MONTH)}",
-                        progress = ad.getProgressPercent(asOfDate).toFloat() / 100f,
-                        color = AppTheme.AccentTeal
-                    )
-                }
-
-                HorizontalDivider(
-                    color = AppTheme.DividerColor,
-                    modifier = Modifier.padding(vertical = 18.dp)
-                )
-
-                CurrentEffectsSection(
-                    mahadasha = currentMahadasha,
-                    language = language
-                )
-            } else {
-                 Text(
-                    text = stringResource(StringKeyMatch.DASHA_NO_CURRENT_PERIOD),
-                    color = AppTheme.TextMuted,
-                    fontSize = NeoVedicFontSizes.S14,
-                    fontFamily = PoppinsFontFamily,
-                    modifier = Modifier.padding(vertical = 8.dp)
+                    label = stringResource(StringKey.DASHA_ANTARDASHA),
+                    sign = ad.sign,
+                    dateRange = "${ad.startDate.formatLocalized(DateFormat.DAY_MONTH)} - ${ad.endDate.formatLocalized(DateFormat.DAY_MONTH)}",
+                    progress = ad.getProgressPercent(asOfDate).toFloat() / 100f,
+                    color = AppTheme.AccentTeal
                 )
             }
+
+            KitInnerDivider()
+
+            CurrentEffectsSection(
+                mahadasha = currentMahadasha,
+                language = language
+            )
+        } else {
+            KitNote(
+                text = stringResource(StringKeyMatch.DASHA_NO_CURRENT_PERIOD),
+                icon = Icons.Outlined.Info
+            )
         }
     }
 }
 
+/**
+ * One level of the running dasha.
+ *
+ * The label carried `softWrap = false` opposite the sign name under
+ * `SpaceBetween`, so in Nepali the two collided; below them a progress bar at
+ * `weight(1f)` shared a row with the date range, which left the bar about a
+ * finger wide on a narrow screen. Label and sign now share a wrapping row, and
+ * the bar gets the full width with its dates on the line beneath.
+ */
 @Composable
 private fun ActiveKalachakraLevelRow(
     label: String,
@@ -488,54 +441,35 @@ private fun ActiveKalachakraLevelRow(
     progress: Float,
     color: Color
 ) {
-    Column(modifier = Modifier.padding(bottom = 16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
         ) {
-            Text(
-                modifier = Modifier.weight(1f, fill = false),
-                text = label.uppercase(),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S12,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextSecondary,
-                letterSpacing = 1.sp,
-                maxLines = 1,
-                softWrap = false
+            KitFieldLabel(
+                text = label,
+                modifier = Modifier.weight(1f)
             )
             Text(
                 text = sign.localizedName(),
-                fontFamily = PoppinsFontFamily,
-                fontSize = NeoVedicFontSizes.S14,
-                color = AppTheme.TextPrimary,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
-        Spacer(modifier = Modifier.height(4.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            LinearProgressIndicator(
-                progress = { progress.coerceIn(0f, 1f) },
-                modifier = Modifier
-                    .weight(1f)
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)),
-                color = color,
-                trackColor = AppTheme.DividerColor
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = dateRange,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S12,
-                color = AppTheme.TextMuted
+                fontWeight = FontWeight.SemiBold,
+                fontSize = NeoVedicFontSizes.S15,
+                lineHeight = NeoVedicFontSizes.S21,
+                color = AppTheme.TextPrimary
             )
         }
+
+        KitMeter(fraction = progress.coerceIn(0f, 1f), color = color)
+
+        Text(
+            text = dateRange,
+            fontFamily = SpaceGroteskFamily,
+            fontSize = NeoVedicFontSizes.S13,
+            lineHeight = NeoVedicFontSizes.S19,
+            color = AppTheme.TextMuted
+        )
     }
 }
 
@@ -544,35 +478,12 @@ private fun CurrentEffectsSection(
     mahadasha: KalachakraDashaCalculator.KalachakraMahadasha,
     language: Language
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        color = AppTheme.CardBackgroundElevated
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.Psychology,
-                    contentDescription = null,
-                    tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(StringKeyDosha.KALACHAKRA_EFFECTS),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.AccentGold
-                )
-            }
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = mahadasha.interpretation.generalEffects,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                color = AppTheme.TextPrimary,
-                lineHeight = 20.sp
-            )
-        }
+    Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+        KitFieldLabel(
+            text = stringResource(StringKeyDosha.KALACHAKRA_EFFECTS),
+            color = AppTheme.AccentGold
+        )
+        KitBody(mahadasha.interpretation.generalEffects)
     }
 }
 
@@ -585,104 +496,41 @@ private fun NakshatraGroupCard(
         KalachakraDashaCalculator.NakshatraGroup.SAVYA -> AppTheme.SuccessColor
         KalachakraDashaCalculator.NakshatraGroup.APSAVYA -> AppTheme.WarningColor
     }
+    val applicabilityColor = getApplicabilityColor(result.applicabilityScore)
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth(),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        color = groupColor.copy(alpha = 0.08f),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, groupColor.copy(alpha = 0.3f))
+    KitCard(
+        background = groupColor.copy(alpha = 0.06f),
+        border = groupColor.copy(alpha = 0.24f)
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .background(groupColor.copy(alpha = 0.15f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Outlined.Timeline,
-                        contentDescription = null,
-                        tint = groupColor,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text(
-                        text = stringResource(StringKeyDosha.KALACHAKRA_NAKSHATRA_GROUP),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        color = AppTheme.TextMuted,
-                        fontWeight = FontWeight.Medium
-                    )
-                    Text(
-                        text = result.nakshatraGroup.getLocalizedName(language),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
-                        fontWeight = FontWeight.Bold,
-                        color = groupColor
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            // Birth nakshatra info
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                InfoItem(
-                    label = stringResource(StringKeyDosha.KALACHAKRA_BIRTH_NAKSHATRA),
-                    value = result.birthNakshatra.localizedName(),
-                    color = AppTheme.TextPrimary
-                )
-                InfoItem(
-                    label = stringResource(StringKeyDosha.KALACHAKRA_PADA),
-                    value = result.birthNakshatraPada.localized(),
-                    color = AppTheme.TextSecondary
+        KitCardHeader(
+            title = result.nakshatraGroup.getLocalizedName(language),
+            meta = stringResource(StringKeyDosha.KALACHAKRA_NAKSHATRA_GROUP),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.Timeline,
+                    color = groupColor,
+                    size = 40.dp
                 )
             }
+        )
 
-            Spacer(modifier = Modifier.height(12.dp))
+        KitDataRow(
+            label = stringResource(StringKeyDosha.KALACHAKRA_BIRTH_NAKSHATRA),
+            value = result.birthNakshatra.localizedName()
+        )
+        KitDataRow(
+            label = stringResource(StringKeyDosha.KALACHAKRA_PADA),
+            value = result.birthNakshatraPada.localized()
+        )
+        KitDataRow(
+            label = stringResource(StringKeyDosha.KALACHAKRA_APPLICABILITY),
+            value = "${result.applicabilityScore}%",
+            valueColor = applicabilityColor
+        )
 
-            Text(
-                text = result.nakshatraGroup.getLocalizedDescription(language),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = AppTheme.TextSecondary,
-                lineHeight = 18.sp
-            )
+        KitInnerDivider()
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Applicability score
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    modifier = Modifier.weight(1f, fill = false),
-                    text = stringResource(StringKeyDosha.KALACHAKRA_APPLICABILITY),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextMuted
-                )
-                Surface(
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                    color = getApplicabilityColor(result.applicabilityScore).copy(alpha = 0.15f)
-                ) {
-                    Text(
-                        text = "${result.applicabilityScore}%",
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        fontWeight = FontWeight.Bold,
-                        color = getApplicabilityColor(result.applicabilityScore),
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-            }
-        }
+        KitBody(result.nakshatraGroup.getLocalizedDescription(language))
     }
 }
 
@@ -695,80 +543,27 @@ private fun HealthIndicatorCard(
     val healthIndicator = currentMahadasha.healthIndicator
     val healthColor = getHealthColor(healthIndicator)
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth(),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .background(healthColor.copy(alpha = 0.15f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Outlined.HealthAndSafety,
-                        contentDescription = null,
-                        tint = healthColor,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text(
-                        text = stringResource(StringKeyDosha.KALACHAKRA_HEALTH_INDICATOR),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        color = AppTheme.TextMuted,
-                        fontWeight = FontWeight.Medium
-                    )
-                    Text(
-                        text = healthIndicator.getLocalizedName(language),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
-                        fontWeight = FontWeight.Bold,
-                        color = healthColor
-                    )
-                }
+    KitCard {
+        KitCardHeader(
+            title = healthIndicator.getLocalizedName(language),
+            meta = stringResource(StringKeyDosha.KALACHAKRA_HEALTH_INDICATOR),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.HealthAndSafety,
+                    color = healthColor,
+                    size = 40.dp
+                )
             }
+        )
 
-            Spacer(modifier = Modifier.height(14.dp))
+        KitBody(healthIndicator.getLocalizedDescription(language))
 
-            Text(
-                text = healthIndicator.getLocalizedDescription(language),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                color = AppTheme.TextSecondary,
-                lineHeight = 19.sp
+        if (currentMahadasha.isParamaAyushSign) {
+            KitNote(
+                text = stringResource(StringKeyDosha.KALACHAKRA_PARAMA_AYUSH),
+                icon = Icons.Outlined.Favorite,
+                tone = AppTheme.SuccessColor
             )
-
-            if (currentMahadasha.isParamaAyushSign) {
-                Spacer(modifier = Modifier.height(12.dp))
-                Surface(
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                    color = AppTheme.SuccessColor.copy(alpha = 0.12f)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            Icons.Outlined.Favorite,
-                            contentDescription = null,
-                            tint = AppTheme.SuccessColor,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(StringKeyDosha.KALACHAKRA_PARAMA_AYUSH),
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            fontWeight = FontWeight.Medium,
-                            color = AppTheme.SuccessColor
-                        )
-                    }
-                }
-            }
         }
     }
 }
@@ -785,52 +580,19 @@ private fun InterpretationCard(
         label = "interpretation_rotation"
     )
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(NeoVedicTokens.CardCornerRadius))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = ripple()
-            ) { isExpanded = !isExpanded },
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
-    ) {
-        Column(
-            modifier = Modifier
-                .padding(18.dp)
-                .animateContentSize(animationSpec = tween(durationMillis = 250))
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .background(AppTheme.AccentPrimary.copy(alpha = 0.15f), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.Outlined.SelfImprovement,
-                            contentDescription = null,
-                            tint = AppTheme.AccentPrimary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = stringResource(StringKeyDosha.KALACHAKRA_INTERPRETATION),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.TextPrimary
-                    )
-                }
+    KitCard(onClick = { isExpanded = !isExpanded }) {
+        KitCardHeader(
+            title = stringResource(StringKeyDosha.KALACHAKRA_INTERPRETATION),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.SelfImprovement,
+                    color = AppTheme.AccentPrimary,
+                    size = 40.dp
+                )
+            },
+            trailing = {
                 Icon(
-                    Icons.Default.ExpandMore,
+                    imageVector = Icons.Default.ExpandMore,
                     contentDescription = null,
                     tint = AppTheme.TextMuted,
                     modifier = Modifier
@@ -838,44 +600,17 @@ private fun InterpretationCard(
                         .rotate(rotation)
                 )
             }
+        )
 
-            AnimatedVisibility(
-                visible = isExpanded,
-                enter = expandVertically(tween(250)) + fadeIn(tween(250)),
-                exit = shrinkVertically(tween(200)) + fadeOut(tween(150))
-            ) {
-                Column(modifier = Modifier.padding(top = 16.dp)) {
-                    HorizontalDivider(color = AppTheme.DividerColor, modifier = Modifier.padding(bottom = 14.dp))
-
-                    Text(
-                        text = result.interpretation.systemOverview,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 20.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Text(
-                        text = stringResource(StringKeyDosha.KALACHAKRA_GUIDANCE),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.AccentGold
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    result.interpretation.generalGuidance.forEach { guidance ->
-                        Row(modifier = Modifier.padding(vertical = 4.dp)) {
-                            Text("\u2022 ", fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextSecondary)
-                            Text(
-                                text = guidance,
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                color = AppTheme.TextSecondary,
-                                lineHeight = 18.sp
-                            )
-                        }
-                    }
-                }
+        KitExpandable(expanded = isExpanded) {
+            KitInnerDivider()
+            KitBody(result.interpretation.systemOverview)
+            KitFieldLabel(
+                text = stringResource(StringKeyDosha.KALACHAKRA_GUIDANCE),
+                color = AppTheme.AccentGold
+            )
+            result.interpretation.generalGuidance.forEach { guidance ->
+                KitBullet(text = guidance, markerColor = AppTheme.AccentGold)
             }
         }
     }
@@ -890,51 +625,23 @@ private fun AboutKalachakraCard() {
         label = "about_rotation"
     )
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = ripple()
-            ) { isExpanded = !isExpanded },
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        color = AppTheme.CardBackground
+    KitCard(
+        onClick = { isExpanded = !isExpanded },
+        background = AppTheme.InfoColor.copy(alpha = 0.06f),
+        border = AppTheme.InfoColor.copy(alpha = 0.22f)
     ) {
-        Column(
-            modifier = Modifier
-                .padding(18.dp)
-                .animateContentSize(animationSpec = tween(durationMillis = 250))
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(42.dp)
-                            .background(AppTheme.InfoColor.copy(alpha = 0.15f), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.Outlined.Info,
-                            contentDescription = null,
-                            tint = AppTheme.InfoColor,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = stringResource(StringKeyDosha.KALACHAKRA_DASHA_ABOUT),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.TextPrimary
-                    )
-                }
+        KitCardHeader(
+            title = stringResource(StringKeyDosha.KALACHAKRA_DASHA_ABOUT),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.Info,
+                    color = AppTheme.InfoColor,
+                    size = 40.dp
+                )
+            },
+            trailing = {
                 Icon(
-                    Icons.Default.ExpandMore,
+                    imageVector = Icons.Default.ExpandMore,
                     contentDescription = null,
                     tint = AppTheme.TextMuted,
                     modifier = Modifier
@@ -942,21 +649,11 @@ private fun AboutKalachakraCard() {
                         .rotate(rotation)
                 )
             }
+        )
 
-            AnimatedVisibility(
-                visible = isExpanded,
-                enter = expandVertically(tween(250)) + fadeIn(tween(250)),
-                exit = shrinkVertically(tween(200)) + fadeOut(tween(150))
-            ) {
-                Column(modifier = Modifier.padding(top = 18.dp)) {
-                    Text(
-                        text = stringResource(StringKeyDosha.KALACHAKRA_DASHA_ABOUT_DESC),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 20.sp
-                    )
-                }
-            }
+        KitExpandable(expanded = isExpanded) {
+            KitInnerDivider()
+            KitBody(stringResource(StringKeyDosha.KALACHAKRA_DASHA_ABOUT_DESC))
         }
     }
 }
@@ -973,38 +670,37 @@ private fun DehaJeevaTab(result: KalachakraDashaCalculator.KalachakraDashaResult
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            horizontal = com.jyotish.sakha.ui.theme.NeoVedicTokens.ScreenPadding,
-            vertical = com.jyotish.sakha.ui.theme.NeoVedicTokens.ScreenPadding
-        ),
-        verticalArrangement = Arrangement.spacedBy(com.jyotish.sakha.ui.theme.NeoVedicTokens.SpaceMD)
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
         item(key = "deha_jeeva_overview") {
             DehaJeevaOverviewCard(result = result, language = language)
         }
-
         item(key = "deha_analysis") {
             DehaAnalysisCard(result = result, language = language)
         }
-
         item(key = "jeeva_analysis") {
             JeevaAnalysisCard(result = result, language = language)
         }
-
         item(key = "relationship") {
             RelationshipCard(result = result, language = language)
         }
-
         item(key = "recommendations") {
             RecommendationsCard(result = result, language = language)
-        }
-
-        item(key = "bottom_spacer") {
-            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 }
 
+/**
+ * Body and soul, side by side.
+ *
+ * Both used to be a 60dp disc holding `ZodiacSign.symbol` — an astrological
+ * glyph none of the app's three typefaces covers, so Android fell back per
+ * glyph and drew whatever it found. Under them four stacked texts squeezed
+ * into a `SpaceEvenly` third of the screen, with a heart icon taking the
+ * middle third. Two equal panels now carry the names as text at a readable
+ * size, and IntrinsicSize.Max keeps them the same height when one name wraps.
+ */
 @Composable
 private fun DehaJeevaOverviewCard(
     result: KalachakraDashaCalculator.KalachakraDashaResult,
@@ -1013,135 +709,84 @@ private fun DehaJeevaOverviewCard(
     val dehaColor = AppTheme.getSignColor(result.dehaRashi)
     val jeevaColor = AppTheme.getSignColor(result.jeevaRashi)
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth(),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(NeoVedicTokens.ScreenPadding)) {
-            Text(
-                text = stringResource(StringKeyDosha.KALACHAKRA_DEHA_JEEVA_TITLE),
-                fontSize = NeoVedicFontSizes.S17,
-                fontWeight = FontWeight.Bold,
-                color = AppTheme.TextPrimary,
-                fontFamily = CinzelDecorativeFamily
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = stringResource(StringKeyDosha.KALACHAKRA_DEHA_JEEVA_SUBTITLE),
-                fontSize = NeoVedicFontSizes.S12,
-                color = AppTheme.TextMuted,
-                fontFamily = PoppinsFontFamily
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                // Deha column
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(60.dp)
-                            .background(dehaColor, CircleShape)
-                            .border(3.dp, dehaColor.copy(alpha = 0.3f), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = result.dehaRashi.symbol,
-                            fontSize = NeoVedicFontSizes.S24,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White,
-                            fontFamily = SpaceGroteskFamily
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Text(
-                        text = stringResource(StringKeyDosha.KALACHAKRA_DEHA),
-                        fontSize = NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted,
-                        fontWeight = FontWeight.Medium,
-                        fontFamily = SpaceGroteskFamily
-                    )
-                    Text(
-                        text = result.dehaRashi.getLocalizedName(language),
-                        fontSize = NeoVedicFontSizes.S15,
-                        fontWeight = FontWeight.SemiBold,
-                        color = dehaColor,
-                        fontFamily = CinzelDecorativeFamily
-                    )
-                    Text(
-                        text = "(${stringResource(StringKeyDosha.KALACHAKRA_BODY)})",
-                        fontSize = NeoVedicFontSizes.S13,
-                        color = AppTheme.TextMuted,
-                        fontFamily = PoppinsFontFamily
-                    )
-                }
-
-                // Connector
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                    modifier = Modifier.padding(top = 20.dp)
-                ) {
-                    Icon(
-                        Icons.Outlined.FavoriteBorder,
-                        contentDescription = null,
-                        tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-
-                // Jeeva column
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(60.dp)
-                            .background(jeevaColor, CircleShape)
-                            .border(3.dp, jeevaColor.copy(alpha = 0.3f), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = result.jeevaRashi.symbol,
-                            fontSize = NeoVedicFontSizes.S24,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White,
-                            fontFamily = SpaceGroteskFamily
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Text(
-                        text = stringResource(StringKeyDosha.KALACHAKRA_JEEVA),
-                        fontSize = NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted,
-                        fontWeight = FontWeight.Medium,
-                        fontFamily = SpaceGroteskFamily
-                    )
-                    Text(
-                        text = result.jeevaRashi.getLocalizedName(language),
-                        fontSize = NeoVedicFontSizes.S15,
-                        fontWeight = FontWeight.SemiBold,
-                        color = jeevaColor,
-                        fontFamily = CinzelDecorativeFamily
-                    )
-                    Text(
-                        text = "(${stringResource(StringKeyDosha.KALACHAKRA_SOUL)})",
-                        fontSize = NeoVedicFontSizes.S13,
-                        color = AppTheme.TextMuted,
-                        fontFamily = PoppinsFontFamily
-                    )
-                }
+    KitCard {
+        KitCardHeader(
+            title = stringResource(StringKeyDosha.KALACHAKRA_DEHA_JEEVA_TITLE),
+            meta = stringResource(StringKeyDosha.KALACHAKRA_DEHA_JEEVA_SUBTITLE),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.FavoriteBorder,
+                    color = AppTheme.AccentPrimary,
+                    size = 40.dp
+                )
             }
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
+        ) {
+            DehaJeevaPillar(
+                label = stringResource(StringKeyDosha.KALACHAKRA_DEHA),
+                signName = result.dehaRashi.getLocalizedName(language),
+                caption = stringResource(StringKeyDosha.KALACHAKRA_BODY),
+                color = dehaColor,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            )
+            DehaJeevaPillar(
+                label = stringResource(StringKeyDosha.KALACHAKRA_JEEVA),
+                signName = result.jeevaRashi.getLocalizedName(language),
+                caption = stringResource(StringKeyDosha.KALACHAKRA_SOUL),
+                color = jeevaColor,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            )
+        }
+    }
+}
+
+@Composable
+private fun DehaJeevaPillar(
+    label: String,
+    signName: String,
+    caption: String,
+    color: Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        color = color.copy(alpha = 0.08f),
+        border = androidx.compose.foundation.BorderStroke(
+            NeoVedicTokens.HairlineWidth,
+            color.copy(alpha = 0.30f)
+        ),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
+        ) {
+            KitFieldLabel(text = label, color = color)
+            Text(
+                text = signName,
+                fontFamily = CormorantGaramondFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = NeoVedicFontSizes.S22,
+                lineHeight = NeoVedicFontSizes.S28,
+                color = AppTheme.TextPrimary
+            )
+            Text(
+                text = caption,
+                fontFamily = SpaceGroteskFamily,
+                fontSize = NeoVedicFontSizes.S13,
+                lineHeight = NeoVedicFontSizes.S19,
+                color = AppTheme.TextMuted
+            )
         }
     }
 }
@@ -1153,58 +798,35 @@ private fun DehaAnalysisCard(
 ) {
     val analysis = result.dehaJeevaAnalysis
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        color = AppTheme.SuccessColor.copy(alpha = 0.08f),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+    KitCard(
+        background = AppTheme.SuccessColor.copy(alpha = 0.06f),
+        border = AppTheme.SuccessColor.copy(alpha = 0.22f)
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.HealthAndSafety,
-                    contentDescription = null,
-                    tint = AppTheme.SuccessColor,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(
-                    text = stringResource(StringKeyDosha.KALACHAKRA_DEHA_ANALYSIS),
-                    fontSize = NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary,
-                    fontFamily = CinzelDecorativeFamily
+        KitCardHeader(
+            title = stringResource(StringKeyDosha.KALACHAKRA_DEHA_ANALYSIS),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.HealthAndSafety,
+                    color = AppTheme.SuccessColor,
+                    size = 40.dp
                 )
             }
+        )
 
-            Spacer(modifier = Modifier.height(14.dp))
+        KitDataRow(
+            label = stringResource(StringKeyDosha.KALACHAKRA_DEHA_LORD),
+            value = analysis.dehaLord.getLocalizedName(language)
+        )
+        // The strength string was truncated at its first " - " to make it fit
+        // a half-width cell. Full width, it can say the whole thing.
+        KitDataRow(
+            label = stringResource(StringKeyDosha.KALACHAKRA_STRENGTH),
+            value = analysis.dehaLordStrength
+        )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                InfoItem(
-                    label = stringResource(StringKeyDosha.KALACHAKRA_DEHA_LORD),
-                    value = analysis.dehaLord.getLocalizedName(language),
-                    color = AppTheme.TextPrimary
-                )
-                InfoItem(
-                    label = stringResource(StringKeyDosha.KALACHAKRA_STRENGTH),
-                    value = analysis.dehaLordStrength.split(" - ").firstOrNull() ?: analysis.dehaLordStrength,
-                    color = AppTheme.TextSecondary
-                )
-            }
+        KitInnerDivider()
 
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Text(
-                text = analysis.healthPrediction,
-                fontSize = NeoVedicFontSizes.S13,
-                color = AppTheme.TextSecondary,
-                lineHeight = 19.sp,
-                fontFamily = PoppinsFontFamily
-            )
-        }
+        KitBody(analysis.healthPrediction)
     }
 }
 
@@ -1215,58 +837,33 @@ private fun JeevaAnalysisCard(
 ) {
     val analysis = result.dehaJeevaAnalysis
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        color = AppTheme.InfoColor.copy(alpha = 0.08f),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+    KitCard(
+        background = AppTheme.InfoColor.copy(alpha = 0.06f),
+        border = AppTheme.InfoColor.copy(alpha = 0.22f)
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.SelfImprovement,
-                    contentDescription = null,
-                    tint = AppTheme.InfoColor,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(
-                    text = stringResource(StringKeyDosha.KALACHAKRA_JEEVA_ANALYSIS),
-                    fontSize = NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary,
-                    fontFamily = CinzelDecorativeFamily
+        KitCardHeader(
+            title = stringResource(StringKeyDosha.KALACHAKRA_JEEVA_ANALYSIS),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.SelfImprovement,
+                    color = AppTheme.InfoColor,
+                    size = 40.dp
                 )
             }
+        )
 
-            Spacer(modifier = Modifier.height(14.dp))
+        KitDataRow(
+            label = stringResource(StringKeyDosha.KALACHAKRA_JEEVA_LORD),
+            value = analysis.jeevaLord.getLocalizedName(language)
+        )
+        KitDataRow(
+            label = stringResource(StringKeyDosha.KALACHAKRA_STRENGTH),
+            value = analysis.jeevaLordStrength
+        )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                InfoItem(
-                    label = stringResource(StringKeyDosha.KALACHAKRA_JEEVA_LORD),
-                    value = analysis.jeevaLord.getLocalizedName(language),
-                    color = AppTheme.TextPrimary
-                )
-                InfoItem(
-                    label = stringResource(StringKeyDosha.KALACHAKRA_STRENGTH),
-                    value = analysis.jeevaLordStrength.split(" - ").firstOrNull() ?: analysis.jeevaLordStrength,
-                    color = AppTheme.TextSecondary
-                )
-            }
+        KitInnerDivider()
 
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Text(
-                text = analysis.spiritualPrediction,
-                fontSize = NeoVedicFontSizes.S13,
-                color = AppTheme.TextSecondary,
-                lineHeight = 19.sp,
-                fontFamily = PoppinsFontFamily
-            )
-        }
+        KitBody(analysis.spiritualPrediction)
     }
 }
 
@@ -1279,52 +876,19 @@ private fun RelationshipCard(
     val relationship = result.dehaJeevaAnalysis.dehaJeevaRelationship
     val relationshipColor = getRelationshipColor(relationship)
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        color = AppTheme.CardBackground
-    ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .background(relationshipColor.copy(alpha = 0.15f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Outlined.Favorite,
-                        contentDescription = null,
-                        tint = relationshipColor,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text(
-                        text = stringResource(StringKeyDosha.KALACHAKRA_RELATIONSHIP),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        color = AppTheme.TextMuted,
-                        fontWeight = FontWeight.Medium
-                    )
-                    Text(
-                        text = relationship.getLocalizedName(language),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
-                        fontWeight = FontWeight.Bold,
-                        color = relationshipColor
-                    )
-                }
+    KitCard {
+        KitCardHeader(
+            title = relationship.getLocalizedName(language),
+            meta = stringResource(StringKeyDosha.KALACHAKRA_RELATIONSHIP),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.Favorite,
+                    color = relationshipColor,
+                    size = 40.dp
+                )
             }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Text(
-                text = relationship.getLocalizedDescription(language),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                color = AppTheme.TextSecondary,
-                lineHeight = 19.sp
-            )
-        }
+        )
+        KitBody(relationship.getLocalizedDescription(language))
     }
 }
 
@@ -1335,40 +899,22 @@ private fun RecommendationsCard(
 ) {
     val recommendations = result.dehaJeevaAnalysis.recommendations
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        color = AppTheme.CardBackground
+    KitCard(
+        background = AppTheme.AccentGold.copy(alpha = 0.06f),
+        border = AppTheme.AccentGold.copy(alpha = 0.22f)
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Text(
-                text = stringResource(StringKeyMatch.DASHA_RECOMMENDATIONS),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.AccentGold
-            )
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            recommendations.forEach { recommendation ->
-                Row(
-                    modifier = Modifier.padding(vertical = 5.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Text(
-                        text = "\u2022",
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                        color = AppTheme.AccentGold,
-                        modifier = Modifier.padding(end = 10.dp, top = 2.dp)
-                    )
-                    Text(
-                        text = recommendation,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 19.sp
-                    )
-                }
+        KitCardHeader(
+            title = stringResource(StringKeyMatch.DASHA_RECOMMENDATIONS),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.Psychology,
+                    color = AppTheme.AccentGold,
+                    size = 40.dp
+                )
             }
+        )
+        recommendations.forEach { recommendation ->
+            KitBullet(text = recommendation, markerColor = AppTheme.AccentGold)
         }
     }
 }
@@ -1389,14 +935,15 @@ private fun TimelineTab(
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            horizontal = com.jyotish.sakha.ui.theme.NeoVedicTokens.ScreenPadding,
-            vertical = com.jyotish.sakha.ui.theme.NeoVedicTokens.ScreenPadding
-        ),
-        verticalArrangement = Arrangement.spacedBy(com.jyotish.sakha.ui.theme.NeoVedicTokens.SpaceMD)
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
         item(key = "timeline_header") {
-            TimelineHeaderCard(result = result, language = language)
+            SectionLabel(
+                title = stringResource(StringKeyDosha.KALACHAKRA_TIMELINE),
+                count = result.mahadashas.size,
+                accent = AppTheme.AccentGold
+            )
         }
 
         items(
@@ -1413,57 +960,19 @@ private fun TimelineTab(
                 asOfDate = asOfDate
             )
         }
-
-        item(key = "bottom_spacer") {
-            Spacer(modifier = Modifier.height(32.dp))
-        }
     }
 }
 
-@Composable
-private fun TimelineHeaderCard(
-    result: KalachakraDashaCalculator.KalachakraDashaResult,
-    language: Language
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        color = AppTheme.CardBackground
-    ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .background(AppTheme.AccentGold.copy(alpha = 0.15f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Outlined.Timeline,
-                        contentDescription = null,
-                        tint = AppTheme.AccentGold,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text(
-                        text = stringResource(StringKeyDosha.KALACHAKRA_TIMELINE),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.TextPrimary
-                    )
-                    Text(
-                        text = "${result.mahadashas.size} ${stringResource(StringKey.DASHA_PERIOD)}",
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                }
-            }
-        }
-    }
-}
-
+/**
+ * One mahadasha in the timeline.
+ *
+ * The card sat beside a decorative connector rail whose line was pinned to
+ * 60dp regardless of the card's height, so it never reached the next dot once
+ * a card expanded. The card also added its own screen-padding on top of the
+ * list's, insetting the timeline by 32dp. Both are gone; the sign glyph that
+ * no bundled font covers is gone with them, and the ACTIVE pill that carried
+ * `softWrap = false` is a StatusLine on its own baseline.
+ */
 @Composable
 private fun MahadashaCard(
     mahadasha: KalachakraDashaCalculator.KalachakraMahadasha,
@@ -1484,196 +993,79 @@ private fun MahadashaCard(
     val signColor = AppTheme.getSignColor(mahadasha.sign)
     val healthColor = getHealthColor(mahadasha.healthIndicator)
 
-    // Timeline Container with Connector
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = NeoVedicTokens.ScreenPadding),
-        verticalAlignment = Alignment.Top
+    KitCard(
+        onClick = { isExpanded = !isExpanded },
+        background = if (isCurrent) signColor.copy(alpha = 0.05f) else AppTheme.CardBackground,
+        border = if (isCurrent) signColor.copy(alpha = 0.34f) else AppTheme.BorderColor
     ) {
-        // Connector Column
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(top = 18.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(12.dp)
-                    .background(AppTheme.ScreenBackground, CircleShape)
-                    .border(2.dp, if (isCurrent) signColor else AppTheme.BorderColor, CircleShape)
-            )
-            Spacer(
-                modifier = Modifier
-                    .width(2.dp)
-                    .height(60.dp)
-                    .background(AppTheme.BorderColor.copy(alpha = 0.5f))
-            )
-        }
-
-        Spacer(modifier = Modifier.width(NeoVedicTokens.SpaceMD))
-
-        Surface(
-            modifier = Modifier
-                .weight(1f)
-                .padding(bottom = NeoVedicTokens.SpaceSM)
-                .clip(RoundedCornerShape(NeoVedicTokens.CardCornerRadius))
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = ripple(color = signColor.copy(alpha = 0.3f))
-                ) { isExpanded = !isExpanded },
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-            color = if (isCurrent) {
-                signColor.copy(alpha = 0.05f)
-            } else {
-                AppTheme.CardBackground
+        KitCardHeader(
+            title = mahadasha.sign.localizedName(),
+            meta = "${mahadasha.startDate.formatLocalized(DateFormat.YEAR_ONLY)} - ${mahadasha.endDate.formatLocalized(DateFormat.YEAR_ONLY)}",
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.Timeline,
+                    color = signColor,
+                    size = 42.dp
+                )
             },
-            border = if (isCurrent) {
-                androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, signColor.copy(alpha = 0.3f))
-            } else {
-                androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
-            }
-        ) {
-            Column(
-                modifier = Modifier
-                    .padding(16.dp)
-                    .animateContentSize(animationSpec = tween(durationMillis = 250))
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(42.dp) // Slightly smaller for dense list
-                                .background(signColor.copy(alpha = 0.15f), CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = mahadasha.sign.symbol,
-                                fontSize = NeoVedicFontSizes.S15,
-                                fontWeight = FontWeight.Bold,
-                                fontFamily = SpaceGroteskFamily,
-                                color = signColor
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(14.dp))
-                        Column {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = mahadasha.sign.localizedName(),
-                                    fontSize = NeoVedicFontSizes.S16,
-                                    fontWeight = FontWeight.Bold,
-                                    fontFamily = CinzelDecorativeFamily,
-                                    color = AppTheme.TextPrimary
-                                )
-                                if (isCurrent) {
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Surface(
-                                        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
-                                        color = signColor.copy(alpha = 0.2f)
-                                    ) {
-                                        Text(
-                                            text = stringResource(StringKey.DASHA_ACTIVE).uppercase(),
-                                            fontSize = NeoVedicFontSizes.S12,
-                                            fontWeight = FontWeight.Bold,
-                                            color = signColor,
-                                            fontFamily = SpaceGroteskFamily,
-                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
-                                            maxLines = 1,
-                                            softWrap = false
-                                        )
-                                    }
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = "${mahadasha.startDate.formatLocalized(DateFormat.YEAR_ONLY)} - ${mahadasha.endDate.formatLocalized(DateFormat.YEAR_ONLY)}",
-                                fontSize = NeoVedicFontSizes.S12,
-                                color = AppTheme.TextMuted,
-                                fontFamily = SpaceGroteskFamily
-                            )
-                        }
-                    }
-                    Icon(
-                        Icons.Default.ExpandMore,
-                        contentDescription = null,
-                        tint = AppTheme.TextMuted,
-                        modifier = Modifier
-                            .size(24.dp)
-                            .rotate(rotation)
+            status = if (isCurrent) {
+                {
+                    StatusLine(
+                        label = stringResource(StringKey.DASHA_ACTIVE),
+                        color = signColor
                     )
                 }
+            } else {
+                null
+            },
+            trailing = {
+                Icon(
+                    imageVector = Icons.Default.ExpandMore,
+                    contentDescription = null,
+                    tint = AppTheme.TextMuted,
+                    modifier = Modifier
+                        .size(24.dp)
+                        .rotate(rotation)
+                )
+            }
+        )
 
-                AnimatedVisibility(
-                    visible = isExpanded,
-                    enter = expandVertically(tween(250)) + fadeIn(tween(250)),
-                    exit = shrinkVertically(tween(200)) + fadeOut(tween(150))
-                ) {
-                    Column(modifier = Modifier.padding(top = 16.dp)) {
-                        HorizontalDivider(color = AppTheme.DividerColor, modifier = Modifier.padding(bottom = 14.dp))
-                        
-                        // Health Badge in expanded view if not shown
-                        Surface(
-                            shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
-                            color = healthColor.copy(alpha = 0.1f),
-                            modifier = Modifier.padding(bottom = 12.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    Icons.Outlined.HealthAndSafety,
-                                    contentDescription = null,
-                                    tint = healthColor,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = getHealthLocalizedName(mahadasha.healthIndicator, language),
-                                    fontSize = NeoVedicFontSizes.S13,
-                                    fontWeight = FontWeight.Medium,
-                                    color = healthColor,
-                                    fontFamily = SpaceGroteskFamily
-                                )
-                            }
-                        }
+        KitExpandable(expanded = isExpanded) {
+            KitInnerDivider()
 
-                        // Interpretation
-                        Text(
-                            text = mahadasha.interpretation.generalEffects,
-                            fontSize = NeoVedicFontSizes.S12,
-                            color = AppTheme.TextSecondary,
-                            lineHeight = 18.sp,
-                            fontFamily = PoppinsFontFamily
-                        )
+            StatusLine(
+                label = getHealthLocalizedName(mahadasha.healthIndicator, language),
+                color = healthColor
+            )
 
-                        Spacer(modifier = Modifier.height(14.dp))
+            KitBody(mahadasha.interpretation.generalEffects)
 
-                        // Antardashas
-                        mahadasha.antardashas.forEach { antardasha ->
-                            AntardashaRow(
-                                antardasha = antardasha,
-                                isCurrent = antardasha == currentAntardasha,
-                                dehaRashi = dehaRashi,
-                                jeevaRashi = jeevaRashi,
-                                language = language,
-                                asOfDate = asOfDate
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                        }
-                    }
+            KitFieldLabel(text = stringResource(StringKey.DASHA_ANTARDASHA))
+
+            Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+                mahadasha.antardashas.forEach { antardasha ->
+                    AntardashaRow(
+                        antardasha = antardasha,
+                        isCurrent = antardasha == currentAntardasha,
+                        dehaRashi = dehaRashi,
+                        jeevaRashi = jeevaRashi,
+                        language = language,
+                        asOfDate = asOfDate
+                    )
                 }
             }
         }
     }
 }
 
+/**
+ * One antardasha inside an expanded mahadasha.
+ *
+ * Name, progress, two `softWrap = false` Deha/Jeeva tags, a date range and a
+ * duration were all competing inside one `SpaceBetween` row at 11-13sp. The
+ * row is a small stacked block now: name and dates on one line, duration and
+ * progress beneath, tags wrapping below that.
+ */
 @Composable
 private fun AntardashaRow(
     antardasha: KalachakraDashaCalculator.KalachakraAntardasha,
@@ -1684,120 +1076,101 @@ private fun AntardashaRow(
     asOfDate: LocalDate
 ) {
     val signColor = AppTheme.getSignColor(antardasha.sign)
-    val today = asOfDate
-    val isPast = antardasha.endDate.isBefore(today)
+    val isPast = antardasha.endDate.isBefore(asOfDate)
+    val nameColor = when {
+        isCurrent -> signColor
+        isPast -> AppTheme.TextMuted
+        else -> AppTheme.TextPrimary
+    }
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                color = if (isCurrent) signColor.copy(alpha = 0.12f) else Color.Transparent,
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-            )
-            .padding(horizontal = 10.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = if (isCurrent) signColor.copy(alpha = 0.10f) else Color.Transparent,
+        border = androidx.compose.foundation.BorderStroke(
+            NeoVedicTokens.HairlineWidth,
+            if (isCurrent) signColor.copy(alpha = 0.34f) else AppTheme.BorderColor
+        ),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.weight(1f)
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(30.dp)
-                    .background(
-                        color = if (isPast) signColor.copy(alpha = 0.4f) else signColor,
-                        shape = CircleShape
-                    ),
-                contentAlignment = Alignment.Center
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
             ) {
                 Text(
-                    text = antardasha.sign.symbol,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    text = antardasha.sign.localizedName(),
+                    modifier = Modifier.weight(1f),
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Medium,
+                    fontSize = NeoVedicFontSizes.S15,
+                    lineHeight = NeoVedicFontSizes.S21,
+                    color = nameColor
+                )
+                Text(
+                    text = "${antardasha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} \u2013 ${antardasha.endDate.formatLocalized(DateFormat.MONTH_YEAR)}",
+                    fontFamily = SpaceGroteskFamily,
+                    fontSize = NeoVedicFontSizes.S13,
+                    lineHeight = NeoVedicFontSizes.S21,
+                    color = AppTheme.TextMuted
                 )
             }
-            Spacer(modifier = Modifier.width(10.dp))
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = antardasha.sign.localizedName(),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                        fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
-                        color = when {
-                            isCurrent -> signColor
-                            isPast -> AppTheme.TextMuted
-                            else -> AppTheme.TextPrimary
-                        }
-                    )
-                    if (isCurrent) {
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "${antardasha.getProgressPercent(asOfDate).toInt().localized()}%",
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            fontWeight = FontWeight.Bold,
-                            color = signColor.copy(alpha = 0.9f)
+
+            Text(
+                text = if (isCurrent) {
+                    "${antardasha.durationMonths.localized(1)} ${stringResource(StringKey.UNIT_MONTHS)} \u00b7 ${antardasha.getProgressPercent(asOfDate).toInt().localized()}%"
+                } else {
+                    "${antardasha.durationMonths.localized(1)} ${stringResource(StringKey.UNIT_MONTHS)}"
+                },
+                fontFamily = SpaceGroteskFamily,
+                fontSize = NeoVedicFontSizes.S13,
+                lineHeight = NeoVedicFontSizes.S19,
+                color = if (isCurrent) signColor else AppTheme.TextMuted
+            )
+
+            if (antardasha.isDehaSign || antardasha.isJeevaSign) {
+                Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
+                ChipFlowRow(horizontalSpacing = 6.dp, verticalSpacing = 6.dp) {
+                    if (antardasha.isDehaSign) {
+                        AntardashaTag(
+                            text = stringResource(StringKeyDosha.KALACHAKRA_DEHA),
+                            color = AppTheme.SuccessColor
+                        )
+                    }
+                    if (antardasha.isJeevaSign) {
+                        AntardashaTag(
+                            text = stringResource(StringKeyDosha.KALACHAKRA_JEEVA),
+                            color = AppTheme.InfoColor
                         )
                     }
                 }
-
-                // Deha/Jeeva indicators
-                if (antardasha.isDehaSign || antardasha.isJeevaSign) {
-                    Row(
-                        modifier = Modifier.padding(top = 2.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        if (antardasha.isDehaSign) {
-                            Surface(
-                                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                                color = AppTheme.SuccessColor.copy(alpha = 0.2f)
-                            ) {
-                                Text(
-                                    text = stringResource(StringKeyDosha.KALACHAKRA_DEHA),
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                    fontWeight = FontWeight.Bold,
-                                    color = AppTheme.SuccessColor,
-                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
-                        if (antardasha.isJeevaSign) {
-                            Surface(
-                                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                                color = AppTheme.InfoColor.copy(alpha = 0.2f)
-                            ) {
-                                Text(
-                                    text = stringResource(StringKeyDosha.KALACHAKRA_JEEVA),
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                    fontWeight = FontWeight.Bold,
-                                    color = AppTheme.InfoColor,
-                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
-                    }
-                }
             }
         }
+    }
+}
 
-        Column(horizontalAlignment = Alignment.End) {
-            Text(
-                text = "${antardasha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} \u2013 ${antardasha.endDate.formatLocalized(DateFormat.MONTH_YEAR)}",
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                color = AppTheme.TextMuted
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = "${antardasha.durationMonths.localized(1)} ${stringResource(StringKey.UNIT_MONTHS)}",
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = AppTheme.TextMuted.copy(alpha = 0.8f)
-            )
-        }
+@Composable
+private fun AntardashaTag(text: String, color: Color) {
+    Surface(
+        color = color.copy(alpha = 0.12f),
+        border = androidx.compose.foundation.BorderStroke(
+            NeoVedicTokens.HairlineWidth,
+            color.copy(alpha = 0.30f)
+        ),
+        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+    ) {
+        Text(
+            text = text,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = NeoVedicFontSizes.S13,
+            lineHeight = NeoVedicFontSizes.S18,
+            color = color
+        )
     }
 }
 
@@ -1806,98 +1179,89 @@ private fun AntardashaRow(
 // ============================================
 
 @Composable
-private fun InfoItem(label: String, value: String, color: Color) {
-    Column {
-        Text(
-            text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-            color = AppTheme.TextMuted,
-            fontWeight = FontWeight.Medium
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = value,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-            fontWeight = FontWeight.SemiBold,
-            color = color
-        )
-    }
-}
-
-@Composable
-private fun EmptyPeriodState() {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        color = AppTheme.CardBackgroundElevated
-    ) {
-        Column(
-            modifier = Modifier.padding(28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Icon(
-                Icons.Outlined.Info,
-                contentDescription = null,
-                tint = AppTheme.TextMuted,
-                modifier = Modifier.size(40.dp)
-            )
-            Spacer(modifier = Modifier.height(14.dp))
-            Text(
-                text = stringResource(StringKey.DASHA_NO_ACTIVE_PERIOD),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                color = AppTheme.TextMuted
-            )
-        }
-    }
-}
-
-@Composable
 private fun LoadingContent() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 40.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(32.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(80.dp)
-                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius))
-                    .background(
-                        Brush.radialGradient(
-                            colors = listOf(
-                                AppTheme.AccentPrimary.copy(alpha = 0.15f),
-                                AppTheme.AccentPrimary.copy(alpha = 0.05f)
-                            )
-                        )
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(40.dp),
-                    color = AppTheme.AccentPrimary,
-                    strokeWidth = 3.dp
-                )
-            }
-            Spacer(modifier = Modifier.height(24.dp))
-            Text(
-                text = stringResource(StringKey.DASHA_CALCULATING_TIMELINE),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(StringKey.DASHA_CALCULATING_DESC),
-                style = MaterialTheme.typography.bodySmall,
-                color = AppTheme.TextMuted,
-                textAlign = TextAlign.Center,
-                lineHeight = 18.sp
-            )
-        }
+        CircularProgressIndicator(
+            color = AppTheme.AccentPrimary,
+            strokeWidth = 3.dp
+        )
+        Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
+        Text(
+            text = stringResource(StringKey.DASHA_CALCULATING_TIMELINE),
+            fontFamily = CormorantGaramondFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = NeoVedicFontSizes.S22,
+            lineHeight = NeoVedicFontSizes.S28,
+            color = AppTheme.TextPrimary,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
+        Text(
+            text = stringResource(StringKey.DASHA_CALCULATING_DESC),
+            fontFamily = SpaceGroteskFamily,
+            fontSize = NeoVedicFontSizes.S15,
+            lineHeight = NeoVedicFontSizes.S22,
+            color = AppTheme.TextSecondary,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+/**
+ * The shared shape of the error and empty states.
+ *
+ * Both centred a column inside a full-screen Box with a 32dp pad and put the
+ * button label under `softWrap = false`, so a long localized label pushed out
+ * of its own button.
+ */
+@Composable
+private fun KalachakraStateBlock(
+    icon: ImageVector,
+    tint: Color,
+    title: String,
+    body: String,
+    action: @Composable ColumnScope.() -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 40.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(52.dp)
+        )
+        Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
+        Text(
+            text = title,
+            fontFamily = CormorantGaramondFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = NeoVedicFontSizes.S24,
+            lineHeight = NeoVedicFontSizes.S30,
+            color = AppTheme.TextPrimary,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
+        Text(
+            text = body,
+            fontFamily = SpaceGroteskFamily,
+            fontSize = NeoVedicFontSizes.S15,
+            lineHeight = NeoVedicFontSizes.S22,
+            color = AppTheme.TextSecondary,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
+        action()
     }
 }
 
@@ -1906,117 +1270,49 @@ private fun ErrorContent(
     message: String,
     onRetry: () -> Unit
 ) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+    KalachakraStateBlock(
+        icon = Icons.Outlined.ErrorOutline,
+        tint = AppTheme.ErrorColor,
+        title = stringResource(StringKey.DASHA_CALCULATION_FAILED),
+        body = message
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(32.dp)
+        Button(
+            onClick = onRetry,
+            colors = ButtonDefaults.buttonColors(containerColor = AppTheme.AccentPrimary),
+            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+            modifier = Modifier.heightIn(min = 52.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(80.dp)
-                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius))
-                    .background(AppTheme.ErrorColor.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.ErrorOutline,
-                    contentDescription = null,
-                    modifier = Modifier.size(40.dp),
-                    tint = AppTheme.ErrorColor
-                )
-            }
-            Spacer(modifier = Modifier.height(24.dp))
             Text(
-                text = stringResource(StringKey.DASHA_CALCULATION_FAILED),
-                style = MaterialTheme.typography.titleMedium,
+                text = stringResource(StringKey.BTN_TRY_AGAIN),
+                fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
+                fontSize = NeoVedicFontSizes.S14,
+                modifier = Modifier.padding(horizontal = 12.dp)
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = message,
-                style = MaterialTheme.typography.bodyMedium,
-                color = AppTheme.TextMuted,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
-            Spacer(modifier = Modifier.height(32.dp))
-            Button(
-                onClick = onRetry,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = AppTheme.AccentPrimary
-                ),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-            ) {
-                Text(
-                    text = stringResource(StringKey.BTN_TRY_AGAIN),
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                    maxLines = 1,
-                    softWrap = false
-                )
-            }
         }
     }
 }
 
 @Composable
 private fun EmptyContent(onBack: () -> Unit) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+    KalachakraStateBlock(
+        icon = Icons.Outlined.PersonOff,
+        tint = AppTheme.TextMuted,
+        title = stringResource(StringKey.DASHA_NO_CHART_SELECTED),
+        body = stringResource(StringKey.DASHA_NO_CHART_MESSAGE)
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(32.dp)
+        OutlinedButton(
+            onClick = onBack,
+            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+            modifier = Modifier.heightIn(min = 52.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(80.dp)
-                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius))
-                    .background(AppTheme.CardBackground),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.PersonOff,
-                    contentDescription = null,
-                    modifier = Modifier.size(40.dp),
-                    tint = AppTheme.TextMuted
-                )
-            }
-            Spacer(modifier = Modifier.height(24.dp))
             Text(
-                text = stringResource(StringKey.DASHA_NO_CHART_SELECTED),
-                style = MaterialTheme.typography.titleMedium,
+                text = stringResource(StringKey.BTN_GO_BACK),
+                fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
+                fontSize = NeoVedicFontSizes.S14,
+                modifier = Modifier.padding(horizontal = 12.dp)
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(StringKey.DASHA_NO_CHART_MESSAGE),
-                style = MaterialTheme.typography.bodyMedium,
-                color = AppTheme.TextMuted,
-                textAlign = TextAlign.Center,
-                lineHeight = 20.sp
-            )
-            Spacer(modifier = Modifier.height(32.dp))
-            OutlinedButton(
-                onClick = onBack,
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-            ) {
-                Text(
-                    text = stringResource(StringKey.BTN_GO_BACK),
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                    maxLines = 1,
-                    softWrap = false
-                )
-            }
         }
     }
 }
@@ -2069,60 +1365,6 @@ private fun getHealthLocalizedName(health: KalachakraDashaCalculator.HealthIndic
         KalachakraDashaCalculator.HealthIndicator.MODERATE -> StringResources.get(StringKeyDosha.STRENGTH_AVERAGE, language)
         KalachakraDashaCalculator.HealthIndicator.CHALLENGING -> StringResources.get(StringKeyDosha.YOGINI_NATURE_CHALLENGING, language)
         KalachakraDashaCalculator.HealthIndicator.CRITICAL -> StringResources.get(StringKeyDosha.STRENGTH_VERY_WEAK, language)
-    }
-}
-
-private fun formatNumber(number: Int, language: Language): String {
-    return when (language) {
-        Language.ENGLISH -> number.toString()
-        Language.NEPALI -> BikramSambatConverter.toNepaliNumerals(number)
-    }
-}
-
-private fun formatYearsLocalized(years: Int, language: Language): String {
-    return when (language) {
-        Language.ENGLISH -> if (years == 1) "1 year" else "$years years"
-        Language.NEPALI -> "${BikramSambatConverter.toNepaliNumerals(years)} वर्ष"
-    }
-}
-
-private fun formatRemainingYearsLocalized(years: Double, language: Language): String {
-    if (years <= 0) return ""
-    val wholeYears = years.toInt()
-    val remainingMonths = ((years - wholeYears) * 12).toInt()
-
-    return when (language) {
-        Language.ENGLISH -> when {
-            wholeYears > 0 && remainingMonths > 0 -> "${wholeYears}y ${remainingMonths}m remaining"
-            wholeYears > 0 -> "${wholeYears}y remaining"
-            remainingMonths > 0 -> "${remainingMonths}m remaining"
-            else -> ""
-        }
-        Language.NEPALI -> when {
-            wholeYears > 0 && remainingMonths > 0 -> "${BikramSambatConverter.toNepaliNumerals(wholeYears)} वर्ष ${BikramSambatConverter.toNepaliNumerals(remainingMonths)} महिना बाँकी"
-            wholeYears > 0 -> "${BikramSambatConverter.toNepaliNumerals(wholeYears)} वर्ष बाँकी"
-            remainingMonths > 0 -> "${BikramSambatConverter.toNepaliNumerals(remainingMonths)} महिना बाँकी"
-            else -> ""
-        }
-    }
-}
-
-private fun formatRemainingDaysLocalized(days: Long, language: Language): String {
-    if (days <= 0) return ""
-    val months = days / 30
-    val remainingDays = days % 30
-
-    return when (language) {
-        Language.ENGLISH -> when {
-            months > 0 && remainingDays > 0 -> "${months}m ${remainingDays}d remaining"
-            months > 0 -> "${months}m remaining"
-            else -> "${remainingDays}d remaining"
-        }
-        Language.NEPALI -> when {
-            months > 0 && remainingDays > 0 -> "${BikramSambatConverter.toNepaliNumerals(months.toInt())} महिना ${BikramSambatConverter.toNepaliNumerals(remainingDays.toInt())} दिन बाँकी"
-            months > 0 -> "${BikramSambatConverter.toNepaliNumerals(months.toInt())} महिना बाँकी"
-            else -> "${BikramSambatConverter.toNepaliNumerals(remainingDays.toInt())} दिन बाँकी"
-        }
     }
 }
 
