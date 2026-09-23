@@ -393,7 +393,7 @@ private fun qualityColor(quality: TransitQuality): Color = when (quality) {
 private fun strengthColor(strength: TransitStrength): Color = when (strength) {
     TransitStrength.VERY_STRONG -> AppTheme.SuccessColor
     TransitStrength.STRONG -> AppTheme.AccentTeal
-    TransitStrength.MODERATE -> AppTheme.TextSecondary
+    TransitStrength.AVERAGE -> AppTheme.TextSecondary
     TransitStrength.WEAK -> AppTheme.WarningColor
     TransitStrength.VERY_WEAK -> AppTheme.ErrorColor
 }
