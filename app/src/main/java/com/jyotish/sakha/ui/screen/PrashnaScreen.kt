@@ -113,15 +113,14 @@ import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.NeoVedicChoicePill
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishChoicePill
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -202,7 +201,7 @@ fun PrashnaScreen(
 
     Scaffold(
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyAnalysis.PRASHNA_KUNDALI),
                 onBack = {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -368,14 +367,14 @@ private fun QuestionInputCard(
                 Text(
                     text = stringResource(StringKeyAnalysis.PRASHNA_QUESTION_HINT),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S15,
+                    fontSize = JyotishFontSizes.S15,
                     color = AppTheme.TextMuted
                 )
             },
             textStyle = androidx.compose.ui.text.TextStyle(
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S15,
-                lineHeight = NeoVedicFontSizes.S22,
+                fontSize = JyotishFontSizes.S15,
+                lineHeight = JyotishFontSizes.S22,
                 color = AppTheme.TextPrimary
             ),
             minLines = 3,
@@ -396,14 +395,14 @@ private fun QuestionInputCard(
                 focusedContainerColor = AppTheme.CardBackgroundElevated,
                 unfocusedContainerColor = AppTheme.CardBackgroundElevated
             ),
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
         )
 
         Text(
             text = stringResource(StringKeyAnalysis.PRASHNA_QUESTION_HELP),
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S13,
-            lineHeight = NeoVedicFontSizes.S19,
+            fontSize = JyotishFontSizes.S13,
+            lineHeight = JyotishFontSizes.S19,
             color = AppTheme.TextMuted
         )
     }
@@ -427,14 +426,14 @@ private fun CategorySelectorCard(
         // blind to find one. They wrap now, so the whole set is visible at once.
         ChipFlowRow {
             categories.forEach { category ->
-                NeoVedicChoicePill(
+                JyotishChoicePill(
                     selected = category == selectedCategory,
                     onClick = { onCategoryChange(category) },
                     label = {
                         Text(
                             text = category.getLocalizedName(language),
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = NeoVedicFontSizes.S14
+                            fontSize = JyotishFontSizes.S14
                         )
                     },
                     leadingIcon = {
@@ -468,8 +467,8 @@ private fun CategorySelectorCard(
             text = selectedCategory.getLocalizedName(language),
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = NeoVedicFontSizes.S15,
-            lineHeight = NeoVedicFontSizes.S21,
+            fontSize = JyotishFontSizes.S15,
+            lineHeight = JyotishFontSizes.S21,
             color = AppTheme.AccentTeal
         )
         KitBody(text = selectedCategory.getLocalizedDescription(language))
@@ -511,7 +510,7 @@ private fun AnalyzeButton(
             containerColor = AppTheme.AccentTeal,
             disabledContainerColor = AppTheme.AccentTeal.copy(alpha = 0.3f)
         ),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
         enabled = enabled
     ) {
         Icon(
@@ -525,7 +524,7 @@ private fun AnalyzeButton(
             text = stringResource(StringKeyAnalysis.PRASHNA_ANALYZE),
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = NeoVedicFontSizes.S15,
+            fontSize = JyotishFontSizes.S15,
             letterSpacing = 0.6.sp,
             color = if (enabled) AppTheme.ButtonText else AppTheme.ButtonText.copy(alpha = 0.5f)
         )
@@ -626,10 +625,10 @@ private fun PrashnaStateBlock(
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = title,
-            fontFamily = CormorantGaramondFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = NeoVedicFontSizes.S24,
-            lineHeight = NeoVedicFontSizes.S30,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = JyotishFontSizes.S24,
+            lineHeight = JyotishFontSizes.S30,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
@@ -637,8 +636,8 @@ private fun PrashnaStateBlock(
         Text(
             text = body,
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S15,
-            lineHeight = NeoVedicFontSizes.S22,
+            fontSize = JyotishFontSizes.S15,
+            lineHeight = JyotishFontSizes.S22,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )
@@ -671,7 +670,7 @@ private fun PrashnaErrorContent(
         Button(
             onClick = onRetry,
             colors = ButtonDefaults.buttonColors(containerColor = AppTheme.AccentTeal),
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
             modifier = Modifier.heightIn(min = 52.dp)
         ) {
             Icon(
@@ -684,7 +683,7 @@ private fun PrashnaErrorContent(
                 text = stringResource(StringKey.BTN_TRY_AGAIN),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S14,
+                fontSize = JyotishFontSizes.S14,
                 color = AppTheme.ButtonText
             )
         }
@@ -774,10 +773,10 @@ private fun VerdictCard(result: PrashnaResult) {
 
             Text(
                 text = result.judgment.verdict.getLocalizedName(language),
-                fontFamily = CormorantGaramondFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S28,
-                lineHeight = NeoVedicFontSizes.S34,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = JyotishFontSizes.S28,
+                lineHeight = JyotishFontSizes.S34,
                 color = verdictColor,
                 textAlign = TextAlign.Center
             )
@@ -796,8 +795,8 @@ private fun VerdictCard(result: PrashnaResult) {
             Text(
                 text = result.judgment.primaryReason,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S15,
-                lineHeight = NeoVedicFontSizes.S22,
+                fontSize = JyotishFontSizes.S15,
+                lineHeight = JyotishFontSizes.S22,
                 color = AppTheme.TextSecondary,
                 textAlign = TextAlign.Center
             )
@@ -812,18 +811,18 @@ private fun VerdictTag(text: String, color: Color) {
     Surface(
         color = color.copy(alpha = 0.14f),
         border = androidx.compose.foundation.BorderStroke(
-            NeoVedicTokens.HairlineWidth,
+            JyotishTokens.HairlineWidth,
             color.copy(alpha = 0.30f)
         ),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius)
     ) {
         Text(
             text = text,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = NeoVedicFontSizes.S13,
-            lineHeight = NeoVedicFontSizes.S18,
+            fontSize = JyotishFontSizes.S13,
+            lineHeight = JyotishFontSizes.S18,
             color = color
         )
     }
@@ -853,8 +852,8 @@ private fun ScoreIndicator(score: Int) {
             modifier = Modifier.fillMaxWidth(),
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = NeoVedicFontSizes.S14,
-            lineHeight = NeoVedicFontSizes.S20,
+            fontSize = JyotishFontSizes.S14,
+            lineHeight = JyotishFontSizes.S20,
             color = scoreColor,
             textAlign = TextAlign.Center
         )
@@ -873,16 +872,16 @@ private fun ScoreIndicator(score: Int) {
                 text = stringResource(StringKeyAnalysis.PRASHNA_UNFAVORABLE),
                 modifier = Modifier.weight(1f),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S18,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S18,
                 color = AppTheme.TextMuted
             )
             Text(
                 text = stringResource(StringKeyAnalysis.PRASHNA_FAVORABLE),
                 modifier = Modifier.weight(1f),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S18,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S18,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.End
             )
@@ -902,10 +901,10 @@ private fun QuestionSummaryCard(result: PrashnaResult) {
 
         Text(
             text = "“${result.question}”",
-            fontFamily = CormorantGaramondFamily,
+            fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = NeoVedicFontSizes.S20,
-            lineHeight = NeoVedicFontSizes.S28,
+            fontSize = JyotishFontSizes.S20,
+            lineHeight = JyotishFontSizes.S28,
             color = AppTheme.TextPrimary
         )
 
@@ -1079,18 +1078,18 @@ private fun TimingPredictionCard(timing: TimingPrediction) {
         ) {
             Text(
                 text = timing.estimatedTime,
-                fontFamily = CormorantGaramondFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S28,
-                lineHeight = NeoVedicFontSizes.S34,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = JyotishFontSizes.S28,
+                lineHeight = JyotishFontSizes.S34,
                 color = AppTheme.AccentTeal,
                 textAlign = TextAlign.Center
             )
             Text(
                 text = stringResource(StringKeyAnalysis.PRASHNA_ESTIMATED_TIMEFRAME),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S19,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S19,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -1139,10 +1138,10 @@ private fun YogaItem(yoga: PrashnaYoga) {
         modifier = Modifier.fillMaxWidth(),
         color = color.copy(alpha = 0.07f),
         border = androidx.compose.foundation.BorderStroke(
-            NeoVedicTokens.HairlineWidth,
+            JyotishTokens.HairlineWidth,
             color.copy(alpha = 0.22f)
         ),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -1168,8 +1167,8 @@ private fun YogaItem(yoga: PrashnaYoga) {
                     modifier = Modifier.weight(1f),
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = NeoVedicFontSizes.S15,
-                    lineHeight = NeoVedicFontSizes.S21,
+                    fontSize = JyotishFontSizes.S15,
+                    lineHeight = JyotishFontSizes.S21,
                     color = AppTheme.TextPrimary
                 )
                 Row(
@@ -1190,8 +1189,8 @@ private fun YogaItem(yoga: PrashnaYoga) {
             Text(
                 text = yoga.description,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S19,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S19,
                 color = AppTheme.TextMuted
             )
             KitBody(text = yoga.interpretation)

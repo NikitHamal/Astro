@@ -74,8 +74,8 @@ import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.screenContentPadding
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -483,14 +483,14 @@ private fun SandhiAlertRow(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
         color = when {
             isWithinSandhi -> ChartDetailColors.AccentOrange.copy(alpha = 0.14f)
             isImminent -> ChartDetailColors.AccentOrange.copy(alpha = 0.08f)
             else -> ChartDetailColors.CardBackgroundElevated
         },
         border = androidx.compose.foundation.BorderStroke(
-            NeoVedicTokens.HairlineWidth,
+            JyotishTokens.HairlineWidth,
             if (isWithinSandhi || isImminent) {
                 ChartDetailColors.AccentOrange.copy(alpha = 0.30f)
             } else {
@@ -506,15 +506,15 @@ private fun SandhiAlertRow(
                 text = "${sandhi.fromPlanet.getLocalizedName(language)} \u2192 ${sandhi.toPlanet.getLocalizedName(language)}",
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S15,
-                lineHeight = NeoVedicFontSizes.S21,
+                fontSize = JyotishFontSizes.S15,
+                lineHeight = JyotishFontSizes.S21,
                 color = ChartDetailColors.TextPrimary
             )
             Text(
                 text = "$levelLabel ${stringResource(StringKeyMatch.DASHA_TRANSITION)}",
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S19,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S19,
                 color = ChartDetailColors.TextMuted
             )
             Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
@@ -526,8 +526,8 @@ private fun SandhiAlertRow(
                 Text(
                     text = "${formatDate(sandhi.sandhiStartDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.MONTH_YEAR)} \u2013 ${formatDate(sandhi.sandhiEndDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.MONTH_YEAR)}",
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S13,
-                    lineHeight = NeoVedicFontSizes.S19,
+                    fontSize = JyotishFontSizes.S13,
+                    lineHeight = JyotishFontSizes.S19,
                     color = ChartDetailColors.TextMuted
                 )
             }
@@ -581,8 +581,8 @@ private fun DashaPeriodRow(
                 text = planet.getLocalizedName(language),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S15,
-                lineHeight = NeoVedicFontSizes.S21,
+                fontSize = JyotishFontSizes.S15,
+                lineHeight = JyotishFontSizes.S21,
                 color = planetColor
             )
         }
@@ -598,16 +598,16 @@ private fun DashaPeriodRow(
                 text = "$startDateFormatted \u2013 $endDateFormatted",
                 modifier = Modifier.weight(1f),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S19,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S19,
                 color = ChartDetailColors.TextMuted
             )
             Text(
                 text = "$percentComplete%",
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S19,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S19,
                 color = planetColor
             )
         }
@@ -617,8 +617,8 @@ private fun DashaPeriodRow(
                 text = remainingText,
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Medium,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S19,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S19,
                 color = ChartDetailColors.AccentTeal
             )
         }
@@ -716,8 +716,8 @@ private fun DashaTimelineCard(
                             text = dasha.planet.getLocalizedName(language),
                             fontFamily = SpaceGroteskFamily,
                             fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
-                            fontSize = NeoVedicFontSizes.S15,
-                            lineHeight = NeoVedicFontSizes.S21,
+                            fontSize = JyotishFontSizes.S15,
+                            lineHeight = JyotishFontSizes.S21,
                             color = when {
                                 isCurrent -> planetColor
                                 isPast -> ChartDetailColors.TextMuted
@@ -727,8 +727,8 @@ private fun DashaTimelineCard(
                         Text(
                             text = "${formatDate(dasha.startDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.YEAR_ONLY)} \u2013 ${formatDate(dasha.endDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.YEAR_ONLY)}",
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = NeoVedicFontSizes.S13,
-                            lineHeight = NeoVedicFontSizes.S19,
+                            fontSize = JyotishFontSizes.S13,
+                            lineHeight = JyotishFontSizes.S19,
                             color = ChartDetailColors.TextMuted
                         )
                     }
@@ -737,8 +737,8 @@ private fun DashaTimelineCard(
                         text = formatDurationYearsLocalized(dasha.durationYears, language),
                         fontFamily = SpaceGroteskFamily,
                         fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal,
-                        fontSize = NeoVedicFontSizes.S13,
-                        lineHeight = NeoVedicFontSizes.S21,
+                        fontSize = JyotishFontSizes.S13,
+                        lineHeight = JyotishFontSizes.S21,
                         color = if (isCurrent) planetColor else ChartDetailColors.TextMuted
                     )
                 }
@@ -835,8 +835,8 @@ private fun MahadashaCard(
                 Text(
                     text = stringResource(StringKeyMatch.DASHA_SUB_PERIODS, mahadasha.antardashas.size),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S13,
-                    lineHeight = NeoVedicFontSizes.S18,
+                    fontSize = JyotishFontSizes.S13,
+                    lineHeight = JyotishFontSizes.S18,
                     color = ChartDetailColors.TextMuted
                 )
             }
@@ -877,10 +877,10 @@ private fun AntardashaRow(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
         color = if (isCurrent) planetColor.copy(alpha = 0.10f) else Color.Transparent,
         border = androidx.compose.foundation.BorderStroke(
-            NeoVedicTokens.HairlineWidth,
+            JyotishTokens.HairlineWidth,
             if (isCurrent) planetColor.copy(alpha = 0.34f) else ChartDetailColors.BorderColor
         )
     ) {
@@ -909,8 +909,8 @@ private fun AntardashaRow(
                         modifier = Modifier.weight(1f),
                         fontFamily = SpaceGroteskFamily,
                         fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
-                        fontSize = NeoVedicFontSizes.S15,
-                        lineHeight = NeoVedicFontSizes.S21,
+                        fontSize = JyotishFontSizes.S15,
+                        lineHeight = JyotishFontSizes.S21,
                         color = when {
                             isCurrent -> planetColor
                             isPast -> ChartDetailColors.TextMuted
@@ -920,8 +920,8 @@ private fun AntardashaRow(
                     Text(
                         text = formatDurationYearsLocalized(antardasha.durationYears, language),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = NeoVedicFontSizes.S13,
-                        lineHeight = NeoVedicFontSizes.S21,
+                        fontSize = JyotishFontSizes.S13,
+                        lineHeight = JyotishFontSizes.S21,
                         color = ChartDetailColors.TextMuted
                     )
                 }
@@ -929,8 +929,8 @@ private fun AntardashaRow(
                 Text(
                     text = "${formatDate(antardasha.startDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.MONTH_YEAR)} \u2013 ${formatDate(antardasha.endDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.MONTH_YEAR)}",
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S13,
-                    lineHeight = NeoVedicFontSizes.S19,
+                    fontSize = JyotishFontSizes.S13,
+                    lineHeight = JyotishFontSizes.S19,
                     color = ChartDetailColors.TextMuted
                 )
 
@@ -1064,16 +1064,16 @@ private fun DashaDurationRow(planet: Planet, years: Int) {
             text = planet.getLocalizedName(language),
             modifier = Modifier.weight(1f),
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S14,
-            lineHeight = NeoVedicFontSizes.S20,
+            fontSize = JyotishFontSizes.S14,
+            lineHeight = JyotishFontSizes.S20,
             color = ChartDetailColors.TextPrimary
         )
         Text(
             text = "${formatNumber(years, language)} ${stringResource(StringKeyMatch.DASHA_YEARS_ABBR)}",
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = NeoVedicFontSizes.S14,
-            lineHeight = NeoVedicFontSizes.S20,
+            fontSize = JyotishFontSizes.S14,
+            lineHeight = JyotishFontSizes.S20,
             color = ChartDetailColors.TextMuted
         )
     }

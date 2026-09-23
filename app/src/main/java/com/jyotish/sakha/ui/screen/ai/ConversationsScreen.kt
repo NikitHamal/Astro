@@ -1,28 +1,48 @@
 package com.jyotish.sakha.ui.screen.ai
 
-import androidx.compose.animation.*
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.data.repository.Conversation
+import com.jyotish.sakha.ui.components.common.JyotishCard
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
+import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.displayCaps
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConversationsScreen(
     conversations: List<Conversation>,
@@ -31,66 +51,64 @@ fun ConversationsScreen(
     onDeleteConversation: (Long) -> Unit,
     onBack: () -> Unit
 ) {
-    val colors = AppTheme.current
     var showDeleteDialog by remember { mutableStateOf<Long?>(null) }
 
     Scaffold(
-        containerColor = colors.ScreenBackground,
+        containerColor = AppTheme.ScreenBackground,
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        "Astrologer AI",
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.Bold,
-                        color = colors.TextPrimary
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.Filled.ArrowBack,
-                            contentDescription = "Back",
-                            tint = colors.TextSecondary
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(onClick = onNewConversation) {
-                        Icon(
-                            Icons.Filled.Add,
-                            contentDescription = "New Chat",
-                            tint = colors.AccentGold
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = colors.ScreenBackground
-                )
+            JyotishPageHeader(
+                title = "Astrologer AI",
+                subtitle = "Conversations",
+                onBack = onBack,
+                actionIcon = Icons.Filled.Add,
+                onAction = onNewConversation
             )
         }
     ) { paddingValues ->
         if (conversations.isEmpty()) {
-            EmptyState(onNewConversation = onNewConversation)
+            JyotishEmptyState(
+                modifier = Modifier.padding(paddingValues),
+                title = "Ask the Stars",
+                subtitle = "Your personal Vedic astrologer. Ask about your birth " +
+                    "chart, dashas, transits, yogas and more.",
+                icon = Icons.Outlined.AutoAwesome,
+                action = {
+                    TextButton(
+                        onClick = onNewConversation,
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = AppTheme.TextPrimary
+                        )
+                    ) {
+                        Icon(
+                            Icons.Filled.Add,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
+                        Text(
+                            text = displayCaps("Start new chat"),
+                            style = JyotishTypeScale.Action
+                        )
+                    }
+                }
+            )
         } else {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .padding(horizontal = NeoVedicTokens.ScreenPadding),
-                verticalArrangement = Arrangement.spacedBy(NeoVedicTokens.SpaceSM)
+                    .padding(horizontal = JyotishTokens.ScreenPadding),
+                verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceSM)
             ) {
                 item {
-                    Spacer(modifier = Modifier.height(NeoVedicTokens.SpaceXS))
+                    Spacer(modifier = Modifier.height(JyotishTokens.SpaceXS))
                     Text(
-                        "Recent Conversations",
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 14.sp,
-                        color = colors.TextMuted,
-                        modifier = Modifier.padding(start = NeoVedicTokens.SpaceXS)
+                        text = displayCaps("Recent"),
+                        style = JyotishTypeScale.Eyebrow,
+                        color = AppTheme.TextMuted,
+                        modifier = Modifier.padding(start = JyotishTokens.SpaceXXS)
                     )
-                    Spacer(modifier = Modifier.height(NeoVedicTokens.SpaceXS))
+                    Spacer(modifier = Modifier.height(JyotishTokens.SpaceXS))
                 }
 
                 items(conversations, key = { it.id }) { conversation ->
@@ -101,102 +119,52 @@ fun ConversationsScreen(
                     )
                 }
 
-                item {
-                    Spacer(modifier = Modifier.height(NeoVedicTokens.SpaceLG))
-                }
+                item { Spacer(modifier = Modifier.height(JyotishTokens.ScreenBottomInset)) }
             }
         }
     }
 
-    showDeleteDialog?.let { conversationId ->
+    val pendingDelete = showDeleteDialog
+    if (pendingDelete != null) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = null },
             title = {
                 Text(
-                    "Delete Conversation",
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold
+                    text = "Delete conversation",
+                    style = MaterialTheme.typography.headlineSmall
                 )
             },
             text = {
                 Text(
-                    "Are you sure you want to delete this conversation? This cannot be undone.",
-                    fontFamily = PoppinsFontFamily
+                    text = "This removes the conversation and everything in it. " +
+                        "It cannot be undone.",
+                    style = MaterialTheme.typography.bodyMedium
                 )
             },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        onDeleteConversation(conversationId)
+                        onDeleteConversation(pendingDelete)
                         showDeleteDialog = null
                     },
-                    colors = ButtonDefaults.textButtonColors(contentColor = colors.ErrorColor)
+                    colors = ButtonDefaults.textButtonColors(contentColor = AppTheme.ErrorColor)
                 ) {
-                    Text("Delete", fontFamily = SpaceGroteskFamily, fontWeight = FontWeight.SemiBold)
+                    Text(text = displayCaps("Delete"), style = JyotishTypeScale.Action)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteDialog = null }) {
-                    Text("Cancel", fontFamily = SpaceGroteskFamily)
+                TextButton(
+                    onClick = { showDeleteDialog = null },
+                    colors = ButtonDefaults.textButtonColors(contentColor = AppTheme.TextMuted)
+                ) {
+                    Text(text = displayCaps("Cancel"), style = JyotishTypeScale.Action)
                 }
             },
-            containerColor = colors.CardBackground,
-            titleContentColor = colors.TextPrimary,
-            textContentColor = colors.TextSecondary
+            shape = MaterialTheme.shapes.large,
+            containerColor = AppTheme.DialogBackground,
+            titleContentColor = AppTheme.TextPrimary,
+            textContentColor = AppTheme.TextSecondary
         )
-    }
-}
-
-@Composable
-private fun EmptyState(onNewConversation: () -> Unit) {
-    val colors = AppTheme.current
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(NeoVedicTokens.SpaceMD)
-        ) {
-            Icon(
-                Icons.Outlined.AutoAwesome,
-                contentDescription = null,
-                modifier = Modifier.size(64.dp),
-                tint = colors.AccentGold
-            )
-            Text(
-                "Ask the Stars",
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 24.sp,
-                color = colors.TextPrimary
-            )
-            Text(
-                "Your personal Vedic astrologer AI.\nGet insights about your birth chart,\ndashas, transits, yogas, and more.",
-                fontFamily = PoppinsFontFamily,
-                fontSize = 14.sp,
-                color = colors.TextMuted,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                lineHeight = 22.sp
-            )
-            Spacer(modifier = Modifier.height(NeoVedicTokens.SpaceSM))
-            Button(
-                onClick = onNewConversation,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = colors.AccentGold,
-                    contentColor = colors.ButtonText
-                ),
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
-            ) {
-                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    "Start New Chat",
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-        }
     }
 }
 
@@ -206,53 +174,36 @@ private fun ConversationCard(
     onClick: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val colors = AppTheme.current
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = colors.CardBackground),
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(NeoVedicTokens.SpaceMD),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+    JyotishCard(onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 Icons.Outlined.ChatBubbleOutline,
                 contentDescription = null,
-                modifier = Modifier.size(24.dp),
-                tint = colors.AccentGold
+                modifier = Modifier.size(22.dp),
+                tint = AppTheme.TextMuted
             )
-            Spacer(modifier = Modifier.width(NeoVedicTokens.SpaceMD))
+            Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    conversation.title.ifBlank { "Untitled Chat" },
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 15.sp,
-                    color = colors.TextPrimary,
+                    text = conversation.title.ifBlank { "Untitled chat" },
+                    style = JyotishTypeScale.CardTitle,
+                    color = AppTheme.TextPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXS))
                 Text(
-                    formatTimestamp(conversation.updatedAt),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = 12.sp,
-                    color = colors.TextMuted
+                    text = formatTimestamp(conversation.updatedAt),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = AppTheme.TextMuted
                 )
             }
-            IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) {
+            IconButton(onClick = onDelete, modifier = Modifier.size(36.dp)) {
                 Icon(
                     Icons.Outlined.Delete,
                     contentDescription = "Delete",
                     modifier = Modifier.size(18.dp),
-                    tint = colors.TextMuted
+                    tint = AppTheme.TextMuted
                 )
             }
         }

@@ -93,18 +93,17 @@ import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.WarningDark
 import com.jyotish.sakha.ui.viewmodel.ShoolaDashaUiState
@@ -218,7 +217,7 @@ fun ShoolaDashaScreen(
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyAdvanced.SHOOLA_TITLE),
                 subtitle = chart?.birthData?.name ?: stringResource(StringKeyMatch.MISC_UNKNOWN),
                 onBack = onBack,
@@ -269,7 +268,7 @@ fun ShoolaDashaScreen(
                         .fillMaxSize()
                         .padding(paddingValues)
                 ) {
-                    ModernPillTabRow(
+                    JyotishTabRow(
                         tabs = tabs,
                         selectedIndex = selectedTab,
                         onTabSelected = { selectedTab = it },
@@ -488,10 +487,10 @@ private fun AntardashaCard(
                 ) {
                     Text(
                         text = antardasha.sign.getLocalizedName(language),
-                        fontFamily = CormorantGaramondFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = NeoVedicFontSizes.S18,
-                        lineHeight = NeoVedicFontSizes.S24,
+                        fontFamily = SpaceGroteskFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = JyotishFontSizes.S18,
+                        lineHeight = JyotishFontSizes.S24,
                         color = if (isCurrent) tone else AppTheme.TextPrimary,
                         modifier = Modifier.weight(1f)
                     )
@@ -499,8 +498,8 @@ private fun AntardashaCard(
                     Text(
                         text = antardasha.startDate.format(formatter) + " — " + antardasha.endDate.format(formatter),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = NeoVedicFontSizes.S13,
-                        lineHeight = NeoVedicFontSizes.S20,
+                        fontSize = JyotishFontSizes.S13,
+                        lineHeight = JyotishFontSizes.S20,
                         color = AppTheme.TextMuted,
                         textAlign = TextAlign.End,
                         modifier = Modifier.weight(1f)
@@ -634,18 +633,18 @@ private fun TriMurtiBlock(
     Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
         Text(
             text = title,
-            fontFamily = CormorantGaramondFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = NeoVedicFontSizes.S18,
-            lineHeight = NeoVedicFontSizes.S24,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = JyotishFontSizes.S18,
+            lineHeight = JyotishFontSizes.S24,
             color = tone
         )
         if (!subtitle.isNullOrBlank()) {
             Text(
                 text = subtitle,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S20,
                 color = AppTheme.TextMuted
             )
         }
@@ -1113,10 +1112,10 @@ private fun AppliedRulesCard(rules: List<ShoolaRuleApplication>) {
                 Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
                     Text(
                         text = rule.ruleName,
-                        fontFamily = CormorantGaramondFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = NeoVedicFontSizes.S18,
-                        lineHeight = NeoVedicFontSizes.S24,
+                        fontFamily = SpaceGroteskFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = JyotishFontSizes.S18,
+                        lineHeight = JyotishFontSizes.S24,
                         color = AppTheme.TextPrimary
                     )
                     if (rule.sutraReference.isNotBlank()) {
@@ -1124,8 +1123,8 @@ private fun AppliedRulesCard(rules: List<ShoolaRuleApplication>) {
                             text = rule.sutraReference,
                             fontFamily = SpaceGroteskFamily,
                             fontStyle = FontStyle.Italic,
-                            fontSize = NeoVedicFontSizes.S13,
-                            lineHeight = NeoVedicFontSizes.S20,
+                            fontSize = JyotishFontSizes.S13,
+                            lineHeight = JyotishFontSizes.S20,
                             color = AppTheme.TextMuted
                         )
                     }
@@ -1261,10 +1260,10 @@ private fun ShoolaInfoDialog(onDismiss: () -> Unit) {
             // Was clamped to one line, so the title ellipsised in Nepali.
             Text(
                 text = stringResource(StringKeyAdvanced.SHOOLA_INFO_TITLE),
-                fontFamily = CormorantGaramondFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S22,
-                lineHeight = NeoVedicFontSizes.S28,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = JyotishFontSizes.S22,
+                lineHeight = JyotishFontSizes.S28,
                 color = AppTheme.TextPrimary
             )
         },
@@ -1273,16 +1272,16 @@ private fun ShoolaInfoDialog(onDismiss: () -> Unit) {
                 Text(
                     text = stringResource(StringKeyAdvanced.SHOOLA_INFO_DESC),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S14,
-                    lineHeight = NeoVedicFontSizes.S22,
+                    fontSize = JyotishFontSizes.S14,
+                    lineHeight = JyotishFontSizes.S22,
                     color = AppTheme.TextSecondary
                 )
                 Text(
                     text = stringResource(StringKeyAdvanced.SHOOLA_VEDIC_REF),
                     fontFamily = SpaceGroteskFamily,
                     fontStyle = FontStyle.Italic,
-                    fontSize = NeoVedicFontSizes.S13,
-                    lineHeight = NeoVedicFontSizes.S20,
+                    fontSize = JyotishFontSizes.S13,
+                    lineHeight = JyotishFontSizes.S20,
                     color = AppTheme.TextMuted
                 )
             }
@@ -1293,13 +1292,13 @@ private fun ShoolaInfoDialog(onDismiss: () -> Unit) {
                     text = stringResource(StringKey.BTN_OK),
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = NeoVedicFontSizes.S14,
+                    fontSize = JyotishFontSizes.S14,
                     color = AppTheme.AccentGold
                 )
             }
         },
         containerColor = AppTheme.CardBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
     )
 }
 
@@ -1323,8 +1322,8 @@ private fun ShoolaMeterRow(
             Text(
                 text = label,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S20,
                 color = AppTheme.TextSecondary,
                 modifier = Modifier.weight(1f)
             )
@@ -1333,8 +1332,8 @@ private fun ShoolaMeterRow(
                 text = value,
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S20,
                 color = color,
                 textAlign = TextAlign.End
             )
@@ -1347,14 +1346,14 @@ private fun ShoolaMeterRow(
 private fun ShoolaChip(text: String) {
     Surface(
         color = AppTheme.ChipBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius)
+        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
     ) {
         Text(
             text = text,
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = NeoVedicFontSizes.S13,
-            lineHeight = NeoVedicFontSizes.S18,
+            fontSize = JyotishFontSizes.S13,
+            lineHeight = JyotishFontSizes.S18,
             color = AppTheme.TextSecondary,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
         )
@@ -1399,10 +1398,10 @@ private fun ShoolaStateBlock(
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = title,
-            fontFamily = CormorantGaramondFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = NeoVedicFontSizes.S24,
-            lineHeight = NeoVedicFontSizes.S30,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = JyotishFontSizes.S24,
+            lineHeight = JyotishFontSizes.S30,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
@@ -1410,8 +1409,8 @@ private fun ShoolaStateBlock(
         Text(
             text = body,
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S15,
-            lineHeight = NeoVedicFontSizes.S22,
+            fontSize = JyotishFontSizes.S15,
+            lineHeight = JyotishFontSizes.S22,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )

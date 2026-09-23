@@ -17,7 +17,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,11 +45,11 @@ import com.jyotish.sakha.ephemeris.ArudhaPadaCalculator.ArudhaYoga
 import com.jyotish.sakha.ephemeris.ArudhaPadaCalculator.ArudhaRelationship
 import com.jyotish.sakha.ephemeris.ArudhaPadaCalculator.ArudhaStrength
 import com.jyotish.sakha.ephemeris.ArudhaPadaCalculator.YogaStrength
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
@@ -118,7 +118,7 @@ fun ArudhaPadaScreen(
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyDosha.ARUDHA_SCREEN_TITLE),
                 subtitle = chart.birthData.name,
                 onBack = onBack,
@@ -145,7 +145,7 @@ fun ArudhaPadaScreen(
                 // Tab row
                 val tabItems = tabs.map { TabItem(title = it, accentColor = AppTheme.AccentPrimary) }
                 
-                ModernPillTabRow(
+                JyotishTabRow(
                     tabs = tabItems,
                     selectedIndex = selectedTab,
                     onTabSelected = { selectedTab = it },
@@ -225,8 +225,8 @@ private fun SummaryCard(analysis: ArudhaPadaAnalysis) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -245,7 +245,7 @@ private fun SummaryCard(analysis: ArudhaPadaAnalysis) {
                 Text(
                     text = stringResource(StringKeyDosha.ARUDHA_ANALYSIS_TITLE),
                     fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
                     fontWeight = FontWeight.Bold,
                     color = AppTheme.TextPrimary
                 )
@@ -254,7 +254,7 @@ private fun SummaryCard(analysis: ArudhaPadaAnalysis) {
             Text(
                 text = analysis.interpretation.summary,
                 fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                 color = AppTheme.TextSecondary,
                 lineHeight = 22.sp
             )
@@ -267,8 +267,8 @@ private fun KeyArudhasCard(analysis: ArudhaPadaAnalysis) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -277,7 +277,7 @@ private fun KeyArudhasCard(analysis: ArudhaPadaAnalysis) {
             Text(
                 text = stringResource(StringKeyDosha.ARUDHA_KEY_POSITIONS),
                 fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                 fontWeight = FontWeight.SemiBold,
                 color = AppTheme.TextPrimary
             )
@@ -330,7 +330,7 @@ private fun KeyArudhaChip(
     Surface(
         modifier = modifier,
         color = AppTheme.ChipBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)
     ) {
         Row(
             modifier = Modifier.padding(12.dp),
@@ -356,14 +356,14 @@ private fun KeyArudhaChip(
                 Text(
                     text = detail.arudha.name,
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     fontWeight = FontWeight.SemiBold,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = detail.arudha.sign.displayName,
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextMuted
                 )
             }
@@ -376,8 +376,8 @@ private fun AssessmentCard(assessment: ArudhaPadaCalculator.ArudhaOverallAssessm
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -386,7 +386,7 @@ private fun AssessmentCard(assessment: ArudhaPadaCalculator.ArudhaOverallAssessm
             Text(
                 text = stringResource(StringKeyDosha.ARUDHA_MANIFESTATION),
                 fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                 fontWeight = FontWeight.SemiBold,
                 color = AppTheme.TextPrimary
             )
@@ -420,7 +420,7 @@ private fun AssessmentCard(assessment: ArudhaPadaCalculator.ArudhaOverallAssessm
                 Text(
                     text = stringResource(StringKeyDosha.ARUDHA_KEY_THEMES),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     fontWeight = FontWeight.Medium,
                     color = AppTheme.TextPrimary
                 )
@@ -429,13 +429,13 @@ private fun AssessmentCard(assessment: ArudhaPadaCalculator.ArudhaOverallAssessm
                 ) {
                     items(assessment.keyThemes) { theme ->
                         Surface(
-                            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
+                            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius),
                             color = AppTheme.AccentPrimary.copy(alpha = 0.1f)
                         ) {
                             Text(
                                 text = theme,
                                 fontFamily = PoppinsFontFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                                 color = AppTheme.AccentPrimary,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                 maxLines = 1,
@@ -476,7 +476,7 @@ private fun StrengthBar(
         Text(
             text = label,
             fontFamily = PoppinsFontFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
             color = AppTheme.TextSecondary,
             modifier = Modifier.width(80.dp)
         )
@@ -485,14 +485,14 @@ private fun StrengthBar(
             modifier = Modifier
                 .weight(1f)
                 .height(8.dp)
-                .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)),
+                .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)),
             color = color,
             trackColor = AppTheme.ChipBackground
         )
         Text(
             text = "$value%",
             fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
             color = color,
             fontWeight = FontWeight.Medium
         )
@@ -504,8 +504,8 @@ private fun KeyYogasPreview(yogas: List<ArudhaYoga>) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -524,7 +524,7 @@ private fun KeyYogasPreview(yogas: List<ArudhaYoga>) {
                 Text(
                     text = stringResource(StringKeyDosha.ARUDHA_YOGAS_TITLE),
                     fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                     fontWeight = FontWeight.SemiBold,
                     color = AppTheme.TextPrimary
                 )
@@ -549,7 +549,7 @@ private fun YogaPreviewItem(yoga: ArudhaYoga) {
 
     Surface(
         color = AppTheme.ChipBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)
     ) {
         Row(
             modifier = Modifier
@@ -568,14 +568,14 @@ private fun YogaPreviewItem(yoga: ArudhaYoga) {
                 Text(
                     text = yoga.name,
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                     fontWeight = FontWeight.Medium,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = yoga.effects,
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextMuted,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -590,8 +590,8 @@ private fun RecommendationsCard(recommendations: List<String>) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -610,7 +610,7 @@ private fun RecommendationsCard(recommendations: List<String>) {
                 Text(
                     text = stringResource(StringKeyDosha.ARUDHA_RECOMMENDATIONS),
                     fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                     fontWeight = FontWeight.SemiBold,
                     color = AppTheme.TextPrimary
                 )
@@ -628,7 +628,7 @@ private fun RecommendationsCard(recommendations: List<String>) {
                     Text(
                         text = rec,
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = AppTheme.TextSecondary,
                         lineHeight = 18.sp
                     )
@@ -684,8 +684,8 @@ private fun ArudhaPadaCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -720,7 +720,7 @@ private fun ArudhaPadaCard(
                         Text(
                             text = arudha.name,
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                             fontWeight = FontWeight.Bold,
                             color = strengthColor
                         )
@@ -730,7 +730,7 @@ private fun ArudhaPadaCard(
                         Text(
                             text = arudha.fullName,
                             fontFamily = PoppinsFontFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                             fontWeight = FontWeight.Medium,
                             color = AppTheme.TextPrimary,
                             maxLines = 1,
@@ -742,12 +742,12 @@ private fun ArudhaPadaCard(
                         ) {
                             Text(
                                 text = arudha.sign.symbol,
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14
+                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14
                             )
                             Text(
                                 text = arudha.sign.displayName,
                                 fontFamily = PoppinsFontFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                                 color = AppTheme.TextMuted
                             )
                         }
@@ -769,18 +769,18 @@ private fun ArudhaPadaCard(
                 Text(
                     text = stringResource(StringKeyDosha.ARUDHA_STRENGTH_LABEL),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextMuted
                 )
                 Surface(
                     color = strengthColor.copy(alpha = 0.1f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)
                 ) {
                     Text(
                         text = arudha.strength.name.replace("_", " "),
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = strengthColor,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
@@ -795,7 +795,7 @@ private fun ArudhaPadaCard(
                         arudha.houseLordSign.displayName
                     ),
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextMuted
                 )
             }
@@ -816,7 +816,7 @@ private fun ArudhaPadaCard(
                     Text(
                         text = arudha.interpretation,
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = AppTheme.TextSecondary,
                         lineHeight = 20.sp
                     )
@@ -836,7 +836,7 @@ private fun ArudhaPadaCard(
                             Text(
                                 text = stringResource(StringKeyDosha.ARUDHA_PLANETS_IN_LABEL, arudha.name),
                                 fontFamily = SpaceGroteskFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S10,
                                 fontWeight = FontWeight.Medium,
                                 color = AppTheme.TextPrimary
                             )
@@ -844,7 +844,7 @@ private fun ArudhaPadaCard(
                             Text(
                                 text = arudha.planetsInArudha.joinToString { it.planet.getLocalizedName(language) },
                                 fontFamily = PoppinsFontFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                                 color = AppTheme.TextSecondary
                             )
                         }
@@ -854,7 +854,7 @@ private fun ArudhaPadaCard(
                     Text(
                         text = stringResource(StringKeyDosha.ARUDHA_SIGNIFICATIONS_LABEL),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         fontWeight = FontWeight.Medium,
                         color = AppTheme.TextPrimary
                     )
@@ -863,13 +863,13 @@ private fun ArudhaPadaCard(
                     ) {
                         items(arudha.significations) { signification ->
                             Surface(
-                                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
+                                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius),
                                 color = AppTheme.ChipBackground
                             ) {
                                 Text(
                                     text = signification,
                                     fontFamily = PoppinsFontFamily,
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                                     color = AppTheme.TextSecondary,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                     maxLines = 1,
@@ -908,7 +908,7 @@ private fun YogasTab(analysis: ArudhaPadaAnalysis) {
                 Text(
                     text = stringResource(StringKeyDosha.UI_NO_ARUDHA_YOGAS),
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                     color = AppTheme.TextMuted
                 )
             }
@@ -948,8 +948,8 @@ private fun YogaCard(yoga: ArudhaYoga) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -983,7 +983,7 @@ private fun YogaCard(yoga: ArudhaYoga) {
                         Text(
                             text = yoga.name,
                             fontFamily = CinzelDecorativeFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                             fontWeight = FontWeight.SemiBold,
                             color = AppTheme.TextPrimary,
                             maxLines = 1,
@@ -992,7 +992,7 @@ private fun YogaCard(yoga: ArudhaYoga) {
                         Text(
                             text = yoga.type.name.replace("_", " "),
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                             color = AppTheme.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -1002,13 +1002,13 @@ private fun YogaCard(yoga: ArudhaYoga) {
 
                 Surface(
                     color = strengthColor.copy(alpha = 0.1f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)
                 ) {
                     Text(
                         text = yoga.strength.name,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = strengthColor,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
@@ -1024,13 +1024,13 @@ private fun YogaCard(yoga: ArudhaYoga) {
                 yoga.involvedArudhas.forEach { arudha ->
                     Surface(
                         color = AppTheme.AccentPrimary.copy(alpha = 0.1f),
-                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)
                     ) {
                         Text(
                             text = arudha,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                             color = AppTheme.AccentPrimary,
                             fontWeight = FontWeight.Medium,
                             maxLines = 1,
@@ -1041,7 +1041,7 @@ private fun YogaCard(yoga: ArudhaYoga) {
                 Text(
                     text = stringResource(StringKeyDosha.ARUDHA_IN_CONNECTOR),
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextMuted,
                     modifier = Modifier.align(Alignment.CenterVertically)
                 )
@@ -1049,7 +1049,7 @@ private fun YogaCard(yoga: ArudhaYoga) {
                     Text(
                         text = "${sign.symbol} ${sign.displayName}",
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = AppTheme.TextSecondary,
                         modifier = Modifier.align(Alignment.CenterVertically)
                     )
@@ -1060,7 +1060,7 @@ private fun YogaCard(yoga: ArudhaYoga) {
             Text(
                 text = yoga.effects,
                 fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                 color = AppTheme.TextSecondary,
                 lineHeight = 20.sp
             )
@@ -1079,7 +1079,7 @@ private fun YogaCard(yoga: ArudhaYoga) {
                 Text(
                     text = yoga.timing,
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S10,
                     color = AppTheme.TextMuted
                 )
             }
@@ -1090,11 +1090,11 @@ private fun YogaCard(yoga: ArudhaYoga) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     yoga.recommendations.forEach { rec ->
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("\u2022", color = AppTheme.AccentPrimary, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12)
+                            Text("\u2022", color = AppTheme.AccentPrimary, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12)
                             Text(
                                 text = rec,
                                 fontFamily = PoppinsFontFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                                 color = AppTheme.TextMuted
                             )
                         }
@@ -1129,8 +1129,8 @@ private fun RelationshipCard(relationship: ArudhaRelationship) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Row(
             modifier = Modifier
@@ -1148,7 +1148,7 @@ private fun RelationshipCard(relationship: ArudhaRelationship) {
                     text = relationship.arudha1,
                     modifier = Modifier.padding(12.dp),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     fontWeight = FontWeight.Bold,
                     color = AppTheme.AccentPrimary
                 )
@@ -1182,13 +1182,13 @@ private fun RelationshipCard(relationship: ArudhaRelationship) {
                 Text(
                     text = relationship.relationship.name.replace("_", " "),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S10,
                     color = AppTheme.TextMuted
                 )
                 Text(
                     text = "${relationship.distanceInSigns} signs",
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextSubtle
                 )
             }
@@ -1202,7 +1202,7 @@ private fun RelationshipCard(relationship: ArudhaRelationship) {
                     text = relationship.arudha2,
                     modifier = Modifier.padding(12.dp),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     fontWeight = FontWeight.Bold,
                     color = AppTheme.AccentPrimary
                 )
@@ -1214,7 +1214,7 @@ private fun RelationshipCard(relationship: ArudhaRelationship) {
             text = relationship.effect,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             fontFamily = PoppinsFontFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
             color = AppTheme.TextSecondary,
             maxLines = 1,
             softWrap = false
@@ -1234,7 +1234,7 @@ private fun ArudhaPadaInfoDialog(onDismiss: () -> Unit) {
             Text(
                 text = stringResource(StringKeyDosha.ARUDHA_INFO_TITLE),
                 fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -1249,14 +1249,14 @@ private fun ArudhaPadaInfoDialog(onDismiss: () -> Unit) {
                     Text(
                         text = stringResource(StringKeyDosha.ARUDHA_WHAT_IS_TITLE),
                         fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                         fontWeight = FontWeight.SemiBold,
                         color = AppTheme.TextPrimary
                     )
                     Text(
                         text = stringResource(StringKeyDosha.ARUDHA_WHAT_IS_DESC),
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -1265,7 +1265,7 @@ private fun ArudhaPadaInfoDialog(onDismiss: () -> Unit) {
                     Text(
                         text = stringResource(StringKeyDosha.ARUDHA_KEY_ARUDHAS_TITLE),
                         fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                         fontWeight = FontWeight.SemiBold,
                         color = AppTheme.TextPrimary
                     )
@@ -1281,14 +1281,14 @@ private fun ArudhaPadaInfoDialog(onDismiss: () -> Unit) {
                                 Text(
                                     text = "$name: ",
                                     fontFamily = SpaceGroteskFamily,
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                                     fontWeight = FontWeight.Medium,
                                     color = AppTheme.AccentPrimary
                                 )
                                 Text(
                                     text = desc,
                                     fontFamily = PoppinsFontFamily,
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                                     color = AppTheme.TextSecondary
                                 )
                             }
@@ -1300,14 +1300,14 @@ private fun ArudhaPadaInfoDialog(onDismiss: () -> Unit) {
                     Text(
                         text = stringResource(StringKeyDosha.ARUDHA_CALC_METHOD_TITLE),
                         fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                         fontWeight = FontWeight.SemiBold,
                         color = AppTheme.TextPrimary
                     )
                     Text(
                         text = stringResource(StringKeyDosha.ARUDHA_CALC_METHOD_DESC),
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -1316,14 +1316,14 @@ private fun ArudhaPadaInfoDialog(onDismiss: () -> Unit) {
                     Text(
                         text = stringResource(StringKeyDosha.ARUDHA_REFERENCES_TITLE),
                         fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                         fontWeight = FontWeight.SemiBold,
                         color = AppTheme.TextPrimary
                     )
                     Text(
                         text = stringResource(StringKeyDosha.ARUDHA_REFERENCES_DESC),
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = AppTheme.TextSecondary
                     )
                 }

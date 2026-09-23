@@ -75,22 +75,52 @@ app/src/main/java/com/jyotish/sakha/
   No hardcoded colors, no rounded pills, no shadows (one dropdown shadow
   max), no gradients.
 
-## 5. Design system — editorial print
+## 5. Design system — JyotishSakha modern minimalist
 
-Monochrome warm-grey ramp (`#f7f7f7 → #141414`), `.5px` hairlines, radii
-**0–3px for elements / ~20–24px for app cards**, one transition
-(`all .3s ease-in-out`). Three type roles: Cormorant serif (voice),
-Poppins 14/20 body, Space Grotesk mono-caps labels. Positive/negative
-meaning travels in **30%-opacity highlight washes**, never tinted text.
-Signature patterns: eyebrow → serif H2 → body → `TEXT >` link; placement
-analysis blocks (`PLANET · SIGN+DEGREE · HOUSE`); sentence-form inputs with
-dashed underlines; Big-Three identity line; perspective-grid backdrop.
+Defined in `ui/theme/` (`Color.kt`, `Type.kt`, `Tokens.kt`, `Motion.kt`,
+`Script.kt`, `AppTheme.kt`) and expressed through the shared primitives in
+`ui/components/common/`. Screens compose primitives; they do not re-declare
+colours, radii, strokes or durations.
+
+**Colour.** Two ramps, both warm and low-chroma: paper/ink for light
+(`PaperBase → InkBase`) and night/moon for dark (`NightBase → MoonBase`).
+Semantics are `Positive` / `Negative` / `Caution` / `Info`, each with a light
+and a dark variant, plus a matching wash. Meaning travels in the wash behind
+a phrase, never by tinting the phrase. Each graha has a light and a dark
+value; reach for them via `AppTheme.getPlanetColor` / `planetColor`.
+
+**Type.** Space Grotesk is structural — every heading, value and caps label.
+Poppins sets running prose at 13–15sp and nothing else. Cormorant is reserved
+for the poetic register (`JyotishTypeScale.Voice`, `SerifBody`) and is never
+used for structure. Prefer a `JyotishTypeScale` alias over naming a family
+and a size.
+
+**Geometry.** One line weight — `JyotishTokens.HairlineWidth` (1dp) — for
+every border and divider, with the single sanctioned exception of
+`GridLineWidth` (0.5dp) for the interior rules of the ashtakavarga and
+sarvatobhadra grids. Radii: cards 18dp, controls 12dp, chips 10dp, primary
+actions 26dp. Spacing is a 4dp grid. **No shadows anywhere** — depth is
+surface colour alone.
+
+**Motion.** `JyotishMotion` holds every duration and easing: arrivals
+decelerate, departures accelerate, data settles slowly. Press feedback is a
+`graphicsLayer` scale (`Modifier.pressableCard`), navigation runs through the
+four `nav*` transitions wired once on the `NavHost`, disclosure through
+`expandIn` / `collapseOut`. Nothing animates by inventing its own `tween`.
+
+**Signature patterns.** Eyebrow → headline → body → `TEXT ›` link;
+`JyotishPageHeader` on every screen (circular back affordance, eyebrow above
+the title, closing hairline); placement blocks (`PLANET · SIGN+DEGREE ·
+HOUSE`); sentence-form inputs; ink/paper inversion on the primary action.
 
 ## 6. Localization (EN + NE)
 
 - All strings via `StringKey*` + `stringResource()` — never hardcode UI text.
 - Nepali: no uppercase transforms, no letter-spacing, Devanagari-first font
-  stack, ~1.12× font scale (see `Theme.kt` density override).
+  stack, ~1.12× font scale (see `Theme.kt` density override). Do not write
+  the `if (language == NEPALI)` test by hand — call `displayCaps(text)` and
+  `capsTracking(default)` from `ui/theme/Script.kt`, which switch case and
+  tracking together.
 - Use display-name helpers (`getLocalizedName`) — never raw enum names.
 
 ## 7. AI providers (anonymous, no backend)

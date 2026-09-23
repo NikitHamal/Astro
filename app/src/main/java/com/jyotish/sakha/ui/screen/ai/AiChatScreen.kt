@@ -23,6 +23,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
+import com.jyotish.sakha.ui.components.common.JyotishIconAction
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.theme.displayCaps
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -42,10 +45,9 @@ import com.jyotish.sakha.data.ai.provider.ProviderInfo
 import com.jyotish.sakha.data.ai.provider.AiProvider
 import com.jyotish.sakha.data.repository.ChatMessage
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
 import com.jyotish.sakha.ui.illustration.SakhaPose
 import com.jyotish.sakha.ui.illustration.SakhaMascot
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.components.ThemedMarkdownText
@@ -101,39 +103,22 @@ fun AiChatScreen(
     Scaffold(
         containerColor = colors.ScreenBackground,
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            conversationTitle.ifBlank { "Astrologer AI" },
-                            fontFamily = SpaceGroteskFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 17.sp,
-                            color = colors.TextPrimary,
-                            maxLines = 1
-                        )
-                        Text(
-                            formatModelName(modelId),
-                            fontFamily = PoppinsFontFamily,
-                            fontSize = 13.sp,
-                            color = colors.TextMuted
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = colors.TextSecondary)
-                    }
-                },
+            JyotishPageHeader(
+                title = conversationTitle.ifBlank { "Astrologer AI" },
+                subtitle = formatModelName(modelId),
+                onBack = onBack,
                 actions = {
-                    IconButton(onClick = { showModelSelector = true }) {
-                        Icon(Icons.Outlined.Tune, contentDescription = "Model", tint = colors.AccentGold)
-                    }
-                    IconButton(onClick = onNewConversation) {
-                        Icon(Icons.Outlined.Add, contentDescription = "New Chat", tint = colors.TextSecondary)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.ScreenBackground)
+                    JyotishIconAction(
+                        icon = Icons.Outlined.Tune,
+                        onClick = { showModelSelector = true },
+                        contentDescription = "Model"
+                    )
+                    JyotishIconAction(
+                        icon = Icons.Outlined.Add,
+                        onClick = onNewConversation,
+                        contentDescription = "New chat"
+                    )
+                }
             )
         },
         bottomBar = {
@@ -141,7 +126,7 @@ fun AiChatScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = NeoVedicTokens.ScreenPadding, vertical = 8.dp),
+                        .padding(horizontal = JyotishTokens.ScreenPadding, vertical = 8.dp),
                     verticalAlignment = Alignment.Bottom
                 ) {
                     OutlinedTextField(
@@ -157,7 +142,7 @@ fun AiChatScreen(
                                 color = colors.TextMuted
                             )
                         },
-                        shape = RoundedCornerShape(20.dp),
+                        shape = RoundedCornerShape(JyotishTokens.PillCornerRadius),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = colors.AccentGold,
                             unfocusedBorderColor = colors.BorderColor,
@@ -214,8 +199,8 @@ fun AiChatScreen(
                     state = listState,
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = NeoVedicTokens.ScreenPadding),
-                    verticalArrangement = Arrangement.spacedBy(NeoVedicTokens.SpaceMD)
+                        .padding(horizontal = JyotishTokens.ScreenPadding),
+                    verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceMD)
                 ) {
                     items(messages, key = { "${it.id}_${it.role}_${it.createdAt}" }) { message ->
                         MessageBubble(message = message)
@@ -382,15 +367,15 @@ private fun ChatEmptyState(onSuggestionClick: (String) -> Unit) {
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = NeoVedicTokens.ScreenPadding, vertical = 40.dp),
+            .padding(horizontal = JyotishTokens.ScreenPadding, vertical = 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         SakhaMascot(pose = SakhaPose.Consulting, sizeDp = 132.dp)
         Spacer(modifier = Modifier.height(18.dp))
         Text(
             "How can I help you?",
-            fontFamily = CormorantGaramondFamily,
-            fontWeight = FontWeight.Bold,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.SemiBold,
             fontSize = 24.sp,
             color = colors.TextPrimary
         )
@@ -412,10 +397,10 @@ private fun ChatEmptyState(onSuggestionClick: (String) -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                 color = colors.CardBackground,
                 border = androidx.compose.foundation.BorderStroke(
-                    com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth,
+                    JyotishTokens.HairlineWidth,
                     colors.BorderColor
                 )
             ) {
@@ -457,11 +442,13 @@ private fun MessageBubble(
             colors = CardDefaults.cardColors(
                 containerColor = if (isUser) colors.AccentGold.copy(alpha = 0.15f) else colors.CardBackground
             ),
+            // The one asymmetric shape in the app: the square corner points
+            // back at whoever is speaking.
             shape = RoundedCornerShape(
-                topStart = if (isUser) 16.dp else 4.dp,
-                topEnd = if (isUser) 4.dp else 16.dp,
-                bottomStart = 16.dp,
-                bottomEnd = 16.dp
+                topStart = if (isUser) JyotishTokens.CardCornerRadius else JyotishTokens.SpaceXXS,
+                topEnd = if (isUser) JyotishTokens.SpaceXXS else JyotishTokens.CardCornerRadius,
+                bottomStart = JyotishTokens.CardCornerRadius,
+                bottomEnd = JyotishTokens.CardCornerRadius
             ),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
@@ -606,7 +593,7 @@ private fun ModelSelectorSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = NeoVedicTokens.ScreenPadding)
+                .padding(horizontal = JyotishTokens.ScreenPadding)
         ) {
             Text(
                 "Select model",
@@ -687,7 +674,7 @@ private fun ModelSelectorSheet(
                                 )
                             },
                             singleLine = true,
-                            shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                            shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = colors.AccentGold,
                                 unfocusedBorderColor = colors.BorderColor,
@@ -715,7 +702,7 @@ private fun ModelSelectorSheet(
 @Composable
 private fun SelectorSectionLabel(text: String) {
     Text(
-        text = text.uppercase(),
+        text = displayCaps(text),
         fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
@@ -742,7 +729,7 @@ private fun SelectorRow(
             .fillMaxWidth()
             .padding(vertical = 2.dp),
         color = if (selected) colors.ChipBackground else Color.Transparent,
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
         onClick = onClick
     ) {
         Row(

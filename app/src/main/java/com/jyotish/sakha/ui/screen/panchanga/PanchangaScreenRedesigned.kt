@@ -74,16 +74,15 @@ import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -190,7 +189,7 @@ fun PanchangaScreenRedesigned(
                 .padding(paddingValues)
                 .background(AppTheme.ScreenBackground)
         ) {
-            ModernPillTabRow(
+            JyotishTabRow(
                 tabs = tabs,
                 selectedIndex = selectedTab,
                 onTabSelected = { selectedTab = it },
@@ -222,7 +221,7 @@ private fun PanchangaTopBar(
     onBack: () -> Unit,
     onInfoClick: () -> Unit
 ) {
-    NeoVedicPageHeader(
+    JyotishPageHeader(
         title = stringResource(StringKey.FEATURE_PANCHANGA),
         subtitle = stringResource(StringKeyDosha.PANCHANGA_LIMBS_TITLE),
         onBack = onBack,
@@ -247,10 +246,10 @@ private fun PanchangaInfoDialog(onDismiss: () -> Unit) {
             // the Nepali heading. A dialog has all the vertical room it needs.
             Text(
                 text = stringResource(StringKeyDosha.PANCHANGA_ABOUT_TITLE),
-                fontFamily = CormorantGaramondFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S24,
-                lineHeight = NeoVedicFontSizes.S30,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = JyotishFontSizes.S24,
+                lineHeight = JyotishFontSizes.S30,
                 color = AppTheme.TextPrimary
             )
         },
@@ -267,7 +266,7 @@ private fun PanchangaInfoDialog(onDismiss: () -> Unit) {
                     text = stringResource(StringKey.BTN_BACK),
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = NeoVedicFontSizes.S14,
+                    fontSize = JyotishFontSizes.S14,
                     color = AppTheme.AccentPrimary
                 )
             }
@@ -478,7 +477,7 @@ private fun LimbCard(facts: LimbFacts) {
                     text = facts.remaining,
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.Medium,
-                    fontSize = NeoVedicFontSizes.S13,
+                    fontSize = JyotishFontSizes.S13,
                     color = facts.tone,
                     textAlign = TextAlign.End
                 )
@@ -518,7 +517,7 @@ private fun LazyListScope.limbItems(limbs: List<LimbFacts>, keyPrefix: String) {
 @Composable
 private fun PanchangaFailure(failure: Throwable?, modifier: Modifier = Modifier) {
     val detail = failure?.message
-    NeoVedicEmptyState(
+    JyotishEmptyState(
         modifier = modifier,
         title = stringResource(StringKeyAnalysis.UI_PANCHANGA_UNAVAILABLE),
         subtitle = if (detail.isNullOrBlank()) {
@@ -532,7 +531,7 @@ private fun PanchangaFailure(failure: Throwable?, modifier: Modifier = Modifier)
 
 @Composable
 private fun PanchangaNoChart(messageKey: StringKeyInterface, modifier: Modifier = Modifier) {
-    NeoVedicEmptyState(
+    JyotishEmptyState(
         modifier = modifier,
         title = stringResource(StringKeyAnalysis.UI_NO_BIRTH_CHART),
         subtitle = stringResource(messageKey),
@@ -660,7 +659,7 @@ private fun DayHeroCard(
                     text = percentOf(illumination),
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = NeoVedicFontSizes.S14,
+                    fontSize = JyotishFontSizes.S14,
                     color = AppTheme.AccentGold,
                     textAlign = TextAlign.End
                 )

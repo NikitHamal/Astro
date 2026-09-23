@@ -55,15 +55,15 @@ import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.TransitAnalyzer
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
-import com.jyotish.sakha.ui.components.common.NeoVedicStatusPill
-import com.jyotish.sakha.ui.components.common.NeoVedicEphemerisDateHeader
-import com.jyotish.sakha.ui.components.common.NeoVedicEphemerisTransitItem
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishStatusPill
+import com.jyotish.sakha.ui.components.common.JyotishEphemerisDateHeader
+import com.jyotish.sakha.ui.components.common.JyotishEphemerisTransitItem
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -126,7 +126,7 @@ fun TransitsScreenRedesigned(
     Scaffold(
         containerColor = colors.ScreenBackground,
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = StringResources.get(StringKeyEphemerisUi.HEADER_TITLE, language),
                 subtitle = StringResources.get(StringKeyEphemerisUi.HEADER_SUBTITLE, language),
                 onBack = onBack
@@ -134,7 +134,7 @@ fun TransitsScreenRedesigned(
         }
     ) { padding ->
         if (chart == null) {
-            NeoVedicEmptyState(
+            JyotishEmptyState(
                 title = stringResource(StringKey.FEATURE_TRANSITS),
                 subtitle = stringResource(StringKey.NO_PROFILE_MESSAGE),
                 icon = Icons.Outlined.Public,
@@ -148,11 +148,11 @@ fun TransitsScreenRedesigned(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
-                    .padding(horizontal = NeoVedicTokens.ScreenPadding),
+                    .padding(horizontal = JyotishTokens.ScreenPadding),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                NeoVedicEmptyState(
+                JyotishEmptyState(
                     title = stringResource(StringKey.ERROR_CALCULATION_FAILED),
                     subtitle = analysisError.message
                         ?: stringResource(StringKeyMatch.ERROR_GENERIC_RETRY),
@@ -183,11 +183,11 @@ fun TransitsScreenRedesigned(
                 .padding(padding)
                 .background(colors.ScreenBackground)
         ) {
-            ModernPillTabRow(
+            JyotishTabRow(
                 tabs = modeTabs,
                 selectedIndex = selectedMode,
                 onTabSelected = { selectedMode = it },
-                modifier = Modifier.padding(horizontal = NeoVedicTokens.SpaceSM, vertical = NeoVedicTokens.SpaceXS)
+                modifier = Modifier.padding(horizontal = JyotishTokens.SpaceSM, vertical = JyotishTokens.SpaceXS)
             )
 
             when (EphemerisMode.entries[selectedMode]) {
@@ -218,13 +218,13 @@ private fun EphemerisTimelineMode(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = NeoVedicTokens.SpaceSM),
+        contentPadding = PaddingValues(bottom = JyotishTokens.SpaceSM),
         verticalArrangement = Arrangement.spacedBy(0.dp)
     ) {
         dayBuckets.forEachIndexed { dayOffset, (date, events) ->
             // Date header with TODAY/TOMORROW badge
             item(key = "header_$date") {
-                NeoVedicEphemerisDateHeader(
+                JyotishEphemerisDateHeader(
                     dateLabel = date.format(dateHeaderFormatter(language)).uppercase(),
                     badgeText = when (dayOffset) {
                         0 -> StringResources.get(StringKey.PERIOD_TODAY, language).uppercase()
@@ -237,7 +237,7 @@ private fun EphemerisTimelineMode(
 
             if (events.isEmpty()) {
                 item(key = "empty_$date") {
-                    NeoVedicEmptyState(
+                    JyotishEmptyState(
                         title = StringResources.get(StringKey.FEATURE_TRANSITS, language),
                         subtitle = StringResources.get(StringKeyMatch.MISC_NO_DATA, language),
                         icon = Icons.Outlined.Schedule,
@@ -269,7 +269,7 @@ private fun EphemerisTimelineMode(
                     val primaryGlyph = event.primaryGlyphs.firstOrNull()?.text ?: ""
                     val targetGlyph = if (event.primaryGlyphs.size > 1) event.primaryGlyphs[1].text else null
 
-                    NeoVedicEphemerisTransitItem(
+                    JyotishEphemerisTransitItem(
                         timeLabel = event.timeLabel,
                         planetGlyph = primaryGlyph,
                         aspectGlyph = event.aspectGlyph,
@@ -306,22 +306,22 @@ private fun TransitPositionsMode(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = NeoVedicTokens.ScreenPadding, vertical = NeoVedicTokens.SpaceSM),
-        verticalArrangement = Arrangement.spacedBy(NeoVedicTokens.SpaceSM)
+        contentPadding = PaddingValues(horizontal = JyotishTokens.ScreenPadding, vertical = JyotishTokens.SpaceSM),
+        verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceSM)
     ) {
         items(positions.filter { it.planet in Planet.MAIN_PLANETS }) { position ->
             val planetGlyph = PlanetGlyphs.fromPlanetName(position.planet.getLocalizedName(language))
             val accentColor = if (position.isRetrograde) AppTheme.ErrorColor else AppTheme.AccentPrimary
 
             Surface(
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(JyotishTokens.CardCornerRadius),
                 color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+                border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(NeoVedicTokens.SpaceMD),
+                        .padding(JyotishTokens.SpaceMD),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // Planet glyph circle
@@ -341,7 +341,7 @@ private fun TransitPositionsMode(
                         )
                     }
 
-                    Spacer(modifier = Modifier.size(NeoVedicTokens.SpaceSM))
+                    Spacer(modifier = Modifier.size(JyotishTokens.SpaceSM))
 
                     Column(modifier = Modifier.weight(1f)) {
                         // Planet name
@@ -369,7 +369,7 @@ private fun TransitPositionsMode(
                     }
 
                     // Motion status pill
-                    NeoVedicStatusPill(
+                    JyotishStatusPill(
                         text = if (position.isRetrograde) {
                             StringResources.get(StringKey.PLANET_RETROGRADE, language).uppercase()
                         } else {
@@ -395,12 +395,12 @@ private fun TransitAspectsMode(analysis: TransitAnalyzer.TransitAnalysis) {
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = NeoVedicTokens.ScreenPadding, vertical = NeoVedicTokens.SpaceSM),
-        verticalArrangement = Arrangement.spacedBy(NeoVedicTokens.SpaceSM)
+        contentPadding = PaddingValues(horizontal = JyotishTokens.ScreenPadding, vertical = JyotishTokens.SpaceSM),
+        verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceSM)
     ) {
         if (topAspects.isEmpty()) {
             item {
-                NeoVedicEmptyState(
+                JyotishEmptyState(
                     title = stringResource(StringKey.TAB_ASPECTS),
                     subtitle = stringResource(StringKeyMatch.MISC_NO_DATA),
                     icon = Icons.Outlined.Sync,
@@ -441,11 +441,11 @@ private fun TransitAspectsMode(analysis: TransitAnalyzer.TransitAnalysis) {
                 val natalPlanetGlyph = PlanetGlyphs.fromPlanetName(aspect.natalPlanet.getLocalizedName(language))
 
                 Surface(
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(JyotishTokens.CardCornerRadius),
                     color = AppTheme.CardBackground,
-                    border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+                    border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
                 ) {
-                    Column(modifier = Modifier.padding(NeoVedicTokens.SpaceMD)) {
+                    Column(modifier = Modifier.padding(JyotishTokens.SpaceMD)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -454,7 +454,7 @@ private fun TransitAspectsMode(analysis: TransitAnalyzer.TransitAnalysis) {
                             // Planet glyphs with aspect glyph
                             Row(modifier = Modifier.weight(1f, fill = false), 
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(NeoVedicTokens.SpaceXS)
+                                horizontalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceXS)
                             ) {
                                 Text(
                                     text = transitPlanetGlyph,
@@ -474,14 +474,14 @@ private fun TransitAspectsMode(analysis: TransitAnalyzer.TransitAnalysis) {
                             }
 
                             // Strength indicator
-                            NeoVedicStatusPill(
+                            JyotishStatusPill(
                                 text = "$strengthPercent%",
                                 textColor = aspectColor,
                                 containerColor = aspectColor.copy(alpha = 0.12f)
                             )
                         }
 
-                        Spacer(modifier = Modifier.height(NeoVedicTokens.SpaceXS))
+                        Spacer(modifier = Modifier.height(JyotishTokens.SpaceXS))
 
                         // Aspect name and planets
                         Text(
@@ -493,7 +493,7 @@ private fun TransitAspectsMode(analysis: TransitAnalyzer.TransitAnalysis) {
                             overflow = TextOverflow.Ellipsis
                         )
 
-                        Spacer(modifier = Modifier.height(NeoVedicTokens.SpaceXXS))
+                        Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXS))
 
                         // Orb and interpretation
                         Row(
@@ -507,7 +507,7 @@ private fun TransitAspectsMode(analysis: TransitAnalyzer.TransitAnalysis) {
                             )
                         }
 
-                        Spacer(modifier = Modifier.height(NeoVedicTokens.SpaceXXS))
+                        Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXS))
 
                         Text(
                             text = aspect.interpretation,

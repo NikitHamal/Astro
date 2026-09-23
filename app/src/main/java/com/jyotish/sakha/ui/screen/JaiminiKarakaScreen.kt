@@ -16,8 +16,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.TabItem
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -51,7 +51,7 @@ import com.jyotish.sakha.ephemeris.jaimini.JaiminiKarakaCalculator.SwamshaAnalys
 import com.jyotish.sakha.ephemeris.jaimini.JaiminiKarakaCalculator.KarakenshiYoga
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
@@ -100,7 +100,7 @@ fun JaiminiKarakaScreen(
 
     Scaffold(
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = StringResources.get(StringKeyJaimini.TITLE, language),
                 subtitle = StringResources.get(StringKeyJaimini.SUBTITLE, language),
                 onBack = onBack
@@ -145,13 +145,13 @@ private fun JaiminiKarakaContent(
     }
 
     Column(modifier = modifier.fillMaxSize()) {
-        ModernPillTabRow(
+        JyotishTabRow(
             tabs = tabItems,
             selectedIndex = selectedTab,
             onTabSelected = { selectedTab = it },
             modifier = Modifier.padding(
-                horizontal = NeoVedicTokens.ScreenPadding,
-                vertical = NeoVedicTokens.SpaceXS
+                horizontal = JyotishTokens.ScreenPadding,
+                vertical = JyotishTokens.SpaceXS
             )
         )
 
@@ -215,8 +215,8 @@ private fun KarakaCardSS(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Row(
             modifier = Modifier
@@ -243,7 +243,7 @@ private fun KarakaCardSS(
                 Text(
                     text = assignment.planet.symbol,
                     fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
                     fontWeight = FontWeight.Bold,
                     color = planetColor
                 )
@@ -256,7 +256,7 @@ private fun KarakaCardSS(
                 Text(
                     text = karakaType.name.replace("_", " "),
                     fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
                     fontWeight = FontWeight.Bold,
                     color = AppTheme.TextPrimary
                 )
@@ -265,7 +265,7 @@ private fun KarakaCardSS(
                 Text(
                     text = "${assignment.planet.getLocalizedName(language)} in ${assignment.sign.getLocalizedName(language)}",
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                     color = AppTheme.TextSecondary
                 )
 
@@ -273,7 +273,7 @@ private fun KarakaCardSS(
                 Text(
                     text = StringResources.get(StringKeyJaimini.DEGREE_LABEL, language, String.format("%.2f", assignment.degreeInSign)),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                     color = AppTheme.TextMuted
                 )
 
@@ -281,7 +281,7 @@ private fun KarakaCardSS(
                 Text(
                     text = karakaType.primarySignification,
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                     color = planetColor,
                     modifier = Modifier.padding(top = 4.dp),
                     fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
@@ -299,7 +299,7 @@ private fun KarakaCardSS(
                 Text(
                     text = "${assignment.karakaType.rank}",
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     fontWeight = FontWeight.Bold,
                     color = planetColor
                 )
@@ -358,8 +358,8 @@ private fun KarakamshaDetailCardSS(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier
@@ -373,14 +373,14 @@ private fun KarakamshaDetailCardSS(
                 Box(
                     modifier = Modifier
                         .size(56.dp)
-                        .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius))
+                        .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
                         .background(AppTheme.AccentPrimary.copy(alpha = 0.15f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = karakamsha.karakamshaSign.getLocalizedName(language).take(2),
                         fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
                         fontWeight = FontWeight.Bold,
                         color = AppTheme.AccentPrimary
                     )
@@ -392,13 +392,13 @@ private fun KarakamshaDetailCardSS(
                     Text(
                         text = StringResources.get(StringKeyJaimini.SIGN_LABEL, language),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                         color = AppTheme.TextMuted
                     )
                     Text(
                         text = karakamsha.karakamshaSign.getLocalizedName(language),
                         fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
                         fontWeight = FontWeight.Bold,
                         color = AppTheme.TextPrimary
                     )
@@ -413,7 +413,7 @@ private fun KarakamshaDetailCardSS(
             Text(
                 text = StringResources.get(StringKeyJaimini.LIFE_PATH_INDICATORS, language).uppercase(),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                 letterSpacing = 2.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = AppTheme.TextPrimary,
@@ -464,8 +464,8 @@ private fun SwamshaDetailCardSS(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier
@@ -478,14 +478,14 @@ private fun SwamshaDetailCardSS(
                 Box(
                     modifier = Modifier
                         .size(56.dp)
-                        .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius))
+                        .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
                         .background(AppTheme.LifeAreaSpiritual.copy(alpha = 0.15f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = swamsha.swamshaSign.getLocalizedName(language).take(2),
                         fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
                         fontWeight = FontWeight.Bold,
                         color = AppTheme.LifeAreaSpiritual
                     )
@@ -497,13 +497,13 @@ private fun SwamshaDetailCardSS(
                     Text(
                         text = StringResources.get(StringKeyJaimini.SWAMSHA_LAGNA_LABEL, language),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                         color = AppTheme.TextMuted
                     )
                     Text(
                         text = swamsha.swamshaSign.getLocalizedName(language),
                         fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
                         fontWeight = FontWeight.Bold,
                         color = AppTheme.TextPrimary
                     )
@@ -516,7 +516,7 @@ private fun SwamshaDetailCardSS(
             Text(
                 text = swamsha.interpretation,
                 fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                 color = AppTheme.TextSecondary,
                 lineHeight = 22.sp
             )
@@ -545,7 +545,7 @@ private fun IndicatorSectionSS(
             Text(
                 text = title,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                 fontWeight = FontWeight.SemiBold,
                 color = color
             )
@@ -569,7 +569,7 @@ private fun IndicatorSectionSS(
                 Text(
                     text = indicator,
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextSecondary,
                     lineHeight = 18.sp
                 )
@@ -600,9 +600,9 @@ private fun YogasTab(
             item {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+                    shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
                     color = AppTheme.CardBackground,
-                    border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+                    border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
                 ) {
                     Column(
                         modifier = Modifier
@@ -620,7 +620,7 @@ private fun YogasTab(
                         Text(
                             text = StringResources.get(StringKeyJaimini.NO_YOGAS_FOUND, language),
                             fontFamily = PoppinsFontFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                             color = AppTheme.TextMuted,
                             textAlign = TextAlign.Center
                         )
@@ -647,9 +647,9 @@ private fun KarakenshiYogaCardSS(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
         color = AppTheme.CardBackground,
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier
@@ -683,7 +683,7 @@ private fun KarakenshiYogaCardSS(
                         Text(
                             text = yoga.name,
                             fontFamily = CinzelDecorativeFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
                             fontWeight = FontWeight.Bold,
                             color = AppTheme.TextPrimary,
                             maxLines = 1,
@@ -692,7 +692,7 @@ private fun KarakenshiYogaCardSS(
                         Text(
                             text = StringResources.get(StringKeyJaimini.STRENGTH_LABEL, language, String.format("%.0f", yoga.strength * 100)),
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                             color = AppTheme.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -702,13 +702,13 @@ private fun KarakenshiYogaCardSS(
 
                 // Benefic/Malefic Badge
                 Surface(
-                    shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                    shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                     color = yogaColor.copy(alpha = 0.15f)
                 ) {
                     Text(
                         text = if (yoga.isAuspicious) StringResources.get(StringKeyJaimini.YOGA_BENEFIC, language) else StringResources.get(StringKeyJaimini.YOGA_CHALLENGING, language),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         fontWeight = FontWeight.SemiBold,
                         color = yogaColor,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -724,7 +724,7 @@ private fun KarakenshiYogaCardSS(
             Text(
                 text = yoga.effects,
                 fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                 color = AppTheme.TextSecondary,
                 lineHeight = 20.sp
             )
@@ -736,14 +736,14 @@ private fun KarakenshiYogaCardSS(
                 Text(
                     text = StringResources.get(StringKeyJaimini.PLANETS_LABEL, language).uppercase(),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextMuted
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = yoga.involvedPlanets.joinToString(", ") { it.getLocalizedName(language) },
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     fontWeight = FontWeight.Medium,
                     color = AppTheme.TextPrimary
                 )
@@ -774,9 +774,9 @@ private fun InterpretationTab(
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
                 color = AppTheme.CardBackground,
-                border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+                border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
             ) {
                 Column(
                     modifier = Modifier
@@ -789,7 +789,7 @@ private fun InterpretationTab(
                             Text(
                                 text = insight,
                                 fontFamily = PoppinsFontFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                                 color = AppTheme.TextSecondary,
                                 lineHeight = 24.sp
                             )
@@ -824,9 +824,9 @@ private fun AtmakarakaAnalysisCardSS(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
         color = AppTheme.CardBackground,
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier
@@ -836,7 +836,7 @@ private fun AtmakarakaAnalysisCardSS(
             Text(
                 text = StringResources.get(StringKeyJaimini.ATMAKARAKA_ANALYSIS_TITLE, language).uppercase(),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                 letterSpacing = 2.sp,
                 fontWeight = FontWeight.Bold,
                 color = AppTheme.TextPrimary,
@@ -864,7 +864,7 @@ private fun AtmakarakaAnalysisCardSS(
                     Text(
                         text = ak.planet.symbol,
                         fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S24,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
                         fontWeight = FontWeight.Bold,
                         color = planetColor
                     )
@@ -876,20 +876,20 @@ private fun AtmakarakaAnalysisCardSS(
                     Text(
                         text = StringResources.get(StringKeyJaimini.AK_SOUL_PLANET_LABEL, language),
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                         color = AppTheme.TextMuted
                     )
                     Text(
                         text = ak.planet.getLocalizedName(language),
                         fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
                         fontWeight = FontWeight.Bold,
                         color = planetColor
                     )
                     Text(
                         text = "in ${ak.sign.getLocalizedName(language)} at ${String.format("%.2f", ak.degreeInSign)}\u00B0",
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -902,7 +902,7 @@ private fun AtmakarakaAnalysisCardSS(
             Text(
                 text = StringResources.get(StringKeyJaimini.AK_DESC, language),
                 fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                 color = AppTheme.TextSecondary,
                 lineHeight = 20.sp
             )
@@ -917,9 +917,9 @@ private fun GemstoneRecommendationsCardSS(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
         color = AppTheme.CardBackground,
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier
@@ -939,7 +939,7 @@ private fun GemstoneRecommendationsCardSS(
                 Text(
                     text = StringResources.get(StringKeyJaimini.GEMSTONE_REC_TITLE, language),
                     fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                     fontWeight = FontWeight.Bold,
                     color = AppTheme.TextPrimary
                 )
@@ -957,7 +957,7 @@ private fun GemstoneRecommendationsCardSS(
                     Text(
                         text = recommendation,
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -974,9 +974,9 @@ private fun HeaderCardSS(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
         color = AppTheme.AccentPrimary.copy(alpha = 0.08f),
-        border = BorderStroke(NeoVedicTokens.ThinBorderWidth, AppTheme.AccentPrimary.copy(alpha = 0.2f))
+        border = BorderStroke(JyotishTokens.ThinBorderWidth, AppTheme.AccentPrimary.copy(alpha = 0.2f))
     ) {
         Row(
             modifier = Modifier
@@ -1003,14 +1003,14 @@ private fun HeaderCardSS(
                 Text(
                     text = title,
                     fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S17,
                     fontWeight = FontWeight.Bold,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = subtitle,
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextMuted
                 )
             }
@@ -1026,7 +1026,7 @@ private fun InfoCardSS(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
         color = AppTheme.ChipBackground
     ) {
         Row(
@@ -1046,14 +1046,14 @@ private fun InfoCardSS(
                 Text(
                     text = title,
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                     fontWeight = FontWeight.SemiBold,
                     color = AppTheme.TextMuted
                 )
                 Text(
                     text = content,
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextSecondary
                 )
             }

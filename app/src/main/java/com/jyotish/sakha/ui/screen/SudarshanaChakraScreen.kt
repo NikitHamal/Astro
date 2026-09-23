@@ -62,9 +62,9 @@ import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -72,8 +72,8 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlinx.coroutines.Dispatchers
@@ -200,7 +200,7 @@ fun SudarshanaChakraScreen(
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyDosha.SUDARSHANA_TITLE),
                 subtitle = chart.birthData.name,
                 onBack = onBack
@@ -218,7 +218,7 @@ fun SudarshanaChakraScreen(
                     modifier = Modifier.padding(top = ScreenSpacing.SectionGap)
                 )
 
-                result == null -> NeoVedicEmptyState(
+                result == null -> JyotishEmptyState(
                     title = stringResource(StringKeyUIExtra.SUD_ERROR),
                     subtitle = outcome?.exceptionOrNull()?.message
                         ?: stringResource(StringKeyUICommon.NO_DATA),
@@ -226,13 +226,13 @@ fun SudarshanaChakraScreen(
                 )
 
                 else -> {
-                    ModernPillTabRow(
+                    JyotishTabRow(
                         tabs = tabs,
                         selectedIndex = selectedTab,
                         onTabSelected = { selectedTab = it },
                         modifier = Modifier.padding(
-                            horizontal = NeoVedicTokens.ScreenPadding,
-                            vertical = NeoVedicTokens.SpaceXS
+                            horizontal = JyotishTokens.ScreenPadding,
+                            vertical = JyotishTokens.SpaceXS
                         )
                     )
                     // The timeline is far longer than the other two tabs; a
@@ -356,7 +356,7 @@ private fun LabelValueRow(
             text = label,
             modifier = Modifier.weight(1f),
             fontFamily = PoppinsFontFamily,
-            fontSize = NeoVedicFontSizes.S13,
+            fontSize = JyotishFontSizes.S13,
             color = AppTheme.TextMuted
         )
         Text(
@@ -364,7 +364,7 @@ private fun LabelValueRow(
             modifier = Modifier.weight(1f, fill = false),
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = NeoVedicFontSizes.S14,
+            fontSize = JyotishFontSizes.S14,
             color = valueColor,
             textAlign = TextAlign.End
         )
@@ -396,11 +396,11 @@ private fun ThemeChip(text: String) {
     Text(
         text = text,
         modifier = Modifier
-            .clip(RoundedCornerShape(NeoVedicTokens.ChipCornerRadius))
+            .clip(RoundedCornerShape(JyotishTokens.ChipCornerRadius))
             .background(AppTheme.ChipBackground)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         fontFamily = PoppinsFontFamily,
-        fontSize = NeoVedicFontSizes.S13,
+        fontSize = JyotishFontSizes.S13,
         color = AppTheme.TextSecondary
     )
 }
@@ -416,13 +416,13 @@ private fun StepButton(
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
         modifier = modifier.heightIn(min = 48.dp)
     ) {
         Text(
             text = label,
             fontFamily = PoppinsFontFamily,
-            fontSize = NeoVedicFontSizes.S13,
+            fontSize = JyotishFontSizes.S13,
             color = if (enabled) AppTheme.TextPrimary else AppTheme.TextSubtle,
             textAlign = TextAlign.Center
         )
@@ -502,7 +502,7 @@ private fun YearCard(
                 Text(
                     text = stringResource(StringKeyUIExtra.SUD_GO_TO_CURRENT),
                     fontFamily = PoppinsFontFamily,
-                    fontSize = NeoVedicFontSizes.S13,
+                    fontSize = JyotishFontSizes.S13,
                     color = AppTheme.AccentPrimary,
                     textAlign = TextAlign.Center
                 )

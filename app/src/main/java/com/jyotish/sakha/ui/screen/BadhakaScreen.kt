@@ -49,7 +49,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -85,7 +85,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishTokens
 
 /**
  * Badhaka Analysis Screen
@@ -134,7 +134,7 @@ fun BadhakaScreen(
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyDosha.BADHAKA_SCREEN_TITLE),
                 subtitle = stringResource(StringKeyDosha.BADHAKA_SUBTITLE),
                 onBack = onBack,
@@ -198,7 +198,7 @@ private fun BadhakaTabSelector(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(tabs.size) { index ->
-            com.jyotish.sakha.ui.components.common.NeoVedicChoicePill(
+            com.jyotish.sakha.ui.components.common.JyotishChoicePill(
                 selected = selectedTab == index,
                 onClick = { onTabSelected(index) },
                 label = {
@@ -253,8 +253,8 @@ private fun BadhakaSthanaCard(analysis: BadhakaCalculator.BadhakaAnalysis) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = modalityColor.copy(alpha = 0.1f),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, modalityColor.copy(alpha = 0.2f)),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, modalityColor.copy(alpha = 0.2f)),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
     ) {
         Column(
             modifier = Modifier
@@ -290,7 +290,7 @@ private fun BadhakaSthanaCard(analysis: BadhakaCalculator.BadhakaAnalysis) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                    shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                     color = modalityColor.copy(alpha = 0.15f)
                 ) {
                     Text(
@@ -389,8 +389,8 @@ private fun BadhakaStatCard(
     Surface(
         modifier = modifier,
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
     ) {
         Column(
             modifier = Modifier
@@ -422,8 +422,8 @@ private fun BadhakaInterpretationCard(analysis: BadhakaCalculator.BadhakaAnalysi
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -538,8 +538,8 @@ private fun BadhakaPlanetCard(
             .fillMaxWidth()
             .animateContentSize(),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -591,7 +591,7 @@ private fun BadhakaPlanetCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                         color = severityColor.copy(alpha = 0.15f)
                     ) {
                         Text(
@@ -624,7 +624,7 @@ private fun BadhakaPlanetCard(
 
                     if (isPrimary) {
                         Surface(
-                            shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                            shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                             color = AppTheme.ErrorColor.copy(alpha = 0.15f),
                             modifier = Modifier.padding(bottom = 8.dp)
                         ) {
@@ -675,8 +675,8 @@ private fun ObstaclesSection(analysis: BadhakaCalculator.BadhakaAnalysis) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = AppTheme.CardBackground,
-            border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+            border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
+            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -719,8 +719,8 @@ private fun ObstaclesSection(analysis: BadhakaCalculator.BadhakaAnalysis) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
+                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
@@ -772,7 +772,7 @@ private fun ObstacleAreaRow(area: BadhakaCalculator.AffectedLifeArea) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
         color = AppTheme.CardBackgroundElevated
     ) {
         Column(
@@ -794,7 +794,7 @@ private fun ObstacleAreaRow(area: BadhakaCalculator.AffectedLifeArea) {
                     color = AppTheme.TextPrimary
                 )
                 Surface(
-                    shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                    shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                     color = areaColor.copy(alpha = 0.15f)
                 ) {
                     Text(
@@ -815,7 +815,7 @@ private fun ObstacleAreaRow(area: BadhakaCalculator.AffectedLifeArea) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(4.dp)
-                    .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)),
+                    .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius)),
                 color = areaColor,
                 trackColor = areaColor.copy(alpha = 0.2f),
                 strokeCap = StrokeCap.Round
@@ -845,8 +845,8 @@ private fun BadhakaDashaSection(analysis: BadhakaCalculator.BadhakaAnalysis) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.SuccessColor.copy(alpha = 0.1f),
-                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.SuccessColor.copy(alpha = 0.2f)),
-                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.SuccessColor.copy(alpha = 0.2f)),
+                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
             ) {
                 Column(
                     modifier = Modifier
@@ -875,8 +875,8 @@ private fun BadhakaDashaSection(analysis: BadhakaCalculator.BadhakaAnalysis) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
+                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
@@ -921,7 +921,7 @@ private fun BadhakaDashaPeriodRow(period: BadhakaCalculator.BadhakaDashaPeriod) 
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
         color = AppTheme.CardBackgroundElevated
     ) {
         Row(
@@ -946,7 +946,7 @@ private fun BadhakaDashaPeriodRow(period: BadhakaCalculator.BadhakaDashaPeriod) 
 //                )
             }
             Surface(
-                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                 color = riskColor.copy(alpha = 0.15f)
             ) {
                 Text(
@@ -976,8 +976,8 @@ private fun BadhakaRemediesSection(analysis: BadhakaCalculator.BadhakaAnalysis) 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
+                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
             ) {
                 Column(
                     modifier = Modifier
@@ -1028,8 +1028,8 @@ private fun BadhakaRemedyCard(remedy: BadhakaCalculator.BadhakaRemedy) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -1037,7 +1037,7 @@ private fun BadhakaRemedyCard(remedy: BadhakaCalculator.BadhakaRemedy) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Surface(
-                    shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                    shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                     color = categoryColor.copy(alpha = 0.15f)
                 ) {
                     Text(

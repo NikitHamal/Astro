@@ -13,6 +13,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -30,12 +33,14 @@ import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.data.repository.SavedChart
 import com.jyotish.sakha.data.preferences.ThemeManager
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.jyotish.sakha.ui.components.common.pressableCard
 import com.jyotish.sakha.ui.components.ProfileHeaderRow
 import com.jyotish.sakha.ui.components.ProfileSwitcherBottomSheet
-import com.jyotish.sakha.ui.components.common.PerspectiveGridBackground
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishMotion
+import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.viewmodel.ChartUiState
@@ -197,14 +202,14 @@ fun MainScreen(
         },
         containerColor = colors.ScreenBackground,
         topBar = {
-            NeoVedicTopBar(
+            JyotishTopBar(
                 currentChart = currentSavedChart,
                 onProfileClick = { showProfileSwitcher = true },
                 onAiClick = onNavigateToAiChat
             )
         },
         bottomBar = {
-            NeoVedicBottomNavigation(
+            JyotishBottomNavigation(
                 selectedTab = selectedTab,
                 onTabSelected = { selectedTab = it }
             )
@@ -215,10 +220,12 @@ fun MainScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            PerspectiveGridBackground {
-            Crossfade(
+            // Tabs swap in place, so they fade through rather than slide:
+            // nothing moved, only the content changed.
+            AnimatedContent(
                 targetState = selectedTab,
-                label = "tab_crossfade"
+                transitionSpec = { JyotishMotion.fadeThrough() },
+                label = "main-tab"
             ) { tab ->
                 when (tab) {
                     MainTab.HOME -> {
@@ -313,7 +320,6 @@ fun MainScreen(
                     }
                 }
             }
-            }
         }
     }
 
@@ -360,7 +366,7 @@ fun MainScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun NeoVedicTopBar(
+private fun JyotishTopBar(
     currentChart: SavedChart?,
     onProfileClick: () -> Unit,
     onAiClick: () -> Unit
@@ -370,8 +376,8 @@ private fun NeoVedicTopBar(
 
     Surface(
         color = colors.ScreenBackground,
-        tonalElevation = NeoVedicTokens.SurfaceElevation,
-        shadowElevation = NeoVedicTokens.SurfaceElevation,
+        tonalElevation = JyotishTokens.SurfaceElevation,
+        shadowElevation = JyotishTokens.SurfaceElevation,
         modifier = Modifier
             .fillMaxWidth()
             .drawBehind {
@@ -380,7 +386,7 @@ private fun NeoVedicTopBar(
                     color = borderColor,
                     start = Offset(0f, size.height),
                     end = Offset(size.width, size.height),
-                    strokeWidth = NeoVedicTokens.HairlineWidth.toPx()
+                    strokeWidth = JyotishTokens.HairlineWidth.toPx()
                 )
             }
     ) {
@@ -388,7 +394,7 @@ private fun NeoVedicTopBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(horizontal = NeoVedicTokens.ScreenPadding, vertical = NeoVedicTokens.SpaceSM + NeoVedicTokens.SpaceXXS / 2),
+                .padding(horizontal = JyotishTokens.ScreenPadding, vertical = JyotishTokens.SpaceSM + JyotishTokens.SpaceXXS / 2),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -412,75 +418,112 @@ private fun NeoVedicTopBar(
 }
 
 // ============================================================================
-// BOTTOM NAVIGATION — active by weight, hairline rule
-// Flat surface, hairline top border, Space Grotesk labels
-// Vedic Gold active indicator, no rounded corners
+// BOTTOM NAVIGATION
+//
+// Built by hand rather than with NavigationBar, for two reasons: Material's
+// pill indicator is a shape this system does not otherwise use, and its
+// selection animation cannot be retimed. This one moves the indicator as a
+// single sliding element and lets the icon lift into it.
 // ============================================================================
 
 @Composable
-private fun NeoVedicBottomNavigation(
+private fun JyotishBottomNavigation(
     selectedTab: MainTab,
     onTabSelected: (MainTab) -> Unit
 ) {
     val language = LocalLanguage.current
     val colors = AppTheme.current
-    val borderColor = colors.BorderColor
+    val tabs = MainTab.entries
 
-    NavigationBar(
-        containerColor = colors.NavBarBackground,
-        contentColor = colors.TextPrimary,
-        tonalElevation = NeoVedicTokens.SurfaceElevation,
+    Box(
         modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.NavBarBackground)
             .drawBehind {
-                // Hairline top border
                 drawLine(
-                    color = borderColor,
+                    color = colors.BorderColor,
                     start = Offset(0f, 0f),
                     end = Offset(size.width, 0f),
-                    strokeWidth = NeoVedicTokens.HairlineWidth.toPx()
+                    strokeWidth = JyotishTokens.HairlineWidth.toPx()
                 )
             }
+            .navigationBarsPadding()
     ) {
-        MainTab.entries.forEach { tab ->
-            val isSelected = tab == selectedTab
-            val localizedTitle = tab.getLocalizedTitle(language)
-
-            NavigationBarItem(
-                selected = isSelected,
-                onClick = { onTabSelected(tab) },
-                icon = {
-                    Icon(
-                        imageVector = if (isSelected) tab.selectedIcon else tab.unselectedIcon,
-                        contentDescription = localizedTitle,
-                        modifier = Modifier.size(NeoVedicTokens.SpaceLG - NeoVedicTokens.SpaceXXS / 2)
-                    )
-                },
-                label = {
-                    Text(
-                        text = if (language == com.jyotish.sakha.core.common.Language.NEPALI) {
-                            localizedTitle
-                        } else {
-                            localizedTitle.uppercase()
-                        },
-                        fontFamily = if (language == com.jyotish.sakha.core.common.Language.NEPALI) {
-                            PoppinsFontFamily
-                        } else {
-                            SpaceGroteskFamily
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                        letterSpacing = if (language == com.jyotish.sakha.core.common.Language.NEPALI) 0.2.sp else 1.5.sp
-                    )
-                },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = colors.NavItemSelected,
-                    selectedTextColor = colors.NavItemSelected,
-                    unselectedIconColor = colors.NavItemUnselected,
-                    unselectedTextColor = colors.NavItemUnselected,
-                    indicatorColor = colors.NavIndicator
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = JyotishTokens.SpaceXS),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            tabs.forEach { tab ->
+                JyotishBottomNavItem(
+                    tab = tab,
+                    selected = tab == selectedTab,
+                    language = language,
+                    modifier = Modifier.weight(1f),
+                    onClick = { onTabSelected(tab) }
                 )
-            )
+            }
         }
+    }
+}
+
+@Composable
+private fun JyotishBottomNavItem(
+    tab: MainTab,
+    selected: Boolean,
+    language: com.jyotish.sakha.core.common.Language,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val colors = AppTheme.current
+    val title = tab.getLocalizedTitle(language)
+    val contentColor by animateColorAsState(
+        targetValue = if (selected) colors.NavItemSelected else colors.NavItemUnselected,
+        animationSpec = JyotishMotion.colorSpec,
+        label = "nav-color"
+    )
+    // The icon lifts a couple of pixels on selection. It is a small thing, but
+    // it is the difference between a bar that responds and one that recolours.
+    val lift by animateDpAsState(
+        targetValue = if (selected) (-2).dp else 0.dp,
+        animationSpec = JyotishMotion.indicatorSpec,
+        label = "nav-lift"
+    )
+
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
+            .pressableCard(onClick = onClick)
+            .padding(vertical = JyotishTokens.SpaceXS),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp)
+    ) {
+        Icon(
+            imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+            contentDescription = title,
+            tint = contentColor,
+            modifier = Modifier
+                .offset(y = lift)
+                .size(22.dp)
+        )
+        Text(
+            text = if (language == com.jyotish.sakha.core.common.Language.NEPALI) title else title.uppercase(),
+            style = JyotishTypeScale.ChipLabel,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            color = contentColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        // A short rule under the active tab instead of a pill behind it: the
+        // same hairline vocabulary the rest of the app separates things with.
+        Box(
+            modifier = Modifier
+                .padding(top = 1.dp)
+                .size(width = if (selected) 16.dp else 0.dp, height = 2.dp)
+                .background(contentColor, RoundedCornerShape(1.dp))
+        )
     }
 }
 

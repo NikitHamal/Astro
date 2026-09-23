@@ -44,7 +44,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -74,13 +74,14 @@ import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.ephemeris.SthanaBalaCalculator
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.TabItem
-import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.theme.displayCaps
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.style.TextOverflow
@@ -130,7 +131,7 @@ fun SthanaBalaScreen(
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyShadbala.STHANA_TITLE),
                 subtitle = stringResource(StringKeyShadbala.STHANA_SUBTITLE),
                 onBack = onBack,
@@ -180,7 +181,7 @@ fun SthanaBalaScreen(
 }
 
 /**
- * Neo-Vedic styled tab selector using ModernPillTabRow for consistency
+ * Neo-Vedic styled tab selector using JyotishTabRow for consistency
  */
 @Composable
 private fun SthanaBalaTabSelector(
@@ -199,11 +200,11 @@ private fun SthanaBalaTabSelector(
         )
     }
 
-    ModernPillTabRow(
+    JyotishTabRow(
         tabs = tabItems,
         selectedIndex = selectedTab,
         onTabSelected = onTabSelected,
-        modifier = Modifier.padding(horizontal = NeoVedicTokens.ScreenPadding, vertical = NeoVedicTokens.SpaceXS)
+        modifier = Modifier.padding(horizontal = JyotishTokens.ScreenPadding, vertical = JyotishTokens.SpaceXS)
     )
 }
 
@@ -215,8 +216,8 @@ private fun SthanaBalaOverviewSection(analysis: SthanaBalaCalculator.SthanaBalaA
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = NeoVedicTokens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(NeoVedicTokens.SectionSpacing)
+            .padding(horizontal = JyotishTokens.ScreenPadding),
+        verticalArrangement = Arrangement.spacedBy(JyotishTokens.SectionSpacing)
     ) {
         // Overall Score Card
         SthanaBalaScoreCard(analysis)
@@ -245,8 +246,8 @@ private fun SthanaBalaScoreCard(analysis: SthanaBalaCalculator.SthanaBalaAnalysi
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier
@@ -255,9 +256,9 @@ private fun SthanaBalaScoreCard(analysis: SthanaBalaCalculator.SthanaBalaAnalysi
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = stringResource(StringKeyShadbala.STHANA_TOTAL).uppercase(),
+                text = displayCaps(stringResource(StringKeyShadbala.STHANA_TOTAL)),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                 letterSpacing = 1.sp,
                 fontWeight = FontWeight.Medium,
                 color = AppTheme.TextMuted,
@@ -276,7 +277,7 @@ private fun SthanaBalaScoreCard(analysis: SthanaBalaCalculator.SthanaBalaAnalysi
             Text(
                 text = stringResource(StringKeyUIExtra.SLASH) + "100",
                 fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                 color = AppTheme.TextMuted
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -285,7 +286,7 @@ private fun SthanaBalaScoreCard(analysis: SthanaBalaCalculator.SthanaBalaAnalysi
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(8.dp)
-                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)),
+                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)),
                 color = scoreColor,
                 trackColor = scoreColor.copy(alpha = 0.2f),
                 strokeCap = StrokeCap.Round
@@ -302,14 +303,14 @@ private fun SthanaBalaStrongestWeakestRow(analysis: SthanaBalaCalculator.SthanaB
     val language = LocalLanguage.current
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(NeoVedicTokens.CardSpacing)
+        horizontalArrangement = Arrangement.spacedBy(JyotishTokens.CardSpacing)
     ) {
         // Strongest Planet
         Surface(
             modifier = Modifier.weight(1f),
             color = AppTheme.SuccessColor.copy(alpha = 0.06f),
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-            border = BorderStroke(NeoVedicTokens.ThinBorderWidth, AppTheme.SuccessColor.copy(alpha = 0.2f))
+            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
+            border = BorderStroke(JyotishTokens.ThinBorderWidth, AppTheme.SuccessColor.copy(alpha = 0.2f))
         ) {
             Column(
                 modifier = Modifier
@@ -318,9 +319,9 @@ private fun SthanaBalaStrongestWeakestRow(analysis: SthanaBalaCalculator.SthanaB
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = stringResource(StringKeyShadbala.STHANA_STRONG).uppercase(),
+                    text = displayCaps(stringResource(StringKeyShadbala.STHANA_STRONG)),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     letterSpacing = 1.sp,
                     color = AppTheme.SuccessColor,
                     maxLines = 1,
@@ -330,13 +331,13 @@ private fun SthanaBalaStrongestWeakestRow(analysis: SthanaBalaCalculator.SthanaB
                 Text(
                     text = analysis.strongestPlanet.localizedAbbr(),
                     fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S24,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
                     color = AppTheme.SuccessColor
                 )
                 Text(
                     text = analysis.strongestPlanet.displayName,
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     fontWeight = FontWeight.Medium,
                     color = AppTheme.TextPrimary
                 )
@@ -346,7 +347,7 @@ private fun SthanaBalaStrongestWeakestRow(analysis: SthanaBalaCalculator.SthanaB
                     Text(
                         text = "$perc" + stringResource(StringKeyUIExtra.PERCENT),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = AppTheme.SuccessColor
                     )
                 }
@@ -357,8 +358,8 @@ private fun SthanaBalaStrongestWeakestRow(analysis: SthanaBalaCalculator.SthanaB
         Surface(
             modifier = Modifier.weight(1f),
             color = AppTheme.ErrorColor.copy(alpha = 0.06f),
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-            border = BorderStroke(NeoVedicTokens.ThinBorderWidth, AppTheme.ErrorColor.copy(alpha = 0.2f))
+            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
+            border = BorderStroke(JyotishTokens.ThinBorderWidth, AppTheme.ErrorColor.copy(alpha = 0.2f))
         ) {
             Column(
                 modifier = Modifier
@@ -367,9 +368,9 @@ private fun SthanaBalaStrongestWeakestRow(analysis: SthanaBalaCalculator.SthanaB
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = stringResource(StringKeyShadbala.STHANA_WEAK).uppercase(),
+                    text = displayCaps(stringResource(StringKeyShadbala.STHANA_WEAK)),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     letterSpacing = 1.sp,
                     color = AppTheme.ErrorColor,
                     maxLines = 1,
@@ -379,13 +380,13 @@ private fun SthanaBalaStrongestWeakestRow(analysis: SthanaBalaCalculator.SthanaB
                 Text(
                     text = analysis.weakestPlanet.localizedAbbr(),
                     fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S24,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
                     color = AppTheme.ErrorColor
                 )
                 Text(
                     text = analysis.weakestPlanet.displayName,
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     fontWeight = FontWeight.Medium,
                     color = AppTheme.TextPrimary
                 )
@@ -395,7 +396,7 @@ private fun SthanaBalaStrongestWeakestRow(analysis: SthanaBalaCalculator.SthanaB
                     Text(
                         text = "$perc" + stringResource(StringKeyUIExtra.PERCENT),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = AppTheme.ErrorColor
                     )
                 }
@@ -414,8 +415,8 @@ private fun SthanaBalaInsightsCard(analysis: SthanaBalaCalculator.SthanaBalaAnal
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -431,7 +432,7 @@ private fun SthanaBalaInsightsCard(analysis: SthanaBalaCalculator.SthanaBalaAnal
                 Text(
                     text = stringResource(StringKeyAnalysis.UI_KEY_INSIGHTS),
                     fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                     fontWeight = FontWeight.SemiBold,
                     color = AppTheme.TextPrimary
                 )
@@ -446,7 +447,7 @@ private fun SthanaBalaInsightsCard(analysis: SthanaBalaCalculator.SthanaBalaAnal
                     Text(
                         text = insight,
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -465,14 +466,14 @@ private fun SthanaBalaRecommendationsCard(analysis: SthanaBalaCalculator.SthanaB
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.AccentPrimary.copy(alpha = 0.06f),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.ThinBorderWidth, AppTheme.AccentPrimary.copy(alpha = 0.2f))
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.ThinBorderWidth, AppTheme.AccentPrimary.copy(alpha = 0.2f))
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = stringResource(StringKeyUICommon.REMEDIES),
                 fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                 fontWeight = FontWeight.SemiBold,
                 color = AppTheme.AccentPrimary
             )
@@ -486,7 +487,7 @@ private fun SthanaBalaRecommendationsCard(analysis: SthanaBalaCalculator.SthanaB
                     Text(
                         text = rec,
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -503,13 +504,13 @@ private fun SthanaBalaComponentsSection(analysis: SthanaBalaCalculator.SthanaBal
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = NeoVedicTokens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(NeoVedicTokens.CardSpacing)
+            .padding(horizontal = JyotishTokens.ScreenPadding),
+        verticalArrangement = Arrangement.spacedBy(JyotishTokens.CardSpacing)
     ) {
         Text(
-            text = stringResource(StringKeyShadbala.STHANA_TAB_COMPONENTS).uppercase(),
+            text = displayCaps(stringResource(StringKeyShadbala.STHANA_TAB_COMPONENTS)),
             fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
             letterSpacing = 2.sp,
             fontWeight = FontWeight.SemiBold,
             color = AppTheme.TextMuted,
@@ -539,8 +540,8 @@ private fun ComponentCard(component: SthanaBalaCalculator.ComponentAnalysis) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
@@ -552,14 +553,14 @@ private fun ComponentCard(component: SthanaBalaCalculator.ComponentAnalysis) {
                     Text(
                         text = component.name,
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                         fontWeight = FontWeight.Medium,
                         color = AppTheme.TextPrimary
                     )
                     Text(
                         text = component.interpretation,
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -567,14 +568,14 @@ private fun ComponentCard(component: SthanaBalaCalculator.ComponentAnalysis) {
                     Text(
                         text = String.format("%.1f", component.virupas),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                         fontWeight = FontWeight.Bold,
                         color = scoreColor
                     )
                     Text(
                         text = "/ ${String.format("%.0f", component.maxVirupas)}",
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -585,7 +586,7 @@ private fun ComponentCard(component: SthanaBalaCalculator.ComponentAnalysis) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(6.dp)
-                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)),
+                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)),
                 color = scoreColor,
                 trackColor = scoreColor.copy(alpha = 0.2f),
                 strokeCap = StrokeCap.Round
@@ -602,8 +603,8 @@ private fun SthanaBalaaPlanetsSection(analysis: SthanaBalaCalculator.SthanaBalaA
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = NeoVedicTokens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(NeoVedicTokens.CardSpacing)
+            .padding(horizontal = JyotishTokens.ScreenPadding),
+        verticalArrangement = Arrangement.spacedBy(JyotishTokens.CardSpacing)
     ) {
         val sortedPlanets = analysis.planetarySthanaBala.values.sortedByDescending { it.totalVirupas }
 
@@ -632,8 +633,8 @@ private fun PlanetSthanaBalaCard(planetBala: SthanaBalaCalculator.PlanetSthanaBa
             .fillMaxWidth()
             .animateContentSize(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
@@ -657,7 +658,7 @@ private fun PlanetSthanaBalaCard(planetBala: SthanaBalaCalculator.PlanetSthanaBa
                         Text(
                             text = planetBala.planet.localizedAbbr(),
                             fontFamily = CinzelDecorativeFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S22,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S22,
                             color = scoreColor
                         )
                     }
@@ -665,7 +666,7 @@ private fun PlanetSthanaBalaCard(planetBala: SthanaBalaCalculator.PlanetSthanaBa
                         Text(
                             text = planetBala.planet.displayName,
                             fontFamily = CinzelDecorativeFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                             fontWeight = FontWeight.SemiBold,
                             color = AppTheme.TextPrimary,
                             maxLines = 1,
@@ -674,7 +675,7 @@ private fun PlanetSthanaBalaCard(planetBala: SthanaBalaCalculator.PlanetSthanaBa
                         Text(
                             text = "${planetBala.strengthRating} \u2022 ${planetBala.ucchaBala.dignityType.displayName}",
                             fontFamily = PoppinsFontFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                             color = scoreColor,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -688,7 +689,7 @@ private fun PlanetSthanaBalaCard(planetBala: SthanaBalaCalculator.PlanetSthanaBa
                     Text(
                         text = "$perc" + stringResource(StringKeyUIExtra.PERCENT),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                         fontWeight = FontWeight.Bold,
                         color = scoreColor
                     )
@@ -696,7 +697,7 @@ private fun PlanetSthanaBalaCard(planetBala: SthanaBalaCalculator.PlanetSthanaBa
                     Text(
                         text = "$rupas ${stringResource(StringKeyShadbala.COMMON_RUPAS)}",
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -722,7 +723,7 @@ private fun PlanetSthanaBalaCard(planetBala: SthanaBalaCalculator.PlanetSthanaBa
                     Text(
                         text = planetBala.interpretation,
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -755,13 +756,13 @@ private fun ComponentBreakdownRow(name: String, value: Double, max: Double) {
             modifier = Modifier.weight(1f, fill = false),
             text = name,
             fontFamily = PoppinsFontFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
             color = AppTheme.TextSecondary
         )
         Text(
             text = "${String.format("%.1f", value)} / ${String.format("%.0f", max)}",
             fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
             fontWeight = FontWeight.Medium,
             color = AppTheme.TextPrimary
         )
@@ -779,11 +780,11 @@ private fun SthanaBalaLoadingContent(modifier: Modifier = Modifier) {
 }
 
 /**
- * Empty content using NeoVedicEmptyState component
+ * Empty content using JyotishEmptyState component
  */
 @Composable
 private fun SthanaBalaEmptyContent(modifier: Modifier = Modifier) {
-    NeoVedicEmptyState(
+    JyotishEmptyState(
         title = stringResource(StringKeyShadbala.STHANA_TITLE),
         subtitle = stringResource(StringKeyShadbala.STHANA_UNABLE),
         icon = Icons.Outlined.Place,
@@ -799,7 +800,7 @@ private fun SthanaBalaInfoDialog(onDismiss: () -> Unit) {
             Text(
                 text = stringResource(StringKeyShadbala.STHANA_INFO_TITLE),
                 fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -810,7 +811,7 @@ private fun SthanaBalaInfoDialog(onDismiss: () -> Unit) {
                 Text(
                     text = stringResource(StringKeyShadbala.STHANA_INFO_DESC),
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                     color = AppTheme.TextSecondary,
                     lineHeight = 22.sp
                 )
@@ -818,7 +819,7 @@ private fun SthanaBalaInfoDialog(onDismiss: () -> Unit) {
                 Text(
                     text = stringResource(StringKeyShadbala.STHANA_VEDIC_REF),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextMuted,
                     fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
                 )

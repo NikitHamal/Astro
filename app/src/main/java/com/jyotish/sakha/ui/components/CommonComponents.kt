@@ -21,9 +21,10 @@ import com.jyotish.sakha.core.common.StringKeyMatch
 import com.jyotish.sakha.core.common.StringKeyUICommon
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.components.common.NeoVedicCard
+import com.jyotish.sakha.ui.components.common.JyotishCard
+import com.jyotish.sakha.ui.theme.displayCaps
 
 /**
  * Common reusable UI components used across multiple screens.
@@ -49,8 +50,8 @@ fun SectionHeader(
         modifier = modifier
             .fillMaxWidth()
             .padding(
-                horizontal = NeoVedicTokens.SectionHorizontalPadding,
-                vertical = NeoVedicTokens.SpaceXS
+                horizontal = JyotishTokens.SectionHorizontalPadding,
+                vertical = JyotishTokens.SpaceXS
             ),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Bottom
@@ -77,7 +78,7 @@ fun InfoCard(
     modifier: Modifier = Modifier,
     backgroundColor: Color = AppTheme.CardBackground
 ) {
-    NeoVedicCard(
+    JyotishCard(
         modifier = modifier,
         backgroundColor = backgroundColor
     ) {
@@ -86,12 +87,12 @@ fun InfoCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = NeoVedicTokens.SpaceXS),
+                        .padding(vertical = JyotishTokens.SpaceXS),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = label.uppercase(),
+                        text = displayCaps(label),
                         style = MaterialTheme.typography.labelMedium,
                         color = AppTheme.TextMuted,
                         modifier = Modifier.weight(1f)
@@ -106,7 +107,7 @@ fun InfoCard(
                     )
                 }
                 if (index < items.lastIndex) {
-                    HorizontalDivider(color = AppTheme.DividerColor, thickness = NeoVedicTokens.HairlineWidth)
+                    HorizontalDivider(color = AppTheme.DividerColor, thickness = JyotishTokens.HairlineWidth)
                 }
             }
         }
@@ -131,7 +132,7 @@ fun LoadingState(
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(NeoVedicTokens.ScreenPadding)
+            verticalArrangement = Arrangement.spacedBy(JyotishTokens.ScreenPadding)
         ) {
             CircularProgressIndicator(
                 color = AppTheme.AccentPrimary,
@@ -166,12 +167,12 @@ fun EmptyState(
         modifier = modifier
             .fillMaxSize()
             .background(AppTheme.ScreenBackground)
-            .padding(NeoVedicTokens.SectionSpacing),
+            .padding(JyotishTokens.SectionSpacing),
         contentAlignment = Alignment.Center
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(NeoVedicTokens.ScreenPadding)
+            verticalArrangement = Arrangement.spacedBy(JyotishTokens.ScreenPadding)
         ) {
             Icon(
                 imageVector = icon,
@@ -214,18 +215,18 @@ fun Chip(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius),
         color = backgroundColor,
         border = BorderStroke(
-            width = NeoVedicTokens.HairlineWidth,
+            width = JyotishTokens.HairlineWidth,
             color = AppTheme.BorderColor
         )
     ) {
         Text(
-            text = text.uppercase(),
+            text = displayCaps(text),
             modifier = Modifier.padding(
-                horizontal = NeoVedicTokens.SpaceXS,
-                vertical = NeoVedicTokens.SpaceXXS
+                horizontal = JyotishTokens.SpaceXS,
+                vertical = JyotishTokens.SpaceXXS
             ),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Medium,
@@ -257,14 +258,14 @@ fun RatingBar(
         modifier = modifier
             .height(6.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius))
+            .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
             .background(backgroundColor)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxHeight()
                 .fillMaxWidth(progress)
-                .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius))
+                .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
                 .background(fillColor)
         )
     }

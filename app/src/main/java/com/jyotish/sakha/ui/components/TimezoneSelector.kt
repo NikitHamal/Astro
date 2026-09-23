@@ -75,8 +75,8 @@ import java.util.TimeZone
 
 import com.jyotish.sakha.ui.theme.LocalAppThemeColors
 import com.jyotish.sakha.ui.theme.AppThemeColors
-import com.jyotish.sakha.ui.components.common.NeoVedicCard
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.components.common.JyotishCard
+import com.jyotish.sakha.ui.theme.JyotishTokens
 
 /**
  * Production-grade Searchable Timezone Selector Dialog
@@ -235,9 +235,9 @@ fun TimezonePickerDialog(
                 .fillMaxWidth(0.95f)
                 .heightIn(max = 600.dp)
                 .imePadding(),
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
             color = colors.CardBackground,
-            border = BorderStroke(NeoVedicTokens.BorderWidth, colors.BorderColor)
+            border = BorderStroke(JyotishTokens.BorderWidth, colors.BorderColor)
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth()
@@ -266,8 +266,8 @@ fun TimezonePickerDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(
-                            horizontal = NeoVedicTokens.SectionHorizontalPadding,
-                            vertical = NeoVedicTokens.SpaceXS
+                            horizontal = JyotishTokens.SectionHorizontalPadding,
+                            vertical = JyotishTokens.SpaceXS
                         ),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
@@ -313,8 +313,8 @@ fun TimezonePickerDialog(
                                 fontWeight = FontWeight.SemiBold,
                                 color = colors.AccentPrimary,
                                 modifier = Modifier.padding(
-                                    horizontal = NeoVedicTokens.SectionHorizontalPadding,
-                                    vertical = NeoVedicTokens.SpaceXS
+                                    horizontal = JyotishTokens.SectionHorizontalPadding,
+                                    vertical = JyotishTokens.SpaceXS
                                 ),
                                 maxLines = 1,
                                 softWrap = false
@@ -346,8 +346,8 @@ fun TimezonePickerDialog(
                                     fontWeight = FontWeight.SemiBold,
                                     color = colors.AccentPrimary,
                                     modifier = Modifier.padding(
-                                        horizontal = NeoVedicTokens.SectionHorizontalPadding,
-                                        vertical = NeoVedicTokens.SpaceSM
+                                        horizontal = JyotishTokens.SectionHorizontalPadding,
+                                        vertical = JyotishTokens.SpaceSM
                                     ),
                                     maxLines = 1,
                                     softWrap = false
@@ -398,7 +398,7 @@ private fun TimezoneDialogHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(NeoVedicTokens.ScreenPadding),
+            .padding(JyotishTokens.ScreenPadding),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -442,16 +442,16 @@ private fun TimezoneSearchField(
         modifier = Modifier
             .fillMaxWidth()
             .padding(
-                horizontal = NeoVedicTokens.SectionHorizontalPadding,
-                vertical = NeoVedicTokens.SpaceSM
+                horizontal = JyotishTokens.SectionHorizontalPadding,
+                vertical = JyotishTokens.SpaceSM
             )
             .background(
                 color = colors.ChipBackground,
-                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+                shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius)
             )
             .padding(
-                horizontal = NeoVedicTokens.SectionHorizontalPadding,
-                vertical = NeoVedicTokens.SpaceSM
+                horizontal = JyotishTokens.SectionHorizontalPadding,
+                vertical = JyotishTokens.SpaceSM
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -462,7 +462,7 @@ private fun TimezoneSearchField(
             modifier = Modifier.size(20.dp)
         )
 
-        Spacer(modifier = Modifier.width(NeoVedicTokens.SpaceSM))
+        Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
 
         BasicTextField(
             value = query,
@@ -472,7 +472,7 @@ private fun TimezoneSearchField(
                 .focusRequester(focusRequester),
             textStyle = TextStyle(
                 color = colors.TextPrimary,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16
             ),
             singleLine = true,
             cursorBrush = SolidColor(colors.AccentPrimary),
@@ -524,21 +524,21 @@ private fun TimezoneItem(
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(
-                horizontal = NeoVedicTokens.SpaceXS,
-                vertical = NeoVedicTokens.SpaceXXS
+                horizontal = JyotishTokens.SpaceXS,
+                vertical = JyotishTokens.SpaceXXS
             ),
         color = if (isSelected) colors.ChipBackground else Color.Transparent,
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
         border = if (isSelected) {
-            BorderStroke(NeoVedicTokens.ThinBorderWidth, colors.AccentPrimary.copy(alpha = 0.35f))
+            BorderStroke(JyotishTokens.ThinBorderWidth, colors.AccentPrimary.copy(alpha = 0.35f))
         } else null
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    horizontal = NeoVedicTokens.SectionHorizontalPadding,
-                    vertical = NeoVedicTokens.SpaceSM
+                    horizontal = JyotishTokens.SectionHorizontalPadding,
+                    vertical = JyotishTokens.SpaceSM
                 ),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
@@ -640,7 +640,7 @@ fun TimezoneSelector(
 
     val colors = LocalAppThemeColors.current
 
-    NeoVedicCard(
+    JyotishCard(
         modifier = modifier
             .fillMaxWidth()
             .clickable(enabled = enabled) { showDialog = true },
@@ -649,7 +649,7 @@ fun TimezoneSelector(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(NeoVedicTokens.ScreenPadding),
+                .padding(JyotishTokens.ScreenPadding),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -663,7 +663,7 @@ fun TimezoneSelector(
                     tint = colors.AccentPrimary,
                     modifier = Modifier.size(20.dp)
                 )
-                Spacer(modifier = Modifier.width(NeoVedicTokens.SpaceSM))
+                Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
                 Column {
                     Text(
                         text = stringResource(StringKey.INPUT_TIMEZONE),

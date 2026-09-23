@@ -51,7 +51,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -86,7 +86,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishTokens
 
 /**
  * Maraka Analysis Screen
@@ -134,7 +134,7 @@ fun MarakaScreen(
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyDosha.MARAKA_SCREEN_TITLE),
                 subtitle = stringResource(StringKeyDosha.MARAKA_SUBTITLE),
                 onBack = onBack,
@@ -198,7 +198,7 @@ private fun MarakaTabSelector(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(tabs.size) { index ->
-            com.jyotish.sakha.ui.components.common.NeoVedicChoicePill(
+            com.jyotish.sakha.ui.components.common.JyotishChoicePill(
                 selected = selectedTab == index,
                 onClick = { onTabSelected(index) },
                 label = {
@@ -253,8 +253,8 @@ private fun LongevityStatusCard(longevity: MarakaCalculator.LongevityAnalysis) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = statusColor.copy(alpha = 0.1f),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, statusColor.copy(alpha = 0.2f)),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, statusColor.copy(alpha = 0.2f)),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
     ) {
         Column(
             modifier = Modifier
@@ -305,7 +305,7 @@ private fun LongevityStatusCard(longevity: MarakaCalculator.LongevityAnalysis) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(8.dp)
-                    .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)),
+                    .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius)),
                 color = statusColor,
                 trackColor = statusColor.copy(alpha = 0.2f),
                 strokeCap = StrokeCap.Round
@@ -358,8 +358,8 @@ private fun MarakaStatCard(
     Surface(
         modifier = modifier,
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
     ) {
         Column(
             modifier = Modifier
@@ -391,8 +391,8 @@ private fun MarakaInterpretationCard(analysis: MarakaCalculator.MarakaAnalysis) 
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -463,8 +463,8 @@ private fun MarakaPlanetsSection(analysis: MarakaCalculator.MarakaAnalysis) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.SuccessColor.copy(alpha = 0.1f),
-                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.SuccessColor.copy(alpha = 0.2f)),
-                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.SuccessColor.copy(alpha = 0.2f)),
+                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
             ) {
                 Column(
                     modifier = Modifier
@@ -540,8 +540,8 @@ private fun MarakaPlanetCard(
             .fillMaxWidth()
             .animateContentSize(),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -593,7 +593,7 @@ private fun MarakaPlanetCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                         color = severityColor.copy(alpha = 0.15f)
                     ) {
                         Text(
@@ -626,7 +626,7 @@ private fun MarakaPlanetCard(
 
                     // maraka.marakaTypes is just maraka.marakaType (single enum)
                     Surface(
-                        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                         color = AppTheme.ChipBackground,
                         modifier = Modifier.padding(vertical = 2.dp)
                     ) {
@@ -668,8 +668,8 @@ private fun LongevitySection(analysis: MarakaCalculator.MarakaAnalysis) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = AppTheme.CardBackground,
-            border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+            border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
+            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -704,8 +704,8 @@ private fun LongevitySection(analysis: MarakaCalculator.MarakaAnalysis) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
+                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
@@ -782,7 +782,7 @@ private fun LongevityMethodRow(method: String, result: String, score: Int) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
         color = AppTheme.CardBackgroundElevated
     ) {
         Row(
@@ -808,7 +808,7 @@ private fun LongevityMethodRow(method: String, result: String, score: Int) {
                 )
             }
             Surface(
-                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                 color = scoreColor.copy(alpha = 0.15f)
             ) {
                 Text(
@@ -838,8 +838,8 @@ private fun MarakaDashaSection(analysis: MarakaCalculator.MarakaAnalysis) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.SuccessColor.copy(alpha = 0.1f),
-                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.SuccessColor.copy(alpha = 0.2f)),
-                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.SuccessColor.copy(alpha = 0.2f)),
+                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
             ) {
                 Column(
                     modifier = Modifier
@@ -868,8 +868,8 @@ private fun MarakaDashaSection(analysis: MarakaCalculator.MarakaAnalysis) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
+                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
@@ -915,7 +915,7 @@ private fun MarakaDashaPeriodRow(period: MarakaCalculator.MarakaDashaPeriod) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
         color = AppTheme.CardBackgroundElevated
     ) {
         Row(
@@ -935,7 +935,7 @@ private fun MarakaDashaPeriodRow(period: MarakaCalculator.MarakaDashaPeriod) {
                 )
             }
             Surface(
-                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                 color = riskColor.copy(alpha = 0.15f)
             ) {
                 Row(
@@ -976,8 +976,8 @@ private fun MarakaRemediesSection(analysis: MarakaCalculator.MarakaAnalysis) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
+                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
             ) {
                 Column(
                     modifier = Modifier
@@ -1037,8 +1037,8 @@ private fun MarakaRemedyCard(remedy: MarakaCalculator.MarakaRemedy) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -1046,7 +1046,7 @@ private fun MarakaRemedyCard(remedy: MarakaCalculator.MarakaRemedy) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Surface(
-                    shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                    shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                     color = categoryColor.copy(alpha = 0.15f)
                 ) {
                     Text(

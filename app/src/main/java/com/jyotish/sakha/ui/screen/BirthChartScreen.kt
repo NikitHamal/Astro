@@ -34,7 +34,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -182,7 +182,7 @@ private fun BirthChartTopBar(
     chartName: String,
     onBack: () -> Unit
 ) {
-    NeoVedicPageHeader(
+    JyotishPageHeader(
                 title = stringResource(StringKey.FEATURE_BIRTH_CHART),
                 subtitle = chartName,
                 onBack = onBack
@@ -201,7 +201,7 @@ fun EmptyChartScreen(
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = title,
                 onBack = {
                             hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -217,7 +217,7 @@ fun EmptyChartScreen(
                 .background(AppTheme.ScreenBackground),
             contentAlignment = Alignment.Center
         ) {
-            com.jyotish.sakha.ui.components.common.NeoVedicEmptyState(
+            com.jyotish.sakha.ui.components.common.JyotishEmptyState(
                 title = title,
                 subtitle = message,
                 icon = Icons.Rounded.AutoGraph

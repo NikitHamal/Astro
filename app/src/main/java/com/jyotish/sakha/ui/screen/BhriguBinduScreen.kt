@@ -93,17 +93,16 @@ import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.util.TimezoneSanitizer
 import java.time.LocalDate
@@ -125,7 +124,7 @@ import java.util.Locale
  *    column's. Content now enters the list as real items under one
  *    `screenContentPadding()`.
  *  * **Sixty `MaterialTheme.typography` styles** in a screen whose type scale
- *    is `NeoVedicFontSizes` + Cormorant/Space Grotesk. The two never agreed on
+ *    is `JyotishFontSizes` + Cormorant/Space Grotesk. The two never agreed on
  *    size, weight or line height, which is where most of the cramped text came
  *    from.
  *  * **Four `planet.symbol` glyph discs.** `Planet.symbol` is an astronomy
@@ -231,7 +230,7 @@ fun BhriguBinduScreen(
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyDosha.BHRIGU_BINDU_TITLE),
                 subtitle = chart.birthData.name,
                 onBack = onBack,
@@ -245,7 +244,7 @@ fun BhriguBinduScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            ModernPillTabRow(
+            JyotishTabRow(
                 tabs = tabs,
                 selectedIndex = selectedTab,
                 onTabSelected = { selectedTab = it },
@@ -914,8 +913,8 @@ private fun BBMeterRow(
             Text(
                 text = label,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S20,
                 color = AppTheme.TextSecondary,
                 modifier = Modifier.weight(1f)
             )
@@ -924,8 +923,8 @@ private fun BBMeterRow(
                 text = value,
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S20,
                 color = color,
                 textAlign = TextAlign.End
             )
@@ -951,14 +950,14 @@ private fun BBChevron(rotation: Float) {
 private fun BBChip(text: String) {
     Surface(
         color = AppTheme.ChipBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius)
+        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
     ) {
         Text(
             text = text,
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = NeoVedicFontSizes.S13,
-            lineHeight = NeoVedicFontSizes.S18,
+            fontSize = JyotishFontSizes.S13,
+            lineHeight = JyotishFontSizes.S18,
             color = AppTheme.TextSecondary,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
         )
@@ -980,14 +979,14 @@ private fun BBPlanetChip(planet: Planet, language: Language) {
     val tone = AppTheme.getPlanetColor(planet)
     Surface(
         color = tone.copy(alpha = 0.10f),
-        shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius)
+        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
     ) {
         Text(
             text = planet.getLocalizedName(language),
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = NeoVedicFontSizes.S13,
-            lineHeight = NeoVedicFontSizes.S18,
+            fontSize = JyotishFontSizes.S13,
+            lineHeight = JyotishFontSizes.S18,
             color = tone,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
         )
@@ -1258,14 +1257,14 @@ private fun BhriguBinduInfoDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = AppTheme.CardBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
         title = {
             Text(
                 text = stringResource(StringKeyDosha.BHRIGU_BINDU_ABOUT),
-                fontFamily = CormorantGaramondFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S24,
-                lineHeight = NeoVedicFontSizes.S30,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = JyotishFontSizes.S24,
+                lineHeight = JyotishFontSizes.S30,
                 color = AppTheme.TextPrimary
             )
         },
@@ -1274,15 +1273,15 @@ private fun BhriguBinduInfoDialog(onDismiss: () -> Unit) {
                 Text(
                     text = stringResource(StringKeyDosha.BHRIGU_BINDU_ABOUT_DESC),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S15,
-                    lineHeight = NeoVedicFontSizes.S22,
+                    fontSize = JyotishFontSizes.S15,
+                    lineHeight = JyotishFontSizes.S22,
                     color = AppTheme.TextSecondary
                 )
                 Text(
                     text = stringResource(StringKeyDosha.BB_MIDPOINT_NOTE),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S15,
-                    lineHeight = NeoVedicFontSizes.S22,
+                    fontSize = JyotishFontSizes.S15,
+                    lineHeight = JyotishFontSizes.S22,
                     color = AppTheme.TextMuted
                 )
             }
@@ -1293,7 +1292,7 @@ private fun BhriguBinduInfoDialog(onDismiss: () -> Unit) {
                     text = stringResource(StringKeyDosha.BTN_GOT_IT),
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = NeoVedicFontSizes.S15,
+                    fontSize = JyotishFontSizes.S15,
                     color = AppTheme.AccentPrimary
                 )
             }

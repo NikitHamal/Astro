@@ -12,7 +12,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.*
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,11 +32,11 @@ import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.ephemeris.NadiAmshaCalculator
 import com.jyotish.sakha.ephemeris.NadiAmshaCalculator.NadiAmshaResult
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.TabItem
-import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
@@ -76,7 +76,7 @@ fun NadiAmshaScreen(
 
     Scaffold(
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyAdvanced.NADI_TITLE),
                 subtitle = stringResource(StringKeyAdvanced.NADI_SUBTITLE),
                 onBack = onBack,
@@ -105,7 +105,7 @@ fun NadiAmshaScreen(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        NeoVedicEmptyState(
+                        JyotishEmptyState(
                             title = stringResource(StringKeyAdvanced.NADI_TITLE),
                             subtitle = state.message,
                             icon = Icons.Filled.ErrorOutline
@@ -154,7 +154,7 @@ fun NadiAmshaScreen(
                 }
             },
             containerColor = AppTheme.CardBackground,
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
         )
     }
 }
@@ -176,11 +176,11 @@ private fun NadiAmshaContent(
             .fillMaxSize()
             .background(AppTheme.ScreenBackground)
     ) {
-        ModernPillTabRow(
+        JyotishTabRow(
             tabs = tabs,
             selectedIndex = selectedTab,
             onTabSelected = onTabSelected,
-            modifier = Modifier.padding(horizontal = NeoVedicTokens.ScreenPadding, vertical = NeoVedicTokens.SpaceXS)
+            modifier = Modifier.padding(horizontal = JyotishTokens.ScreenPadding, vertical = JyotishTokens.SpaceXS)
         )
 
         LazyColumn(
@@ -214,8 +214,8 @@ private fun NadiLagnaCard(nadi: NadiAmshaCalculator.NadiPosition) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.AccentPrimary.copy(alpha = 0.1f),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.ThinBorderWidth, AppTheme.AccentPrimary.copy(alpha = 0.2f))
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.ThinBorderWidth, AppTheme.AccentPrimary.copy(alpha = 0.2f))
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -230,13 +230,13 @@ private fun NadiLagnaCard(nadi: NadiAmshaCalculator.NadiPosition) {
                     Text(
                         stringResource(StringKeyAdvanced.NADI_LORD),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     Text(
                         nadi.nadiLord.getLocalizedName(LocalLanguage.current),
                         fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
                         fontWeight = FontWeight.Bold,
                         color = AppTheme.TextPrimary
                     )
@@ -257,13 +257,13 @@ private fun NadiInfoItem(label: String, value: String) {
         Text(
             label,
             fontFamily = PoppinsFontFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
             color = AppTheme.TextMuted
         )
         Text(
             value,
             fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
             fontWeight = FontWeight.SemiBold,
             color = AppTheme.TextPrimary
         )
@@ -275,8 +275,8 @@ private fun NadiSummaryCard(result: NadiAmshaResult) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
@@ -284,7 +284,7 @@ private fun NadiSummaryCard(result: NadiAmshaResult) {
                 fontFamily = CinzelDecorativeFamily,
                 fontWeight = FontWeight.SemiBold,
                 color = AppTheme.TextPrimary,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16
             )
             Spacer(modifier = Modifier.height(8.dp))
             // Example summary logic
@@ -296,7 +296,7 @@ private fun NadiSummaryCard(result: NadiAmshaResult) {
                 ),
                 fontFamily = PoppinsFontFamily,
                 color = AppTheme.TextSecondary,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                 lineHeight = 20.sp
             )
         }
@@ -308,8 +308,8 @@ private fun NadiPlanetItem(position: NadiAmshaCalculator.NadiPosition) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -318,14 +318,14 @@ private fun NadiPlanetItem(position: NadiAmshaCalculator.NadiPosition) {
             Box(
                 modifier = Modifier
                     .size(40.dp)
-                    .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius))
+                    .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
                     .background(AppTheme.getPlanetColor(position.planet!!).copy(alpha = 0.2f)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     position.planet.symbol,
                     fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
                     color = AppTheme.getPlanetColor(position.planet)
                 )
             }
@@ -344,14 +344,14 @@ private fun NadiPlanetItem(position: NadiAmshaCalculator.NadiPosition) {
                         position.nadiSign.getLocalizedName(LocalLanguage.current)
                     ),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextSecondary
                 )
             }
             Text(
                 position.nadiLord.getLocalizedName(LocalLanguage.current),
                 fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                 color = AppTheme.TextMuted,
                 fontWeight = FontWeight.Medium
             )
@@ -366,13 +366,13 @@ private fun RectificationHeader(chart: VedicChart) {
             stringResource(StringKeyAdvanced.NADI_RECTIFICATION_TITLE),
             fontFamily = CinzelDecorativeFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
             color = AppTheme.TextPrimary
         )
         Text(
             "${stringResource(StringKeyAdvanced.NADI_CURRENT_TIME)}: ${chart.birthData.dateTime.format(nadiTimeFormatter)}",
             fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
             color = AppTheme.TextMuted
         )
         Spacer(modifier = Modifier.height(16.dp))
@@ -384,8 +384,8 @@ private fun RectificationCandidateCard(candidate: NadiAmshaCalculator.Rectificat
     Surface(
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -409,19 +409,19 @@ private fun RectificationCandidateCard(candidate: NadiAmshaCalculator.Rectificat
                 Text(
                     candidate.description,
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextSecondary
                 )
             }
             Surface(
                 color = AppTheme.AccentPrimary.copy(alpha = 0.1f),
-                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+                shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius)
             ) {
                 Text(
                     "${candidate.confidence}%",
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                     fontWeight = FontWeight.Bold,
                     color = AppTheme.AccentPrimary,
                     maxLines = 1,

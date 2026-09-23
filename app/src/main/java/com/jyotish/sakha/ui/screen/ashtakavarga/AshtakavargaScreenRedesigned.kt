@@ -68,17 +68,17 @@ import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlin.math.roundToInt
 
@@ -151,7 +151,7 @@ fun AshtakavargaScreenRedesigned(
 
     Scaffold(
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = StringResources.get(StringKey.FEATURE_ASHTAKAVARGA, language),
                 subtitle = StringResources.get(StringKeyDosha.ASHTAKAVARGA_DISTRIBUTION_DESC, language),
                 onBack = onBack
@@ -165,13 +165,13 @@ fun AshtakavargaScreenRedesigned(
                 .padding(padding)
         ) {
             when {
-                chart == null -> NeoVedicEmptyState(
+                chart == null -> JyotishEmptyState(
                     title = StringResources.get(StringKeyDosha.UI_NO_ASHTAKAVARGA_DATA, language),
                     subtitle = StringResources.get(StringKeyNative.LABEL_NO_CHART_SELECTED, language),
                     icon = Icons.Outlined.BarChart
                 )
 
-                analysis == null || ascendant == null -> NeoVedicEmptyState(
+                analysis == null || ascendant == null -> JyotishEmptyState(
                     title = StringResources.get(StringKeyUIExtra.ASK_ERROR, language),
                     subtitle = outcome?.exceptionOrNull()?.message
                         ?: StringResources.get(StringKeyUICommon.NO_DATA, language),
@@ -179,13 +179,13 @@ fun AshtakavargaScreenRedesigned(
                 )
 
                 else -> {
-                    ModernPillTabRow(
+                    JyotishTabRow(
                         tabs = tabs,
                         selectedIndex = selectedTab,
                         onTabSelected = { selectedTab = it },
                         modifier = Modifier.padding(
-                            horizontal = NeoVedicTokens.ScreenPadding,
-                            vertical = NeoVedicTokens.SpaceXS
+                            horizontal = JyotishTokens.ScreenPadding,
+                            vertical = JyotishTokens.SpaceXS
                         )
                     )
                     // Each tab keeps its own scroll position; a shared one
@@ -345,8 +345,8 @@ private fun MeterRow(
             Text(
                 text = value,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S18,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S18,
                 fontWeight = FontWeight.Bold,
                 color = color,
                 textAlign = TextAlign.End
@@ -357,8 +357,8 @@ private fun MeterRow(
             Text(
                 text = detail,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S12,
-                lineHeight = NeoVedicFontSizes.S18,
+                fontSize = JyotishFontSizes.S12,
+                lineHeight = JyotishFontSizes.S18,
                 color = AppTheme.TextMuted
             )
         }
@@ -611,7 +611,7 @@ private fun ContributionChip(planet: Planet, bindus: Int) {
     val tone = bavTone(bindus)
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(NeoVedicTokens.ChipCornerRadius))
+            .clip(RoundedCornerShape(JyotishTokens.ChipCornerRadius))
             .background(tone.copy(alpha = 0.10f))
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -619,8 +619,8 @@ private fun ContributionChip(planet: Planet, bindus: Int) {
         Text(
             text = planet.localizedAbbr(),
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S13,
-            lineHeight = NeoVedicFontSizes.S18,
+            fontSize = JyotishFontSizes.S13,
+            lineHeight = JyotishFontSizes.S18,
             fontWeight = FontWeight.Medium,
             color = AppTheme.TextSecondary
         )
@@ -628,8 +628,8 @@ private fun ContributionChip(planet: Planet, bindus: Int) {
         Text(
             text = bindus.localized(),
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S13,
-            lineHeight = NeoVedicFontSizes.S18,
+            fontSize = JyotishFontSizes.S13,
+            lineHeight = JyotishFontSizes.S18,
             fontWeight = FontWeight.Bold,
             color = tone
         )

@@ -16,8 +16,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Text
 import com.jyotish.sakha.ui.components.common.SquareButton
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
+import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 
 /**
@@ -50,9 +50,9 @@ fun IllustratedState(
         Text(
             text = title,
             modifier = Modifier.padding(top = 20.dp),
-            fontFamily = CormorantGaramondFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = NeoVedicFontSizes.S19,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = JyotishFontSizes.S19,
             color = colors.TextPrimary,
             textAlign = TextAlign.Center
         )
@@ -63,7 +63,7 @@ fun IllustratedState(
                     .padding(top = 8.dp)
                     .widthIn(max = 300.dp),
                 fontFamily = PoppinsFontFamily,
-                fontSize = NeoVedicFontSizes.S13,
+                fontSize = JyotishFontSizes.S13,
                 color = colors.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -99,9 +99,9 @@ fun MascotState(
         Text(
             text = title,
             modifier = Modifier.padding(top = 16.dp),
-            fontFamily = CormorantGaramondFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = NeoVedicFontSizes.S19,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = JyotishFontSizes.S19,
             color = colors.TextPrimary,
             textAlign = TextAlign.Center
         )
@@ -112,7 +112,7 @@ fun MascotState(
                     .padding(top = 8.dp)
                     .widthIn(max = 300.dp),
                 fontFamily = PoppinsFontFamily,
-                fontSize = NeoVedicFontSizes.S13,
+                fontSize = JyotishFontSizes.S13,
                 color = colors.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -160,7 +160,7 @@ fun CalculatingState(
                 .padding(top = 20.dp)
                 .widthIn(max = 300.dp),
             fontFamily = PoppinsFontFamily,
-            fontSize = NeoVedicFontSizes.S14,
+            fontSize = JyotishFontSizes.S14,
             color = colors.TextSecondary,
             textAlign = TextAlign.Center
         )

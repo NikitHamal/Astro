@@ -80,7 +80,7 @@ import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.data.repository.SavedChart
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import java.time.format.DateTimeFormatter
 
 private val SpringSpec = spring<Color>(stiffness = Spring.StiffnessMedium)
@@ -125,8 +125,8 @@ fun ProfileSwitcherBottomSheet(
         containerColor = colors.BottomSheetBackground,
         contentColor = colors.TextPrimary,
         shape = RoundedCornerShape(
-            topStart = NeoVedicTokens.CardCornerRadius,
-            topEnd = NeoVedicTokens.CardCornerRadius
+            topStart = JyotishTokens.CardCornerRadius,
+            topEnd = JyotishTokens.CardCornerRadius
         ),
         dragHandle = { ProfileSwitcherDragHandle() }
     ) {
@@ -134,13 +134,13 @@ fun ProfileSwitcherBottomSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(bottom = NeoVedicTokens.SpaceXS)
+                .padding(bottom = JyotishTokens.SpaceXS)
         ) {
             ProfileSwitcherHeader()
 
             HorizontalDivider(
-                color = colors.DividerColor.copy(alpha = 0.5f),
-                thickness = NeoVedicTokens.ThinBorderWidth
+                color = colors.DividerColor,
+                thickness = JyotishTokens.ThinBorderWidth
             )
 
             if (uniqueCharts.isEmpty()) {
@@ -165,8 +165,8 @@ fun ProfileSwitcherBottomSheet(
             }
 
             HorizontalDivider(
-                color = colors.DividerColor.copy(alpha = 0.5f),
-                thickness = NeoVedicTokens.ThinBorderWidth
+                color = colors.DividerColor,
+                thickness = JyotishTokens.ThinBorderWidth
             )
 
             AddNewChartButton(
@@ -177,7 +177,7 @@ fun ProfileSwitcherBottomSheet(
             )
 
             // Extra spacer for navigation bar area
-            Spacer(modifier = Modifier.height(NeoVedicTokens.SectionSpacing))
+            Spacer(modifier = Modifier.height(JyotishTokens.SectionSpacing))
         }
     }
 
@@ -208,7 +208,7 @@ private fun DeleteChartConfirmationDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = colors.CardBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
         title = {
             Text(
                 text = stringResource(StringKey.PROFILE_DELETE_TITLE),
@@ -246,10 +246,10 @@ private fun DeleteChartConfirmationDialog(
 private fun ProfileSwitcherDragHandle() {
     Box(
         modifier = Modifier
-            .padding(vertical = NeoVedicTokens.SpaceMD)
+            .padding(vertical = JyotishTokens.SpaceMD)
             .width(36.dp)
             .height(4.dp)
-            .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius))
+            .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
             .background(AppTheme.BottomSheetHandle.copy(alpha = 0.4f))
     )
 }
@@ -262,8 +262,8 @@ private fun ProfileSwitcherHeader() {
         fontWeight = FontWeight.SemiBold,
         color = AppTheme.TextPrimary,
         modifier = Modifier.padding(
-            horizontal = NeoVedicTokens.SectionHorizontalPadding,
-            vertical = NeoVedicTokens.ScreenPadding
+            horizontal = JyotishTokens.SectionHorizontalPadding,
+            vertical = JyotishTokens.ScreenPadding
         ),
         maxLines = 1,
         softWrap = false
@@ -280,7 +280,7 @@ private fun ProfileSwitcherEmptyState() {
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(NeoVedicTokens.SpaceSM)
+            verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceSM)
         ) {
             Box(
                 modifier = Modifier
@@ -325,7 +325,7 @@ private fun ProfileChartsList(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(max = 380.dp),
-        contentPadding = PaddingValues(vertical = NeoVedicTokens.SpaceXS)
+        contentPadding = PaddingValues(vertical = JyotishTokens.SpaceXS)
     ) {
         items(
             items = charts,
@@ -394,10 +394,10 @@ private fun ProfileItem(
                 role = Role.Button
             }
             .padding(
-                start = NeoVedicTokens.SectionHorizontalPadding,
-                end = NeoVedicTokens.SpaceXS,
-                top = NeoVedicTokens.SpaceSM,
-                bottom = NeoVedicTokens.SpaceSM
+                start = JyotishTokens.SectionHorizontalPadding,
+                end = JyotishTokens.SpaceXS,
+                top = JyotishTokens.SpaceSM,
+                bottom = JyotishTokens.SpaceSM
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -407,7 +407,7 @@ private fun ProfileItem(
             size = 48.dp
         )
 
-        Spacer(modifier = Modifier.width(NeoVedicTokens.ScreenPadding))
+        Spacer(modifier = Modifier.width(JyotishTokens.ScreenPadding))
 
         Column(
             modifier = Modifier.weight(1f),
@@ -458,7 +458,7 @@ private fun ProfileItem(
         // Edit button
         IconButton(
             onClick = onEdit,
-            modifier = Modifier.size(NeoVedicTokens.TopBarIconSize)
+            modifier = Modifier.size(JyotishTokens.TopBarIconSize)
         ) {
             Icon(
                 imageVector = Icons.Default.Edit,
@@ -471,7 +471,7 @@ private fun ProfileItem(
         // Delete button
         IconButton(
             onClick = onDelete,
-            modifier = Modifier.size(NeoVedicTokens.TopBarIconSize)
+            modifier = Modifier.size(JyotishTokens.TopBarIconSize)
         ) {
             Icon(
                 imageVector = Icons.Default.Delete,
@@ -563,8 +563,8 @@ private fun AddNewChartButton(onClick: () -> Unit) {
                 contentDescription = addNewChartDesc
             }
             .padding(
-                horizontal = NeoVedicTokens.SectionHorizontalPadding,
-                vertical = NeoVedicTokens.ScreenPadding
+                horizontal = JyotishTokens.SectionHorizontalPadding,
+                vertical = JyotishTokens.ScreenPadding
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -574,7 +574,7 @@ private fun AddNewChartButton(onClick: () -> Unit) {
                 .clip(CircleShape)
                 .background(AppTheme.AccentPrimary.copy(alpha = 0.08f))
                 .border(
-                    width = NeoVedicTokens.BorderWidth,
+                    width = JyotishTokens.BorderWidth,
                     color = AppTheme.AccentPrimary.copy(alpha = 0.4f),
                     shape = CircleShape
                 ),
@@ -588,7 +588,7 @@ private fun AddNewChartButton(onClick: () -> Unit) {
             )
         }
 
-        Spacer(modifier = Modifier.width(NeoVedicTokens.ScreenPadding))
+        Spacer(modifier = Modifier.width(JyotishTokens.ScreenPadding))
 
         Text(
             text = addNewChartDesc,
@@ -618,7 +618,7 @@ fun ProfileHeaderRow(
 
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius))
+            .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
             .clickable(
                 interactionSource = interactionSource,
                 indication = ripple(
@@ -635,8 +635,8 @@ fun ProfileHeaderRow(
                 contentDescription = accessibilityDesc
             }
             .padding(
-                horizontal = NeoVedicTokens.SpaceSM,
-                vertical = NeoVedicTokens.SpaceXS
+                horizontal = JyotishTokens.SpaceSM,
+                vertical = JyotishTokens.SpaceXS
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -647,7 +647,7 @@ fun ProfileHeaderRow(
                 size = 32.dp
             )
 
-            Spacer(modifier = Modifier.width(NeoVedicTokens.SpaceSM))
+            Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
 
             Text(
                 text = currentChart.name,
@@ -675,7 +675,7 @@ fun ProfileHeaderRow(
                 )
             }
 
-            Spacer(modifier = Modifier.width(NeoVedicTokens.SpaceSM))
+            Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
 
             Text(
                 text = selectProfileText,

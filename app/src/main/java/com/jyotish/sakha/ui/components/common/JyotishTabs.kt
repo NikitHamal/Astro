@@ -1,0 +1,472 @@
+package com.jyotish.sakha.ui.components.common
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SelectableChipColors
+import androidx.compose.material3.SelectableChipElevation
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.jyotish.sakha.core.common.Language
+import com.jyotish.sakha.data.localization.LocalLanguage
+import com.jyotish.sakha.ui.theme.AppTheme
+import com.jyotish.sakha.ui.theme.JyotishMotion
+import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.displayCaps
+
+// ============================================================================
+// JYOTISHSAKHA TABS
+//
+// Three shapes for three jobs:
+//
+//   JyotishTabRow       — many tabs, scrolls. Selected tab inverts to ink.
+//   JyotishChipTabs     — a handful, equal width, sliding indicator.
+//   JyotishSegmentedTabs— two or three, boxed, sliding indicator.
+//
+// The fixed-width variants share one sliding indicator so the selection reads
+// as a thing that *moved* rather than two things that blinked.
+// ============================================================================
+
+/** Tab descriptor. [accentColor] tints the selected fill when a tab owns a hue. */
+data class TabItem(
+    val title: String,
+    val icon: ImageVector? = null,
+    val badge: String? = null,
+    val accentColor: Color = Color.Unspecified
+)
+
+/**
+ * Scrolling tab row.
+ *
+ * Selected tabs fill with ink and set their label in paper — the same
+ * inversion the primary button uses, so "this one is active" and "this one
+ * acts" look related. Unselected tabs carry no border at all; the row reads as
+ * text until you engage with it.
+ *
+ * The selected tab is kept scrolled into view, centred where there is room.
+ */
+@Composable
+fun JyotishTabRow(
+    tabs: List<TabItem>,
+    selectedIndex: Int,
+    onTabSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    containerColor: Color = Color.Transparent,
+    contentPadding: Dp = 0.dp
+) {
+    val listState = rememberLazyListState()
+    val language = LocalLanguage.current
+
+    LaunchedEffect(selectedIndex, tabs.size) {
+        if (selectedIndex in tabs.indices) {
+            // Centre the selected tab rather than pinning it to the left edge,
+            // so the tabs on either side stay discoverable.
+            val viewport = listState.layoutInfo.viewportSize.width
+            val item = listState.layoutInfo.visibleItemsInfo
+                .firstOrNull { it.index == selectedIndex }
+            val offset = if (viewport > 0 && item != null) {
+                -((viewport - item.size) / 2)
+            } else {
+                0
+            }
+            listState.animateScrollToItem(selectedIndex, offset)
+        }
+    }
+
+    LazyRow(
+        state = listState,
+        modifier = modifier
+            .fillMaxWidth()
+            .background(containerColor),
+        horizontalArrangement = Arrangement.spacedBy(JyotishTokens.PillGap),
+        contentPadding = PaddingValues(
+            horizontal = JyotishTokens.ScreenPadding + contentPadding,
+            vertical = JyotishTokens.SpaceXS
+        )
+    ) {
+        itemsIndexed(
+            items = tabs,
+            // Keyed on the title: reordering or filtering tabs then keeps each
+            // tab's own state instead of recycling it into a neighbour.
+            key = { index, tab -> "${index}_${tab.title}" }
+        ) { index, tab ->
+            JyotishTab(
+                tab = tab,
+                selected = index == selectedIndex,
+                language = language,
+                onClick = { onTabSelected(index) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun JyotishTab(
+    tab: TabItem,
+    selected: Boolean,
+    language: Language,
+    onClick: () -> Unit
+) {
+    val accent = if (tab.accentColor == Color.Unspecified) AppTheme.AccentPrimary else tab.accentColor
+    val background by animateColorAsState(
+        targetValue = if (selected) accent else Color.Transparent,
+        animationSpec = JyotishMotion.colorSpec,
+        label = "tab-bg"
+    )
+    val content by animateColorAsState(
+        targetValue = if (selected) AppTheme.ButtonText else AppTheme.TextMuted,
+        animationSpec = JyotishMotion.colorSpec,
+        label = "tab-fg"
+    )
+
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(JyotishTokens.PillCornerRadius))
+            .background(background)
+            .pressableCard(onClick = onClick)
+            .padding(
+                horizontal = JyotishTokens.SpaceLG,
+                vertical = JyotishTokens.PillVerticalPadding + 1.dp
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceXXS + 2.dp)
+    ) {
+        if (tab.icon != null) {
+            Icon(
+                imageVector = tab.icon,
+                contentDescription = null,
+                tint = content,
+                modifier = Modifier.size(16.dp)
+            )
+        }
+        Text(
+            // Nepali is never uppercased — Devanagari has no case, and the
+            // transform only ever risks mangling a conjunct.
+            text = displayCaps(tab.title),
+            style = JyotishTypeScale.Eyebrow,
+            color = content,
+            maxLines = 1,
+            softWrap = false
+        )
+        if (!tab.badge.isNullOrBlank()) {
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(JyotishTokens.ChipCornerRadius))
+                    .background(content.copy(alpha = 0.16f))
+                    .padding(horizontal = 6.dp, vertical = 1.dp)
+            ) {
+                Text(
+                    text = tab.badge,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = content,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+/** Scrollable row. Same component as [JyotishTabRow], which already scrolls. */
+@Composable
+fun JyotishScrollableTabRow(
+    tabs: List<TabItem>,
+    selectedIndex: Int,
+    onTabSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    containerColor: Color = Color.Transparent,
+    @Suppress("UNUSED_PARAMETER") indicatorColor: Color = Color.Unspecified
+) {
+    JyotishTabRow(
+        tabs = tabs,
+        selectedIndex = selectedIndex,
+        onTabSelected = onTabSelected,
+        modifier = modifier,
+        containerColor = containerColor
+    )
+}
+
+/**
+ * Equal-width tabs with a sliding indicator.
+ *
+ * The indicator is one Box that animates its x-offset, so switching tabs costs
+ * an offset animation rather than two colour cross-fades, and the eye is given
+ * something continuous to follow.
+ */
+@Composable
+fun JyotishChipTabs(
+    tabs: List<String>,
+    selectedIndex: Int,
+    onTabSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    accentColor: Color = AppTheme.AccentPrimary
+) {
+    SlidingTabs(
+        tabs = tabs,
+        selectedIndex = selectedIndex,
+        onTabSelected = onTabSelected,
+        modifier = modifier.padding(horizontal = JyotishTokens.ScreenPadding),
+        accentColor = accentColor,
+        trackColor = Color.Transparent,
+        trackBorder = null,
+        indicatorShape = RoundedCornerShape(JyotishTokens.PillCornerRadius)
+    )
+}
+
+/**
+ * Segmented control. Same mechanism as [JyotishChipTabs], but the group sits
+ * inside a sunken track so a two-way choice reads as a single control.
+ */
+@Composable
+fun JyotishSegmentedTabs(
+    tabs: List<String>,
+    selectedIndex: Int,
+    onTabSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    accentColor: Color = AppTheme.AccentPrimary
+) {
+    SlidingTabs(
+        tabs = tabs,
+        selectedIndex = selectedIndex,
+        onTabSelected = onTabSelected,
+        modifier = modifier.padding(horizontal = JyotishTokens.ScreenPadding),
+        accentColor = accentColor,
+        trackColor = AppTheme.ChipBackground,
+        trackBorder = null,
+        indicatorShape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
+        trackShape = RoundedCornerShape(JyotishTokens.ElementCornerRadius + 4.dp)
+    )
+}
+
+/**
+ * The shared sliding-indicator implementation.
+ *
+ * Height comes from [IntrinsicSize.Min] rather than a fixed dp: at the Nepali
+ * font scale the labels are taller, and hard-coding a height would clip them.
+ */
+@Composable
+private fun SlidingTabs(
+    tabs: List<String>,
+    selectedIndex: Int,
+    onTabSelected: (Int) -> Unit,
+    modifier: Modifier,
+    accentColor: Color,
+    trackColor: Color,
+    trackBorder: BorderStroke?,
+    indicatorShape: Shape,
+    trackShape: Shape = indicatorShape
+) {
+    if (tabs.isEmpty()) return
+    val language = LocalLanguage.current
+    val inset = JyotishTokens.SpaceXXS
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .clip(trackShape)
+            .background(trackColor)
+            .then(
+                if (trackBorder != null) {
+                    Modifier.border(trackBorder, trackShape)
+                } else {
+                    Modifier
+                }
+            )
+            .padding(inset)
+    ) {
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth().fillMaxHeight()) {
+            val tabWidth = maxWidth / tabs.size
+            val indicatorOffset by animateDpAsState(
+                targetValue = tabWidth * selectedIndex.coerceIn(0, tabs.lastIndex),
+                animationSpec = JyotishMotion.indicatorSpec,
+                label = "tab-indicator"
+            )
+
+            Box(
+                modifier = Modifier
+                    .offset(x = indicatorOffset)
+                    .width(tabWidth)
+                    .fillMaxHeight()
+                    .clip(indicatorShape)
+                    .background(accentColor)
+            )
+
+            Row(modifier = Modifier.fillMaxWidth().fillMaxHeight()) {
+                tabs.forEachIndexed { index, title ->
+                    val selected = index == selectedIndex
+                    val textColor by animateColorAsState(
+                        targetValue = if (selected) AppTheme.ButtonText else AppTheme.TextMuted,
+                        animationSpec = JyotishMotion.colorSpec,
+                        label = "tab-label"
+                    )
+                    Box(
+                        modifier = Modifier
+                            .width(tabWidth)
+                            .fillMaxHeight()
+                            .clip(indicatorShape)
+                            .pressableCard(onClick = { onTabSelected(index) })
+                            .padding(
+                                horizontal = JyotishTokens.SpaceXS,
+                                vertical = JyotishTokens.PillVerticalPadding
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = displayCaps(title),
+                            style = JyotishTypeScale.Eyebrow,
+                            color = textColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Feature-level tab navigation. Screens call this rather than Material's tabs. */
+@Composable
+fun JyotishFeatureTabs(
+    tabs: List<TabItem>,
+    selectedIndex: Int,
+    onTabSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    JyotishTabRow(
+        tabs = tabs,
+        selectedIndex = selectedIndex,
+        onTabSelected = onTabSelected,
+        modifier = modifier
+    )
+}
+
+/**
+ * Filter chip wrapper. Defaults now resolve to the JyotishSakha palette
+ * instead of Material's, so a bare call site looks right without arguments.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun JyotishChoicePill(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    leadingIcon: @Composable (() -> Unit)? = null,
+    trailingIcon: @Composable (() -> Unit)? = null,
+    shape: Shape = RoundedCornerShape(JyotishTokens.PillCornerRadius),
+    colors: SelectableChipColors = FilterChipDefaults.filterChipColors(
+        containerColor = Color.Transparent,
+        labelColor = AppTheme.TextSecondary,
+        selectedContainerColor = AppTheme.AccentPrimary,
+        selectedLabelColor = AppTheme.ButtonText,
+        selectedLeadingIconColor = AppTheme.ButtonText
+    ),
+    elevation: SelectableChipElevation? = FilterChipDefaults.filterChipElevation(
+        elevation = JyotishTokens.CardElevation,
+        pressedElevation = JyotishTokens.CardElevation,
+        focusedElevation = JyotishTokens.CardElevation,
+        hoveredElevation = JyotishTokens.CardElevation
+    ),
+    border: BorderStroke? = BorderStroke(
+        JyotishTokens.HairlineWidth,
+        if (selected) Color.Transparent else AppTheme.BorderColor
+    ),
+    // Remembered: a fresh MutableInteractionSource on every recomposition drops
+    // the press state mid-gesture and leaks the ripple.
+    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() }
+) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = label,
+        modifier = modifier,
+        enabled = enabled,
+        leadingIcon = leadingIcon,
+        trailingIcon = trailingIcon,
+        shape = shape,
+        colors = colors,
+        elevation = elevation,
+        border = border,
+        interactionSource = interactionSource
+    )
+}
+
+@Composable
+fun JyotishNavItem(
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    text: @Composable (() -> Unit)? = null,
+    icon: @Composable (() -> Unit)? = null,
+    selectedContentColor: Color = LocalContentColor.current,
+    unselectedContentColor: Color = selectedContentColor.copy(alpha = 0.7f),
+    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() }
+) {
+    Tab(
+        selected = selected,
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        text = text,
+        icon = icon,
+        selectedContentColor = selectedContentColor,
+        unselectedContentColor = unselectedContentColor,
+        interactionSource = interactionSource
+    )
+}
+
+/** A thin inline divider for tab strips that need separating from content. */
+@Composable
+fun JyotishTabDivider(modifier: Modifier = Modifier) {
+    Spacer(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(JyotishTokens.HairlineWidth)
+            .background(AppTheme.DividerColor)
+    )
+}

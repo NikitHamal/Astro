@@ -103,8 +103,8 @@ import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
 import com.jyotish.sakha.ui.components.common.KitBullet
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -112,9 +112,8 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -183,7 +182,7 @@ fun DivisionalChartsScreen(
 
     Scaffold(
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyDosha.DIVISIONAL_CHARTS_TITLE),
                 subtitle = currentType.getLocalizedDisplayName(language),
                 onBack = onBack,
@@ -212,7 +211,7 @@ fun DivisionalChartsScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            ModernPillTabRow(
+            JyotishTabRow(
                 tabs = vargaTypes.map { TabItem(title = it.shortName) },
                 selectedIndex = selectedTab,
                 onTabSelected = { selectedTab = it },
@@ -259,10 +258,10 @@ fun DivisionalChartsScreen(
                 // Nepali heading in half on a narrow dialog.
                 Text(
                     text = stringResource(StringKeyDosha.DIVISIONAL_CHARTS_ABOUT),
-                    fontFamily = CormorantGaramondFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = NeoVedicFontSizes.S22,
-                    lineHeight = NeoVedicFontSizes.S28,
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = JyotishFontSizes.S22,
+                    lineHeight = JyotishFontSizes.S28,
                     color = AppTheme.TextPrimary
                 )
             },
@@ -270,8 +269,8 @@ fun DivisionalChartsScreen(
                 Text(
                     text = stringResource(StringKeyDosha.DIVISIONAL_CHARTS_ABOUT_DESC),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S14,
-                    lineHeight = NeoVedicFontSizes.S22,
+                    fontSize = JyotishFontSizes.S14,
+                    lineHeight = JyotishFontSizes.S22,
                     color = AppTheme.TextSecondary
                 )
             },
@@ -281,13 +280,13 @@ fun DivisionalChartsScreen(
                         text = stringResource(StringKey.BTN_CLOSE),
                         fontFamily = SpaceGroteskFamily,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = NeoVedicFontSizes.S14,
+                        fontSize = JyotishFontSizes.S14,
                         color = AppTheme.AccentPrimary
                     )
                 }
             },
             containerColor = AppTheme.CardBackground,
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
         )
     }
 }
@@ -352,8 +351,8 @@ private fun DvChipField(label: String, items: List<String>, tint: Color) {
 private fun DvChip(text: String, tint: Color) {
     Surface(
         color = tint.copy(alpha = 0.10f),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, tint.copy(alpha = 0.30f)),
-        shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius)
+        border = BorderStroke(JyotishTokens.HairlineWidth, tint.copy(alpha = 0.30f)),
+        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
     ) {
         // No `softWrap = false` and no line clamp: a long industry name wraps
         // inside its own chip and the chip grows, rather than being cut.
@@ -361,8 +360,8 @@ private fun DvChip(text: String, tint: Color) {
             text = text,
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = NeoVedicFontSizes.S13,
-            lineHeight = NeoVedicFontSizes.S18,
+            fontSize = JyotishFontSizes.S13,
+            lineHeight = JyotishFontSizes.S18,
             color = AppTheme.TextPrimary,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
         )
@@ -377,8 +376,8 @@ private fun DvMeterRow(label: String, value: String, fraction: Float, color: Col
             Text(
                 text = label,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S20,
                 color = AppTheme.TextSecondary,
                 modifier = Modifier.weight(1f)
             )
@@ -387,8 +386,8 @@ private fun DvMeterRow(label: String, value: String, fraction: Float, color: Col
                 text = value,
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S20,
                 color = color,
                 textAlign = TextAlign.End
             )
@@ -1385,8 +1384,8 @@ private fun DvHouseBlock(house: HouseAnalysisSummary, language: Language) {
                 text = stringResource(StringKeyDosha.DV_HOUSE_NUMBER_FMT, house.houseNumber.localized()),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S20,
                 color = AppTheme.TextPrimary,
                 modifier = Modifier.weight(1f)
             )
@@ -1394,8 +1393,8 @@ private fun DvHouseBlock(house: HouseAnalysisSummary, language: Language) {
             Text(
                 text = house.houseLord.getLocalizedName(language),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S20,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.End
             )

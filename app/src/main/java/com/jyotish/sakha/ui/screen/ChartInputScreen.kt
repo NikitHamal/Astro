@@ -30,6 +30,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jyotish.sakha.ui.theme.displayCaps
 import kotlinx.coroutines.launch
 import com.jyotish.sakha.core.common.BikramSambatConverter
 import com.jyotish.sakha.core.common.DateSystem
@@ -58,14 +59,14 @@ import com.jyotish.sakha.ui.theme.LocalAppThemeColors
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
-import com.jyotish.sakha.ui.components.common.NeoVedicTextField
-import com.jyotish.sakha.ui.components.common.NeoVedicButton
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTextField
+import com.jyotish.sakha.ui.components.common.JyotishButton
 import com.jyotish.sakha.ui.components.common.AppCard
 import com.jyotish.sakha.ui.components.common.EyebrowLabel
 import com.jyotish.sakha.ui.components.common.SentenceField
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
@@ -220,7 +221,7 @@ fun ChartInputScreen(
                 .padding(horizontal = 24.dp)
                 .padding(top = 16.dp, bottom = 32.dp)
         ) {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = if (isEditMode) stringResource(StringKey.INPUT_EDIT_CHART) else stringResource(StringKey.INPUT_NEW_CHART),
                 onBack = onNavigateBack
             )
@@ -301,7 +302,7 @@ fun ChartInputScreen(
             // Extract localized string outside the lambda (stringResource is @Composable)
             val unknownText = stringResource(StringKeyMatch.MISC_UNKNOWN)
 
-            NeoVedicButton(
+            JyotishButton(
                 text = if (isEditMode) stringResource(StringKey.BTN_UPDATE_SAVE) else stringResource(StringKey.BTN_GENERATE_SAVE),
                 isLoading = isCalculating,
                 enabled = !isCalculating,
@@ -326,7 +327,7 @@ fun ChartInputScreen(
                             chartCalculationInitiated = false
                             chartSaveRequested = false
                             onChartCalculated()
-                            return@NeoVedicButton
+                            return@JyotishButton
                         }
                     }
 
@@ -342,12 +343,12 @@ fun ChartInputScreen(
                     if (validationKey != null) {
                         errorKey = validationKey
                         showErrorDialog = true
-                        return@NeoVedicButton
+                        return@JyotishButton
                     }
 
                     // Use parseCoordinate to handle degree symbols and other formats
-                    val lat = parseCoordinate(latitude) ?: return@NeoVedicButton
-                    val lon = parseCoordinate(longitude) ?: return@NeoVedicButton
+                    val lat = parseCoordinate(latitude) ?: return@JyotishButton
+                    val lon = parseCoordinate(longitude) ?: return@JyotishButton
                     val dateTime = LocalDateTime.of(selectedDate, selectedTime)
 
                     val birthData = BirthData(
@@ -456,7 +457,7 @@ fun ChartInputScreen(
                 }
             },
             containerColor = colors.CardBackground,
-            shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+            shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius)
         )
     }
 }
@@ -600,7 +601,7 @@ private fun IdentitySection(
 
         Text(
             text = stringResource(StringKey.INPUT_GENDER),
-            fontSize = NeoVedicFontSizes.S14,
+            fontSize = JyotishFontSizes.S14,
             color = colors.TextSecondary,
             modifier = Modifier.padding(bottom = 8.dp)
         )
@@ -707,9 +708,9 @@ private fun DateSystemToggle(
 
     Surface(
         onClick = onToggle,
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
         color = Color.Transparent,
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, colors.BorderColor)
+        border = BorderStroke(JyotishTokens.HairlineWidth, colors.BorderColor)
     ) {
         Row(
             modifier = Modifier.padding(2.dp),
@@ -717,13 +718,13 @@ private fun DateSystemToggle(
         ) {
             // AD option
             Surface(
-                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                 color = if (!useBSPicker) colors.AccentPrimary else Color.Transparent,
                 modifier = Modifier.padding(1.dp)
             ) {
                 Text(
                     text = adLabel,
-                    fontSize = NeoVedicFontSizes.S12,
+                    fontSize = JyotishFontSizes.S12,
                     fontWeight = if (!useBSPicker) FontWeight.SemiBold else FontWeight.Normal,
                     fontFamily = SpaceGroteskFamily,
                     color = if (!useBSPicker) colors.ButtonText else colors.TextSecondary,
@@ -735,13 +736,13 @@ private fun DateSystemToggle(
 
             // BS option
             Surface(
-                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                 color = if (useBSPicker) colors.AccentPrimary else Color.Transparent,
                 modifier = Modifier.padding(1.dp)
             ) {
                 Text(
                     text = bsLabel,
-                    fontSize = NeoVedicFontSizes.S12,
+                    fontSize = JyotishFontSizes.S12,
                     fontWeight = if (useBSPicker) FontWeight.SemiBold else FontWeight.Normal,
                     fontFamily = SpaceGroteskFamily,
                     color = if (useBSPicker) colors.ButtonText else colors.TextSecondary,
@@ -772,7 +773,7 @@ private fun CoordinatesSection(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            NeoVedicTextField(
+            JyotishTextField(
                 value = latitude,
                 onValueChange = onLatitudeChange,
                 label = stringResource(StringKey.INPUT_LATITUDE),
@@ -788,7 +789,7 @@ private fun CoordinatesSection(
                 )
             )
 
-            NeoVedicTextField(
+            JyotishTextField(
                 value = longitude,
                 onValueChange = onLongitudeChange,
                 label = stringResource(StringKey.INPUT_LONGITUDE),
@@ -880,7 +881,7 @@ private fun ChartTimePickerDialog(
 
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         Surface(
-            shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+            shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
             color = colors.CardBackground,
             tonalElevation = 6.dp
         ) {
@@ -973,9 +974,9 @@ private fun DateTimeChip(
                     Modifier.semantics { this.contentDescription = contentDescription }
                 } else Modifier
             ),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
         color = colors.ChipBackground,
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, colors.BorderColor)
+        border = BorderStroke(JyotishTokens.HairlineWidth, colors.BorderColor)
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -1002,16 +1003,16 @@ private fun GenderChip(
     Surface(
         onClick = onClick,
         modifier = modifier.height(40.dp),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
         color = if (isSelected) colors.AccentPrimary else Color.Transparent,
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, if (isSelected) colors.AccentPrimary else colors.BorderColor)
+        border = BorderStroke(JyotishTokens.HairlineWidth, if (isSelected) colors.AccentPrimary else colors.BorderColor)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp)
         ) {
             Text(
-                text = text.uppercase(),
+                text = displayCaps(text),
                 color = if (isSelected) colors.ButtonText else colors.TextPrimary,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,

@@ -181,8 +181,8 @@ fun PlanetsTabContent(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(com.jyotish.sakha.ui.theme.NeoVedicTokens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(com.jyotish.sakha.ui.theme.NeoVedicTokens.SpaceMD)
+        contentPadding = PaddingValues(com.jyotish.sakha.ui.theme.JyotishTokens.ScreenPadding),
+        verticalArrangement = Arrangement.spacedBy(com.jyotish.sakha.ui.theme.JyotishTokens.SpaceMD)
     ) {
         item(key = "conditions_summary") {
             PlanetaryConditionsSummary(
@@ -219,9 +219,9 @@ private fun PlanetaryConditionsSummary(
             ,
         onClick = onClick ?: {},
         enabled = onClick != null,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
         color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, com.jyotish.sakha.ui.theme.AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, com.jyotish.sakha.ui.theme.AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -291,7 +291,7 @@ private fun SectionHeader(
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = title,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
             fontWeight = FontWeight.SemiBold,
             color = ChartDetailColors.TextPrimary
         )
@@ -322,7 +322,7 @@ private fun ConditionStatBadge(
         ) {
             Text(
                 text = count.toString(),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
                 fontWeight = FontWeight.Bold,
                 color = color
             )
@@ -330,7 +330,7 @@ private fun ConditionStatBadge(
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -371,9 +371,9 @@ private fun PlanetDetailCard(
                     if (state.dignityStatus.isSignificant) append(", $dignityDisplayName")
                 }
             },
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius),
         color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, com.jyotish.sakha.ui.theme.AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, com.jyotish.sakha.ui.theme.AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier
@@ -437,7 +437,7 @@ private fun PlanetCardHeader(
             Column {
                 Text(
                     text = position.planet.localizedName(),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                     fontWeight = FontWeight.SemiBold,
                     color = ChartDetailColors.TextPrimary,
                     maxLines = 1,
@@ -445,7 +445,7 @@ private fun PlanetCardHeader(
                 )
                 Text(
                     text = "${position.sign.localizedName()} \u2022 ${stringResource(StringKey.CHART_HOUSE)} ${position.house.localized()}",
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = ChartDetailColors.TextSecondary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -456,7 +456,7 @@ private fun PlanetCardHeader(
         Column(horizontalAlignment = Alignment.End) {
             Text(
                 text = ChartDetailUtils.formatDegreeInSign(position.longitude),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                 fontWeight = FontWeight.Medium,
                 color = ChartDetailColors.AccentTeal
             )
@@ -498,9 +498,9 @@ private fun NakshatraChip(
 ) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius),
         color = ChartDetailColors.CardBackgroundElevated,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.ThinBorderWidth, com.jyotish.sakha.ui.theme.AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.ThinBorderWidth, com.jyotish.sakha.ui.theme.AppTheme.BorderColor)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -508,7 +508,7 @@ private fun NakshatraChip(
         ) {
             Text(
                 text = "${nakshatra.localizedName()} ${pada.localized()}",
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                 color = ChartDetailColors.AccentPurple
             )
             Spacer(modifier = Modifier.width(2.dp))
@@ -547,12 +547,12 @@ private fun ShadbalaProgressSection(shadbala: PlanetaryShadbala) {
             Text(
                 modifier = Modifier.weight(1f, fill = false),
                 text = stringResource(StringKeyAnalysis.PLANETS_SHADBALA),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                 color = ChartDetailColors.TextSecondary
             )
             Text(
                 text = shadbala.strengthRating.localizedName(),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                 fontWeight = FontWeight.SemiBold,
                 color = strengthColor
             )
@@ -565,7 +565,7 @@ private fun ShadbalaProgressSection(shadbala: PlanetaryShadbala) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(4.dp)
-                .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)),
+                .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)),
             color = strengthColor,
             trackColor = ChartDetailColors.DividerColor
         )
@@ -579,7 +579,7 @@ private fun ShadbalaProgressSection(shadbala: PlanetaryShadbala) {
                 formattedRequired,
                 formattedPercentage
             ),
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -648,7 +648,7 @@ private fun TapForDetailsHint() {
     ) {
         Text(
             text = stringResource(StringKey.ACC_VIEW_DETAILS),
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
             color = ChartDetailColors.TextMuted
         )
         Icon(

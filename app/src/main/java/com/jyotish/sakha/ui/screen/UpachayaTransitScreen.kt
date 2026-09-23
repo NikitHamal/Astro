@@ -15,10 +15,10 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.material3.IconButton
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.TabItem
-import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,7 +53,7 @@ import com.jyotish.sakha.ephemeris.UpachayaAlert
 import com.jyotish.sakha.ephemeris.UpcomingUpachayaTransit
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
@@ -116,7 +116,7 @@ fun UpachayaTransitScreen(
 
     Scaffold(
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyDosha.UPACHAYA_SCREEN_TITLE),
                 subtitle = stringResource(StringKeyDosha.UPACHAYA_SCREEN_SUBTITLE),
                 onBack = onBack,
@@ -193,20 +193,20 @@ fun UpachayaTransitScreen(
                     Spacer(modifier = Modifier.height(12.dp))
                     Surface(
                         color = AppTheme.InfoColor.copy(alpha = 0.1f),
-                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             Text(
                                 stringResource(StringKeyDosha.UPACHAYA_ACTIVE_TRANSITS),
                                 fontFamily = SpaceGroteskFamily,
                                 fontWeight = FontWeight.SemiBold,
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                                 color = AppTheme.TextPrimary
                             )
                             Text(
                                 "${getHouseName(3, language)}, ${getHouseName(6, language)}, ${getHouseName(10, language)}, ${getHouseName(11, language)}",
                                 fontFamily = PoppinsFontFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                                 color = AppTheme.TextSecondary
                             )
                         }
@@ -223,7 +223,7 @@ fun UpachayaTransitScreen(
                 }
             },
             containerColor = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)
         )
     }
 }
@@ -248,7 +248,7 @@ private fun ErrorContent(paddingValues: PaddingValues, message: String) {
             .padding(paddingValues),
         contentAlignment = Alignment.Center
     ) {
-        NeoVedicEmptyState(
+        JyotishEmptyState(
             title = stringResource(StringKeyDosha.UPACHAYA_SCREEN_TITLE),
             subtitle = message,
             icon = Icons.Outlined.ErrorOutline
@@ -262,7 +262,7 @@ private fun TabSelector(
     selectedIndex: Int,
     onTabSelected: (Int) -> Unit
 ) {
-    ModernPillTabRow(
+    JyotishTabRow(
         tabs = tabs.mapIndexed { index, title ->
             TabItem(
                 title = title,
@@ -272,8 +272,8 @@ private fun TabSelector(
         selectedIndex = selectedIndex,
         onTabSelected = onTabSelected,
         modifier = Modifier.padding(
-            horizontal = com.jyotish.sakha.ui.theme.NeoVedicTokens.ScreenPadding,
-            vertical = com.jyotish.sakha.ui.theme.NeoVedicTokens.SpaceXS
+            horizontal = com.jyotish.sakha.ui.theme.JyotishTokens.ScreenPadding,
+            vertical = com.jyotish.sakha.ui.theme.JyotishTokens.SpaceXS
         )
     )
 }
@@ -288,7 +288,7 @@ private fun SectionHeader(title: String, icon: ImageVector, tint: Color) {
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
         Spacer(modifier = Modifier.width(8.dp))
-        Text(title, fontWeight = FontWeight.SemiBold, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15, color = AppTheme.TextPrimary, fontFamily = CinzelDecorativeFamily)
+        Text(title, fontWeight = FontWeight.SemiBold, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15, color = AppTheme.TextPrimary, fontFamily = CinzelDecorativeFamily)
     }
 }
 
@@ -370,8 +370,8 @@ private fun OverallAssessmentCard(analysis: UpachayaTransitAnalysis, language: L
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, iconColor.copy(alpha = 0.3f))
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, iconColor.copy(alpha = 0.3f))
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -395,13 +395,13 @@ private fun OverallAssessmentCard(analysis: UpachayaTransitAnalysis, language: L
                         stringResource(StringKeyDosha.UPACHAYA_TRANSIT_ASSESSMENT),
                         fontWeight = FontWeight.Bold,
                         fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                         color = AppTheme.TextPrimary
                     )
                     Text(
                         "${stringResource(StringKeyDosha.QUALITY_LABEL)}: ${assessment.level.getLocalizedName(language)}",
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                         color = iconColor,
                         fontWeight = FontWeight.Medium
                     )
@@ -418,14 +418,14 @@ private fun OverallAssessmentCard(analysis: UpachayaTransitAnalysis, language: L
                 Text(
                     stringResource(StringKeyDosha.UPACHAYA_SIGNIFICANCE),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextMuted
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
                     "${assessment.score.toInt()}%",
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                     fontWeight = FontWeight.Bold,
                     color = iconColor
                 )
@@ -436,7 +436,7 @@ private fun OverallAssessmentCard(analysis: UpachayaTransitAnalysis, language: L
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(8.dp)
-                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)),
+                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)),
                 color = iconColor,
                 trackColor = AppTheme.ChipBackground
             )
@@ -446,7 +446,7 @@ private fun OverallAssessmentCard(analysis: UpachayaTransitAnalysis, language: L
             Text(
                 assessment.summary,
                 fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                 color = AppTheme.TextSecondary,
                 lineHeight = 20.sp
             )
@@ -455,7 +455,7 @@ private fun OverallAssessmentCard(analysis: UpachayaTransitAnalysis, language: L
 
             Surface(
                 color = AppTheme.ChipBackground,
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)
             ) {
                 Row(
                     modifier = Modifier.padding(12.dp),
@@ -471,7 +471,7 @@ private fun OverallAssessmentCard(analysis: UpachayaTransitAnalysis, language: L
                     Text(
                         assessment.keyPeriod,
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -485,8 +485,8 @@ private fun ReferencePointsCard(analysis: UpachayaTransitAnalysis, language: Lan
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
@@ -518,11 +518,11 @@ private fun ReferencePointsCard(analysis: UpachayaTransitAnalysis, language: Lan
                         )
                     }
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(stringResource(StringKeyDosha.UPACHAYA_MOON_SIGN), fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextMuted)
+                    Text(stringResource(StringKeyDosha.UPACHAYA_MOON_SIGN), fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13, color = AppTheme.TextMuted)
                     Text(
                         analysis.moonSign.getLocalizedName(language),
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                         fontWeight = FontWeight.Medium,
                         color = AppTheme.TextPrimary
                     )
@@ -544,11 +544,11 @@ private fun ReferencePointsCard(analysis: UpachayaTransitAnalysis, language: Lan
                         )
                     }
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(stringResource(StringKeyDosha.UPACHAYA_LAGNA), fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextMuted)
+                    Text(stringResource(StringKeyDosha.UPACHAYA_LAGNA), fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13, color = AppTheme.TextMuted)
                     Text(
                         analysis.lagnaSign.getLocalizedName(language),
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                         fontWeight = FontWeight.Medium,
                         color = AppTheme.TextPrimary
                     )
@@ -566,16 +566,16 @@ private fun ReferencePointsCard(analysis: UpachayaTransitAnalysis, language: Lan
                             "${analysis.activeUpachayaTransits.size}",
                             fontWeight = FontWeight.Bold,
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                             color = AppTheme.SuccessColor
                         )
                     }
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(stringResource(StringKeyDosha.UPACHAYA_ACTIVE), fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11, color = AppTheme.TextMuted)
+                    Text(stringResource(StringKeyDosha.UPACHAYA_ACTIVE), fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S11, color = AppTheme.TextMuted)
                     Text(
                         stringResource(StringKeyDosha.UPACHAYA_SCREEN_TITLE),
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                         fontWeight = FontWeight.Medium,
                         color = AppTheme.TextPrimary
                     )
@@ -613,7 +613,7 @@ private fun AlertCard(alert: UpachayaAlert, language: Language) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = backgroundColor,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius)
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -630,7 +630,7 @@ private fun AlertCard(alert: UpachayaAlert, language: Language) {
                 Text(
                     alert.message,
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                     color = AppTheme.TextPrimary,
                     lineHeight = 18.sp
                 )
@@ -638,13 +638,13 @@ private fun AlertCard(alert: UpachayaAlert, language: Language) {
             if (alert.priority == AlertPriority.HIGH) {
                 Surface(
                     color = iconColor.copy(alpha = 0.2f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)
                 ) {
                     Text(
                         stringResource(com.jyotish.sakha.core.common.StringKeySaham.ACTIVATED),
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         fontWeight = FontWeight.Bold,
                         color = iconColor,
                         maxLines = 1,
@@ -668,8 +668,8 @@ private fun SignificantTransitCard(transit: UpachayaTransit, language: Language)
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -686,7 +686,7 @@ private fun SignificantTransitCard(transit: UpachayaTransit, language: Language)
                     transit.planet.displayName.take(2),
                     fontWeight = FontWeight.Bold,
                     fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                     color = AppTheme.getPlanetColor(transit.planet)
                 )
             }
@@ -706,13 +706,13 @@ private fun SignificantTransitCard(transit: UpachayaTransit, language: Language)
                     )
                     Surface(
                         color = qualityColor.copy(alpha = 0.2f),
-                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)
                     ) {
                         Text(
                             transit.transitQuality.getLocalizedName(language),
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                             fontWeight = FontWeight.Medium,
                             color = qualityColor,
                             maxLines = 1,
@@ -723,13 +723,13 @@ private fun SignificantTransitCard(transit: UpachayaTransit, language: Language)
                 Text(
                     "${transit.transitSign.getLocalizedName(language)} \u2022 ${getHouseName(transit.houseFromReference, language)} ${stringResource(StringKeyDosha.FROM_LABEL)} ${transit.reference.getLocalizedName(language)}",
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextMuted
                 )
                 Text(
                     "${stringResource(StringKeyDosha.UPACHAYA_SIGNIFICANCE)}: ${transit.significance.toInt()}%",
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = qualityColor,
                     fontWeight = FontWeight.Medium
                 )
@@ -743,8 +743,8 @@ private fun RecommendationsCard(recommendations: List<String>) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -759,7 +759,7 @@ private fun RecommendationsCard(recommendations: List<String>) {
                     stringResource(StringKeyDosha.SCREEN_RECOMMENDATIONS),
                     fontWeight = FontWeight.Bold,
                     fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                     color = AppTheme.TextPrimary
                 )
             }
@@ -775,7 +775,7 @@ private fun RecommendationsCard(recommendations: List<String>) {
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
-                    Text(rec, fontFamily = PoppinsFontFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextSecondary, lineHeight = 18.sp)
+                    Text(rec, fontFamily = PoppinsFontFamily, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13, color = AppTheme.TextSecondary, lineHeight = 18.sp)
                 }
             }
         }
@@ -797,21 +797,21 @@ private fun HouseAnalysisTab(analysis: UpachayaTransitAnalysis, language: Langua
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.AccentPrimary.copy(alpha = 0.08f),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius)
+                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius)
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
                         stringResource(StringKeyDosha.UPACHAYA_ABOUT),
                         fontWeight = FontWeight.Bold,
                         fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                         color = AppTheme.TextPrimary
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         stringResource(StringKeyDosha.UPACHAYA_TRANSIT_ABOUT_DESC),
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                         color = AppTheme.TextSecondary,
                         lineHeight = 20.sp
                     )
@@ -849,8 +849,8 @@ private fun HouseAnalysisCard(analysis: HouseTransitAnalysis, language: Language
         color = if (analysis.strength != HouseStrength.INACTIVE)
                 strengthColor.copy(alpha = 0.05f)
             else AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -886,7 +886,7 @@ private fun HouseAnalysisCard(analysis: HouseTransitAnalysis, language: Language
                         Text(
                             analysis.houseTheme,
                             fontFamily = PoppinsFontFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                             color = AppTheme.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -896,13 +896,13 @@ private fun HouseAnalysisCard(analysis: HouseTransitAnalysis, language: Language
 
                 Surface(
                     color = strengthColor.copy(alpha = 0.2f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)
                 ) {
                     Text(
                         analysis.strength.getLocalizedName(language),
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                         fontWeight = FontWeight.Medium,
                         color = strengthColor,
                         maxLines = 1,
@@ -918,7 +918,7 @@ private fun HouseAnalysisCard(analysis: HouseTransitAnalysis, language: Language
                 Text(
                     stringResource(StringKeyDosha.PLANETS_TITLE),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextMuted
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -926,13 +926,13 @@ private fun HouseAnalysisCard(analysis: HouseTransitAnalysis, language: Language
                     items(analysis.transitingPlanets) { planet ->
                         Surface(
                             color = AppTheme.getPlanetColor(planet).copy(alpha = 0.2f),
-                            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+                            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)
                         ) {
                             Text(
                                 planet.getLocalizedName(language),
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                                 fontFamily = PoppinsFontFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                                 fontWeight = FontWeight.Medium,
                                 color = AppTheme.getPlanetColor(planet),
                                 maxLines = 1,
@@ -951,12 +951,12 @@ private fun HouseAnalysisCard(analysis: HouseTransitAnalysis, language: Language
                         modifier = Modifier.padding(vertical = 2.dp),
                         verticalAlignment = Alignment.Top
                     ) {
-                        Text("\u2022", color = strengthColor, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12)
+                        Text("\u2022", color = strengthColor, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             effect,
                             fontFamily = PoppinsFontFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                             color = AppTheme.TextSecondary,
                             lineHeight = 18.sp
                         )
@@ -969,7 +969,7 @@ private fun HouseAnalysisCard(analysis: HouseTransitAnalysis, language: Language
             Text(
                 analysis.timing,
                 fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                 color = AppTheme.TextMuted,
                 fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
             )
@@ -995,7 +995,7 @@ private fun TransitDetailsTab(analysis: UpachayaTransitAnalysis, language: Langu
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center
             ) {
-                com.jyotish.sakha.ui.components.common.NeoVedicChoicePill(
+                com.jyotish.sakha.ui.components.common.JyotishChoicePill(
                     selected = selectedReference == TransitReference.MOON,
                     onClick = { selectedReference = TransitReference.MOON },
                     label = { Text(stringResource(StringKeyDosha.UPACHAYA_FROM_MOON), fontFamily = SpaceGroteskFamily) },
@@ -1005,7 +1005,7 @@ private fun TransitDetailsTab(analysis: UpachayaTransitAnalysis, language: Langu
                     )
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                com.jyotish.sakha.ui.components.common.NeoVedicChoicePill(
+                com.jyotish.sakha.ui.components.common.JyotishChoicePill(
                     selected = selectedReference == TransitReference.LAGNA,
                     onClick = { selectedReference = TransitReference.LAGNA },
                     label = { Text(stringResource(StringKeyDosha.UPACHAYA_FROM_LAGNA), fontFamily = SpaceGroteskFamily) },
@@ -1042,8 +1042,8 @@ private fun TransitDetailCard(transit: UpachayaTransit, language: Language) {
             .fillMaxWidth()
             .clickable { expanded = !expanded },
         color = cardColor,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -1063,7 +1063,7 @@ private fun TransitDetailCard(transit: UpachayaTransit, language: Language) {
                             transit.planet.displayName.take(2),
                             fontWeight = FontWeight.Bold,
                             fontFamily = CinzelDecorativeFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                             color = AppTheme.getPlanetColor(transit.planet)
                         )
                     }
@@ -1080,7 +1080,7 @@ private fun TransitDetailCard(transit: UpachayaTransit, language: Language) {
                         Text(
                             "${transit.transitSign.getLocalizedName(language)} ${String.format("%.1f", transit.transitDegree)}\u00B0",
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                             color = AppTheme.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -1093,14 +1093,14 @@ private fun TransitDetailCard(transit: UpachayaTransit, language: Language) {
                         "${getHouseName(transit.houseFromReference, language)} ${stringResource(StringKeyDosha.HOUSE_LABEL)}",
                         fontWeight = FontWeight.Medium,
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                         color = if (transit.isInUpachaya) AppTheme.SuccessColor else AppTheme.TextSecondary
                     )
                     if (transit.isInUpachaya) {
                         Text(
                             stringResource(StringKeyDosha.UPACHAYA_SCREEN_TITLE).uppercase(),
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                             fontWeight = FontWeight.Bold,
                             color = AppTheme.SuccessColor
                         )
@@ -1125,7 +1125,7 @@ private fun TransitDetailCard(transit: UpachayaTransit, language: Language) {
                         Text(
                             transit.approximateDuration,
                             fontFamily = PoppinsFontFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                             color = AppTheme.TextMuted
                         )
                     }
@@ -1137,7 +1137,7 @@ private fun TransitDetailCard(transit: UpachayaTransit, language: Language) {
                             stringResource(StringKeyDosha.EFFECTS_LABEL),
                             fontWeight = FontWeight.Medium,
                             fontFamily = CinzelDecorativeFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                             color = AppTheme.TextPrimary
                         )
                         Spacer(modifier = Modifier.height(8.dp))
@@ -1146,12 +1146,12 @@ private fun TransitDetailCard(transit: UpachayaTransit, language: Language) {
                                 modifier = Modifier.padding(vertical = 2.dp),
                                 verticalAlignment = Alignment.Top
                             ) {
-                                Text("\u2022", color = AppTheme.TextMuted, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12)
+                                Text("\u2022", color = AppTheme.TextMuted, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12)
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     effect,
                                     fontFamily = PoppinsFontFamily,
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                                     color = AppTheme.TextSecondary,
                                     lineHeight = 18.sp
                                 )
@@ -1166,7 +1166,7 @@ private fun TransitDetailCard(transit: UpachayaTransit, language: Language) {
                             stringResource(StringKeyDosha.SCREEN_RECOMMENDATIONS),
                             fontWeight = FontWeight.Medium,
                             fontFamily = CinzelDecorativeFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                             color = AppTheme.SuccessColor
                         )
                         Spacer(modifier = Modifier.height(8.dp))
@@ -1185,7 +1185,7 @@ private fun TransitDetailCard(transit: UpachayaTransit, language: Language) {
                                 Text(
                                     rec,
                                     fontFamily = PoppinsFontFamily,
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                                     color = AppTheme.TextSecondary,
                                     lineHeight = 18.sp
                                 )
@@ -1213,14 +1213,14 @@ private fun UpcomingTransitsTab(upcomingTransits: List<UpcomingUpachayaTransit>,
                 stringResource(StringKeyDosha.UPACHAYA_UPCOMING_TRANSITS),
                 fontWeight = FontWeight.Bold,
                 fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
                 color = AppTheme.TextPrimary,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
             Text(
                 stringResource(StringKeyDosha.UPACHAYA_TRANSIT_SUBTITLE),
                 fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                 color = AppTheme.TextMuted,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
@@ -1235,7 +1235,7 @@ private fun UpcomingTransitsTab(upcomingTransits: List<UpcomingUpachayaTransit>,
                     "${getHouseName(house, language)} ${stringResource(StringKeyDosha.UPACHAYA_TRANSITS_LABEL)}",
                     fontWeight = FontWeight.SemiBold,
                     fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
                     color = AppTheme.TextPrimary,
                     modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
                 )
@@ -1253,8 +1253,8 @@ private fun UpcomingTransitCard(transit: UpcomingUpachayaTransit, language: Lang
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -1271,7 +1271,7 @@ private fun UpcomingTransitCard(transit: UpcomingUpachayaTransit, language: Lang
                     transit.planet.displayName.take(2),
                     fontWeight = FontWeight.Bold,
                     fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.getPlanetColor(transit.planet)
                 )
             }
@@ -1288,7 +1288,7 @@ private fun UpcomingTransitCard(transit: UpcomingUpachayaTransit, language: Lang
                 Text(
                     transit.significance,
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextSecondary,
                     lineHeight = 16.sp
                 )
@@ -1301,7 +1301,7 @@ private fun UpcomingTransitCard(transit: UpcomingUpachayaTransit, language: Lang
                         transit.expectedDate.toString(),
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = AppTheme.AccentPrimary,
                         maxLines = 1,
                         softWrap = false

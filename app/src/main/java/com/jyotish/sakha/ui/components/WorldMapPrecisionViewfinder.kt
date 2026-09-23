@@ -51,6 +51,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jyotish.sakha.ui.theme.AppTheme
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlin.math.acos
 import kotlin.math.atan2
@@ -128,17 +130,19 @@ fun WorldMapPrecisionViewfinder(
     )
 
     val countries = remember { decodeWorldGeometry() }
+    val accentColor = AppTheme.AccentGold
+    val markerCore = AppTheme.CardBackground
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(260.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(if (isDark) Color(0xFF071018) else Color(0xFFF1F6F5))
+            .clip(RoundedCornerShape(JyotishTokens.CardCornerRadius))
+            .background(AppTheme.CardBackgroundElevated)
             .border(
-                width = 1.dp,
-                color = if (isDark) Color(0x22FFFFFF) else Color(0x18000000),
-                shape = RoundedCornerShape(18.dp)
+                width = JyotishTokens.HairlineWidth,
+                color = AppTheme.BorderColor,
+                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
             )
     ) {
         Canvas(
@@ -175,6 +179,9 @@ fun WorldMapPrecisionViewfinder(
             val globeRect = Rect(center.x - radius, center.y - radius, center.x + radius, center.y + radius)
             val globeClip = Path().apply { addOval(globeRect) }
 
+            // Land and sea are cartography, not chrome — the only literals in
+            // the app outside the theme. A globe tinted with the UI palette
+            // stops reading as a globe.
             val landColor = if (isDark) Color(0xFF6F9D87) else Color(0xFF5E8F79)
             val oceanTop = if (isDark) Color(0xFF123447) else Color(0xFFE9F4F2)
             val oceanBottom = if (isDark) Color(0xFF071923) else Color(0xFFD9ECE8)
@@ -183,8 +190,10 @@ fun WorldMapPrecisionViewfinder(
             val rimColor = contentColor.copy(alpha = if (isDark) 0.72f else 0.48f)
             val glowColor = if (isDark) contentColor.copy(alpha = 0.18f) else contentColor.copy(alpha = 0.10f)
 
-            val markerAccentColor = if (isDark) Color(0xFFFFD56B) else Color(0xFFB87612)
-            val markerCoreColor = if (isDark) Color(0xFFFFFFFF) else Color(0xFF221708)
+            // The marker is the one thing on the globe that belongs to the app
+            // rather than to the map, so it takes the app's accent.
+            val markerAccentColor = accentColor
+            val markerCoreColor = markerCore
 
             val phi0 = Math.toRadians(centerLatitude.toDouble())
             val lambda0 = Math.toRadians(centerLongitude.toDouble())
@@ -439,10 +448,10 @@ fun WorldMapPrecisionViewfinder(
                 .align(Alignment.TopEnd)
                 .padding(12.dp)
                 .clip(RoundedCornerShape(20.dp))
-                .background(if (isDark) Color(0xCC0D1622) else Color(0xDDFFFFFF))
+                .background(AppTheme.CardBackground.copy(alpha = 0.92f))
                 .border(
                     width = 1.dp,
-                    color = if (isDark) Color(0x33FFFFFF) else Color(0x1F000000),
+                    color = AppTheme.BorderColor,
                     shape = RoundedCornerShape(20.dp)
                 )
                 .padding(3.dp),
@@ -454,7 +463,7 @@ fun WorldMapPrecisionViewfinder(
                     .clip(RoundedCornerShape(16.dp))
                     .background(
                         if (!isZoomed4x) {
-                            if (isDark) Color(0xFF263342) else Color(0xFFE2E7EC)
+                            AppTheme.DividerColor
                         } else Color.Transparent
                     )
                     .clickable { isZoomed4x = false }
@@ -479,7 +488,7 @@ fun WorldMapPrecisionViewfinder(
                     .clip(RoundedCornerShape(16.dp))
                     .background(
                         if (isZoomed4x) {
-                            if (isDark) Color(0xFF263342) else Color(0xFFE2E7EC)
+                            AppTheme.DividerColor
                         } else Color.Transparent
                     )
                     .clickable { isZoomed4x = true }

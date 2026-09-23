@@ -1,5 +1,5 @@
 ## Goal (incl. success criteria):
-Fix Nepali readability regression where UI text appears optically smaller than English in Neo-Vedic screens, and push a production-safe patch without running build/test/gradle commands.
+Fix Nepali readability regression where UI text appears optically smaller than English in the analysis screens, and push a production-safe patch without running build/test/gradle commands.
 
 ## Constraints/Assumptions:
 - User requested direct fix + push.

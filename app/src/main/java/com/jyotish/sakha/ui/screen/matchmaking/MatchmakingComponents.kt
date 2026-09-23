@@ -205,7 +205,7 @@ fun QuickInsightChip(
 ) {
     Surface(
         color = color.copy(alpha = 0.1f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
@@ -251,8 +251,8 @@ fun ComparisonRow(
         label = label,
         brideValue = brideValue,
         groomValue = groomValue,
-        valueSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-        valueLineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
+        valueSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+        valueLineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
         verticalPadding = 8.dp
     )
 }
@@ -270,8 +270,8 @@ fun NakshatraComparisonRow(
         label = label,
         brideValue = brideValue,
         groomValue = groomValue,
-        valueSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
-        valueLineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S22,
+        valueSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
+        valueLineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S22,
         verticalPadding = 10.dp
     )
 }
@@ -409,7 +409,7 @@ fun ErrorCard(
                 stringResource(StringKey.BTN_RETRY),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                 color = AppTheme.ErrorColor
             )
         }
@@ -431,7 +431,7 @@ fun ManglikFactorBlock(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = tone.copy(alpha = 0.07f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)
     ) {
         Column(
             modifier = Modifier.padding(14.dp),

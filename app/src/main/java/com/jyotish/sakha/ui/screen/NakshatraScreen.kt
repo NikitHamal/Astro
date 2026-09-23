@@ -83,18 +83,17 @@ import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 
 /**
@@ -164,7 +163,7 @@ fun NakshatraScreen(
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyDosha.NAKSHATRA_TITLE),
                 subtitle = chart.birthData.name,
                 onBack = onBack,
@@ -187,7 +186,7 @@ fun NakshatraScreen(
                 .background(AppTheme.ScreenBackground)
         ) {
             if (analysis == null) {
-                NeoVedicEmptyState(
+                JyotishEmptyState(
                     title = stringResource(StringKey.ERROR_SOMETHING_WRONG),
                     subtitle = stringResource(StringKeyUIExtra.NAK_MOON_MISSING),
                     icon = Icons.Outlined.Warning
@@ -195,7 +194,7 @@ fun NakshatraScreen(
                 return@Column
             }
 
-            ModernPillTabRow(
+            JyotishTabRow(
                 tabs = tabs,
                 selectedIndex = selectedTab,
                 onTabSelected = { selectedTab = it },
@@ -235,10 +234,10 @@ private fun NakshatraInfoDialog(onDismiss: () -> Unit) {
             // Clamped to one line before, which cut the Nepali heading short.
             Text(
                 text = stringResource(StringKeyDosha.NAKSHATRA_INFO_TITLE),
-                fontFamily = CormorantGaramondFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S22,
-                lineHeight = NeoVedicFontSizes.S28,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = JyotishFontSizes.S22,
+                lineHeight = JyotishFontSizes.S28,
                 color = AppTheme.TextPrimary
             )
         },
@@ -249,7 +248,7 @@ private fun NakshatraInfoDialog(onDismiss: () -> Unit) {
                     text = stringResource(StringKeyDosha.BTN_GOT_IT),
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = NeoVedicFontSizes.S14,
+                    fontSize = JyotishFontSizes.S14,
                     color = AppTheme.AccentPrimary
                 )
             }
@@ -294,8 +293,8 @@ private fun NakMeterRow(
             Text(
                 text = label,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S18,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S18,
                 color = AppTheme.TextMuted,
                 modifier = Modifier.weight(1f)
             )
@@ -303,8 +302,8 @@ private fun NakMeterRow(
                 text = value,
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S20,
                 color = color,
                 textAlign = TextAlign.End
             )
@@ -324,17 +323,17 @@ private fun NakChip(
     Surface(
         color = if (emphasised) tone.copy(alpha = 0.12f) else AppTheme.ChipBackground,
         border = BorderStroke(
-            NeoVedicTokens.HairlineWidth,
+            JyotishTokens.HairlineWidth,
             if (emphasised) tone.copy(alpha = 0.45f) else AppTheme.BorderColor
         ),
-        shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius)
+        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
     ) {
         Text(
             text = text,
             fontFamily = SpaceGroteskFamily,
             fontWeight = if (emphasised) FontWeight.SemiBold else FontWeight.Normal,
-            fontSize = NeoVedicFontSizes.S13,
-            lineHeight = NeoVedicFontSizes.S18,
+            fontSize = JyotishFontSizes.S13,
+            lineHeight = JyotishFontSizes.S18,
             color = if (emphasised) tone else AppTheme.TextSecondary,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
         )
@@ -351,8 +350,8 @@ private fun NakExpandHint(expanded: Boolean) {
             text = stringResource(key),
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = NeoVedicFontSizes.S12,
-            lineHeight = NeoVedicFontSizes.S16,
+            fontSize = JyotishFontSizes.S12,
+            lineHeight = JyotishFontSizes.S16,
             letterSpacing = 0.8.sp,
             color = AppTheme.TextMuted
         )
@@ -1455,10 +1454,10 @@ private fun LazyListScope.nakRemediesTab(
             // both edges. Ranged left it reads as a line of verse.
             Text(
                 text = remedy.mantra,
-                fontFamily = CormorantGaramondFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S22,
-                lineHeight = NeoVedicFontSizes.S32,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = JyotishFontSizes.S22,
+                lineHeight = JyotishFontSizes.S32,
                 color = AppTheme.AccentGold,
                 modifier = Modifier.fillMaxWidth()
             )

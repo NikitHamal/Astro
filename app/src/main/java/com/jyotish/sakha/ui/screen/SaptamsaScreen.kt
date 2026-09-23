@@ -78,9 +78,9 @@ import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -88,8 +88,8 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -139,7 +139,7 @@ fun SaptamsaScreen(
 
     Scaffold(
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringOf(StringKeySaptamsa.TITLE, language),
                 subtitle = stringOf(StringKeySaptamsa.SUBTITLE, language),
                 onBack = onBack
@@ -155,26 +155,26 @@ fun SaptamsaScreen(
                     modifier = Modifier.padding(top = ScreenSpacing.SectionGap)
                 )
 
-                chart == null -> NeoVedicEmptyState(
+                chart == null -> JyotishEmptyState(
                     title = stringOf(StringKeySaptamsa.NO_CHART_AVAILABLE, language),
                     subtitle = stringOf(StringKeyNative.LABEL_NO_CHART_SELECTED, language),
                     icon = Icons.Outlined.ChildCare
                 )
 
-                result == null -> NeoVedicEmptyState(
+                result == null -> JyotishEmptyState(
                     title = stringOf(StringKeySaptamsa.ERROR_ANALYZING, language),
                     subtitle = failure ?: stringOf(StringKeyUICommon.NO_DATA, language),
                     icon = Icons.Outlined.Warning
                 )
 
                 else -> {
-                    ModernPillTabRow(
+                    JyotishTabRow(
                         tabs = tabs,
                         selectedIndex = selectedTab,
                         onTabSelected = { selectedTab = it },
                         modifier = Modifier.padding(
-                            horizontal = NeoVedicTokens.ScreenPadding,
-                            vertical = NeoVedicTokens.SpaceXS
+                            horizontal = JyotishTokens.ScreenPadding,
+                            vertical = JyotishTokens.SpaceXS
                         )
                     )
                     // Each tab owns its scroll position; sharing one would
@@ -267,7 +267,7 @@ private fun MeterRow(
             Text(
                 text = percentOf(fraction),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
+                fontSize = JyotishFontSizes.S13,
                 fontWeight = FontWeight.Bold,
                 color = color,
                 textAlign = TextAlign.End
