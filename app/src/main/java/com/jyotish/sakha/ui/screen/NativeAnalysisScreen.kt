@@ -1,16 +1,8 @@
 package com.jyotish.sakha.ui.screen
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -22,14 +14,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.HealthAndSafety
@@ -44,17 +34,9 @@ import androidx.compose.material.icons.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material.icons.outlined.Work
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -73,12 +55,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.data.localization.LocalLanguage
@@ -93,15 +73,27 @@ import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.ephemeris.nativeanalysis.*
 import com.jyotish.sakha.ephemeris.nativeanalysis.NativeAnalysisCalculator
 import com.jyotish.sakha.ui.illustration.CalculatingState
+import com.jyotish.sakha.ui.components.common.ScreenSpacing
+import com.jyotish.sakha.ui.components.common.enumLabel
+import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.KitCardHeader
+import com.jyotish.sakha.ui.components.common.KitIconBadge
+import com.jyotish.sakha.ui.components.common.KitBadge
+import com.jyotish.sakha.ui.components.common.KitBullet
+import com.jyotish.sakha.ui.components.common.KitFieldLabel
+import com.jyotish.sakha.ui.components.common.KitBody
+import com.jyotish.sakha.ui.components.common.KitDataRow
+import com.jyotish.sakha.ui.components.common.KitMeter
+import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.StatusLine
+import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
+import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.viewmodel.NativeAnalysisUiState
 import com.jyotish.sakha.ui.viewmodel.NativeAnalysisViewModel
 import com.jyotish.sakha.ui.viewmodel.NativeSection
-import androidx.compose.ui.text.style.TextOverflow
 import com.jyotish.sakha.ui.theme.NeoVedicTokens
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 
 /**
  * Native Analysis Screen - Comprehensive personality and life profile
@@ -178,7 +170,13 @@ fun NativeAnalysisScreen(
                         .fillMaxSize()
                         .padding(paddingValues)
                         .background(AppTheme.ScreenBackground),
-                    contentPadding = PaddingValues(bottom = 32.dp)
+                    // Sections own their horizontal inset; the list owns the
+                    // rhythm between the tab strip and the cards below it.
+                    contentPadding = PaddingValues(
+                        top = ScreenSpacing.ScreenTop,
+                        bottom = ScreenSpacing.ScreenBottom
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
                 ) {
                     item {
                         NativeTabSelector(
@@ -215,38 +213,43 @@ private fun NativeTabSelector(
     onTabSelected: (Int) -> Unit,
     language: Language
 ) {
+    val listState = rememberLazyListState()
+    // Eight pills do not fit on a phone, and the strip never followed the
+    // selection: tapping a tab off-screen left it off-screen.
+    LaunchedEffect(selectedTab) {
+        listState.animateScrollToItem(selectedTab)
+    }
+
     LazyRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        state = listState,
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = ScreenSpacing.ScreenHorizontal),
+        horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
     ) {
-        items(tabs.size) { index ->
+        items(tabs.size, key = { tabs[it].name }) { index ->
             val section = tabs[index]
+            val selected = selectedTab == index
             val displayName = if (language == Language.NEPALI) section.displayNameNe else section.displayName
-            com.jyotish.sakha.ui.components.common.NeoVedicChoicePill(
-                selected = selectedTab == index,
+            Surface(
                 onClick = { onTabSelected(index) },
-                label = {
-                    Text(
-                        text = displayName,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                        fontWeight = if (selectedTab == index) FontWeight.SemiBold else FontWeight.Normal
-                    )
-                },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = AppTheme.AccentPrimary.copy(alpha = 0.15f),
-                    selectedLabelColor = AppTheme.AccentPrimary,
-                    containerColor = AppTheme.CardBackground,
-                    labelColor = AppTheme.TextSecondary
-                ),
-                border = FilterChipDefaults.filterChipBorder(
-                    borderColor = AppTheme.BorderColor,
-                    selectedBorderColor = AppTheme.AccentPrimary.copy(alpha = 0.3f),
-                    enabled = true,
-                    selected = selectedTab == index
+                color = if (selected) AppTheme.TextPrimary else AppTheme.CardBackground,
+                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+                border = androidx.compose.foundation.BorderStroke(
+                    NeoVedicTokens.HairlineWidth,
+                    if (selected) AppTheme.TextPrimary else AppTheme.BorderColor
                 )
-            )
+            ) {
+                Text(
+                    text = displayName,
+                    fontFamily = SpaceGroteskFamily,
+                    fontSize = NeoVedicFontSizes.S13,
+                    lineHeight = NeoVedicFontSizes.S18,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    color = if (selected) AppTheme.ScreenBackground else AppTheme.TextSecondary,
+                    maxLines = 1,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                )
+            }
         }
     }
 }
@@ -260,18 +263,20 @@ private fun NativeOverviewSection(result: NativeAnalysisResult, language: Langua
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(horizontal = ScreenSpacing.ScreenHorizontal),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
         OverallScoreCard(result.overallScore)
 
         KeySignsCard(result.characterAnalysis, language)
 
+        // Moved directly under the signs: these three are the reader's map of
+        // the tabs below, so they belong before the long prose cards.
+        QuickInsightsRow(result, language)
+
         KeyStrengthsCard(result.keyStrengths, language)
 
         KeyChallengesCard(result.keyChallenges, language)
-
-        QuickInsightsRow(result, language)
 
         NarrativeStyleCard(result.styleProfile, result.karmicDebt, language)
 
@@ -304,47 +309,44 @@ private fun OverallScoreCard(score: Double) {
         else -> AppTheme.ErrorColor
     }
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = scoreColor.copy(alpha = 0.1f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+    KitCard(background = scoreColor.copy(alpha = 0.06f)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
-                    .size(100.dp)
+                    .size(76.dp)
                     .clip(CircleShape)
-                    .background(scoreColor.copy(alpha = 0.15f)),
+                    .background(scoreColor.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "${score.toInt()}",
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S24,
+                    fontFamily = CormorantGaramondFamily,
+                    fontSize = NeoVedicFontSizes.S28,
                     fontWeight = FontWeight.Bold,
                     color = scoreColor
                 )
             }
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = stringResource(StringKeyNative.LABEL_OVERVIEW),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            Text(
-                text = getScoreDescription(score),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = AppTheme.TextMuted
-            )
+            Spacer(modifier = Modifier.width(16.dp))
+            // The verdict word used to sit centred under the dial at S12, which
+            // is where "अत्यन्त बलियो" broke in two. On its own column beside the
+            // number it has the full card width and reads as the headline.
+            Column(modifier = Modifier.weight(1f)) {
+                KitFieldLabel(stringResource(StringKeyNative.LABEL_OVERVIEW))
+                Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
+                Text(
+                    text = getScoreDescription(score),
+                    fontFamily = CormorantGaramondFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = NeoVedicFontSizes.S22,
+                    lineHeight = NeoVedicFontSizes.S28,
+                    color = scoreColor
+                )
+                Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
+                KitMeter(
+                    fraction = (score / 100.0).toFloat().coerceIn(0f, 1f),
+                    color = scoreColor
+                )
+            }
         }
     }
 }
@@ -361,132 +363,129 @@ private fun getScoreDescription(score: Double): String {
 
 @Composable
 private fun KeySignsCard(character: CharacterAnalysis, language: Language) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Star,
-                    contentDescription = null,
-                    tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(20.dp)
-                )
-                Text(
-                    text = stringResource(StringKeyNative.LABEL_PLANETARY_INFLUENCE),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-            }
-            Spacer(modifier = Modifier.height(16.dp))
+    KitCard {
+        KitCardHeader(
+            title = stringResource(StringKeyNative.LABEL_PLANETARY_INFLUENCE),
+            badge = { KitIconBadge(icon = Icons.Outlined.Star, color = AppTheme.AccentGold) }
+        )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                SignBadge(
-                    label = stringResource(StringKeyAnalysis.CHART_LAGNA),
-                    sign = character.ascendantSign.displayName,
-                    color = AppTheme.AccentPrimary
-                )
-                SignBadge(
-                    label = Planet.MOON.getLocalizedName(language),
-                    sign = character.moonSign.displayName,
-                    color = AppTheme.AccentTeal
-                )
-                SignBadge(
-                    label = Planet.SUN.getLocalizedName(language),
-                    sign = character.sunSign.displayName,
-                    color = AppTheme.AccentGold
-                )
-            }
+        // Three equal columns rather than SpaceEvenly: with SpaceEvenly each
+        // badge was measured at its own width, so the longest sign name pushed
+        // the others out of alignment and wrapped under its dot.
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
+        ) {
+            SignBadge(
+                label = stringResource(StringKeyAnalysis.CHART_LAGNA),
+                sign = character.ascendantSign.getLocalizedName(language),
+                color = AppTheme.AccentPrimary,
+                modifier = Modifier.weight(1f)
+            )
+            SignBadge(
+                label = Planet.MOON.getLocalizedName(language),
+                sign = character.moonSign.getLocalizedName(language),
+                color = AppTheme.AccentTeal,
+                modifier = Modifier.weight(1f)
+            )
+            SignBadge(
+                label = Planet.SUN.getLocalizedName(language),
+                sign = character.sunSign.getLocalizedName(language),
+                color = AppTheme.AccentGold,
+                modifier = Modifier.weight(1f)
+            )
+        }
 
-            Spacer(modifier = Modifier.height(12.dp))
-            HorizontalDivider(color = AppTheme.DividerColor)
-            Spacer(modifier = Modifier.height(12.dp))
+        KitInnerDivider()
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = stringResource(StringKeyAnalysis.PANCHANGA_ELEMENT),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                    Text(
-                        text = if (language == Language.NEPALI)
-                            character.dominantElement.displayNameNe
-                        else character.dominantElement.displayName,
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        fontWeight = FontWeight.Medium,
-                        color = AppTheme.TextPrimary
-                    )
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = stringResource(StringKeyAnalysis.DIALOG_MOTION),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                    Text(
-                        text = if (language == Language.NEPALI)
-                            character.dominantModality.displayNameNe
-                        else character.dominantModality.displayName,
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        fontWeight = FontWeight.Medium,
-                        color = AppTheme.TextPrimary
-                    )
-                }
-            }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
+        ) {
+            ElementFact(
+                label = stringResource(StringKeyAnalysis.PANCHANGA_ELEMENT),
+                value = if (language == Language.NEPALI) {
+                    character.dominantElement.displayNameNe
+                } else {
+                    character.dominantElement.displayName
+                },
+                modifier = Modifier.weight(1f)
+            )
+            ElementFact(
+                label = stringResource(StringKeyAnalysis.DIALOG_MOTION),
+                value = if (language == Language.NEPALI) {
+                    character.dominantModality.displayNameNe
+                } else {
+                    character.dominantModality.displayName
+                },
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }
 
 @Composable
-private fun SignBadge(label: String, sign: String, color: Color) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+private fun ElementFact(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        KitFieldLabel(label)
+        Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
+        Text(
+            text = value,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = NeoVedicFontSizes.S15,
+            lineHeight = NeoVedicFontSizes.S20,
+            color = AppTheme.TextPrimary
+        )
+    }
+}
+
+@Composable
+private fun SignBadge(
+    label: String,
+    sign: String,
+    color: Color,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         Box(
             modifier = Modifier
-                .size(56.dp)
+                .size(52.dp)
                 .clip(CircleShape)
-                .background(color.copy(alpha = 0.15f)),
+                .background(color.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center
         ) {
+            // A single initial, not `sign.take(3)`: three letters of a Devanagari
+            // sign name overflowed the circle, and three Latin ones read as a
+            // different sign ("Sag" for Sagittarius was the only honest one).
             Text(
-                text = sign.take(3),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
+                text = sign.trim().take(1),
+                fontFamily = CormorantGaramondFamily,
+                fontSize = NeoVedicFontSizes.S22,
                 fontWeight = FontWeight.Bold,
                 color = color
             )
         }
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
         Text(
             text = label,
             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-            color = AppTheme.TextMuted
+            fontSize = NeoVedicFontSizes.S12,
+            lineHeight = NeoVedicFontSizes.S16,
+            color = AppTheme.TextMuted,
+            textAlign = TextAlign.Center
         )
         Text(
             text = sign,
-            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-            fontWeight = FontWeight.Medium,
-            color = AppTheme.TextSecondary
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = NeoVedicFontSizes.S14,
+            lineHeight = NeoVedicFontSizes.S19,
+            color = AppTheme.TextPrimary,
+            textAlign = TextAlign.Center
         )
     }
 }
@@ -498,73 +497,13 @@ private fun KeyStrengthsCard(
 ) {
     if (strengths.isEmpty()) return
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.SuccessColor.copy(alpha = 0.08f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.TrendingUp,
-                    contentDescription = null,
-                    tint = AppTheme.SuccessColor,
-                    modifier = Modifier.size(20.dp)
-                )
-                Text(
-                    text = stringResource(StringKeyNative.LABEL_STRENGTHS),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.SuccessColor
-                )
-            }
-            Spacer(modifier = Modifier.height(12.dp))
-
-            strengths.forEach { trait ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(modifier = Modifier.weight(1f, fill = false), 
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("\u2713", color = AppTheme.SuccessColor)
-                        Text(
-                            text = if (language == Language.NEPALI) trait.trait.ne else trait.trait.en,
-                            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                            color = AppTheme.TextPrimary
-                        )
-                    }
-                    trait.planet?.let { planet ->
-                        Surface(
-                            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                            color = AppTheme.ChipBackground
-                        ) {
-                            Text(
-                                text = planet.displayName,
-                                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                color = AppTheme.TextMuted,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
+    TraitListCard(
+        title = stringResource(StringKeyNative.LABEL_STRENGTHS),
+        icon = Icons.Outlined.TrendingUp,
+        tone = AppTheme.SuccessColor,
+        traits = strengths,
+        language = language
+    )
 }
 
 @Composable
@@ -574,70 +513,48 @@ private fun KeyChallengesCard(
 ) {
     if (challenges.isEmpty()) return
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.WarningColor.copy(alpha = 0.08f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Lightbulb,
-                    contentDescription = null,
-                    tint = AppTheme.WarningColor,
-                    modifier = Modifier.size(20.dp)
-                )
-                Text(
-                    text = stringResource(StringKeyNative.LABEL_CHALLENGES),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.WarningColor
-                )
-            }
-            Spacer(modifier = Modifier.height(12.dp))
+    TraitListCard(
+        title = stringResource(StringKeyNative.LABEL_CHALLENGES),
+        icon = Icons.Outlined.Lightbulb,
+        tone = AppTheme.WarningColor,
+        traits = challenges,
+        language = language
+    )
+}
 
-            challenges.forEach { trait ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(modifier = Modifier.weight(1f, fill = false), 
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("\u26A0", color = AppTheme.WarningColor)
-                        Text(
-                            text = if (language == Language.NEPALI) trait.trait.ne else trait.trait.en,
-                            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                            color = AppTheme.TextPrimary
-                        )
-                    }
-                    trait.planet?.let { planet ->
-                        Surface(
-                            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                            color = AppTheme.ChipBackground
-                        ) {
-                            Text(
-                                text = planet.displayName,
-                                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                color = AppTheme.TextMuted,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        }
-                    }
+/**
+ * Strengths and challenges were two copies of the same card. Each trait used to
+ * be a SpaceBetween row with the attributed planet in a `softWrap = false` chip,
+ * so a long trait squeezed the chip until "Jupiter" lost its tail. The planet is
+ * now an overline above the sentence and the sentence owns the full width.
+ */
+@Composable
+private fun TraitListCard(
+    title: String,
+    icon: ImageVector,
+    tone: Color,
+    traits: List<TraitInfo>,
+    language: Language
+) {
+    KitCard(background = tone.copy(alpha = 0.06f)) {
+        KitCardHeader(
+            title = title,
+            badge = { KitIconBadge(icon = icon, color = tone) }
+        )
+
+        traits.forEachIndexed { index, trait ->
+            if (index > 0) KitInnerDivider()
+            Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
+                trait.planet?.let { planet ->
+                    KitFieldLabel(planet.getLocalizedName(language), color = tone)
                 }
+                Text(
+                    text = if (language == Language.NEPALI) trait.trait.ne else trait.trait.en,
+                    fontFamily = SpaceGroteskFamily,
+                    fontSize = NeoVedicFontSizes.S14,
+                    lineHeight = NeoVedicFontSizes.S22,
+                    color = AppTheme.TextPrimary
+                )
             }
         }
     }
@@ -647,7 +564,7 @@ private fun KeyChallengesCard(
 private fun QuickInsightsRow(result: NativeAnalysisResult, language: Language) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
     ) {
         QuickInsightCard(
             title = stringResource(StringKeyNative.SECTION_CAREER),
@@ -680,99 +597,82 @@ private fun QuickInsightCard(
     Surface(
         modifier = modifier,
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        border = androidx.compose.foundation.BorderStroke(
+            NeoVedicTokens.HairlineWidth,
+            AppTheme.BorderColor
+        )
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(horizontal = 10.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // Both lines were clamped to one line inside a third of the screen,
+            // so "Relationships" and "अत्यन्त बलियो" were cut. Three tiles wrap
+            // to two lines now and the row simply grows.
             Text(
                 text = title,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                fontSize = NeoVedicFontSizes.S12,
+                lineHeight = NeoVedicFontSizes.S16,
                 color = AppTheme.TextMuted,
-                maxLines = 1
+                textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
             Text(
                 text = value,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                fontFamily = SpaceGroteskFamily,
+                fontSize = NeoVedicFontSizes.S14,
+                lineHeight = NeoVedicFontSizes.S19,
                 fontWeight = FontWeight.SemiBold,
                 color = color,
-                maxLines = 1
+                textAlign = TextAlign.Center
             )
         }
     }
 }
 
 @Composable
-private fun NarrativeStyleCard(styleProfile: NarrativeStyleProfile, karmicDebt: KarmicDebtProfile, language: Language) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                text = if (language == Language.NEPALI) "वर्णन शैली • ${styleProfile.toneLabel}" else "Narrative style • ${styleProfile.toneLabel}",
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            Text(
-                text = styleProfile.toneDescription,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                color = AppTheme.TextSecondary
-            )
-            Text(
-                text = if (language == Language.NEPALI) "कर्मिक ऋण सूचकांक: ${karmicDebt.index} • ${karmicDebt.summary}" else "Karmic debt index: ${karmicDebt.index} • ${karmicDebt.summary}",
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = AppTheme.TextMuted
-            )
-        }
+private fun NarrativeStyleCard(
+    styleProfile: NarrativeStyleProfile,
+    karmicDebt: KarmicDebtProfile,
+    language: Language
+) {
+    KitCard {
+        KitCardHeader(
+            title = if (language == Language.NEPALI) "वर्णन शैली" else "Narrative style",
+            meta = styleProfile.toneLabel
+        )
+        KitBody(styleProfile.toneDescription)
+        KitInnerDivider()
+        KitDataRow(
+            label = if (language == Language.NEPALI) "कर्मिक ऋण सूचकांक" else "Karmic debt index",
+            value = karmicDebt.index.toString()
+        )
+        KitBody(karmicDebt.summary, color = AppTheme.TextMuted)
     }
 }
 
 @Composable
 private fun TemporalPatternsCard(patterns: List<TemporalPattern>, language: Language) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
-                text = if (language == Language.NEPALI) "कालिक रूपक इन्जिन" else "Temporal pattern engine",
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            patterns.forEach { pattern ->
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = pattern.motif,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        fontWeight = FontWeight.Medium,
-                        color = AppTheme.TextPrimary
-                    )
-                    Text(
-                        text = pattern.summary,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextSecondary
-                    )
-                }
+    KitCard {
+        KitCardHeader(
+            title = if (language == Language.NEPALI) "कालिक रूपक" else "Temporal patterns"
+        )
+        patterns.forEachIndexed { index, pattern ->
+            if (index > 0) KitInnerDivider()
+            Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
+                Text(
+                    text = pattern.motif,
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = NeoVedicFontSizes.S15,
+                    lineHeight = NeoVedicFontSizes.S20,
+                    color = AppTheme.TextPrimary
+                )
+                KitBody(pattern.summary)
             }
         }
     }
@@ -780,27 +680,17 @@ private fun TemporalPatternsCard(patterns: List<TemporalPattern>, language: Lang
 
 @Composable
 private fun ContradictionsCard(items: List<ContradictionInsight>, language: Language) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.WarningColor.copy(alpha = 0.08f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
-                text = if (language == Language.NEPALI) "विरोधाभास र मूल्य" else "Contradictions and cost",
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            items.forEach {
-                Text(
-                    text = "• ${it.tension} ${it.growthPath}",
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextSecondary
-                )
+    KitCard(background = AppTheme.WarningColor.copy(alpha = 0.06f)) {
+        KitCardHeader(
+            title = if (language == Language.NEPALI) "विरोधाभास र मूल्य" else "Contradictions and cost",
+            badge = { KitIconBadge(icon = Icons.Outlined.Warning, color = AppTheme.WarningColor) }
+        )
+        items.forEach {
+            // The tension and the way through it used to run together in one
+            // bullet; the tension is the label and the path is the sentence.
+            Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
+                KitFieldLabel(it.tension, color = AppTheme.WarningColor)
+                KitBody(it.growthPath)
             }
         }
     }
@@ -809,83 +699,66 @@ private fun ContradictionsCard(items: List<ContradictionInsight>, language: Lang
 @Composable
 private fun RoadmapCard(roadmap: LifeRoadmap, language: Language) {
     if (roadmap.corePattern.isBlank() && roadmap.growthMechanism.isBlank()) return
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                text = if (language == Language.NEPALI) "जीवन रोडम्याप" else "Life roadmap",
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            Text(text = roadmap.corePattern, fontFamily = PoppinsFontFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextSecondary)
-            if (roadmap.currentTiming.isNotBlank()) {
-                Text(text = if (language == Language.NEPALI) "हालको समय: ${roadmap.currentTiming}" else "Current timing: ${roadmap.currentTiming}", fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextMuted)
-            }
-            if (roadmap.leanInto.isNotEmpty()) {
-                Text(text = if (language == Language.NEPALI) "यसतर्फ झुक्नु: ${roadmap.leanInto.joinToString()}" else "Lean into: ${roadmap.leanInto.joinToString()}", fontFamily = PoppinsFontFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextSecondary)
-            }
-            if (roadmap.stopRepeating.isNotEmpty()) {
-                Text(text = if (language == Language.NEPALI) "दोहोऱ्याउन छोड्नु: ${roadmap.stopRepeating.joinToString()}" else "Stop repeating: ${roadmap.stopRepeating.joinToString()}", fontFamily = PoppinsFontFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextSecondary)
-            }
-            if (roadmap.ripeningNext.isNotEmpty()) {
-                Text(text = if (language == Language.NEPALI) "अर्को पक्दै गरेको: ${roadmap.ripeningNext.joinToString()}" else "Ripening next: ${roadmap.ripeningNext.joinToString()}", fontFamily = PoppinsFontFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextSecondary)
-            }
+    KitCard {
+        KitCardHeader(
+            title = if (language == Language.NEPALI) "जीवन रोडम्याप" else "Life roadmap",
+            meta = roadmap.currentTiming.takeIf { it.isNotBlank() },
+            badge = { KitIconBadge(icon = Icons.Outlined.AutoAwesome, color = AppTheme.AccentPrimary) }
+        )
+        if (roadmap.corePattern.isNotBlank()) {
+            KitBody(roadmap.corePattern)
         }
+        // Each list was a single joined sentence prefixed with its own label,
+        // which is exactly the shape that wraps badly. Label above, items below.
+        RoadmapList(
+            label = if (language == Language.NEPALI) "यसतर्फ झुक्नु" else "Lean into",
+            items = roadmap.leanInto,
+            tone = AppTheme.SuccessColor
+        )
+        RoadmapList(
+            label = if (language == Language.NEPALI) "दोहोऱ्याउन छोड्नु" else "Stop repeating",
+            items = roadmap.stopRepeating,
+            tone = AppTheme.ErrorColor
+        )
+        RoadmapList(
+            label = if (language == Language.NEPALI) "अर्को पक्दै गरेको" else "Ripening next",
+            items = roadmap.ripeningNext,
+            tone = AppTheme.AccentTeal
+        )
+    }
+}
+
+@Composable
+private fun RoadmapList(label: String, items: List<String>, tone: Color) {
+    if (items.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
+        KitFieldLabel(label, color = tone)
+        items.forEach { KitBullet(text = it, markerColor = tone) }
     }
 }
 
 @Composable
 private fun WhatNotToForceCard(items: List<String>, language: Language) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.ErrorColor.copy(alpha = 0.06f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                text = if (language == Language.NEPALI) "अहिले जबरजस्ती नगर्नु" else "What not to force now",
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            items.forEach {
-                Text(text = "• $it", fontFamily = PoppinsFontFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextSecondary)
-            }
-        }
+    KitCard(background = AppTheme.ErrorColor.copy(alpha = 0.05f)) {
+        KitCardHeader(
+            title = if (language == Language.NEPALI) "अहिले जबरजस्ती नगर्नु" else "What not to force now"
+        )
+        items.forEach { KitBullet(text = it, markerColor = AppTheme.ErrorColor) }
     }
 }
 
 @Composable
 private fun PlanetRegulationCard(items: List<PlanetRegulation>, language: Language) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                text = if (language == Language.NEPALI) "ग्रह नियमन" else "Planet regulation",
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            items.forEach {
-                Text(
-                    text = "• ${it.planet.displayName}: ${it.risk} ${it.corrective}",
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextSecondary
-                )
+    KitCard {
+        KitCardHeader(
+            title = if (language == Language.NEPALI) "ग्रह नियमन" else "Planet regulation"
+        )
+        items.forEachIndexed { index, item ->
+            if (index > 0) KitInnerDivider()
+            Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
+                KitFieldLabel(item.planet.getLocalizedName(language), color = AppTheme.AccentPrimary)
+                KitBody(item.risk, color = AppTheme.TextPrimary)
+                KitBullet(text = item.corrective, markerColor = AppTheme.SuccessColor)
             }
         }
     }
@@ -893,25 +766,20 @@ private fun PlanetRegulationCard(items: List<PlanetRegulation>, language: Langua
 
 @Composable
 private fun SubdomainInsightsCard(title: String, color: Color, entries: List<Pair<String, String>>) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
-                text = title,
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            entries.forEach { (name, summary) ->
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(text = name, fontFamily = PoppinsFontFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14, fontWeight = FontWeight.Medium, color = color)
-                    Text(text = summary, fontFamily = PoppinsFontFamily, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12, color = AppTheme.TextSecondary)
-                }
+    KitCard {
+        KitCardHeader(title = title)
+        entries.forEachIndexed { index, entry ->
+            if (index > 0) KitInnerDivider()
+            Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
+                Text(
+                    text = entry.first,
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = NeoVedicFontSizes.S15,
+                    lineHeight = NeoVedicFontSizes.S20,
+                    color = color
+                )
+                KitBody(entry.second)
             }
         }
     }
@@ -929,8 +797,8 @@ private fun NativeCharacterSection(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(horizontal = ScreenSpacing.ScreenHorizontal),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
         SectionHeaderCard(
             title = stringResource(StringKeyNative.SECTION_CHARACTER),
@@ -991,47 +859,13 @@ private fun NativeCharacterSection(
 
 @Composable
 private fun PersonalityStrengthCard(strength: StrengthLevel, language: Language) {
-    val color = getStrengthColor(strength)
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = color.copy(alpha = 0.1f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f, fill = false)) {
-                Text(
-                    text = stringResource(StringKeyNative.LABEL_PERSONALITY_FOUNDATION),
-                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextMuted
-                )
-                Text(
-                    text = getStrengthLabel(strength, language),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                    fontWeight = FontWeight.Bold,
-                    color = color
-                )
-            }
-            LinearProgressIndicator(
-                progress = { strength.value / 5f },
-                modifier = Modifier
-                    .width(80.dp)
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)),
-                color = color,
-                trackColor = color.copy(alpha = 0.2f),
-                strokeCap = StrokeCap.Round
-            )
-        }
-    }
+    // Was a hand-copied StrengthIndicatorCard with a narrower bar and a
+    // different font; there is no reason for the two to disagree.
+    StrengthIndicatorCard(
+        title = stringResource(StringKeyNative.LABEL_PERSONALITY_FOUNDATION),
+        strength = strength,
+        language = language
+    )
 }
 
 // -----------------------------------------------------------------------------
@@ -1046,8 +880,8 @@ private fun NativeCareerSection(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(horizontal = ScreenSpacing.ScreenHorizontal),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
         SectionHeaderCard(
             title = stringResource(StringKeyNative.SECTION_CAREER),
@@ -1136,39 +970,11 @@ private fun NativeCareerSection(
 
 @Composable
 private fun FavorableFieldsCard(fields: List<String>, color: Color) {
-    if (fields.isEmpty()) return
-
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = stringResource(StringKeyNative.LABEL_FAVORABLE_CAREER_FIELDS),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            fields.forEach { field ->
-                Row(
-                    modifier = Modifier.padding(vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text("\u2022", color = color)
-                    Text(
-                        text = field,
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        color = AppTheme.TextSecondary
-                    )
-                }
-            }
-        }
-    }
+    NativeListCard(
+        title = stringResource(StringKeyNative.LABEL_FAVORABLE_CAREER_FIELDS),
+        items = fields,
+        tone = color
+    )
 }
 
 @Composable
@@ -1176,32 +982,11 @@ private fun CareerIndicatorsCard(
     indicators: List<StringKeyNative>,
     language: Language
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = stringResource(StringKeyNative.LABEL_CAREER_INDICATORS),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            indicators.forEach { indicator ->
-                Text(
-                    text = if (language == Language.NEPALI) indicator.ne else indicator.en,
-                    fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextSecondary,
-                    modifier = Modifier.padding(vertical = 4.dp)
-                )
-            }
-        }
-    }
+    NativeListCard(
+        title = stringResource(StringKeyNative.LABEL_CAREER_INDICATORS),
+        items = indicators.map { if (language == Language.NEPALI) it.ne else it.en },
+        tone = AppTheme.LifeAreaCareer
+    )
 }
 
 // -----------------------------------------------------------------------------
@@ -1216,8 +1001,8 @@ private fun NativeMarriageSection(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(horizontal = ScreenSpacing.ScreenHorizontal),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
         SectionHeaderCard(
             title = stringResource(StringKeyNative.SECTION_MARRIAGE),
@@ -1306,116 +1091,32 @@ private fun MarriageTimingCard(
         MarriageTiming.DELAYED -> AppTheme.WarningColor
     }
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = color.copy(alpha = 0.1f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f, fill = false)) {
-                Text(
-                    text = stringResource(StringKeyNative.LABEL_MARRIAGE_TIMING),
-                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextMuted
-                )
-                Text(
-                    text = if (language == Language.NEPALI) timing.displayNameNe else timing.displayName,
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                    fontWeight = FontWeight.SemiBold,
-                    color = color
-                )
-            }
-            Icon(
-                imageVector = Icons.Outlined.Favorite,
-                contentDescription = null,
-                tint = color,
-                modifier = Modifier.size(32.dp)
-            )
-        }
-    }
+    NativeVerdictCard(
+        label = stringResource(StringKeyNative.LABEL_MARRIAGE_TIMING),
+        value = if (language == Language.NEPALI) timing.displayNameNe else timing.displayName,
+        tone = color,
+        icon = Icons.Outlined.Favorite
+    )
 }
 
 @Composable
 private fun VenusStrengthCard(strength: StrengthLevel, language: Language) {
-    val color = getStrengthColor(strength)
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f, fill = false)) {
-                Text(
-                    text = stringResource(StringKeyNative.LABEL_VENUS_STRENGTH),
-                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextMuted
-                )
-                Text(
-                    text = getStrengthLabel(strength, language),
-                    fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                    fontWeight = FontWeight.Medium,
-                    color = color
-                )
-            }
-            LinearProgressIndicator(
-                progress = { strength.value / 5f },
-                modifier = Modifier
-                    .width(80.dp)
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)),
-                color = color,
-                trackColor = color.copy(alpha = 0.2f),
-                strokeCap = StrokeCap.Round
-            )
-        }
-    }
+    StrengthIndicatorCard(
+        title = stringResource(StringKeyNative.LABEL_VENUS_STRENGTH),
+        strength = strength,
+        language = language
+    )
 }
 
 @Composable
 private fun SpouseNatureCard(nature: String) {
     if (nature.isBlank()) return
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = stringResource(StringKeyNative.LABEL_SPOUSE_NATURE),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = nature,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                color = AppTheme.TextSecondary
-            )
-        }
-    }
+    TraitCard(
+        title = stringResource(StringKeyNative.LABEL_SPOUSE_NATURE),
+        content = nature,
+        color = AppTheme.LifeAreaLove
+    )
 }
 
 // -----------------------------------------------------------------------------
@@ -1430,8 +1131,8 @@ private fun NativeHealthSection(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(horizontal = ScreenSpacing.ScreenHorizontal),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
         SectionHeaderCard(
             title = stringResource(StringKeyNative.SECTION_HEALTH),
@@ -1493,42 +1194,12 @@ private fun ConstitutionCard(
         ConstitutionType.SENSITIVE -> AppTheme.WarningColor
     }
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = color.copy(alpha = 0.1f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f, fill = false)) {
-                Text(
-                    text = stringResource(StringKeyDeepHealth.CONSTITUTION_TITLE),
-                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextMuted
-                )
-                Text(
-                    text = if (language == Language.NEPALI) constitution.displayNameNe else constitution.displayName,
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                    fontWeight = FontWeight.SemiBold,
-                    color = color
-                )
-            }
-            Icon(
-                imageVector = Icons.Outlined.HealthAndSafety,
-                contentDescription = null,
-                tint = color,
-                modifier = Modifier.size(32.dp)
-            )
-        }
-    }
+    NativeVerdictCard(
+        label = stringResource(StringKeyDeepHealth.CONSTITUTION_TITLE),
+        value = if (language == Language.NEPALI) constitution.displayNameNe else constitution.displayName,
+        tone = color,
+        icon = Icons.Outlined.HealthAndSafety
+    )
 }
 
 @Composable
@@ -1542,110 +1213,34 @@ private fun LongevityCard(
         LongevityIndicator.REQUIRES_CARE -> AppTheme.WarningColor
     }
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column {
-                Text(
-                    text = stringResource(StringKeyNative.LABEL_LONGEVITY_INDICATOR),
-                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextMuted
-                )
-                Text(
-                    text = if (language == Language.NEPALI) longevity.displayNameNe else longevity.displayName,
-                    fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                    fontWeight = FontWeight.Medium,
-                    color = color
-                )
-            }
-        }
-    }
+    NativeVerdictCard(
+        label = stringResource(StringKeyNative.LABEL_LONGEVITY_INDICATOR),
+        value = if (language == Language.NEPALI) longevity.displayNameNe else longevity.displayName,
+        tone = color,
+        background = AppTheme.CardBackground
+    )
 }
 
 @Composable
 private fun VulnerableAreasCard(areas: StringKeyNative, language: Language) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = stringResource(StringKeyNative.LABEL_VULNERABLE_AREAS),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = if (language == Language.NEPALI) areas.ne else areas.en,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = AppTheme.TextSecondary,
-                lineHeight = 20.sp
-            )
-        }
-    }
+    // The body was S12 with a 20sp line height, the smallest prose on the
+    // screen, for the one paragraph people read most carefully.
+    TraitCard(
+        title = stringResource(StringKeyNative.LABEL_VULNERABLE_AREAS),
+        content = if (language == Language.NEPALI) areas.ne else areas.en,
+        color = AppTheme.TextPrimary
+    )
 }
 
 @Composable
 private fun HealthConcernsCard(concerns: List<String>) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.WarningColor.copy(alpha = 0.08f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Warning,
-                    contentDescription = null,
-                    tint = AppTheme.WarningColor,
-                    modifier = Modifier.size(18.dp)
-                )
-                Text(
-                    text = stringResource(StringKeyNative.LABEL_HEALTH_CONCERNS),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.WarningColor
-                )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            concerns.forEach { concern ->
-                Row(
-                    modifier = Modifier.padding(vertical = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text("\u2022", color = AppTheme.WarningColor)
-                    Text(
-                        text = concern,
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextSecondary
-                    )
-                }
-            }
-        }
-    }
+    NativeListCard(
+        title = stringResource(StringKeyNative.LABEL_HEALTH_CONCERNS),
+        items = concerns,
+        tone = AppTheme.WarningColor,
+        icon = Icons.Outlined.Warning,
+        background = AppTheme.WarningColor.copy(alpha = 0.06f)
+    )
 }
 
 // -----------------------------------------------------------------------------
@@ -1660,8 +1255,8 @@ private fun NativeWealthSection(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(horizontal = ScreenSpacing.ScreenHorizontal),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
         SectionHeaderCard(
             title = stringResource(StringKeyNative.SECTION_WEALTH),
@@ -1726,167 +1321,53 @@ private fun NativeWealthSection(
 
 @Composable
 private fun DhanaYogaCard() {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.SuccessColor.copy(alpha = 0.1f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Star,
-                contentDescription = null,
-                tint = AppTheme.SuccessColor,
-                modifier = Modifier.size(24.dp)
-            )
-            Column {
-                Text(
-                    text = stringResource(StringKeyNative.LABEL_DHANA_YOGA_PRESENT),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.SuccessColor
-                )
-                Text(
-                    text = stringResource(StringKeyNative.WEALTH_DHANA_YOGA),
-                    fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextSecondary
-                )
-            }
-        }
+    KitCard(background = AppTheme.SuccessColor.copy(alpha = 0.07f)) {
+        KitCardHeader(
+            title = stringResource(StringKeyNative.LABEL_DHANA_YOGA_PRESENT),
+            badge = { KitIconBadge(icon = Icons.Outlined.Star, color = AppTheme.SuccessColor) }
+        )
+        KitBody(stringResource(StringKeyNative.WEALTH_DHANA_YOGA))
     }
 }
 
 @Composable
 private fun WealthLordsCard(wealth: WealthAnalysis, language: Language) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = stringResource(StringKeyNative.LABEL_WEALTH_LORDS),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = stringResource(StringKeyAnalysis.HOUSE_LORD_2),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                    Text(
-                        text = wealth.secondLord.displayName,
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        fontWeight = FontWeight.Medium,
-                        color = AppTheme.TextPrimary
-                    )
-                    Text(
-                        text = getStrengthLabel(wealth.secondLordStrength, language),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = getStrengthColor(wealth.secondLordStrength)
-                    )
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = stringResource(StringKeyAnalysis.HOUSE_LORD_11),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                    Text(
-                        text = wealth.eleventhLord.displayName,
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        fontWeight = FontWeight.Medium,
-                        color = AppTheme.TextPrimary
-                    )
-                    Text(
-                        text = getStrengthLabel(wealth.eleventhLordStrength, language),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = getStrengthColor(wealth.eleventhLordStrength)
-                    )
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = Planet.JUPITER.getLocalizedName(language),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                    Text(
-                        text = "\u2643",
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        fontWeight = FontWeight.Medium,
-                        color = AppTheme.TextPrimary
-                    )
-                    Text(
-                        text = getStrengthLabel(wealth.jupiterStrength, language),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = getStrengthColor(wealth.jupiterStrength)
-                    )
-                }
-            }
-        }
+    KitCard {
+        KitCardHeader(title = stringResource(StringKeyNative.LABEL_WEALTH_LORDS))
+        // Three SpaceEvenly columns each carried a planet name over a strength
+        // word inside a third of the screen, so both wrapped; and the third
+        // column printed the Jupiter glyph U+2643, which Poppins has no cover
+        // for, so Android fell back and drew something else entirely.
+        LordStrengthRow(
+            label = stringResource(StringKeyAnalysis.HOUSE_LORD_2),
+            planet = wealth.secondLord.getLocalizedName(language),
+            strength = wealth.secondLordStrength,
+            language = language
+        )
+        KitInnerDivider()
+        LordStrengthRow(
+            label = stringResource(StringKeyAnalysis.HOUSE_LORD_11),
+            planet = wealth.eleventhLord.getLocalizedName(language),
+            strength = wealth.eleventhLordStrength,
+            language = language
+        )
+        KitInnerDivider()
+        LordStrengthRow(
+            label = Planet.JUPITER.getLocalizedName(language),
+            planet = null,
+            strength = wealth.jupiterStrength,
+            language = language
+        )
     }
 }
 
 @Composable
 private fun WealthSourcesCard(sources: List<String>) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = stringResource(StringKeyNative.LABEL_PRIMARY_WEALTH_SOURCES),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            sources.forEach { source ->
-                Row(
-                    modifier = Modifier.padding(vertical = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text("\u2022", color = AppTheme.LifeAreaFinance)
-                    Text(
-                        text = source,
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextSecondary
-                    )
-                }
-            }
-        }
-    }
+    NativeListCard(
+        title = stringResource(StringKeyNative.LABEL_PRIMARY_WEALTH_SOURCES),
+        items = sources,
+        tone = AppTheme.LifeAreaFinance
+    )
 }
 
 // -----------------------------------------------------------------------------
@@ -1901,8 +1382,8 @@ private fun NativeEducationSection(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(horizontal = ScreenSpacing.ScreenHorizontal),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
         SectionHeaderCard(
             title = stringResource(StringKeyNative.SECTION_EDUCATION),
@@ -1970,122 +1451,31 @@ private fun NativeEducationSection(
 
 @Composable
 private fun MercuryStrengthCard(strength: StrengthLevel, language: Language) {
-    val color = getStrengthColor(strength)
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f, fill = false)) {
-                Text(
-                    text = stringResource(StringKeyNative.LABEL_MERCURY_STRENGTH),
-                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextMuted
-                )
-                Text(
-                    text = getStrengthLabel(strength, language),
-                    fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                    fontWeight = FontWeight.Medium,
-                    color = color
-                )
-            }
-            LinearProgressIndicator(
-                progress = { strength.value / 5f },
-                modifier = Modifier
-                    .width(80.dp)
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)),
-                color = color,
-                trackColor = color.copy(alpha = 0.2f),
-                strokeCap = StrokeCap.Round
-            )
-        }
-    }
+    StrengthIndicatorCard(
+        title = stringResource(StringKeyNative.LABEL_MERCURY_STRENGTH),
+        strength = strength,
+        language = language
+    )
 }
 
 @Composable
 private fun JupiterBlessingCard() {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.SuccessColor.copy(alpha = 0.1f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Star,
-                contentDescription = null,
-                tint = AppTheme.SuccessColor,
-                modifier = Modifier.size(24.dp)
-            )
-            Column {
-                Text(
-                    text = stringResource(StringKeyNative.LABEL_JUPITER_BLESSING),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.SuccessColor
-                )
-                Text(
-                    text = stringResource(StringKeyNative.EDUCATION_JUPITER_ASPECT),
-                    fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextSecondary
-                )
-            }
-        }
+    KitCard(background = AppTheme.SuccessColor.copy(alpha = 0.07f)) {
+        KitCardHeader(
+            title = stringResource(StringKeyNative.LABEL_JUPITER_BLESSING),
+            badge = { KitIconBadge(icon = Icons.Outlined.Star, color = AppTheme.SuccessColor) }
+        )
+        KitBody(stringResource(StringKeyNative.EDUCATION_JUPITER_ASPECT))
     }
 }
 
 @Composable
 private fun FavorableSubjectsCard(subjects: List<String>) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = stringResource(StringKeyNative.LABEL_FAVORABLE_SUBJECTS),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            subjects.forEach { subject ->
-                Row(
-                    modifier = Modifier.padding(vertical = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text("\u2022", color = AppTheme.AccentTeal)
-                    Text(
-                        text = subject,
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextSecondary
-                    )
-                }
-            }
-        }
-    }
+    NativeListCard(
+        title = stringResource(StringKeyNative.LABEL_FAVORABLE_SUBJECTS),
+        items = subjects,
+        tone = AppTheme.AccentTeal
+    )
 }
 
 // -----------------------------------------------------------------------------
@@ -2100,8 +1490,8 @@ private fun NativeSpiritualSection(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(horizontal = ScreenSpacing.ScreenHorizontal),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
         SectionHeaderCard(
             title = stringResource(StringKeyNative.SECTION_SPIRITUAL),
@@ -2151,205 +1541,209 @@ private fun SpiritualLordsCard(
     spiritual: SpiritualAnalysis,
     language: Language
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = stringResource(StringKeyNative.LABEL_SPIRITUAL_INDICATORS),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
+    KitCard {
+        KitCardHeader(title = stringResource(StringKeyNative.LABEL_SPIRITUAL_INDICATORS))
+        KitDataRow(
+            label = stringResource(StringKeyAnalysis.HOUSE_LORD_9),
+            value = spiritual.ninthLord.getLocalizedName(language)
+        )
+        KitDataRow(
+            label = stringResource(StringKeyAnalysis.HOUSE_LORD_12),
+            value = spiritual.twelfthLord.getLocalizedName(language)
+        )
+        KitInnerDivider()
+        LordStrengthRow(
+            label = Planet.JUPITER.getLocalizedName(language),
+            planet = null,
+            strength = spiritual.jupiterStrength,
+            language = language
+        )
+        spiritual.ketuPosition?.let { ketu ->
+            KitInnerDivider()
+            // Was a centred line that reused the "Planets in house %d" string
+            // for a single planet and printed the sign name in English only.
+            KitDataRow(
+                label = Planet.KETU.getLocalizedName(language),
+                value = String.format(
+                    stringResource(StringKeyAnalysis.UI_IN_HOUSE_FMT),
+                    ketu.house
+                ) + " \u00B7 " + ketu.sign.getLocalizedName(language),
+                valueColor = AppTheme.LifeAreaSpiritual
             )
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = stringResource(StringKeyAnalysis.HOUSE_LORD_9),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                    Text(
-                        text = spiritual.ninthLord.displayName,
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        fontWeight = FontWeight.Medium,
-                        color = AppTheme.TextPrimary
-                    )
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = stringResource(StringKeyAnalysis.HOUSE_LORD_12),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                    Text(
-                        text = spiritual.twelfthLord.displayName,
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        fontWeight = FontWeight.Medium,
-                        color = AppTheme.TextPrimary
-                    )
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = Planet.JUPITER.getLocalizedName(language),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                    Text(
-                        text = getStrengthLabel(spiritual.jupiterStrength, language),
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = getStrengthColor(spiritual.jupiterStrength)
-                    )
-                }
-            }
-
-            spiritual.ketuPosition?.let { ketu ->
-                Spacer(modifier = Modifier.height(12.dp))
-                HorizontalDivider(color = AppTheme.DividerColor)
-                Spacer(modifier = Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Text(
-                        text = String.format(stringResource(StringKeyNative.LABEL_PLANETS_IN_HOUSE), ketu.house) + " (${ketu.sign.displayName})",
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.LifeAreaSpiritual
-                    )
-                }
-            }
         }
     }
 }
 
 @Composable
 private fun RecommendedPracticesCard(practices: List<String>) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.LifeAreaSpiritual.copy(alpha = 0.08f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = stringResource(StringKeyNative.LABEL_RECOMMENDED_PRACTICES),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.LifeAreaSpiritual
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            practices.forEach { practice ->
-                Row(
-                    modifier = Modifier.padding(vertical = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text("\uD83D\uDE4F", fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12)
-                    Text(
-                        text = practice,
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextSecondary
-                    )
-                }
-            }
-        }
-    }
+    NativeListCard(
+        title = stringResource(StringKeyNative.LABEL_RECOMMENDED_PRACTICES),
+        items = practices,
+        tone = AppTheme.LifeAreaSpiritual,
+        icon = Icons.Outlined.Spa,
+        background = AppTheme.LifeAreaSpiritual.copy(alpha = 0.07f)
+    )
 }
 
 // -----------------------------------------------------------------------------
 // SHARED COMPONENTS
 // -----------------------------------------------------------------------------
 
+/**
+ * Section banner. The title is set in Cormorant and allowed to wrap — at S17
+ * on one line "आध्यात्मिक मार्ग" already met the right edge on a 360dp screen.
+ */
 @Composable
 private fun SectionHeaderCard(title: String, icon: ImageVector, color: Color) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = color.copy(alpha = 0.1f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        color = color.copy(alpha = 0.08f),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        border = androidx.compose.foundation.BorderStroke(
+            NeoVedicTokens.HairlineWidth,
+            color.copy(alpha = 0.25f)
+        )
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(horizontal = ScreenSpacing.CardPadding, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = color,
-                modifier = Modifier.size(28.dp)
-            )
+            KitIconBadge(icon = icon, color = color, size = 40.dp)
+            Spacer(modifier = Modifier.width(14.dp))
             Text(
                 text = title,
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
+                fontFamily = CormorantGaramondFamily,
+                fontSize = NeoVedicFontSizes.S22,
+                lineHeight = NeoVedicFontSizes.S28,
                 fontWeight = FontWeight.Bold,
-                color = color
+                color = color,
+                modifier = Modifier.weight(1f)
             )
         }
     }
 }
 
+/**
+ * Strength readout. The label and the verdict used to share a SpaceBetween row
+ * with a fixed 100dp bar, which left the verdict about half the card wide; the
+ * bar now sits on its own line and spans the card.
+ */
 @Composable
 private fun StrengthIndicatorCard(title: String, strength: StrengthLevel, language: Language) {
     val color = getStrengthColor(strength)
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = color.copy(alpha = 0.1f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f, fill = false)) {
-                Text(
-                    text = title,
-                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextMuted
-                )
-                Text(
-                    text = getStrengthLabel(strength, language),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                    fontWeight = FontWeight.Bold,
-                    color = color
-                )
-            }
-            LinearProgressIndicator(
-                progress = { strength.value / 5f },
-                modifier = Modifier
-                    .width(100.dp)
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)),
-                color = color,
-                trackColor = color.copy(alpha = 0.2f),
-                strokeCap = StrokeCap.Round
+    KitCard(background = color.copy(alpha = 0.07f)) {
+        Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
+            KitFieldLabel(title)
+            Text(
+                text = getStrengthLabel(strength, language),
+                fontFamily = CormorantGaramondFamily,
+                fontSize = NeoVedicFontSizes.S24,
+                lineHeight = NeoVedicFontSizes.S28,
+                fontWeight = FontWeight.Bold,
+                color = color
             )
         }
+        KitMeter(
+            fraction = (strength.value / 5f).coerceIn(0f, 1f),
+            color = color
+        )
+    }
+}
+
+/**
+ * One fact and its verdict. The label sits above the verdict instead of beside
+ * it: in the old SpaceBetween row the verdict shared its line with a 32dp icon
+ * and "ढिलो विवाह" broke across two lines inside a half-empty card.
+ */
+@Composable
+private fun NativeVerdictCard(
+    label: String,
+    value: String,
+    tone: Color,
+    icon: ImageVector? = null,
+    background: Color = tone.copy(alpha = 0.07f),
+    detail: String? = null
+) {
+    KitCard(background = background) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                KitFieldLabel(label)
+                Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
+                Text(
+                    text = value,
+                    fontFamily = CormorantGaramondFamily,
+                    fontSize = NeoVedicFontSizes.S24,
+                    lineHeight = NeoVedicFontSizes.S28,
+                    fontWeight = FontWeight.Bold,
+                    color = tone
+                )
+            }
+            if (icon != null) {
+                Spacer(modifier = Modifier.width(ScreenSpacing.RowGap))
+                KitIconBadge(icon = icon, color = tone)
+            }
+        }
+        if (detail != null) {
+            KitBody(detail)
+        }
+    }
+}
+
+/**
+ * Title over a bulleted list — the shape a dozen cards on this screen repeated
+ * by hand, each with its own bullet glyph, its own S12 body and no hanging
+ * indent, so a wrapped line started under the bullet rather than under the text.
+ */
+@Composable
+private fun NativeListCard(
+    title: String,
+    items: List<String>,
+    tone: Color,
+    icon: ImageVector? = null,
+    background: Color = AppTheme.CardBackground
+) {
+    if (items.isEmpty()) return
+    KitCard(background = background) {
+        if (icon != null) {
+            KitCardHeader(
+                title = title,
+                badge = { KitIconBadge(icon = icon, color = tone) }
+            )
+        } else {
+            KitCardHeader(title = title)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+            items.forEach { KitBullet(text = it, markerColor = tone) }
+        }
+    }
+}
+
+/** A lord, its house and how strong it is, stacked so nothing is squeezed. */
+@Composable
+private fun LordStrengthRow(
+    label: String,
+    planet: String?,
+    strength: StrengthLevel,
+    language: Language
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
+        KitFieldLabel(label)
+        if (planet != null) {
+            Text(
+                text = planet,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = NeoVedicFontSizes.S15,
+                lineHeight = NeoVedicFontSizes.S20,
+                color = AppTheme.TextPrimary
+            )
+        }
+        StatusLine(
+            label = getStrengthLabel(strength, language),
+            color = getStrengthColor(strength)
+        )
     }
 }
 
@@ -2371,109 +1765,69 @@ private fun HouseLordCard(
         PlanetaryDignity.DEBILITATED -> AppTheme.ErrorColor
     }
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = String.format(stringResource(StringKeyAnalysis.DIALOG_HOUSE_PLACEMENT), houseNumber),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = stringResource(StringKeyAnalysis.PANCHANGA_LORD),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                    Text(
-                        text = lord,
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        fontWeight = FontWeight.Medium,
-                        color = AppTheme.TextPrimary
-                    )
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = stringResource(StringKeyNative.LABEL_IN_HOUSE),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                    Text(
-                        text = String.format(stringResource(StringKeyAnalysis.UI_IN_HOUSE_FMT), house),
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        fontWeight = FontWeight.Medium,
-                        color = AppTheme.TextPrimary
-                    )
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = stringResource(StringKeyAnalysis.DIALOG_DIGNITY),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                    Text(
-                        text = if (language == Language.NEPALI) dignity.displayNameNe else dignity.displayName,
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        fontWeight = FontWeight.Medium,
-                        color = dignityColor
-                    )
-                }
+    KitCard {
+        KitCardHeader(
+            title = String.format(
+                stringResource(StringKeyAnalysis.DIALOG_HOUSE_PLACEMENT),
+                houseNumber
+            ),
+            status = {
+                StatusLine(
+                    label = if (language == Language.NEPALI) dignity.displayNameNe else dignity.displayName,
+                    color = dignityColor
+                )
             }
-        }
+        )
+        // Three SpaceEvenly columns put the dignity word in a third of the card,
+        // where "Moolatrikona" and "नीच" alike broke; label-left value-right rows
+        // give each value the width it needs and stack cleanly.
+        KitDataRow(
+            label = stringResource(StringKeyAnalysis.PANCHANGA_LORD),
+            value = lord
+        )
+        KitDataRow(
+            label = stringResource(StringKeyNative.LABEL_IN_HOUSE),
+            value = String.format(stringResource(StringKeyAnalysis.UI_IN_HOUSE_FMT), house)
+        )
+        KitDataRow(
+            label = stringResource(StringKeyAnalysis.DIALOG_DIGNITY),
+            value = if (language == Language.NEPALI) dignity.displayNameNe else dignity.displayName,
+            valueColor = dignityColor
+        )
     }
 }
 
 @Composable
 private fun PlanetsInHouseCard(houseNumber: Int, planets: List<String>, color: Color) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = String.format(stringResource(StringKeyNative.LABEL_PLANETS_IN_HOUSE), houseNumber),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
+    KitCard {
+        KitCardHeader(
+            title = String.format(
+                stringResource(StringKeyNative.LABEL_PLANETS_IN_HOUSE),
+                houseNumber
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(planets) { planet ->
-                    Surface(
-                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                        color = color.copy(alpha = 0.15f)
-                    ) {
-                        Text(
-                            text = planet,
-                            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            fontWeight = FontWeight.Medium,
-                            color = color,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                    }
+        )
+        // A LazyRow with no scroll affordance hid the fourth and fifth planet
+        // off the card edge; the chips wrap onto a second line instead.
+        ChipFlowRow {
+            planets.forEach { planet ->
+                Surface(
+                    shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                    color = color.copy(alpha = 0.12f),
+                    border = androidx.compose.foundation.BorderStroke(
+                        NeoVedicTokens.HairlineWidth,
+                        color.copy(alpha = 0.3f)
+                    )
+                ) {
+                    Text(
+                        text = planet,
+                        fontFamily = SpaceGroteskFamily,
+                        fontSize = NeoVedicFontSizes.S13,
+                        lineHeight = NeoVedicFontSizes.S18,
+                        fontWeight = FontWeight.Medium,
+                        color = color,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        maxLines = 1
+                    )
                 }
             }
         }
@@ -2482,68 +1836,27 @@ private fun PlanetsInHouseCard(houseNumber: Int, planets: List<String>, color: C
 
 @Composable
 private fun TraitCard(title: String, content: String, color: Color) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = title,
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                fontWeight = FontWeight.SemiBold,
-                color = color
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = content,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                color = AppTheme.TextSecondary,
-                lineHeight = 22.sp
-            )
-        }
+    KitCard {
+        Text(
+            text = title,
+            fontFamily = CormorantGaramondFamily,
+            fontSize = NeoVedicFontSizes.S20,
+            lineHeight = NeoVedicFontSizes.S26,
+            fontWeight = FontWeight.Bold,
+            color = color
+        )
+        KitBody(content)
     }
 }
 
 @Composable
 private fun SummaryCard(summary: String, color: Color) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = color.copy(alpha = 0.08f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Psychology,
-                    contentDescription = null,
-                    tint = color,
-                    modifier = Modifier.size(18.dp)
-                )
-                Text(
-                    text = stringResource(StringKeyNative.LABEL_OVERVIEW), // Summary -> Overview label
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = color
-                )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = summary,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                color = AppTheme.TextSecondary,
-                lineHeight = 22.sp
-            )
-        }
+    KitCard(background = color.copy(alpha = 0.07f)) {
+        KitCardHeader(
+            title = stringResource(StringKeyNative.LABEL_OVERVIEW),
+            badge = { KitIconBadge(icon = Icons.Outlined.Psychology, color = color) }
+        )
+        KitBody(summary, color = AppTheme.TextPrimary)
     }
 }
 
@@ -2583,69 +1896,64 @@ private fun NativeLoadingContent(modifier: Modifier = Modifier) {
 
 @Composable
 private fun NativeErrorContent(message: String, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(32.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Warning,
-                contentDescription = null,
-                tint = AppTheme.ErrorColor,
-                modifier = Modifier.size(64.dp)
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(StringKeyNative.LABEL_ANALYSIS_ERROR),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = message,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                color = AppTheme.TextMuted,
-                textAlign = TextAlign.Center
-            )
-        }
-    }
+    NativeStateMessage(
+        modifier = modifier,
+        icon = Icons.Outlined.Warning,
+        iconTint = AppTheme.ErrorColor,
+        title = stringResource(StringKeyNative.LABEL_ANALYSIS_ERROR),
+        body = message
+    )
 }
 
 @Composable
 private fun NativeEmptyContent(modifier: Modifier = Modifier) {
+    NativeStateMessage(
+        modifier = modifier,
+        icon = Icons.Outlined.Person,
+        iconTint = AppTheme.TextMuted,
+        title = stringResource(StringKeyNative.LABEL_NO_CHART_SELECTED),
+        body = stringResource(StringKeyNative.LABEL_SELECT_CHART_DESC)
+    )
+}
+
+/** Shared full-screen message. Both states were the same block twice over. */
+@Composable
+private fun NativeStateMessage(
+    icon: ImageVector,
+    iconTint: Color,
+    title: String,
+    body: String,
+    modifier: Modifier = Modifier
+) {
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(32.dp)
+            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap),
+            modifier = Modifier.padding(horizontal = 32.dp, vertical = 24.dp)
         ) {
             Icon(
-                imageVector = Icons.Outlined.Person,
+                imageVector = icon,
                 contentDescription = null,
-                tint = AppTheme.TextMuted,
-                modifier = Modifier.size(64.dp)
+                tint = iconTint,
+                modifier = Modifier.size(56.dp)
             )
-            Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = stringResource(StringKeyNative.LABEL_NO_CHART_SELECTED),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
+                text = title,
+                fontFamily = CormorantGaramondFamily,
+                fontSize = NeoVedicFontSizes.S24,
+                lineHeight = NeoVedicFontSizes.S28,
+                fontWeight = FontWeight.Bold,
+                color = AppTheme.TextPrimary,
+                textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = stringResource(StringKeyNative.LABEL_SELECT_CHART_DESC),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                text = body,
+                fontFamily = SpaceGroteskFamily,
+                fontSize = NeoVedicFontSizes.S14,
+                lineHeight = NeoVedicFontSizes.S22,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -2658,29 +1966,25 @@ private fun NativeInfoDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
+            // The title was clamped to one line, which cut the Nepali heading
+            // in a dialog that has the whole screen width to spend.
             Text(
                 text = stringResource(StringKeyNative.NATIVE_ANALYSIS_TITLE),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                fontFamily = CormorantGaramondFamily,
+                fontSize = NeoVedicFontSizes.S24,
+                lineHeight = NeoVedicFontSizes.S28,
+                fontWeight = FontWeight.Bold,
+                color = AppTheme.TextPrimary
             )
         },
         text = {
-            Column {
-                Text(
-                    text = stringResource(StringKeyNative.LABEL_COMPREHENSIVE_DESC),
-                    fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                    color = AppTheme.TextSecondary,
-                    lineHeight = 22.sp
-                )
-                Spacer(modifier = Modifier.height(12.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)) {
+                KitBody(stringResource(StringKeyNative.LABEL_COMPREHENSIVE_DESC))
                 Text(
                     text = stringResource(StringKeyNative.REPORT_DISCLAIMER),
                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = NeoVedicFontSizes.S12,
+                    lineHeight = NeoVedicFontSizes.S18,
                     color = AppTheme.TextMuted,
                     fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
                 )
@@ -2691,7 +1995,8 @@ private fun NativeInfoDialog(onDismiss: () -> Unit) {
                 Text(stringResource(StringKey.BTN_OK), color = AppTheme.AccentPrimary)
             }
         },
-        containerColor = AppTheme.CardBackground
+        containerColor = AppTheme.CardBackground,
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     )
 }
 
@@ -2704,88 +2009,59 @@ private fun NativeInfoDialog(onDismiss: () -> Unit) {
 // -----------------------------------------------------------------------------
 
 @Composable
-private fun JyotishAvasthaCard(planet: Planet, avastha: com.jyotish.sakha.ephemeris.AvasthaCalculator.PlanetaryAvastha, language: Language) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Outlined.Psychology,
-                    contentDescription = null,
-                    tint = AppTheme.AccentPrimary,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(StringKeyNative.LABEL_PLANETARY_AVASTHA),
-                    fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-            }
-            Spacer(modifier = Modifier.height(12.dp))
-            
-            val baladi = avastha.baladiAvastha.name
-            val jagradadi = avastha.jagradadiAvastha.name
-            
-            Text(
-                text = "${planet.getLocalizedName(language)} is in $baladi (Age) and $jagradadi (Alertness) states.",
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = AppTheme.TextSecondary
-            )
-        }
+private fun JyotishAvasthaCard(
+    planet: Planet,
+    avastha: com.jyotish.sakha.ephemeris.AvasthaCalculator.PlanetaryAvastha,
+    language: Language
+) {
+    KitCard {
+        KitCardHeader(
+            title = stringResource(StringKeyNative.LABEL_PLANETARY_AVASTHA),
+            meta = planet.getLocalizedName(language),
+            badge = { KitIconBadge(icon = Icons.Outlined.Psychology, color = AppTheme.AccentPrimary) }
+        )
+        // Was one English sentence with the raw enum names spliced in
+        // ("is in BALA (Age) and JAGRAD (Alertness) states"). Two labelled
+        // rows read in either language and never run past the card.
+        KitDataRow(
+            label = if (language == Language.NEPALI) "बाल्यादि" else "Baladi",
+            value = enumLabel(avastha.baladiAvastha.name)
+        )
+        KitDataRow(
+            label = if (language == Language.NEPALI) "जाग्रदादि" else "Jagradadi",
+            value = enumLabel(avastha.jagradadiAvastha.name)
+        )
     }
 }
 
 @Composable
 private fun JyotishVargaCard(vargaName: String, ascendant: String, lord: String, language: Language) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Outlined.AutoAwesome,
-                    contentDescription = null,
-                    tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(StringKeyNative.LABEL_VARGA_ANALYSIS),
-                    fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-            }
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = "$vargaName Ascendant is $ascendant, ruled by $lord.",
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = AppTheme.TextSecondary
-            )
-        }
+    KitCard {
+        KitCardHeader(
+            title = stringResource(StringKeyNative.LABEL_VARGA_ANALYSIS),
+            meta = vargaName,
+            badge = { KitIconBadge(icon = Icons.Outlined.AutoAwesome, color = AppTheme.AccentGold) }
+        )
+        KitDataRow(
+            label = stringResource(StringKeyAnalysis.CHART_LAGNA),
+            value = ascendant
+        )
+        KitDataRow(
+            label = stringResource(StringKeyAnalysis.PANCHANGA_LORD),
+            value = lord
+        )
     }
 }
 
 @Composable
 private fun JyotishAshtakavargaCard(houseName: String, bindus: Int, language: Language) {
-    val strengthLabel = when {
-        bindus >= 30 -> "Excellent"
-        bindus >= 25 -> "Good"
-        bindus >= 20 -> "Average"
-        else -> "Weak"
+    // The verdict was four hardcoded English words in a `softWrap = false`
+    // chip. The strength keys already exist in both languages.
+    val strengthKey = when {
+        bindus >= 30 -> StringKeyNative.STRENGTH_EXCELLENT
+        bindus >= 25 -> StringKeyNative.STRENGTH_STRONG
+        bindus >= 20 -> StringKeyNative.STRENGTH_MODERATE
+        else -> StringKeyNative.STRENGTH_WEAK
     }
     val strengthColor = when {
         bindus >= 30 -> AppTheme.SuccessColor
@@ -2794,86 +2070,52 @@ private fun JyotishAshtakavargaCard(houseName: String, bindus: Int, language: La
         else -> AppTheme.ErrorColor
     }
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f, fill = false)) {
-                Text(
-                    text = stringResource(StringKeyNative.LABEL_ASHTAKAVARGA_BINDUS),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextMuted
-                )
-                Text(
-                    text = "$houseName: $bindus points",
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                    fontWeight = FontWeight.Medium,
-                    color = AppTheme.TextPrimary
-                )
-            }
-            Surface(
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                color = strengthColor.copy(alpha = 0.1f)
-            ) {
-                Text(
-                    text = strengthLabel,
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    fontWeight = FontWeight.Bold,
+    KitCard {
+        KitCardHeader(
+            title = stringResource(StringKeyNative.LABEL_ASHTAKAVARGA_BINDUS),
+            meta = houseName,
+            status = {
+                StatusLine(
+                    label = stringResource(strengthKey),
                     color = strengthColor,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    maxLines = 1,
-                    softWrap = false
+                    detail = bindus.toString()
                 )
+            },
+            trailing = {
+                KitBadge(text = bindus.toString(), color = strengthColor)
             }
-        }
+        )
+        // A house can hold at most 56 bindus in the sarvashtakavarga.
+        KitMeter(
+            fraction = (bindus / 56f).coerceIn(0f, 1f),
+            color = strengthColor
+        )
     }
 }
 
 @Composable
-private fun JyotishYogasCard(title: String, yogas: List<com.jyotish.sakha.ephemeris.yoga.Yoga>, language: Language) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = title,
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            
-            yogas.take(3).forEach { yoga ->
-                Column(modifier = Modifier.padding(bottom = 8.dp)) {
-                    Text(
-                        text = "• ${yoga.sanskritName}",
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        fontWeight = FontWeight.Medium,
-                        color = if (yoga.isAuspicious) AppTheme.SuccessColor else AppTheme.WarningColor
-                    )
-                    Text(
-                        text = yoga.effects,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextSecondary,
-                        modifier = Modifier.padding(start = 12.dp)
-                    )
-                }
+private fun JyotishYogasCard(
+    title: String,
+    yogas: List<com.jyotish.sakha.ephemeris.yoga.Yoga>,
+    language: Language
+) {
+    KitCard {
+        KitCardHeader(title = title, meta = yogas.size.toString())
+        yogas.take(3).forEachIndexed { index, yoga ->
+            if (index > 0) KitInnerDivider()
+            val tone = if (yoga.isAuspicious) AppTheme.SuccessColor else AppTheme.WarningColor
+            Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
+                Text(
+                    text = yoga.sanskritName,
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = NeoVedicFontSizes.S15,
+                    lineHeight = NeoVedicFontSizes.S20,
+                    color = tone
+                )
+                // The effects paragraph used to be indented 12dp under a bullet
+                // and set at S12; it is the substance of the card.
+                KitBody(yoga.effects)
             }
         }
     }
