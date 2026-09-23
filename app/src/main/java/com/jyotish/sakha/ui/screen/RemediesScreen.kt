@@ -1586,7 +1586,6 @@ private fun getStrengthColor(strength: PlanetaryStrength): Color {
 }
 
 @Composable
-@Composable
 private fun getWeekdayForPlanet(planet: Planet): String {
     return when (planet) {
         Planet.SUN -> stringResource(com.jyotish.sakha.core.common.StringKeyRemedy.WEEKDAY_SUNDAY)

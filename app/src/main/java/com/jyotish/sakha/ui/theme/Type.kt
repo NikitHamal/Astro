@@ -206,5 +206,9 @@ object NeoVedicFontSizes {
     val S24 = 24.sp
     val S26 = 26.sp
     val S28 = 28.sp
+    val S30 = 30.sp
+    val S32 = 32.sp
+    val S34 = 34.sp
+    val S36 = 36.sp
     val S40 = 40.sp
 }
