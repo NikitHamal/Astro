@@ -1,76 +1,114 @@
-﻿package com.jyotish.sakha.ui.screen
-
-import androidx.compose.animation.*
+package com.jyotish.sakha.ui.screen
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material3.*
-import com.jyotish.sakha.ui.components.common.StatusChip
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ChildCare
+import androidx.compose.material.icons.filled.Elderly
+import androidx.compose.material.icons.filled.Face
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyDosha
-import com.jyotish.sakha.data.localization.currentLanguage
 import com.jyotish.sakha.core.common.getLocalizedName
-import com.jyotish.sakha.data.localization.stringResource
-import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.VedicChart
-import com.jyotish.sakha.ephemeris.LalKitabRemediesCalculator
-import com.jyotish.sakha.ephemeris.LalKitabAnalysis
-import com.jyotish.sakha.ephemeris.PlanetaryAffliction
-import com.jyotish.sakha.ephemeris.AfflictionType
+import com.jyotish.sakha.data.localization.currentLanguage
+import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.AfflictionSeverity
-import com.jyotish.sakha.ephemeris.KarmicDebt
-import com.jyotish.sakha.ephemeris.DebtType
-import com.jyotish.sakha.ephemeris.LalKitabRemedy
-import com.jyotish.sakha.ephemeris.RemedyCategory
-import com.jyotish.sakha.ephemeris.ColorRemedy
-import com.jyotish.sakha.ephemeris.DirectionRemedy
+import com.jyotish.sakha.ephemeris.AfflictionType
 import com.jyotish.sakha.ephemeris.AnnualRemedyEntry
+import com.jyotish.sakha.ephemeris.ColorRemedy
+import com.jyotish.sakha.ephemeris.DebtType
+import com.jyotish.sakha.ephemeris.DirectionRemedy
+import com.jyotish.sakha.ephemeris.KarmicDebt
+import com.jyotish.sakha.ephemeris.LalKitabAnalysis
+import com.jyotish.sakha.ephemeris.LalKitabRemediesCalculator
+import com.jyotish.sakha.ephemeris.LalKitabRemedy
+import com.jyotish.sakha.ephemeris.PlanetaryAffliction
+import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.KitBadge
+import com.jyotish.sakha.ui.components.common.KitBody
+import com.jyotish.sakha.ui.components.common.KitBullet
+import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.KitCardHeader
+import com.jyotish.sakha.ui.components.common.KitDataRow
+import com.jyotish.sakha.ui.components.common.KitExpandable
+import com.jyotish.sakha.ui.components.common.KitFieldLabel
+import com.jyotish.sakha.ui.components.common.KitIconBadge
+import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitMeter
+import com.jyotish.sakha.ui.components.common.KitNote
+import com.jyotish.sakha.ui.components.common.ModernPillTabRow
+import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.ScreenSpacing
+import com.jyotish.sakha.ui.components.common.SectionLabel
+import com.jyotish.sakha.ui.components.common.StatusLine
+import com.jyotish.sakha.ui.components.common.TabItem
+import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
-import com.jyotish.sakha.ui.theme.NeoVedicTypeScale
 import com.jyotish.sakha.ui.theme.AppTheme
+import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
+import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import androidx.compose.ui.text.style.TextOverflow
-
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
-
 /**
- * Lal Kitab Remedies Screen
+ * Lal Kitab Remedies.
  *
- * Comprehensive Lal Kitab remedial system display showing:
- * - Planetary afflictions per Lal Kitab principles
- * - Karmic debts (Rin) analysis
- * - Practical, everyday remedies
- * - Color therapy recommendations
- * - Direction guidance
- * - Weekly remedy schedule
+ * Redesigned around the screen kit. The old layout put a title and a severity
+ * badge in the same row, which is why "Moderate" used to break across two
+ * lines on the Saturn card; severity now sits on its own baseline under the
+ * planet name where nothing can squeeze it. The two half-width colour lists in
+ * the therapy tab were also clipping their chips — they wrap now.
  *
- * Based on: Original Lal Kitab texts, Pandit Roop Chand Joshi's interpretations
+ * Based on: original Lal Kitab texts, Pandit Roop Chand Joshi's interpretations.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -86,39 +124,31 @@ fun LalKitabRemediesScreen(
         )
         return
     }
-
     val language = currentLanguage()
     var showInfoDialog by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableIntStateOf(0) }
     var isCalculating by remember { mutableStateOf(true) }
     var analysisResult by remember { mutableStateOf<LalKitabAnalysis?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
-
     val tabs = listOf(
-        stringResource(StringKeyDosha.SCREEN_OVERVIEW),
-        stringResource(StringKeyDosha.LAL_KITAB_SCREEN_KARMIC_DEBTS),
-        stringResource(StringKeyDosha.LAL_KITAB_WEEKLY_SCHEDULE),
-        stringResource(StringKeyDosha.LAL_KITAB_COLOR_THERAPY)
+        TabItem(stringResource(StringKeyDosha.SCREEN_OVERVIEW)),
+        TabItem(stringResource(StringKeyDosha.LAL_KITAB_SCREEN_KARMIC_DEBTS)),
+        TabItem(stringResource(StringKeyDosha.LAL_KITAB_WEEKLY_SCHEDULE)),
+        TabItem(stringResource(StringKeyDosha.LAL_KITAB_COLOR_THERAPY))
     )
-
-    // Calculate analysis
     LaunchedEffect(chart, language) {
-        if (chart != null) {
-            isCalculating = true
-            errorMessage = null
-            try {
-                val result = withContext(Dispatchers.Default) {
-                    LalKitabRemediesCalculator.analyzeLalKitab(chart, language)
-                }
-                analysisResult = result
-            } catch (e: Exception) {
-                errorMessage = e.message
-            } finally {
-                isCalculating = false
+        isCalculating = true
+        errorMessage = null
+        try {
+            analysisResult = withContext(Dispatchers.Default) {
+                LalKitabRemediesCalculator.analyzeLalKitab(chart, language)
             }
+        } catch (e: Exception) {
+            errorMessage = e.message
+        } finally {
+            isCalculating = false
         }
     }
-
     Scaffold(
         topBar = {
             NeoVedicPageHeader(
@@ -138,99 +168,74 @@ fun LalKitabRemediesScreen(
         },
         containerColor = AppTheme.ScreenBackground
     ) { paddingValues ->
+        val analysis = analysisResult
         when {
-            isCalculating -> LoadingContent(paddingValues)
-            analysisResult == null -> ErrorContent(
+            isCalculating -> LalKitabLoading(paddingValues)
+            analysis == null -> LalKitabError(
                 paddingValues = paddingValues,
                 message = errorMessage ?: stringResource(StringKeyDosha.SCREEN_ERROR_CALCULATION)
             )
-            else -> {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                ) {
-                    // Tab Row
-                    TabSelector(
-                        tabs = tabs,
-                        selectedIndex = selectedTab,
-                        onTabSelected = { selectedTab = it }
-                    )
-
-                    // Content based on selected tab
-                    when (selectedTab) {
-                        0 -> OverviewTab(analysisResult!!, language)
-                        1 -> KarmicDebtsTab(analysisResult!!, language)
-                        2 -> WeeklyScheduleTab(analysisResult!!, language)
-                        3 -> ColorDirectionTab(analysisResult!!, language)
-                    }
+            else -> Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+            ) {
+                ModernPillTabRow(
+                    tabs = tabs,
+                    selectedIndex = selectedTab,
+                    onTabSelected = { selectedTab = it }
+                )
+                when (selectedTab) {
+                    0 -> LalKitabOverview(analysis, language)
+                    1 -> LalKitabKarmicDebts(analysis, language)
+                    2 -> LalKitabSchedule(analysis, language)
+                    else -> LalKitabColorAndDirection(analysis, language)
                 }
             }
         }
     }
-
-    // Info Dialog
     if (showInfoDialog) {
         AlertDialog(
             onDismissRequest = { showInfoDialog = false },
+            containerColor = AppTheme.CardBackground,
             title = {
                 Text(
-                    stringResource(StringKeyDosha.LAL_KITAB_SCREEN_ABOUT),
-                    fontWeight = FontWeight.Bold,
-                    color = AppTheme.TextPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    text = stringResource(StringKeyDosha.LAL_KITAB_SCREEN_ABOUT),
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = NeoVedicFontSizes.S18,
+                    lineHeight = NeoVedicFontSizes.S24,
+                    color = AppTheme.TextPrimary
                 )
             },
             text = {
-                Column {
-                    Text(
-                        stringResource(StringKeyDosha.LAL_KITAB_SCREEN_ABOUT_DESC),
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 22.sp
+                Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)) {
+                    KitBody(stringResource(StringKeyDosha.LAL_KITAB_SCREEN_ABOUT_DESC))
+                    KitNote(
+                        text = stringResource(StringKeyDosha.LAL_KITAB_NOTE_DISTINCT),
+                        icon = Icons.Outlined.Info,
+                        tone = AppTheme.InfoColor
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Surface(
-                        color = AppTheme.InfoColor.copy(alpha = 0.1f),
-                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.Top
-                        ) {
-                            Icon(
-                                Icons.Outlined.Info,
-                                contentDescription = null,
-                                tint = AppTheme.InfoColor,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                stringResource(StringKeyDosha.LAL_KITAB_NOTE_DISTINCT),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = AppTheme.InfoColor,
-                                lineHeight = 16.sp
-                            )
-                        }
-                    }
                 }
             },
             confirmButton = {
                 TextButton(onClick = { showInfoDialog = false }) {
                     Text(
-                        stringResource(StringKey.BTN_CLOSE),
+                        text = stringResource(StringKey.BTN_CLOSE),
+                        fontFamily = SpaceGroteskFamily,
+                        fontWeight = FontWeight.Medium,
                         color = AppTheme.AccentPrimary
                     )
                 }
-            },
-            containerColor = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+            }
         )
     }
 }
-
+/* ----------------------------------------------------------------------- */
+/* States                                                                  */
+/* ----------------------------------------------------------------------- */
 @Composable
-private fun LoadingContent(paddingValues: PaddingValues) {
+private fun LalKitabLoading(paddingValues: PaddingValues) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -240,171 +245,119 @@ private fun LoadingContent(paddingValues: PaddingValues) {
         CalculatingState(label = stringResource(StringKeyDosha.SCREEN_CALCULATING))
     }
 }
-
 @Composable
-private fun ErrorContent(paddingValues: PaddingValues, message: String) {
+private fun LalKitabError(paddingValues: PaddingValues, message: String) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(paddingValues),
+            .padding(paddingValues)
+            .padding(horizontal = 32.dp),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
+        ) {
             Icon(
                 Icons.Outlined.ErrorOutline,
                 contentDescription = null,
                 tint = AppTheme.ErrorColor,
-                modifier = Modifier.size(48.dp)
+                modifier = Modifier.size(44.dp)
             )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(message, color = AppTheme.TextMuted)
-        }
-    }
-}
-
-@Composable
-private fun TabSelector(
-    tabs: List<String>,
-    selectedIndex: Int,
-    onTabSelected: (Int) -> Unit
-) {
-    LazyRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        items(tabs.size) { index ->
-            com.jyotish.sakha.ui.components.common.NeoVedicChoicePill(
-                selected = selectedIndex == index,
-                onClick = { onTabSelected(index) },
-                label = {
-                    Text(
-                        tabs[index],
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = if (selectedIndex == index) FontWeight.SemiBold else FontWeight.Normal
-                    )
-                },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = AppTheme.AccentPrimary.copy(alpha = 0.2f),
-                    selectedLabelColor = AppTheme.AccentPrimary,
-                    containerColor = AppTheme.CardBackground,
-                    labelColor = AppTheme.TextSecondary
-                )
+            Text(
+                text = message,
+                fontFamily = SpaceGroteskFamily,
+                fontSize = NeoVedicFontSizes.S14,
+                lineHeight = NeoVedicFontSizes.S22,
+                color = AppTheme.TextMuted,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
         }
     }
 }
-
+/* ----------------------------------------------------------------------- */
+/* Overview                                                                */
+/* ----------------------------------------------------------------------- */
 @Composable
-private fun OverviewTab(analysis: LalKitabAnalysis, language: Language) {
+private fun LalKitabOverview(analysis: LalKitabAnalysis, language: Language) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
-        // System Note Banner
-        item {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.InfoColor.copy(alpha = 0.1f),
-                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.InfoColor.copy(alpha = 0.2f)),
-                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Icon(
-                        Icons.Outlined.MenuBook,
-                        contentDescription = null,
-                        tint = AppTheme.InfoColor,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        analysis.systemNote,
-                        style = NeoVedicTypeScale.BodyCompact,
-                        color = AppTheme.TextSecondary
-                    )
+        item(key = "system_note") {
+            KitNote(
+                text = analysis.systemNote,
+                icon = Icons.Outlined.MenuBook,
+                tone = AppTheme.InfoColor
+            )
+        }
+        val afflictions = analysis.planetaryAfflictions.take(5)
+        if (afflictions.isNotEmpty()) {
+            item(key = "afflictions_label") {
+                SectionLabel(
+                    title = stringResource(StringKeyDosha.LAL_KITAB_SCREEN_PLANETARY_AFFLICTIONS),
+                    count = analysis.planetaryAfflictions.size,
+                    accent = AppTheme.WarningColor
+                )
+            }
+            items(afflictions, key = { "affliction_${it.planet.name}_${it.house}" }) { affliction ->
+                AfflictionCard(affliction, language)
+            }
+        }
+        val remedies = analysis.remedies.take(5)
+        if (remedies.isNotEmpty()) {
+            item(key = "remedies_label") {
+                SectionLabel(
+                    title = stringResource(StringKeyDosha.LAL_KITAB_RECOMMENDED_REMEDIES),
+                    count = analysis.remedies.size,
+                    accent = AppTheme.SuccessColor
+                )
+            }
+            items(remedies) { remedy ->
+                RemedyCard(remedy)
+            }
+        }
+        item(key = "general_label") {
+            SectionLabel(
+                title = stringResource(StringKeyDosha.LAL_KITAB_GENERAL_PRINCIPLES),
+                accent = AppTheme.AccentGold
+            )
+        }
+        item(key = "general_body") {
+            KitCard {
+                analysis.generalRecommendations.forEach { line ->
+                    KitBullet(text = line, markerColor = AppTheme.AccentGold)
                 }
             }
         }
-
-        // Planetary Afflictions Summary
-        if (analysis.planetaryAfflictions.isNotEmpty()) {
-            item {
-                SectionHeader(
-                    title = stringResource(StringKeyDosha.LAL_KITAB_SCREEN_PLANETARY_AFFLICTIONS),
-                    icon = Icons.Filled.Warning,
-                    tint = AppTheme.WarningColor
-                )
-            }
-
-            items(analysis.planetaryAfflictions.take(5)) { affliction ->
-                PlanetaryAfflictionCard(affliction, language)
-            }
-        }
-
-        // Top Remedies
-        if (analysis.remedies.isNotEmpty()) {
-            item {
-                SectionHeader(
-                    title = stringResource(StringKeyDosha.LAL_KITAB_RECOMMENDED_REMEDIES),
-                    icon = Icons.Filled.Healing,
-                    tint = AppTheme.SuccessColor
-                )
-            }
-
-            items(analysis.remedies.take(5)) { remedy ->
-                RemedyCard(remedy, language)
-            }
-        }
-
-        // General Recommendations
-        item {
-            GeneralRecommendationsCard(analysis.generalRecommendations)
-        }
     }
 }
-
 @Composable
-private fun SectionHeader(title: String, icon: ImageVector, tint: Color) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            tint = tint,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-            title,
-            style = NeoVedicTypeScale.SectionTitle.copy(
-                fontFamily = CinzelDecorativeFamily,
-                fontWeight = FontWeight.SemiBold
-            ),
-            color = AppTheme.TextPrimary
-        )
-    }
-}
-
-@Composable
-private fun PlanetaryAfflictionCard(affliction: PlanetaryAffliction, language: Language) {
+private fun AfflictionCard(affliction: PlanetaryAffliction, language: Language) {
     var expanded by remember { mutableStateOf(false) }
-
     val severityColor = when (affliction.severity) {
         AfflictionSeverity.SEVERE -> AppTheme.ErrorColor
         AfflictionSeverity.MODERATE -> AppTheme.WarningColor
         AfflictionSeverity.MILD -> AppTheme.AccentGold
         AfflictionSeverity.MINIMAL -> AppTheme.TextMuted
     }
-
+    // Localized, sentence-case severity. The old card printed the raw enum
+    // name, so English readers saw "MODERATE" and Nepali readers saw it too.
+    val severityLabel = stringResource(
+        when (affliction.severity) {
+            AfflictionSeverity.SEVERE -> StringKeyDosha.LAL_KITAB_SEVERITY_SEVERE
+            AfflictionSeverity.MODERATE -> StringKeyDosha.LAL_KITAB_SEVERITY_MODERATE
+            AfflictionSeverity.MILD -> StringKeyDosha.LAL_KITAB_SEVERITY_MILD
+            AfflictionSeverity.MINIMAL -> StringKeyDosha.LAL_KITAB_SEVERITY_MINIMAL
+        }
+    )
+    val severityFraction = when (affliction.severity) {
+        AfflictionSeverity.SEVERE -> 1f
+        AfflictionSeverity.MODERATE -> 0.68f
+        AfflictionSeverity.MILD -> 0.4f
+        AfflictionSeverity.MINIMAL -> 0.18f
+    }
     val afflictionTypeName = when (affliction.afflictionType) {
         AfflictionType.PITRU_DOSH -> stringResource(StringKeyDosha.LAL_KITAB_DEBT_PITRU)
         AfflictionType.MATRU_RIN -> stringResource(StringKeyDosha.LAL_KITAB_DEBT_MATRU)
@@ -414,893 +367,495 @@ private fun PlanetaryAfflictionCard(affliction: PlanetaryAffliction, language: L
         AfflictionType.SHANI_PEEDA -> stringResource(StringKeyDosha.LAL_KITAB_AFFLICTION_SHANI)
         AfflictionType.NONE -> stringResource(StringKeyDosha.LAL_KITAB_AFFLICTION_GENERAL)
     }
-
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { expanded = !expanded },
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(AppTheme.getPlanetColor(affliction.planet).copy(alpha = 0.2f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            affliction.planet.displayName.take(2),
-                            style = NeoVedicTypeScale.DataValue,
-                            fontWeight = FontWeight.Bold,
-                            color = AppTheme.getPlanetColor(affliction.planet)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            affliction.planet.getLocalizedName(language),
-                            style = NeoVedicTypeScale.CardTitle,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            "House ${affliction.house} \u2022 $afflictionTypeName",
-                            style = NeoVedicTypeScale.DataLabel,
-                            color = AppTheme.TextMuted,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                StatusChip(text = affliction.severity.name, color = severityColor)
-            }
-
-            AnimatedVisibility(visible = expanded) {
-                Column(modifier = Modifier.padding(top = 12.dp)) {
-                    HorizontalDivider(color = AppTheme.DividerColor)
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    if (affliction.effects.isNotEmpty()) {
-                        Text(
-                            stringResource(StringKeyDosha.EFFECTS_LABEL),
-                            style = NeoVedicTypeScale.DataLabel,
-                            fontWeight = FontWeight.Medium,
-                            color = AppTheme.TextPrimary
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        affliction.effects.forEach { effect ->
-                            Row(
-                                modifier = Modifier.padding(vertical = 2.dp),
-                                verticalAlignment = Alignment.Top
-                            ) {
-                                Text("\u2022", color = AppTheme.TextMuted, fontSize = 12.sp)
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    effect,
-                                    style = NeoVedicTypeScale.BodyCompact,
-                                    color = AppTheme.TextSecondary
-                                )
-                            }
-                        }
-                    }
-
-                    if (affliction.remedies.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            stringResource(StringKeyDosha.LAL_KITAB_SECTION_REMEDIES),
-                            style = NeoVedicTypeScale.DataLabel,
-                            fontWeight = FontWeight.Medium,
-                            color = AppTheme.SuccessColor
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        affliction.remedies.forEach { remedy ->
-                            Row(
-                                modifier = Modifier.padding(vertical = 2.dp),
-                                verticalAlignment = Alignment.Top
-                            ) {
-                                Icon(
-                                    Icons.Filled.Check,
-                                    contentDescription = null,
-                                    tint = AppTheme.SuccessColor,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    remedy,
-                                    style = NeoVedicTypeScale.BodyCompact,
-                                    color = AppTheme.TextSecondary
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun RemedyCard(remedy: LalKitabRemedy, language: Language) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.SuccessColor.copy(alpha = 0.05f),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.SuccessColor.copy(alpha = 0.2f)),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+    val houseLabel = stringResource(StringKeyDosha.HOUSE_LABEL)
+    val planetColor = AppTheme.getPlanetColor(affliction.planet)
+    KitCard(onClick = { expanded = !expanded }) {
+        KitCardHeader(
+            title = affliction.planet.getLocalizedName(language),
+            meta = "$houseLabel ${affliction.house} · $afflictionTypeName",
+            badge = {
+                KitBadge(
+                    text = affliction.planet.getLocalizedName(language).take(2),
+                    color = planetColor
+                )
+            },
+            status = { StatusLine(label = severityLabel, color = severityColor) },
+            trailing = {
                 Icon(
-                    Icons.Filled.Spa,
+                    imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
                     contentDescription = null,
-                    tint = AppTheme.SuccessColor,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    remedy.remedy,
-                    style = NeoVedicTypeScale.CardTitle,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
+                    tint = AppTheme.TextMuted,
+                    modifier = Modifier.size(22.dp)
                 )
             }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            if (remedy.method.isNotEmpty()) {
-                Text(
-                    remedy.method,
-                    style = NeoVedicTypeScale.BodyCompact,
-                    color = AppTheme.TextSecondary
+        )
+        KitMeter(fraction = severityFraction, color = severityColor)
+        KitExpandable(expanded = expanded) {
+            KitInnerDivider()
+            if (affliction.effects.isNotEmpty()) {
+                KitFieldLabel(
+                    text = stringResource(StringKeyDosha.EFFECTS_LABEL),
+                    color = AppTheme.WarningColor
                 )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                if (remedy.frequency.isNotEmpty()) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Outlined.Schedule,
-                            contentDescription = null,
-                            tint = AppTheme.TextMuted,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            remedy.frequency,
-                            style = NeoVedicTypeScale.ChipLabel.copy(fontFamily = SpaceGroteskFamily),
-                            color = AppTheme.TextMuted
-                        )
-                    }
-                }
-                if (remedy.effectiveness.isNotEmpty()) {
-                    Surface(
-                        color = AppTheme.SuccessColor.copy(alpha = 0.2f),
-                        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
-                    ) {
-                        Text(
-                            remedy.effectiveness,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                            style = NeoVedicTypeScale.ChipLabel.copy(fontFamily = SpaceGroteskFamily),
-                            color = AppTheme.SuccessColor,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                    }
+                affliction.effects.forEach { effect ->
+                    KitBullet(text = effect, markerColor = AppTheme.WarningColor)
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun GeneralRecommendationsCard(recommendations: List<String>) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Filled.Lightbulb,
-                    contentDescription = null,
-                    tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(24.dp)
+            if (affliction.remedies.isNotEmpty()) {
+                KitFieldLabel(
+                    text = stringResource(StringKeyDosha.LAL_KITAB_SECTION_REMEDIES),
+                    color = AppTheme.SuccessColor
                 )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    stringResource(StringKeyDosha.LAL_KITAB_GENERAL_PRINCIPLES),
-                    style = NeoVedicTypeScale.SectionTitle.copy(
-                        fontFamily = CinzelDecorativeFamily,
-                        fontWeight = FontWeight.Bold
-                    ),
-                    color = AppTheme.TextPrimary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            recommendations.forEach { rec ->
-                Row(
-                    modifier = Modifier.padding(vertical = 4.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Text("\u2022", color = AppTheme.AccentGold, fontSize = 14.sp)
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        rec,
-                        style = NeoVedicTypeScale.BodyCompact,
-                        color = AppTheme.TextSecondary
+                affliction.remedies.forEach { remedy ->
+                    KitBullet(
+                        text = remedy,
+                        icon = Icons.Filled.Check,
+                        markerColor = AppTheme.SuccessColor
                     )
                 }
             }
         }
     }
 }
-
 @Composable
-private fun KarmicDebtsTab(analysis: LalKitabAnalysis, language: Language) {
+private fun RemedyCard(remedy: LalKitabRemedy) {
+    KitCard(
+        background = AppTheme.SuccessColor.copy(alpha = 0.04f),
+        border = AppTheme.SuccessColor.copy(alpha = 0.20f)
+    ) {
+        // The remedy sentence is the title here, so it gets the full card width
+        // as a wrapping headline rather than sitting beside an icon.
+        Text(
+            text = remedy.remedy,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = NeoVedicFontSizes.S16,
+            lineHeight = NeoVedicFontSizes.S24,
+            color = AppTheme.TextPrimary
+        )
+        if (remedy.method.isNotBlank()) {
+            KitBody(remedy.method)
+        }
+        if (remedy.frequency.isNotBlank() || remedy.effectiveness.isNotBlank() || remedy.duration.isNotBlank()) {
+            KitInnerDivider()
+            Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+                if (remedy.frequency.isNotBlank()) {
+                    KitDataRow(
+                        label = stringResource(StringKeyDosha.LAL_KITAB_REMEDY_FREQUENCY),
+                        value = remedy.frequency
+                    )
+                }
+                if (remedy.duration.isNotBlank()) {
+                    KitDataRow(
+                        label = stringResource(StringKeyDosha.LAL_KITAB_REMEDY_DURATION),
+                        value = remedy.duration
+                    )
+                }
+                if (remedy.effectiveness.isNotBlank()) {
+                    KitDataRow(
+                        label = stringResource(StringKeyDosha.LAL_KITAB_REMEDY_EFFECTIVENESS),
+                        value = remedy.effectiveness,
+                        valueColor = AppTheme.SuccessColor
+                    )
+                }
+            }
+        }
+    }
+}
+/* ----------------------------------------------------------------------- */
+/* Karmic debts                                                            */
+/* ----------------------------------------------------------------------- */
+@Composable
+private fun LalKitabKarmicDebts(analysis: LalKitabAnalysis, language: Language) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
-        // Introduction Card
-        item {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.AccentPrimary.copy(alpha = 0.08f),
-                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.AccentPrimary.copy(alpha = 0.2f)),
-                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        item(key = "rin_intro") {
+            KitCard(
+                background = AppTheme.AccentPrimary.copy(alpha = 0.06f),
+                border = AppTheme.AccentPrimary.copy(alpha = 0.20f)
             ) {
-                Column(modifier = Modifier.padding(20.dp)) {
-                    Text(
-                        stringResource(StringKeyDosha.LAL_KITAB_RIN_TITLE),
-                        style = NeoVedicTypeScale.SectionTitle.copy(
-                            fontFamily = CinzelDecorativeFamily,
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = AppTheme.TextPrimary
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        stringResource(StringKeyDosha.LAL_KITAB_RIN_DESC),
-                        style = NeoVedicTypeScale.BodyCompact,
-                        color = AppTheme.TextSecondary
-                    )
-                }
+                Text(
+                    text = stringResource(StringKeyDosha.LAL_KITAB_RIN_TITLE),
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = NeoVedicFontSizes.S17,
+                    lineHeight = NeoVedicFontSizes.S24,
+                    color = AppTheme.TextPrimary
+                )
+                KitBody(stringResource(StringKeyDosha.LAL_KITAB_RIN_DESC))
             }
         }
-
-        // Karmic Debts List
         if (analysis.karmicDebts.isNotEmpty()) {
-            items(analysis.karmicDebts) { debt ->
-                KarmicDebtCard(debt, language)
+            item(key = "debts_label") {
+                SectionLabel(
+                    title = stringResource(StringKeyDosha.LAL_KITAB_SCREEN_KARMIC_DEBTS),
+                    count = analysis.karmicDebts.size,
+                    accent = AppTheme.AccentGold
+                )
+            }
+            items(analysis.karmicDebts, key = { "debt_${it.type.name}" }) { debt ->
+                KarmicDebtCard(debt)
             }
         } else {
-            item {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    color = AppTheme.SuccessColor.copy(alpha = 0.1f),
-                    border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.SuccessColor.copy(alpha = 0.2f)),
-                    shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+            item(key = "debts_none") {
+                KitCard(
+                    background = AppTheme.SuccessColor.copy(alpha = 0.06f),
+                    border = AppTheme.SuccessColor.copy(alpha = 0.20f)
                 ) {
-                    Row(
-                        modifier = Modifier.padding(20.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            Icons.Filled.CheckCircle,
-                            contentDescription = null,
-                            tint = AppTheme.SuccessColor,
-                            modifier = Modifier.size(32.dp)
-                        )
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column {
-                            Text(
-                                stringResource(StringKeyDosha.LAL_KITAB_RIN_NONE_TITLE),
-                                style = NeoVedicTypeScale.CardTitle,
-                                fontWeight = FontWeight.SemiBold,
-                                color = AppTheme.TextPrimary
-                            )
-                            Text(
-                                stringResource(StringKeyDosha.LAL_KITAB_RIN_NONE_DESC),
-                                style = NeoVedicTypeScale.BodyCompact,
-                                color = AppTheme.TextMuted
+                    KitCardHeader(
+                        title = stringResource(StringKeyDosha.LAL_KITAB_RIN_NONE_TITLE),
+                        meta = stringResource(StringKeyDosha.LAL_KITAB_RIN_NONE_DESC),
+                        badge = {
+                            KitIconBadge(
+                                icon = Icons.Outlined.CheckCircle,
+                                color = AppTheme.SuccessColor
                             )
                         }
-                    }
-                }
-            }
-        }
-
-        // Debt Types Reference
-        item {
-            DebtTypesReferenceCard()
-        }
-    }
-}
-
-@Composable
-private fun KarmicDebtCard(debt: KarmicDebt, language: Language) {
-    var expanded by remember { mutableStateOf(false) }
-
-    val (icon, color, title) = when (debt.type) {
-        DebtType.PITRU_RIN -> Triple(Icons.Filled.Elderly, AppTheme.AccentGold, stringResource(StringKeyDosha.LAL_KITAB_DEBT_PITRU))
-        DebtType.MATRU_RIN -> Triple(Icons.Filled.Face, AppTheme.AccentTeal, stringResource(StringKeyDosha.LAL_KITAB_DEBT_MATRU))
-        DebtType.STRI_RIN -> Triple(Icons.Filled.Favorite, AppTheme.ErrorColor.copy(alpha = 0.8f), stringResource(StringKeyDosha.LAL_KITAB_DEBT_STRI))
-        DebtType.KANYA_RIN -> Triple(Icons.Filled.ChildCare, AppTheme.AccentPrimary, stringResource(StringKeyDosha.LAL_KITAB_DEBT_KANYA))
-    }
-
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { expanded = !expanded },
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(color.copy(alpha = 0.2f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            icon,
-                            contentDescription = null,
-                            tint = color,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            title,
-                            style = NeoVedicTypeScale.CardTitle,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            debt.description,
-                            style = NeoVedicTypeScale.BodyCompact,
-                            color = AppTheme.TextMuted,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                Icon(
-                    if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                    contentDescription = null,
-                    tint = AppTheme.TextMuted
-                )
-            }
-
-            AnimatedVisibility(visible = expanded) {
-                Column(modifier = Modifier.padding(top = 12.dp)) {
-                    HorizontalDivider(color = AppTheme.DividerColor)
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    if (debt.indicators.isNotEmpty()) {
-                        Text(
-                            stringResource(StringKeyDosha.LAL_KITAB_INDICATORS),
-                            style = NeoVedicTypeScale.DataLabel,
-                            fontWeight = FontWeight.Medium,
-                            color = AppTheme.TextPrimary
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        debt.indicators.forEach { indicator ->
-                            Row(
-                                modifier = Modifier.padding(vertical = 2.dp),
-                                verticalAlignment = Alignment.Top
-                            ) {
-                                Icon(
-                                    Icons.Outlined.Info,
-                                    contentDescription = null,
-                                    tint = AppTheme.InfoColor,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    indicator,
-                                    style = NeoVedicTypeScale.BodyCompact,
-                                    color = AppTheme.TextSecondary
-                                )
-                            }
-                        }
-                    }
-
-                    if (debt.effects.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            stringResource(StringKeyDosha.EFFECTS_LABEL),
-                            style = NeoVedicTypeScale.DataLabel,
-                            fontWeight = FontWeight.Medium,
-                            color = AppTheme.WarningColor
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        debt.effects.forEach { effect ->
-                            Row(
-                                modifier = Modifier.padding(vertical = 2.dp),
-                                verticalAlignment = Alignment.Top
-                            ) {
-                                Text("\u2022", color = AppTheme.WarningColor, fontSize = 12.sp)
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    effect,
-                                    style = NeoVedicTypeScale.BodyCompact,
-                                    color = AppTheme.TextSecondary
-                                )
-                            }
-                        }
-                    }
-
-                    if (debt.remedies.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            stringResource(StringKeyDosha.LAL_KITAB_REMEDIES_LABEL),
-                            style = NeoVedicTypeScale.DataLabel,
-                            fontWeight = FontWeight.Medium,
-                            color = AppTheme.SuccessColor
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        debt.remedies.forEach { remedy ->
-                            Row(
-                                modifier = Modifier.padding(vertical = 2.dp),
-                                verticalAlignment = Alignment.Top
-                            ) {
-                                Icon(
-                                    Icons.Filled.Check,
-                                    contentDescription = null,
-                                    tint = AppTheme.SuccessColor,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    remedy,
-                                    style = NeoVedicTypeScale.BodyCompact,
-                                    color = AppTheme.TextSecondary
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DebtTypesReferenceCard() {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Text(
-                stringResource(StringKeyDosha.LAL_KITAB_TYPES_TITLE),
-                style = NeoVedicTypeScale.SectionTitle.copy(
-                    fontFamily = CinzelDecorativeFamily,
-                    fontWeight = FontWeight.Bold
-                ),
-                color = AppTheme.TextPrimary
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            val debtTypes = listOf(
-                Triple(stringResource(StringKeyDosha.LAL_KITAB_DEBT_PITRU), stringResource(StringKeyDosha.LAL_KITAB_DESC_PITRU), AppTheme.AccentGold),
-                Triple(stringResource(StringKeyDosha.LAL_KITAB_DEBT_MATRU), stringResource(StringKeyDosha.LAL_KITAB_DESC_MATRU), AppTheme.AccentTeal),
-                Triple(stringResource(StringKeyDosha.LAL_KITAB_DEBT_STRI), stringResource(StringKeyDosha.LAL_KITAB_DESC_STRI), AppTheme.ErrorColor.copy(alpha = 0.8f)),
-                Triple(stringResource(StringKeyDosha.LAL_KITAB_DEBT_SELF), stringResource(StringKeyDosha.LAL_KITAB_DESC_SELF), AppTheme.AccentPrimary)
-            )
-
-            debtTypes.forEach { (name, desc, color) ->
-                Row(
-                    modifier = Modifier.padding(vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .clip(CircleShape)
-                            .background(color)
                     )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            name,
-                            style = NeoVedicTypeScale.BodyCompact,
-                            fontWeight = FontWeight.Medium,
-                            color = AppTheme.TextPrimary
-                        )
-                        Text(
-                            desc,
-                            style = NeoVedicTypeScale.ChipLabel.copy(fontFamily = SpaceGroteskFamily),
-                            color = AppTheme.TextMuted
-                        )
-                    }
+                }
+            }
+        }
+        item(key = "debt_types_label") {
+            SectionLabel(title = stringResource(StringKeyDosha.LAL_KITAB_TYPES_TITLE))
+        }
+        item(key = "debt_types") {
+            DebtTypesReference()
+        }
+    }
+}
+@Composable
+private fun KarmicDebtCard(debt: KarmicDebt) {
+    var expanded by remember { mutableStateOf(false) }
+    val icon: ImageVector
+    val color: Color
+    val title: String
+    when (debt.type) {
+        DebtType.PITRU_RIN -> {
+            icon = Icons.Filled.Elderly
+            color = AppTheme.AccentGold
+            title = stringResource(StringKeyDosha.LAL_KITAB_DEBT_PITRU)
+        }
+        DebtType.MATRU_RIN -> {
+            icon = Icons.Filled.Face
+            color = AppTheme.AccentTeal
+            title = stringResource(StringKeyDosha.LAL_KITAB_DEBT_MATRU)
+        }
+        DebtType.STRI_RIN -> {
+            icon = Icons.Filled.Favorite
+            color = AppTheme.ErrorColor
+            title = stringResource(StringKeyDosha.LAL_KITAB_DEBT_STRI)
+        }
+        DebtType.KANYA_RIN -> {
+            icon = Icons.Filled.ChildCare
+            color = AppTheme.AccentPrimary
+            title = stringResource(StringKeyDosha.LAL_KITAB_DEBT_KANYA)
+        }
+    }
+    KitCard(onClick = { expanded = !expanded }) {
+        KitCardHeader(
+            title = title,
+            // The description used to be clamped to two lines beside a chevron.
+            // It is the card's whole point, so it wraps freely now.
+            meta = debt.description,
+            badge = { KitIconBadge(icon = icon, color = color) },
+            trailing = {
+                Icon(
+                    imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                    contentDescription = null,
+                    tint = AppTheme.TextMuted,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+        )
+        KitExpandable(expanded = expanded) {
+            KitInnerDivider()
+            if (debt.indicators.isNotEmpty()) {
+                KitFieldLabel(text = stringResource(StringKeyDosha.LAL_KITAB_INDICATORS))
+                debt.indicators.forEach { indicator ->
+                    KitBullet(
+                        text = indicator,
+                        icon = Icons.Outlined.Info,
+                        markerColor = AppTheme.InfoColor
+                    )
+                }
+            }
+            if (debt.effects.isNotEmpty()) {
+                KitFieldLabel(
+                    text = stringResource(StringKeyDosha.EFFECTS_LABEL),
+                    color = AppTheme.WarningColor
+                )
+                debt.effects.forEach { effect ->
+                    KitBullet(text = effect, markerColor = AppTheme.WarningColor)
+                }
+            }
+            if (debt.remedies.isNotEmpty()) {
+                KitFieldLabel(
+                    text = stringResource(StringKeyDosha.LAL_KITAB_REMEDIES_LABEL),
+                    color = AppTheme.SuccessColor
+                )
+                debt.remedies.forEach { remedy ->
+                    KitBullet(
+                        text = remedy,
+                        icon = Icons.Filled.Check,
+                        markerColor = AppTheme.SuccessColor
+                    )
                 }
             }
         }
     }
 }
-
 @Composable
-private fun WeeklyScheduleTab(analysis: LalKitabAnalysis, language: Language) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item {
-            Text(
-                stringResource(StringKeyDosha.LAL_KITAB_WEEKLY_SCHEDULE),
-                style = NeoVedicTypeScale.SectionTitle.copy(
-                    fontFamily = CinzelDecorativeFamily,
-                    fontWeight = FontWeight.Bold
-                ),
-                color = AppTheme.TextPrimary,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-            Text(
-                stringResource(StringKeyDosha.LAL_KITAB_DAILY_REMEDIES_DESC),
-                style = NeoVedicTypeScale.BodyCompact,
-                color = AppTheme.TextMuted,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-        }
-
-        items(analysis.annualCalendar) { entry ->
-            WeeklyRemedyCard(entry, language)
-        }
-    }
-}
-
-@Composable
-private fun WeeklyRemedyCard(entry: AnnualRemedyEntry, language: Language) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.Top
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .background(AppTheme.getPlanetColor(entry.planet).copy(alpha = 0.2f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    entry.day.take(3),
-                    style = NeoVedicTypeScale.DataValue,
-                    fontWeight = FontWeight.Bold,
-                    color = AppTheme.getPlanetColor(entry.planet)
+private fun DebtTypesReference() {
+    val debtTypes = listOf(
+        Triple(
+            stringResource(StringKeyDosha.LAL_KITAB_DEBT_PITRU),
+            stringResource(StringKeyDosha.LAL_KITAB_DESC_PITRU),
+            AppTheme.AccentGold
+        ),
+        Triple(
+            stringResource(StringKeyDosha.LAL_KITAB_DEBT_MATRU),
+            stringResource(StringKeyDosha.LAL_KITAB_DESC_MATRU),
+            AppTheme.AccentTeal
+        ),
+        Triple(
+            stringResource(StringKeyDosha.LAL_KITAB_DEBT_STRI),
+            stringResource(StringKeyDosha.LAL_KITAB_DESC_STRI),
+            AppTheme.ErrorColor
+        ),
+        Triple(
+            stringResource(StringKeyDosha.LAL_KITAB_DEBT_SELF),
+            stringResource(StringKeyDosha.LAL_KITAB_DESC_SELF),
+            AppTheme.AccentPrimary
+        )
+    )
+    KitCard {
+        debtTypes.forEachIndexed { index, (name, description, color) ->
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                Box(
+                    modifier = Modifier
+                        .padding(top = 6.dp)
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(color)
                 )
-            }
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(entry.day, modifier = Modifier.weight(1f, fill = false),
-                        style = NeoVedicTypeScale.CardTitle,
+                Spacer(modifier = Modifier.width(12.dp))
+                // Previously this Column had no weight, so a long description
+                // overran the card edge instead of wrapping inside it.
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = name,
+                        fontFamily = SpaceGroteskFamily,
                         fontWeight = FontWeight.SemiBold,
+                        fontSize = NeoVedicFontSizes.S14,
+                        lineHeight = NeoVedicFontSizes.S20,
                         color = AppTheme.TextPrimary
                     )
-                    Surface(
-                        color = AppTheme.getPlanetColor(entry.planet).copy(alpha = 0.2f),
-                        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
-                    ) {
-                        Text(
-                            entry.planet.getLocalizedName(language),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            style = NeoVedicTypeScale.ChipLabel.copy(
-                                fontFamily = SpaceGroteskFamily,
-                                fontWeight = FontWeight.Medium
-                            ),
-                            color = AppTheme.getPlanetColor(entry.planet),
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                    }
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = description,
+                        fontFamily = SpaceGroteskFamily,
+                        fontSize = NeoVedicFontSizes.S13,
+                        lineHeight = NeoVedicFontSizes.S19,
+                        color = AppTheme.TextMuted
+                    )
                 }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                entry.remedies.forEach { remedy ->
-                    Row(
-                        modifier = Modifier.padding(vertical = 2.dp),
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Icon(
-                            Icons.Filled.Circle,
-                            contentDescription = null,
-                            tint = AppTheme.getPlanetColor(entry.planet),
-                            modifier = Modifier.size(6.dp).padding(top = 6.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    remedy,
-                                    style = NeoVedicTypeScale.BodyCompact,
-                                    color = AppTheme.TextSecondary
-                                )
-                    }
-                }
+            }
+            if (index != debtTypes.lastIndex) {
+                KitInnerDivider()
             }
         }
     }
 }
-
+/* ----------------------------------------------------------------------- */
+/* Weekly schedule                                                         */
+/* ----------------------------------------------------------------------- */
 @Composable
-private fun ColorDirectionTab(analysis: LalKitabAnalysis, language: Language) {
+private fun LalKitabSchedule(analysis: LalKitabAnalysis, language: Language) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
-        // Color Remedies Section
-        item {
-            SectionHeader(
-                title = stringResource(StringKeyDosha.LAL_KITAB_COLOR_THERAPY),
-                icon = Icons.Filled.Palette,
-                tint = AppTheme.AccentPrimary
+        item(key = "schedule_intro") {
+            KitNote(text = stringResource(StringKeyDosha.LAL_KITAB_DAILY_REMEDIES_DESC))
+        }
+        item(key = "schedule_label") {
+            SectionLabel(
+                title = stringResource(StringKeyDosha.LAL_KITAB_WEEKLY_SCHEDULE),
+                count = analysis.annualCalendar.size
             )
         }
-
-        items(analysis.colorRemedies) { colorRemedy ->
-            ColorRemedyCard(colorRemedy, language)
-        }
-
-        // Direction Remedies Section
-        item {
-            Spacer(modifier = Modifier.height(8.dp))
-            SectionHeader(
-                title = stringResource(StringKeyDosha.LAL_KITAB_DIRECTION_GUIDANCE),
-                icon = Icons.Filled.Explore,
-                tint = AppTheme.AccentTeal
-            )
-        }
-
-        items(analysis.directionRemedies) { dirRemedy ->
-            DirectionRemedyCard(dirRemedy, language)
+        items(analysis.annualCalendar, key = { "day_${it.day}" }) { entry ->
+            DailyRemedyCard(entry, language)
         }
     }
 }
-
+@Composable
+private fun DailyRemedyCard(entry: AnnualRemedyEntry, language: Language) {
+    val planetColor = AppTheme.getPlanetColor(entry.planet)
+    KitCard {
+        // Day and ruling planet were a title plus a right-hand chip; the chip
+        // had to be forced to one line to survive. The planet is the day's
+        // subtitle now, which is also what it actually means.
+        KitCardHeader(
+            title = entry.day,
+            meta = entry.planet.getLocalizedName(language),
+            badge = {
+                KitBadge(
+                    text = entry.day.take(3),
+                    color = planetColor,
+                    size = 46.dp
+                )
+            }
+        )
+        if (entry.remedies.isNotEmpty()) {
+            KitInnerDivider()
+            Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+                entry.remedies.forEach { remedy ->
+                    KitBullet(text = remedy, markerColor = planetColor)
+                }
+            }
+        }
+    }
+}
+/* ----------------------------------------------------------------------- */
+/* Colour and direction                                                    */
+/* ----------------------------------------------------------------------- */
+@Composable
+private fun LalKitabColorAndDirection(analysis: LalKitabAnalysis, language: Language) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
+    ) {
+        item(key = "color_label") {
+            SectionLabel(
+                title = stringResource(StringKeyDosha.LAL_KITAB_COLOR_THERAPY),
+                count = analysis.colorRemedies.size,
+                accent = AppTheme.AccentPrimary
+            )
+        }
+        items(analysis.colorRemedies, key = { "color_${it.planet.name}" }) { remedy ->
+            ColorRemedyCard(remedy, language)
+        }
+        item(key = "direction_label") {
+            SectionLabel(
+                title = stringResource(StringKeyDosha.LAL_KITAB_DIRECTION_GUIDANCE),
+                count = analysis.directionRemedies.size,
+                accent = AppTheme.AccentTeal
+            )
+        }
+        items(analysis.directionRemedies, key = { "dir_${it.planet.name}" }) { remedy ->
+            DirectionRemedyCard(remedy, language)
+        }
+    }
+}
 @Composable
 private fun ColorRemedyCard(remedy: ColorRemedy, language: Language) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(AppTheme.getPlanetColor(remedy.planet).copy(alpha = 0.2f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Filled.Palette,
-                        contentDescription = null,
-                        tint = AppTheme.getPlanetColor(remedy.planet),
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    remedy.planet.getLocalizedName(language),
-                    style = NeoVedicTypeScale.CardTitle,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
+    val planetColor = AppTheme.getPlanetColor(remedy.planet)
+    KitCard {
+        KitCardHeader(
+            title = remedy.planet.getLocalizedName(language),
+            badge = { KitIconBadge(icon = Icons.Outlined.Palette, color = planetColor, size = 40.dp) }
+        )
+        // The two colour lists used to be side-by-side LazyRows, each confined
+        // to half the card, so any name past the first was clipped off-screen.
+        // Stacked and wrapping, every swatch is reachable.
+        if (remedy.favorableColors.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+                KitFieldLabel(
+                    text = stringResource(StringKeyDosha.LAL_KITAB_FAVORABLE),
+                    color = AppTheme.SuccessColor
                 )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column {
-                    Text(
-                        stringResource(StringKeyDosha.LAL_KITAB_FAVORABLE),
-                        style = NeoVedicTypeScale.ChipLabel.copy(
-                            fontFamily = SpaceGroteskFamily,
-                            fontWeight = FontWeight.Medium
-                        ),
-                        color = AppTheme.SuccessColor
-                    )
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        items(remedy.favorableColors) { color ->
-                            Surface(
-                                color = AppTheme.SuccessColor.copy(alpha = 0.15f),
-                                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
-                            ) {
-                                Text(
-                                    color,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                    style = NeoVedicTypeScale.ChipLabel.copy(fontFamily = SpaceGroteskFamily),
-                                    color = AppTheme.TextSecondary,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        stringResource(StringKeyDosha.LAL_KITAB_AVOID),
-                        style = NeoVedicTypeScale.ChipLabel.copy(
-                            fontFamily = SpaceGroteskFamily,
-                            fontWeight = FontWeight.Medium
-                        ),
-                        color = AppTheme.ErrorColor
-                    )
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        items(remedy.avoidColors) { color ->
-                            Surface(
-                                color = AppTheme.ErrorColor.copy(alpha = 0.15f),
-                                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
-                            ) {
-                                Text(
-                                    color,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                    style = NeoVedicTypeScale.ChipLabel.copy(fontFamily = SpaceGroteskFamily),
-                                    color = AppTheme.TextSecondary,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
+                ChipFlowRow(horizontalSpacing = 6.dp, verticalSpacing = 6.dp) {
+                    remedy.favorableColors.forEach { name ->
+                        SwatchChip(name, AppTheme.SuccessColor)
                     }
                 }
             }
-
-            if (remedy.application.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    remedy.application,
-                    style = NeoVedicTypeScale.BodyCompact.copy(fontStyle = androidx.compose.ui.text.font.FontStyle.Italic),
-                    color = AppTheme.TextMuted
+        }
+        if (remedy.avoidColors.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+                KitFieldLabel(
+                    text = stringResource(StringKeyDosha.LAL_KITAB_AVOID),
+                    color = AppTheme.ErrorColor
                 )
+                ChipFlowRow(horizontalSpacing = 6.dp, verticalSpacing = 6.dp) {
+                    remedy.avoidColors.forEach { name ->
+                        SwatchChip(name, AppTheme.ErrorColor)
+                    }
+                }
             }
+        }
+        if (remedy.application.isNotBlank()) {
+            KitInnerDivider()
+            Text(
+                text = remedy.application,
+                fontFamily = SpaceGroteskFamily,
+                fontStyle = FontStyle.Italic,
+                fontSize = NeoVedicFontSizes.S13,
+                lineHeight = NeoVedicFontSizes.S20,
+                color = AppTheme.TextMuted
+            )
         }
     }
 }
-
+@Composable
+private fun SwatchChip(label: String, tone: Color) {
+    Surface(
+        color = tone.copy(alpha = 0.10f),
+        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        border = androidx.compose.foundation.BorderStroke(
+            NeoVedicTokens.HairlineWidth,
+            tone.copy(alpha = 0.28f)
+        )
+    ) {
+        Text(
+            text = label,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = NeoVedicFontSizes.S13,
+            lineHeight = NeoVedicFontSizes.S18,
+            letterSpacing = 0.sp,
+            color = AppTheme.TextPrimary,
+            maxLines = 1
+        )
+    }
+}
 @Composable
 private fun DirectionRemedyCard(remedy: DirectionRemedy, language: Language) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(AppTheme.AccentTeal.copy(alpha = 0.2f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Filled.Explore,
-                        contentDescription = null,
-                        tint = AppTheme.AccentTeal,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    remedy.planet.getLocalizedName(language),
-                    style = NeoVedicTypeScale.CardTitle,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
+    KitCard {
+        KitCardHeader(
+            title = remedy.planet.getLocalizedName(language),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.Explore,
+                    color = AppTheme.AccentTeal,
+                    size = 40.dp
                 )
             }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Filled.Check,
-                        contentDescription = null,
-                        tint = AppTheme.SuccessColor,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        remedy.favorableDirection,
-                        style = NeoVedicTypeScale.BodyCompact,
-                        color = AppTheme.SuccessColor,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Filled.Close,
-                        contentDescription = null,
-                        tint = AppTheme.ErrorColor,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        remedy.avoidDirection,
-                        style = NeoVedicTypeScale.BodyCompact,
-                        color = AppTheme.ErrorColor,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-            }
-
-            if (remedy.application.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    remedy.application,
-                    style = NeoVedicTypeScale.BodyCompact,
-                    color = AppTheme.TextMuted
-                )
-            }
+        )
+        // Stacked, not a SpaceBetween pair: "North-East" and "South-West" both
+        // fit on their own line at any width.
+        Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+            StatusLine(
+                label = remedy.favorableDirection,
+                color = AppTheme.SuccessColor,
+                detail = stringResource(StringKeyDosha.LAL_KITAB_FAVORABLE)
+            )
+            StatusLine(
+                label = remedy.avoidDirection,
+                color = AppTheme.ErrorColor,
+                detail = stringResource(StringKeyDosha.LAL_KITAB_AVOID)
+            )
+        }
+        if (remedy.application.isNotBlank()) {
+            KitInnerDivider()
+            KitBody(remedy.application, color = AppTheme.TextMuted)
         }
     }
 }
-
-
-
-
-
-
