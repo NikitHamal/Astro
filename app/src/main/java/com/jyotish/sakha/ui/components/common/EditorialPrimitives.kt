@@ -303,26 +303,26 @@ private fun BigThreeItem(
 ) {
     val language = LocalLanguage.current
     Column(modifier = modifier) {
+        // Neither line is clamped. At a third of the screen "ASCENDANT" with
+        // 1.4sp tracking does not fit on one line, and the old maxLines = 1
+        // rendered it as "ASCENDAN…" directly above the reader's rising sign.
         Text(
             text = caps(label, language),
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
             fontSize = NeoVedicFontSizes.S12,
-            letterSpacing = if (language == Language.NEPALI) 0.sp else 1.4.sp,
-            color = AppTheme.TextSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            lineHeight = NeoVedicFontSizes.S16,
+            letterSpacing = if (language == Language.NEPALI) 0.sp else 1.2.sp,
+            color = AppTheme.TextSecondary
         )
-        Spacer(modifier = Modifier.height(3.dp))
+        Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = value,
             fontFamily = CormorantGaramondFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = NeoVedicFontSizes.S18,
-            lineHeight = NeoVedicFontSizes.S22,
-            color = AppTheme.TextPrimary,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
+            fontSize = NeoVedicFontSizes.S20,
+            lineHeight = NeoVedicFontSizes.S24,
+            color = AppTheme.TextPrimary
         )
     }
 }
