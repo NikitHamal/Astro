@@ -226,6 +226,18 @@ enum class StringKeyUIExtra(override val en: String, override val ne: String) : 
     SET_OUTER_PLANET_DESC("Whether Uranus, Neptune and Pluto take part", "युरेनस, नेप्च्युन र प्लुटो सहभागी हुने कि नहुने"),
     SET_ENGINE_NOTE("Positions come from the Swiss Ephemeris, computed on the device. Nothing you enter leaves the phone.", "ग्रहस्थिति स्विस इफेमेरिसबाट यही यन्त्रमा गणना हुन्छ। तपाईंले हालेको कुनै पनि विवरण फोनबाट बाहिर जाँदैन।"),
     SET_APP_NAME("JyotishSakha", "ज्योतिषसखा"),
+    // Avastha — hand-redesigned screen
+    AVS_EFFECTIVE_STRENGTH("Effective strength", "प्रभावकारी बल"),
+    AVS_DISTRIBUTION("Strength spread", "बल वितरण"),
+    AVS_PLANET_COUNT("{0} of {1}", "{1} मध्ये {0}"),
+    AVS_PERCENT("{0}%", "{0}%"),
+    AVS_ISSUE("What is weak", "के कमजोर छ"),
+    AVS_REMEDY("What helps", "के सहयोगी हुन्छ"),
+    AVS_READING("Reading", "व्याख्या"),
+    AVS_SHOW_DETAIL("What these states mean", "यी अवस्थाको अर्थ"),
+    AVS_CAPACITY("Result capacity", "परिणाम क्षमता"),
+    AVS_NO_PLANETS("No planetary states were produced for this chart.", "यस कुण्डलीका लागि कुनै ग्रह अवस्था उत्पादन भएन।"),
+
     // Synastry — hand-redesigned screen
     SYN_PICK_BOTH("Pick two charts to compare", "तुलना गर्न दुई कुण्डली छान्नुहोस्"),
     SYN_PICK_BOTH_BODY("Choose a chart for each side. The comparison runs as soon as both are set.", "प्रत्येक पक्षका लागि एउटा कुण्डली छान्नुहोस्। दुवै छानिएपछि तुलना आफैं चल्छ।"),
