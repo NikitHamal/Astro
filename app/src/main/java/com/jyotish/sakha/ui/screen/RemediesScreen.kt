@@ -4,15 +4,11 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -21,31 +17,45 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.unit.sp
+import com.jyotish.sakha.ui.components.common.KitBadge
+import com.jyotish.sakha.ui.components.common.KitExpandable
+import com.jyotish.sakha.ui.components.common.KitNote
+import com.jyotish.sakha.ui.components.common.StatusLine
+import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.KitBody
+import com.jyotish.sakha.ui.components.common.KitBullet
+import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.KitCardHeader
+import com.jyotish.sakha.ui.components.common.KitFieldLabel
+import com.jyotish.sakha.ui.components.common.KitIconBadge
+import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitMeter
+import com.jyotish.sakha.ui.components.common.ScreenSpacing
+import com.jyotish.sakha.ui.components.common.screenContentPadding
+import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
+import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyMatch
 import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringKeyRemedy
-import com.jyotish.sakha.core.common.StringKeyUICommon
 import com.jyotish.sakha.core.common.StringKeyUIExtra
 import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.data.localization.stringResource
@@ -61,8 +71,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.NeoVedicTokens
 
@@ -197,6 +205,24 @@ fun RemediesScreen(
                         }
                     }
 
+                    // The search action toggled `isSearchVisible` and nothing
+                    // else happened: SearchTextField existed but was never
+                    // placed. Here it is, directly under the tabs it filters.
+                    AnimatedVisibility(visible = isSearchVisible && selectedTab == 1) {
+                        Box(
+                            modifier = Modifier.padding(
+                                horizontal = ScreenSpacing.ScreenHorizontal,
+                                vertical = ScreenSpacing.TightGap
+                            )
+                        ) {
+                            SearchTextField(
+                                query = searchQuery,
+                                onQueryChange = { searchQuery = it },
+                                onClear = { searchQuery = "" }
+                            )
+                        }
+                    }
+
                     remediesResult?.let { result ->
                         Box(modifier = Modifier.fillMaxSize()) {
                             AnimatedContent(
@@ -253,20 +279,40 @@ private fun SearchTextField(
     onClear: () -> Unit
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
+    val focusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
 
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
         placeholder = {
             Text(
-                stringResource(StringKeyMatch.REMEDIES_SEARCH),
+                text = stringResource(StringKeyMatch.REMEDIES_SEARCH),
+                fontFamily = SpaceGroteskFamily,
+                fontSize = NeoVedicFontSizes.S15,
                 color = AppTheme.TextMuted
             )
         },
+        textStyle = androidx.compose.ui.text.TextStyle(
+            fontFamily = SpaceGroteskFamily,
+            fontSize = NeoVedicFontSizes.S15,
+            color = AppTheme.TextPrimary
+        ),
         singleLine = true,
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Outlined.Search,
+                contentDescription = null,
+                tint = AppTheme.TextMuted,
+                modifier = Modifier.size(20.dp)
+            )
+        },
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = Color.Transparent,
-            unfocusedBorderColor = Color.Transparent,
+            focusedBorderColor = AppTheme.AccentPrimary.copy(alpha = 0.5f),
+            unfocusedBorderColor = AppTheme.BorderColor,
             focusedContainerColor = AppTheme.CardBackground,
             unfocusedContainerColor = AppTheme.CardBackground,
             cursorColor = AppTheme.AccentPrimary
@@ -275,7 +321,7 @@ private fun SearchTextField(
             if (query.isNotEmpty()) {
                 IconButton(onClick = onClear) {
                     Icon(
-                        Icons.Filled.Close,
+                        imageVector = Icons.Filled.Close,
                         contentDescription = stringResource(StringKeyMatch.ACTION_CLEAR_SEARCH),
                         tint = AppTheme.TextMuted
                     )
@@ -284,10 +330,12 @@ private fun SearchTextField(
         },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        // A hard `height(48.dp)` clipped the text at larger system font scales.
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .heightIn(min = 54.dp)
+            .focusRequester(focusRequester)
     )
 }
 
@@ -299,7 +347,8 @@ private fun OverviewTab(
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 32.dp)
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
         item(key = "summary") {
             SummaryCard(result)
@@ -333,74 +382,56 @@ private fun OverviewTab(
     }
 }
 
+/**
+ * Opening card: who the reading is for, how much of it there is, and how the
+ * chart scores overall.
+ *
+ * The two counts used to sit in a `SpaceBetween` row beside the title, which
+ * left the chart name about half the width it needed and clamped it to one
+ * ellipsised line. They now have a full-width row of their own below the
+ * header, so the name can simply wrap.
+ */
 @Composable
 private fun SummaryCard(result: RemediesResult) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
-    ) {
-        Column(
-            modifier = Modifier.padding(20.dp)
+    KitCard {
+        KitCardHeader(
+            title = stringResource(StringKeyMatch.REMEDIES_ANALYSIS),
+            meta = result.chart.birthData.name
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        stringResource(StringKeyMatch.REMEDIES_ANALYSIS),
-                        fontSize = 18.sp,
-                        fontFamily = CinzelDecorativeFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.TextPrimary
-                    )
-                    Text(
-                        result.chart.birthData.name,
-                        fontSize = 14.sp,
-                        fontFamily = PoppinsFontFamily,
-                        color = AppTheme.TextMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    StatItem(
-                        value = "${result.totalRemediesCount}",
-                        label = stringResource(StringKeyMatch.REMEDIES_TOTAL)
-                    )
-                    StatItem(
-                        value = "${result.essentialRemediesCount}",
-                        label = stringResource(StringKeyMatch.REMEDIES_ESSENTIAL_COUNT),
-                        color = AppTheme.WarningColor
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-            HorizontalDivider(color = AppTheme.DividerColor)
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                result.summary,
-                fontSize = 14.sp,
-                fontFamily = PoppinsFontFamily,
-                color = AppTheme.TextSecondary,
-                lineHeight = 22.sp
+            StatItem(
+                value = "${result.totalRemediesCount}",
+                label = stringResource(StringKeyMatch.REMEDIES_TOTAL),
+                modifier = Modifier.weight(1f)
             )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            OverallChartHealthIndicator(result)
+            StatItem(
+                value = "${result.essentialRemediesCount}",
+                label = stringResource(StringKeyMatch.REMEDIES_ESSENTIAL_COUNT),
+                color = AppTheme.WarningColor,
+                modifier = Modifier.weight(1f)
+            )
         }
+
+        KitInnerDivider()
+
+        KitBody(result.summary)
+
+        OverallChartHealthIndicator(result)
     }
 }
 
+/**
+ * Chart strength, as a bar rather than a dial.
+ *
+ * The 56dp ring it replaces had a percentage printed inside it at 12sp and a
+ * two-line caption squeezed against it; at the narrow end of the range the
+ * caption wrapped mid-word. A meter spans the card, so the numbers get a
+ * whole line each and nothing competes for the same pixels.
+ */
 @Composable
 private fun OverallChartHealthIndicator(result: RemediesResult) {
     val totalPlanets = result.planetaryAnalyses.size
@@ -409,180 +440,138 @@ private fun OverallChartHealthIndicator(result: RemediesResult) {
                 it.strength == PlanetaryStrength.VERY_STRONG
     }
     val healthPercentage = if (totalPlanets > 0) (strongPlanets.toFloat() / totalPlanets) * 100 else 0f
+    val progressColor = when {
+        healthPercentage >= 70 -> AppTheme.SuccessColor
+        healthPercentage >= 40 -> AppTheme.WarningColor
+        else -> AppTheme.ErrorColor
+    }
 
-    val animatedProgress by animateFloatAsState(
-        targetValue = healthPercentage / 100f,
-        animationSpec = tween(durationMillis = 1000, easing = FastOutSlowInEasing),
-        label = "HealthProgress"
-    )
-
-    Surface(
-        color = AppTheme.AccentPrimary.copy(alpha = 0.1f),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    stringResource(StringKeyMatch.REMEDIES_CHART_STRENGTH),
-                    fontSize = 12.sp,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-                Text(
-                    stringResource(StringKeyMatch.REMEDIES_PLANETS_WELL_PLACED, strongPlanets, totalPlanets),
-                    fontSize = 12.sp,
-                    fontFamily = PoppinsFontFamily,
-                    color = AppTheme.TextMuted
-                )
-            }
-
-            Box(
-                modifier = Modifier.size(56.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                val progressColor = when {
-                    healthPercentage >= 70 -> AppTheme.SuccessColor
-                    healthPercentage >= 40 -> AppTheme.WarningColor
-                    else -> AppTheme.ErrorColor
-                }
-
-                CircularProgressIndicator(
-                    progress = { animatedProgress },
-                    modifier = Modifier.fillMaxSize(),
-                    color = progressColor,
-                    trackColor = progressColor.copy(alpha = 0.2f),
-                    strokeWidth = 5.dp,
-                    strokeCap = StrokeCap.Round
-                )
-
-                Text(
-                    "${healthPercentage.toInt()}%",
-                    fontSize = 12.sp,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.Bold,
-                    color = progressColor
-                )
-            }
+            KitFieldLabel(
+                text = stringResource(StringKeyMatch.REMEDIES_CHART_STRENGTH),
+                modifier = Modifier.weight(1f),
+                color = AppTheme.TextSecondary
+            )
+            Text(
+                text = "${healthPercentage.toInt()}%",
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = NeoVedicFontSizes.S14,
+                lineHeight = NeoVedicFontSizes.S18,
+                color = progressColor
+            )
         }
+
+        KitMeter(
+            fraction = healthPercentage / 100f,
+            color = progressColor
+        )
+
+        Text(
+            text = stringResource(StringKeyMatch.REMEDIES_PLANETS_WELL_PLACED, strongPlanets, totalPlanets),
+            fontFamily = SpaceGroteskFamily,
+            fontSize = NeoVedicFontSizes.S13,
+            lineHeight = NeoVedicFontSizes.S19,
+            color = AppTheme.TextSecondary
+        )
     }
 }
 
+/** One number with its caption, left aligned so a long caption can wrap under it. */
 @Composable
 private fun StatItem(
     value: String,
     label: String,
-    color: Color = AppTheme.AccentPrimary
+    modifier: Modifier = Modifier,
+    color: Color = AppTheme.TextPrimary
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier = modifier) {
         Text(
-            value,
-            fontSize = 20.sp,
-            fontFamily = CinzelDecorativeFamily,
+            text = value,
+            fontFamily = CormorantGaramondFamily,
             fontWeight = FontWeight.Bold,
+            fontSize = NeoVedicFontSizes.S28,
+            lineHeight = NeoVedicFontSizes.S32,
             color = color
         )
-        Text(
-            label,
-            fontSize = 12.sp,
-            fontFamily = SpaceGroteskFamily,
-            color = AppTheme.TextMuted
-        )
+        Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
+        KitFieldLabel(text = label, color = AppTheme.TextSecondary)
     }
 }
 
 @Composable
 private fun WeakPlanetsCard(weakPlanets: List<Planet>) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.Warning,
-                    contentDescription = null,
-                    tint = AppTheme.WarningColor,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    stringResource(StringKeyMatch.REMEDIES_PLANETS_ATTENTION),
-                    fontSize = 14.sp,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
+    val language = LocalLanguage.current
+    KitCard {
+        KitCardHeader(
+            title = stringResource(StringKeyMatch.REMEDIES_PLANETS_ATTENTION),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.Warning,
+                    color = AppTheme.WarningColor,
+                    size = 36.dp
                 )
             }
+        )
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(weakPlanets, key = { it.name }) { planet ->
-                    PlanetChip(planet)
-                }
+        // Was a LazyRow, so the fourth and later planets sat off the card edge
+        // with no affordance saying so. A flow row wraps them into view.
+        ChipFlowRow {
+            weakPlanets.forEach { planet ->
+                PlanetChip(planet = planet, language = language)
             }
         }
     }
 }
 
+/**
+ * A planet as a word, not a glyph.
+ *
+ * The circular medallion here drew `planet.symbol`; none of the app's faces
+ * cover those astronomy codepoints, so Android fell back per-glyph and the
+ * chip showed whatever the fallback happened to have. The localized name is
+ * the thing the reader wanted anyway.
+ */
 @Composable
-private fun PlanetChip(planet: Planet) {
+private fun PlanetChip(planet: Planet, language: Language) {
     val planetColor = getPlanetColor(planet)
+    val name = planet.getLocalizedName(language)
+    val attentionDesc = stringResource(StringKeyUIExtra.REMEDIES_REQUIRES_ATTENTION, name)
 
-    val attentionDesc = stringResource(StringKeyUIExtra.REMEDIES_REQUIRES_ATTENTION, planet.displayName)
     Surface(
-        color = planetColor.copy(alpha = 0.15f),
+        color = planetColor.copy(alpha = 0.08f),
+        border = androidx.compose.foundation.BorderStroke(
+            NeoVedicTokens.HairlineWidth,
+            planetColor.copy(alpha = 0.32f)
+        ),
         shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
         modifier = Modifier.semantics {
             contentDescription = attentionDesc
         }
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(24.dp)
-                    .clip(CircleShape)
-                    .background(planetColor.copy(alpha = 0.2f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    planet.symbol,
-                    fontSize = 12.sp,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.Bold,
-                    color = planetColor
-                )
-            }
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                planet.displayName,
-                fontSize = 14.sp,
-                fontFamily = PoppinsFontFamily,
-                fontWeight = FontWeight.Medium,
-                color = planetColor
-            )
-        }
+        Text(
+            text = name,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = NeoVedicFontSizes.S14,
+            lineHeight = NeoVedicFontSizes.S18,
+            color = planetColor
+        )
     }
 }
 
 @Composable
 private fun EssentialRemediesPreview(result: RemediesResult) {
+    val language = LocalLanguage.current
     val essentialRemedies = remember(result) {
         result.prioritizedRemedies
             .filter { it.priority == RemedyPriority.ESSENTIAL }
@@ -591,89 +580,71 @@ private fun EssentialRemediesPreview(result: RemediesResult) {
 
     if (essentialRemedies.isEmpty()) return
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Filled.Star,
-                    contentDescription = null,
-                    tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    stringResource(StringKeyMatch.REMEDIES_ESSENTIAL),
-                    fontSize = 16.sp,
-                    fontFamily = CinzelDecorativeFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
+    KitCard {
+        KitCardHeader(
+            title = stringResource(StringKeyMatch.REMEDIES_ESSENTIAL),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Filled.Star,
+                    color = AppTheme.AccentGold,
+                    size = 36.dp
                 )
             }
+        )
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            essentialRemedies.forEach { remedy ->
-                EssentialRemedyRow(remedy)
-            }
+        essentialRemedies.forEachIndexed { index, remedy ->
+            if (index > 0) KitInnerDivider()
+            EssentialRemedyRow(remedy = remedy, language = language)
         }
     }
 }
 
+/**
+ * One essential remedy: icon, then everything else in a single column.
+ *
+ * The old row put the title against a trailing planet medallion and clamped
+ * it to one line, so the longer remedy titles were cut off mid-phrase in
+ * favour of a symbol that did not render. Category and planet now share a
+ * meta line underneath, and the title wraps.
+ */
 @Composable
-private fun EssentialRemedyRow(remedy: Remedy) {
+private fun EssentialRemedyRow(remedy: Remedy, language: Language) {
+    val accent = remedy.planet?.let { getPlanetColor(it) } ?: AppTheme.TextSecondary
+    val meta = listOfNotNull(
+        remedy.category.getLocalizedName(language),
+        remedy.planet?.getLocalizedName(language)
+    ).joinToString(" · ")
+
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
     ) {
         Icon(
-            getCategoryIcon(remedy.category),
+            imageVector = getCategoryIcon(remedy.category),
             contentDescription = null,
-            tint = AppTheme.AccentPrimary,
-            modifier = Modifier.size(20.dp)
+            tint = accent,
+            modifier = Modifier
+                .padding(top = 2.dp)
+                .size(20.dp)
         )
-        Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                remedy.title,
-                fontSize = 14.sp,
-                fontFamily = PoppinsFontFamily,
-                fontWeight = FontWeight.Medium,
-                color = AppTheme.TextPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                remedy.category.displayName,
-                fontSize = 12.sp,
+                text = remedy.title,
                 fontFamily = SpaceGroteskFamily,
-                color = AppTheme.TextMuted
+                fontWeight = FontWeight.Medium,
+                fontSize = NeoVedicFontSizes.S15,
+                lineHeight = NeoVedicFontSizes.S21,
+                color = AppTheme.TextPrimary
             )
-        }
-        remedy.planet?.let { planet ->
-            Box(
-                modifier = Modifier
-                    .size(28.dp)
-                    .clip(CircleShape)
-                    .background(getPlanetColor(planet).copy(alpha = 0.15f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    planet.symbol,
-                    fontSize = 12.sp,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.Bold,
-                    color = getPlanetColor(planet)
-                )
-            }
+            Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
+            Text(
+                text = meta,
+                fontFamily = SpaceGroteskFamily,
+                fontSize = NeoVedicFontSizes.S13,
+                lineHeight = NeoVedicFontSizes.S18,
+                color = AppTheme.TextSecondary
+            )
         }
     }
 }
@@ -696,59 +667,39 @@ private fun WeeklyRemedyScheduleCard(result: RemediesResult) {
         }
     }
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.CalendarMonth,
-                    contentDescription = null,
-                    tint = AppTheme.AccentPrimary,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    stringResource(StringKeyMatch.REMEDIES_WEEKLY_SCHEDULE),
-                    fontSize = 16.sp,
-                    fontFamily = CinzelDecorativeFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
+    KitCard {
+        KitCardHeader(
+            title = stringResource(StringKeyMatch.REMEDIES_WEEKLY_SCHEDULE),
+            meta = stringResource(StringKeyMatch.REMEDIES_WEEKLY_SCHEDULE_DESC),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.CalendarMonth,
+                    color = AppTheme.TextPrimary,
+                    size = 36.dp
                 )
             }
+        )
 
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                stringResource(StringKeyMatch.REMEDIES_WEEKLY_SCHEDULE_DESC),
-                fontSize = 12.sp,
-                fontFamily = PoppinsFontFamily,
-                color = AppTheme.TextMuted
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(weekDays, key = { it.first }) { (planet, localizedDay) ->
-                    val remedyCount = remediesByPlanet[planet]?.size ?: 0
-                    WeekDayChip(
-                        day = localizedDay.take(3),
-                        planet = planet,
-                        remedyCount = remedyCount
-                    )
-                }
+        ChipFlowRow {
+            weekDays.forEach { (planet, localizedDay) ->
+                WeekDayChip(
+                    day = localizedDay,
+                    planet = planet,
+                    remedyCount = remediesByPlanet[planet]?.size ?: 0
+                )
             }
         }
     }
 }
 
+/**
+ * A day of the week with its remedy count.
+ *
+ * Two things were wrong here. The caller passed `localizedDay.take(3)`, which
+ * in Devanagari slices a consonant away from its vowel sign and renders a
+ * dotted-circle placeholder; and the planet was drawn as `planet.symbol`,
+ * which has no coverage in any of the app's faces. Full day name, no symbol.
+ */
 @Composable
 private fun WeekDayChip(
     day: String,
@@ -756,46 +707,38 @@ private fun WeekDayChip(
     remedyCount: Int
 ) {
     val planetColor = getPlanetColor(planet)
+    val active = remedyCount > 0
+    val tint = if (active) planetColor else AppTheme.TextMuted
 
     Surface(
-        color = if (remedyCount > 0) planetColor.copy(alpha = 0.15f) else AppTheme.CardBackground.copy(alpha = 0.5f),
+        color = if (active) planetColor.copy(alpha = 0.08f) else Color.Transparent,
+        border = androidx.compose.foundation.BorderStroke(
+            NeoVedicTokens.HairlineWidth,
+            if (active) planetColor.copy(alpha = 0.32f) else AppTheme.BorderColor
+        ),
         shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                day,
-                fontSize = 12.sp,
+                text = day,
                 fontFamily = SpaceGroteskFamily,
-                color = if (remedyCount > 0) planetColor else AppTheme.TextMuted
+                fontWeight = FontWeight.Medium,
+                fontSize = NeoVedicFontSizes.S14,
+                lineHeight = NeoVedicFontSizes.S18,
+                color = tint
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
             Text(
-                planet.symbol,
-                fontSize = 16.sp,
-                fontFamily = CinzelDecorativeFamily,
+                text = if (active) "$remedyCount" else "—",
+                fontFamily = CormorantGaramondFamily,
                 fontWeight = FontWeight.Bold,
-                color = if (remedyCount > 0) planetColor else AppTheme.TextSubtle
+                fontSize = NeoVedicFontSizes.S18,
+                lineHeight = NeoVedicFontSizes.S22,
+                color = tint
             )
-            if (remedyCount > 0) {
-                Spacer(modifier = Modifier.height(2.dp))
-                Surface(
-                    color = planetColor,
-                    shape = CircleShape
-                ) {
-                    Text(
-                        "$remedyCount",
-                        fontSize = 12.sp,
-                        fontFamily = SpaceGroteskFamily,
-                        color = Color.White,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-            }
         }
     }
 }
@@ -803,121 +746,77 @@ private fun WeekDayChip(
 @Composable
 private fun LifeAreaFocusCard(lifeAreaFocus: Map<LifeArea, List<Remedy>>) {
     val language = LocalLanguage.current
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                stringResource(StringKeyMatch.REMEDIES_LIFE_AREA_FOCUS),
-                fontSize = 16.sp,
-                fontFamily = CinzelDecorativeFamily,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
+    KitCard {
+        KitCardHeader(title = stringResource(StringKeyMatch.REMEDIES_LIFE_AREA_FOCUS))
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            lifeAreaFocus.forEach { (area, remedies) ->
-                LifeAreaRow(area = area, remedyCount = remedies.size, language = language)
-            }
+        lifeAreaFocus.forEach { (area, remedies) ->
+            LifeAreaRow(area = area, remedyCount = remedies.size, language = language)
         }
     }
 }
 
+/**
+ * A life area and how many remedies touch it.
+ *
+ * The count was a pill with `softWrap = false`, which is a promise the layout
+ * could not keep: the pill refused to shrink and the area name lost its last
+ * word instead. Both sides now wrap normally and the count keeps its baseline.
+ */
 @Composable
 private fun LifeAreaRow(area: LifeArea, remedyCount: Int, language: Language) {
     val areaColor = area.color
 
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.weight(1f)
-        ) {
-            Icon(
-                area.icon,
-                contentDescription = null,
-                tint = areaColor,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                area.getLocalizedName(language),
-                fontSize = 14.sp,
-                fontFamily = PoppinsFontFamily,
-                color = AppTheme.TextPrimary
-            )
-        }
-        Surface(
-            color = areaColor.copy(alpha = 0.15f),
-            shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
-        ) {
-            Text(
-                "$remedyCount",
-                fontSize = 12.sp,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Bold,
-                color = areaColor,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                maxLines = 1,
-                softWrap = false
-            )
-        }
+        Icon(
+            imageVector = area.icon,
+            contentDescription = null,
+            tint = areaColor,
+            modifier = Modifier
+                .padding(top = 2.dp)
+                .size(18.dp)
+        )
+        Text(
+            text = area.getLocalizedName(language),
+            modifier = Modifier.weight(1f),
+            fontFamily = SpaceGroteskFamily,
+            fontSize = NeoVedicFontSizes.S14,
+            lineHeight = NeoVedicFontSizes.S20,
+            color = AppTheme.TextPrimary
+        )
+        Text(
+            text = "$remedyCount",
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = NeoVedicFontSizes.S14,
+            lineHeight = NeoVedicFontSizes.S20,
+            color = areaColor
+        )
     }
 }
 
 @Composable
 private fun GeneralRecommendationsCard(recommendations: List<String>) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.InfoColor.copy(alpha = 0.1f),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.InfoColor.copy(alpha = 0.2f)),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+    KitCard(
+        background = AppTheme.InfoColor.copy(alpha = 0.06f),
+        border = AppTheme.InfoColor.copy(alpha = 0.22f)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.Lightbulb,
-                    contentDescription = null,
-                    tint = AppTheme.InfoColor,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    stringResource(StringKeyMatch.REMEDIES_GENERAL_RECOMMENDATIONS),
-                    fontSize = 16.sp,
-                    fontFamily = CinzelDecorativeFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
+        KitCardHeader(
+            title = stringResource(StringKeyMatch.REMEDIES_GENERAL_RECOMMENDATIONS),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.Lightbulb,
+                    color = AppTheme.InfoColor,
+                    size = 36.dp
                 )
             }
+        )
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            recommendations.forEach { rec ->
-                Row(modifier = Modifier.padding(vertical = 4.dp)) {
-                    Text(stringResource(StringKeyUICommon.BULLET), color = AppTheme.InfoColor)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        rec,
-                        fontSize = 14.sp,
-                        fontFamily = PoppinsFontFamily,
-                        color = AppTheme.TextSecondary
-                    )
-                }
-            }
+        recommendations.forEach { rec ->
+            KitBullet(text = rec, markerColor = AppTheme.InfoColor)
         }
     }
 }
@@ -932,7 +831,8 @@ private fun RemediesTab(
     searchQuery: String,
     listState: LazyListState
 ) {
-    val filteredRemedies = remember(result, selectedCategory, searchQuery) {
+    val language = LocalLanguage.current
+    val filteredRemedies = remember(result, selectedCategory, searchQuery, language) {
         val baseList = if (selectedCategory == null) {
             result.prioritizedRemedies
         } else {
@@ -945,6 +845,7 @@ private fun RemediesTab(
             baseList.filter { remedy ->
                 remedy.title.contains(searchQuery, ignoreCase = true) ||
                         remedy.description.contains(searchQuery, ignoreCase = true) ||
+                        remedy.planet?.getLocalizedName(language)?.contains(searchQuery, ignoreCase = true) == true ||
                         remedy.planet?.displayName?.contains(searchQuery, ignoreCase = true) == true
             }
         }
@@ -957,7 +858,8 @@ private fun RemediesTab(
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 32.dp)
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
         item(key = "category_filter") {
             CategoryFilter(
@@ -988,113 +890,117 @@ private fun RemediesTab(
 
 @Composable
 private fun NoResultsState(searchQuery: String) {
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(48.dp),
-        contentAlignment = Alignment.Center
+            .padding(vertical = 56.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                Icons.Outlined.SearchOff,
-                contentDescription = null,
-                tint = AppTheme.TextSubtle,
-                modifier = Modifier.size(48.dp)
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                if (searchQuery.isNotBlank()) stringResource(StringKeyMatch.REMEDIES_NO_RESULTS_SEARCH, searchQuery)
-                else stringResource(StringKeyMatch.REMEDIES_NO_CATEGORY),
-                style = MaterialTheme.typography.bodyMedium,
-                color = AppTheme.TextMuted,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-            )
-        }
+        Icon(
+            imageVector = Icons.Outlined.SearchOff,
+            contentDescription = null,
+            tint = AppTheme.TextMuted,
+            modifier = Modifier.size(40.dp)
+        )
+        Spacer(modifier = Modifier.height(ScreenSpacing.RowGap))
+        Text(
+            text = if (searchQuery.isNotBlank()) {
+                stringResource(StringKeyMatch.REMEDIES_NO_RESULTS_SEARCH, searchQuery)
+            } else {
+                stringResource(StringKeyMatch.REMEDIES_NO_CATEGORY)
+            },
+            fontFamily = SpaceGroteskFamily,
+            fontSize = NeoVedicFontSizes.S15,
+            lineHeight = NeoVedicFontSizes.S22,
+            color = AppTheme.TextSecondary,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+        )
     }
 }
 
+/**
+ * Category pills.
+ *
+ * This was a LazyRow, so ten categories lived on a horizontal rail the user
+ * had to discover by dragging, and each count sat in a `softWrap = false`
+ * bubble that pushed the label out of its own pill. The counts are now part
+ * of the label string, and the pills wrap into rows you can see all at once.
+ */
 @Composable
 private fun CategoryFilter(
     selectedCategory: RemedyCategory?,
     onCategoryChange: (RemedyCategory?) -> Unit,
     categoryCounts: Map<RemedyCategory, Int>
 ) {
-    LazyRow(
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        item(key = "all") {
-            com.jyotish.sakha.ui.components.common.NeoVedicChoicePill(
-                selected = selectedCategory == null,
-                onClick = { onCategoryChange(null) },
-                label = { Text(stringResource(StringKeyMatch.REMEDIES_FILTER_ALL)) },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = AppTheme.AccentPrimary.copy(alpha = 0.2f),
-                    selectedLabelColor = AppTheme.AccentPrimary,
-                    containerColor = AppTheme.ChipBackground,
-                    labelColor = AppTheme.TextSecondary
-                )
-            )
-        }
+    val language = LocalLanguage.current
+    val pillColors = FilterChipDefaults.filterChipColors(
+        selectedContainerColor = AppTheme.AccentPrimary.copy(alpha = 0.16f),
+        selectedLabelColor = AppTheme.AccentPrimary,
+        selectedLeadingIconColor = AppTheme.AccentPrimary,
+        containerColor = AppTheme.ChipBackground,
+        labelColor = AppTheme.TextSecondary
+    )
 
-        items(
-            items = RemedyCategory.entries.toList(),
-            key = { it.name }
-        ) { category ->
+    ChipFlowRow {
+        com.jyotish.sakha.ui.components.common.NeoVedicChoicePill(
+            selected = selectedCategory == null,
+            onClick = { onCategoryChange(null) },
+            label = {
+                Text(
+                    text = stringResource(StringKeyMatch.REMEDIES_FILTER_ALL),
+                    fontFamily = SpaceGroteskFamily,
+                    fontSize = NeoVedicFontSizes.S14,
+                    lineHeight = NeoVedicFontSizes.S18
+                )
+            },
+            colors = pillColors
+        )
+
+        RemedyCategory.entries.forEach { category ->
             val count = categoryCounts[category] ?: 0
+            val label = category.getLocalizedName(language) +
+                    if (count > 0) "  $count" else ""
             com.jyotish.sakha.ui.components.common.NeoVedicChoicePill(
                 selected = selectedCategory == category,
                 onClick = { onCategoryChange(category) },
                 label = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(category.getLocalizedName(LocalLanguage.current))
-                        if (count > 0) {
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Surface(
-                                color = if (selectedCategory == category)
-                                    AppTheme.AccentPrimary
-                                else
-                                    AppTheme.TextMuted.copy(alpha = 0.3f),
-                                shape = CircleShape
-                            ) {
-                                Text(
-                                    "$count",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (selectedCategory == category) Color.White else AppTheme.TextMuted,
-                                    modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
-                    }
+                    Text(
+                        text = label,
+                        fontFamily = SpaceGroteskFamily,
+                        fontSize = NeoVedicFontSizes.S14,
+                        lineHeight = NeoVedicFontSizes.S18
+                    )
                 },
                 leadingIcon = {
                     Icon(
-                        getCategoryIcon(category),
+                        imageVector = getCategoryIcon(category),
                         contentDescription = null,
                         modifier = Modifier.size(16.dp)
                     )
                 },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = AppTheme.AccentPrimary.copy(alpha = 0.2f),
-                    selectedLabelColor = AppTheme.AccentPrimary,
-                    selectedLeadingIconColor = AppTheme.AccentPrimary,
-                    containerColor = AppTheme.ChipBackground,
-                    labelColor = AppTheme.TextSecondary
-                )
+                colors = pillColors
             )
         }
     }
 }
 
+/**
+ * One remedy, collapsed to a header and opened to the full method.
+ *
+ * The header used to be a `SpaceBetween` row with the title clamped to two
+ * lines on the left and a priority chip on the right; the chip took whatever
+ * width it wanted and the title lost its tail. Priority is now a status line
+ * on its own baseline under the title, which is where a verdict belongs.
+ */
 @Composable
 private fun RemedyCard(
     remedy: Remedy,
     isExpanded: Boolean,
     onExpand: () -> Unit
 ) {
-    val haptic = LocalHapticFeedback.current
+    val language = LocalLanguage.current
+    val categoryColor = getCategoryColor(remedy.category)
+    val priorityColor = getPriorityColor(remedy.priority)
 
     val rotationAngle by animateFloatAsState(
         targetValue = if (isExpanded) 180f else 0f,
@@ -1102,212 +1008,110 @@ private fun RemedyCard(
         label = "ChevronRotation"
     )
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onExpand
-            ),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius))
-                            .background(getCategoryColor(remedy.category).copy(alpha = 0.15f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            getCategoryIcon(remedy.category),
-                            contentDescription = null,
-                            tint = getCategoryColor(remedy.category),
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
+    val meta = listOfNotNull(
+        remedy.category.getLocalizedName(language),
+        remedy.planet?.getLocalizedName(language)
+    ).joinToString(" · ")
 
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            remedy.title,
-                            fontSize = 16.sp,
-                            fontFamily = CinzelDecorativeFamily,
-                            fontWeight = FontWeight.Medium,
-                            color = AppTheme.TextPrimary,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                remedy.category.getLocalizedName(LocalLanguage.current),
-                                fontSize = 12.sp,
-                                fontFamily = SpaceGroteskFamily,
-                                color = AppTheme.TextMuted
-                            )
-                            remedy.planet?.let { planet ->
-                                Text(" ${stringResource(StringKeyUICommon.BULLET)} ", color = AppTheme.TextMuted)
-                                Text(
-                                    planet.displayName,
-                                    fontSize = 12.sp,
-                                    fontFamily = SpaceGroteskFamily,
-                                    color = getPlanetColor(planet)
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Surface(
-                    color = getPriorityColor(remedy.priority).copy(alpha = 0.15f),
-                    shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            getPriorityIcon(remedy.priority),
-                            contentDescription = null,
-                            tint = getPriorityColor(remedy.priority),
-                            modifier = Modifier.size(12.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            remedy.priority.getLocalizedName(LocalLanguage.current),
-                            fontSize = 12.sp,
-                            fontFamily = SpaceGroteskFamily,
-                            color = getPriorityColor(remedy.priority)
-                        )
-                    }
-                }
-            }
-
-            AnimatedVisibility(
-                visible = isExpanded,
-                enter = expandVertically(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)) +
-                        fadeIn(animationSpec = tween(200)),
-                exit = shrinkVertically(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)) +
-                        fadeOut(animationSpec = tween(200))
-            ) {
-                Column {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    HorizontalDivider(color = AppTheme.DividerColor)
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Text(
-                        remedy.description,
-                        fontSize = 14.sp,
-                        fontFamily = PoppinsFontFamily,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 22.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    DetailSection(
-                        icon = Icons.Outlined.MenuBook,
-                        title = stringResource(StringKeyMatch.REMEDIES_METHOD),
-                        content = remedy.method
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Row(modifier = Modifier.fillMaxWidth()) {
-                        Box(modifier = Modifier.weight(1f)) {
-                            DetailSection(
-                                icon = Icons.Outlined.Schedule,
-                                title = stringResource(StringKeyMatch.REMEDIES_TIMING),
-                                content = remedy.timing
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Box(modifier = Modifier.weight(1f)) {
-                            DetailSection(
-                                icon = Icons.Outlined.DateRange,
-                                title = stringResource(StringKeyMatch.REMEDIES_DURATION),
-                                content = remedy.duration
-                            )
-                        }
-                    }
-
-                    if (remedy.category == RemedyCategory.MANTRA && remedy.mantraText != null) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        MantraSection(
-                            mantraText = remedy.mantraText!!
-                        )
-                    }
-
-                    if (remedy.benefits.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        BenefitsList(benefits = remedy.benefits)
-                    }
-
-                    if (remedy.cautions.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        CautionsList(cautions = remedy.cautions)
-                    }
-                }
-            }
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
-                horizontalArrangement = Arrangement.Center
-            ) {
-                Icon(
-                    Icons.Filled.ExpandMore,
-                    contentDescription = if (isExpanded) stringResource(StringKeyMatch.MISC_COLLAPSE) else stringResource(StringKeyMatch.MISC_EXPAND),
-                    tint = AppTheme.TextSubtle,
-                    modifier = Modifier
-                        .size(20.dp)
-                        .rotate(rotationAngle)
+    // The caller already fires haptics in onExpandChange; firing again here
+    // would double-buzz every tap.
+    KitCard(onClick = onExpand) {
+        KitCardHeader(
+            title = remedy.title,
+            meta = meta,
+            badge = {
+                KitIconBadge(
+                    icon = getCategoryIcon(remedy.category),
+                    color = categoryColor,
+                    size = 40.dp
+                )
+            },
+            status = {
+                StatusLine(
+                    label = remedy.priority.getLocalizedName(language),
+                    color = priorityColor
                 )
             }
+        )
+
+        KitExpandable(expanded = isExpanded) {
+            KitInnerDivider()
+
+            KitBody(remedy.description)
+
+            DetailSection(
+                icon = Icons.Outlined.MenuBook,
+                title = stringResource(StringKeyMatch.REMEDIES_METHOD),
+                content = remedy.method
+            )
+
+            // Timing and duration used to share a row at half width each,
+            // which is how "Saturday, before sunrise" became four lines.
+            DetailSection(
+                icon = Icons.Outlined.Schedule,
+                title = stringResource(StringKeyMatch.REMEDIES_TIMING),
+                content = remedy.timing
+            )
+
+            DetailSection(
+                icon = Icons.Outlined.DateRange,
+                title = stringResource(StringKeyMatch.REMEDIES_DURATION),
+                content = remedy.duration
+            )
+
+            if (remedy.category == RemedyCategory.MANTRA && remedy.mantraText != null) {
+                MantraSection(mantraText = remedy.mantraText!!)
+            }
+
+            if (remedy.benefits.isNotEmpty()) {
+                BenefitsList(benefits = remedy.benefits)
+            }
+
+            if (remedy.cautions.isNotEmpty()) {
+                CautionsList(cautions = remedy.cautions)
+            }
         }
+
+        Icon(
+            imageVector = Icons.Filled.ExpandMore,
+            contentDescription = if (isExpanded) {
+                stringResource(StringKeyMatch.MISC_COLLAPSE)
+            } else {
+                stringResource(StringKeyMatch.MISC_EXPAND)
+            },
+            tint = AppTheme.TextMuted,
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .size(20.dp)
+                .rotate(rotationAngle)
+        )
     }
 }
 
 @Composable
-private fun MantraSection(
-    mantraText: String
-) {
+private fun MantraSection(mantraText: String) {
     Surface(
-        color = AppTheme.AccentGold.copy(alpha = 0.1f),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        modifier = Modifier.fillMaxWidth(),
+        color = AppTheme.AccentGold.copy(alpha = 0.07f),
+        border = androidx.compose.foundation.BorderStroke(
+            NeoVedicTokens.HairlineWidth,
+            AppTheme.AccentGold.copy(alpha = 0.26f)
+        ),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Text(
-                stringResource(StringKeyMatch.REMEDIES_MANTRA_SECTION),
-                fontSize = 12.sp,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
+        Column(modifier = Modifier.padding(14.dp)) {
+            KitFieldLabel(
+                text = stringResource(StringKeyMatch.REMEDIES_MANTRA_SECTION),
                 color = AppTheme.AccentGold
             )
+            Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
             Text(
-                mantraText,
-                fontSize = 16.sp,
-                fontFamily = PoppinsFontFamily,
+                text = mantraText,
+                fontFamily = CormorantGaramondFamily,
                 fontWeight = FontWeight.Medium,
-                color = AppTheme.TextPrimary,
-                lineHeight = 24.sp
+                fontSize = NeoVedicFontSizes.S20,
+                lineHeight = NeoVedicFontSizes.S28,
+                color = AppTheme.TextPrimary
             )
         }
     }
@@ -1315,36 +1119,20 @@ private fun MantraSection(
 
 @Composable
 private fun BenefitsList(benefits: List<String>) {
-    Column {
-        Text(
-            stringResource(StringKeyMatch.REMEDIES_BENEFITS),
-            fontSize = 12.sp,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            color = AppTheme.TextPrimary
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
+    ) {
+        KitFieldLabel(
+            text = stringResource(StringKeyMatch.REMEDIES_BENEFITS),
+            color = AppTheme.TextSecondary
         )
-        Spacer(modifier = Modifier.height(4.dp))
         benefits.forEach { benefit ->
-            Row(
-                modifier = Modifier.padding(vertical = 2.dp),
-                verticalAlignment = Alignment.Top
-            ) {
-                Icon(
-                    Icons.Filled.Check,
-                    contentDescription = null,
-                    tint = AppTheme.SuccessColor,
-                    modifier = Modifier
-                        .size(14.dp)
-                        .padding(top = 2.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    benefit,
-                    fontSize = 12.sp,
-                    fontFamily = PoppinsFontFamily,
-                    color = AppTheme.TextSecondary
-                )
-            }
+            KitBullet(
+                text = benefit,
+                icon = Icons.Filled.Check,
+                markerColor = AppTheme.SuccessColor
+            )
         }
     }
 }
@@ -1352,39 +1140,28 @@ private fun BenefitsList(benefits: List<String>) {
 @Composable
 private fun CautionsList(cautions: List<String>) {
     Surface(
-        color = AppTheme.WarningColor.copy(alpha = 0.1f),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        modifier = Modifier.fillMaxWidth(),
+        color = AppTheme.WarningColor.copy(alpha = 0.07f),
+        border = androidx.compose.foundation.BorderStroke(
+            NeoVedicTokens.HairlineWidth,
+            AppTheme.WarningColor.copy(alpha = 0.26f)
+        ),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Text(
-                stringResource(StringKeyMatch.REMEDIES_CAUTIONS),
-                fontSize = 12.sp,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
+        ) {
+            KitFieldLabel(
+                text = stringResource(StringKeyMatch.REMEDIES_CAUTIONS),
                 color = AppTheme.WarningColor
             )
-            Spacer(modifier = Modifier.height(4.dp))
             cautions.forEach { caution ->
-                Row(
-                    modifier = Modifier.padding(vertical = 2.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Icon(
-                        Icons.Filled.Warning,
-                        contentDescription = null,
-                        tint = AppTheme.WarningColor,
-                        modifier = Modifier
-                            .size(14.dp)
-                            .padding(top = 2.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        caution,
-                        fontSize = 12.sp,
-                        fontFamily = PoppinsFontFamily,
-                        color = AppTheme.TextSecondary
-                    )
-                }
+                KitBullet(
+                    text = caution,
+                    icon = Icons.Filled.Warning,
+                    markerColor = AppTheme.WarningColor
+                )
             }
         }
     }
@@ -1396,27 +1173,23 @@ private fun DetailSection(
     title: String,
     content: String
 ) {
-    Row(verticalAlignment = Alignment.Top) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
+    ) {
         Icon(
-            icon,
+            imageVector = icon,
             contentDescription = null,
-            tint = AppTheme.AccentPrimary,
-            modifier = Modifier.size(18.dp)
+            tint = AppTheme.TextMuted,
+            modifier = Modifier
+                .padding(top = 2.dp)
+                .size(18.dp)
         )
-        Spacer(modifier = Modifier.width(8.dp))
-        Column {
-            Text(
-                title,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            Text(
-                content,
-                style = MaterialTheme.typography.bodySmall,
-                color = AppTheme.TextSecondary,
-                lineHeight = 18.sp
-            )
+        Column(modifier = Modifier.weight(1f)) {
+            KitFieldLabel(text = title, color = AppTheme.TextSecondary)
+            Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
+            KitBody(text = content)
         }
     }
 }
@@ -1429,7 +1202,8 @@ private fun PlanetsTab(
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 32.dp)
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
         items(
             items = result.planetaryAnalyses,
@@ -1440,339 +1214,220 @@ private fun PlanetsTab(
     }
 }
 
+/**
+ * A planet's standing and what to do about it.
+ *
+ * Three things were fighting for the header row: a 48dp medallion drawing
+ * `analysis.planet.symbol` (a codepoint none of the app's faces cover, so it
+ * rendered as fallback junk), a two-line name-and-placement column, and a
+ * 44dp progress ring with a caption under it. Strength has moved to a meter
+ * below the header, the medallion carries the score, and the placement line
+ * is free to wrap.
+ */
 @Composable
 private fun PlanetAnalysisCard(analysis: PlanetaryAnalysis) {
-    val planetColor = getPlanetColor(analysis.planet)
+    val language = LocalLanguage.current
+    val strengthColor = getStrengthColor(analysis.strength)
 
-    val animatedStrength by animateFloatAsState(
-        targetValue = analysis.strengthScore / 100f,
-        animationSpec = tween(durationMillis = 800, easing = FastOutSlowInEasing),
-        label = "StrengthAnimation"
-    )
+    val exaltedLabel = stringResource(StringKeyMatch.PLANETARY_STATUS_EXALTED)
+    val debilitatedLabel = stringResource(StringKeyMatch.PLANETARY_STATUS_DEBILITATED)
+    val retrogradeLabel = stringResource(StringKeyMatch.PLANETARY_STATUS_RETROGRADE)
+    val combustLabel = stringResource(StringKeyMatch.PLANETARY_STATUS_COMBUST)
+    val ownSignLabel = stringResource(StringKeyMatch.PLANETARY_STATUS_OWN_SIGN)
+    val friendlyLabel = stringResource(StringKeyMatch.PLANETARY_STATUS_FRIENDLY)
+    val enemySignLabel = stringResource(StringKeyMatch.PLANETARY_STATUS_ENEMY_SIGN)
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .background(planetColor.copy(alpha = 0.15f))
-                            .border(
-                                width = 2.dp,
-                                color = planetColor,
-                                shape = CircleShape
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            analysis.planet.symbol,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = planetColor
-                        )
-                    }
+    val statusIndicators = buildList {
+        if (analysis.isExalted) add(exaltedLabel to AppTheme.SuccessColor)
+        if (analysis.isDebilitated) add(debilitatedLabel to AppTheme.ErrorColor)
+        if (analysis.isRetrograde) add(retrogradeLabel to AppTheme.WarningColor)
+        if (analysis.isCombust) add(combustLabel to AppTheme.ErrorColor)
+        if (analysis.isOwnSign) add(ownSignLabel to AppTheme.SuccessColor)
+        if (analysis.isFriendlySign) add(friendlyLabel to com.jyotish.sakha.ui.theme.SuccessDark)
+        if (analysis.isEnemySign) add(enemySignLabel to AppTheme.ErrorColor)
+    }
 
-                    Spacer(modifier = Modifier.width(12.dp))
+    val placement = listOf(
+        analysis.sign.getLocalizedName(language),
+        stringResource(StringKeyAnalysis.DIALOG_HOUSE) + " ${analysis.housePosition}",
+        analysis.nakshatra.getLocalizedName(language)
+    ).joinToString(" · ")
 
-                    Column {
-                        Text(
-                            analysis.planet.displayName,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
-                        )
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                analysis.sign.displayName,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = AppTheme.TextMuted
-                            )
-                            Text(" ${stringResource(StringKeyUICommon.BULLET)} ", color = AppTheme.TextMuted)
-                            Text(
-                                stringResource(StringKeyAnalysis.DIALOG_HOUSE) + " ${analysis.housePosition}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = AppTheme.TextMuted
-                            )
-                        }
-                        // Fixed: Accessing displayName from the Nakshatra Enum, not the object itself
-                        Text(
-                            analysis.nakshatra.displayName,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = AppTheme.AccentPrimary
-                        )
-                    }
-                }
-
-                StrengthIndicator(
-                    score = analysis.strengthScore,
-                    strength = analysis.strength,
-                    animatedProgress = animatedStrength
+    KitCard {
+        KitCardHeader(
+            title = analysis.planet.getLocalizedName(language),
+            meta = placement,
+            badge = {
+                KitBadge(
+                    text = "${analysis.strengthScore}",
+                    color = strengthColor,
+                    size = 46.dp
                 )
             }
+        )
 
-            val exaltedLabel = stringResource(StringKeyMatch.PLANETARY_STATUS_EXALTED)
-            val debilitatedLabel = stringResource(StringKeyMatch.PLANETARY_STATUS_DEBILITATED)
-            val retrogradeLabel = stringResource(StringKeyMatch.PLANETARY_STATUS_RETROGRADE)
-            val combustLabel = stringResource(StringKeyMatch.PLANETARY_STATUS_COMBUST)
-            val ownSignLabel = stringResource(StringKeyMatch.PLANETARY_STATUS_OWN_SIGN)
-            val friendlyLabel = stringResource(StringKeyMatch.PLANETARY_STATUS_FRIENDLY)
-            val enemySignLabel = stringResource(StringKeyMatch.PLANETARY_STATUS_ENEMY_SIGN)
+        StrengthIndicator(
+            score = analysis.strengthScore,
+            strength = analysis.strength
+        )
 
-            val statusIndicators = buildList {
-                if (analysis.isExalted) add(exaltedLabel to AppTheme.SuccessColor)
-                if (analysis.isDebilitated) add(debilitatedLabel to AppTheme.ErrorColor)
-                if (analysis.isRetrograde) add(retrogradeLabel to AppTheme.WarningColor)
-                if (analysis.isCombust) add(combustLabel to AppTheme.ErrorColor)
-                if (analysis.isOwnSign) add(ownSignLabel to AppTheme.SuccessColor)
-                if (analysis.isFriendlySign) add(friendlyLabel to com.jyotish.sakha.ui.theme.SuccessDark)
-                if (analysis.isEnemySign) add(enemySignLabel to AppTheme.ErrorColor)
-            }
-
-            if (statusIndicators.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(12.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(statusIndicators) { (text, color) ->
-                        StatusChip(text = text, color = color)
-                    }
+        if (statusIndicators.isNotEmpty()) {
+            ChipFlowRow(horizontalSpacing = 6.dp, verticalSpacing = 6.dp) {
+                statusIndicators.forEach { (text, color) ->
+                    StatusChip(text = text, color = color)
                 }
             }
+        }
 
-            if (analysis.issues.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(12.dp))
+        if (analysis.issues.isNotEmpty()) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
+            ) {
                 analysis.issues.forEach { issue ->
                     IssueRow(text = issue)
                 }
             }
+        }
 
-            if (analysis.positives.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(8.dp))
+        if (analysis.positives.isNotEmpty()) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
+            ) {
                 analysis.positives.forEach { positive ->
                     PositiveRow(text = positive)
                 }
             }
+        }
 
-            if (analysis.needsRemedy) {
-                Spacer(modifier = Modifier.height(12.dp))
-                RemedyRecommendationBanner(planet = analysis.planet)
-            }
+        if (analysis.needsRemedy) {
+            RemedyRecommendationBanner(planet = analysis.planet)
         }
     }
 }
 
+/** Strength as a labelled bar; the ring it replaces had no room for its caption. */
 @Composable
 private fun StrengthIndicator(
     score: Int,
-    strength: PlanetaryStrength,
-    animatedProgress: Float
+    strength: PlanetaryStrength
 ) {
     val strengthColor = getStrengthColor(strength)
 
-    Surface(
-        color = strengthColor.copy(alpha = 0.15f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Box(
-                modifier = Modifier.size(44.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(
-                    progress = { animatedProgress },
-                    modifier = Modifier.fillMaxSize(),
-                    color = strengthColor,
-                    trackColor = strengthColor.copy(alpha = 0.2f),
-                    strokeWidth = 4.dp,
-                    strokeCap = StrokeCap.Round
-                )
-                Text(
-                    "$score",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = strengthColor
-                )
-            }
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                strength.getLocalizedName(LocalLanguage.current),
-                style = MaterialTheme.typography.labelSmall,
-                color = strengthColor
-            )
-        }
+        StatusLine(
+            label = strength.getLocalizedName(LocalLanguage.current),
+            color = strengthColor,
+            detail = "$score / 100"
+        )
+        KitMeter(
+            fraction = score / 100f,
+            color = strengthColor
+        )
     }
 }
 
 @Composable
 private fun IssueRow(text: String) {
-    Row(
-        modifier = Modifier.padding(vertical = 2.dp),
-        verticalAlignment = Alignment.Top
-    ) {
-        Icon(
-            Icons.Filled.Warning,
-            contentDescription = null,
-            tint = AppTheme.WarningColor,
-            modifier = Modifier
-                .size(14.dp)
-                .padding(top = 2.dp)
-        )
-        Spacer(modifier = Modifier.width(6.dp))
-        Text(
-            text,
-            style = MaterialTheme.typography.bodySmall,
-            color = AppTheme.WarningColor
-        )
-    }
+    KitBullet(
+        text = text,
+        icon = Icons.Filled.Warning,
+        markerColor = AppTheme.WarningColor
+    )
 }
 
 @Composable
 private fun PositiveRow(text: String) {
-    Row(
-        modifier = Modifier.padding(vertical = 2.dp),
-        verticalAlignment = Alignment.Top
-    ) {
-        Icon(
-            Icons.Filled.Check,
-            contentDescription = null,
-            tint = AppTheme.SuccessColor,
-            modifier = Modifier
-                .size(14.dp)
-                .padding(top = 2.dp)
-        )
-        Spacer(modifier = Modifier.width(6.dp))
-        Text(
-            text,
-            style = MaterialTheme.typography.bodySmall,
-            color = AppTheme.SuccessColor
-        )
-    }
+    KitBullet(
+        text = text,
+        icon = Icons.Filled.Check,
+        markerColor = AppTheme.SuccessColor
+    )
 }
 
 @Composable
 private fun RemedyRecommendationBanner(planet: Planet) {
     val weekday = getWeekdayForPlanet(planet)
-
-    Surface(
-        color = AppTheme.AccentPrimary.copy(alpha = 0.1f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                Icons.Outlined.Spa,
-                contentDescription = null,
-                tint = AppTheme.AccentPrimary,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    stringResource(StringKeyMatch.REMEDIES_RECOMMENDED, 1),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Medium,
-                    color = AppTheme.AccentPrimary
-                )
-                Text(
-                    stringResource(StringKeyMatch.REMEDIES_BEST_DAY, weekday),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = AppTheme.TextMuted
-                )
-            }
-        }
-    }
+    KitNote(
+        text = stringResource(StringKeyMatch.REMEDIES_RECOMMENDED, 1) +
+                "\n" + stringResource(StringKeyMatch.REMEDIES_BEST_DAY, weekday),
+        icon = Icons.Outlined.Spa,
+        tone = AppTheme.AccentPrimary
+    )
 }
 
 @Composable
 private fun StatusChip(text: String, color: Color) {
     Surface(
-        color = color.copy(alpha = 0.15f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+        color = color.copy(alpha = 0.10f),
+        border = androidx.compose.foundation.BorderStroke(
+            NeoVedicTokens.HairlineWidth,
+            color.copy(alpha = 0.30f)
+        ),
+        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
     ) {
+        // No `softWrap = false` here any more. The flow row that owns this chip
+        // can put it on the next line; refusing to wrap only ever pushed a
+        // neighbour off the card.
         Text(
-            text,
-            style = MaterialTheme.typography.labelSmall,
+            text = text,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            color = color,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-            maxLines = 1,
-            softWrap = false
+            fontSize = NeoVedicFontSizes.S13,
+            lineHeight = NeoVedicFontSizes.S18,
+            color = color
         )
     }
 }
 
 @Composable
 private fun EmptyState(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                Icons.Outlined.Spa,
-                contentDescription = null,
-                tint = AppTheme.TextSubtle,
-                modifier = Modifier.size(64.dp)
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                stringResource(StringKeyMatch.REMEDIES_NO_CHART),
-                style = MaterialTheme.typography.titleMedium,
-                color = AppTheme.TextMuted
-            )
-            Text(
-                stringResource(StringKeyMatch.REMEDIES_SELECT_CHART),
-                style = MaterialTheme.typography.bodyMedium,
-                color = AppTheme.TextSubtle
-            )
-        }
-    }
+    StateBlock(
+        modifier = modifier,
+        icon = Icons.Outlined.Spa,
+        tint = AppTheme.TextMuted,
+        title = stringResource(StringKeyMatch.REMEDIES_NO_CHART),
+        body = stringResource(StringKeyMatch.REMEDIES_SELECT_CHART)
+    )
 }
 
 @Composable
 private fun LoadingState(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 40.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(
-                color = AppTheme.AccentPrimary,
-                strokeWidth = 3.dp
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                stringResource(StringKeyMatch.REMEDIES_ANALYZING),
-                style = MaterialTheme.typography.bodyMedium,
-                color = AppTheme.TextMuted
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                stringResource(StringKeyMatch.REMEDIES_PREPARING),
-                style = MaterialTheme.typography.bodySmall,
-                color = AppTheme.TextSubtle
-            )
-        }
+        CircularProgressIndicator(
+            color = AppTheme.AccentPrimary,
+            strokeWidth = 3.dp
+        )
+        Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
+        Text(
+            text = stringResource(StringKeyMatch.REMEDIES_ANALYZING),
+            fontFamily = CormorantGaramondFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = NeoVedicFontSizes.S22,
+            lineHeight = NeoVedicFontSizes.S28,
+            color = AppTheme.TextPrimary,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
+        Text(
+            text = stringResource(StringKeyMatch.REMEDIES_PREPARING),
+            fontFamily = SpaceGroteskFamily,
+            fontSize = NeoVedicFontSizes.S15,
+            lineHeight = NeoVedicFontSizes.S22,
+            color = AppTheme.TextSecondary,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+        )
     }
 }
 
@@ -1782,47 +1437,86 @@ private fun ErrorState(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+    StateBlock(
+        modifier = modifier,
+        icon = Icons.Outlined.ErrorOutline,
+        tint = AppTheme.ErrorColor,
+        title = stringResource(StringKey.ERROR_SOMETHING_WRONG),
+        body = message
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
+        Button(
+            onClick = onRetry,
+            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+            colors = ButtonDefaults.buttonColors(containerColor = AppTheme.AccentPrimary),
+            modifier = Modifier.heightIn(min = 52.dp)
+        ) {
             Icon(
-                Icons.Outlined.ErrorOutline,
+                imageVector = Icons.Filled.Refresh,
                 contentDescription = null,
-                tint = AppTheme.ErrorColor,
-                modifier = Modifier.size(64.dp)
+                modifier = Modifier.size(18.dp)
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
             Text(
-                stringResource(StringKey.ERROR_SOMETHING_WRONG),
-                style = MaterialTheme.typography.titleMedium,
-                color = AppTheme.TextPrimary
+                text = stringResource(StringKey.BTN_RETRY),
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = NeoVedicFontSizes.S14,
+                letterSpacing = 0.6.sp
             )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                message,
-                style = MaterialTheme.typography.bodySmall,
-                color = AppTheme.TextMuted,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 32.dp)
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Button(
-                onClick = onRetry,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = AppTheme.AccentPrimary
-                )
-            ) {
-                Icon(
-                    Icons.Filled.Refresh,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(StringKey.BTN_RETRY))
-            }
         }
+    }
+}
+
+/**
+ * The shared shape of the three full-screen states.
+ *
+ * Each of them used to centre a `Column` inside a `Box` with no horizontal
+ * inset at all, so a long error message ran edge to edge and the title and
+ * body had no breathing room between them.
+ */
+@Composable
+private fun StateBlock(
+    icon: ImageVector,
+    tint: Color,
+    title: String,
+    body: String,
+    modifier: Modifier = Modifier,
+    action: (@Composable ColumnScope.() -> Unit)? = null
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 40.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(52.dp)
+        )
+        Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
+        Text(
+            text = title,
+            fontFamily = CormorantGaramondFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = NeoVedicFontSizes.S24,
+            lineHeight = NeoVedicFontSizes.S30,
+            color = AppTheme.TextPrimary,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
+        Text(
+            text = body,
+            fontFamily = SpaceGroteskFamily,
+            fontSize = NeoVedicFontSizes.S15,
+            lineHeight = NeoVedicFontSizes.S22,
+            color = AppTheme.TextSecondary,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+        )
+        action?.invoke(this)
     }
 }
 
@@ -1880,15 +1574,6 @@ private fun getPriorityColor(priority: RemedyPriority): Color {
     }
 }
 
-private fun getPriorityIcon(priority: RemedyPriority): ImageVector {
-    return when (priority) {
-        RemedyPriority.ESSENTIAL -> Icons.Filled.PriorityHigh
-        RemedyPriority.HIGHLY_RECOMMENDED -> Icons.Filled.Star
-        RemedyPriority.RECOMMENDED -> Icons.Filled.ThumbUp
-        RemedyPriority.OPTIONAL -> Icons.Outlined.Info
-    }
-}
-
 private fun getStrengthColor(strength: PlanetaryStrength): Color {
     return when (strength) {
         PlanetaryStrength.VERY_STRONG -> com.jyotish.sakha.ui.theme.SuccessDark
@@ -1901,13 +1586,6 @@ private fun getStrengthColor(strength: PlanetaryStrength): Color {
 }
 
 @Composable
-private fun getEnergyColor(energy: Int): Color = when {
-    energy >= 8 -> AppTheme.SuccessColor
-    energy >= 6 -> AppTheme.AccentGold
-    energy >= 4 -> AppTheme.WarningColor
-    else -> AppTheme.ErrorColor
-}
-
 @Composable
 private fun getWeekdayForPlanet(planet: Planet): String {
     return when (planet) {
