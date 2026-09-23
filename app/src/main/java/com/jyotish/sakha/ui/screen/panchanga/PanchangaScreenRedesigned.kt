@@ -1,53 +1,35 @@
-﻿package com.jyotish.sakha.ui.screen.panchanga
+package com.jyotish.sakha.ui.screen.panchanga
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
+import android.content.Context
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.Brightness2
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Today
-import androidx.compose.material3.ripple
+import androidx.compose.material.icons.outlined.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -58,74 +40,99 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
-import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringKeyDosha
+import com.jyotish.sakha.core.common.StringKeyInterface
+import com.jyotish.sakha.core.common.StringKeyMatch
+import com.jyotish.sakha.core.common.StringKeyUIExtra
 import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.core.common.getLocalizedName
-import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.core.model.VedicChart
+import com.jyotish.sakha.data.localization.DateFormat
+import com.jyotish.sakha.data.localization.LocalLanguage
+import com.jyotish.sakha.data.localization.formatLocalized
+import com.jyotish.sakha.data.localization.localized
+import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.PanchangaCalculator
-import com.jyotish.sakha.ephemeris.panchanga.*
 import com.jyotish.sakha.ephemeris.muhurta.MuhurtaTimeSegmentCalculator
 import com.jyotish.sakha.ephemeris.muhurta.Vara as MuhurtaVara
+import com.jyotish.sakha.ephemeris.panchanga.*
+import com.jyotish.sakha.ui.components.common.KitBadge
+import com.jyotish.sakha.ui.components.common.KitBody
+import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.KitCardHeader
+import com.jyotish.sakha.ui.components.common.KitDataRow
+import com.jyotish.sakha.ui.components.common.KitFieldLabel
+import com.jyotish.sakha.ui.components.common.KitIconBadge
+import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitMeter
+import com.jyotish.sakha.ui.components.common.KitNote
 import com.jyotish.sakha.ui.components.common.ModernPillTabRow
+import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
+import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.ScreenSpacing
+import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.TabItem
+import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
+import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
+import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
+import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.delay
 
 /**
- * Redesigned Panchanga Screen
+ * Panchanga — the five limbs of the Hindu calendar, hand-redesigned.
  *
- * A modern, clean UI for displaying Panchanga (Hindu Calendar) with:
- * - Summary card with all five limbs
- * - Tab navigation (Today, Birth Day, Elements)
- * - Visual representations of each element
- * - Auspicious/inauspicious timing
- * - Detailed element breakdowns
- * - Smooth animations throughout
+ * The screen this replaces squeezed each limb's value into a `maxLines = 1`
+ * pill sitting on the same row as its name and its description, so anything
+ * longer than "Bava" was cut ("Chaturda…", "Vishkum…"). It also printed the
+ * weekday twice — once from `LocalDate.dayOfWeek.name` in hardcoded English,
+ * once from `Vara.toString()` — and reached for `.displayName` everywhere
+ * despite the calculator carrying a localized name for every limb.
+ *
+ * Every limb now owns a full-width card with room to breathe, and the
+ * numbers the calculator was already producing and nobody ever saw —
+ * progress through the limb, degrees still to run, the presiding lord,
+ * the tithi group, the yoga's nature, the karana's type, the Moon's
+ * illumination, both longitudes and the ayanamsa — are on screen.
  */
-
 enum class PanchangaViewType(val titleKey: StringKey) {
     TODAY(StringKey.TAB_TODAY),
     BIRTH(StringKey.TAB_BIRTH_DAY),
     ELEMENTS(StringKey.TAB_ELEMENTS)
 }
 
-private fun panchangaLocale(language: Language): Locale {
-    return if (language == Language.NEPALI) {
-        Locale.forLanguageTag("ne-NP")
-    } else {
-        Locale.ENGLISH
-    }
-}
-
-private fun panchangaFullDateFormatter(language: Language): DateTimeFormatter =
-    DateTimeFormatter.ofPattern("MMMM dd, yyyy", panchangaLocale(language))
-
-private fun panchangaBirthDateFormatter(language: Language): DateTimeFormatter =
-    DateTimeFormatter.ofPattern("MMM dd, yyyy", panchangaLocale(language))
+private fun panchangaLocale(language: Language): Locale =
+    if (language == Language.NEPALI) Locale.forLanguageTag("ne-NP") else Locale.ENGLISH
 
 private fun panchangaTimeFormatter(language: Language): DateTimeFormatter =
     DateTimeFormatter.ofPattern("h:mm a", panchangaLocale(language))
+
+private fun computePanchanga(
+    context: Context,
+    chart: VedicChart,
+    moment: LocalDateTime
+): PanchangaData = PanchangaCalculator(context).use { calculator ->
+    calculator.calculatePanchanga(
+        dateTime = moment,
+        latitude = chart.birthData.latitude,
+        longitude = chart.birthData.longitude,
+        timezone = chart.birthData.timezone
+    )
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -134,81 +141,46 @@ fun PanchangaScreenRedesigned(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
-    val language = LocalLanguage.current
-    var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
-    var showInfoDialog by remember { mutableStateOf(false) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var showInfo by remember { mutableStateOf(false) }
 
-    val zoneId = remember(chart) { runCatching { ZoneId.of(chart?.birthData?.timezone ?: ZoneId.systemDefault().id) }.getOrElse { ZoneId.systemDefault() } }
+    val zoneId = remember(chart) {
+        runCatching { ZoneId.of(chart?.birthData?.timezone ?: ZoneId.systemDefault().id) }
+            .getOrElse { ZoneId.systemDefault() }
+    }
     val nowInZone by rememberCurrentDateTime(zoneId)
-    val todayInZone = nowInZone.toLocalDate()
 
-    // Calculate Panchanga for today
-    val todayPanchanga = remember(chart, nowInZone) {
-        chart?.let {
-            try {
-                val calculator = PanchangaCalculator(context)
-                calculator.use { calc ->
-                    calc.calculatePanchanga(
-                        dateTime = nowInZone,
-                        latitude = it.birthData.latitude,
-                        longitude = it.birthData.longitude,
-                        timezone = it.birthData.timezone
-                    )
-                }
-            } catch (e: Exception) {
-                null
-            }
-        }
+    // The old screen re-ran the full Swiss Ephemeris sweep every sixty seconds
+    // because it keyed on a clock that ticked that fast. A panchanga limb turns
+    // over in hours, so a five-minute bucket is the honest granularity.
+    val bucket = remember(nowInZone) { nowInZone.withMinute(nowInZone.minute / 5 * 5).withSecond(0).withNano(0) }
+
+    val todayResult = remember(chart, bucket) {
+        chart?.let { c -> runCatching { computePanchanga(context, c, bucket) } }
+    }
+    val birthResult = remember(chart) {
+        chart?.let { c -> runCatching { computePanchanga(context, c, c.birthData.dateTime) } }
     }
 
-    // Calculate Panchanga for birth
-    val birthPanchanga = remember(chart) {
-        chart?.let {
-            try {
-                val calculator = PanchangaCalculator(context)
-                calculator.use { calc ->
-                    calc.calculatePanchanga(
-                        dateTime = it.birthData.dateTime,
-                        latitude = it.birthData.latitude,
-                        longitude = it.birthData.longitude,
-                        timezone = it.birthData.timezone
-                    )
-                }
-            } catch (e: Exception) {
-                null
-            }
-        }
+    val todayPanchanga = todayResult?.getOrNull()
+    val birthPanchanga = birthResult?.getOrNull()
+
+    if (showInfo) {
+        PanchangaInfoDialog(onDismiss = { showInfo = false })
     }
 
-    // Capture composable colors outside remember
-    val accentPrimary = AppTheme.AccentPrimary
-    val accentGold = AppTheme.AccentGold
-    val accentTeal = AppTheme.AccentTeal
-
-    // Get tab titles outside remember to avoid Composable calls inside remember
-    val todayTitle = stringResource(PanchangaViewType.TODAY.titleKey, language)
-    val birthTitle = stringResource(PanchangaViewType.BIRTH.titleKey, language)
-    val elementsTitle = stringResource(PanchangaViewType.ELEMENTS.titleKey, language)
-
-    val tabs = remember(accentPrimary, accentGold, accentTeal, todayTitle, birthTitle, elementsTitle) {
-        listOf(
-            TabItem(title = todayTitle, accentColor = accentPrimary),
-            TabItem(title = birthTitle, accentColor = accentGold),
-            TabItem(title = elementsTitle, accentColor = accentTeal)
-        )
-    }
-
-    if (showInfoDialog) {
-        PanchangaInfoDialog(onDismiss = { showInfoDialog = false })
-    }
+    val tabs = listOf(
+        TabItem(title = stringResource(StringKey.TAB_TODAY)),
+        TabItem(title = stringResource(StringKey.TAB_BIRTH_DAY)),
+        TabItem(title = stringResource(StringKey.TAB_ELEMENTS))
+    )
 
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
         topBar = {
             PanchangaTopBar(
-                chartName = chart?.birthData?.name ?: "",
                 onBack = onBack,
-                onInfoClick = { showInfoDialog = true }
+                onInfoClick = { showInfo = true }
             )
         }
     ) { paddingValues ->
@@ -218,409 +190,501 @@ fun PanchangaScreenRedesigned(
                 .padding(paddingValues)
                 .background(AppTheme.ScreenBackground)
         ) {
-            // Tab row
             ModernPillTabRow(
                 tabs = tabs,
-                selectedIndex = selectedTabIndex,
-                onTabSelected = { selectedTabIndex = it },
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                selectedIndex = selectedTab,
+                onTabSelected = { selectedTab = it },
+                modifier = Modifier.padding(top = ScreenSpacing.TightGap)
             )
 
-            // Content
-            AnimatedContent(
-                targetState = selectedTabIndex,
-                transitionSpec = {
-                    fadeIn(tween(300)) togetherWith fadeOut(tween(200))
-                },
-                label = "PanchangaTabContent"
-            ) { tabIndex ->
-                when (PanchangaViewType.entries[tabIndex]) {
-                    PanchangaViewType.TODAY -> {
-                        TodayPanchangaContent(
-                            panchanga = todayPanchanga,
-                            todayDate = todayInZone
-                        )
-                    }
-                    PanchangaViewType.BIRTH -> {
-                        BirthPanchangaContent(
-                            panchanga = birthPanchanga,
-                            chart = chart
-                        )
-                    }
-                    PanchangaViewType.ELEMENTS -> {
-                        PanchangaElementsContent(
-                            todayPanchanga = todayPanchanga,
-                            birthPanchanga = birthPanchanga
-                        )
-                    }
-                }
+            when (selectedTab) {
+                0 -> PanchangaTodayTab(
+                    panchanga = todayPanchanga,
+                    failure = todayResult?.exceptionOrNull(),
+                    today = bucket.toLocalDate()
+                )
+                1 -> PanchangaBirthTab(
+                    panchanga = birthPanchanga,
+                    failure = birthResult?.exceptionOrNull(),
+                    chart = chart
+                )
+                else -> PanchangaElementsTab(
+                    today = todayPanchanga,
+                    birth = birthPanchanga
+                )
             }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PanchangaTopBar(
-    chartName: String,
     onBack: () -> Unit,
     onInfoClick: () -> Unit
 ) {
-    Surface(
-        color = AppTheme.ScreenBackground
-    ) {
-        NeoVedicPageHeader(
-                title = stringResource(StringKey.FEATURE_PANCHANGA),
-                subtitle = stringResource(StringKeyDosha.PANCHANGA_LIMBS_TITLE),
-                onBack = onBack,
-                actions = {
-                    IconButton(onClick = onInfoClick) {
-                    Icon(
-                        imageVector = Icons.Outlined.Info,
-                        contentDescription = stringResource(StringKeyAnalysis.PANCHANGA_ABOUT),
-                        tint = AppTheme.TextPrimary
-                    )
-                }
-                }
-            )
-    }
+    NeoVedicPageHeader(
+        title = stringResource(StringKey.FEATURE_PANCHANGA),
+        subtitle = stringResource(StringKeyDosha.PANCHANGA_LIMBS_TITLE),
+        onBack = onBack,
+        actions = {
+            IconButton(onClick = onInfoClick) {
+                Icon(
+                    imageVector = Icons.Outlined.Info,
+                    contentDescription = stringResource(StringKeyAnalysis.PANCHANGA_ABOUT),
+                    tint = AppTheme.TextPrimary
+                )
+            }
+        }
+    )
 }
 
 @Composable
-private fun TodayPanchangaContent(
-    panchanga: PanchangaData?,
-    todayDate: LocalDate
+private fun PanchangaInfoDialog(onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            // The title used to be clamped to a single line, which truncated
+            // the Nepali heading. A dialog has all the vertical room it needs.
+            Text(
+                text = stringResource(StringKeyDosha.PANCHANGA_ABOUT_TITLE),
+                fontFamily = CormorantGaramondFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = NeoVedicFontSizes.S24,
+                lineHeight = NeoVedicFontSizes.S30,
+                color = AppTheme.TextPrimary
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)) {
+                KitBody(text = stringResource(StringKeyDosha.PANCHANGA_ABOUT_DESC_1))
+                KitBody(text = stringResource(StringKeyDosha.PANCHANGA_ABOUT_DESC_2))
+                KitBody(text = stringResource(StringKeyAnalysis.PANCHANGA_ABOUT_DESCRIPTION))
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(
+                    text = stringResource(StringKey.BTN_BACK),
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = NeoVedicFontSizes.S14,
+                    color = AppTheme.AccentPrimary
+                )
+            }
+        },
+        containerColor = AppTheme.CardBackground,
+        titleContentColor = AppTheme.TextPrimary,
+        textContentColor = AppTheme.TextSecondary
+    )
+}
+
+// ---------------------------------------------------------------------------
+// The five limbs, as data
+// ---------------------------------------------------------------------------
+
+/**
+ * Everything one limb has to say, resolved once in a composable scope so the
+ * `LazyListScope` tabs below can stay plain Kotlin.
+ *
+ * `counter`, `fraction`, `remaining` and `rows` are all values the calculator
+ * has always returned and the old screen threw away.
+ */
+private data class LimbFacts(
+    val order: Int,
+    val name: String,
+    val subtitle: String,
+    val value: String,
+    val counter: String,
+    val fraction: Float,
+    val remaining: String,
+    val rows: List<Pair<String, String>>,
+    val note: String?,
+    val noteIcon: ImageVector?,
+    val tone: Color
+)
+
+@Composable
+private fun panchangaLimbs(panchanga: PanchangaData, language: Language): List<LimbFacts> {
+    val progressLabel = stringResource(StringKeyAnalysis.PANCHANGA_PROGRESS)
+    val remainingLabel = stringResource(StringKeyUIExtra.PAN_STILL_TO_RUN)
+    val lordLabel = stringResource(StringKeyAnalysis.PANCHANGA_LORD)
+    val natureLabel = stringResource(StringKeyAnalysis.PANCHANGA_NATURE)
+    val typeLabel = stringResource(StringKeyAnalysis.PANCHANGA_TYPE)
+    val pakshaLabel = stringResource(StringKeyUIExtra.PAN_PAKSHA)
+    val groupLabel = stringResource(StringKeyUIExtra.PAN_TITHI_GROUP)
+    val padaLabel = stringResource(StringKeyAnalysis.PANCHANGA_PADA)
+    val sanskritLabel = stringResource(StringKeyAnalysis.PANCHANGA_SANSKRIT_LABEL)
+    val rulingLabel = stringResource(StringKeyAnalysis.PANCHANGA_RULING_PLANET)
+    val degreeLabel = stringResource(StringKeyUIExtra.PAN_DEGREE_IN)
+
+    val tithi = panchanga.tithi
+    val nakshatra = panchanga.nakshatra
+    val yoga = panchanga.yoga
+    val karana = panchanga.karana
+
+    val tithiCounter = counterOf(panchanga.tithiInPaksha, 15, language)
+    val nakCounter = counterOf(nakshatra.number, 27, language)
+    val yogaCounter = counterOf(yoga.number, 27, language)
+    val karanaCounter = counterOf(karana.number, 60, language)
+    val varaCounter = counterOf(panchanga.vara.number + 1, 7, language)
+
+    val vishtiNote = stringResource(StringKeyUIExtra.PAN_VISHTI_NOTE)
+    val yogaGoodNote = stringResource(StringKeyAnalysis.PANCHANGA_BIRTH_INTERP_YOGA_AUSPICIOUS)
+    val yogaHardNote = stringResource(StringKeyAnalysis.PANCHANGA_BIRTH_INTERP_YOGA_CHALLENGE)
+
+    return listOf(
+        LimbFacts(
+            order = 1,
+            name = stringResource(StringKeyDosha.PANCHANGA_TITHI_LABEL),
+            subtitle = stringResource(StringKeyAnalysis.PANCHANGA_TITHI_SUBTITLE),
+            value = tithi.tithi.getLocalizedName(language),
+            counter = tithiCounter,
+            fraction = (tithi.progress / 100.0).toFloat().coerceIn(0f, 1f),
+            remaining = degreesOf(tithi.remainingDegrees),
+            rows = listOf(
+                pakshaLabel to panchanga.paksha.getLocalizedName(language),
+                groupLabel to tithi.group.getLocalizedName(language),
+                natureLabel to tithi.group.getLocalizedNature(language),
+                lordLabel to tithi.lord.getLocalizedName(language),
+                remainingLabel to degreesOf(tithi.remainingDegrees),
+                progressLabel to percentOf(tithi.progress)
+            ),
+            note = null,
+            noteIcon = null,
+            tone = AppTheme.LifeAreaLove
+        ),
+        LimbFacts(
+            order = 2,
+            name = stringResource(StringKeyDosha.PANCHANGA_VARA_LABEL),
+            subtitle = stringResource(StringKeyAnalysis.PANCHANGA_VARA_SUBTITLE),
+            value = panchanga.vara.getLocalizedName(language),
+            counter = varaCounter,
+            // A weekday is not a sliding scale, so it reads as a full bar
+            // rather than a half-drawn one that would imply otherwise.
+            fraction = 1f,
+            remaining = "",
+            rows = listOf(
+                rulingLabel to panchanga.vara.lord.getLocalizedName(language),
+                sanskritLabel to panchanga.vara.sanskrit
+            ),
+            note = stringResource(StringKeyAnalysis.PANCHANGA_VARA_DESC),
+            noteIcon = Icons.Outlined.Info,
+            tone = AppTheme.AccentPrimary
+        ),
+        LimbFacts(
+            order = 3,
+            name = stringResource(StringKeyDosha.PANCHANGA_NAKSHATRA_LABEL),
+            subtitle = stringResource(StringKeyAnalysis.PANCHANGA_NAKSHATRA_SUBTITLE),
+            value = nakshatra.nakshatra.getLocalizedName(language),
+            counter = nakCounter,
+            fraction = (nakshatra.progress / 100.0).toFloat().coerceIn(0f, 1f),
+            remaining = degreesOf(nakshatra.remainingDegrees),
+            rows = listOf(
+                padaLabel to counterOf(nakshatra.pada, 4, language),
+                lordLabel to nakshatra.lord.getLocalizedName(language),
+                degreeLabel to degreesOf(nakshatra.degreeInNakshatra),
+                remainingLabel to degreesOf(nakshatra.remainingDegrees),
+                progressLabel to percentOf(nakshatra.progress)
+            ),
+            note = null,
+            noteIcon = null,
+            tone = AppTheme.AccentGold
+        ),
+        LimbFacts(
+            order = 4,
+            name = stringResource(StringKeyDosha.PANCHANGA_YOGA_LABEL),
+            subtitle = stringResource(StringKeyAnalysis.PANCHANGA_YOGA_SUBTITLE),
+            value = yoga.yoga.getLocalizedName(language),
+            counter = yogaCounter,
+            fraction = (yoga.progress / 100.0).toFloat().coerceIn(0f, 1f),
+            remaining = degreesOf(yoga.remainingDegrees),
+            rows = listOf(
+                natureLabel to yoga.yoga.nature.getLocalizedName(language),
+                sanskritLabel to yoga.yoga.sanskrit,
+                remainingLabel to degreesOf(yoga.remainingDegrees),
+                progressLabel to percentOf(yoga.progress)
+            ),
+            note = when (yoga.yoga.nature) {
+                YogaNature.AUSPICIOUS -> yogaGoodNote
+                YogaNature.INAUSPICIOUS -> yogaHardNote
+                YogaNature.MIXED -> null
+            },
+            noteIcon = when (yoga.yoga.nature) {
+                YogaNature.AUSPICIOUS -> Icons.Outlined.CheckCircle
+                YogaNature.INAUSPICIOUS -> Icons.Outlined.Warning
+                YogaNature.MIXED -> null
+            },
+            tone = AppTheme.AccentTeal
+        ),
+        LimbFacts(
+            order = 5,
+            name = stringResource(StringKeyDosha.PANCHANGA_KARANA_LABEL),
+            subtitle = stringResource(StringKeyAnalysis.PANCHANGA_KARANA_SUBTITLE),
+            value = karana.karana.getLocalizedName(language),
+            counter = karanaCounter,
+            fraction = (karana.progress / 100.0).toFloat().coerceIn(0f, 1f),
+            remaining = degreesOf(karana.remainingDegrees),
+            rows = listOf(
+                typeLabel to karana.karana.type.getLocalizedName(language),
+                sanskritLabel to karana.karana.sanskrit,
+                remainingLabel to degreesOf(karana.remainingDegrees),
+                progressLabel to percentOf(karana.progress)
+            ),
+            note = if (karana.isVishti) vishtiNote else null,
+            noteIcon = if (karana.isVishti) Icons.Outlined.Block else null,
+            tone = AppTheme.LifeAreaSpiritual
+        )
+    )
+}
+
+/** "12 of 15" — ordered so Nepali can put the total first. */
+@Composable
+private fun counterOf(index: Int, total: Int, language: Language): String =
+    StringResources.get(StringKeyUIExtra.PAN_OF, language, index.localized(), total.localized())
+
+@Composable
+private fun degreesOf(value: Double): String = value.localized(1) + "°"
+
+@Composable
+private fun percentOf(value: Double): String = value.localized(0) + "%"
+
+// ---------------------------------------------------------------------------
+// Shared pieces
+// ---------------------------------------------------------------------------
+
+/**
+ * One limb, full width.
+ *
+ * The value used to live in a `maxLines = 1` chip wedged between the limb's
+ * name and the right edge; here it is the headline, with the meter and the
+ * table underneath it where there is room to wrap.
+ */
+@Composable
+private fun LimbCard(facts: LimbFacts) {
+    KitCard {
+        KitCardHeader(
+            title = facts.value,
+            meta = facts.name + "  ·  " + facts.subtitle,
+            badge = { KitBadge(text = facts.order.localized(), color = facts.tone) }
+        )
+        KitInnerDivider()
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            KitFieldLabel(text = facts.counter, modifier = Modifier.weight(1f))
+            if (facts.remaining.isNotEmpty()) {
+                Text(
+                    text = facts.remaining,
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = NeoVedicFontSizes.S13,
+                    color = facts.tone,
+                    textAlign = TextAlign.End
+                )
+            }
+        }
+        KitMeter(fraction = facts.fraction, color = facts.tone)
+        facts.rows.forEach { row ->
+            KitDataRow(label = row.first, value = row.second)
+        }
+        val note = facts.note
+        if (note != null) {
+            KitNote(text = note, icon = facts.noteIcon, tone = facts.tone)
+        }
+    }
+}
+
+private fun LazyListScope.limbItems(limbs: List<LimbFacts>, keyPrefix: String) {
+    item(key = keyPrefix + "-limbs-label") {
+        SectionLabel(
+            title = stringResource(StringKeyDosha.PANCHANGA_FIVE_LIMBS),
+            count = limbs.size
+        )
+    }
+    items(count = limbs.size, key = { index -> keyPrefix + "-limb-" + limbs[index].order }) { index ->
+        LimbCard(facts = limbs[index])
+    }
+}
+
+/**
+ * The screen's failure state.
+ *
+ * `calculatePanchanga` genuinely throws — an unusable timezone, a polar
+ * latitude where the Sun never sets, a missing ephemeris file. The old screen
+ * caught all three into `null` and showed the same blank "unavailable" card,
+ * so nobody could tell a missing chart from a broken one.
+ */
+@Composable
+private fun PanchangaFailure(failure: Throwable?, modifier: Modifier = Modifier) {
+    val detail = failure?.message
+    NeoVedicEmptyState(
+        modifier = modifier,
+        title = stringResource(StringKeyAnalysis.UI_PANCHANGA_UNAVAILABLE),
+        subtitle = if (detail.isNullOrBlank()) {
+            stringResource(StringKeyAnalysis.UI_UNABLE_CALC_PANCHANGA)
+        } else {
+            detail
+        },
+        icon = Icons.Outlined.CalendarMonth
+    )
+}
+
+@Composable
+private fun PanchangaNoChart(messageKey: StringKeyInterface, modifier: Modifier = Modifier) {
+    NeoVedicEmptyState(
+        modifier = modifier,
+        title = stringResource(StringKeyAnalysis.UI_NO_BIRTH_CHART),
+        subtitle = stringResource(messageKey),
+        icon = Icons.Outlined.CalendarMonth
+    )
+}
+
+@Composable
+private fun rememberCurrentDateTime(zoneId: ZoneId) = produceState(
+    initialValue = LocalDateTime.now(zoneId),
+    key1 = zoneId
 ) {
+    while (true) {
+        value = LocalDateTime.now(zoneId)
+        delay(300_000)
+    }
+}
+
+private fun Vara.toMuhurtaVara(): MuhurtaVara = when (this) {
+    Vara.SUNDAY -> MuhurtaVara.SUNDAY
+    Vara.MONDAY -> MuhurtaVara.MONDAY
+    Vara.TUESDAY -> MuhurtaVara.TUESDAY
+    Vara.WEDNESDAY -> MuhurtaVara.WEDNESDAY
+    Vara.THURSDAY -> MuhurtaVara.THURSDAY
+    Vara.FRIDAY -> MuhurtaVara.FRIDAY
+    Vara.SATURDAY -> MuhurtaVara.SATURDAY
+}
+
+// ---------------------------------------------------------------------------
+// Tab 0 — today
+// ---------------------------------------------------------------------------
+
+@Composable
+private fun PanchangaTodayTab(
+    panchanga: PanchangaData?,
+    failure: Throwable?,
+    today: LocalDate
+) {
+    val language = LocalLanguage.current
     if (panchanga == null) {
-        EmptyPanchangaContent()
+        if (failure != null) {
+            PanchangaFailure(failure = failure)
+        } else {
+            PanchangaNoChart(messageKey = StringKeyAnalysis.UI_SELECT_CHART_PANCHANGA)
+        }
         return
     }
 
+    val limbs = panchangaLimbs(panchanga, language)
+    val heroDate = today.formatLocalized(DateFormat.FULL_WITH_WEEKDAY)
+    val heroMeta = panchanga.vara.getLocalizedName(language) +
+        "  ·  " + panchanga.paksha.getLocalizedName(language)
+    val glance = listOf(
+        stringResource(StringKeyDosha.PANCHANGA_TITHI_LABEL) to panchanga.tithi.tithi.getLocalizedName(language),
+        stringResource(StringKeyDosha.PANCHANGA_NAKSHATRA_LABEL) to panchanga.nakshatra.nakshatra.getLocalizedName(language),
+        stringResource(StringKeyDosha.PANCHANGA_YOGA_LABEL) to panchanga.yoga.yoga.getLocalizedName(language),
+        stringResource(StringKeyDosha.PANCHANGA_KARANA_LABEL) to panchanga.karana.karana.getLocalizedName(language),
+        stringResource(StringKeyAnalysis.PANCHANGA_RULING_PLANET) to panchanga.vara.lord.getLocalizedName(language)
+    )
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
-        // Summary card
-        item(key = "today_summary") {
-            TodaySummaryCard(panchanga = panchanga, todayDate = todayDate)
+        item(key = "today-hero") {
+            DayHeroCard(
+                title = heroDate,
+                meta = heroMeta,
+                icon = Icons.Outlined.Today,
+                tone = AppTheme.AccentPrimary,
+                rows = glance,
+                illumination = panchanga.moonPhase
+            )
         }
 
-        // Five elements
-        item(key = "five_elements") {
-            FiveLimbsCard(panchanga = panchanga)
-        }
+        item(key = "today-timing") { TimingCard(panchanga = panchanga, language = language) }
 
-        // Auspicious timing
-        item(key = "auspicious_timing") {
-            AuspiciousTimingCard(panchanga = panchanga)
-        }
+        item(key = "today-sunmoon") { SunMoonCard(panchanga = panchanga) }
 
-        // Sun/Moon info
-        item(key = "sun_moon") {
-            SunMoonCard(panchanga = panchanga)
-        }
+        limbItems(limbs, "today")
 
-        item { Spacer(modifier = Modifier.height(32.dp)) }
+        item(key = "today-sky") { SkyPositionsCard(panchanga = panchanga) }
     }
 }
 
+/**
+ * The card at the head of both the Today and Birth tabs.
+ *
+ * Its predecessor packed four `PanchangaQuickItem` tiles into two
+ * `weight(1f)` rows, each tile clamping its value to one line — so on a
+ * narrow phone "Chaturdashi" and "Uttara Bhadrapada" both ended in an
+ * ellipsis. These are the same five facts as a plain stack of rows.
+ */
 @Composable
-private fun TodaySummaryCard(
-    panchanga: PanchangaData,
-    todayDate: LocalDate
+private fun DayHeroCard(
+    title: String,
+    meta: String,
+    icon: ImageVector,
+    tone: Color,
+    rows: List<Pair<String, String>>,
+    illumination: Double?
 ) {
-    val language = LocalLanguage.current
-    val dayOfWeek = todayDate.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }
-
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            // Header
+    KitCard {
+        KitCardHeader(
+            title = title,
+            meta = meta,
+            badge = { KitIconBadge(icon = icon, color = tone) }
+        )
+        KitInnerDivider()
+        rows.forEach { row ->
+            KitDataRow(label = row.first, value = row.second)
+        }
+        if (illumination != null) {
+            KitInnerDivider()
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f, fill = false)) {
-                    Text(
-                        text = todayDate.format(panchangaFullDateFormatter(language)),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = AppTheme.TextPrimary
-                    )
-                    Text(
-                        text = "$dayOfWeek - ${panchanga.vara}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = AppTheme.AccentPrimary,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-
-                // Day quality indicator
-                Box(
-                    modifier = Modifier
-                        .size(56.dp)
-                        .background(
-                            brush = Brush.linearGradient(
-                                colors = listOf(
-                                    AppTheme.AccentPrimary.copy(alpha = 0.2f),
-                                    AppTheme.AccentPrimary.copy(alpha = 0.1f)
-                                )
-                            ),
-                            shape = CircleShape
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Outlined.Today,
-                        contentDescription = null,
-                        tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(28.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // Quick summary row
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                PanchangaQuickItem(
-                    label = stringResource(StringKeyDosha.PANCHANGA_TITHI_LABEL),
-                    value = panchanga.tithi.tithi.displayName,
-                    icon = Icons.Outlined.DarkMode,
-                    color = AppTheme.LifeAreaLove,
+                KitFieldLabel(
+                    text = stringResource(StringKeyUIExtra.PAN_ILLUMINATION),
                     modifier = Modifier.weight(1f)
-                )
-                PanchangaQuickItem(
-                    label = stringResource(StringKeyDosha.PANCHANGA_NAKSHATRA_LABEL),
-                    value = panchanga.nakshatra.nakshatra.displayName,
-                    icon = Icons.Outlined.Star,
-                    color = AppTheme.AccentGold,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                PanchangaQuickItem(
-                    label = stringResource(StringKeyDosha.PANCHANGA_YOGA_LABEL),
-                    value = panchanga.yoga.yoga.displayName,
-                    icon = Icons.Outlined.LightMode,
-                    color = AppTheme.AccentTeal,
-                    modifier = Modifier.weight(1f)
-                )
-                PanchangaQuickItem(
-                    label = stringResource(StringKeyDosha.PANCHANGA_KARANA_LABEL),
-                    value = panchanga.karana.karana.displayName,
-                    icon = Icons.Outlined.Schedule,
-                    color = AppTheme.LifeAreaSpiritual,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun PanchangaQuickItem(
-    label: String,
-    value: String,
-    icon: ImageVector,
-    color: Color,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        color = color.copy(alpha = 0.05f),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.ThinBorderWidth, color.copy(alpha = 0.2f))
-    ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = color,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(modifier = Modifier.width(10.dp))
-            Column {
-                Text(
-                    text = label.uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Medium,
-                    color = AppTheme.TextMuted,
-                    letterSpacing = 0.5.sp
                 )
                 Text(
-                    text = value,
-                    style = MaterialTheme.typography.bodySmall,
+                    text = percentOf(illumination),
+                    fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
-                    color = color,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    fontSize = NeoVedicFontSizes.S14,
+                    color = AppTheme.AccentGold,
+                    textAlign = TextAlign.End
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun FiveLimbsCard(
-    panchanga: PanchangaData
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Text(
-                text = stringResource(StringKeyDosha.PANCHANGA_FIVE_LIMBS),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary,
-                modifier = Modifier.padding(bottom = 14.dp)
-            )
-
-            // Tithi
-            PanchangaLimbRow(
-                number = 1,
-                name = stringResource(StringKeyDosha.PANCHANGA_TITHI_LABEL),
-                value = panchanga.tithi.tithi.displayName,
-                description = stringResource(StringKeyDosha.PANCHANGA_LUNAR_DAY_FMT, panchanga.paksha.displayName),
-                color = AppTheme.LifeAreaLove
-            )
-
-            HorizontalDivider(color = AppTheme.DividerColor, modifier = Modifier.padding(vertical = 12.dp))
-
-            // Vara
-            PanchangaLimbRow(
-                number = 2,
-                name = stringResource(StringKeyDosha.PANCHANGA_VARA_LABEL),
-                value = panchanga.vara.displayName,
-                description = stringResource(StringKeyDosha.PANCHANGA_VARA_DESC),
-                color = AppTheme.AccentPrimary
-            )
-
-            HorizontalDivider(color = AppTheme.DividerColor, modifier = Modifier.padding(vertical = 12.dp))
-
-            // Nakshatra
-            PanchangaLimbRow(
-                number = 3,
-                name = stringResource(StringKeyDosha.PANCHANGA_NAKSHATRA_LABEL),
-                value = panchanga.nakshatra.nakshatra.displayName,
-                description = stringResource(StringKeyDosha.PANCHANGA_NAKSHATRA_DESC_FMT, panchanga.nakshatra.pada),
+            KitMeter(
+                fraction = (illumination / 100.0).toFloat().coerceIn(0f, 1f),
                 color = AppTheme.AccentGold
             )
-
-            HorizontalDivider(color = AppTheme.DividerColor, modifier = Modifier.padding(vertical = 12.dp))
-
-            // Yoga
-            PanchangaLimbRow(
-                number = 4,
-                name = stringResource(StringKeyDosha.PANCHANGA_YOGA_LABEL),
-                value = panchanga.yoga.yoga.displayName,
-                description = stringResource(StringKeyDosha.PANCHANGA_YOGA_DESC),
-                color = AppTheme.AccentTeal
-            )
-
-            HorizontalDivider(color = AppTheme.DividerColor, modifier = Modifier.padding(vertical = 12.dp))
-
-            // Karana
-            PanchangaLimbRow(
-                number = 5,
-                name = stringResource(StringKeyDosha.PANCHANGA_KARANA_LABEL),
-                value = panchanga.karana.karana.displayName,
-                description = stringResource(StringKeyDosha.PANCHANGA_KARANA_DESC),
-                color = AppTheme.LifeAreaSpiritual
-            )
         }
     }
 }
 
+/**
+ * Rahu Kaal, Yamagandam, Gulika Kaal and Abhijit.
+ *
+ * The old row put the label on the left with `maxLines = 1` and the time
+ * range on the right inside a `softWrap = false` chip, which is precisely the
+ * arrangement that cuts one or the other in half in Nepali. `KitDataRow` lets
+ * both sides wrap, and the two "avoid"/"auspicious" verdicts are stated once
+ * per group instead of being repeated under every single row.
+ */
 @Composable
-private fun PanchangaLimbRow(
-    number: Int,
-    name: String,
-    value: String,
-    description: String,
-    color: Color
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Number badge
-        Box(
-            modifier = Modifier
-                .size(28.dp)
-                .background(color.copy(alpha = 0.15f), CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = number.toString(),
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.Bold,
-                color = color
-            )
-        }
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = name,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            Text(
-                text = description,
-                style = MaterialTheme.typography.labelMedium,
-                color = AppTheme.TextMuted
-            )
-        }
-
-        Surface(
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-            color = color.copy(alpha = 0.1f)
-        ) {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.SemiBold,
-                color = color,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-@Composable
-private fun AuspiciousTimingCard(
-    panchanga: PanchangaData
-) {
-    val language = LocalLanguage.current
-    val timeFormatter = panchangaTimeFormatter(language)
+private fun TimingCard(panchanga: PanchangaData, language: Language) {
+    val formatter = panchangaTimeFormatter(language)
     val inauspicious = remember(panchanga.vara, panchanga.sunriseTime, panchanga.sunsetTime) {
         MuhurtaTimeSegmentCalculator.calculateInauspiciousPeriods(
             vara = panchanga.vara.toMuhurtaVara(),
@@ -636,831 +700,368 @@ private fun AuspiciousTimingCard(
         )
     }
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Text(
-                text = stringResource(StringKeyDosha.PANCHANGA_TIMING_AUSPICIOUSNESS),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary,
-                modifier = Modifier.padding(bottom = 14.dp)
-            )
-
-            // Rahu Kaal - calculated from sunrise/sunset
-            TimingRow(
-                label = stringResource(StringKeyDosha.PANCHANGA_RAHU),
-                value = "${inauspicious.rahukala.startTime.format(timeFormatter)} - ${inauspicious.rahukala.endTime.format(timeFormatter)}",
-                isInauspicious = true
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Yamagandam
-            TimingRow(
-                label = stringResource(StringKeyDosha.PANCHANGA_YAMAGANDAM),
-                value = "${inauspicious.yamaghanta.startTime.format(timeFormatter)} - ${inauspicious.yamaghanta.endTime.format(timeFormatter)}",
-                isInauspicious = true
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Gulika Kaal
-            TimingRow(
-                label = stringResource(StringKeyDosha.PANCHANGA_GULIKA),
-                value = "${inauspicious.gulikaKala.startTime.format(timeFormatter)} - ${inauspicious.gulikaKala.endTime.format(timeFormatter)}",
-                isInauspicious = true
-            )
-
-            HorizontalDivider(color = AppTheme.DividerColor, modifier = Modifier.padding(vertical = 14.dp))
-
-            // Abhijit Muhurta
-            TimingRow(
-                label = stringResource(StringKeyDosha.PANCHANGA_ABHIJIT),
-                value = "${abhijit.startTime.format(timeFormatter)} - ${abhijit.endTime.format(timeFormatter)}",
-                isInauspicious = false
-            )
-        }
-    }
-}
-
-@Composable
-private fun TimingRow(
-    label: String,
-    value: String,
-    isInauspicious: Boolean
-) {
-    val color = if (isInauspicious) AppTheme.WarningColor else AppTheme.SuccessColor
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(8.dp)
-                    .background(color, CircleShape)
-            )
-            Spacer(modifier = Modifier.width(10.dp))
-            Column {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Medium,
-                    color = AppTheme.TextPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = if (isInauspicious) stringResource(StringKeyAnalysis.UI_AVOID_ACTIVITIES) else stringResource(StringKeyAnalysis.UI_AUSPICIOUS_TIMING),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = AppTheme.TextMuted,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-
-        Surface(
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-            color = color.copy(alpha = 0.1f)
-        ) {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.SemiBold,
-                color = color,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                maxLines = 1,
-                softWrap = false
-            )
-        }
-    }
-}
-
-@Composable
-private fun SunMoonCard(
-    panchanga: PanchangaData
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Text(
-                text = stringResource(StringKeyDosha.PANCHANGA_SUN_MOON),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary,
-                modifier = Modifier.padding(bottom = 14.dp)
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                // Sun times
-                Surface(
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                    color = AppTheme.PlanetSun.copy(alpha = 0.1f)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Icon(
-                            Icons.Outlined.LightMode,
-                            contentDescription = null,
-                            tint = AppTheme.PlanetSun,
-                            modifier = Modifier.size(32.dp)
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = stringResource(StringKeyDosha.PANCHANGA_SUN),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.PlanetSun
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        SunMoonTimeRow(label = stringResource(StringKeyDosha.PANCHANGA_RISE), time = panchanga.sunrise)
-                        Spacer(modifier = Modifier.height(4.dp))
-                        SunMoonTimeRow(label = stringResource(StringKeyDosha.PANCHANGA_SET), time = panchanga.sunset)
-                    }
-                }
-
-                // Moon times
-                Surface(
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                    color = AppTheme.LifeAreaLove.copy(alpha = 0.1f)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Icon(
-                            Icons.Outlined.DarkMode,
-                            contentDescription = null,
-                            tint = AppTheme.LifeAreaLove,
-                            modifier = Modifier.size(32.dp)
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = stringResource(StringKeyDosha.PANCHANGA_MOON),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.LifeAreaLove
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        SunMoonTimeRow(
-                            label = stringResource(StringKeyDosha.PANCHANGA_RISE),
-                            time = panchanga.moonrise ?: "--"
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        SunMoonTimeRow(
-                            label = stringResource(StringKeyDosha.PANCHANGA_SET),
-                            time = panchanga.moonset ?: "--"
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SunMoonTimeRow(label: String, time: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(
-            modifier = Modifier.weight(1f, fill = false),
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = AppTheme.TextMuted
+    KitCard {
+        KitCardHeader(
+            title = stringResource(StringKeyDosha.PANCHANGA_TIMING_AUSPICIOUSNESS),
+            meta = windowOf(panchanga.sunriseTime, panchanga.sunsetTime, formatter),
+            badge = { KitIconBadge(icon = Icons.Outlined.Schedule, color = AppTheme.AccentTeal) }
         )
-        Text(
-            text = time,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Medium,
-            color = AppTheme.TextPrimary
+        KitInnerDivider()
+
+        KitFieldLabel(
+            text = stringResource(StringKeyDosha.PANCHANGA_AVOID_ACTIVITIES),
+            color = AppTheme.WarningColor
+        )
+        KitDataRow(
+            label = stringResource(StringKeyDosha.PANCHANGA_RAHU),
+            value = windowOf(inauspicious.rahukala.startTime, inauspicious.rahukala.endTime, formatter),
+            valueColor = AppTheme.WarningColor
+        )
+        KitDataRow(
+            label = stringResource(StringKeyDosha.PANCHANGA_YAMAGANDAM),
+            value = windowOf(inauspicious.yamaghanta.startTime, inauspicious.yamaghanta.endTime, formatter),
+            valueColor = AppTheme.WarningColor
+        )
+        KitDataRow(
+            label = stringResource(StringKeyDosha.PANCHANGA_GULIKA),
+            value = windowOf(inauspicious.gulikaKala.startTime, inauspicious.gulikaKala.endTime, formatter),
+            valueColor = AppTheme.WarningColor
+        )
+
+        KitInnerDivider()
+
+        KitFieldLabel(
+            text = stringResource(StringKeyDosha.PANCHANGA_AUSPICIOUS_TIMING),
+            color = AppTheme.SuccessColor
+        )
+        KitDataRow(
+            label = stringResource(StringKeyDosha.PANCHANGA_ABHIJIT),
+            value = windowOf(abhijit.startTime, abhijit.endTime, formatter),
+            valueColor = AppTheme.SuccessColor
+        )
+        KitNote(
+            text = stringResource(StringKeyAnalysis.UI_AUSPICIOUS_TIMING),
+            icon = Icons.Outlined.CheckCircle,
+            tone = AppTheme.SuccessColor
         )
     }
 }
 
+private fun windowOf(start: LocalTime, end: LocalTime, formatter: DateTimeFormatter): String =
+    start.format(formatter) + " - " + end.format(formatter)
+
 @Composable
-private fun BirthPanchangaContent(
+private fun SunMoonCard(panchanga: PanchangaData) {
+    val rise = stringResource(StringKeyDosha.PANCHANGA_RISE)
+    val set = stringResource(StringKeyDosha.PANCHANGA_SET)
+    // The Moon skips a rise or a set roughly once a month; "--" said nothing.
+    val absent = stringResource(StringKeyUIExtra.PAN_NOT_TODAY)
+
+    KitCard {
+        KitCardHeader(
+            title = stringResource(StringKeyDosha.PANCHANGA_SUN_MOON),
+            badge = { KitIconBadge(icon = Icons.Outlined.LightMode, color = AppTheme.PlanetSun) }
+        )
+        KitInnerDivider()
+        KitFieldLabel(
+            text = stringResource(StringKeyDosha.PANCHANGA_SUN),
+            color = AppTheme.PlanetSun
+        )
+        KitDataRow(label = rise, value = panchanga.sunrise)
+        KitDataRow(label = set, value = panchanga.sunset)
+
+        KitInnerDivider()
+        KitFieldLabel(
+            text = stringResource(StringKeyDosha.PANCHANGA_MOON),
+            color = AppTheme.PlanetMoon
+        )
+        KitDataRow(label = rise, value = panchanga.moonrise ?: absent)
+        KitDataRow(label = set, value = panchanga.moonset ?: absent)
+        KitDataRow(
+            label = stringResource(StringKeyUIExtra.PAN_ILLUMINATION),
+            value = percentOf(panchanga.moonPhase)
+        )
+    }
+}
+
+/**
+ * The raw longitudes. Every one of these was computed and discarded before.
+ */
+@Composable
+private fun SkyPositionsCard(panchanga: PanchangaData) {
+    KitCard {
+        KitCardHeader(
+            title = stringResource(StringKeyUIExtra.PAN_SKY),
+            badge = { KitIconBadge(icon = Icons.Outlined.Public, color = AppTheme.AccentTeal) }
+        )
+        KitInnerDivider()
+        KitDataRow(
+            label = stringResource(StringKeyUIExtra.PAN_SUN_LONGITUDE),
+            value = degreesOf(panchanga.sunLongitude)
+        )
+        KitDataRow(
+            label = stringResource(StringKeyMatch.MOON_LONGITUDE),
+            value = degreesOf(panchanga.moonLongitude)
+        )
+        KitDataRow(
+            label = stringResource(StringKeyUIExtra.PAN_ELONGATION),
+            value = degreesOf(panchanga.tithi.elongation)
+        )
+        KitDataRow(
+            label = stringResource(StringKeyUIExtra.PAN_LUNISOLAR_SUM),
+            value = degreesOf(panchanga.yoga.combinedLongitude)
+        )
+        KitDataRow(
+            label = stringResource(StringKey.SETTINGS_AYANAMSA),
+            value = degreesOf(panchanga.ayanamsa)
+        )
+        KitNote(text = stringResource(StringKeyUIExtra.PAN_SKY_NOTE), icon = Icons.Outlined.Info)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Tab 1 — the birth day
+// ---------------------------------------------------------------------------
+
+@Composable
+private fun PanchangaBirthTab(
     panchanga: PanchangaData?,
+    failure: Throwable?,
     chart: VedicChart?
 ) {
+    val language = LocalLanguage.current
     if (panchanga == null || chart == null) {
-        EmptyBirthPanchangaContent()
+        if (failure != null) {
+            PanchangaFailure(failure = failure)
+        } else {
+            PanchangaNoChart(messageKey = StringKeyAnalysis.UI_SELECT_CHART_PANCHANGA)
+        }
         return
     }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        // Birth summary
-        item(key = "birth_summary") {
-            BirthSummaryCard(panchanga = panchanga, chart = chart)
-        }
-
-        // Five elements
-        item(key = "birth_elements") {
-            FiveLimbsCard(panchanga = panchanga)
-        }
-
-        // Birth day interpretation
-        item(key = "birth_interpretation") {
-            BirthDayInterpretationCard(panchanga = panchanga)
-        }
-
-        item { Spacer(modifier = Modifier.height(32.dp)) }
-    }
-}
-
-@Composable
-private fun BirthSummaryCard(
-    panchanga: PanchangaData,
-    chart: VedicChart
-) {
-    val language = LocalLanguage.current
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f, fill = false)) {
-                    Text(
-                        text = stringResource(StringKeyAnalysis.UI_BIRTH_PANCHANGA),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = AppTheme.TextPrimary
-                    )
-                    Text(
-                        text = chart.birthData.name,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = AppTheme.AccentGold,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-
-                Box(
-                    modifier = Modifier
-                        .size(56.dp)
-                        .background(
-                            brush = Brush.linearGradient(
-                                colors = listOf(
-                                    AppTheme.AccentGold.copy(alpha = 0.2f),
-                                    AppTheme.AccentGold.copy(alpha = 0.1f)
-                                )
-                            ),
-                            shape = CircleShape
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Outlined.CalendarMonth,
-                        contentDescription = null,
-                        tint = AppTheme.AccentGold,
-                        modifier = Modifier.size(28.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Birth date info
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-                color = AppTheme.CardBackgroundElevated,
-                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-            ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column {
-                            Text(
-                                text = stringResource(StringKey.LABEL_DATE),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Medium,
-                                color = AppTheme.TextMuted,
-                                letterSpacing = 0.5.sp
-                            )
-                            Text(
-                                text = chart.birthData.dateTime.format(
-                                    panchangaBirthDateFormatter(language)
-                                ),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = AppTheme.TextPrimary
-                            )
-                        }
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text(
-                                text = stringResource(StringKey.LABEL_TIME),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Medium,
-                                color = AppTheme.TextMuted,
-                                letterSpacing = 0.5.sp
-                            )
-                            Text(
-                                text = chart.birthData.dateTime.format(
-                                    panchangaTimeFormatter(language)
-                                ),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = AppTheme.TextPrimary
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "${panchanga.vara.displayName} - ${panchanga.tithi.tithi.displayName}",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Medium,
-                        color = AppTheme.AccentGold
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun BirthDayInterpretationCard(
-    panchanga: PanchangaData
-) {
-    val language = LocalLanguage.current
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.Star,
-                    contentDescription = null,
-                    tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(StringKeyAnalysis.UI_BIRTH_DAY_SIGNIFICANCE),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Text(
-                text = getBirthDayInterpretation(panchanga, language),
-                style = MaterialTheme.typography.bodySmall,
-                color = AppTheme.TextSecondary,
-                lineHeight = 20.sp
-            )
-        }
-    }
-}
-
-@Composable
-private fun PanchangaElementsContent(
-    todayPanchanga: PanchangaData?,
-    birthPanchanga: PanchangaData?
-) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        item(key = "elements_intro") {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-                color = AppTheme.CardBackground
-            ) {
-                Text(
-                    text = stringResource(StringKeyDosha.PANCHANGA_INTRO),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AppTheme.TextMuted,
-                    lineHeight = 19.sp,
-                    modifier = Modifier.padding(16.dp)
-                )
-            }
-        }
-
-        // Tithi explanation
-        item(key = "tithi_element") {
-            ElementDetailCard(
-                name = stringResource(StringKeyDosha.PANCHANGA_TITHI_LABEL),
-                description = stringResource(StringKeyDosha.PANCHANGA_TITHI_DESC_LONG),
-                significance = stringResource(StringKeyDosha.PANCHANGA_TITHI_SIG),
-                color = AppTheme.LifeAreaLove,
-                currentValue = todayPanchanga?.tithi?.tithi?.displayName,
-                birthValue = birthPanchanga?.tithi?.tithi?.displayName
-            )
-        }
-
-        // Vara explanation
-        item(key = "vara_element") {
-            ElementDetailCard(
-                name = stringResource(StringKeyDosha.PANCHANGA_VARA_LABEL),
-                description = stringResource(StringKeyDosha.PANCHANGA_VARA_DESC_LONG),
-                significance = stringResource(StringKeyDosha.PANCHANGA_VARA_SIG),
-                color = AppTheme.AccentPrimary,
-                currentValue = todayPanchanga?.vara?.displayName,
-                birthValue = birthPanchanga?.vara?.displayName
-            )
-        }
-
-        // Nakshatra explanation
-        item(key = "nakshatra_element") {
-            ElementDetailCard(
-                name = stringResource(StringKeyDosha.PANCHANGA_NAKSHATRA_LABEL),
-                description = stringResource(StringKeyDosha.PANCHANGA_NAKSHATRA_DESC_LONG),
-                significance = stringResource(StringKeyDosha.PANCHANGA_NAKSHATRA_SIG),
-                color = AppTheme.AccentGold,
-                currentValue = todayPanchanga?.nakshatra?.nakshatra?.displayName,
-                birthValue = birthPanchanga?.nakshatra?.nakshatra?.displayName
-            )
-        }
-
-        // Yoga explanation
-        item(key = "yoga_element") {
-            ElementDetailCard(
-                name = stringResource(StringKeyDosha.PANCHANGA_YOGA_LABEL),
-                description = stringResource(StringKeyDosha.PANCHANGA_YOGA_DESC_LONG),
-                significance = stringResource(StringKeyDosha.PANCHANGA_YOGA_SIG),
-                color = AppTheme.AccentTeal,
-                currentValue = todayPanchanga?.yoga?.yoga?.displayName,
-                birthValue = birthPanchanga?.yoga?.yoga?.displayName
-            )
-        }
-
-        // Karana explanation
-        item(key = "karana_element") {
-            ElementDetailCard(
-                name = stringResource(StringKeyDosha.PANCHANGA_KARANA_LABEL),
-                description = stringResource(StringKeyDosha.PANCHANGA_KARANA_DESC_LONG),
-                significance = stringResource(StringKeyDosha.PANCHANGA_KARANA_SIG),
-                color = AppTheme.LifeAreaSpiritual,
-                currentValue = todayPanchanga?.karana?.karana?.displayName,
-                birthValue = birthPanchanga?.karana?.karana?.displayName
-            )
-        }
-
-        item { Spacer(modifier = Modifier.height(32.dp)) }
-    }
-}
-
-@Composable
-private fun ElementDetailCard(
-    name: String,
-    description: String,
-    significance: String,
-    color: Color,
-    currentValue: String?,
-    birthValue: String?
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            // Header
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(bottom = 12.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .background(color.copy(alpha = 0.15f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = name.first().toString(),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = color
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text(
-                        text = name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.TextPrimary
-                    )
-                }
-            }
-
-            // Description
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = AppTheme.TextSecondary,
-                lineHeight = 19.sp
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Significance
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                color = color.copy(alpha = 0.08f)
-            ) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Text(
-                        text = stringResource(StringKeyDosha.PANCHANGA_SIGNIFICANCE),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = color,
-                        letterSpacing = 0.5.sp
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = significance,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppTheme.TextPrimary,
-                        lineHeight = 17.sp
-                    )
-                }
-            }
-
-            // Current values
-            if (currentValue != null || birthValue != null) {
-                Spacer(modifier = Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    currentValue?.let {
-                        Surface(
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                            color = AppTheme.CardBackgroundElevated,
-                            border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(10.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text(
-                                    text = stringResource(StringKey.LABEL_TODAY),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Medium,
-                                    color = AppTheme.TextMuted,
-                                    letterSpacing = 0.5.sp
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = it,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = AppTheme.AccentPrimary,
-                                    textAlign = TextAlign.Center,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-                    birthValue?.let {
-                        Surface(
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                            color = AppTheme.CardBackgroundElevated,
-                            border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(10.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text(
-                                    text = stringResource(StringKey.LABEL_BIRTH),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Medium,
-                                    color = AppTheme.TextMuted,
-                                    letterSpacing = 0.5.sp
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = it,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = AppTheme.AccentGold,
-                                    textAlign = TextAlign.Center,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun EmptyPanchangaContent() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(32.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.CalendarMonth,
-                contentDescription = null,
-                tint = AppTheme.TextMuted,
-                modifier = Modifier.size(64.dp)
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(StringKeyAnalysis.UI_PANCHANGA_UNAVAILABLE),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(StringKeyAnalysis.UI_UNABLE_CALC_PANCHANGA),
-                style = MaterialTheme.typography.bodyMedium,
-                color = AppTheme.TextMuted,
-                textAlign = TextAlign.Center
-            )
-        }
-    }
-}
-
-@Composable
-private fun EmptyBirthPanchangaContent() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(32.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.CalendarMonth,
-                contentDescription = null,
-                tint = AppTheme.TextMuted,
-                modifier = Modifier.size(64.dp)
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(StringKeyAnalysis.UI_NO_BIRTH_CHART),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(StringKeyAnalysis.UI_SELECT_CHART_PANCHANGA),
-                style = MaterialTheme.typography.bodyMedium,
-                color = AppTheme.TextMuted,
-                textAlign = TextAlign.Center
-            )
-        }
-    }
-}
-
-@Composable
-private fun PanchangaInfoDialog(onDismiss: () -> Unit) {
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = stringResource(StringKeyDosha.PANCHANGA_ABOUT_TITLE),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-        text = {
-            Column {
-                Text(
-                    text = stringResource(StringKeyDosha.PANCHANGA_ABOUT_DESC_1),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AppTheme.TextSecondary,
-                    lineHeight = 19.sp
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = stringResource(StringKeyDosha.PANCHANGA_ABOUT_DESC_2),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AppTheme.TextSecondary,
-                    lineHeight = 19.sp
-                )
-            }
-        },
-        confirmButton = {
-            androidx.compose.material3.TextButton(onClick = onDismiss) {
-                Text(stringResource(StringKey.BTN_BACK), color = AppTheme.AccentPrimary)
-            }
-        },
-        containerColor = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+    val limbs = panchangaLimbs(panchanga, language)
+    val birthMoment = chart.birthData.dateTime
+    val facts = listOf(
+        stringResource(StringKey.LABEL_DATE) to birthMoment.formatLocalized(DateFormat.FULL),
+        stringResource(StringKey.LABEL_TIME) to birthMoment.formatLocalized(DateFormat.TIME_ONLY),
+        stringResource(StringKeyAnalysis.PANCHANGA_WEEKDAY) to panchanga.vara.getLocalizedName(language),
+        stringResource(StringKeyUIExtra.PAN_PAKSHA) to panchanga.paksha.getLocalizedName(language),
+        stringResource(StringKeyDosha.PANCHANGA_TITHI_LABEL) to panchanga.tithi.tithi.getLocalizedName(language),
+        stringResource(StringKeyDosha.PANCHANGA_NAKSHATRA_LABEL) to panchanga.nakshatra.nakshatra.getLocalizedName(language)
     )
+    val reading = getBirthDayInterpretation(panchanga, language)
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
+    ) {
+        item(key = "birth-hero") {
+            DayHeroCard(
+                title = chart.birthData.name,
+                meta = stringResource(StringKeyAnalysis.PANCHANGA_AT_BIRTH),
+                icon = Icons.Outlined.CalendarMonth,
+                tone = AppTheme.AccentGold,
+                rows = facts,
+                illumination = panchanga.moonPhase
+            )
+        }
+
+        item(key = "birth-reading") {
+            KitCard {
+                KitCardHeader(
+                    title = stringResource(StringKeyAnalysis.UI_BIRTH_DAY_SIGNIFICANCE),
+                    badge = { KitIconBadge(icon = Icons.Outlined.AutoAwesome, color = AppTheme.AccentGold) }
+                )
+                KitInnerDivider()
+                KitBody(text = reading)
+                KitBody(text = stringResource(StringKeyAnalysis.PANCHANGA_BIRTH_INSIGHT))
+            }
+        }
+
+        limbItems(limbs, "birth")
+
+        item(key = "birth-sky") { SkyPositionsCard(panchanga = panchanga) }
+    }
 }
 
 private fun getBirthDayInterpretation(panchanga: PanchangaData, language: Language): String {
     return buildString {
-        append(StringResources.get(
-            StringKeyAnalysis.PANCHANGA_BIRTH_INTERP_MAIN,
-            language,
-            panchanga.vara.getLocalizedName(language),
-            panchanga.nakshatra.nakshatra.getLocalizedName(language),
-            panchanga.tithi.tithi.getLocalizedName(language)
-        ))
+        append(
+            StringResources.get(
+                StringKeyAnalysis.PANCHANGA_BIRTH_INTERP_MAIN,
+                language,
+                panchanga.vara.getLocalizedName(language),
+                panchanga.nakshatra.nakshatra.getLocalizedName(language),
+                panchanga.tithi.tithi.getLocalizedName(language)
+            )
+        )
         append(" ")
-        append(StringResources.get(
-            StringKeyAnalysis.PANCHANGA_BIRTH_INTERP_YOGA,
-            language,
-            panchanga.yoga.yoga.getLocalizedName(language)
-        ))
-        
-        when (panchanga.yoga.yoga) {
-            Yoga.VISHKUMBHA, Yoga.ATIGANDA, Yoga.SHULA, Yoga.GANDA, Yoga.VYAGHATA, Yoga.VAJRA, Yoga.VYATIPATA, Yoga.PARIGHA, Yoga.VAIDHRITI ->
-                append(StringResources.get(StringKeyAnalysis.PANCHANGA_BIRTH_INTERP_YOGA_CHALLENGE, language))
-            Yoga.SIDDHI, Yoga.SIDDHA, Yoga.SHUBHA, Yoga.SUKARMA, Yoga.SHIVA, Yoga.BRAHMA, Yoga.INDRA ->
-                append(StringResources.get(StringKeyAnalysis.PANCHANGA_BIRTH_INTERP_YOGA_AUSPICIOUS, language))
-            else ->
-                append(StringResources.get(StringKeyAnalysis.PANCHANGA_BIRTH_INTERP_YOGA_MODERATE, language))
-        }
-        
-        append(StringResources.get(
-            StringKeyAnalysis.PANCHANGA_BIRTH_INTERP_KARANA,
-            language,
-            panchanga.karana.karana.getLocalizedName(language)
-        ))
+        append(
+            StringResources.get(
+                StringKeyAnalysis.PANCHANGA_BIRTH_INTERP_YOGA,
+                language,
+                panchanga.yoga.yoga.getLocalizedName(language)
+            )
+        )
+        append(
+            when (panchanga.yoga.yoga.nature) {
+                YogaNature.AUSPICIOUS ->
+                    StringResources.get(StringKeyAnalysis.PANCHANGA_BIRTH_INTERP_YOGA_AUSPICIOUS, language)
+                YogaNature.INAUSPICIOUS ->
+                    StringResources.get(StringKeyAnalysis.PANCHANGA_BIRTH_INTERP_YOGA_CHALLENGE, language)
+                YogaNature.MIXED ->
+                    StringResources.get(StringKeyAnalysis.PANCHANGA_BIRTH_INTERP_YOGA_MODERATE, language)
+            }
+        )
+        append(" ")
+        append(
+            StringResources.get(
+                StringKeyAnalysis.PANCHANGA_BIRTH_INTERP_KARANA,
+                language,
+                panchanga.karana.karana.getLocalizedName(language)
+            )
+        )
     }
 }
 
-private fun Vara.toMuhurtaVara(): MuhurtaVara = when (this) {
-    Vara.SUNDAY -> MuhurtaVara.SUNDAY
-    Vara.MONDAY -> MuhurtaVara.MONDAY
-    Vara.TUESDAY -> MuhurtaVara.TUESDAY
-    Vara.WEDNESDAY -> MuhurtaVara.WEDNESDAY
-    Vara.THURSDAY -> MuhurtaVara.THURSDAY
-    Vara.FRIDAY -> MuhurtaVara.FRIDAY
-    Vara.SATURDAY -> MuhurtaVara.SATURDAY
-}
+// ---------------------------------------------------------------------------
+// Tab 2 — what the five limbs are
+// ---------------------------------------------------------------------------
+
+private data class ElementFacts(
+    val name: String,
+    val subtitle: String,
+    val description: String,
+    val significance: String,
+    val today: String?,
+    val birth: String?,
+    val tone: Color
+)
 
 @Composable
-private fun rememberCurrentDateTime(zoneId: ZoneId) = produceState(
-    initialValue = LocalDateTime.now(zoneId),
-    key1 = zoneId
+private fun panchangaElements(
+    today: PanchangaData?,
+    birth: PanchangaData?,
+    language: Language
+): List<ElementFacts> = listOf(
+    ElementFacts(
+        name = stringResource(StringKeyAnalysis.PANCHANGA_INFO_TITHI_TITLE),
+        subtitle = stringResource(StringKeyAnalysis.PANCHANGA_INFO_TITHI_LABEL),
+        description = stringResource(StringKeyDosha.PANCHANGA_TITHI_DESC_LONG),
+        significance = stringResource(StringKeyDosha.PANCHANGA_TITHI_SIG),
+        today = today?.tithi?.tithi?.getLocalizedName(language),
+        birth = birth?.tithi?.tithi?.getLocalizedName(language),
+        tone = AppTheme.LifeAreaLove
+    ),
+    ElementFacts(
+        name = stringResource(StringKeyAnalysis.PANCHANGA_INFO_VARA_TITLE),
+        subtitle = stringResource(StringKeyAnalysis.PANCHANGA_INFO_VARA_LABEL),
+        description = stringResource(StringKeyDosha.PANCHANGA_VARA_DESC_LONG),
+        significance = stringResource(StringKeyDosha.PANCHANGA_VARA_SIG),
+        today = today?.vara?.getLocalizedName(language),
+        birth = birth?.vara?.getLocalizedName(language),
+        tone = AppTheme.AccentPrimary
+    ),
+    ElementFacts(
+        name = stringResource(StringKeyAnalysis.PANCHANGA_INFO_NAKSHATRA_TITLE),
+        subtitle = stringResource(StringKeyAnalysis.PANCHANGA_INFO_NAKSHATRA_LABEL),
+        description = stringResource(StringKeyDosha.PANCHANGA_NAKSHATRA_DESC_LONG),
+        significance = stringResource(StringKeyDosha.PANCHANGA_NAKSHATRA_SIG),
+        today = today?.nakshatra?.nakshatra?.getLocalizedName(language),
+        birth = birth?.nakshatra?.nakshatra?.getLocalizedName(language),
+        tone = AppTheme.AccentGold
+    ),
+    ElementFacts(
+        name = stringResource(StringKeyAnalysis.PANCHANGA_INFO_YOGA_TITLE),
+        subtitle = stringResource(StringKeyAnalysis.PANCHANGA_INFO_YOGA_LABEL),
+        description = stringResource(StringKeyDosha.PANCHANGA_YOGA_DESC_LONG),
+        significance = stringResource(StringKeyDosha.PANCHANGA_YOGA_SIG),
+        today = today?.yoga?.yoga?.getLocalizedName(language),
+        birth = birth?.yoga?.yoga?.getLocalizedName(language),
+        tone = AppTheme.AccentTeal
+    ),
+    ElementFacts(
+        name = stringResource(StringKeyAnalysis.PANCHANGA_INFO_KARANA_TITLE),
+        subtitle = stringResource(StringKeyAnalysis.PANCHANGA_INFO_KARANA_LABEL),
+        description = stringResource(StringKeyDosha.PANCHANGA_KARANA_DESC_LONG),
+        significance = stringResource(StringKeyDosha.PANCHANGA_KARANA_SIG),
+        today = today?.karana?.karana?.getLocalizedName(language),
+        birth = birth?.karana?.karana?.getLocalizedName(language),
+        tone = AppTheme.LifeAreaSpiritual
+    )
+)
+
+@Composable
+private fun PanchangaElementsTab(
+    today: PanchangaData?,
+    birth: PanchangaData?
 ) {
-    while (true) {
-        value = LocalDateTime.now(zoneId)
-        delay(60_000)
+    val language = LocalLanguage.current
+    val elements = panchangaElements(today, birth, language)
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
+    ) {
+        item(key = "elements-intro") {
+            KitCard {
+                KitBody(text = stringResource(StringKeyDosha.PANCHANGA_INTRO))
+            }
+        }
+
+        items(
+            count = elements.size,
+            key = { index -> "element-" + index }
+        ) { index ->
+            ElementCard(facts = elements[index])
+        }
     }
 }
 
+/**
+ * Each limb explained.
+ *
+ * The today/birth readings used to sit in two half-width tiles with
+ * `maxLines = 1`, so "Uttara Bhadrapada" and "उत्तर भाद्रपद" were both
+ * truncated in the one place on the screen whose whole job was naming them.
+ */
+@Composable
+private fun ElementCard(facts: ElementFacts) {
+    KitCard {
+        KitCardHeader(
+            title = facts.name,
+            meta = facts.subtitle,
+            badge = { KitIconBadge(icon = Icons.Outlined.Brightness2, color = facts.tone) }
+        )
+        KitInnerDivider()
+        KitBody(text = facts.description)
 
+        KitFieldLabel(
+            text = stringResource(StringKeyDosha.PANCHANGA_SIGNIFICANCE),
+            color = facts.tone
+        )
+        KitBody(text = facts.significance, color = AppTheme.TextPrimary)
 
-
-
-
-
+        val todayValue = facts.today
+        val birthValue = facts.birth
+        if (todayValue != null || birthValue != null) {
+            KitInnerDivider()
+            if (todayValue != null) {
+                KitDataRow(
+                    label = stringResource(StringKey.LABEL_TODAY),
+                    value = todayValue,
+                    valueColor = facts.tone
+                )
+            }
+            if (birthValue != null) {
+                KitDataRow(
+                    label = stringResource(StringKey.LABEL_BIRTH),
+                    value = birthValue,
+                    valueColor = AppTheme.AccentGold
+                )
+            }
+        }
+    }
+}

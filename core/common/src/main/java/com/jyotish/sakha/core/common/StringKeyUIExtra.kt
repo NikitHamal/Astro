@@ -226,6 +226,21 @@ enum class StringKeyUIExtra(override val en: String, override val ne: String) : 
     SET_OUTER_PLANET_DESC("Whether Uranus, Neptune and Pluto take part", "युरेनस, नेप्च्युन र प्लुटो सहभागी हुने कि नहुने"),
     SET_ENGINE_NOTE("Positions come from the Swiss Ephemeris, computed on the device. Nothing you enter leaves the phone.", "ग्रहस्थिति स्विस इफेमेरिसबाट यही यन्त्रमा गणना हुन्छ। तपाईंले हालेको कुनै पनि विवरण फोनबाट बाहिर जाँदैन।"),
     SET_APP_NAME("JyotishSakha", "ज्योतिषसखा"),
+    // Panchanga — hand-redesigned screen
+    PAN_OF("{0} of {1}", "{1} मध्ये {0}"),
+    PAN_PAKSHA("Paksha", "पक्ष"),
+    PAN_TITHI_GROUP("Tithi group", "तिथि समूह"),
+    PAN_STILL_TO_RUN("Still to run", "बाँकी"),
+    PAN_DEGREE_IN("Travelled in", "गुज्रिएको"),
+    PAN_ILLUMINATION("Moon illumination", "चन्द्र प्रकाश"),
+    PAN_NOT_TODAY("Does not occur today", "आज हुँदैन"),
+    PAN_SKY("Sky positions", "आकाशीय स्थिति"),
+    PAN_SUN_LONGITUDE("Sun longitude", "सूर्य देशान्तर"),
+    PAN_ELONGATION("Sun-Moon separation", "सूर्य-चन्द्र अन्तर"),
+    PAN_LUNISOLAR_SUM("Luni-solar sum", "सूर्य-चन्द्र योगफल"),
+    PAN_SKY_NOTE("Sidereal longitudes for the moment shown, measured from the Lahiri ayanamsa.", "देखाइएको क्षणको निरयण देशान्तर, लहिरी अयनांशबाट नापिएको।"),
+    PAN_VISHTI_NOTE("Vishti (Bhadra) karana is running. Classical texts advise holding off on beginnings, journeys and contracts until it passes.", "विष्टि (भद्रा) करण चलिरहेको छ। शास्त्रका अनुसार यो सक्नेसम्म नयाँ काम, यात्रा र सम्झौता रोक्नु राम्रो हुन्छ।"),
+
     // Nakshatra — hand-redesigned screen
     NAK_PADA_OF("Pada {0} of 4", "४ मध्ये पद {0}"),
     NAK_PADA_SIGN("Pada sign", "पद राशि"),
