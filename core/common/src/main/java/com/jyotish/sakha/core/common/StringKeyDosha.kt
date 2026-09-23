@@ -3589,5 +3589,31 @@ enum class StringKeyDosha(override val en: String, override val ne: String) : St
     KARAKA_10_SIGNIFICATION("Karma, Profession, Status", "कर्म, पेशा, मर्यादा"),
     KARAKA_11_SIGNIFICATION("Gains, Elder Siblings, Desires", "लाभ, जेठा भाइबहिनी, इच्छाहरू"),
     KARAKA_12_SIGNIFICATION("Loss, Liberation, Foreign", "हानि, मोक्ष, विदेश"),
+    // ============================================
+    // KEMADRUMA — fields surfaced by the redesigned screen
+    // ============================================
+    KEMA_WHY_FORMED("Why it forms", "किन बन्छ"),
+    KEMA_FORMATION_STRENGTH_LABEL("Formation Strength", "योग बल"),
+    KEMA_CANCEL_STRENGTH("Cancellation Strength", "भंग बल"),
+    KEMA_CANCEL_COUNTED("Counted in total", "कुलमा गणना"),
+    KEMA_CANCEL_PARTIAL("Supportive only", "सहयोगी मात्र"),
+    KEMA_NOT_APPLICABLE_DESC("Kemadruma Yoga is not formed in this chart, so cancellation factors do not apply.", "यो कुण्डलीमा केमद्रुम योग बनेको छैन, त्यसैले भंग कारकहरू लागू हुँदैनन्।"),
+    KEMA_TITHI("Tithi", "तिथि"),
+    KEMA_DIGNITY("Moon's Dignity", "चन्द्रमाको मर्यादा"),
+    KEMA_DIGNITY_NEUTRAL("Neutral sign", "सम राशि"),
+    KEMA_DISPOSITOR("Moon's Dispositor", "चन्द्रमाको राशीश"),
+    KEMA_DISPOSITOR_STRENGTH("Dispositor Strength", "राशीशको बल"),
+    KEMA_PLANETS_2ND("2nd from Moon", "चन्द्रमाबाट दोस्रो"),
+    KEMA_PLANETS_12TH("12th from Moon", "चन्द्रमाबाट बाह्रौं"),
+    KEMA_PLANETS_WITH_MOON("Conjunct the Moon", "चन्द्रमासँग युति"),
+    KEMA_HOUSE_EMPTY("Empty", "खाली"),
+    KEMA_RECOMMENDATIONS("Recommendations", "सिफारिसहरू"),
+    KEMA_INTENSITY("Intensity", "तीव्रता"),
+    KEMA_ERROR_TITLE("Analysis Unavailable", "विश्लेषण उपलब्ध छैन"),
+    KEMA_ERROR_DESC("Kemadruma Yoga could not be calculated for this chart. Please try again.", "यो कुण्डलीको केमद्रुम योग गणना गर्न सकिएन। कृपया पुनः प्रयास गर्नुहोस्।"),
+    KEMA_FINANCIAL_STABILITY("Financial Stability", "आर्थिक स्थिरता"),
+    KEMA_UNEXPECTED_EXPENSES("Unexpected Expenses", "अनपेक्षित खर्च"),
+    KEMA_SUPPORT_OTHERS("Support From Others", "अरूबाट सहयोग"),
+    KEMA_PUBLIC_IMAGE("Public Image", "सार्वजनिक छवि")
 ;
 }
