@@ -1,48 +1,77 @@
-﻿package com.jyotish.sakha.ui.screen
+package com.jyotish.sakha.ui.screen
 
-import androidx.compose.animation.*
-import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material3.*
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Balance
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.Warning
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyDosha
 import com.jyotish.sakha.core.common.StringKeyMatch
-import com.jyotish.sakha.data.localization.currentLanguage
-import com.jyotish.sakha.data.localization.stringResource
-import com.jyotish.sakha.core.model.Planet
+import com.jyotish.sakha.core.common.StringKeyInterface
+import com.jyotish.sakha.core.common.StringKeyUIExtra
+import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.core.model.ZodiacSign
+import com.jyotish.sakha.data.localization.DateFormat
+import com.jyotish.sakha.data.localization.currentLanguage
+import com.jyotish.sakha.data.localization.formatLocalized
+import com.jyotish.sakha.data.localization.localized
+import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.data.repository.SavedChart
 import com.jyotish.sakha.ephemeris.synastry.AspectNature
 import com.jyotish.sakha.ephemeris.synastry.CompatibilityCategory
@@ -50,25 +79,67 @@ import com.jyotish.sakha.ephemeris.synastry.HouseOverlay
 import com.jyotish.sakha.ephemeris.synastry.SynastryAnalysisResult
 import com.jyotish.sakha.ephemeris.synastry.SynastryAspect
 import com.jyotish.sakha.ephemeris.synastry.SynastryCalculator
+import com.jyotish.sakha.ui.components.common.KitBadge
+import com.jyotish.sakha.ui.components.common.KitBody
+import com.jyotish.sakha.ui.components.common.KitBullet
+import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.KitCardHeader
+import com.jyotish.sakha.ui.components.common.KitDataRow
+import com.jyotish.sakha.ui.components.common.KitExpandable
+import com.jyotish.sakha.ui.components.common.KitIconBadge
+import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitMeter
+import com.jyotish.sakha.ui.components.common.KitNote
+import com.jyotish.sakha.ui.components.common.ModernPillTabRow
+import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.ScreenSpacing
+import com.jyotish.sakha.ui.components.common.SectionLabel
+import com.jyotish.sakha.ui.components.common.StatusLine
+import com.jyotish.sakha.ui.components.common.TabItem
+import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
+import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
+import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
+import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.viewmodel.ChartViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
-
 /**
- * Synastry/Chart Comparison Screen
+ * Synastry — comparing two charts.
  *
- * Advanced Vedic astrology synastry analysis comparing two birth charts to analyze:
- * - Inter-chart aspects between planets
- * - House overlay influences
- * - Overall relationship compatibility
- * - Key synastry indicators (Sun-Moon, Venus-Mars, Ascendant connections)
+ * Redesigned by hand. What the previous version got wrong, in the order a
+ * user meets it:
+ *
+ *  * The two chart pickers were half-width cards side by side under
+ *    `SpaceEvenly`, each with `maxLines = 1, overflow = Ellipsis` on the
+ *    name. Any name longer than about eight characters was cut, which on a
+ *    screen whose entire job is telling you which two people are being
+ *    compared is the worst possible place to truncate. They are full-width
+ *    rows now and names wrap.
+ *  * The score was a 140dp ring with `36.sp` inside it and a bare "%" on the
+ *    line below, so the percent sign read as though it belonged to nothing.
+ *  * Three "mini chips" were labelled "Astro", "Daily Life" and "Vedic Core"
+ *    in hardcoded English, at `labelSmall` with `maxLines = 1` inside a
+ *    `weight(1f)` third of the row — guaranteed truncation in either
+ *    language.
+ *  * Each aspect read `Sun B Moon`, because `aspectType.symbol` is the
+ *    single letter "B" for a benefic drishti. The letter was also drawn at
+ *    22.sp inside a 44dp disc as though it were an astrological glyph.
+ *  * `result.aspects.take(20)` silently dropped the rest.
+ *  * The house overlay headings were English string concatenation:
+ *    `"${name}'s planets in ${other}'s houses"`.
+ *  * `overlay.planet.displayName` and `ZodiacSign.displayName` printed raw
+ *    English enum labels in the Nepali build.
+ *  * Every tab body was a single `item { Column { … } }` inside a
+ *    `LazyColumn`, so the list virtualised nothing at all.
+ *
+ * Data the calculator produced that nothing rendered: `aspect.interpretation`,
+ * `aspect.strength`, which chart each planet came from, `overlay.interpretation`,
+ * `result.sunMoonAspects`, `result.venusMarsAspects`,
+ * `result.ascendantConnections` and `result.relationshipReadiness`.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,65 +151,53 @@ fun SynastryScreen(
     val haptic = LocalHapticFeedback.current
     val language = currentLanguage()
 
-    var selectedChart1Id by remember { mutableStateOf<Long?>(null) }
-    var selectedChart2Id by remember { mutableStateOf<Long?>(null) }
+    var selectedChart1Id by rememberSaveable { mutableStateOf<Long?>(null) }
+    var selectedChart2Id by rememberSaveable { mutableStateOf<Long?>(null) }
     var chart1 by remember { mutableStateOf<VedicChart?>(null) }
     var chart2 by remember { mutableStateOf<VedicChart?>(null) }
 
     var synastryResult by remember { mutableStateOf<SynastryAnalysisResult?>(null) }
     var isCalculating by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var retryToken by remember { mutableIntStateOf(0) }
 
     var showChart1Selector by remember { mutableStateOf(false) }
     var showChart2Selector by remember { mutableStateOf(false) }
     var showInfoDialog by remember { mutableStateOf(false) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
 
-    var selectedTab by remember { mutableIntStateOf(0) }
-    val tabs = listOf(
-        stringResource(StringKeyDosha.SYNASTRY_OVERVIEW),
-        stringResource(StringKeyDosha.SYNASTRY_ASPECTS),
-        stringResource(StringKeyDosha.SYNASTRY_HOUSES),
-        stringResource(StringKeyDosha.SYNASTRY_COMPATIBILITY)
-    )
-
-    val animatedProgress by animateFloatAsState(
-        targetValue = (synastryResult?.overallCompatibility?.div(100.0)?.toFloat() ?: 0f),
-        animationSpec = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
-        label = "progress"
-    )
-
-    // Load charts when selected
     LaunchedEffect(selectedChart1Id) {
-        selectedChart1Id?.let { id ->
-            chart1 = withContext(Dispatchers.IO) { viewModel.getChartById(id) }
-        } ?: run { chart1 = null }
+        val id = selectedChart1Id
+        chart1 = if (id == null) null else withContext(Dispatchers.IO) { viewModel.getChartById(id) }
     }
 
     LaunchedEffect(selectedChart2Id) {
-        selectedChart2Id?.let { id ->
-            chart2 = withContext(Dispatchers.IO) { viewModel.getChartById(id) }
-        } ?: run { chart2 = null }
+        val id = selectedChart2Id
+        chart2 = if (id == null) null else withContext(Dispatchers.IO) { viewModel.getChartById(id) }
     }
 
-    // Calculate synastry when both charts are selected
-    LaunchedEffect(chart1, chart2) {
-        if (chart1 != null && chart2 != null) {
+    // Retry used to work by nulling both charts and putting them straight
+    // back, which relied on the recomposition ordering to re-fire this
+    // effect. A counter says what was meant.
+    LaunchedEffect(chart1, chart2, language, retryToken) {
+        val a = chart1
+        val b = chart2
+        if (a != null && b != null) {
             isCalculating = true
             errorMessage = null
             try {
                 synastryResult = withContext(Dispatchers.Default) {
-                    SynastryCalculator.calculate(
-                        chart1 = chart1!!,
-                        chart2 = chart2!!,
-                        language = language
-                    )
+                    SynastryCalculator.calculate(chart1 = a, chart2 = b, language = language)
                 }
             } catch (e: Exception) {
-                errorMessage = e.message ?: com.jyotish.sakha.core.common.StringResources.get(StringKeyDosha.SYNASTRY_CALC_FAILED, language)
+                synastryResult = null
+                errorMessage = e.message
+                    ?: StringResources.get(StringKeyDosha.SYNASTRY_CALC_FAILED, language)
             }
             isCalculating = false
         } else {
             synastryResult = null
+            errorMessage = null
         }
     }
 
@@ -156,7 +215,7 @@ fun SynastryScreen(
                 actions = {
                     IconButton(onClick = { showInfoDialog = true }) {
                         Icon(
-                            Icons.Outlined.Info,
+                            imageVector = Icons.Outlined.Info,
                             contentDescription = stringResource(StringKeyDosha.SYNASTRY_INFO_TITLE),
                             tint = AppTheme.TextPrimary
                         )
@@ -165,94 +224,111 @@ fun SynastryScreen(
             )
         }
     ) { paddingValues ->
-        LazyColumn(
+        val result = synastryResult
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .background(AppTheme.ScreenBackground),
-            contentPadding = PaddingValues(bottom = 32.dp)
         ) {
-            // Chart Selection Section
-            item {
-                ChartSelectionSection(
-                    savedCharts = savedCharts,
-                    selectedChart1Id = selectedChart1Id,
-                    selectedChart2Id = selectedChart2Id,
-                    chart1 = chart1,
-                    chart2 = chart2,
-                    onSelectChart1 = { showChart1Selector = true },
-                    onSelectChart2 = { showChart2Selector = true },
-                    onSwapCharts = {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        val temp = selectedChart1Id
-                        selectedChart1Id = selectedChart2Id
-                        selectedChart2Id = temp
-                    },
-                    onClearSelection = {
-                        selectedChart1Id = null
-                        selectedChart2Id = null
-                    }
+            if (result != null) {
+                ModernPillTabRow(
+                    tabs = listOf(
+                        TabItem(title = stringResource(StringKeyDosha.SYNASTRY_OVERVIEW)),
+                        TabItem(title = stringResource(StringKeyDosha.SYNASTRY_ASPECTS)),
+                        TabItem(title = stringResource(StringKeyDosha.SYNASTRY_HOUSES)),
+                        TabItem(title = stringResource(StringKeyDosha.SYNASTRY_COMPATIBILITY))
+                    ),
+                    selectedIndex = selectedTab,
+                    onTabSelected = { selectedTab = it },
+                    modifier = Modifier.padding(top = ScreenSpacing.ScreenTop)
                 )
             }
 
-            // Loading state
-            if (isCalculating) {
-                item { SynastryCalculatingState() }
-            }
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = screenContentPadding(),
+                verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
+            ) {
+                item(key = "pick-label") {
+                    SectionLabel(title = stringResource(StringKeyDosha.SYNASTRY_SELECT_CHARTS))
+                }
 
-            // Error state
-            errorMessage?.let { error ->
-                item {
-                    SynastryErrorCard(
-                        error = error,
-                        onRetry = {
-                            errorMessage = null
-                            // Trigger recalculation
-                            val temp1 = chart1
-                            val temp2 = chart2
-                            chart1 = null
-                            chart2 = null
-                            chart1 = temp1
-                            chart2 = temp2
+                item(key = "pick") {
+                    SynPickerCard(
+                        chart1 = chart1,
+                        chart2 = chart2,
+                        hasSelection = selectedChart1Id != null || selectedChart2Id != null,
+                        canSwap = selectedChart1Id != null && selectedChart2Id != null,
+                        language = language,
+                        onSelectChart1 = { showChart1Selector = true },
+                        onSelectChart2 = { showChart2Selector = true },
+                        onSwap = {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            val temp = selectedChart1Id
+                            selectedChart1Id = selectedChart2Id
+                            selectedChart2Id = temp
+                        },
+                        onClear = {
+                            selectedChart1Id = null
+                            selectedChart2Id = null
                         }
                     )
                 }
-            }
 
-            // Results
-            synastryResult?.let { result ->
-                // Tab selector
-                item {
-                    SynastryTabSelector(
-                        tabs = tabs,
-                        selectedTab = selectedTab,
-                        onTabSelected = { selectedTab = it }
-                    )
+                if (savedCharts.isEmpty()) {
+                    item(key = "no-charts") {
+                        KitCard {
+                            KitNote(
+                                text = stringResource(StringKeyMatch.MATCH_CREATE_CHARTS_FIRST),
+                                icon = Icons.Outlined.Info
+                            )
+                        }
+                    }
                 }
 
-                // Tab content
-                when (selectedTab) {
-                    0 -> item {
-                        SynastryOverviewTab(
-                            result = result,
-                            chart1 = chart1!!,
-                            chart2 = chart2!!,
-                            animatedProgress = animatedProgress
-                        )
+                val error = errorMessage
+                when {
+                    isCalculating -> item(key = "calculating") {
+                        CalculatingState(label = stringResource(StringKeyDosha.SYNASTRY_ANALYZING))
                     }
-                    1 -> item { SynastryAspectsTab(result = result) }
-                    2 -> item { SynastryHouseOverlaysTab(result = result, chart1 = chart1!!, chart2 = chart2!!) }
-                    3 -> item { SynastryCompatibilityTab(result = result) }
+
+                    error != null -> item(key = "error") {
+                        SynErrorCard(error = error, onRetry = { retryToken++ })
+                    }
+
+                    result == null && savedCharts.isNotEmpty() -> item(key = "prompt") {
+                        KitCard {
+                            KitCardHeader(
+                                title = stringResource(StringKeyUIExtra.SYN_PICK_BOTH),
+                                badge = {
+                                    KitIconBadge(
+                                        icon = Icons.Outlined.Favorite,
+                                        color = AppTheme.AccentPrimary
+                                    )
+                                }
+                            )
+                            KitBody(text = stringResource(StringKeyUIExtra.SYN_PICK_BOTH_BODY))
+                        }
+                    }
+                }
+
+                if (result != null) {
+                    val a = chart1
+                    val b = chart2
+                    when (selectedTab) {
+                        0 -> synOverviewTab(result, a, b, language)
+                        1 -> synAspectsTab(result, language)
+                        2 -> synHousesTab(result, a, b, language)
+                        else -> synCompatibilityTab(result, language)
+                    }
                 }
             }
         }
     }
 
-    // Chart selector bottom sheets
     if (showChart1Selector) {
-        ChartSelectorBottomSheet(
+        SynChartSheet(
             title = stringResource(StringKeyDosha.SYNASTRY_CHART_1),
-            icon = Icons.Filled.Person,
             accentColor = AppTheme.AccentPrimary,
             charts = savedCharts,
             selectedId = selectedChart1Id,
@@ -267,9 +343,8 @@ fun SynastryScreen(
     }
 
     if (showChart2Selector) {
-        ChartSelectorBottomSheet(
+        SynChartSheet(
             title = stringResource(StringKeyDosha.SYNASTRY_CHART_2),
-            icon = Icons.Filled.PersonOutline,
             accentColor = AppTheme.AccentTeal,
             charts = savedCharts,
             selectedId = selectedChart2Id,
@@ -284,1013 +359,815 @@ fun SynastryScreen(
     }
 }
 
-// ============================================
-// UI Components
-// ============================================
+// ---------------------------------------------------------------------------
+// Picking the two charts
+// ---------------------------------------------------------------------------
 
+/**
+ * Both pickers, stacked full width.
+ *
+ * Side by side at half width each, a name had roughly sixteen characters of
+ * room before the ellipsis took over — and the ascendant underneath it had
+ * less. Stacked, each row has the whole screen and nothing is clamped.
+ */
 @Composable
-private fun ChartSelectionSection(
-    savedCharts: List<SavedChart>,
-    selectedChart1Id: Long?,
-    selectedChart2Id: Long?,
+private fun SynPickerCard(
     chart1: VedicChart?,
     chart2: VedicChart?,
+    hasSelection: Boolean,
+    canSwap: Boolean,
+    language: Language,
     onSelectChart1: () -> Unit,
     onSelectChart2: () -> Unit,
-    onSwapCharts: () -> Unit,
-    onClearSelection: () -> Unit
+    onSwap: () -> Unit,
+    onClear: () -> Unit
 ) {
-    val hasSelection = chart1 != null || chart2 != null
+    KitCard {
+        SynPickerRow(
+            label = stringResource(StringKeyDosha.SYNASTRY_CHART_1),
+            chart = chart1,
+            accent = AppTheme.AccentPrimary,
+            language = language,
+            onClick = onSelectChart1
+        )
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius)
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
+        KitInnerDivider()
+
+        SynPickerRow(
+            label = stringResource(StringKeyDosha.SYNASTRY_CHART_2),
+            chart = chart2,
+            accent = AppTheme.AccentTeal,
+            language = language,
+            onClick = onSelectChart2
+        )
+
+        if (hasSelection) {
+            KitInnerDivider()
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
             ) {
-                Text(stringResource(StringKeyDosha.SYNASTRY_SELECT_CHARTS), modifier = Modifier.weight(1f, fill = false),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-
-                AnimatedVisibility(visible = hasSelection) {
-                    Row {
-                        if (chart1 != null && chart2 != null) {
-                            IconButton(
-                                onClick = onSwapCharts,
-                                modifier = Modifier.size(36.dp)
-                            ) {
-                                Icon(
-                                    Icons.Filled.SwapHoriz,
-                                    contentDescription = stringResource(StringKeyDosha.SYNASTRY_SWAP),
-                                    tint = AppTheme.AccentPrimary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                        IconButton(
-                            onClick = onClearSelection,
-                            modifier = Modifier.size(36.dp)
-                        ) {
-                            Icon(
-                                Icons.Filled.Close,
-                                contentDescription = stringResource(StringKeyDosha.SYNASTRY_CLEAR),
-                                tint = AppTheme.TextMuted,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                SynastryChartCard(
-                    label = stringResource(StringKeyDosha.SYNASTRY_CHART_1),
-                    chart = chart1,
-                    icon = Icons.Filled.Person,
-                    color = AppTheme.AccentPrimary,
-                    onClick = onSelectChart1,
-                    modifier = Modifier.weight(1f)
-                )
-
-                Box(
-                    modifier = Modifier
-                        .padding(horizontal = 8.dp)
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(
-                            if (chart1 != null && chart2 != null)
-                                AppTheme.SuccessColor.copy(alpha = 0.15f)
-                            else AppTheme.ChipBackground
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        if (chart1 != null && chart2 != null) Icons.Filled.CompareArrows else Icons.Outlined.Compare,
-                        contentDescription = null,
-                        tint = if (chart1 != null && chart2 != null) AppTheme.SuccessColor else AppTheme.TextSubtle,
-                        modifier = Modifier.size(22.dp)
+                if (canSwap) {
+                    SynTextAction(
+                        label = stringResource(StringKeyDosha.SYNASTRY_SWAP),
+                        icon = Icons.Filled.SwapHoriz,
+                        tint = AppTheme.AccentPrimary,
+                        onClick = onSwap
                     )
                 }
-
-                SynastryChartCard(
-                    label = stringResource(StringKeyDosha.SYNASTRY_CHART_2),
-                    chart = chart2,
-                    icon = Icons.Filled.PersonOutline,
-                    color = AppTheme.AccentTeal,
-                    onClick = onSelectChart2,
-                    modifier = Modifier.weight(1f)
+                SynTextAction(
+                    label = stringResource(StringKeyDosha.SYNASTRY_CLEAR),
+                    icon = Icons.Filled.Close,
+                    tint = AppTheme.TextMuted,
+                    onClick = onClear
                 )
-            }
-
-            if (savedCharts.isEmpty()) {
-                Spacer(modifier = Modifier.height(16.dp))
-                Surface(
-                    color = AppTheme.InfoColor.copy(alpha = 0.1f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            Icons.Outlined.Info,
-                            contentDescription = null,
-                            tint = AppTheme.InfoColor,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            stringResource(StringKeyMatch.MATCH_CREATE_CHARTS_FIRST),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.InfoColor
-                        )
-                    }
-                }
             }
         }
     }
 }
 
 @Composable
-private fun SynastryChartCard(
+private fun SynPickerRow(
     label: String,
     chart: VedicChart?,
-    icon: ImageVector,
-    color: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    accent: Color,
+    language: Language,
+    onClick: () -> Unit
 ) {
-    val scale by animateFloatAsState(
-        targetValue = if (chart != null) 1f else 0.98f,
-        animationSpec = spring(dampingRatio = 0.8f),
-        label = "scale"
-    )
+    val name = chart?.birthData?.name?.takeIf { it.isNotBlank() }
 
-    Surface(
-        modifier = modifier
-            .scale(scale)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onClick
-            ),
-        color = if (chart != null) color.copy(alpha = 0.08f) else AppTheme.ChipBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = if (chart != null)
-            androidx.compose.foundation.BorderStroke(1.5.dp, color.copy(alpha = 0.3f))
-        else null
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(52.dp)
-                    .clip(CircleShape)
-                    .background(if (chart != null) color.copy(alpha = 0.15f) else AppTheme.BorderColor),
-                contentAlignment = Alignment.Center
-            ) {
-                if (chart != null) {
-                    Text(
-                        chart.birthData.name.firstOrNull()?.uppercase() ?: "?",
-                        fontSize = 24.sp,
-                        fontFamily = CinzelDecorativeFamily,
-                        fontWeight = FontWeight.Bold,
-                        color = color
-                    )
-                } else {
-                    Icon(
-                        Icons.Filled.Add,
-                        contentDescription = null,
-                        tint = AppTheme.TextSubtle,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                chart?.birthData?.name ?: label,
-                fontSize = 14.sp,
-                fontFamily = PoppinsFontFamily,
-                fontWeight = if (chart != null) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (chart != null) AppTheme.TextPrimary else AppTheme.TextMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center
-            )
-
-            if (chart != null) {
-                Text(
-                    ZodiacSign.fromLongitude(chart.ascendant).displayName,
-                    fontSize = 12.sp,
-                    fontFamily = SpaceGroteskFamily,
-                    color = AppTheme.TextSubtle
-                )
-            } else {
-                Text(
-                    stringResource(StringKeyMatch.MATCH_TAP_TO_SELECT),
-                    fontSize = 12.sp,
-                    fontFamily = SpaceGroteskFamily,
-                    color = AppTheme.TextSubtle
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SynastryTabSelector(
-    tabs: List<String>,
-    selectedTab: Int,
-    onTabSelected: (Int) -> Unit
-) {
-    LazyRow(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+            .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius))
+            .clickable(onClick = onClick)
+            .padding(vertical = ScreenSpacing.TightGap),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        items(tabs.size) { index ->
-            val isSelected = selectedTab == index
-            com.jyotish.sakha.ui.components.common.NeoVedicChoicePill(
-                selected = isSelected,
-                onClick = { onTabSelected(index) },
-                label = {
-                    Text(
-                        tabs[index],
-                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
-                    )
-                },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = AppTheme.AccentPrimary.copy(alpha = 0.15f),
-                    selectedLabelColor = AppTheme.AccentPrimary,
-                    containerColor = AppTheme.ChipBackground,
-                    labelColor = AppTheme.TextSecondary
-                )
-            )
-        }
-    }
-}
-
-@Composable
-private fun SynastryOverviewTab(
-    result: SynastryAnalysisResult,
-    chart1: VedicChart,
-    chart2: VedicChart,
-    animatedProgress: Float
-) {
-    Column(modifier = Modifier.padding(16.dp)) {
-        // Overall Score Card
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.CardBackground,
-            border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
-        ) {
-            Column(
-                modifier = Modifier.padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    stringResource(StringKeyDosha.SYNASTRY_OVERALL_SCORE),
-                    fontSize = 18.sp,
-                    fontFamily = CinzelDecorativeFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                Box(
-                    modifier = Modifier.size(140.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(
-                        progress = { 1f },
-                        modifier = Modifier.fillMaxSize(),
-                        strokeWidth = 12.dp,
-                        color = AppTheme.ChipBackground,
-                        strokeCap = StrokeCap.Round
-                    )
-                    CircularProgressIndicator(
-                        progress = { animatedProgress },
-                        modifier = Modifier.fillMaxSize(),
-                        strokeWidth = 12.dp,
-                        color = getCompatibilityColor(result.overallCompatibility),
-                        strokeCap = StrokeCap.Round
-                    )
-
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = String.format("%.0f", result.overallCompatibility),
-                            fontSize = 36.sp,
-                            fontFamily = CinzelDecorativeFamily,
-                            fontWeight = FontWeight.Bold,
-                            color = AppTheme.TextPrimary
-                        )
-                        Text(
-                            text = "%",
-                            fontSize = 14.sp,
-                            fontFamily = SpaceGroteskFamily,
-                            color = AppTheme.TextMuted
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    ScoreMiniChip(
-                        label = "Astro",
-                        value = result.astroCompatibility,
-                        modifier = Modifier.weight(1f)
-                    )
-                    ScoreMiniChip(
-                        label = "Daily Life",
-                        value = result.practicalCompatibility.overallScore,
-                        modifier = Modifier.weight(1f)
-                    )
-                    ScoreMiniChip(
-                        label = "Vedic Core",
-                        value = result.structuralVedicScore,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                // Profile comparison
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            chart1.birthData.name,
-                            fontSize = 14.sp,
-                            fontFamily = PoppinsFontFamily,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.AccentPrimary
-                        )
-                        Text(
-                            ZodiacSign.fromLongitude(chart1.ascendant).displayName,
-                            fontSize = 12.sp,
-                            fontFamily = SpaceGroteskFamily,
-                            color = AppTheme.TextMuted
-                        )
-                    }
-
-                    Icon(
-                        Icons.Filled.CompareArrows,
-                        contentDescription = null,
-                        tint = AppTheme.TextSubtle,
-                        modifier = Modifier.size(24.dp)
-                    )
-
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            chart2.birthData.name,
-                            fontSize = 14.sp,
-                            fontFamily = PoppinsFontFamily,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.AccentTeal
-                        )
-                        Text(
-                            ZodiacSign.fromLongitude(chart2.ascendant).displayName,
-                            fontSize = 12.sp,
-                            fontFamily = SpaceGroteskFamily,
-                            color = AppTheme.TextMuted
-                        )
-                    }
-                }
-            }
+        if (chart == null) {
+            KitIconBadge(icon = Icons.Outlined.Add, color = AppTheme.TextMuted)
+        } else {
+            KitIconBadge(icon = Icons.Outlined.Person, color = accent)
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.width(ScreenSpacing.RowGap))
 
-        // Compatibility categories
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.CardBackground,
-            border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                result.compatibilityCategories.forEach { category ->
-                    CompatibilityCategoryRow(category = category)
-                    if (category != result.compatibilityCategories.last()) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(vertical = 12.dp),
-                            color = AppTheme.BorderColor.copy(alpha = 0.5f)
-                        )
-                    }
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Aspect summary
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.CardBackground,
-            border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    stringResource(StringKeyDosha.SYNASTRY_KEY_ASPECTS),
-                    fontSize = 16.sp,
-                    fontFamily = CinzelDecorativeFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    AspectCountChip(
-                        label = stringResource(StringKeyDosha.SYNASTRY_HARMONIOUS),
-                        count = result.harmoniousAspects.size,
-                        color = AppTheme.SuccessColor
-                    )
-                    AspectCountChip(
-                        label = stringResource(StringKeyDosha.SYNASTRY_CHALLENGING),
-                        count = result.challengingAspects.size,
-                        color = AppTheme.WarningColor
-                    )
-                }
-            }
-        }
-
-        // Key findings
-        if (result.keyFindings.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.CardElevated,
-                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    result.keyFindings.forEach { finding ->
-                        Row(
-                            modifier = Modifier.padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.Top
-                        ) {
-                            Icon(
-                                Icons.Filled.Stars,
-                                contentDescription = null,
-                                tint = AppTheme.AccentGold,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                finding,
-                                fontSize = 14.sp,
-                                fontFamily = PoppinsFontFamily,
-                                color = AppTheme.TextSecondary
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ScoreMiniChip(
-    label: String,
-    value: Double,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier,
-        color = AppTheme.ChipBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
-    ) {
         Column(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
         ) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = AppTheme.TextMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                fontFamily = SpaceGroteskFamily,
+                fontSize = NeoVedicFontSizes.S12,
+                lineHeight = NeoVedicFontSizes.S18,
+                letterSpacing = 1.2.sp,
+                color = AppTheme.TextMuted
             )
             Text(
-                text = String.format("%.0f", value),
-                style = MaterialTheme.typography.titleSmall,
-                color = getCompatibilityColor(value),
+                text = name ?: stringResource(StringKeyMatch.MATCH_TAP_TO_SELECT),
+                fontFamily = CormorantGaramondFamily,
                 fontWeight = FontWeight.Bold,
-                fontFamily = SpaceGroteskFamily
+                fontSize = NeoVedicFontSizes.S20,
+                lineHeight = NeoVedicFontSizes.S26,
+                color = if (name == null) AppTheme.TextMuted else AppTheme.TextPrimary
             )
-        }
-    }
-}
-
-@Composable
-private fun CompatibilityCategoryRow(category: CompatibilityCategory) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(CircleShape)
-                .background(AppTheme.AccentPrimary.copy(alpha = 0.1f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                category.icon,
-                contentDescription = null,
-                tint = AppTheme.AccentPrimary,
-                modifier = Modifier.size(18.dp)
-            )
-        }
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                category.name,
-                fontSize = 14.sp,
-                fontFamily = PoppinsFontFamily,
-                fontWeight = FontWeight.Medium,
-                color = AppTheme.TextPrimary
-            )
-            LinearProgressIndicator(
-                progress = { (category.score / category.maxScore).toFloat() },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)),
-                color = getCompatibilityColor(category.score * 10),
-                trackColor = AppTheme.ChipBackground
-            )
-        }
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        Text(
-            String.format("%.1f", category.score),
-            fontSize = 14.sp,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            color = getCompatibilityColor(category.score * 10)
-        )
-    }
-}
-
-@Composable
-private fun AspectCountChip(label: String, count: Int, color: Color) {
-    Surface(
-        color = color.copy(alpha = 0.1f),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                count.toString(),
-                fontSize = 18.sp,
-                fontFamily = CinzelDecorativeFamily,
-                fontWeight = FontWeight.Bold,
-                color = color
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                label,
-                fontSize = 12.sp,
-                fontFamily = PoppinsFontFamily,
-                color = color.copy(alpha = 0.8f)
-            )
-        }
-    }
-}
-
-@Composable
-private fun SynastryAspectsTab(result: SynastryAnalysisResult) {
-    val language = currentLanguage()
-
-    Column(modifier = Modifier.padding(16.dp)) {
-        if (result.aspects.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(200.dp),
-                contentAlignment = Alignment.Center
-            ) {
+            if (chart != null) {
                 Text(
-                    stringResource(StringKeyDosha.SYNASTRY_NO_ASPECTS),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = AppTheme.TextMuted
-                )
-            }
-        } else {
-            result.aspects.take(20).forEach { aspect ->
-                AspectCard(aspect = aspect, language = language)
-                Spacer(modifier = Modifier.height(8.dp))
-            }
-        }
-    }
-}
-
-@Composable
-private fun AspectCard(aspect: SynastryAspect, language: Language) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = when (aspect.aspectType.nature) {
-            AspectNature.HARMONIOUS -> AppTheme.SuccessColor.copy(alpha = 0.05f)
-            AspectNature.CHALLENGING -> AppTheme.WarningColor.copy(alpha = 0.05f)
-            else -> AppTheme.CardBackground
-        },
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Aspect symbol
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(
-                        when (aspect.aspectType.nature) {
-                            AspectNature.HARMONIOUS -> AppTheme.SuccessColor.copy(alpha = 0.15f)
-                            AspectNature.CHALLENGING -> AppTheme.WarningColor.copy(alpha = 0.15f)
-                            else -> AppTheme.ChipBackground
-                        }
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    aspect.aspectType.symbol,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = when (aspect.aspectType.nature) {
-                        AspectNature.HARMONIOUS -> AppTheme.SuccessColor
-                        AspectNature.CHALLENGING -> AppTheme.WarningColor
-                        else -> AppTheme.TextPrimary
-                    }
-                )
-            }
-
-            Spacer(modifier = Modifier.width(14.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    "${aspect.planet1.getLocalizedName(language)} ${aspect.aspectType.symbol} ${aspect.planet2.getLocalizedName(language)}",
-                    fontSize = 14.sp,
-                    fontFamily = PoppinsFontFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-                Text(
-                    aspect.aspectType.getLocalizedName(language),
-                    fontSize = 12.sp,
+                    text = ZodiacSign.fromLongitude(chart.ascendant).getLocalizedName(language) +
+                        "  ·  " + chart.birthData.dateTime.formatLocalized(DateFormat.FULL),
                     fontFamily = SpaceGroteskFamily,
-                    color = AppTheme.TextMuted
-                )
-            }
-
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    String.format("%.1f\u00B0", aspect.orb),
-                    fontSize = 12.sp,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.Medium,
+                    fontSize = NeoVedicFontSizes.S13,
+                    lineHeight = NeoVedicFontSizes.S20,
                     color = AppTheme.TextSecondary
                 )
-                Text(
-                    if (aspect.isApplying) stringResource(StringKeyDosha.SYNASTRY_APPLYING)
-                    else stringResource(StringKeyDosha.SYNASTRY_SEPARATING),
-                    fontSize = 12.sp,
-                    fontFamily = SpaceGroteskFamily,
-                    color = AppTheme.TextSubtle
-                )
             }
         }
+
+        if (chart != null) {
+            Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
+            Text(
+                text = stringResource(StringKeyUIExtra.SYN_CHANGE),
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = NeoVedicFontSizes.S13,
+                lineHeight = NeoVedicFontSizes.S20,
+                color = accent
+            )
+        }
     }
 }
 
+/**
+ * A labelled action. The two icon-only `IconButton`s this replaces were 36dp
+ * — under the 48dp minimum touch target — and carried their meaning only in
+ * a content description no sighted user ever hears.
+ */
 @Composable
-private fun SynastryHouseOverlaysTab(
-    result: SynastryAnalysisResult,
-    chart1: VedicChart,
-    chart2: VedicChart
+private fun SynTextAction(
+    label: String,
+    icon: ImageVector,
+    tint: Color,
+    onClick: () -> Unit
 ) {
-    Column(modifier = Modifier.padding(16.dp)) {
-        // Chart 1 planets in Chart 2 houses
-        Text(
-            "${chart1.birthData.name}'s planets in ${chart2.birthData.name}'s houses",
-            fontSize = 16.sp,
-            fontFamily = CinzelDecorativeFamily,
-            fontWeight = FontWeight.SemiBold,
-            color = AppTheme.TextPrimary,
-            modifier = Modifier.padding(bottom = 12.dp)
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(NeoVedicTokens.ChipCornerRadius))
+            .clickable(onClick = onClick)
+            .heightIn(min = 44.dp)
+            .padding(horizontal = NeoVedicTokens.PillHorizontalPadding, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(18.dp)
         )
-
-        result.houseOverlays1In2.forEach { overlay ->
-            HouseOverlayCard(overlay = overlay, chartName = chart2.birthData.name)
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Chart 2 planets in Chart 1 houses
+        Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
         Text(
-            "${chart2.birthData.name}'s planets in ${chart1.birthData.name}'s houses",
-            fontSize = 16.sp,
-            fontFamily = CinzelDecorativeFamily,
-            fontWeight = FontWeight.SemiBold,
-            color = AppTheme.TextPrimary,
-            modifier = Modifier.padding(bottom = 12.dp)
+            text = label,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = NeoVedicFontSizes.S13,
+            lineHeight = NeoVedicFontSizes.S20,
+            color = tint
         )
-
-        result.houseOverlays2In1.forEach { overlay ->
-            HouseOverlayCard(overlay = overlay, chartName = chart1.birthData.name)
-            Spacer(modifier = Modifier.height(8.dp))
-        }
     }
 }
 
+// ---------------------------------------------------------------------------
+// Shared vocabulary
+// ---------------------------------------------------------------------------
+
 @Composable
-private fun HouseOverlayCard(overlay: HouseOverlay, chartName: String) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+private fun synScoreColor(score: Double): Color = when {
+    // The original had two branches returning the same green, so 60 and 85
+    // were indistinguishable. Four bands, four colours.
+    score >= 80 -> AppTheme.SuccessColor
+    score >= 60 -> AppTheme.AccentTeal
+    score >= 40 -> AppTheme.WarningColor
+    else -> AppTheme.ErrorColor
+}
+
+@Composable
+private fun synNatureColor(nature: AspectNature): Color = when (nature) {
+    AspectNature.HARMONIOUS -> AppTheme.SuccessColor
+    AspectNature.CHALLENGING -> AppTheme.WarningColor
+    AspectNature.MAJOR -> AppTheme.AccentPrimary
+    AspectNature.MINOR -> AppTheme.TextSecondary
+}
+
+@Composable
+private fun synNatureLabel(nature: AspectNature): String = when (nature) {
+    AspectNature.HARMONIOUS -> stringResource(StringKeyDosha.SYNASTRY_HARMONIOUS)
+    AspectNature.CHALLENGING -> stringResource(StringKeyDosha.SYNASTRY_CHALLENGING)
+    AspectNature.MAJOR -> stringResource(StringKeyDosha.SYNASTRY_STRONG)
+    AspectNature.MINOR -> stringResource(StringKeyDosha.SYNASTRY_WEAK)
+}
+
+/**
+ * Caption and number on one line, bar underneath.
+ *
+ * This single shape absorbs the 140dp ring, the three truncated mini chips,
+ * the category rows whose label sat directly on top of its own progress bar
+ * with no gap, and the practical metric rows.
+ */
+@Composable
+private fun SynMeterRow(
+    label: String,
+    value: String,
+    fraction: Float,
+    color: Color,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Bottom
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(AppTheme.AccentPrimary.copy(alpha = 0.1f)),
-                contentAlignment = Alignment.Center
-            ) {
+            Text(
+                text = label,
+                fontFamily = SpaceGroteskFamily,
+                fontSize = NeoVedicFontSizes.S14,
+                lineHeight = NeoVedicFontSizes.S20,
+                color = AppTheme.TextMuted,
+                modifier = Modifier.weight(1f)
+            )
+            Spacer(modifier = Modifier.width(ScreenSpacing.RowGap))
+            Text(
+                text = value,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = NeoVedicFontSizes.S16,
+                lineHeight = NeoVedicFontSizes.S22,
+                color = color,
+                textAlign = TextAlign.End
+            )
+        }
+        KitMeter(fraction = fraction.coerceIn(0f, 1f), color = color)
+    }
+}
+
+@Composable
+private fun SynErrorCard(error: String, onRetry: () -> Unit) {
+    KitCard(border = AppTheme.ErrorColor) {
+        KitCardHeader(
+            title = stringResource(StringKeyDosha.SYNASTRY_CALC_FAILED),
+            badge = { KitIconBadge(icon = Icons.Outlined.Warning, color = AppTheme.ErrorColor) }
+        )
+        KitBody(text = error)
+        SynTextAction(
+            label = stringResource(StringKey.BTN_RETRY),
+            icon = Icons.Filled.Refresh,
+            tint = AppTheme.AccentPrimary,
+            onClick = onRetry
+        )
+    }
+}
+
+@Composable
+private fun SynastryInfoDialog(onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            // The old title was clamped to one line with an ellipsis, on a
+            // dialog whose entire width was free.
+            Text(
+                text = stringResource(StringKeyDosha.SYNASTRY_INFO_TITLE),
+                fontFamily = CormorantGaramondFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = NeoVedicFontSizes.S22,
+                lineHeight = NeoVedicFontSizes.S28,
+                color = AppTheme.TextPrimary
+            )
+        },
+        text = {
+            Text(
+                text = stringResource(StringKeyDosha.SYNASTRY_INFO_DESC),
+                fontFamily = SpaceGroteskFamily,
+                fontSize = NeoVedicFontSizes.S14,
+                lineHeight = NeoVedicFontSizes.S22,
+                color = AppTheme.TextSecondary
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
                 Text(
-                    "H${overlay.houseNumber}",
-                    fontSize = 14.sp,
+                    text = stringResource(StringKey.BTN_CLOSE),
                     fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = NeoVedicFontSizes.S14,
                     color = AppTheme.AccentPrimary
                 )
             }
+        },
+        containerColor = AppTheme.CardBackground
+    )
+}
 
-            Spacer(modifier = Modifier.width(12.dp))
+// ---------------------------------------------------------------------------
+// Overview
+// ---------------------------------------------------------------------------
 
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    overlay.planet.displayName,
-                    fontSize = 14.sp,
-                    fontFamily = PoppinsFontFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
+private fun LazyListScope.synOverviewTab(
+    result: SynastryAnalysisResult,
+    chart1: VedicChart?,
+    chart2: VedicChart?,
+    language: Language
+) {
+    item(key = "ov-label") {
+        SectionLabel(title = stringResource(StringKeyDosha.SYNASTRY_OVERALL_SCORE))
+    }
+
+    item(key = "ov-scores") {
+        KitCard {
+            SynMeterRow(
+                label = stringResource(StringKeyDosha.SYNASTRY_OVERALL_SCORE),
+                value = stringResource(
+                    StringKeyUIExtra.SYN_PERCENT,
+                    result.overallCompatibility.localized(0)
+                ),
+                fraction = (result.overallCompatibility / 100.0).toFloat(),
+                color = synScoreColor(result.overallCompatibility)
+            )
+            KitInnerDivider()
+            SynMeterRow(
+                label = stringResource(StringKeyUIExtra.SYN_ASTRO_SCORE),
+                value = stringResource(
+                    StringKeyUIExtra.SYN_PERCENT,
+                    result.astroCompatibility.localized(0)
+                ),
+                fraction = (result.astroCompatibility / 100.0).toFloat(),
+                color = synScoreColor(result.astroCompatibility)
+            )
+            SynMeterRow(
+                label = stringResource(StringKeyUIExtra.SYN_DAILY_LIFE),
+                value = stringResource(
+                    StringKeyUIExtra.SYN_PERCENT,
+                    result.practicalCompatibility.overallScore.localized(0)
+                ),
+                fraction = (result.practicalCompatibility.overallScore / 100.0).toFloat(),
+                color = synScoreColor(result.practicalCompatibility.overallScore)
+            )
+            SynMeterRow(
+                label = stringResource(StringKeyUIExtra.SYN_VEDIC_CORE),
+                value = stringResource(
+                    StringKeyUIExtra.SYN_PERCENT,
+                    result.structuralVedicScore.localized(0)
+                ),
+                fraction = (result.structuralVedicScore / 100.0).toFloat(),
+                color = synScoreColor(result.structuralVedicScore)
+            )
+            // relationshipReadiness was computed by the calculator and had no
+            // reader anywhere in the app.
+            SynMeterRow(
+                label = stringResource(StringKeyUIExtra.SYN_READINESS),
+                value = stringResource(
+                    StringKeyUIExtra.SYN_PERCENT,
+                    result.relationshipReadiness.localized(0)
+                ),
+                fraction = (result.relationshipReadiness / 100.0).toFloat(),
+                color = synScoreColor(result.relationshipReadiness)
+            )
+        }
+    }
+
+    if (chart1 != null && chart2 != null) {
+        item(key = "ov-profiles-label") {
+            SectionLabel(title = stringResource(StringKeyUIExtra.SYN_PROFILES))
+        }
+        item(key = "ov-profiles") {
+            KitCard {
+                KitDataRow(
+                    label = chart1.birthData.name,
+                    value = ZodiacSign.fromLongitude(chart1.ascendant).getLocalizedName(language)
                 )
-                Text(
-                    overlay.lifeArea,
-                    fontSize = 12.sp,
-                    fontFamily = PoppinsFontFamily,
-                    color = AppTheme.TextMuted
+                KitDataRow(
+                    label = chart2.birthData.name,
+                    value = ZodiacSign.fromLongitude(chart2.ascendant).getLocalizedName(language)
                 )
+            }
+        }
+    }
+
+    item(key = "ov-aspects-label") {
+        SectionLabel(title = stringResource(StringKeyDosha.SYNASTRY_KEY_ASPECTS))
+    }
+
+    item(key = "ov-aspect-counts") {
+        KitCard {
+            KitDataRow(
+                label = stringResource(StringKeyDosha.SYNASTRY_MUTUAL_ASPECTS),
+                value = result.aspects.size.localized()
+            )
+            KitInnerDivider()
+            KitDataRow(
+                label = stringResource(StringKeyDosha.SYNASTRY_HARMONIOUS),
+                value = result.harmoniousAspects.size.localized(),
+                valueColor = AppTheme.SuccessColor
+            )
+            KitDataRow(
+                label = stringResource(StringKeyDosha.SYNASTRY_CHALLENGING),
+                value = result.challengingAspects.size.localized(),
+                valueColor = AppTheme.WarningColor
+            )
+            KitInnerDivider()
+            // The three specialised aspect sets the calculator singles out
+            // were never shown; they are the most-asked-about part of a
+            // synastry reading.
+            KitDataRow(
+                label = stringResource(StringKeyDosha.SYNASTRY_SUN_MOON),
+                value = result.sunMoonAspects.size.localized()
+            )
+            KitDataRow(
+                label = stringResource(StringKeyDosha.SYNASTRY_VENUS_MARS),
+                value = result.venusMarsAspects.size.localized()
+            )
+            KitDataRow(
+                label = stringResource(StringKeyDosha.SYNASTRY_ASCENDANT),
+                value = result.ascendantConnections.size.localized()
+            )
+        }
+    }
+
+    if (result.compatibilityCategories.isNotEmpty()) {
+        item(key = "ov-cat-label") {
+            SectionLabel(
+                title = stringResource(StringKeyUIExtra.SYN_CATEGORIES),
+                count = result.compatibilityCategories.size
+            )
+        }
+        item(key = "ov-cats") {
+            KitCard {
+                result.compatibilityCategories.forEach { category ->
+                    SynMeterRow(
+                        label = category.name,
+                        value = stringResource(
+                            StringKeyUIExtra.SYN_SCORE_OF,
+                            category.score.localized(1),
+                            category.maxScore.localized(0)
+                        ),
+                        fraction = (category.score / category.maxScore).toFloat(),
+                        color = synScoreColor(category.score * 10.0)
+                    )
+                }
+            }
+        }
+    }
+
+    if (result.keyFindings.isNotEmpty()) {
+        item(key = "ov-find-label") {
+            SectionLabel(title = stringResource(StringKeyUIExtra.SYN_KEY_FINDINGS))
+        }
+        item(key = "ov-findings") {
+            KitCard {
+                result.keyFindings.forEach { finding ->
+                    KitBullet(text = finding, icon = Icons.Outlined.Star)
+                }
             }
         }
     }
 }
 
-@Composable
-private fun SynastryCompatibilityTab(result: SynastryAnalysisResult) {
-    Column(modifier = Modifier.padding(16.dp)) {
-        PracticalBreakdownCard(result)
-        Spacer(modifier = Modifier.height(12.dp))
+// ---------------------------------------------------------------------------
+// Inter-chart aspects
+// ---------------------------------------------------------------------------
 
-        // Detailed breakdown of each compatibility category
-        result.compatibilityCategories.forEach { category ->
-            CompatibilityDetailCard(category = category)
-            Spacer(modifier = Modifier.height(12.dp))
+private fun LazyListScope.synAspectsTab(
+    result: SynastryAnalysisResult,
+    language: Language
+) {
+    if (result.aspects.isEmpty()) {
+        item(key = "as-empty") {
+            KitCard {
+                KitNote(
+                    text = stringResource(StringKeyDosha.SYNASTRY_NO_ASPECTS),
+                    icon = Icons.Outlined.Info
+                )
+            }
         }
+        return
+    }
+
+    item(key = "as-label") {
+        SectionLabel(
+            title = stringResource(StringKeyDosha.SYNASTRY_MUTUAL_ASPECTS),
+            count = result.aspects.size
+        )
+    }
+
+    // `.take(20)` used to cut the list here.
+    items(
+        count = result.aspects.size,
+        key = { index ->
+            val a = result.aspects[index]
+            "as-" + a.planet1.name + "-" + a.planet2.name + "-" + a.aspectType.name + "-" + index
+        }
+    ) { index ->
+        SynAspectCard(aspect = result.aspects[index], language = language)
     }
 }
 
 @Composable
-private fun PracticalBreakdownCard(result: SynastryAnalysisResult) {
-    val language = currentLanguage()
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = if (language == Language.NEPALI) "व्यावहारिक विश्लेषण" else "Practical Breakdown",
-                fontSize = 16.sp,
-                fontFamily = CinzelDecorativeFamily,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            Spacer(modifier = Modifier.height(10.dp))
+private fun SynAspectCard(aspect: SynastryAspect, language: Language) {
+    var expanded by rememberSaveable(
+        aspect.planet1.name + aspect.planet2.name + aspect.aspectType.name
+    ) { mutableStateOf(false) }
 
-            PracticalMetricRow(if (language == Language.NEPALI) "सञ्चार" else "Communication", result.practicalCompatibility.communicationScore)
-            PracticalMetricRow(if (language == Language.NEPALI) "आर्थिक तालमेल" else "Financial Alignment", result.practicalCompatibility.financialAlignmentScore)
-            PracticalMetricRow(if (language == Language.NEPALI) "पारिवारिक मूल्य" else "Family Values", result.practicalCompatibility.familyValuesScore)
-            PracticalMetricRow(if (language == Language.NEPALI) "द्वन्द्व शैली" else "Conflict Style", result.practicalCompatibility.conflictStyleScore)
+    val tone = synNatureColor(aspect.aspectType.nature)
+
+    KitCard(onClick = { expanded = !expanded }) {
+        KitCardHeader(
+            // "Sun B Moon" is what the old title produced: `aspectType.symbol`
+            // is a bare initial, not a glyph. The two planets are joined by a
+            // middle dot and the aspect is named underneath instead.
+            title = aspect.planet1.getLocalizedName(language) + "  ·  " +
+                aspect.planet2.getLocalizedName(language),
+            meta = aspect.aspectType.getLocalizedName(language),
+            badge = { KitIconBadge(icon = Icons.Outlined.Balance, color = tone) },
+            status = {
+                StatusLine(label = synNatureLabel(aspect.aspectType.nature), color = tone)
+            }
+        )
+
+        KitInnerDivider()
+
+        KitDataRow(
+            label = stringResource(StringKeyUIExtra.SYN_ORB),
+            value = aspect.orb.localized(1) + "°"
+        )
+        KitDataRow(
+            label = stringResource(StringKeyUIExtra.SYN_DIRECTION),
+            value = if (aspect.isApplying) {
+                stringResource(StringKeyDosha.SYNASTRY_APPLYING)
+            } else {
+                stringResource(StringKeyDosha.SYNASTRY_SEPARATING)
+            }
+        )
+
+        SynMeterRow(
+            label = stringResource(StringKeyUIExtra.SYN_STRENGTH),
+            value = aspect.strength.localized(2),
+            fraction = aspect.strength.toFloat(),
+            color = tone
+        )
+
+        KitExpandable(expanded = expanded) {
+            KitInnerDivider()
+            KitDataRow(
+                label = aspect.planet1.getLocalizedName(language),
+                value = stringResource(
+                    if (aspect.planet1Chart == 1) StringKeyDosha.SYNASTRY_CHART_1
+                    else StringKeyDosha.SYNASTRY_CHART_2
+                )
+            )
+            KitDataRow(
+                label = aspect.planet2.getLocalizedName(language),
+                value = stringResource(
+                    if (aspect.planet2Chart == 1) StringKeyDosha.SYNASTRY_CHART_1
+                    else StringKeyDosha.SYNASTRY_CHART_2
+                )
+            )
+            if (aspect.interpretation.isNotBlank()) {
+                KitInnerDivider()
+                // The calculator writes a full localised sentence for every
+                // aspect; the card never showed it.
+                KitBody(text = aspect.interpretation)
+            }
         }
+
+        SynExpandHint(expanded = expanded)
     }
 }
 
 @Composable
-private fun PracticalMetricRow(label: String, score: Double) {
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                modifier = Modifier.weight(1f, fill = false),
-                text = label,
-                style = MaterialTheme.typography.bodySmall,
-                color = AppTheme.TextSecondary
-            )
-            Text(
-                text = String.format("%.1f/10", score),
-                style = MaterialTheme.typography.bodySmall,
-                color = getCompatibilityColor(score * 10.0),
-                fontWeight = FontWeight.SemiBold
-            )
+private fun SynExpandHint(expanded: Boolean) {
+    // Hoisted with an explicit type: a bare `if` over two different key enums
+    // infers an intersection type that does not always resolve the overload.
+    val key: StringKeyInterface =
+        if (expanded) StringKey.BTN_CLOSE else StringKeyUIExtra.SYN_INTERPRETATION
+    Text(
+        text = stringResource(key),
+        fontFamily = SpaceGroteskFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = NeoVedicFontSizes.S12,
+        lineHeight = NeoVedicFontSizes.S18,
+        letterSpacing = 1.2.sp,
+        color = AppTheme.TextMuted
+    )
+}
+
+// ---------------------------------------------------------------------------
+// House overlays
+// ---------------------------------------------------------------------------
+
+private fun LazyListScope.synHousesTab(
+    result: SynastryAnalysisResult,
+    chart1: VedicChart?,
+    chart2: VedicChart?,
+    language: Language
+) {
+    synOverlaySection(
+        keyPrefix = "ov1",
+        sourceName = chart1?.birthData?.name,
+        hostName = chart2?.birthData?.name,
+        overlays = result.houseOverlays1In2,
+        // The accent is resolved inside `item { }`: AppTheme colours are
+        // composable reads and a LazyListScope extension body is not.
+        primaryAccent = true,
+        language = language
+    )
+    synOverlaySection(
+        keyPrefix = "ov2",
+        sourceName = chart2?.birthData?.name,
+        hostName = chart1?.birthData?.name,
+        overlays = result.houseOverlays2In1,
+        primaryAccent = false,
+        language = language
+    )
+}
+
+private fun LazyListScope.synOverlaySection(
+    keyPrefix: String,
+    sourceName: String?,
+    hostName: String?,
+    overlays: List<HouseOverlay>,
+    primaryAccent: Boolean,
+    language: Language
+) {
+    item(key = keyPrefix + "-label") {
+        val accent = if (primaryAccent) AppTheme.AccentPrimary else AppTheme.AccentTeal
+        // The heading used to be assembled in English by hand:
+        // "${a}'s planets in ${b}'s houses".
+        SectionLabel(
+            title = if (sourceName != null && hostName != null) {
+                stringResource(StringKeyUIExtra.SYN_OVERLAY_HEADING, sourceName, hostName)
+            } else {
+                stringResource(StringKeyDosha.SYNASTRY_HOUSE_INFLUENCE)
+            },
+            count = overlays.size,
+            accent = accent
+        )
+    }
+
+    if (overlays.isEmpty()) {
+        item(key = keyPrefix + "-empty") {
+            KitCard {
+                KitNote(
+                    text = stringResource(StringKeyUIExtra.SYN_NO_OVERLAYS),
+                    icon = Icons.Outlined.Home
+                )
+            }
         }
-        LinearProgressIndicator(
-            progress = { (score / 10.0).toFloat() },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(6.dp)
-                .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)),
-            color = getCompatibilityColor(score * 10.0),
-            trackColor = AppTheme.ChipBackground
+        return
+    }
+
+    items(
+        count = overlays.size,
+        key = { index -> keyPrefix + "-" + overlays[index].planet.name + "-" + index }
+    ) { index ->
+        SynOverlayCard(
+            overlay = overlays[index],
+            accent = if (primaryAccent) AppTheme.AccentPrimary else AppTheme.AccentTeal,
+            language = language
         )
     }
 }
 
 @Composable
-private fun CompatibilityDetailCard(category: CompatibilityCategory) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    category.icon,
-                    contentDescription = null,
-                    tint = AppTheme.AccentPrimary,
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    category.name,
-                    fontSize = 16.sp,
-                    fontFamily = CinzelDecorativeFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-                Spacer(modifier = Modifier.weight(1f))
-                Text(
-                    String.format("%.1f/%.1f", category.score, category.maxScore),
-                    fontSize = 14.sp,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.Bold,
-                    color = getCompatibilityColor(category.score * 10)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            LinearProgressIndicator(
-                progress = { (category.score / category.maxScore).toFloat() },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)),
-                color = getCompatibilityColor(category.score * 10),
-                trackColor = AppTheme.ChipBackground
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                category.description,
-                fontSize = 12.sp,
-                fontFamily = PoppinsFontFamily,
-                color = AppTheme.TextMuted
-            )
+private fun SynOverlayCard(
+    overlay: HouseOverlay,
+    accent: Color,
+    language: Language
+) {
+    KitCard {
+        KitCardHeader(
+            // `overlay.planet.displayName` printed the English enum label
+            // regardless of the interface language.
+            title = overlay.planet.getLocalizedName(language),
+            meta = stringResource(StringKeyUIExtra.SYN_HOUSE_NUMBER, overlay.houseNumber.localized()),
+            badge = { KitBadge(text = overlay.houseNumber.localized(), color = accent) }
+        )
+        KitInnerDivider()
+        KitDataRow(
+            label = stringResource(StringKeyUIExtra.SYN_LIFE_AREA),
+            value = overlay.lifeArea
+        )
+        if (overlay.interpretation.isNotBlank()) {
+            // Another full localised sentence the calculator wrote and the
+            // card threw away.
+            KitBody(text = overlay.interpretation)
         }
     }
 }
 
-@Composable
-private fun SynastryCalculatingState() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(200.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        CalculatingState(label = stringResource(StringKeyDosha.SYNASTRY_ANALYZING))
+// ---------------------------------------------------------------------------
+// Compatibility
+// ---------------------------------------------------------------------------
+
+private fun LazyListScope.synCompatibilityTab(
+    result: SynastryAnalysisResult,
+    language: Language
+) {
+    item(key = "cp-practical-label") {
+        SectionLabel(title = stringResource(StringKeyUIExtra.SYN_PRACTICAL))
+    }
+
+    item(key = "cp-practical") {
+        val practical = result.practicalCompatibility
+        KitCard {
+            SynTenPointRow(
+                label = stringResource(StringKeyDosha.SYNASTRY_COMMUNICATION),
+                score = practical.communicationScore
+            )
+            SynTenPointRow(
+                label = stringResource(StringKeyUIExtra.SYN_FINANCIAL),
+                score = practical.financialAlignmentScore
+            )
+            SynTenPointRow(
+                label = stringResource(StringKeyUIExtra.SYN_FAMILY_VALUES),
+                score = practical.familyValuesScore
+            )
+            SynTenPointRow(
+                label = stringResource(StringKeyUIExtra.SYN_CONFLICT_STYLE),
+                score = practical.conflictStyleScore
+            )
+        }
+    }
+
+    if (result.compatibilityCategories.isEmpty()) return
+
+    item(key = "cp-cat-label") {
+        SectionLabel(
+            title = stringResource(StringKeyUIExtra.SYN_CATEGORIES),
+            count = result.compatibilityCategories.size
+        )
+    }
+
+    items(
+        count = result.compatibilityCategories.size,
+        key = { index -> "cp-" + index }
+    ) { index ->
+        SynCategoryCard(category = result.compatibilityCategories[index])
     }
 }
 
 @Composable
-private fun SynastryErrorCard(error: String, onRetry: () -> Unit) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        color = AppTheme.ErrorColor.copy(alpha = 0.08f),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.ErrorColor.copy(alpha = 0.2f)),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                Icons.Filled.ErrorOutline,
-                contentDescription = null,
-                tint = AppTheme.ErrorColor,
-                modifier = Modifier.size(24.dp)
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                error,
-                fontSize = 14.sp,
-                fontFamily = PoppinsFontFamily,
-                color = AppTheme.ErrorColor,
-                modifier = Modifier.weight(1f)
-            )
-            TextButton(onClick = onRetry) {
-                Text(
-                    stringResource(StringKey.BTN_RETRY),
-                    color = AppTheme.ErrorColor,
-                    fontFamily = SpaceGroteskFamily
+private fun SynTenPointRow(label: String, score: Double) {
+    SynMeterRow(
+        label = label,
+        // `String.format("%.1f/10", score)` gave Western digits in the
+        // Nepali build and read as a fraction rather than a score.
+        value = stringResource(
+            StringKeyUIExtra.SYN_SCORE_OF,
+            score.localized(1),
+            (10).localized()
+        ),
+        fraction = (score / 10.0).toFloat(),
+        color = synScoreColor(score * 10.0)
+    )
+}
+
+@Composable
+private fun SynCategoryCard(category: CompatibilityCategory) {
+    val tone = synScoreColor(category.score * 10.0)
+    KitCard {
+        KitCardHeader(
+            title = category.name,
+            badge = { KitIconBadge(icon = category.icon, color = tone) },
+            status = {
+                StatusLine(
+                    label = stringResource(
+                        StringKeyUIExtra.SYN_SCORE_OF,
+                        category.score.localized(1),
+                        category.maxScore.localized(0)
+                    ),
+                    color = tone
                 )
             }
+        )
+        KitMeter(
+            fraction = (category.score / category.maxScore).toFloat().coerceIn(0f, 1f),
+            color = tone
+        )
+        if (category.description.isNotBlank()) {
+            KitBody(text = category.description)
         }
     }
 }
+
+// ---------------------------------------------------------------------------
+// Chart picker sheet
+// ---------------------------------------------------------------------------
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ChartSelectorBottomSheet(
+private fun SynChartSheet(
     title: String,
-    icon: ImageVector,
     accentColor: Color,
     charts: List<SavedChart>,
     selectedId: Long?,
@@ -1299,7 +1176,7 @@ private fun ChartSelectorBottomSheet(
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val availableCharts = charts.filter { it.id != excludeId }
+    val available = remember(charts, excludeId) { charts.filter { it.id != excludeId } }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -1310,120 +1187,45 @@ private fun ChartSelectorBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 32.dp)
+                .padding(horizontal = ScreenSpacing.ScreenHorizontal)
+                .padding(bottom = ScreenSpacing.ScreenBottom)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(bottom = 20.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(accentColor.copy(alpha = 0.12f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(icon, contentDescription = null, tint = accentColor)
-                }
-                Spacer(modifier = Modifier.width(16.dp))
-                Column {
-                    Text(
-                        title,
-                        fontSize = 20.sp,
-                        fontFamily = CinzelDecorativeFamily,
-                        fontWeight = FontWeight.Bold,
-                        color = AppTheme.TextPrimary
-                    )
-                    Text(
-                        stringResource(StringKeyDosha.SYNASTRY_AVAILABLE_CHARTS, availableCharts.size),
-                        fontSize = 12.sp,
-                        fontFamily = PoppinsFontFamily,
-                        color = AppTheme.TextMuted
-                    )
-                }
-            }
+            Text(
+                text = title,
+                fontFamily = CormorantGaramondFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = NeoVedicFontSizes.S24,
+                lineHeight = NeoVedicFontSizes.S30,
+                color = AppTheme.TextPrimary
+            )
+            Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
+            Text(
+                text = stringResource(StringKeyDosha.SYNASTRY_AVAILABLE_CHARTS, available.size),
+                fontFamily = SpaceGroteskFamily,
+                fontSize = NeoVedicFontSizes.S13,
+                lineHeight = NeoVedicFontSizes.S20,
+                color = AppTheme.TextMuted
+            )
+            Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
 
-            if (availableCharts.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(150.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        stringResource(StringKeyMatch.MATCH_NO_CHARTS_AVAILABLE),
-                        fontSize = 14.sp,
-                        fontFamily = PoppinsFontFamily,
-                        color = AppTheme.TextMuted
-                    )
-                }
+            if (available.isEmpty()) {
+                KitNote(
+                    text = stringResource(StringKeyMatch.MATCH_NO_CHARTS_AVAILABLE),
+                    icon = Icons.Outlined.Info
+                )
             } else {
                 LazyColumn(
-                    modifier = Modifier.heightIn(max = 400.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    modifier = Modifier.heightIn(max = 420.dp),
+                    verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
                 ) {
-                    items(availableCharts, key = { it.id }) { chart ->
-                        val isSelected = chart.id == selectedId
-
-                        Surface(
-                            onClick = { onSelect(chart.id) },
-                            color = if (isSelected) accentColor.copy(alpha = 0.1f) else Color.Transparent,
-                            shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
-                            border = if (isSelected)
-                                androidx.compose.foundation.BorderStroke(1.5.dp, accentColor)
-                            else
-                                androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor.copy(alpha = 0.5f))
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(44.dp)
-                                        .clip(CircleShape)
-                                        .background(
-                                            if (isSelected) accentColor.copy(alpha = 0.15f)
-                                            else AppTheme.ChipBackground
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        chart.name.firstOrNull()?.uppercase() ?: "?",
-                                        fontSize = 18.sp,
-                                        fontFamily = CinzelDecorativeFamily,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (isSelected) accentColor else AppTheme.TextMuted
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(14.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        chart.name,
-                                        fontSize = 16.sp,
-                                        fontFamily = PoppinsFontFamily,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = AppTheme.TextPrimary
-                                    )
-                                    Text(
-                                        chart.location,
-                                        fontSize = 12.sp,
-                                        fontFamily = SpaceGroteskFamily,
-                                        color = AppTheme.TextMuted
-                                    )
-                                }
-                                if (isSelected) {
-                                    Icon(
-                                        Icons.Filled.CheckCircle,
-                                        contentDescription = null,
-                                        tint = accentColor
-                                    )
-                                }
-                            }
-                        }
+                    items(count = available.size, key = { available[it].id }) { index ->
+                        val chart = available[index]
+                        SynSheetRow(
+                            chart = chart,
+                            selected = chart.id == selectedId,
+                            accentColor = accentColor,
+                            onClick = { onSelect(chart.id) }
+                        )
                     }
                 }
             }
@@ -1432,49 +1234,61 @@ private fun ChartSelectorBottomSheet(
 }
 
 @Composable
-private fun SynastryInfoDialog(onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                stringResource(StringKeyDosha.SYNASTRY_INFO_TITLE),
-                fontWeight = FontWeight.Bold,
-                fontFamily = CinzelDecorativeFamily,
-                color = AppTheme.TextPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+private fun SynSheetRow(
+    chart: SavedChart,
+    selected: Boolean,
+    accentColor: Color,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius))
+            .background(if (selected) accentColor.copy(alpha = 0.10f) else Color.Transparent)
+            .border(
+                width = NeoVedicTokens.HairlineWidth,
+                color = if (selected) accentColor else AppTheme.BorderColor,
+                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
             )
-        },
-        text = {
+            .clickable(onClick = onClick)
+            .padding(ScreenSpacing.RowGap),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        KitIconBadge(
+            icon = Icons.Outlined.Person,
+            color = if (selected) accentColor else AppTheme.TextMuted
+        )
+        Spacer(modifier = Modifier.width(ScreenSpacing.RowGap))
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
+        ) {
             Text(
-                stringResource(StringKeyDosha.SYNASTRY_INFO_DESC),
-                fontFamily = PoppinsFontFamily,
-                style = MaterialTheme.typography.bodyMedium,
+                text = chart.name,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = NeoVedicFontSizes.S16,
+                lineHeight = NeoVedicFontSizes.S22,
+                color = AppTheme.TextPrimary
+            )
+            Text(
+                // The sheet showed only the place, so two charts for the same
+                // city were indistinguishable.
+                text = chart.dateTime.formatLocalized(DateFormat.FULL) + "  ·  " + chart.location,
+                fontFamily = SpaceGroteskFamily,
+                fontSize = NeoVedicFontSizes.S13,
+                lineHeight = NeoVedicFontSizes.S20,
                 color = AppTheme.TextSecondary
             )
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(StringKey.BTN_CLOSE), color = AppTheme.AccentGold, fontFamily = SpaceGroteskFamily)
-            }
-        },
-        containerColor = AppTheme.CardBackground
-    )
-}
-
-@Composable
-private fun getCompatibilityColor(score: Double): Color {
-    return when {
-        score >= 80 -> AppTheme.SuccessColor
-        score >= 60 -> AppTheme.SuccessColor
-        score >= 40 -> AppTheme.WarningColor
-        else -> AppTheme.ErrorColor
+        }
+        if (selected) {
+            Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
+            Icon(
+                imageVector = Icons.Outlined.CheckCircle,
+                contentDescription = null,
+                tint = accentColor,
+                modifier = Modifier.size(22.dp)
+            )
+        }
     }
 }
-
-
-
-
-
-
-

@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKeyDosha
+import com.jyotish.sakha.core.common.StringKeyUIExtra
 import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.PlanetPosition
@@ -44,11 +45,13 @@ enum class SynastryAspectType(
     MALEFIC_DRISHTI("Malefic Drishti", AspectNature.CHALLENGING, "M", 12.0),
     RASHI_DRISHTI("Rashi Drishti", AspectNature.MAJOR, "R", 30.0);
 
+    // Three of the four fell back to the raw English `displayName`, so the
+    // Nepali build printed "Benefic Drishti" next to Devanagari text.
     fun getLocalizedName(language: Language): String = when (this) {
         YUTI -> StringResources.get(StringKeyDosha.SYNASTRY_CONJUNCTION, language)
-        BENEFIC_DRISHTI -> displayName
-        MALEFIC_DRISHTI -> displayName
-        RASHI_DRISHTI -> displayName
+        BENEFIC_DRISHTI -> StringResources.get(StringKeyUIExtra.SYN_BENEFIC_DRISHTI, language)
+        MALEFIC_DRISHTI -> StringResources.get(StringKeyUIExtra.SYN_MALEFIC_DRISHTI, language)
+        RASHI_DRISHTI -> StringResources.get(StringKeyUIExtra.SYN_RASHI_DRISHTI, language)
     }
 }
 
