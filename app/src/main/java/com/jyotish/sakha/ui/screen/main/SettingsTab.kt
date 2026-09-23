@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyUIExtra
+import com.jyotish.sakha.core.common.getLocalizedDescription
+import com.jyotish.sakha.core.common.getLocalizedName
 import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.core.model.Ayanamsa
 import com.jyotish.sakha.core.model.HouseSystem
@@ -33,8 +35,6 @@ import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.data.localization.LocalLocalizationManager
 import com.jyotish.sakha.data.localization.LocalizationManager
 import com.jyotish.sakha.data.localization.formatLocalized
-import com.jyotish.sakha.data.localization.getLocalizedDescription
-import com.jyotish.sakha.data.localization.getLocalizedName
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.data.preferences.AshtamangalaMode
 import com.jyotish.sakha.data.preferences.AstrologySettingsManager
