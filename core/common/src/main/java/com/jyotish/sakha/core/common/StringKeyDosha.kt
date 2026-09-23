@@ -1671,7 +1671,7 @@ enum class StringKeyDosha(override val en: String, override val ne: String) : St
     ASHTOTTARI_APPLICABILITY("Applicability Check", "लागू हुने जाँच"),
     ASHTOTTARI_IDEAL_CONDITION("Ideal Condition: Day birth with Krishna Paksha Moon or Night birth with Shukla Paksha Moon", "आदर्श अवस्था: कृष्ण पक्षको चन्द्रमासहित दिनको जन्म वा शुक्ल पक्षको चन्द्रमासहित रातको जन्म"),
     ASHTOTTARI_TOTAL_YEARS("Total Cycle: 108 Years", "कुल चक्र: १०८ वर्ष"),
-    ASHTOTTARI_PLANETS_USED("8 Planets Used (No Sun, No Ketu)", "८ ग्रह प्रयोग (सूर्य र केतु बिना)"),
+    ASHTOTTARI_PLANETS_USED("8 lords used - Ketu is left out", "८ स्वामी प्रयोग - केतु छुटाइएको छ"),
     ASHTOTTARI_CURRENT_PERIOD("Current Period", "वर्तमान अवधि"),
     ASHTOTTARI_TIMELINE("Dasha Timeline", "दशा समयरेखा"),
     ASHTOTTARI_SUN_DURATION("Sun: 6 years", "सूर्य: ६ वर्ष"),
