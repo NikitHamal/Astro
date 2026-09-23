@@ -1,61 +1,129 @@
-﻿package com.jyotish.sakha.ui.screen
+package com.jyotish.sakha.ui.screen
 
-
-import androidx.compose.animation.*
-import androidx.compose.animation.core.*
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material3.*
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Diamond
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.SelfImprovement
+import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.TrendingDown
+import androidx.compose.material.icons.outlined.TrendingUp
+import androidx.compose.material.icons.outlined.Warning
+import androidx.compose.material.icons.outlined.Work
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
-import com.jyotish.sakha.core.common.StringKeyDosha
 import com.jyotish.sakha.core.common.StringKeyAnalysis
-import com.jyotish.sakha.core.common.StringKeyMatch
+import com.jyotish.sakha.core.common.StringKeyDosha
+import com.jyotish.sakha.core.common.StringKeyInterface
 import com.jyotish.sakha.core.common.StringKeyNakshatra
+import com.jyotish.sakha.core.common.StringKeyNative
+import com.jyotish.sakha.core.common.StringKeyUIExtra
 import com.jyotish.sakha.core.common.StringResources
-import com.jyotish.sakha.data.localization.currentLanguage
-import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.core.model.Nakshatra
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.PlanetPosition
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.core.model.ZodiacSign
+import com.jyotish.sakha.data.localization.currentLanguage
+import com.jyotish.sakha.data.localization.localized
+import com.jyotish.sakha.data.localization.localizedAbbr
+import com.jyotish.sakha.data.localization.stringResource
+import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.KitBadge
+import com.jyotish.sakha.ui.components.common.KitBody
+import com.jyotish.sakha.ui.components.common.KitBullet
+import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.KitCardHeader
+import com.jyotish.sakha.ui.components.common.KitDataRow
+import com.jyotish.sakha.ui.components.common.KitExpandable
+import com.jyotish.sakha.ui.components.common.KitFieldLabel
+import com.jyotish.sakha.ui.components.common.KitIconBadge
+import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitMeter
+import com.jyotish.sakha.ui.components.common.KitNote
+import com.jyotish.sakha.ui.components.common.ModernPillTabRow
+import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
+import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.ScreenSpacing
+import com.jyotish.sakha.ui.components.common.SectionLabel
+import com.jyotish.sakha.ui.components.common.StatusLine
+import com.jyotish.sakha.ui.components.common.TabItem
+import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
+import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
+import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
+import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 
 /**
- * Nakshatra Analysis Screen
+ * Nakshatra analysis — hand-redesigned.
  *
- * Comprehensive Vedic astrology nakshatra (lunar mansion) analysis featuring:
- * - Birth nakshatra details with deity, ruler, and characteristics
- * - All planetary nakshatra placements
- * - Nakshatra compatibility analysis (Tarabala, Chandrabala)
- * - Personalized nakshatra-based remedies
- * - Detailed nakshatra attributes and symbolism
+ * The previous screen computed nineteen attributes per nakshatra and showed
+ * eight of them. `caste`, `direction`, `bodyPart`, `gender`, `dosha`,
+ * `strengths`, `weaknesses`, `careerAptitudes` and the pada sign never reached
+ * the UI at all, and neither did the twenty-seven Tarabala readings — the
+ * compatibility tab reduced the whole calculation to two numbers. Every one of
+ * those is on screen now, across five tabs instead of four.
+ *
+ * Layout defects fixed along the way:
+ *  - the planet rows drew `planet.symbol`, an astronomy glyph with no coverage
+ *    in any bundled font, so each one rendered as fallback junk. They now use
+ *    the localized planet abbreviation.
+ *  - three `SpaceEvenly` columns of centred label-over-value ("Ruling Planet",
+ *    "Gana", "Element") wrapped their values at random. They are data rows now.
+ *  - `NakshatraDetailRow` gave the label `weight(1f, fill = false)` and the
+ *    value no weight at all, so a long Nepali value pushed the label off the
+ *    row. `KitDataRow` shares the width properly.
+ *  - the Rajju card labelled the knot with `NAKSHATRA_BODY_PART_HEAD` whatever
+ *    the actual rajju was, printing "Head: Feet".
+ *  - "(Pada 2)" and "Avoid pairing with:" were hardcoded English inside a
+ *    bilingual screen.
+ *  - `luckyColors.take(2)` dropped the third colour; all of them show now.
+ *  - each tab was a single `item { }`, so the whole tab composed at once.
+ *  - a chart without a Moon threw out of `calculateNakshatraAnalysis` and took
+ *    the navigation graph down with it; it now resolves to an error state.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,25 +141,25 @@ fun NakshatraScreen(
     }
 
     val language = currentLanguage()
-    var showInfoDialog by remember { mutableStateOf(false) }
-    var selectedTab by remember { mutableIntStateOf(0) }
+    var showInfo by remember { mutableStateOf(false) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var expandedPlanet by remember { mutableStateOf<Planet?>(null) }
 
+    val analysis = remember(chart, language) {
+        runCatching { calculateNakshatraAnalysis(chart, language) }.getOrNull()
+    }
+
+    if (showInfo) {
+        NakshatraInfoDialog(onDismiss = { showInfo = false })
+    }
+
     val tabs = listOf(
-        stringResource(StringKeyDosha.NAKSHATRA_OVERVIEW),
-        stringResource(StringKeyDosha.NAKSHATRA_DETAILS),
-        stringResource(StringKeyDosha.NAKSHATRA_COMPATIBILITY),
-        stringResource(StringKeyDosha.NAKSHATRA_REMEDIES)
+        TabItem(title = stringResource(StringKeyDosha.NAKSHATRA_OVERVIEW)),
+        TabItem(title = stringResource(StringKeyDosha.NAKSHATRA_DETAILS)),
+        TabItem(title = stringResource(StringKeyUIExtra.NAK_TAB_PLANETS)),
+        TabItem(title = stringResource(StringKeyUIExtra.NAK_TAB_TARABALA)),
+        TabItem(title = stringResource(StringKeyDosha.NAKSHATRA_REMEDIES))
     )
-
-    // Calculate nakshatra analysis
-    val nakshatraAnalysis = remember(chart, language) {
-        calculateNakshatraAnalysis(chart, language)
-    }
-
-    if (showInfoDialog) {
-        NakshatraInfoDialog(onDismiss = { showInfoDialog = false })
-    }
 
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
@@ -101,41 +169,200 @@ fun NakshatraScreen(
                 subtitle = chart.birthData.name,
                 onBack = onBack,
                 actions = {
-                    IconButton(onClick = { showInfoDialog = true }) {
+                    IconButton(onClick = { showInfo = true }) {
                         Icon(
-                            Icons.Outlined.Info,
-                            contentDescription = stringResource(StringKeyDosha.NAKSHATRA_INFO_TITLE),
-                            tint = AppTheme.TextPrimary
+                            imageVector = Icons.Outlined.Info,
+                            contentDescription = stringResource(StringKey.MISC_INFO),
+                            tint = AppTheme.TextMuted
                         )
                     }
                 }
             )
         }
-    ) { paddingValues ->
-        LazyColumn(
+    ) { padding ->
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
-                .background(AppTheme.ScreenBackground),
-            contentPadding = PaddingValues(bottom = 32.dp)
+                .padding(padding)
+                .background(AppTheme.ScreenBackground)
         ) {
-            // Tab selector
-            item {
-                NakshatraTabSelector(
-                    tabs = tabs,
-                    selectedTab = selectedTab,
-                    onTabSelected = { selectedTab = it }
+            if (analysis == null) {
+                NeoVedicEmptyState(
+                    title = stringResource(StringKey.ERROR_SOMETHING_WRONG),
+                    subtitle = stringResource(StringKeyUIExtra.NAK_MOON_MISSING),
+                    icon = Icons.Outlined.Warning
                 )
+                return@Column
             }
 
-            // Tab content
-            when (selectedTab) {
-                0 -> item { NakshatraOverviewTab(analysis = nakshatraAnalysis, chart = chart, language = language) }
-                1 -> item { NakshatraDetailsTab(analysis = nakshatraAnalysis, expandedPlanet = expandedPlanet, onExpandPlanet = { expandedPlanet = if (expandedPlanet == it) null else it }, language = language) }
-                2 -> item { NakshatraCompatibilityTab(analysis = nakshatraAnalysis, language = language) }
-                3 -> item { NakshatraRemediesTab(analysis = nakshatraAnalysis, language = language) }
+            ModernPillTabRow(
+                tabs = tabs,
+                selectedIndex = selectedTab,
+                onTabSelected = { selectedTab = it },
+                modifier = Modifier.padding(top = ScreenSpacing.TightGap)
+            )
+
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = screenContentPadding(),
+                verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
+            ) {
+                when (selectedTab) {
+                    0 -> nakOverviewTab(analysis.birthNakshatra, language)
+                    1 -> nakDetailsTab(analysis.birthNakshatra, language)
+                    2 -> nakPlanetsTab(
+                        planetary = analysis.planetaryNakshatras,
+                        expandedPlanet = expandedPlanet,
+                        onToggle = { planet ->
+                            expandedPlanet = if (expandedPlanet == planet) null else planet
+                        },
+                        language = language
+                    )
+                    3 -> nakTarabalaTab(analysis.compatibility, language)
+                    else -> nakRemediesTab(analysis.remedy, analysis.birthNakshatra, language)
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun NakshatraInfoDialog(onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = AppTheme.CardBackground,
+        title = {
+            // Clamped to one line before, which cut the Nepali heading short.
+            Text(
+                text = stringResource(StringKeyDosha.NAKSHATRA_INFO_TITLE),
+                fontFamily = CormorantGaramondFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = NeoVedicFontSizes.S22,
+                lineHeight = NeoVedicFontSizes.S28,
+                color = AppTheme.TextPrimary
+            )
+        },
+        text = { KitBody(text = stringResource(StringKeyDosha.NAKSHATRA_INFO_DESC)) },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(
+                    text = stringResource(StringKeyDosha.BTN_GOT_IT),
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = NeoVedicFontSizes.S14,
+                    color = AppTheme.AccentPrimary
+                )
+            }
+        }
+    )
+}
+
+// ============================================
+// Shared pieces
+// ============================================
+
+/** How far the body has travelled through its 13°20' nakshatra. */
+private fun NakshatraDetails.spanFraction(): Float =
+    (degreeInNakshatra / (360.0 / 27.0)).toFloat().coerceIn(0f, 1f)
+
+/** The rashi the occupied pada falls in — model data the old screen ignored. */
+private fun NakshatraDetails.padaSign(): ZodiacSign = when (pada) {
+    1 -> nakshatra.pada1Sign
+    2 -> nakshatra.pada2Sign
+    3 -> nakshatra.pada3Sign
+    else -> nakshatra.pada4Sign
+}
+
+/**
+ * Label and value on one line, bar underneath. The value never has to fit
+ * inside the bar, so it can be as long as the language needs.
+ */
+@Composable
+private fun NakMeterRow(
+    label: String,
+    value: String,
+    fraction: Float,
+    color: Color,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = label,
+                fontFamily = SpaceGroteskFamily,
+                fontSize = NeoVedicFontSizes.S13,
+                lineHeight = NeoVedicFontSizes.S18,
+                color = AppTheme.TextMuted,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = value,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = NeoVedicFontSizes.S14,
+                lineHeight = NeoVedicFontSizes.S20,
+                color = color,
+                textAlign = TextAlign.End
+            )
+        }
+        Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
+        KitMeter(fraction = fraction, color = color)
+    }
+}
+
+/** Flow-laid chip. Wraps onto the next line instead of being clipped. */
+@Composable
+private fun NakChip(
+    text: String,
+    tone: Color,
+    emphasised: Boolean = false
+) {
+    Surface(
+        color = if (emphasised) tone.copy(alpha = 0.12f) else AppTheme.ChipBackground,
+        border = BorderStroke(
+            NeoVedicTokens.HairlineWidth,
+            if (emphasised) tone.copy(alpha = 0.45f) else AppTheme.BorderColor
+        ),
+        shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius)
+    ) {
+        Text(
+            text = text,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = if (emphasised) FontWeight.SemiBold else FontWeight.Normal,
+            fontSize = NeoVedicFontSizes.S13,
+            lineHeight = NeoVedicFontSizes.S18,
+            color = if (emphasised) tone else AppTheme.TextSecondary,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+        )
+    }
+}
+
+/** Expand affordance with a word next to it, not a bare rotating chevron. */
+@Composable
+private fun NakExpandHint(expanded: Boolean) {
+    val key: StringKeyInterface =
+        if (expanded) StringKey.BTN_CLOSE else StringKeyDosha.NAKSHATRA_DETAILS
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = stringResource(key),
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = NeoVedicFontSizes.S12,
+            lineHeight = NeoVedicFontSizes.S16,
+            letterSpacing = 0.8.sp,
+            color = AppTheme.TextMuted
+        )
+        Spacer(modifier = Modifier.width(ScreenSpacing.HairGap))
+        Icon(
+            imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+            contentDescription = null,
+            tint = AppTheme.TextMuted,
+            modifier = Modifier.size(18.dp)
+        )
     }
 }
 
@@ -567,18 +794,16 @@ private fun calculateNakshatraCompatibility(nakshatra: Nakshatra, language: Lang
     // Rajju classification
     val rajjuType = getRajjuType(nakshatra)
 
-    // Calculate Tarabala for all 27 nakshatras
-    val tarabalaResults = Nakshatra.entries.map { targetNakshatra ->
-        calculateTarabala(nakshatra, targetNakshatra, language)
+    // Calculate Tarabala for all 27 nakshatras. Pairing each result with the
+    // nakshatra it came from removes the old string round-trip, which matched
+    // an English `displayName` back to an enum and fell back to ASHWINI on any
+    // miss -- which is exactly what happened once the names were localized.
+    val scored = Nakshatra.entries.map { targetNakshatra ->
+        targetNakshatra to calculateTarabala(nakshatra, targetNakshatra, language)
     }
-
-    val favorable = tarabalaResults.filter { it.isFavorable }.map {
-        Nakshatra.entries.find { n -> n.displayName == it.nakshatraName } ?: Nakshatra.ASHWINI
-    }
-
-    val unfavorable = tarabalaResults.filter { !it.isFavorable }.map {
-        Nakshatra.entries.find { n -> n.displayName == it.nakshatraName } ?: Nakshatra.ASHWINI
-    }
+    val tarabalaResults = scored.map { it.second }
+    val favorable = scored.filter { it.second.isFavorable }.map { it.first }
+    val unfavorable = scored.filterNot { it.second.isFavorable }.map { it.first }
 
     return NakshatraCompatibility(
         vedhaPartners = vedhaPairs,
@@ -650,9 +875,9 @@ private fun calculateTarabala(birthNakshatra: Nakshatra, targetNakshatra: Naksha
     }
 
     return TarabalaResult(
-        nakshatraName = targetNakshatra.displayName, // Nakshatra display name is usually generic, but we may want localized. Keeping displayName for now.
+        nakshatraName = targetNakshatra.getLocalizedName(language),
         taraNumber = taraNumber,
-        taraName = taraName, // This is English hardcoded in Triple if we use Language.ENGLISH above.
+        taraName = taraName,
         isFavorable = isFavorable,
         description = description
     )
@@ -736,735 +961,574 @@ private fun getLuckyColors(nakshatra: Nakshatra, language: Language): List<Strin
 }
 
 // ============================================
-// UI Components
+// Tab 1 — Overview
 // ============================================
 
-@Composable
-private fun NakshatraTabSelector(
-    tabs: List<String>,
-    selectedTab: Int,
-    onTabSelected: (Int) -> Unit
-) {
-    LazyRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        items(tabs.size) { index ->
-            val isSelected = selectedTab == index
-            com.jyotish.sakha.ui.components.common.NeoVedicChoicePill(
-                selected = isSelected,
-                onClick = { onTabSelected(index) },
-                label = {
-                    Text(
-                        tabs[index],
-                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+private fun LazyListScope.nakOverviewTab(details: NakshatraDetails, language: Language) {
+    item(key = "nak-hero") {
+        val tone = AppTheme.getPlanetColor(details.nakshatra.ruler)
+        KitCard {
+            KitCardHeader(
+                title = details.nakshatra.getLocalizedName(language),
+                meta = stringResource(StringKeyNative.NAKSHATRA_BIRTH_STAR),
+                badge = { KitIconBadge(icon = Icons.Outlined.Star, color = tone) },
+                status = {
+                    StatusLine(
+                        label = stringResource(
+                            StringKeyUIExtra.NAK_PADA_OF,
+                            details.pada.localized()
+                        ),
+                        color = tone,
+                        detail = details.padaSign().getLocalizedName(language)
                     )
-                },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = AppTheme.AccentPrimary.copy(alpha = 0.15f),
-                    selectedLabelColor = AppTheme.AccentPrimary,
-                    containerColor = AppTheme.ChipBackground,
-                    labelColor = AppTheme.TextSecondary
-                )
+                }
+            )
+            KitInnerDivider()
+            KitDataRow(
+                label = stringResource(StringKeyDosha.NAKSHATRA_RULER),
+                value = details.nakshatra.ruler.getLocalizedName(language),
+                valueColor = tone
+            )
+            KitDataRow(
+                label = stringResource(StringKeyUIExtra.NAK_PADA_SIGN),
+                value = details.padaSign().getLocalizedName(language)
+            )
+            KitDataRow(
+                label = stringResource(StringKeyAnalysis.NAKSHATRA_GANA),
+                value = details.gana.getLocalizedName(language)
+            )
+            KitDataRow(
+                label = stringResource(StringKeyDosha.NAKSHATRA_ELEMENT),
+                value = details.element.getLocalizedName(language)
+            )
+            KitInnerDivider()
+            NakMeterRow(
+                label = stringResource(StringKeyUIExtra.NAK_TRAVELLED),
+                value = stringResource(
+                    StringKeyUIExtra.NAK_DEGREE_FMT,
+                    details.degreeInNakshatra.localized(2)
+                ),
+                fraction = details.spanFraction(),
+                color = tone
             )
         }
     }
-}
 
-@Composable
-private fun NakshatraOverviewTab(
-    analysis: NakshatraAnalysis,
-    chart: VedicChart,
-    language: Language
-) {
-    Column(modifier = Modifier.padding(16.dp)) {
-        // Birth Nakshatra Card
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-        ) {
-            Column(
-                modifier = Modifier.padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    stringResource(StringKeyDosha.NAKSHATRA_BIRTH_STAR),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = AppTheme.TextMuted
-                )
+    if (details.qualities.isNotEmpty()) {
+        item(key = "nak-qual-label") {
+            SectionLabel(
+                title = stringResource(StringKeyDosha.NAKSHATRA_CHARACTERISTICS),
+                count = details.qualities.size
+            )
+        }
+        item(key = "nak-qual") {
+            KitCard {
+                details.qualities.forEach { quality ->
+                    KitBullet(text = quality)
+                }
+            }
+        }
+    }
 
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
-                    analysis.birthNakshatra.nakshatra.getLocalizedName(language),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = AppTheme.TextPrimary
-                )
-
-                Text(
-                    "${stringResource(StringKeyAnalysis.NAKSHATRA_PADA)} ${analysis.birthNakshatra.pada}",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = AppTheme.AccentPrimary
-                )
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                HorizontalDivider(color = AppTheme.BorderColor.copy(alpha = 0.5f))
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    NakshatraInfoChip(
-                        label = stringResource(StringKeyDosha.NAKSHATRA_RULER),
-                        value = analysis.birthNakshatra.nakshatra.ruler.getLocalizedName(language),
-                        icon = Icons.Filled.Star
-                    )
-                    NakshatraInfoChip(
-                        label = stringResource(StringKeyAnalysis.NAKSHATRA_GANA),
-                        value = stringResource(analysis.birthNakshatra.gana.key),
-                        icon = Icons.Filled.Groups
-                    )
-                    NakshatraInfoChip(
-                        label = stringResource(StringKeyDosha.NAKSHATRA_ELEMENT),
-                        value = analysis.birthNakshatra.element.getLocalizedName(language),
-                        icon = Icons.Filled.Public
+    if (details.strengths.isNotEmpty()) {
+        item(key = "nak-str-label") {
+            SectionLabel(
+                title = stringResource(StringKeyDosha.NAKSHATRA_STRENGTHS),
+                count = details.strengths.size,
+                accent = AppTheme.SuccessColor
+            )
+        }
+        item(key = "nak-str") {
+            KitCard {
+                details.strengths.forEach { strength ->
+                    KitBullet(
+                        text = strength,
+                        icon = Icons.Outlined.TrendingUp,
+                        markerColor = AppTheme.SuccessColor
                     )
                 }
             }
         }
+    }
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Deity and Symbol Card
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.CardElevated,
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                NakshatraDetailRow(
-                    label = stringResource(StringKeyAnalysis.NAKSHATRA_DEITY),
-                    value = analysis.birthNakshatra.deity
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                NakshatraDetailRow(
-                    label = stringResource(StringKeyAnalysis.NAKSHATRA_SYMBOL),
-                    value = analysis.birthNakshatra.symbol
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                NakshatraDetailRow(
-                    label = stringResource(StringKeyAnalysis.NAKSHATRA_NATURE),
-                    value = analysis.birthNakshatra.nature.getLocalizedName(language)
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                NakshatraDetailRow(
-                    label = stringResource(StringKeyAnalysis.NAKSHATRA_ANIMAL),
-                    value = analysis.birthNakshatra.animal
-                )
-            }
+    if (details.weaknesses.isNotEmpty()) {
+        item(key = "nak-weak-label") {
+            SectionLabel(
+                title = stringResource(StringKeyDosha.NAKSHATRA_WEAKNESSES),
+                count = details.weaknesses.size,
+                accent = AppTheme.WarningColor
+            )
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Characteristics
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    stringResource(StringKeyDosha.NAKSHATRA_CHARACTERISTICS),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                analysis.birthNakshatra.qualities.forEach { quality ->
-                    Row(
-                        modifier = Modifier.padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            Icons.Filled.CheckCircle,
-                            contentDescription = null,
-                            tint = AppTheme.SuccessColor,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            quality,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = AppTheme.TextSecondary
-                        )
-                    }
+        item(key = "nak-weak") {
+            KitCard {
+                details.weaknesses.forEach { weakness ->
+                    KitBullet(
+                        text = weakness,
+                        icon = Icons.Outlined.TrendingDown,
+                        markerColor = AppTheme.WarningColor
+                    )
                 }
             }
         }
     }
 }
 
-@Composable
-private fun NakshatraInfoChip(
-    label: String,
-    value: String,
-    icon: ImageVector
-) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(AppTheme.AccentPrimary.copy(alpha = 0.1f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = AppTheme.AccentPrimary,
-                modifier = Modifier.size(20.dp)
+// ============================================
+// Tab 2 — Details
+// ============================================
+
+private fun LazyListScope.nakDetailsTab(details: NakshatraDetails, language: Language) {
+    item(key = "nak-attr-label") {
+        SectionLabel(title = stringResource(StringKeyUIExtra.NAK_ATTRIBUTES))
+    }
+    item(key = "nak-attr") {
+        KitCard {
+            KitDataRow(
+                label = stringResource(StringKeyAnalysis.NAKSHATRA_DEITY),
+                value = details.deity
+            )
+            KitDataRow(
+                label = stringResource(StringKeyAnalysis.NAKSHATRA_SYMBOL),
+                value = details.symbol
+            )
+            KitDataRow(
+                label = stringResource(StringKeyAnalysis.NAKSHATRA_NATURE),
+                value = details.nature.getLocalizedName(language)
+            )
+            KitDataRow(
+                label = stringResource(StringKeyAnalysis.NAKSHATRA_ANIMAL),
+                value = details.animal
+            )
+            // Everything below this line was computed and then thrown away.
+            KitDataRow(
+                label = stringResource(StringKeyDosha.NAKSHATRA_CASTE),
+                value = details.caste.getLocalizedName(language)
+            )
+            KitDataRow(
+                label = stringResource(StringKeyAnalysis.NAKSHATRA_GENDER),
+                value = details.gender.getLocalizedName(language)
+            )
+            KitDataRow(
+                label = stringResource(StringKeyDosha.NAKSHATRA_DOSHA),
+                value = details.dosha.getLocalizedName(language)
+            )
+            KitDataRow(
+                label = stringResource(StringKeyDosha.NAKSHATRA_DIRECTION),
+                value = details.direction
+            )
+            KitDataRow(
+                label = stringResource(StringKeyDosha.NAKSHATRA_BODY_PART),
+                value = details.bodyPart
+            )
+            KitDataRow(
+                label = stringResource(StringKeyDosha.NAKSHATRA_DEGREE_IN),
+                value = details.degreeInNakshatra.localized(2) + "°"
             )
         }
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            label,
-            style = MaterialTheme.typography.labelSmall,
-            color = AppTheme.TextSubtle
+    }
+
+    item(key = "nak-padas-label") {
+        SectionLabel(title = stringResource(StringKeyUIExtra.NAK_PADA_SIGNS), count = 4)
+    }
+    item(key = "nak-padas") {
+        val signs = listOf(
+            details.nakshatra.pada1Sign,
+            details.nakshatra.pada2Sign,
+            details.nakshatra.pada3Sign,
+            details.nakshatra.pada4Sign
         )
-        Text(
-            value,
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.Medium,
-            color = AppTheme.TextPrimary
-        )
+        KitCard {
+            signs.forEachIndexed { index, sign ->
+                val occupied = index + 1 == details.pada
+                KitDataRow(
+                    label = stringResource(
+                        StringKeyUIExtra.NAK_PADA_OF,
+                        (index + 1).localized()
+                    ),
+                    value = sign.getLocalizedName(language),
+                    valueColor = if (occupied) AppTheme.AccentTeal else AppTheme.TextSecondary
+                )
+            }
+        }
+    }
+
+    if (details.careerAptitudes.isNotEmpty()) {
+        item(key = "nak-career-label") {
+            SectionLabel(
+                title = stringResource(StringKeyAnalysis.NAKSHATRA_CAREERS),
+                count = details.careerAptitudes.size
+            )
+        }
+        item(key = "nak-career") {
+            KitCard {
+                details.careerAptitudes.forEach { career ->
+                    KitBullet(
+                        text = career,
+                        icon = Icons.Outlined.Work,
+                        markerColor = AppTheme.AccentTeal
+                    )
+                }
+            }
+        }
     }
 }
 
-@Composable
-private fun NakshatraDetailRow(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(label, modifier = Modifier.weight(1f, fill = false),
-            style = MaterialTheme.typography.bodyMedium,
-            color = AppTheme.TextMuted
-        )
-        Text(
-            value,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-            color = AppTheme.TextPrimary
-        )
-    }
-}
+// ============================================
+// Tab 3 — Planetary nakshatras
+// ============================================
 
-@Composable
-private fun NakshatraDetailsTab(
-    analysis: NakshatraAnalysis,
+private fun LazyListScope.nakPlanetsTab(
+    planetary: List<PlanetaryNakshatra>,
     expandedPlanet: Planet?,
-    onExpandPlanet: (Planet) -> Unit,
+    onToggle: (Planet) -> Unit,
     language: Language
 ) {
-    Column(modifier = Modifier.padding(16.dp)) {
-        Text(
-            stringResource(StringKeyDosha.NAKSHATRA_ALL_PLANETS),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = AppTheme.TextPrimary,
-            modifier = Modifier.padding(bottom = 12.dp)
+    item(key = "nak-pl-label") {
+        SectionLabel(
+            title = stringResource(StringKeyDosha.NAKSHATRA_ALL_PLANETS),
+            count = planetary.size
         )
-
-        analysis.planetaryNakshatras.forEach { planetary ->
-            PlanetaryNakshatraCard(
-                planetary = planetary,
-                isExpanded = expandedPlanet == planetary.planet,
-                onToggle = { onExpandPlanet(planetary.planet) },
-                language = language
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-        }
+    }
+    items(
+        count = planetary.size,
+        key = { index -> "nak-pl-" + planetary[index].planet.name }
+    ) { index ->
+        val entry = planetary[index]
+        NakPlanetCard(
+            entry = entry,
+            expanded = expandedPlanet == entry.planet,
+            onToggle = { onToggle(entry.planet) },
+            language = language
+        )
     }
 }
 
 @Composable
-private fun PlanetaryNakshatraCard(
-    planetary: PlanetaryNakshatra,
-    isExpanded: Boolean,
+private fun NakPlanetCard(
+    entry: PlanetaryNakshatra,
+    expanded: Boolean,
     onToggle: () -> Unit,
     language: Language
 ) {
-    val rotationAngle by animateFloatAsState(
-        targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = tween(300),
-        label = "rotation"
-    )
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onToggle
-            ),
-        colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(AppTheme.getPlanetColor(planetary.planet).copy(alpha = 0.15f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            planetary.planet.symbol,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = AppTheme.getPlanetColor(planetary.planet)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            planetary.planet.getLocalizedName(language),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            "${planetary.details.nakshatra.getLocalizedName(language)} (Pada ${planetary.details.pada})",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.TextMuted,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                Icon(
-                    Icons.Filled.ExpandMore,
-                    contentDescription = null,
-                    tint = AppTheme.TextMuted,
-                    modifier = Modifier
-                        .size(24.dp)
-                        .rotate(rotationAngle)
+    val tone = AppTheme.getPlanetColor(entry.planet)
+    KitCard(onClick = onToggle) {
+        KitCardHeader(
+            title = entry.planet.getLocalizedName(language),
+            meta = entry.details.nakshatra.getLocalizedName(language),
+            // `planet.symbol` used to go here — an astronomy glyph none of the
+            // bundled fonts carry, so the row filled with fallback boxes.
+            badge = { KitBadge(text = entry.planet.localizedAbbr(), color = tone) },
+            status = {
+                StatusLine(
+                    label = stringResource(
+                        StringKeyUIExtra.NAK_PADA_OF,
+                        entry.details.pada.localized()
+                    ),
+                    color = tone,
+                    detail = entry.details.padaSign().getLocalizedName(language)
                 )
             }
-
-            AnimatedVisibility(visible = isExpanded) {
-                Column(modifier = Modifier.padding(top = 12.dp)) {
-                    HorizontalDivider(color = AppTheme.BorderColor.copy(alpha = 0.5f))
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    NakshatraDetailRow(
-                        label = stringResource(StringKeyAnalysis.NAKSHATRA_DEITY),
-                        value = planetary.details.deity
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    NakshatraDetailRow(
-                        label = stringResource(StringKeyDosha.NAKSHATRA_DASHA_LORD),
-                        value = planetary.details.nakshatra.ruler.getLocalizedName(language)
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    NakshatraDetailRow(
-                        label = stringResource(StringKeyDosha.NAKSHATRA_DEGREE_IN),
-                        value = String.format("%.2f\u00B0", planetary.details.degreeInNakshatra)
-                    )
+        )
+        KitExpandable(expanded = expanded) {
+            KitInnerDivider()
+            KitDataRow(
+                label = stringResource(StringKeyDosha.NAKSHATRA_DASHA_LORD),
+                value = entry.details.nakshatra.ruler.getLocalizedName(language)
+            )
+            KitDataRow(
+                label = stringResource(StringKeyAnalysis.NAKSHATRA_DEITY),
+                value = entry.details.deity
+            )
+            KitDataRow(
+                label = stringResource(StringKey.CHART_HOUSE),
+                value = entry.position.house.localized()
+            )
+            KitDataRow(
+                label = stringResource(StringKeyUIExtra.NAK_PADA_SIGN),
+                value = entry.details.padaSign().getLocalizedName(language)
+            )
+            NakMeterRow(
+                label = stringResource(StringKeyDosha.NAKSHATRA_DEGREE_IN),
+                value = stringResource(
+                    StringKeyUIExtra.NAK_DEGREE_FMT,
+                    entry.details.degreeInNakshatra.localized(2)
+                ),
+                fraction = entry.details.spanFraction(),
+                color = tone
+            )
+            if (entry.details.qualities.isNotEmpty()) {
+                KitFieldLabel(text = stringResource(StringKeyDosha.NAKSHATRA_CHARACTERISTICS))
+                ChipFlowRow {
+                    entry.details.qualities.forEach { quality ->
+                        NakChip(text = quality, tone = tone)
+                    }
                 }
             }
         }
+        NakExpandHint(expanded = expanded)
     }
 }
 
-@Composable
-private fun NakshatraCompatibilityTab(
-    analysis: NakshatraAnalysis,
+// ============================================
+// Tab 4 — Tarabala
+// ============================================
+
+private fun LazyListScope.nakTarabalaTab(
+    compat: NakshatraCompatibility,
     language: Language
 ) {
-    Column(modifier = Modifier.padding(16.dp)) {
-        // Tarabala section
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    stringResource(StringKeyDosha.NAKSHATRA_TARABALA),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
+    val total = compat.tarabalaResults.size.coerceAtLeast(1)
+
+    item(key = "nak-tb-summary") {
+        KitCard {
+            KitCardHeader(
+                title = stringResource(StringKeyDosha.NAKSHATRA_TARABALA),
+                meta = stringResource(StringKeyUIExtra.NAK_ALL_TARAS_HINT),
+                badge = {
+                    KitIconBadge(icon = Icons.Outlined.AutoAwesome, color = AppTheme.AccentTeal)
+                }
+            )
+            KitInnerDivider()
+            KitDataRow(
+                label = stringResource(StringKeyDosha.NAKSHATRA_COMPATIBLE_WITH),
+                value = compat.favorableNakshatras.size.localized(),
+                valueColor = AppTheme.SuccessColor
+            )
+            KitDataRow(
+                label = stringResource(StringKeyDosha.NAKSHATRA_INCOMPATIBLE_WITH),
+                value = compat.unfavorableNakshatras.size.localized(),
+                valueColor = AppTheme.WarningColor
+            )
+            NakMeterRow(
+                label = stringResource(StringKeyDosha.TARABALA_FAVORABLE),
+                value = stringResource(
+                    StringKeyUIExtra.NAK_COUNT_OF,
+                    compat.favorableNakshatras.size.localized(),
+                    total.localized()
+                ),
+                fraction = compat.favorableNakshatras.size / total.toFloat(),
+                color = AppTheme.SuccessColor
+            )
+        }
+    }
+
+    item(key = "nak-rajju-label") {
+        SectionLabel(title = stringResource(StringKeyDosha.NAKSHATRA_RAJJU_TYPE))
+    }
+    item(key = "nak-rajju") {
+        KitCard {
+            KitCardHeader(
+                title = compat.rajjuType.getLocalizedName(language),
+                meta = stringResource(StringKeyDosha.NAKSHATRA_RAJJU_TYPE),
+                badge = { KitIconBadge(icon = Icons.Outlined.Person, color = AppTheme.AccentTeal) }
+            )
+            KitInnerDivider()
+            // The old card labelled this row "Head" no matter which rajju the
+            // star actually belonged to, so a Paada rajju read "Head: Feet".
+            KitDataRow(
+                label = stringResource(StringKeyUIExtra.NAK_KNOT_AT),
+                value = compat.rajjuType.getLocalizedBodyPart(language)
+            )
+        }
+    }
+
+    item(key = "nak-vedha-label") {
+        SectionLabel(
+            title = stringResource(StringKeyDosha.NAKSHATRA_VEDHA_PAIRS),
+            count = compat.vedhaPartners.size,
+            accent = AppTheme.WarningColor
+        )
+    }
+    item(key = "nak-vedha") {
+        if (compat.vedhaPartners.isEmpty()) {
+            KitNote(
+                text = stringResource(StringKeyUIExtra.NAK_NO_VEDHA),
+                icon = Icons.Outlined.CheckCircle,
+                tone = AppTheme.SuccessColor
+            )
+        } else {
+            KitCard {
+                // Was a hardcoded English sentence built with joinToString.
+                KitFieldLabel(
+                    text = stringResource(StringKeyUIExtra.NAK_AVOID_MATCH),
+                    color = AppTheme.WarningColor
                 )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Show favorable and unfavorable count
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    TarabalaSummaryChip(
-                        label = stringResource(StringKeyDosha.NAKSHATRA_COMPATIBLE_WITH),
-                        count = analysis.compatibility.favorableNakshatras.size,
-                        color = AppTheme.SuccessColor,
-                        modifier = Modifier.weight(1f).padding(end = 8.dp)
-                    )
-                    TarabalaSummaryChip(
-                        label = stringResource(StringKeyDosha.NAKSHATRA_INCOMPATIBLE_WITH),
-                        count = analysis.compatibility.unfavorableNakshatras.size,
-                        color = AppTheme.WarningColor,
-                        modifier = Modifier.weight(1f).padding(start = 8.dp)
-                    )
+                ChipFlowRow {
+                    compat.vedhaPartners.forEach { partner ->
+                        NakChip(
+                            text = partner.getLocalizedName(language),
+                            tone = AppTheme.WarningColor,
+                            emphasised = true
+                        )
+                    }
                 }
             }
         }
+    }
 
-        Spacer(modifier = Modifier.height(16.dp))
+    // The twenty-seven Tarabala readings, grouped into the nine taras. The old
+    // screen computed all of them and displayed two counts.
+    val groups = compat.tarabalaResults
+        .groupBy { result -> result.taraNumber }
+        .toList()
+        .sortedBy { pair -> pair.first }
 
-        // Rajju
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.CardElevated,
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    stringResource(StringKeyDosha.NAKSHATRA_RAJJU_TYPE),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
+    item(key = "nak-tara-label") {
+        SectionLabel(
+            title = stringResource(StringKeyDosha.TARABALA_ALL_TARAS),
+            count = compat.tarabalaResults.size
+        )
+    }
+    items(
+        count = groups.size,
+        key = { index -> "nak-tara-" + groups[index].first }
+    ) { index ->
+        NakTaraCard(taraNumber = groups[index].first, entries = groups[index].second)
+    }
+}
 
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(AppTheme.AccentTeal.copy(alpha = 0.15f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.Filled.Person,
-                            contentDescription = null,
-                            tint = AppTheme.AccentTeal
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            analysis.compatibility.rajjuType.getLocalizedName(language),
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
-                        )
-                        Text(
-                            "${stringResource(StringKeyDosha.NAKSHATRA_BODY_PART_HEAD)}: ${analysis.compatibility.rajjuType.getLocalizedBodyPart(language)}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.TextMuted
-                        )
-                    }
+@Composable
+private fun NakTaraCard(taraNumber: Int, entries: List<TarabalaResult>) {
+    val first = entries.firstOrNull() ?: return
+    val tone = if (first.isFavorable) AppTheme.SuccessColor else AppTheme.WarningColor
+    KitCard {
+        KitCardHeader(
+            title = first.taraName,
+            meta = stringResource(StringKeyUIExtra.NAK_TARA_NUMBER, taraNumber.localized()),
+            badge = { KitBadge(text = taraNumber.localized(), color = tone) },
+            status = {
+                val verdict = if (first.isFavorable) {
+                    StringKeyDosha.TARABALA_FAVORABLE
+                } else {
+                    StringKeyDosha.TARABALA_UNFAVORABLE
                 }
+                StatusLine(label = stringResource(verdict), color = tone)
             }
+        )
+        if (first.description.isNotBlank()) {
+            // Never rendered before.
+            KitBody(text = first.description)
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Vedha Pairs
-        if (analysis.compatibility.vedhaPartners.isNotEmpty()) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = AppTheme.WarningColor.copy(alpha = 0.08f)),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Filled.Warning,
-                            contentDescription = null,
-                            tint = AppTheme.WarningColor,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            stringResource(StringKeyDosha.NAKSHATRA_VEDHA_PAIRS),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        "Avoid pairing with: ${analysis.compatibility.vedhaPartners.joinToString { it.getLocalizedName(language) }}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = AppTheme.TextSecondary
-                    )
-                }
+        KitInnerDivider()
+        ChipFlowRow {
+            entries.forEach { entry ->
+                NakChip(
+                    text = entry.nakshatraName,
+                    tone = tone,
+                    emphasised = first.isFavorable
+                )
             }
         }
     }
 }
 
-@Composable
-private fun TarabalaSummaryChip(
-    label: String,
-    count: Int,
-    color: Color,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier,
-        color = color.copy(alpha = 0.1f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.ThinBorderWidth, color.copy(alpha = 0.5f))
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                count.toString(),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = color
-            )
-            Text(
-                label,
-                style = MaterialTheme.typography.bodySmall,
-                color = color.copy(alpha = 0.8f)
-            )
-        }
-    }
-}
+// ============================================
+// Tab 5 — Remedies
+// ============================================
 
-@Composable
-private fun NakshatraRemediesTab(
-    analysis: NakshatraAnalysis,
+private fun LazyListScope.nakRemediesTab(
+    remedy: NakshatraRemedy,
+    details: NakshatraDetails,
     language: Language
 ) {
-    Column(modifier = Modifier.padding(16.dp)) {
-        // Mantra Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = AppTheme.AccentGold.copy(alpha = 0.08f)),
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-        ) {
-            Column(modifier = Modifier.padding(20.dp)) {
-                Text(
-                    stringResource(StringKeyDosha.NAKSHATRA_MANTRA),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
-                    analysis.remedy.mantra,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
-                    color = AppTheme.AccentGold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    analysis.remedy.timing,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AppTheme.TextMuted,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+    item(key = "nak-rem-head") {
+        KitCard {
+            KitCardHeader(
+                title = remedy.title,
+                badge = {
+                    KitIconBadge(
+                        icon = Icons.Outlined.SelfImprovement,
+                        color = AppTheme.AccentGold
+                    )
+                }
+            )
+            KitBody(text = remedy.description)
         }
+    }
 
-        Spacer(modifier = Modifier.height(16.dp))
+    item(key = "nak-mantra-label") {
+        SectionLabel(title = stringResource(StringKeyDosha.NAKSHATRA_MANTRA))
+    }
+    item(key = "nak-mantra") {
+        KitCard(background = AppTheme.CardBackgroundElevated) {
+            // Centred before, which left a long Devanagari mantra ragged on
+            // both edges. Ranged left it reads as a line of verse.
+            Text(
+                text = remedy.mantra,
+                fontFamily = CormorantGaramondFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = NeoVedicFontSizes.S22,
+                lineHeight = NeoVedicFontSizes.S32,
+                color = AppTheme.AccentGold,
+                modifier = Modifier.fillMaxWidth()
+            )
+            KitNote(
+                text = remedy.timing,
+                icon = Icons.Outlined.Schedule,
+                tone = AppTheme.TextMuted
+            )
+        }
+    }
 
-        // Gemstone
-        if (analysis.remedy.gemstone != null) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-            border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-        ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(AppTheme.AccentPrimary.copy(alpha = 0.15f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.Filled.Diamond,
-                            contentDescription = null,
-                            tint = AppTheme.AccentPrimary
-                        )
+    val gemstone = remedy.gemstone
+    if (gemstone != null) {
+        item(key = "nak-gem") {
+            KitCard {
+                KitCardHeader(
+                    title = gemstone,
+                    meta = stringResource(StringKeyDosha.NAKSHATRA_LUCKY_STONES),
+                    badge = {
+                        KitIconBadge(icon = Icons.Outlined.Diamond, color = AppTheme.AccentPrimary)
                     }
-                    Spacer(modifier = Modifier.width(14.dp))
-                    Column {
-                        Text(
-                            stringResource(StringKeyDosha.NAKSHATRA_LUCKY_STONES),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.TextMuted
-                        )
-                        Text(
-                            analysis.remedy.gemstone,
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
-                        )
-                    }
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Lucky Numbers and Colors
-        Row(modifier = Modifier.fillMaxWidth()) {
-            Card(
-                modifier = Modifier
-                    .weight(1f),
-                colors = CardDefaults.cardColors(containerColor = AppTheme.CardElevated),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-            ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Text(
-                        stringResource(StringKeyDosha.NAKSHATRA_LUCKY_NUMBERS),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = AppTheme.TextMuted
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        analysis.remedy.luckyNumbers.joinToString(", "),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.TextPrimary
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Card(
-                modifier = Modifier
-                    .weight(1f),
-                colors = CardDefaults.cardColors(containerColor = AppTheme.CardElevated),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-            ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Text(
-                        stringResource(StringKeyDosha.NAKSHATRA_LUCKY_COLORS),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = AppTheme.TextMuted
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        analysis.remedy.luckyColors.take(2).joinToString(", "),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.TextPrimary
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Favorable Days
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-        ) {
-            Column(modifier = Modifier.padding(14.dp)) {
-                Text(
-                    stringResource(StringKeyDosha.NAKSHATRA_FAVORABLE_DAYS),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = AppTheme.TextMuted
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    analysis.remedy.favorableDays.joinToString(", "),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
                 )
             }
         }
     }
-}
 
-@Composable
-private fun NakshatraInfoDialog(onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                stringResource(StringKeyDosha.NAKSHATRA_INFO_TITLE),
-                fontWeight = FontWeight.Bold,
-                color = AppTheme.TextPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+    item(key = "nak-rem-why-label") {
+        SectionLabel(title = stringResource(StringKeyUIExtra.NAK_WHY_THESE))
+    }
+    item(key = "nak-rem-why") {
+        KitCard {
+            KitDataRow(
+                label = stringResource(StringKeyAnalysis.NAKSHATRA_DEITY),
+                value = remedy.deity
             )
-        },
-        text = {
-            Text(
-                stringResource(StringKeyDosha.NAKSHATRA_INFO_DESC),
-                style = MaterialTheme.typography.bodyMedium,
-                color = AppTheme.TextSecondary
+            KitDataRow(
+                label = stringResource(StringKeyDosha.NAKSHATRA_RULER),
+                value = details.nakshatra.ruler.getLocalizedName(language)
             )
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(StringKey.BTN_CLOSE), color = AppTheme.AccentGold)
+            KitDataRow(
+                label = stringResource(StringKeyDosha.NAKSHATRA_FAVORABLE_DAYS),
+                value = remedy.favorableDays.joinToString(", ")
+            )
+        }
+    }
+
+    item(key = "nak-lucky") {
+        KitCard {
+            KitFieldLabel(text = stringResource(StringKeyDosha.NAKSHATRA_LUCKY_NUMBERS))
+            ChipFlowRow {
+                remedy.luckyNumbers.forEach { number ->
+                    NakChip(
+                        text = number.localized(),
+                        tone = AppTheme.AccentTeal,
+                        emphasised = true
+                    )
+                }
             }
-        },
-        containerColor = AppTheme.CardBackground
-    )
+            KitInnerDivider()
+            KitFieldLabel(text = stringResource(StringKeyDosha.NAKSHATRA_LUCKY_COLORS))
+            // `.take(2)` silently dropped the third colour.
+            ChipFlowRow {
+                remedy.luckyColors.forEach { colorName ->
+                    NakChip(
+                        text = colorName,
+                        tone = AppTheme.AccentGold,
+                        emphasised = true
+                    )
+                }
+            }
+        }
+    }
 }
-
-
-
-
-
-
