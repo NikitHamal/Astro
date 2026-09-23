@@ -217,6 +217,12 @@ enum class StringKeyPrediction(override val en: String, override val ne: String)
     // UI Labels
     PRED_LABEL_KEY_FACTORS("Key Factors", "मुख्य कारकहरू"),
     PRED_LABEL_ADVICE("Advice", "सल्लाह"),
+    PRED_LABEL_KARMIC_PATTERNS("Karmic Patterns", "कार्मिक ढाँचाहरू"),
+    PRED_LABEL_INTENSITY("Intensity", "तीव्रता"),
+    PRED_LABEL_SEVERITY("Severity", "गम्भीरता"),
+    PRED_LABEL_TIMING("Timing", "समय"),
+    PRED_LABEL_HOW_TO_LEVERAGE("How to use this", "यसलाई कसरी प्रयोग गर्ने"),
+    PRED_LABEL_WHAT_HELPS("What helps", "के सहयोगी हुन्छ"),
     PRED_REMEDY_FOR_PERIOD("For your current %s period:", "तपाईंको वर्तमान %s अवधिको लागि:"),
 
     // ============================================
