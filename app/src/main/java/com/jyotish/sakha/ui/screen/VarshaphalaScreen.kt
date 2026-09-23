@@ -54,6 +54,22 @@ import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.core.model.ZodiacSign
 import com.jyotish.sakha.ephemeris.varshaphala.*
 import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaCalculator
+import com.jyotish.sakha.ui.components.common.ScreenSpacing
+import com.jyotish.sakha.ui.components.common.screenContentPadding
+import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.KitCardHeader
+import com.jyotish.sakha.ui.components.common.StatusLine
+import com.jyotish.sakha.ui.components.common.KitBadge
+import com.jyotish.sakha.ui.components.common.KitIconBadge
+import com.jyotish.sakha.ui.components.common.KitBullet
+import com.jyotish.sakha.ui.components.common.KitFieldLabel
+import com.jyotish.sakha.ui.components.common.KitBody
+import com.jyotish.sakha.ui.components.common.KitDataRow
+import com.jyotish.sakha.ui.components.common.KitNote
+import com.jyotish.sakha.ui.components.common.KitMeter
+import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitExpandable
+import com.jyotish.sakha.ui.components.common.ChipFlowRow
 import com.jyotish.sakha.ui.components.common.ModernPillTabRow
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.theme.AppTheme
@@ -72,6 +88,7 @@ import com.jyotish.sakha.ui.theme.NeoVedicTokens
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
+import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
 
 /**
  * VarshaphalaScreen - Annual Horoscope (Tajika System)
@@ -479,7 +496,8 @@ private fun ErrorState(message: String, onRetry: () -> Unit) {
 private fun OverviewTab(result: VarshaphalaResult) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 32.dp)
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
         item { SolarReturnCard(result) }
         item { YearLordMunthaCard(result) }
@@ -496,453 +514,179 @@ private fun OverviewTab(result: VarshaphalaResult) {
 @Composable
 private fun SolarReturnCard(result: VarshaphalaResult) {
     val locale = varshaphalaLocale()
+    val language = currentLanguage()
     val dateFormatter = DateTimeFormatter.ofPattern(stringResource(StringKeyAnalysis.VARSHA_FORMAT_DATE_FULL), locale)
     val timeFormatter = DateTimeFormatter.ofPattern(stringResource(StringKeyAnalysis.VARSHA_FORMAT_TIME_FULL), locale)
+    val returnTime = result.solarReturnChart.solarReturnTime
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(
-                            Brush.radialGradient(
-                                colors = listOf(
-                                    AppTheme.PlanetSun,
-                                    AppTheme.PlanetSun.copy(alpha = 0.3f)
-                                )
-                            )
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Outlined.WbSunny,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(28.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(16.dp))
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        stringResource(StringKey.VARSHAPHALA_SOLAR_RETURN),
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                        fontWeight = FontWeight.Bold,
-                        color = AppTheme.TextPrimary
-                    )
-                    Text(
-                        stringResource(StringKeyAnalysis.VARSHAPHALA_SUN_RETURNS),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                }
-
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        stringResource(StringKeyAnalysis.VARSHAPHALA_AGE_FORMAT, result.age),
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S21,
-                        fontWeight = FontWeight.Bold,
-                        color = AppTheme.AccentPrimary
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-            HorizontalDivider(color = AppTheme.DividerColor.copy(alpha = 0.5f))
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Row(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        stringResource(StringKeyAnalysis.VARSHAPHALA_RETURN_DATE),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        result.solarReturnChart.solarReturnTime.format(dateFormatter),
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        fontWeight = FontWeight.Medium,
-                        color = AppTheme.TextPrimary
-                    )
-                    Text(
-                        result.solarReturnChart.solarReturnTime.format(timeFormatter),
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextSecondary
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Row(modifier = Modifier.fillMaxWidth()) {
-                InfoChip(
-                    label = stringResource(StringKey.CHART_ASCENDANT),
-                    value = stringResource(
-                        StringKeyAnalysis.VARSHA_SIGN_DEGREE_FORMAT,
-                        result.solarReturnChart.ascendant.getLocalizedName(currentLanguage()),
-                        result.solarReturnChart.ascendantDegree
-                    ),
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                InfoChip(
-                    label = stringResource(StringKey.PLANET_MOON),
-                    value = result.solarReturnChart.moonSign.getLocalizedName(currentLanguage()),
-                    subValue = result.solarReturnChart.moonNakshatra,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun InfoChip(
-    label: String,
-    value: String,
-    subValue: String? = null,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier,
-        color = AppTheme.ChipBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-    ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Text(
-                label,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = AppTheme.TextMuted
-            )
-            Text(
-                value,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            subValue?.let {
+    KitCard {
+        KitCardHeader(
+            title = stringResource(StringKey.VARSHAPHALA_SOLAR_RETURN),
+            meta = stringResource(StringKeyAnalysis.VARSHAPHALA_SUN_RETURNS),
+            badge = { KitIconBadge(icon = Icons.Outlined.WbSunny, color = AppTheme.PlanetSun) },
+            trailing = {
                 Text(
-                    it,
+                    text = stringResource(StringKeyAnalysis.VARSHAPHALA_AGE_FORMAT, result.age),
                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextSecondary
+                    fontWeight = FontWeight.Bold,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18,
+                    lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S24,
+                    color = AppTheme.AccentPrimary,
+                    maxLines = 1
                 )
             }
+        )
+
+        KitInnerDivider()
+
+        // Two 50%-width InfoChips used to hold these values, which left a 14sp
+        // "Pisces 12°34'" about 130dp to sit in. Label left, value right means
+        // both sides can use the full card width and neither gets chopped.
+        Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+            KitDataRow(
+                label = stringResource(StringKeyAnalysis.VARSHAPHALA_RETURN_DATE),
+                value = returnTime.format(dateFormatter) + "\n" + returnTime.format(timeFormatter)
+            )
+            KitDataRow(
+                label = stringResource(StringKey.CHART_ASCENDANT),
+                value = stringResource(
+                    StringKeyAnalysis.VARSHA_SIGN_DEGREE_FORMAT,
+                    result.solarReturnChart.ascendant.getLocalizedName(language),
+                    result.solarReturnChart.ascendantDegree
+                )
+            )
+            KitDataRow(
+                label = stringResource(StringKey.PLANET_MOON),
+                value = result.solarReturnChart.moonSign.getLocalizedName(language) +
+                    " · " + result.solarReturnChart.moonNakshatra
+            )
         }
     }
 }
 
 @Composable
 private fun YearLordMunthaCard(result: VarshaphalaResult) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            // Year Lord Section
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(52.dp)
-                            .clip(CircleShape)
-                            .background(getPlanetColor(result.yearLord).copy(alpha = 0.15f))
-                            .border(
-                                width = 3.dp,
-                                color = getPlanetColor(result.yearLord),
-                                shape = CircleShape
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            result.yearLord.symbol,
-                            fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S21,
-                            fontWeight = FontWeight.Bold,
-                            color = getPlanetColor(result.yearLord)
-                        )
-                    }
+    val language = currentLanguage()
+    val yearLordColor = getPlanetColor(result.yearLord)
+    val munthaLordColor = getPlanetColor(result.muntha.lord)
 
-                    Spacer(modifier = Modifier.width(16.dp))
+    KitCard {
+        // Year lord.
+        KitFieldLabel(text = stringResource(StringKey.VARSHAPHALA_YEAR_LORD))
+        KitCardHeader(
+            title = result.yearLord.getLocalizedName(language),
+            badge = {
+                KitBadge(
+                    text = result.yearLord.getLocalizedName(language).take(2),
+                    color = yearLordColor
+                )
+            },
+            status = {
+                StatusLine(
+                    label = result.yearLordStrength,
+                    color = getStrengthColor(result.yearLordStrength, language),
+                    detail = stringResource(StringKeyAnalysis.VARSHAPHALA_IN_HOUSE, result.yearLordHouse)
+                )
+            }
+        )
+        if (result.yearLordDignity.isNotBlank()) {
+            KitBody(result.yearLordDignity)
+        }
 
-                    Column {
-                        Text(
-                            stringResource(StringKey.VARSHAPHALA_YEAR_LORD),
-                            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = AppTheme.TextMuted
-                        )
-                        Text(
-                            result.yearLord.getLocalizedName(currentLanguage()),
-                            fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S21,
-                            fontWeight = FontWeight.Bold,
-                            color = AppTheme.TextPrimary
-                        )
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            StrengthBadge(result.yearLordStrength, currentLanguage())
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                stringResource(StringKeyAnalysis.VARSHAPHALA_IN_HOUSE, result.yearLordHouse),
-                                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                color = AppTheme.TextSecondary
-                            )
-                        }
-                    }
+        KitInnerDivider()
+
+        // Muntha. The lord used to sit in a right-hand column under
+        // SpaceBetween, so it stole width from the sign name beside it.
+        KitFieldLabel(text = stringResource(StringKey.VARSHAPHALA_MUNTHA))
+        KitCardHeader(
+            title = result.muntha.sign.getLocalizedName(language),
+            meta = stringResource(
+                StringKeyAnalysis.VARSHA_MUNTHA_POS_FORMAT,
+                result.muntha.house,
+                result.muntha.degree
+            ),
+            badge = { KitIconBadge(icon = Icons.Outlined.Adjust, color = AppTheme.AccentGold) },
+            status = {
+                StatusLine(
+                    label = stringResource(
+                        StringKeyAnalysis.VARSHAPHALA_LORD_PREFIX,
+                        result.muntha.lord.getLocalizedName(language)
+                    ),
+                    color = munthaLordColor,
+                    detail = stringResource(StringKeyAnalysis.VARSHAPHALA_IN_HOUSE, result.muntha.lordHouse)
+                )
+            }
+        )
+        if (result.muntha.themes.isNotEmpty()) {
+            // Was a LazyRow of softWrap = false chips inside a weighted column,
+            // so every theme past the second scrolled off with no affordance.
+            ChipFlowRow(horizontalSpacing = 6.dp, verticalSpacing = 6.dp) {
+                result.muntha.themes.forEach { theme ->
+                    VarshaTag(label = theme, tone = AppTheme.AccentGold)
                 }
             }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                result.yearLordDignity,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = AppTheme.TextSecondary,
-                lineHeight = 18.sp
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
-            HorizontalDivider(color = AppTheme.DividerColor.copy(alpha = 0.5f))
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // Muntha Section
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(52.dp)
-                        .clip(CircleShape)
-                        .background(
-                            Brush.linearGradient(
-                                colors = listOf(
-                                    AppTheme.AccentGold,
-                                    AppTheme.AccentGold.copy(alpha = 0.6f)
-                                )
-                            )
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Outlined.Adjust,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(28.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(16.dp))
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Column {
-                            Text(
-                                stringResource(StringKey.VARSHAPHALA_MUNTHA),
-                                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                color = AppTheme.TextMuted
-                            )
-                            Text(
-                                result.muntha.sign.getLocalizedName(currentLanguage()),
-                                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S21,
-                                fontWeight = FontWeight.Bold,
-                                color = AppTheme.TextPrimary
-                            )
-                            Text(
-                                stringResource(
-                                    StringKeyAnalysis.VARSHA_MUNTHA_POS_FORMAT,
-                                    result.muntha.house,
-                                    result.muntha.degree
-                                ),
-                                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                color = AppTheme.TextSecondary
-                            )
-                        }
-
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text(
-                                stringResource(StringKeyAnalysis.VARSHAPHALA_LORD_PREFIX, result.muntha.lord.getLocalizedName(currentLanguage())),
-                                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                color = getPlanetColor(result.muntha.lord),
-                                fontWeight = FontWeight.Medium
-                            )
-                            Text(
-                                stringResource(StringKeyAnalysis.VARSHAPHALA_IN_HOUSE, result.muntha.lordHouse),
-                                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                color = AppTheme.TextMuted
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(result.muntha.themes) { theme ->
-                            Surface(
-                                color = AppTheme.AccentGold.copy(alpha = 0.15f),
-                                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-                            ) {
-                                Text(
-                                    theme,
-                                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                    color = AppTheme.AccentGold,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Text(
-                        result.muntha.interpretation,
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 18.sp
-                    )
-                }
-            }
+        }
+        if (result.muntha.interpretation.isNotBlank()) {
+            KitBody(result.muntha.interpretation)
         }
     }
 }
 
+/** Small wrapping tag used for themes and keywords across this screen. */
 @Composable
-private fun StrengthBadge(strength: String, language: com.jyotish.sakha.core.common.Language) {
+private fun VarshaTag(label: String, tone: Color) {
     Surface(
-        color = getStrengthColor(strength, language).copy(alpha = 0.15f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+        color = tone.copy(alpha = 0.10f),
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        border = androidx.compose.foundation.BorderStroke(
+            com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth,
+            tone.copy(alpha = 0.28f)
+        )
     ) {
         Text(
-            strength,
+            label,
+            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-            fontWeight = FontWeight.SemiBold,
-            color = getStrengthColor(strength, language),
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-            maxLines = 1,
-            softWrap = false
+            fontWeight = FontWeight.Medium,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+            lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18,
+            color = AppTheme.TextPrimary,
+            maxLines = 1
         )
     }
 }
 
 @Composable
 private fun AnnualChartVisualization(result: VarshaphalaResult) {
+    val language = currentLanguage()
     var isExpanded by remember { mutableStateOf(false) }
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clickable { isExpanded = !isExpanded },
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+    VarshaExpandableCard(
+        title = stringResource(StringKey.VARSHAPHALA_TAJIKA_CHART),
+        subtitle = stringResource(StringKeyAnalysis.VARSHAPHALA_CHART_LEGEND_ASC) + " " +
+            result.solarReturnChart.ascendant.getLocalizedName(language),
+        icon = Icons.Outlined.GridView,
+        expanded = isExpanded,
+        onToggle = { isExpanded = !isExpanded }
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Outlined.GridView,
-                        contentDescription = null,
-                        tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        stringResource(StringKey.VARSHAPHALA_TAJIKA_CHART),
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.TextPrimary
-                    )
-                }
+        SouthIndianChart(
+            planetPositions = result.solarReturnChart.planetPositions,
+            ascendantSign = result.solarReturnChart.ascendant,
+            munthaSign = result.muntha.sign,
+            title = stringResource(StringKeyMatch.VARSHAPHALA_TITLE),
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(1f)
+        )
 
-                Icon(
-                    if (isExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                    contentDescription = null,
-                    tint = AppTheme.TextMuted
-                )
-            }
-
-            AnimatedVisibility(visible = isExpanded) {
-                Column {
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    SouthIndianChart(
-                        planetPositions = result.solarReturnChart.planetPositions,
-                        ascendantSign = result.solarReturnChart.ascendant,
-                        munthaSign = result.muntha.sign,
-                        title = stringResource(StringKeyMatch.VARSHAPHALA_TITLE),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .aspectRatio(1f)
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly
-                    ) {
-                        ChartLegendItem(stringResource(StringKeyAnalysis.VARSHAPHALA_CHART_LEGEND_ASC), AppTheme.AccentPrimary)
-                        ChartLegendItem(stringResource(StringKeyAnalysis.VARSHAPHALA_CHART_LEGEND_MUNTHA), AppTheme.AccentGold)
-                        ChartLegendItem(stringResource(StringKeyAnalysis.VARSHAPHALA_CHART_LEGEND_BENEFIC), AppTheme.SuccessColor)
-                        ChartLegendItem(stringResource(StringKeyAnalysis.VARSHAPHALA_CHART_LEGEND_MALEFIC), AppTheme.ErrorColor)
-                    }
-                }
-            }
+        // SpaceEvenly across four legend entries gave each about 80dp, so the
+        // longer words wrapped under their dot. Flowing them lets a pair drop
+        // to a second line intact instead.
+        ChipFlowRow(horizontalSpacing = 14.dp, verticalSpacing = 8.dp) {
+            ChartLegendItem(stringResource(StringKeyAnalysis.VARSHAPHALA_CHART_LEGEND_ASC), AppTheme.AccentPrimary)
+            ChartLegendItem(stringResource(StringKeyAnalysis.VARSHAPHALA_CHART_LEGEND_MUNTHA), AppTheme.AccentGold)
+            ChartLegendItem(stringResource(StringKeyAnalysis.VARSHAPHALA_CHART_LEGEND_BENEFIC), AppTheme.SuccessColor)
+            ChartLegendItem(stringResource(StringKeyAnalysis.VARSHAPHALA_CHART_LEGEND_MALEFIC), AppTheme.ErrorColor)
         }
     }
 }
@@ -1150,68 +894,61 @@ private fun ChartLegendItem(label: String, color: Color) {
     }
 }
 
+/**
+ * Shared shell for this screen's collapsible sections. The heading used to be
+ * a 15sp Cinzel title clamped to one line beside a two-line subtitle and a
+ * chevron; all three fought for the same row. Here the chevron is the only
+ * thing on the right and the text block owns everything else, so nothing needs
+ * a clamp.
+ */
+@Composable
+private fun VarshaExpandableCard(
+    title: String,
+    subtitle: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    accent: Color = AppTheme.AccentPrimary,
+    summary: (@Composable () -> Unit)? = null,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
+) {
+    KitCard(onClick = onToggle) {
+        KitCardHeader(
+            title = title,
+            meta = subtitle,
+            badge = { KitIconBadge(icon = icon, color = accent, size = 40.dp) },
+            trailing = {
+                Icon(
+                    imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                    contentDescription = null,
+                    tint = AppTheme.TextMuted,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+        )
+        summary?.invoke()
+        KitExpandable(expanded = expanded) {
+            KitInnerDivider()
+            content()
+        }
+    }
+}
+
 @Composable
 private fun PanchaVargiyaBalaCard(result: VarshaphalaResult) {
     var isExpanded by remember { mutableStateOf(false) }
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clickable { isExpanded = !isExpanded },
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+    VarshaExpandableCard(
+        title = stringResource(StringKey.VARSHAPHALA_PANCHA_VARGIYA),
+        subtitle = stringResource(StringKeyAnalysis.VARSHAPHALA_FIVEFOLD_STRENGTH),
+        icon = Icons.Outlined.Assessment,
+        expanded = isExpanded,
+        onToggle = { isExpanded = !isExpanded }
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Outlined.Assessment,
-                        contentDescription = null,
-                        tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            stringResource(StringKey.VARSHAPHALA_PANCHA_VARGIYA),
-                            fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            stringResource(StringKeyAnalysis.VARSHAPHALA_FIVEFOLD_STRENGTH),
-                            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = AppTheme.TextMuted,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                Icon(
-                    if (isExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                    contentDescription = null,
-                    tint = AppTheme.TextMuted
-                )
-            }
-
-            AnimatedVisibility(visible = isExpanded) {
-                Column {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    result.panchaVargiyaBala.forEach { bala ->
-                        PlanetBalaRow(bala)
-                    }
-                }
+        result.panchaVargiyaBala.forEachIndexed { index, bala ->
+            PlanetBalaRow(bala)
+            if (index != result.panchaVargiyaBala.lastIndex) {
+                KitInnerDivider()
             }
         }
     }
@@ -1219,64 +956,49 @@ private fun PanchaVargiyaBalaCard(result: VarshaphalaResult) {
 
 @Composable
 private fun PlanetBalaRow(bala: PanchaVargiyaBala) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            bala.planet.symbol,
-            fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-            fontWeight = FontWeight.Bold,
-            color = getPlanetColor(bala.planet),
-            modifier = Modifier.width(32.dp)
-        )
+    val language = currentLanguage()
+    val categoryColor = getStrengthColor(bala.category, language)
 
-        Text(
-            bala.planet.getLocalizedName(currentLanguage()),
-            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-            color = AppTheme.TextPrimary,
-            modifier = Modifier.width(80.dp)
-        )
-
-        LinearProgressIndicator(
-            progress = { (bala.total.toFloat() / 20f).coerceIn(0f, 1f) },
-            modifier = Modifier
-                .weight(1f)
-                .height(8.dp)
-                .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)),
-            color = getStrengthColor(bala.category, currentLanguage()),
-            trackColor = AppTheme.DividerColor
-        )
-
-        Spacer(modifier = Modifier.width(8.dp))
-
-        Text(
-            String.format("%.1f", bala.total),
-            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-            fontWeight = FontWeight.SemiBold,
-            color = AppTheme.TextPrimary,
-            modifier = Modifier.width(36.dp)
-        )
-
-        Surface(
-            color = getStrengthColor(bala.category, currentLanguage()).copy(alpha = 0.15f),
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+    // Six items used to share one row behind three fixed widths (32/80/36dp),
+    // which left the category chip whatever was left over — hence the
+    // `.take(3)` that turned "Moderate" into "Mod". Two lines, no fixed
+    // widths, no truncation.
+    Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            KitBadge(
+                text = bala.planet.getLocalizedAbbr(language),
+                color = getPlanetColor(bala.planet),
+                size = 34.dp
+            )
+            Spacer(modifier = Modifier.width(12.dp))
             Text(
-                bala.category.take(3),
+                bala.planet.getLocalizedName(language),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = getStrengthColor(bala.category, currentLanguage()),
-                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                maxLines = 1,
-                softWrap = false
+                fontWeight = FontWeight.Medium,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
+                lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
+                color = AppTheme.TextPrimary,
+                modifier = Modifier.weight(1f)
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                String.format("%.1f", bala.total),
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
+                lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
+                color = AppTheme.TextPrimary,
+                maxLines = 1
             )
         }
+        KitMeter(
+            fraction = (bala.total.toFloat() / 20f),
+            color = categoryColor
+        )
+        StatusLine(label = bala.category, color = categoryColor)
     }
 }
 
@@ -1285,122 +1007,56 @@ private fun TriPatakiChakraCard(result: VarshaphalaResult) {
     var isExpanded by remember { mutableStateOf(false) }
     val chakra = result.triPatakiChakra
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clickable { isExpanded = !isExpanded },
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+    VarshaExpandableCard(
+        title = stringResource(StringKey.VARSHAPHALA_TRI_PATAKI),
+        subtitle = stringResource(StringKeyAnalysis.VARSHAPHALA_THREE_FLAG),
+        icon = Icons.Outlined.Hub,
+        expanded = isExpanded,
+        onToggle = { isExpanded = !isExpanded },
+        summary = {
+            if (chakra.dominantInfluence.isNotBlank()) {
+                KitNote(text = chakra.dominantInfluence, tone = AppTheme.AccentPrimary)
+            }
+        }
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Outlined.Hub,
-                        contentDescription = null,
-                        tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            stringResource(StringKey.VARSHAPHALA_TRI_PATAKI),
-                            fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            stringResource(StringKeyAnalysis.VARSHAPHALA_THREE_FLAG),
-                            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = AppTheme.TextMuted,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                Icon(
-                    if (isExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                    contentDescription = null,
-                    tint = AppTheme.TextMuted
-                )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Surface(
-                color = AppTheme.AccentPrimary.copy(alpha = 0.1f),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-            ) {
-                Text(
-                    chakra.dominantInfluence,
-                    fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.AccentPrimary,
-                    modifier = Modifier.padding(12.dp)
-                )
-            }
-
-            AnimatedVisibility(visible = isExpanded) {
-                Column {
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    chakra.sectors.forEach { sector ->
-                        TriPatakiSectorRow(sector)
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        chakra.interpretation,
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 18.sp
-                    )
-                }
-            }
+        chakra.sectors.forEach { sector ->
+            TriPatakiSectorRow(sector)
+        }
+        if (chakra.interpretation.isNotBlank()) {
+            KitBody(chakra.interpretation)
         }
     }
 }
 
 @Composable
 private fun TriPatakiSectorRow(sector: TriPatakiSector) {
+    val language = currentLanguage()
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(AppTheme.ChipBackground, RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius))
-            .padding(12.dp)
+            .background(
+                AppTheme.ChipBackground,
+                RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+            )
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
     ) {
         Text(
             sector.name,
             fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
             fontWeight = FontWeight.SemiBold,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+            lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
             color = AppTheme.TextPrimary
         )
-
-        Spacer(modifier = Modifier.height(4.dp))
-
         if (sector.planets.isNotEmpty()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            // A plain Row of abbreviations overflowed once a sector held five
+            // or six planets; wrapping keeps them all on screen.
+            ChipFlowRow(horizontalSpacing = 6.dp, verticalSpacing = 6.dp) {
                 sector.planets.forEach { planet ->
-                    Text(
-                        planet.symbol,
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        color = getPlanetColor(planet),
-                        fontWeight = FontWeight.Bold
+                    VarshaTag(
+                        label = planet.getLocalizedAbbr(language),
+                        tone = getPlanetColor(planet)
                     )
                 }
             }
@@ -1408,81 +1064,77 @@ private fun TriPatakiSectorRow(sector: TriPatakiSector) {
             Text(
                 stringResource(StringKeyAnalysis.VARSHAPHALA_NO_PLANETS),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S19,
                 color = AppTheme.TextMuted
             )
         }
+        if (sector.influence.isNotBlank()) {
+            Text(
+                sector.influence,
+                fontFamily = SpaceGroteskFamily,
+                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
+                color = AppTheme.TextSecondary
+            )
+        }
+    }
+}
 
-        Text(
-            sector.influence,
-            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-            color = AppTheme.TextSecondary
+/**
+ * Plain (non-collapsible) section card. The old heading put a 20dp icon beside
+ * a 15sp Cinzel title with no weight on either, so a long localized title
+ * pushed the icon off its baseline.
+ */
+@Composable
+private fun VarshaSectionCard(
+    title: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    accent: Color = AppTheme.AccentPrimary,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
+) {
+    KitCard {
+        KitCardHeader(
+            title = title,
+            badge = { KitIconBadge(icon = icon, color = accent, size = 40.dp) }
         )
+        KitInnerDivider()
+        content()
     }
 }
 
 @Composable
 private fun MajorThemesCard(result: VarshaphalaResult) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+    VarshaSectionCard(
+        title = stringResource(StringKey.VARSHAPHALA_MAJOR_THEMES),
+        icon = Icons.Outlined.AutoAwesome,
+        accent = AppTheme.AccentGold
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.AutoAwesome,
-                    contentDescription = null,
-                    tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    stringResource(StringKey.VARSHAPHALA_MAJOR_THEMES),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            result.majorThemes.forEachIndexed { index, theme ->
-                Row(
+        result.majorThemes.forEachIndexed { index, theme ->
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 6.dp),
-                    verticalAlignment = Alignment.Top
+                        .size(24.dp)
+                        .background(AppTheme.AccentGold.copy(alpha = 0.12f), CircleShape),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Surface(
-                        color = AppTheme.AccentGold.copy(alpha = 0.15f),
-                        shape = CircleShape,
-                        modifier = Modifier.size(24.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                            Text(
-                                "${index + 1}",
-                                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                fontWeight = FontWeight.Bold,
-                                color = AppTheme.AccentGold
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        theme,
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        color = AppTheme.TextPrimary,
-                        lineHeight = 20.sp
+                        "${index + 1}",
+                        fontFamily = SpaceGroteskFamily,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontWeight = FontWeight.Bold,
+                        color = AppTheme.AccentGold
                     )
                 }
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    theme,
+                    fontFamily = SpaceGroteskFamily,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                    lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S22,
+                    color = AppTheme.TextPrimary,
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
     }
@@ -1490,90 +1142,35 @@ private fun MajorThemesCard(result: VarshaphalaResult) {
 
 @Composable
 private fun MonthsCard(result: VarshaphalaResult) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+    VarshaSectionCard(
+        title = stringResource(StringKey.VARSHAPHALA_MONTHLY_OUTLOOK),
+        icon = Icons.Outlined.CalendarMonth
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.CalendarMonth,
-                    contentDescription = null,
-                    tint = AppTheme.AccentPrimary,
-                    modifier = Modifier.size(20.dp)
+        // Favourable and challenging months were two half-width LazyRows, so a
+        // year with five good months showed two of them and silently hid the
+        // rest. Stacked and wrapping: all twelve fit if they need to.
+        if (result.favorableMonths.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+                KitFieldLabel(
+                    text = stringResource(StringKey.VARSHAPHALA_FAVORABLE),
+                    color = AppTheme.SuccessColor
                 )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    stringResource(StringKey.VARSHAPHALA_MONTHLY_OUTLOOK),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Row(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        stringResource(StringKey.VARSHAPHALA_FAVORABLE),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.SuccessColor
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        items(result.favorableMonths) { month ->
-                            Surface(
-                                color = AppTheme.SuccessColor.copy(alpha = 0.15f),
-                                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-                            ) {
-                                Text(
-                                    getMonthName(month),
-                                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                    color = AppTheme.SuccessColor,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
+                ChipFlowRow(horizontalSpacing = 6.dp, verticalSpacing = 6.dp) {
+                    result.favorableMonths.forEach { month ->
+                        VarshaTag(label = getMonthName(month), tone = AppTheme.SuccessColor)
                     }
                 }
-
-                Spacer(modifier = Modifier.width(16.dp))
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        stringResource(StringKeyAnalysis.VARSHAPHALA_CHALLENGING),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.WarningColor
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        items(result.challengingMonths) { month ->
-                            Surface(
-                                color = AppTheme.WarningColor.copy(alpha = 0.15f),
-                                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-                            ) {
-                                Text(
-                                    getMonthName(month),
-                                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                    color = AppTheme.WarningColor,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
+            }
+        }
+        if (result.challengingMonths.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+                KitFieldLabel(
+                    text = stringResource(StringKeyAnalysis.VARSHAPHALA_CHALLENGING),
+                    color = AppTheme.WarningColor
+                )
+                ChipFlowRow(horizontalSpacing = 6.dp, verticalSpacing = 6.dp) {
+                    result.challengingMonths.forEach { month ->
+                        VarshaTag(label = getMonthName(month), tone = AppTheme.WarningColor)
                     }
                 }
             }
@@ -1585,109 +1182,69 @@ private fun MonthsCard(result: VarshaphalaResult) {
 private fun KeyDatesCard(result: VarshaphalaResult) {
     var isExpanded by remember { mutableStateOf(false) }
     val locale = varshaphalaLocale()
-    val dateFormatter = DateTimeFormatter.ofPattern(stringResource(StringKeyAnalysis.VARSHA_FORMAT_DATE_FULL), locale)
-    val shortDateFormatter = DateTimeFormatter.ofPattern(stringResource(StringKeyAnalysis.VARSHA_FORMAT_DATE_SHORT), locale)
+    val dateFormatter = DateTimeFormatter.ofPattern(
+        stringResource(StringKeyAnalysis.VARSHA_FORMAT_DATE_FULL),
+        locale
+    )
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clickable { isExpanded = !isExpanded },
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+    VarshaExpandableCard(
+        title = stringResource(StringKey.VARSHAPHALA_KEY_DATES),
+        subtitle = stringResource(StringKeyAnalysis.VARSHAPHALA_IMPORTANT_DATES, result.keyDates.size),
+        icon = Icons.Outlined.Event,
+        expanded = isExpanded,
+        onToggle = { isExpanded = !isExpanded }
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Outlined.Event,
-                        contentDescription = null,
-                        tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            stringResource(StringKey.VARSHAPHALA_KEY_DATES),
-                            fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            stringResource(StringKeyAnalysis.VARSHAPHALA_IMPORTANT_DATES, result.keyDates.size),
-                            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = AppTheme.TextMuted,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                Icon(
-                    if (isExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                    contentDescription = null,
-                    tint = AppTheme.TextMuted
-                )
+        result.keyDates.take(10).forEachIndexed { index, keyDate ->
+            val color = when (keyDate.type) {
+                KeyDateType.FAVORABLE -> AppTheme.SuccessColor
+                KeyDateType.CHALLENGING -> AppTheme.WarningColor
+                KeyDateType.IMPORTANT -> AppTheme.AccentPrimary
+                KeyDateType.TRANSIT -> AppTheme.AccentGold
             }
-
-            AnimatedVisibility(visible = isExpanded) {
-                Column {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    result.keyDates.take(10).forEach { keyDate ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 6.dp),
-                            verticalAlignment = Alignment.Top
-                        ) {
-                            val color = when (keyDate.type) {
-                                KeyDateType.FAVORABLE -> AppTheme.SuccessColor
-                                KeyDateType.CHALLENGING -> AppTheme.WarningColor
-                                KeyDateType.IMPORTANT -> AppTheme.AccentPrimary
-                                KeyDateType.TRANSIT -> AppTheme.AccentGold
-                            }
-
-                            Box(
-                                modifier = Modifier
-                                    .size(8.dp)
-                                    .background(color, CircleShape)
-                                    .align(Alignment.CenterVertically)
-                            )
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    keyDate.event,
-                                    fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                                    fontWeight = FontWeight.Medium,
-                                    color = AppTheme.TextPrimary
-                                )
-                                Text(
-                                    keyDate.description,
-                                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                    color = AppTheme.TextSecondary
-                                )
-                            }
-                            Text(
-                                keyDate.date.format(dateFormatter),
-                                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                color = AppTheme.TextMuted
-                            )
-                        }
+            // The date used to be a third, unweighted column at the end of the
+            // row, so a long event title squeezed it until it broke across
+            // lines. It is the row's overline now.
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                Box(
+                    modifier = Modifier
+                        .padding(top = 6.dp)
+                        .size(8.dp)
+                        .background(color, CircleShape)
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        keyDate.date.format(dateFormatter),
+                        fontFamily = SpaceGroteskFamily,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                        letterSpacing = 0.6.sp,
+                        color = color
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        keyDate.event,
+                        fontFamily = SpaceGroteskFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                        lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
+                        color = AppTheme.TextPrimary
+                    )
+                    if (keyDate.description.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            keyDate.description,
+                            fontFamily = SpaceGroteskFamily,
+                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                            lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S19,
+                            color = AppTheme.TextSecondary
+                        )
                     }
-
                 }
+            }
+            if (index != result.keyDates.take(10).lastIndex) {
+                KitInnerDivider()
             }
         }
     }
@@ -1695,42 +1252,11 @@ private fun KeyDatesCard(result: VarshaphalaResult) {
 
 @Composable
 private fun OverallPredictionCard(result: VarshaphalaResult) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+    VarshaSectionCard(
+        title = stringResource(StringKey.VARSHAPHALA_OVERALL_PREDICTION),
+        icon = Icons.Outlined.Insights
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.Insights,
-                    contentDescription = null,
-                    tint = AppTheme.AccentPrimary,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    stringResource(StringKey.VARSHAPHALA_OVERALL_PREDICTION),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                result.overallPrediction,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                color = AppTheme.TextSecondary,
-                lineHeight = 22.sp
-            )
-        }
+        KitBody(result.overallPrediction)
     }
 }
 
@@ -1742,7 +1268,8 @@ private fun OverallPredictionCard(result: VarshaphalaResult) {
 private fun TajikaAspectsTab(result: VarshaphalaResult) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 32.dp)
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
         item {
             TajikaYogasCard(result.tajikaYogas)
@@ -1751,9 +1278,45 @@ private fun TajikaAspectsTab(result: VarshaphalaResult) {
             TajikaAspectsHeader(result.tajikaAspects)
         }
 
-        items(result.tajikaAspects) { aspect ->
+        items(result.tajikaAspects, key = { "${it.planet1}-${it.planet2}-${it.type}" }) { aspect ->
             TajikaAspectCard(aspect)
         }
+    }
+}
+
+/** One figure in a stat strip: big numeral, wrapping caption beneath it. */
+@Composable
+private fun VarshaStat(
+    value: String,
+    label: String,
+    color: Color,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            value,
+            fontFamily = CormorantGaramondFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S28,
+            lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S28,
+            color = color,
+            maxLines = 1
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        // A third of the card is about 90dp, so "Challenging" has to be allowed
+        // two lines rather than being clipped at one.
+        Text(
+            label,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+            lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+            color = AppTheme.TextMuted,
+            textAlign = TextAlign.Center
+        )
     }
 }
 
@@ -1762,83 +1325,32 @@ private fun TajikaAspectsHeader(aspects: List<TajikaAspectResult>) {
     val positive = aspects.count { it.type.isPositive }
     val challenging = aspects.size - positive
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+    VarshaSectionCard(
+        title = stringResource(StringKey.VARSHAPHALA_TAJIKA_SUMMARY),
+        icon = Icons.Outlined.Insights
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Text(
-                stringResource(StringKey.VARSHAPHALA_TAJIKA_SUMMARY),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            VarshaStat(
+                value = "$positive",
+                label = stringResource(StringKey.VARSHAPHALA_FAVORABLE),
+                color = AppTheme.SuccessColor,
+                modifier = Modifier.weight(1f)
             )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Row(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        "$positive",
-                        fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S21,
-                        fontWeight = FontWeight.Bold,
-                        color = AppTheme.SuccessColor
-                    )
-                    Text(
-                        stringResource(StringKey.VARSHAPHALA_FAVORABLE),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                }
-
-                Column(
-                    modifier = Modifier.weight(1f),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        "$challenging",
-                        fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S21,
-                        fontWeight = FontWeight.Bold,
-                        color = AppTheme.WarningColor
-                    )
-                    Text(
-                        stringResource(StringKeyAnalysis.VARSHAPHALA_CHALLENGING),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                }
-
-                Column(
-                    modifier = Modifier.weight(1f),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        "${aspects.size}",
-                        fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S21,
-                        fontWeight = FontWeight.Bold,
-                        color = AppTheme.AccentPrimary
-                    )
-                    Text(
-                        stringResource(StringKeyAnalysis.VARSHAPHALA_TOTAL),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                }
-            }
+            VarshaStat(
+                value = "$challenging",
+                label = stringResource(StringKeyAnalysis.VARSHAPHALA_CHALLENGING),
+                color = AppTheme.WarningColor,
+                modifier = Modifier.weight(1f)
+            )
+            VarshaStat(
+                value = "${aspects.size}",
+                label = stringResource(StringKeyAnalysis.VARSHAPHALA_TOTAL),
+                color = AppTheme.AccentPrimary,
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }
@@ -1848,97 +1360,54 @@ private fun TajikaAspectCard(aspect: TajikaAspectResult) {
     val language = currentLanguage()
     val color = if (aspect.type.isPositive) AppTheme.SuccessColor else AppTheme.WarningColor
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        aspect.planet1.symbol,
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                        fontWeight = FontWeight.Bold,
-                        color = getPlanetColor(aspect.planet1)
-                    )
-                    Text(
-                        " \u2194 ",
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        color = AppTheme.TextMuted
-                    )
-                    Text(
-                        aspect.planet2.symbol,
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                        fontWeight = FontWeight.Bold,
-                        color = getPlanetColor(aspect.planet2)
-                    )
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Surface(
-                        color = color.copy(alpha = 0.15f),
-                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-                    ) {
-                        Text(
-                            aspect.type.getDisplayName(language),
-                            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            fontWeight = FontWeight.SemiBold,
-                            color = color,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                    }
-                }
-
-                Text(
-                    stringResource(StringKeyAnalysis.VARSHA_SIGN_DEGREE_FORMAT, aspect.aspectAngle, aspect.orb),
-                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextMuted
+    KitCard {
+        // The old header crammed two planet glyphs, an arrow, an aspect-name
+        // chip forced to one line and the orb into a single row. The arrow was
+        // also set in Poppins, which has no U+2194, so it rendered from a
+        // fallback font at the wrong weight. Pair name up top, everything else
+        // on its own line.
+        KitCardHeader(
+            title = aspect.planet1.getLocalizedName(language) + " · " +
+                aspect.planet2.getLocalizedName(language),
+            badge = {
+                KitBadge(
+                    text = aspect.planet1.getLocalizedAbbr(language),
+                    color = getPlanetColor(aspect.planet1),
+                    size = 40.dp
+                )
+            },
+            status = {
+                StatusLine(
+                    label = aspect.type.getDisplayName(language),
+                    color = color
                 )
             }
+        )
 
-            Spacer(modifier = Modifier.height(8.dp))
+        if (aspect.effectDescription.isNotBlank()) {
+            KitBody(aspect.effectDescription)
+        }
 
-            Text(
-                aspect.effectDescription,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = AppTheme.TextSecondary
+        KitInnerDivider()
+
+        Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+            KitDataRow(
+                label = stringResource(StringKeyAnalysis.VARSHAPHALA_HOUSES_PREFIX),
+                value = aspect.relatedHouses.joinToString(", ")
             )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(stringResource(StringKeyAnalysis.VARSHAPHALA_HOUSES_PREFIX) + aspect.relatedHouses.joinToString(", "), modifier = Modifier.weight(1f, fill = false),
-                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextMuted
+            KitDataRow(
+                label = stringResource(StringKeyAnalysis.VARSHAPHALA_TOTAL),
+                value = stringResource(
+                    StringKeyAnalysis.VARSHA_SIGN_DEGREE_FORMAT,
+                    aspect.aspectAngle,
+                    aspect.orb
                 )
-                Text(
-                    aspect.strength.getDisplayName(language),
-                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    fontWeight = FontWeight.Medium,
-                    color = getAspectStrengthColor(aspect.strength)
-                )
-            }
+            )
+            KitDataRow(
+                label = stringResource(StringKeyMatch.TAB_TAJIKA),
+                value = aspect.strength.getDisplayName(language),
+                valueColor = getAspectStrengthColor(aspect.strength)
+            )
         }
     }
 }
@@ -1951,13 +1420,14 @@ private fun TajikaAspectCard(aspect: TajikaAspectResult) {
 private fun SahamsTab(result: VarshaphalaResult) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 32.dp)
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
         item {
             SahamsHeader()
         }
 
-        items(result.sahams) { saham ->
+        items(result.sahams, key = { it.type.name }) { saham ->
             SahamCard(saham)
         }
     }
@@ -1965,127 +1435,62 @@ private fun SahamsTab(result: VarshaphalaResult) {
 
 @Composable
 private fun SahamsHeader() {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+    VarshaSectionCard(
+        title = stringResource(StringKey.VARSHAPHALA_SAHAMS_TITLE),
+        icon = Icons.Outlined.Stars,
+        accent = AppTheme.AccentGold
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.Stars,
-                    contentDescription = null,
-                    tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    stringResource(StringKey.VARSHAPHALA_SAHAMS_TITLE),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                stringResource(StringKey.VARSHAPHALA_SAHAMS_DESC),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = AppTheme.TextMuted
-            )
-        }
+        KitBody(stringResource(StringKey.VARSHAPHALA_SAHAMS_DESC), color = AppTheme.TextMuted)
     }
 }
 
 @Composable
 private fun SahamCard(saham: SahamResult) {
+    val language = currentLanguage()
     val isActive = saham.isActive
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
-        color = if (isActive) AppTheme.CardBackground else AppTheme.CardBackground.copy(alpha = 0.7f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+    KitCard(
+        border = if (isActive) AppTheme.SuccessColor.copy(alpha = 0.35f) else AppTheme.BorderColor
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(
-                        saham.name,
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.TextPrimary
-                    )
-                    Text(
-                        saham.sanskritName,
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
+        // "Active" was a one-line chip opposite a two-line title block, so a
+        // long saham name pushed it to the edge. It is a status line now.
+        KitCardHeader(
+            title = saham.name,
+            meta = saham.sanskritName,
+            status = if (isActive) {
+                {
+                    StatusLine(
+                        label = stringResource(StringKeyAnalysis.VARSHAPHALA_ACTIVE),
+                        color = AppTheme.SuccessColor
                     )
                 }
+            } else null
+        )
 
-                if (isActive) {
-                    Surface(
-                        color = AppTheme.SuccessColor.copy(alpha = 0.15f),
-                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-                    ) {
-                        Text(
-                            stringResource(StringKeyAnalysis.VARSHAPHALA_ACTIVE),
-                            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.SuccessColor,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                    }
-                }
-            }
+        KitInnerDivider()
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(modifier = Modifier.fillMaxWidth()) {
-                InfoChip(
-                    label = stringResource(StringKey.VARSHAPHALA_POSITION),
-                    value = stringResource(
-                        StringKeyAnalysis.VARSHA_SIGN_DEGREE_FORMAT,
-                        saham.sign.getLocalizedName(currentLanguage()),
-                        saham.degree
-                    ),
-                    modifier = Modifier.weight(1f)
+        Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+            KitDataRow(
+                label = stringResource(StringKey.VARSHAPHALA_POSITION),
+                value = stringResource(
+                    StringKeyAnalysis.VARSHA_SIGN_DEGREE_FORMAT,
+                    saham.sign.getLocalizedName(language),
+                    saham.degree
                 )
-                Spacer(modifier = Modifier.width(8.dp))
-                InfoChip(
-                    label = stringResource(StringKey.VARSHAPHALA_HOUSE),
-                    value = "${saham.house}",
-                    subValue = stringResource(StringKeyAnalysis.VARSHAPHALA_LORD_PREFIX, saham.lord.getLocalizedName(currentLanguage())),
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                saham.interpretation,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = AppTheme.TextSecondary,
-                lineHeight = 18.sp
             )
+            KitDataRow(
+                label = stringResource(StringKey.VARSHAPHALA_HOUSE),
+                value = "${saham.house}"
+            )
+            KitDataRow(
+                label = stringResource(StringKeyAnalysis.VARSHAPHALA_LORD_PREFIX, ""),
+                value = saham.lord.getLocalizedName(language),
+                valueColor = getPlanetColor(saham.lord)
+            )
+        }
+
+        if (saham.interpretation.isNotBlank()) {
+            KitBody(saham.interpretation)
         }
     }
 }
@@ -2098,13 +1503,14 @@ private fun SahamCard(saham: SahamResult) {
 private fun DashaTab(result: VarshaphalaResult) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 32.dp)
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
         item {
             DashaHeader()
         }
 
-        items(result.muddaDasha) { period ->
+        items(result.muddaDasha, key = { "${it.planet.name}-${it.startDate}" }) { period ->
             MuddaDashaPeriodCard(period)
         }
     }
@@ -2112,193 +1518,95 @@ private fun DashaTab(result: VarshaphalaResult) {
 
 @Composable
 private fun DashaHeader() {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+    VarshaSectionCard(
+        title = stringResource(StringKey.VARSHAPHALA_MUDDA_DASHA),
+        icon = Icons.Outlined.Timeline
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.Timeline,
-                    contentDescription = null,
-                    tint = AppTheme.AccentPrimary,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    stringResource(StringKey.VARSHAPHALA_MUDDA_DASHA),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                stringResource(StringKey.VARSHAPHALA_MUDDA_DASHA_DESC),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = AppTheme.TextMuted
-            )
-        }
+        KitBody(stringResource(StringKey.VARSHAPHALA_MUDDA_DASHA_DESC), color = AppTheme.TextMuted)
     }
 }
 
 @Composable
 private fun MuddaDashaPeriodCard(period: MuddaDashaPeriod) {
+    val language = currentLanguage()
     val locale = varshaphalaLocale()
-    val shortDateFormatter = DateTimeFormatter.ofPattern(stringResource(StringKeyAnalysis.VARSHA_FORMAT_DATE_SHORT), locale)
+    val shortDateFormatter = DateTimeFormatter.ofPattern(
+        stringResource(StringKeyAnalysis.VARSHA_FORMAT_DATE_SHORT),
+        locale
+    )
     var isExpanded by remember { mutableStateOf(period.isCurrent) }
+    val planetColor = getPlanetColor(period.planet)
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp)
-            .clickable { isExpanded = !isExpanded },
-        color = if (period.isCurrent)
-                AppTheme.AccentPrimary.copy(alpha = 0.1f)
-            else AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = if (period.isCurrent) androidx.compose.foundation.BorderStroke(
-            1.dp, AppTheme.AccentPrimary.copy(alpha = 0.5f)
-        ) else null
+    KitCard(
+        onClick = { isExpanded = !isExpanded },
+        background = if (period.isCurrent) {
+            AppTheme.AccentPrimary.copy(alpha = 0.06f)
+        } else {
+            AppTheme.CardBackground
+        },
+        border = if (period.isCurrent) {
+            AppTheme.AccentPrimary.copy(alpha = 0.40f)
+        } else {
+            AppTheme.BorderColor
+        }
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(getPlanetColor(period.planet).copy(alpha = 0.15f))
-                        .border(2.dp, getPlanetColor(period.planet), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        period.planet.symbol,
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                        fontWeight = FontWeight.Bold,
-                        color = getPlanetColor(period.planet)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            period.planet.getLocalizedName(currentLanguage()),
-                            fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
-                        )
-                        if (period.isCurrent) {
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Surface(
-                                color = AppTheme.AccentPrimary,
-                                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-                            ) {
-                                Text(
-                                    stringResource(StringKeyAnalysis.VARSHAPHALA_CURRENT),
-                                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
-                    }
-                    Text(
-                        "${period.startDate.format(shortDateFormatter)} - ${period.endDate.format(shortDateFormatter)}",
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                }
-
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        stringResource(StringKeyAnalysis.VARSHAPHALA_DAYS_FORMAT, period.days),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        fontWeight = FontWeight.Medium,
-                        color = AppTheme.TextPrimary
-                    )
-                    StrengthBadge(period.planetStrength, currentLanguage())
-                }
-            }
-
-            if (period.isCurrent) {
-                Spacer(modifier = Modifier.height(12.dp))
-                LinearProgressIndicator(
-                    progress = { period.progressPercent },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(4.dp)
-                        .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)),
-                    color = AppTheme.AccentPrimary,
-                    trackColor = AppTheme.DividerColor
+        // Four things used to share this row: the planet name, a "Current"
+        // chip inline with it, the date range, and a right-hand column holding
+        // both the day count and a strength badge. At 360dp the badge had
+        // almost nothing left. Name and dates on the left, day count alone on
+        // the right, status on its own line.
+        KitCardHeader(
+            title = period.planet.getLocalizedName(language),
+            meta = "${period.startDate.format(shortDateFormatter)} – ${period.endDate.format(shortDateFormatter)}",
+            badge = {
+                KitBadge(
+                    text = period.planet.getLocalizedAbbr(language),
+                    color = planetColor
+                )
+            },
+            status = {
+                StatusLine(
+                    label = period.planetStrength,
+                    color = getStrengthColor(period.planetStrength, language),
+                    detail = if (period.isCurrent) {
+                        stringResource(StringKeyAnalysis.VARSHAPHALA_CURRENT)
+                    } else null
+                )
+            },
+            trailing = {
+                Text(
+                    stringResource(StringKeyAnalysis.VARSHAPHALA_DAYS_FORMAT, period.days),
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                    lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18,
+                    color = AppTheme.TextMuted,
+                    maxLines = 1
                 )
             }
+        )
 
-            AnimatedVisibility(visible = isExpanded) {
-                Column {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    HorizontalDivider(color = AppTheme.DividerColor.copy(alpha = 0.5f))
-                    Spacer(modifier = Modifier.height(12.dp))
+        if (period.isCurrent) {
+            KitMeter(fraction = period.progressPercent, color = AppTheme.AccentPrimary, height = 5.dp)
+        }
 
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(period.keywords) { keyword ->
-                            Surface(
-                                color = getPlanetColor(period.planet).copy(alpha = 0.15f),
-                                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-                            ) {
-                                Text(
-                                    keyword,
-                                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                    color = getPlanetColor(period.planet),
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Text(
-                        period.prediction,
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 18.sp
-                    )
-
-                    if (period.houseRuled.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            stringResource(StringKeyAnalysis.VARSHAPHALA_RULES_HOUSES, period.houseRuled.joinToString(", ")),
-                            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = AppTheme.TextMuted
-                        )
+        KitExpandable(expanded = isExpanded) {
+            KitInnerDivider()
+            if (period.keywords.isNotEmpty()) {
+                ChipFlowRow(horizontalSpacing = 6.dp, verticalSpacing = 6.dp) {
+                    period.keywords.forEach { keyword ->
+                        VarshaTag(label = keyword, tone = planetColor)
                     }
                 }
+            }
+            if (period.prediction.isNotBlank()) {
+                KitBody(period.prediction)
+            }
+            if (period.houseRuled.isNotEmpty()) {
+                KitDataRow(
+                    label = stringResource(StringKeyAnalysis.VARSHAPHALA_HOUSES_PREFIX).trim().trimEnd(':'),
+                    value = period.houseRuled.joinToString(", ")
+                )
             }
         }
     }
@@ -2312,9 +1620,10 @@ private fun MuddaDashaPeriodCard(period: MuddaDashaPeriod) {
 private fun HousesTab(result: VarshaphalaResult) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 32.dp)
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
-        items(result.housePredictions) { prediction ->
+        items(result.housePredictions, key = { it.house }) { prediction ->
             HousePredictionCard(prediction)
         }
     }
@@ -2322,159 +1631,74 @@ private fun HousesTab(result: VarshaphalaResult) {
 
 @Composable
 private fun HousePredictionCard(prediction: HousePrediction) {
+    val language = currentLanguage()
     var isExpanded by remember { mutableStateOf(false) }
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp)
-            .clickable { isExpanded = !isExpanded },
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(AppTheme.AccentPrimary.copy(alpha = 0.15f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        "${prediction.house}",
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                        fontWeight = FontWeight.Bold,
-                        color = AppTheme.AccentPrimary
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        stringResource(StringKeyAnalysis.VARSHAPHALA_HOUSE_SIGN, prediction.house, prediction.signOnCusp.getLocalizedName(currentLanguage())),
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.TextPrimary
-                    )
-                    Text(
-                        stringResource(StringKeyAnalysis.VARSHAPHALA_LORD_IN_HOUSE, prediction.houseLord.getLocalizedName(currentLanguage()), prediction.lordPosition),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                }
-
-                Column(horizontalAlignment = Alignment.End) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        repeat(5) { index ->
-                            Icon(
-                                Icons.Filled.Star,
-                                contentDescription = null,
-                                tint = if (index < prediction.rating)
-                                    AppTheme.AccentGold
-                                else AppTheme.DividerColor,
-                                modifier = Modifier.size(12.dp)
-                            )
-                        }
-                    }
-                    StrengthBadge(prediction.strength, currentLanguage())
-                }
-            }
-
-            if (prediction.planetsInHouse.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        stringResource(StringKeyAnalysis.VARSHAPHALA_PLANETS),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                    prediction.planetsInHouse.forEach { planet ->
-                        Text(
-                            planet.symbol,
-                            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                            fontWeight = FontWeight.Bold,
-                            color = getPlanetColor(planet)
+    KitCard(onClick = { isExpanded = !isExpanded }) {
+        // The star rating is a fixed 5 x 12dp strip, so it is safe as the
+        // trailing element; the strength word is not, and used to be crammed
+        // underneath it against the card edge. It now gets a full-width line.
+        KitCardHeader(
+            title = stringResource(
+                StringKeyAnalysis.VARSHAPHALA_HOUSE_SIGN,
+                prediction.house,
+                prediction.signOnCusp.getLocalizedName(language)
+            ),
+            meta = stringResource(
+                StringKeyAnalysis.VARSHAPHALA_LORD_IN_HOUSE,
+                prediction.houseLord.getLocalizedName(language),
+                prediction.lordPosition
+            ),
+            badge = {
+                KitBadge(text = "${prediction.house}", color = AppTheme.AccentPrimary)
+            },
+            status = {
+                StatusLine(
+                    label = prediction.strength,
+                    color = getStrengthColor(prediction.strength, language)
+                )
+            },
+            trailing = {
+                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    repeat(5) { index ->
+                        Icon(
+                            Icons.Filled.Star,
+                            contentDescription = null,
+                            tint = if (index < prediction.rating) AppTheme.AccentGold else AppTheme.DividerColor,
+                            modifier = Modifier.size(12.dp)
                         )
                     }
                 }
             }
+        )
 
-            AnimatedVisibility(visible = isExpanded) {
-                Column {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    HorizontalDivider(color = AppTheme.DividerColor.copy(alpha = 0.5f))
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(prediction.keywords) { keyword ->
-                            Surface(
-                                color = AppTheme.ChipBackground,
-                                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-                            ) {
-                                Text(
-                                    keyword,
-                                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                    color = AppTheme.TextSecondary,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Text(
-                        prediction.prediction,
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 18.sp
+        if (prediction.planetsInHouse.isNotEmpty()) {
+            ChipFlowRow(horizontalSpacing = 6.dp, verticalSpacing = 6.dp) {
+                prediction.planetsInHouse.forEach { planet ->
+                    VarshaTag(
+                        label = planet.getLocalizedName(language),
+                        tone = getPlanetColor(planet)
                     )
+                }
+            }
+        }
 
-                    if (prediction.specificEvents.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            stringResource(StringKeyAnalysis.VARSHAPHALA_SPECIFIC_INDICATIONS),
-                            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        prediction.specificEvents.forEach { event ->
-                            Row(
-                                modifier = Modifier.padding(vertical = 2.dp),
-                                verticalAlignment = Alignment.Top
-                            ) {
-                                Text(
-                                    "\u2022 ",
-                                    fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                    color = AppTheme.AccentPrimary
-                                )
-                                Text(
-                                    event,
-                                    fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                    color = AppTheme.TextSecondary
-                                )
-                            }
-                        }
+        KitExpandable(expanded = isExpanded) {
+            KitInnerDivider()
+            if (prediction.keywords.isNotEmpty()) {
+                ChipFlowRow(horizontalSpacing = 6.dp, verticalSpacing = 6.dp) {
+                    prediction.keywords.forEach { keyword ->
+                        VarshaTag(label = keyword, tone = AppTheme.TextMuted)
                     }
+                }
+            }
+            if (prediction.prediction.isNotBlank()) {
+                KitBody(prediction.prediction)
+            }
+            if (prediction.specificEvents.isNotEmpty()) {
+                KitFieldLabel(stringResource(StringKeyAnalysis.VARSHAPHALA_SPECIFIC_INDICATIONS))
+                prediction.specificEvents.forEach { event ->
+                    KitBullet(text = event, markerColor = AppTheme.AccentPrimary)
                 }
             }
         }
@@ -2589,96 +1813,33 @@ private fun getMonthName(month: Int): String {
 @Composable
 private fun TajikaYogasCard(analysis: TajikaYogaCalculator.TajikaYogaAnalysis) {
     var isExpanded by remember { mutableStateOf(false) }
+    val topYoga = remember(analysis) { analysis.yogasFound.maxByOrNull { it.strength } }
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clickable { isExpanded = !isExpanded },
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Outlined.Stars,
-                        contentDescription = null,
-                        tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            stringResource(StringKeyAnalysis.VARSHAPHALA_TAJIKA_YOGAS),
-                            fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            if (analysis.yogasFound.isEmpty()) 
-                                stringResource(StringKeyAnalysis.VARSHAPHALA_NO_MAJOR_YOGAS) 
-                            else 
-                                stringResource(StringKeyAnalysis.VARSHAPHALA_YOGAS_ACTIVE_FMT, analysis.yogasFound.size),
-                            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = AppTheme.TextMuted,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-                Icon(
-                     if (isExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                     contentDescription = null,
-                     tint = AppTheme.TextMuted
+    VarshaExpandableCard(
+        title = stringResource(StringKeyAnalysis.VARSHAPHALA_TAJIKA_YOGAS),
+        subtitle = if (analysis.yogasFound.isEmpty()) {
+            stringResource(StringKeyAnalysis.VARSHAPHALA_NO_MAJOR_YOGAS)
+        } else {
+            stringResource(StringKeyAnalysis.VARSHAPHALA_YOGAS_ACTIVE_FMT, analysis.yogasFound.size)
+        },
+        icon = Icons.Outlined.Stars,
+        expanded = isExpanded,
+        onToggle = { isExpanded = !isExpanded },
+        summary = if (!isExpanded && topYoga != null) {
+            {
+                KitNote(
+                    text = "${topYoga.yogaType.displayName} · ${String.format(Locale.US, "%.0f", topYoga.strength)}",
+                    tone = AppTheme.AccentPrimary
                 )
             }
-            
-            if (!isExpanded && analysis.yogasFound.isNotEmpty()) {
-                 Spacer(modifier = Modifier.height(12.dp))
-                 val topYoga = analysis.yogasFound.maxByOrNull { it.strength }
-                 topYoga?.let { yoga ->
-                     Text(
-                         "${yoga.yogaType.displayName} (${String.format("%.0f", yoga.strength)})",
-                         fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                         color = AppTheme.AccentPrimary
-                     )
-                 }
-            }
-
-            AnimatedVisibility(visible = isExpanded) {
-                Column {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    if (analysis.yogasFound.isEmpty()) {
-                        Text(
-                            stringResource(StringKeyAnalysis.VARSHAPHALA_NO_YOGAS_DESC),
-                            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                            color = AppTheme.TextSecondary,
-                            fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
-                        )
-                    } else {
-                        analysis.yogasFound.sortedByDescending { it.strength }.forEachIndexed { index, yoga ->
-                            TajikaYogaItem(yoga)
-                            if (index < analysis.yogasFound.size - 1) {
-                                HorizontalDivider(
-                                     modifier = Modifier.padding(vertical = 12.dp),
-                                     color = AppTheme.DividerColor.copy(alpha = 0.3f)
-                                )
-                            }
-                        }
-                    }
-                }
+        } else null
+    ) {
+        if (analysis.yogasFound.isEmpty()) {
+            KitBody(stringResource(StringKeyAnalysis.VARSHAPHALA_NO_YOGAS_DESC), color = AppTheme.TextMuted)
+        } else {
+            analysis.yogasFound.sortedByDescending { it.strength }.forEachIndexed { index, yoga ->
+                if (index > 0) KitInnerDivider()
+                TajikaYogaItem(yoga)
             }
         }
     }
@@ -2686,48 +1847,28 @@ private fun TajikaYogasCard(analysis: TajikaYogaCalculator.TajikaYogaAnalysis) {
 
 @Composable
 private fun TajikaYogaItem(yoga: TajikaYogaCalculator.TajikaYoga) {
-    Column {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(yoga.yogaType.displayName, modifier = Modifier.weight(1f, fill = false),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                fontWeight = FontWeight.Bold,
-                color = if (yoga.strength >= 7) AppTheme.SuccessColor else AppTheme.TextPrimary
-            )
-            Surface(
-                color = AppTheme.SurfaceColor,
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-            ) {
-                 Text(
-                     "${stringResource(StringKeyAnalysis.VARSHAPHALA_STRENGTH_SHORT)} ${String.format("%.1f", yoga.strength)}",
-                     fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-                     color = AppTheme.TextSecondary,
-                     maxLines = 1,
-                     softWrap = false
-                 )
-            }
-        }
-        Spacer(modifier = Modifier.height(4.dp))
+    val language = currentLanguage()
+    // Name and strength used to share one row with the strength forced not to
+    // wrap, so a long yoga name pushed the number off the card edge. The name
+    // now owns its line and the strength reads as a status beneath it.
+    Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
         Text(
-             "${yoga.primaryPlanet.symbol} ${yoga.aspect.displayName} ${yoga.secondaryPlanet.symbol}",   
-             fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-             color = AppTheme.TextMuted
+            yoga.yogaType.displayName,
+            fontFamily = CormorantGaramondFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
+            lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S26,
+            color = if (yoga.strength >= 7) AppTheme.SuccessColor else AppTheme.TextPrimary
         )
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            yoga.interpretation,
-            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-            color = AppTheme.TextSecondary,
-            lineHeight = 18.sp
+        StatusLine(
+            label = "${stringResource(StringKeyAnalysis.VARSHAPHALA_STRENGTH_SHORT)} ${String.format(Locale.US, "%.1f", yoga.strength)}",
+            color = if (yoga.strength >= 7) AppTheme.SuccessColor else AppTheme.AccentGold,
+            detail = yoga.primaryPlanet.getLocalizedName(language) + " · " +
+                yoga.aspect.displayName + " · " +
+                yoga.secondaryPlanet.getLocalizedName(language)
         )
+        Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
+        KitBody(yoga.interpretation)
     }
 }
 
