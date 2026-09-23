@@ -388,5 +388,33 @@ enum class StringKeyAdvanced(override val en: String, override val ne: String) :
     COMMON_DAYS("days", "दिन"),
     COMMON_HOURS("hours", "घण्टा"),
     COMMON_MINUTES("minutes", "मिनेट"),
+    // ============================================
+    // SHOOLA DASHA - fields surfaced by the redesigned screen
+    // ============================================
+    SHOOLA_PROGRESS_LABEL("Progress", "प्रगति"),
+    SHOOLA_OVERALL_ASSESSMENT("Overall Assessment", "समग्र मूल्यांकन"),
+    SHOOLA_RUDRA_TYPE("Rudra Type", "रुद्रको प्रकार"),
+    SHOOLA_INTERPRETATION("Interpretation", "व्याख्या"),
+    SHOOLA_APPLIED_RULES("Rules Applied", "लागू नियमहरू"),
+    SHOOLA_RULE_SUTRA("Sutra", "सूत्र"),
+    SHOOLA_RULE_CONDITION("Condition", "अवस्था"),
+    SHOOLA_RULE_OBSERVATION("Observation", "अवलोकन"),
+    SHOOLA_RULE_RESULT("Result", "परिणाम"),
+    SHOOLA_RULE_WEIGHT("Weight", "भार"),
+    SHOOLA_RECOMMENDATIONS("Recommendations", "सिफारिसहरू"),
+    SHOOLA_CONCERNS("Concerns", "चिन्ताहरू"),
+    SHOOLA_ANTARDASHA_SIGN("Antardasha Sign", "अन्तर्दशा राशि"),
+    SHOOLA_CURRENT_ANTARDASHA("Current Antardasha", "हालको अन्तर्दशा"),
+    SHOOLA_SUB_PERIODS("Sub-periods", "उप-अवधिहरू"),
+    SHOOLA_ALL_VULNERABILITIES("All Vulnerability Periods", "सबै जोखिम अवधिहरू"),
+    SHOOLA_TARGET_SIGN("Target Sign", "लक्षित राशि"),
+    SHOOLA_DURATION("Duration", "अवधि"),
+    SHOOLA_YEARS_SHORT("yrs", "वर्ष"),
+    SHOOLA_MONTHS_SHORT("mo", "महिना"),
+    SHOOLA_BEGINS("Begins", "सुरु"),
+    SHOOLA_ENDS("Ends", "अन्त्य"),
+    SHOOLA_MANTRA("Mantra", "मन्त्र"),
+    SHOOLA_NO_REMEDIES_DESC("No specific Shoola remedies are indicated for this chart.", "यो कुण्डलीका लागि कुनै विशेष शूल उपाय संकेत गरिएको छैन।"),
+    SHOOLA_NO_VULNERABILITIES_DESC("No health vulnerability periods were found in the calculated range.", "गणना गरिएको दायरामा कुनै स्वास्थ्य जोखिम अवधि फेला परेन।"),
 ;
 }
