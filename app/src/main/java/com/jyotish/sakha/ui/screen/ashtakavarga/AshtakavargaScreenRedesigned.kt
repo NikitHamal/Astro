@@ -1,59 +1,32 @@
-﻿package com.jyotish.sakha.ui.screen.ashtakavarga
+package com.jyotish.sakha.ui.screen.ashtakavarga
 
-
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.TrendingUp
-import androidx.compose.material3.ripple
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,50 +36,96 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
-import com.jyotish.sakha.data.localization.LocalLanguage
-import com.jyotish.sakha.data.localization.localizedAbbr
-import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringKeyDosha
-import com.jyotish.sakha.core.common.getLocalizedName
-import com.jyotish.sakha.data.localization.stringResource
+import com.jyotish.sakha.core.common.StringKeyInterface
+import com.jyotish.sakha.core.common.StringKeyNative
+import com.jyotish.sakha.core.common.StringKeyUICommon
+import com.jyotish.sakha.core.common.StringKeyUIExtra
+import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.core.model.ZodiacSign
+import com.jyotish.sakha.data.localization.LocalLanguage
+import com.jyotish.sakha.data.localization.localized
+import com.jyotish.sakha.data.localization.localizedAbbr
 import com.jyotish.sakha.ephemeris.AshtakavargaCalculator
+import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.KitBadge
+import com.jyotish.sakha.ui.components.common.KitBody
+import com.jyotish.sakha.ui.components.common.KitBullet
+import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.KitCardHeader
+import com.jyotish.sakha.ui.components.common.KitDataRow
+import com.jyotish.sakha.ui.components.common.KitExpandable
+import com.jyotish.sakha.ui.components.common.KitFieldLabel
+import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitMeter
+import com.jyotish.sakha.ui.components.common.KitNote
 import com.jyotish.sakha.ui.components.common.ModernPillTabRow
+import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
+import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.ScreenSpacing
+import com.jyotish.sakha.ui.components.common.SectionLabel
+import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
-import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailColors
+import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
+import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
+import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import kotlin.math.roundToInt
 
 /**
- * Redesigned Ashtakavarga Screen
+ * Ashtakavarga — the bindu strength of every house and every planet.
  *
- * A modern, clean UI for displaying Ashtakavarga analysis with:
- * - Summary overview with total bindus
- * - Tab navigation (Overview, Sarvashtakavarga, By Planet, By House)
- * - Visual grid displays
- * - Detailed planet-wise and house-wise analysis
- * - Strength interpretations
- * - Smooth animations throughout
+ * Three tabs: an overview of how the 337 bindus are distributed, the twelve
+ * houses one card at a time, and the seven Bhinnashtakavargas with their
+ * contributor breakdown.
+ *
+ * Two things the previous screen got wrong are fixed here. Houses were
+ * numbered from Aries rather than from the ascendant, so every label was off
+ * for anyone not born with Aries rising; and the summary showed a "chart
+ * strength" derived from the grand total, which is the same 337 in every
+ * chart and therefore always read 100%. What varies is the distribution, so
+ * that is what the overview now measures.
  */
 
-enum class AshtakavargaViewType(val titleKey: StringKey) {
-    OVERVIEW(StringKey.TAB_OVERVIEW),
-    SARVASHTAKAVARGA(StringKey.TAB_SARVASHTAKAVARGA),
-    BY_PLANET(StringKey.TAB_BY_PLANET),
-    BY_HOUSE(StringKey.TAB_BY_HOUSE)
-}
+private val ASHTAKAVARGA_PLANETS = listOf(
+    Planet.SUN,
+    Planet.MOON,
+    Planet.MARS,
+    Planet.MERCURY,
+    Planet.JUPITER,
+    Planet.VENUS,
+    Planet.SATURN
+)
+
+/** Highest bindu count a single house can hold in the Sarvashtakavarga. */
+private const val MAX_SAV = 56f
+
+/** Highest bindu count a single sign can hold in one Bhinnashtakavarga. */
+private const val MAX_BAV = 8f
+
+private val HOUSE_GROUPS: List<Pair<StringKeyInterface, List<Int>>> = listOf(
+    StringKeyUIExtra.ASK_GROUP_KENDRA to listOf(1, 4, 7, 10),
+    StringKeyUIExtra.ASK_GROUP_TRIKONA to listOf(1, 5, 9),
+    StringKeyUIExtra.ASK_GROUP_UPACHAYA to listOf(3, 6, 10, 11),
+    StringKeyUIExtra.ASK_GROUP_DUSTHANA to listOf(6, 8, 12)
+)
+
+/** One house of the chart and the bindus standing on it. */
+private data class HouseBindu(
+    val house: Int,
+    val sign: ZodiacSign,
+    val bindus: Int
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -115,965 +134,82 @@ fun AshtakavargaScreenRedesigned(
     onBack: () -> Unit
 ) {
     val language = LocalLanguage.current
-    var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var expandedPlanets by rememberSaveable { mutableStateOf(setOf<String>()) }
-    var showInfoDialog by remember { mutableStateOf(false) }
 
-    // Calculate Ashtakavarga
-    val ashtakavarga = remember(chart) {
-        chart?.let {
-            try {
-                AshtakavargaCalculator.calculateAshtakavarga(it)
-            } catch (e: Exception) {
-                null
-            }
-        }
+    val outcome = remember(chart) {
+        chart?.let { runCatching { AshtakavargaCalculator.calculateAshtakavarga(it) } }
     }
+    val analysis = outcome?.getOrNull()
+    val ascendant = chart?.let { ZodiacSign.fromLongitude(it.ascendant) }
 
-    // Read colors outside remember
-    val accentPrimary = AppTheme.AccentPrimary
-    val successColor = AppTheme.SuccessColor
-    val accentGold = AppTheme.AccentGold
-    val accentTeal = AppTheme.AccentTeal
-
-    // Get tab titles outside remember to avoid Composable calls inside remember
-    val overviewTitle = stringResource(AshtakavargaViewType.OVERVIEW.titleKey, language)
-    val sarvaTitle = stringResource(AshtakavargaViewType.SARVASHTAKAVARGA.titleKey, language)
-    val byPlanetTitle = stringResource(AshtakavargaViewType.BY_PLANET.titleKey, language)
-    val byHouseTitle = stringResource(AshtakavargaViewType.BY_HOUSE.titleKey, language)
-
-    val tabs = remember(accentPrimary, successColor, accentGold, accentTeal, overviewTitle, sarvaTitle, byPlanetTitle, byHouseTitle) {
-        listOf(
-            TabItem(title = overviewTitle, accentColor = accentPrimary),
-            TabItem(title = sarvaTitle, accentColor = successColor),
-            TabItem(title = byPlanetTitle, accentColor = accentGold),
-            TabItem(title = byHouseTitle, accentColor = accentTeal)
-        )
-    }
-
-    if (showInfoDialog) {
-        AshtakavargaInfoDialog(onDismiss = { showInfoDialog = false })
-    }
+    val tabs = listOf(
+        TabItem(title = StringResources.get(StringKey.TAB_OVERVIEW, language)),
+        TabItem(title = StringResources.get(StringKeyUIExtra.ASK_TAB_HOUSES, language)),
+        TabItem(title = StringResources.get(StringKeyUIExtra.ASK_TAB_PLANETS, language))
+    )
 
     Scaffold(
-        containerColor = AppTheme.ScreenBackground,
         topBar = {
-            AshtakavargaTopBar(
-                chartName = chart?.birthData?.name ?: "",
-                onBack = onBack,
-                onInfoClick = { showInfoDialog = true }
+            NeoVedicPageHeader(
+                title = StringResources.get(StringKey.FEATURE_ASHTAKAVARGA, language),
+                subtitle = StringResources.get(StringKeyDosha.ASHTAKAVARGA_DISTRIBUTION_DESC, language),
+                onBack = onBack
             )
-        }
-    ) { paddingValues ->
-        if (chart == null || ashtakavarga == null) {
-            EmptyAshtakavargaContent(modifier = Modifier.padding(paddingValues))
-        } else {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .background(AppTheme.ScreenBackground)
-            ) {
-                // Tab row
-                ModernPillTabRow(
-                    tabs = tabs,
-                    selectedIndex = selectedTabIndex,
-                    onTabSelected = { selectedTabIndex = it },
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+        },
+        containerColor = AppTheme.ScreenBackground
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
+            when {
+                chart == null -> NeoVedicEmptyState(
+                    title = StringResources.get(StringKeyDosha.UI_NO_ASHTAKAVARGA_DATA, language),
+                    subtitle = StringResources.get(StringKeyNative.LABEL_NO_CHART_SELECTED, language),
+                    icon = Icons.Outlined.BarChart
                 )
 
-                // Content
-                AnimatedContent(
-                    targetState = selectedTabIndex,
-                    transitionSpec = {
-                        fadeIn(tween(300)) togetherWith fadeOut(tween(200))
-                    },
-                    label = "AshtakavargaTabContent"
-                ) { tabIndex ->
-                    when (AshtakavargaViewType.entries[tabIndex]) {
-                        AshtakavargaViewType.OVERVIEW -> {
-                            AshtakavargaOverviewContent(
-                                ashtakavarga = ashtakavarga,
-                                chart = chart
-                            )
-                        }
-                        AshtakavargaViewType.SARVASHTAKAVARGA -> {
-                            SarvashtakavargaContent(ashtakavarga = ashtakavarga, language = language)
-                        }
-                        AshtakavargaViewType.BY_PLANET -> {
-                            AshtakavargaByPlanetContent(
-                                ashtakavarga = ashtakavarga,
-                                expandedPlanets = expandedPlanets,
-                                onTogglePlanet = { planet ->
-                                    expandedPlanets = if (planet in expandedPlanets) {
-                                        expandedPlanets - planet
-                                    } else {
-                                        expandedPlanets + planet
+                analysis == null || ascendant == null -> NeoVedicEmptyState(
+                    title = StringResources.get(StringKeyUIExtra.ASK_ERROR, language),
+                    subtitle = outcome?.exceptionOrNull()?.message
+                        ?: StringResources.get(StringKeyUICommon.NO_DATA, language),
+                    icon = Icons.Outlined.Warning
+                )
+
+                else -> {
+                    ModernPillTabRow(
+                        tabs = tabs,
+                        selectedIndex = selectedTab,
+                        onTabSelected = { selectedTab = it },
+                        modifier = Modifier.padding(
+                            horizontal = NeoVedicTokens.ScreenPadding,
+                            vertical = NeoVedicTokens.SpaceXS
+                        )
+                    )
+                    // Each tab keeps its own scroll position; a shared one
+                    // carries an offset from a long tab into a short one.
+                    key(selectedTab) {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = screenContentPadding(),
+                            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
+                        ) {
+                            when (selectedTab) {
+                                0 -> overviewItems(analysis, ascendant)
+                                1 -> houseItems(analysis, ascendant)
+                                else -> planetItems(
+                                    analysis = analysis,
+                                    ascendant = ascendant,
+                                    expandedPlanets = expandedPlanets,
+                                    onToggle = { name ->
+                                        expandedPlanets = if (name in expandedPlanets) {
+                                            expandedPlanets - name
+                                        } else {
+                                            expandedPlanets + name
+                                        }
                                     }
-                                }
-                            )
-                        }
-                        AshtakavargaViewType.BY_HOUSE -> {
-                            AshtakavargaByHouseContent(ashtakavarga = ashtakavarga)
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun AshtakavargaTopBar(
-    chartName: String,
-    onBack: () -> Unit,
-    onInfoClick: () -> Unit
-) {
-    NeoVedicPageHeader(
-        title = stringResource(StringKey.FEATURE_ASHTAKAVARGA),
-        subtitle = stringResource(StringKeyDosha.ASHTAKAVARGA_DESC_FMT, chartName),
-        onBack = onBack,
-        actions = {
-            IconButton(onClick = onInfoClick) {
-                Icon(
-                    imageVector = Icons.Outlined.Info,
-                    contentDescription = stringResource(StringKeyDosha.ASHTAKAVARGA_INFO_A11Y),
-                    tint = AppTheme.TextPrimary
-                )
-            }
-        }
-    )
-}
-
-@Composable
-private fun AshtakavargaOverviewContent(
-    ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis,
-    chart: VedicChart
-) {
-    val language = LocalLanguage.current
-
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        // Summary card
-        item(key = "summary") {
-            AshtakavargaSummaryCard(ashtakavarga = ashtakavarga)
-        }
-
-        // House strength distribution
-        item(key = "house_distribution") {
-            HouseStrengthDistribution(ashtakavarga = ashtakavarga)
-        }
-
-        // Key insights
-        item(key = "insights") {
-            AshtakavargaInsightsCard(ashtakavarga = ashtakavarga, chart = chart)
-        }
-
-        // Quick planet view
-        item(key = "planet_quick") {
-            PlanetQuickView(ashtakavarga = ashtakavarga)
-        }
-
-        item { Spacer(modifier = Modifier.height(32.dp)) }
-    }
-}
-
-@Composable
-private fun AshtakavargaSummaryCard(
-    ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis
-) {
-    val language = LocalLanguage.current
-    val totalBindus = ashtakavarga.sarvashtakavarga.totalBindus
-    val averageBindus = totalBindus / 12.0
-    val strengthPercent = (totalBindus / 337.0 * 100).coerceIn(0.0, 100.0)
-
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
-        color = AppTheme.CardBackground
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            // Header
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(bottom = 16.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .background(
-                            brush = Brush.linearGradient(
-                                colors = listOf(
-                                    AppTheme.SuccessColor.copy(alpha = 0.2f),
-                                    AppTheme.SuccessColor.copy(alpha = 0.1f)
-                                )
-                            ),
-                            shape = CircleShape
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Outlined.BarChart,
-                        contentDescription = null,
-                        tint = AppTheme.SuccessColor,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(14.dp))
-                Column {
-                    Text(
-                        text = stringResource(StringKeyDosha.ASHTAKAVARGA_SUMMARY_TITLE),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                        fontWeight = FontWeight.Bold,
-                        color = AppTheme.TextPrimary,
-                        letterSpacing = (-0.3).sp
-                    )
-                    val language = LocalLanguage.current
-                    Text(
-                        text = stringResource(StringKeyDosha.ASHTAKAVARGA_DISTRIBUTION_DESC),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-            }
-
-            // Stats row
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                AshtakavargaStatItem(
-                    value = totalBindus.toString(),
-                    label = stringResource(StringKeyDosha.ASHTAKAVARGA_TOTAL_BINDUS),
-                    color = AppTheme.SuccessColor,
-                    modifier = Modifier.weight(1f)
-                )
-                AshtakavargaStatItem(
-                    value = String.format("%.1f", averageBindus),
-                    label = stringResource(StringKeyDosha.ASHTAKAVARGA_AVG_PER_HOUSE),
-                    color = AppTheme.AccentPrimary,
-                    modifier = Modifier.weight(1f)
-                )
-                AshtakavargaStatItem(
-                    value = "${strengthPercent.toInt()}%",
-                    label = stringResource(StringKeyDosha.ASHTAKAVARGA_STRENGTH),
-                    color = getBinduStrengthColor(strengthPercent),
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Overall strength bar
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
-                color = AppTheme.CardBackgroundElevated
-            ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            modifier = Modifier.weight(1f, fill = false),
-                            text = stringResource(StringKeyDosha.ASHTAKAVARGA_CHART_STRENGTH),
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            fontWeight = FontWeight.Medium,
-                            color = AppTheme.TextMuted
-                        )
-                        Text(
-                            text = getStrengthLabel(strengthPercent, language),
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            fontWeight = FontWeight.SemiBold,
-                            color = getBinduStrengthColor(strengthPercent)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    LinearProgressIndicator(
-                        progress = { (strengthPercent / 100.0).toFloat().coerceIn(0f, 1f) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(8.dp)
-                            .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)),
-                        color = getBinduStrengthColor(strengthPercent),
-                        trackColor = AppTheme.DividerColor
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun AshtakavargaStatItem(
-    value: String,
-    label: String,
-    color: Color,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.ThinBorderWidth, color.copy(alpha = 0.3f)),
-        color = color.copy(alpha = 0.1f)
-    ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = value,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S19,
-                fontWeight = FontWeight.Bold,
-                color = color
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = label,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                fontWeight = FontWeight.Medium,
-                color = AppTheme.TextMuted
-            )
-        }
-    }
-}
-
-@Composable
-private fun HouseStrengthDistribution(
-    ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
-        color = AppTheme.CardBackground
-    ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(bottom = 16.dp)
-            ) {
-                Icon(
-                    Icons.Outlined.TrendingUp,
-                    contentDescription = null,
-                    tint = AppTheme.AccentTeal,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(StringKeyDosha.ASHTAKAVARGA_DISTRIBUTION_TITLE),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-            }
-
-            // Horizontal scrollable bar chart
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                ZodiacSign.entries.forEachIndexed { index, sign ->
-                    val house = index + 1
-                    val bindus = ashtakavarga.sarvashtakavarga.getBindusForSign(sign)
-                    val maxBindus = 56 // Maximum possible per house
-                    val heightPercent = (bindus.toFloat() / maxBindus).coerceIn(0f, 1f)
-
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.width(45.dp)
-                    ) {
-                        // Bindu count
-                        Text(
-                            text = bindus.toString(),
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            fontWeight = FontWeight.Bold,
-                            color = getBinduColor(bindus)
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        // Bar
-                        Box(
-                            modifier = Modifier
-                                .width(28.dp)
-                                .height(80.dp)
-                                .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius))
-                                .background(AppTheme.DividerColor)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height((80 * heightPercent).dp)
-                                    .align(Alignment.BottomCenter)
-                                    .background(
-                                        brush = Brush.verticalGradient(
-                                            colors = listOf(
-                                                getBinduColor(bindus),
-                                                getBinduColor(bindus).copy(alpha = 0.7f)
-                                            )
-                                        ),
-                                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-                                    )
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(4.dp))
-                        // Sign
-                        Text(
-                            text = sign.symbol,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                            fontWeight = FontWeight.Medium,
-                            color = AppTheme.TextPrimary
-                        )
-                        Text(
-                            text = "${house}H",
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = AppTheme.TextMuted
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Legend
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                LegendItem(color = AppTheme.SuccessColor, label = stringResource(StringKeyDosha.ASHTAKAVARGA_LEGEND_STRONG))
-                LegendItem(color = AppTheme.AccentGold, label = stringResource(StringKeyDosha.ASHTAKAVARGA_LEGEND_GOOD))
-                LegendItem(color = AppTheme.WarningColor, label = stringResource(StringKeyDosha.ASHTAKAVARGA_LEGEND_WEAK))
-            }
-        }
-    }
-}
-
-@Composable
-private fun LegendItem(color: Color, label: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            modifier = Modifier
-                .size(8.dp)
-                .background(color, CircleShape)
-        )
-        Spacer(modifier = Modifier.width(4.dp))
-        Text(
-            text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-            color = AppTheme.TextMuted
-        )
-    }
-}
-
-@Composable
-private fun AshtakavargaInsightsCard(
-    ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis,
-    chart: VedicChart
-) {
-    val strongHouses = ashtakavarga.sarvashtakavarga.binduMatrix.entries
-        .sortedByDescending { it.value }
-        .take(3)
-        .map { it.key to it.value }
-
-    val weakHouses = ashtakavarga.sarvashtakavarga.binduMatrix.entries
-        .sortedBy { it.value }
-        .take(3)
-        .map { it.key to it.value }
-
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
-        color = AppTheme.CardBackground
-    ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Text(
-                text = stringResource(StringKeyDosha.ASHTAKAVARGA_KEY_INSIGHTS),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary,
-                modifier = Modifier.padding(bottom = 14.dp)
-            )
-
-            // Strongest houses
-            Text(
-                text = stringResource(StringKeyDosha.ASHTAKAVARGA_STRONGEST),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                fontWeight = FontWeight.Medium,
-                color = AppTheme.SuccessColor,
-                letterSpacing = 0.5.sp,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                for ((sign, bindus) in strongHouses) {
-                    val house = ZodiacSign.entries.indexOf(sign) + 1
-                    InsightHouseChip(
-                        house = house,
-                        sign = sign,
-                        bindus = bindus,
-                        isStrong = true,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            // Weakest houses
-            Text(
-                text = stringResource(StringKeyDosha.ASHTAKAVARGA_WEAKEST),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                fontWeight = FontWeight.Medium,
-                color = AppTheme.WarningColor,
-                letterSpacing = 0.5.sp,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                for ((sign, bindus) in weakHouses) {
-                    val house = ZodiacSign.entries.indexOf(sign) + 1
-                    InsightHouseChip(
-                        house = house,
-                        sign = sign,
-                        bindus = bindus,
-                        isStrong = false,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun InsightHouseChip(
-    house: Int,
-    sign: ZodiacSign,
-    bindus: Int,
-    isStrong: Boolean,
-    modifier: Modifier = Modifier
-) {
-    val color = if (isStrong) AppTheme.SuccessColor else AppTheme.WarningColor
-
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.ThinBorderWidth, color.copy(alpha = 0.3f)),
-        color = color.copy(alpha = 0.1f)
-    ) {
-        Column(
-            modifier = Modifier.padding(10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = sign.symbol,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S17,
-                fontWeight = FontWeight.Bold,
-                color = color
-            )
-            Text(
-                text = "${house}H",
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                fontWeight = FontWeight.Medium,
-                color = AppTheme.TextPrimary
-            )
-            Text(
-                text = "$bindus " + stringResource(StringKeyDosha.ASHTAKAVARGA_BINDUS_SUFFIX),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = AppTheme.TextMuted
-            )
-        }
-    }
-}
-
-@Composable
-private fun PlanetQuickView(
-    ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis
-) {
-    val language = LocalLanguage.current
-
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
-        color = AppTheme.CardBackground
-    ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Text(
-                text = stringResource(StringKeyDosha.ASHTAKAVARGA_PLANET_TOTALS),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary,
-                modifier = Modifier.padding(bottom = 14.dp)
-            )
-
-            val planets = listOf(
-                Planet.SUN, Planet.MOON, Planet.MARS, Planet.MERCURY,
-                Planet.JUPITER, Planet.VENUS, Planet.SATURN
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                planets.forEach { planet ->
-                    val bhinnashtakavarga = ashtakavarga.bhinnashtakavarga[planet]
-                    val totalBindus = bhinnashtakavarga?.totalBindus ?: 0
-                    val planetColor = ChartDetailColors.getPlanetColor(planet)
-
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .background(planetColor, CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = planet.localizedAbbr(),
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = totalBindus.toString(),
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                            fontWeight = FontWeight.Bold,
-                            color = planetColor
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SarvashtakavargaContent(
-    ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis,
-    language: Language
-) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        item(key = "sarva_header") {
-            Text(
-                text = stringResource(StringKeyDosha.ASHTAKAVARGA_SARVA_DESC),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                color = AppTheme.TextMuted,
-                lineHeight = 19.sp,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-        }
-
-        // Grid of all houses
-        items(ZodiacSign.entries.chunked(3)) { rowSigns ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                rowSigns.forEach { sign ->
-                    val house = ZodiacSign.entries.indexOf(sign) + 1
-                    val bindus = ashtakavarga.sarvashtakavarga.getBindusForSign(sign)
-                    SarvashtakavargaHouseCard(
-                        house = house,
-                        sign = sign,
-                        bindus = bindus,
-                        language = language,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                // Fill remaining space if less than 3
-                repeat(3 - rowSigns.size) {
-                    Spacer(modifier = Modifier.weight(1f))
-                }
-            }
-        }
-
-        item { Spacer(modifier = Modifier.height(32.dp)) }
-    }
-}
-
-@Composable
-private fun SarvashtakavargaHouseCard(
-    house: Int,
-    sign: ZodiacSign,
-    bindus: Int,
-    language: Language,
-    modifier: Modifier = Modifier
-) {
-    val color = getBinduColor(bindus)
-    val strengthPercent = (bindus.toFloat() / 56f).coerceIn(0f, 1f)
-
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
-        color = AppTheme.CardBackground
-    ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            // House and sign
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "${house}H",
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextSecondary
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = sign.symbol,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
-                    fontWeight = FontWeight.Bold,
-                    color = AppTheme.TextPrimary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Bindu count
-            Text(
-                text = bindus.toString(),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S24,
-                fontWeight = FontWeight.Bold,
-                color = color
-            )
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            // Progress bar
-            LinearProgressIndicator(
-                progress = { strengthPercent },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)),
-                color = color,
-                trackColor = AppTheme.DividerColor
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = getBinduLabel(bindus, language),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = color,
-                fontWeight = FontWeight.Medium
-            )
-        }
-    }
-}
-
-@Composable
-private fun AshtakavargaByPlanetContent(
-    ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis,
-    expandedPlanets: Set<String>,
-    onTogglePlanet: (String) -> Unit
-) {
-    val language = LocalLanguage.current
-
-    val planets = listOf(
-        Planet.SUN, Planet.MOON, Planet.MARS, Planet.MERCURY,
-        Planet.JUPITER, Planet.VENUS, Planet.SATURN
-    )
-
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        items(
-            items = planets,
-            key = { "planet_${it.symbol}" }
-        ) { planet ->
-            val isExpanded = planet.symbol in expandedPlanets
-            val planetAshtakavarga = ashtakavarga.bhinnashtakavarga[planet]?.binduMatrix ?: emptyMap()
-
-            PlanetAshtakavargaCard(
-                planet = planet,
-                ashtakavarga = planetAshtakavarga,
-                isExpanded = isExpanded,
-                onToggleExpand = { onTogglePlanet(planet.symbol) }
-            )
-        }
-
-        item { Spacer(modifier = Modifier.height(32.dp)) }
-    }
-}
-
-@Composable
-private fun PlanetAshtakavargaCard(
-    planet: Planet,
-    ashtakavarga: Map<ZodiacSign, Int>,
-    isExpanded: Boolean,
-    onToggleExpand: () -> Unit
-) {
-    val rotation by animateFloatAsState(
-        targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = tween(250),
-        label = "planetRotation"
-    )
-
-    val language = LocalLanguage.current
-    val planetColor = ChartDetailColors.getPlanetColor(planet)
-    val totalBindus = ashtakavarga.values.sum()
-
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = ripple(color = planetColor.copy(alpha = 0.3f))
-            ) { onToggleExpand() },
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
-        color = AppTheme.CardBackground
-    ) {
-        Column(
-            modifier = Modifier
-                .padding(16.dp)
-                .animateContentSize(animationSpec = tween(250))
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .background(planetColor, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = planet.localizedAbbr(),
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Column {
-                        Text(
-                            text = planet.getLocalizedName(language),
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
-                        )
-                        Text(
-                            text = StringResources.get(StringKeyDosha.ASHTAKAVARGA_TOTAL_BINDUS, language) + ": $totalBindus " + stringResource(StringKeyDosha.ASHTAKAVARGA_BINDUS_SUFFIX),
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = planetColor
-                        )
-                    }
-                }
-
-                // Strength indicator
-                Surface(
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                    border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.ThinBorderWidth, getBinduColor(totalBindus / 12).copy(alpha = 0.3f)),
-                    color = getBinduColor(totalBindus / 12).copy(alpha = 0.15f)
-                ) {
-                    Text(
-                        text = "${(totalBindus.toFloat() / 48 * 100).toInt()}%",
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        fontWeight = FontWeight.Bold,
-                        color = getBinduColor(totalBindus / 12),
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Icon(
-                    Icons.Default.ExpandMore,
-                    contentDescription = if (isExpanded) stringResource(StringKey.ACC_COLLAPSE) else stringResource(StringKey.ACC_EXPAND),
-                    tint = AppTheme.TextMuted,
-                    modifier = Modifier
-                        .size(24.dp)
-                        .rotate(rotation)
-                )
-            }
-
-            AnimatedVisibility(
-                visible = isExpanded,
-                enter = expandVertically(tween(250)) + fadeIn(tween(250)),
-                exit = shrinkVertically(tween(200)) + fadeOut(tween(150))
-            ) {
-                Column(modifier = Modifier.padding(top = 14.dp)) {
-                    HorizontalDivider(color = AppTheme.DividerColor, modifier = Modifier.padding(bottom = 14.dp))
-
-                    // Grid of bindus
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        ZodiacSign.entries.forEach { sign ->
-                            val bindus = ashtakavarga[sign] ?: 0
-                            val house = ZodiacSign.entries.indexOf(sign) + 1
-
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text(
-                                    text = sign.symbol,
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                    color = AppTheme.TextMuted
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .size(32.dp)
-                                        .background(
-                                            getBinduColor(bindus).copy(alpha = 0.15f),
-                                            RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        text = bindus.toString(),
-                                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                        fontWeight = FontWeight.Bold,
-                                        color = getBinduColor(bindus)
-                                    )
-                                }
-                                Text(
-                                    text = "${house}H",
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                    color = AppTheme.TextMuted
                                 )
                             }
                         }
@@ -1084,287 +220,36 @@ private fun PlanetAshtakavargaCard(
     }
 }
 
-@Composable
-private fun AshtakavargaByHouseContent(
-    ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis
-) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        items(12) { index ->
-            val house = index + 1
-            val sign = ZodiacSign.entries[index]
-            val totalBindus = ashtakavarga.sarvashtakavarga.getBindusForSign(sign)
+// ---------------------------------------------------------------- helpers
 
-            // Get individual planet contributions
-            val planetContributions = listOf(
-                Planet.SUN, Planet.MOON, Planet.MARS, Planet.MERCURY,
-                Planet.JUPITER, Planet.VENUS, Planet.SATURN
-            ).associateWith { planet ->
-                ashtakavarga.bhinnashtakavarga[planet]?.getBindusForSign(sign) ?: 0
-            }
+/** Whole-sign house of [sign] counted from the rising sign. */
+private fun houseForSign(sign: ZodiacSign, ascendant: ZodiacSign): Int =
+    ((sign.number - ascendant.number + 12) % 12) + 1
 
-            HouseDetailCard(
-                house = house,
-                sign = sign,
-                totalBindus = totalBindus,
-                planetContributions = planetContributions
-            )
-        }
+/** The sign standing on [house], counted from the rising sign. */
+private fun signForHouse(house: Int, ascendant: ZodiacSign): ZodiacSign =
+    ZodiacSign.entries[(ascendant.number - 1 + house - 1) % 12]
 
-        item { Spacer(modifier = Modifier.height(32.dp)) }
-    }
+private fun housesOf(
+    ascendant: ZodiacSign,
+    bindusFor: (ZodiacSign) -> Int
+): List<HouseBindu> = (1..12).map { house ->
+    val sign = signForHouse(house, ascendant)
+    HouseBindu(house = house, sign = sign, bindus = bindusFor(sign))
 }
 
-@Composable
-private fun HouseDetailCard(
-    house: Int,
-    sign: ZodiacSign,
-    totalBindus: Int,
-    planetContributions: Map<Planet, Int>
-) {
-    val language = LocalLanguage.current
-
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
-        color = AppTheme.CardBackground
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                    Surface(
-                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-                        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.ThinBorderWidth, getBinduColor(totalBindus).copy(alpha = 0.3f)),
-                        color = getBinduColor(totalBindus).copy(alpha = 0.15f)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "${house}H",
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                                fontWeight = FontWeight.Bold,
-                                color = getBinduColor(totalBindus)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = sign.symbol,
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
-                                fontWeight = FontWeight.Bold,
-                                color = getBinduColor(totalBindus)
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.width(10.dp))
-
-                    Column {
-                        Text(
-                            text = sign.displayName,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                            fontWeight = FontWeight.Medium,
-                            color = AppTheme.TextPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = getHouseSignification(house, language),
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                            color = AppTheme.TextMuted,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = totalBindus.toString(),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S19,
-                        fontWeight = FontWeight.Bold,
-                        color = getBinduColor(totalBindus)
-                    )
-                    Text(
-                        text = stringResource(StringKeyDosha.ASHTAKAVARGA_BINDUS_SUFFIX),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = AppTheme.TextMuted
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Planet contributions
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                planetContributions.forEach { (planet, bindus) ->
-                    val planetColor = ChartDetailColors.getPlanetColor(planet)
-
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(
-                            modifier = Modifier
-                                .size(24.dp)
-                                .background(planetColor.copy(alpha = 0.2f), CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = planet.localizedAbbr(),
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
-                                fontWeight = FontWeight.Bold,
-                                color = planetColor
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = bindus.toString(),
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun EmptyAshtakavargaContent(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(32.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.BarChart,
-                contentDescription = null,
-                tint = AppTheme.TextMuted,
-                modifier = Modifier.size(64.dp)
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(StringKeyDosha.UI_NO_ASHTAKAVARGA_DATA),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(StringKeyDosha.UI_SELECT_CHART),
-                style = MaterialTheme.typography.bodyMedium,
-                color = AppTheme.TextMuted,
-                textAlign = TextAlign.Center
-            )
-        }
-    }
-}
-
-@Composable
-private fun AshtakavargaInfoDialog(onDismiss: () -> Unit) {
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = stringResource(StringKeyDosha.ASHTAKAVARGA_ABOUT_TITLE),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-        text = {
-            Column {
-                Text(
-                    text = stringResource(StringKeyDosha.ASHTAKAVARGA_ABOUT_DESC),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                    color = AppTheme.TextSecondary,
-                    lineHeight = 19.sp
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = stringResource(StringKeyDosha.ASHTAKAVARGA_INTERPRETATION),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextSecondary
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = stringResource(StringKeyDosha.ASHTAKAVARGA_GUIDE_TEXT),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    color = AppTheme.TextMuted,
-                    lineHeight = 18.sp
-                )
-            }
-        },
-        confirmButton = {
-            androidx.compose.material3.TextButton(onClick = onDismiss) {
-                Text(stringResource(StringKeyDosha.BTN_GOT_IT), color = AppTheme.AccentPrimary)
-            }
-        },
-        containerColor = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-    )
-}
-
-@Composable
-private fun getBinduColor(bindus: Int): Color {
-    return when {
-        bindus >= 30 -> AppTheme.SuccessColor
-        bindus >= 25 -> AppTheme.AccentGold
-        bindus >= 20 -> AppTheme.WarningColor
-        else -> AppTheme.ErrorColor
-    }
-}
-
-@Composable
-private fun getBinduStrengthColor(percent: Double): Color {
-    return when {
-        percent >= 75 -> AppTheme.SuccessColor
-        percent >= 55 -> AppTheme.AccentTeal
-        percent >= 40 -> AppTheme.WarningColor
-        else -> AppTheme.ErrorColor
-    }
-}
-
-@Composable
-private fun getBinduLabel(bindus: Int, language: Language): String {
-    val key = when {
+private fun binduLabel(bindus: Int, language: Language): String {
+    val strengthKey: StringKeyInterface = when {
         bindus >= 30 -> StringKeyAnalysis.STRENGTH_STRONG
         bindus >= 25 -> StringKeyAnalysis.STRENGTH_GOOD
         bindus >= 20 -> StringKeyAnalysis.STRENGTH_AVERAGE
         else -> StringKeyAnalysis.STRENGTH_WEAK
     }
-    return stringResource(key, language)
+    return StringResources.get(strengthKey, language)
 }
 
-@Composable
-private fun getStrengthLabel(percent: Double, language: Language): String {
-    val key = when {
-        percent >= 75 -> StringKeyAnalysis.STRENGTH_EXCELLENT
-        percent >= 55 -> StringKeyAnalysis.STRENGTH_GOOD
-        percent >= 40 -> StringKeyAnalysis.STRENGTH_AVERAGE
-        else -> StringKeyAnalysis.STRENGTH_BELOW_AVERAGE
-    }
-    return stringResource(key, language)
-}
-
-private fun getHouseSignification(house: Int, language: Language): String {
-    val key = when (house) {
+private fun houseSignification(house: Int, language: Language): String {
+    val signKey: StringKeyInterface? = when (house) {
         1 -> StringKeyAnalysis.HOUSE_1_SIG
         2 -> StringKeyAnalysis.HOUSE_2_SIG
         3 -> StringKeyAnalysis.HOUSE_3_SIG
@@ -1379,11 +264,513 @@ private fun getHouseSignification(house: Int, language: Language): String {
         12 -> StringKeyAnalysis.HOUSE_12_SIG
         else -> null
     }
-    return key?.let { StringResources.get(it, language) } ?: ""
+    return signKey?.let { StringResources.get(it, language) } ?: ""
 }
 
+/**
+ * The calculator stores contributors as English planet names plus the literal
+ * "Ascendant"; map them back to real types so they read in the user's script.
+ */
+private fun contributorName(raw: String, language: Language): String {
+    val planet = Planet.entries.firstOrNull { it.name.equals(raw, ignoreCase = true) }
+    return planet?.getLocalizedName(language)
+        ?: StringResources.get(StringKey.CHART_ASCENDANT, language)
+}
 
+@Composable
+private fun binduTone(bindus: Int): Color = when {
+    bindus >= 30 -> AppTheme.SuccessColor
+    bindus >= 25 -> AppTheme.AccentTeal
+    bindus >= 20 -> AppTheme.WarningColor
+    else -> AppTheme.ErrorColor
+}
 
+@Composable
+private fun bavTone(bindus: Int): Color = when {
+    bindus >= 6 -> AppTheme.SuccessColor
+    bindus >= 4 -> AppTheme.AccentTeal
+    bindus >= 2 -> AppTheme.WarningColor
+    else -> AppTheme.ErrorColor
+}
 
+@Composable
+private fun outOf(value: Int, max: Int): String = StringResources.get(
+    StringKeyUIExtra.ASK_OUT_OF_FMT,
+    LocalLanguage.current,
+    value.localized(),
+    max.localized()
+)
 
+@Composable
+private fun houseLabel(house: Int): String = StringResources.get(
+    StringKeyUIExtra.ASK_HOUSE_FMT,
+    LocalLanguage.current,
+    house.localized()
+)
 
+@Composable
+private fun signHouseLabel(sign: ZodiacSign, house: Int): String {
+    val language = LocalLanguage.current
+    return StringResources.get(
+        StringKeyUIExtra.ASK_SIGN_HOUSE_FMT,
+        language,
+        sign.getLocalizedName(language),
+        house.localized()
+    )
+}
+
+/**
+ * A labelled bar. The label and the number never share a fixed-width slot, so
+ * a long Nepali label pushes the bar down rather than squeezing the number.
+ */
+@Composable
+private fun MeterRow(
+    label: String,
+    value: String,
+    fraction: Float,
+    color: Color,
+    modifier: Modifier = Modifier,
+    detail: String? = null
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top
+        ) {
+            KitFieldLabel(text = label, modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                text = value,
+                fontFamily = SpaceGroteskFamily,
+                fontSize = NeoVedicFontSizes.S13,
+                lineHeight = NeoVedicFontSizes.S18,
+                fontWeight = FontWeight.Bold,
+                color = color,
+                textAlign = TextAlign.End
+            )
+        }
+        KitMeter(fraction = fraction, color = color)
+        if (detail != null) {
+            Text(
+                text = detail,
+                fontFamily = SpaceGroteskFamily,
+                fontSize = NeoVedicFontSizes.S12,
+                lineHeight = NeoVedicFontSizes.S18,
+                color = AppTheme.TextMuted
+            )
+        }
+    }
+}
+
+// --------------------------------------------------------------- overview
+
+private fun LazyListScope.overviewItems(
+    analysis: AshtakavargaCalculator.AshtakavargaAnalysis,
+    ascendant: ZodiacSign
+) {
+    val sav = analysis.sarvashtakavarga
+    val houses = housesOf(ascendant) { sign -> sav.getBindusForSign(sign) }
+    val values = houses.map { it.bindus }
+    val average = values.average()
+    val strongest = HouseBindu(
+        house = houseForSign(sav.strongestSign, ascendant),
+        sign = sav.strongestSign,
+        bindus = sav.getBindusForSign(sav.strongestSign)
+    )
+    val weakest = HouseBindu(
+        house = houseForSign(sav.weakestSign, ascendant),
+        sign = sav.weakestSign,
+        bindus = sav.getBindusForSign(sav.weakestSign)
+    )
+
+    item(key = "ov-glance") {
+        GlanceCard(
+            ascendant = ascendant,
+            average = average,
+            lowest = values.minOrNull() ?: 0,
+            highest = values.maxOrNull() ?: 0,
+            strongest = strongest,
+            weakest = weakest
+        )
+    }
+
+    item(key = "ov-bands") {
+        BandsCard(
+            strong = values.count { it >= 30 },
+            good = values.count { it in 25..29 },
+            average = values.count { it in 20..24 },
+            weak = values.count { it < 20 }
+        )
+    }
+
+    item(key = "ov-groups") {
+        GroupsCard(houses = houses)
+    }
+
+    item(key = "ov-reading") {
+        ReadingCard()
+    }
+}
+
+@Composable
+private fun GlanceCard(
+    ascendant: ZodiacSign,
+    average: Double,
+    lowest: Int,
+    highest: Int,
+    strongest: HouseBindu,
+    weakest: HouseBindu
+) {
+    val language = LocalLanguage.current
+    KitCard {
+        KitCardHeader(title = StringResources.get(StringKeyUIExtra.ASK_GLANCE, language))
+        KitDataRow(
+            label = StringResources.get(StringKeyUIExtra.ASK_RISING_SIGN, language),
+            value = ascendant.getLocalizedName(language)
+        )
+        KitDataRow(
+            label = StringResources.get(StringKeyUIExtra.ASK_AVERAGE_PER_HOUSE, language),
+            value = average.localized(1)
+        )
+        KitDataRow(
+            label = StringResources.get(StringKeyUIExtra.ASK_SPREAD, language),
+            value = StringResources.get(
+                StringKeyUIExtra.SAP_RANGE,
+                language,
+                lowest.localized(),
+                highest.localized()
+            )
+        )
+        KitInnerDivider()
+        KitFieldLabel(text = StringResources.get(StringKeyUIExtra.ASK_STRONGEST_HOUSE, language))
+        MeterRow(
+            label = signHouseLabel(strongest.sign, strongest.house),
+            value = outOf(strongest.bindus, 56),
+            fraction = strongest.bindus / MAX_SAV,
+            color = AppTheme.SuccessColor
+        )
+        KitFieldLabel(text = StringResources.get(StringKeyUIExtra.ASK_WEAKEST_HOUSE, language))
+        MeterRow(
+            label = signHouseLabel(weakest.sign, weakest.house),
+            value = outOf(weakest.bindus, 56),
+            fraction = weakest.bindus / MAX_SAV,
+            color = AppTheme.WarningColor
+        )
+    }
+}
+
+@Composable
+private fun BandsCard(strong: Int, good: Int, average: Int, weak: Int) {
+    val language = LocalLanguage.current
+    KitCard {
+        KitCardHeader(title = StringResources.get(StringKeyUIExtra.ASK_BANDS, language))
+        BandRow(StringKeyUIExtra.ASK_BAND_STRONG, strong, AppTheme.SuccessColor)
+        BandRow(StringKeyUIExtra.ASK_BAND_GOOD, good, AppTheme.AccentTeal)
+        BandRow(StringKeyUIExtra.ASK_BAND_AVERAGE, average, AppTheme.WarningColor)
+        BandRow(StringKeyUIExtra.ASK_BAND_WEAK, weak, AppTheme.ErrorColor)
+    }
+}
+
+@Composable
+private fun BandRow(bandKey: StringKeyInterface, count: Int, color: Color) {
+    MeterRow(
+        label = StringResources.get(bandKey, LocalLanguage.current),
+        value = outOf(count, 12),
+        fraction = count / 12f,
+        color = color
+    )
+}
+
+@Composable
+private fun GroupsCard(houses: List<HouseBindu>) {
+    val language = LocalLanguage.current
+    KitCard {
+        KitCardHeader(title = StringResources.get(StringKeyUIExtra.ASK_HOUSE_GROUPS, language))
+        HOUSE_GROUPS.forEach { group ->
+            val members = houses.filter { it.house in group.second }
+            val groupAverage = if (members.isEmpty()) 0.0 else members.map { it.bindus }.average()
+            MeterRow(
+                label = StringResources.get(group.first, language),
+                value = groupAverage.localized(1),
+                fraction = (groupAverage / MAX_SAV).toFloat(),
+                color = binduTone(groupAverage.roundToInt())
+            )
+        }
+        KitNote(text = StringResources.get(StringKeyUIExtra.ASK_GROUP_NOTE, language))
+    }
+}
+
+@Composable
+private fun ReadingCard() {
+    val language = LocalLanguage.current
+    KitCard {
+        KitCardHeader(title = StringResources.get(StringKeyUIExtra.ASK_READING, language))
+        KitBody(text = StringResources.get(StringKeyDosha.ASHTAKAVARGA_ABOUT_DESC, language))
+        KitInnerDivider()
+        KitFieldLabel(text = StringResources.get(StringKeyDosha.ASHTAKAVARGA_INTERPRETATION, language))
+        KitBullet(
+            text = StringResources.get(StringKeyUIExtra.ASK_BAND_STRONG, language),
+            markerColor = AppTheme.SuccessColor
+        )
+        KitBullet(
+            text = StringResources.get(StringKeyUIExtra.ASK_BAND_GOOD, language),
+            markerColor = AppTheme.AccentTeal
+        )
+        KitBullet(
+            text = StringResources.get(StringKeyUIExtra.ASK_BAND_AVERAGE, language),
+            markerColor = AppTheme.WarningColor
+        )
+        KitBullet(
+            text = StringResources.get(StringKeyUIExtra.ASK_BAND_WEAK, language),
+            markerColor = AppTheme.ErrorColor
+        )
+        KitNote(text = StringResources.get(StringKeyUIExtra.ASK_CONSTANT_NOTE, language))
+    }
+}
+
+// ----------------------------------------------------------------- houses
+
+private fun LazyListScope.houseItems(
+    analysis: AshtakavargaCalculator.AshtakavargaAnalysis,
+    ascendant: ZodiacSign
+) {
+    item(key = "hs-label") {
+        SectionLabel(
+            title = StringResources.get(
+                StringKeyDosha.ASHTAKAVARGA_DISTRIBUTION_TITLE,
+                LocalLanguage.current
+            ),
+            count = 12
+        )
+    }
+
+    items(count = 12, key = { index -> "hs-" + index }) { index ->
+        val house = index + 1
+        HouseCard(
+            house = house,
+            sign = signForHouse(house, ascendant),
+            analysis = analysis
+        )
+    }
+}
+
+@Composable
+private fun HouseCard(
+    house: Int,
+    sign: ZodiacSign,
+    analysis: AshtakavargaCalculator.AshtakavargaAnalysis
+) {
+    val language = LocalLanguage.current
+    val bindus = analysis.sarvashtakavarga.getBindusForSign(sign)
+    val tone = binduTone(bindus)
+    val favourable = analysis.sarvashtakavarga.isFavorableForTransit(sign)
+    val transitKey: StringKeyInterface = if (favourable) {
+        StringKeyUIExtra.ASK_TRANSIT_OK
+    } else {
+        StringKeyUIExtra.ASK_TRANSIT_NO
+    }
+    val signName = sign.getLocalizedName(language)
+    val signification = houseSignification(house, language)
+
+    KitCard {
+        KitCardHeader(
+            title = houseLabel(house),
+            meta = if (signification.isBlank()) signName else signName + "  ·  " + signification,
+            badge = { KitBadge(text = bindus.localized(), color = tone) },
+            status = { StatusLine(label = binduLabel(bindus, language), color = tone) }
+        )
+        KitMeter(fraction = bindus / MAX_SAV, color = tone)
+        KitDataRow(
+            label = StringResources.get(StringKeyUIExtra.ASK_TRANSIT_OUTLOOK, language),
+            value = StringResources.get(transitKey, language),
+            valueColor = if (favourable) AppTheme.SuccessColor else AppTheme.TextSecondary
+        )
+        KitInnerDivider()
+        KitFieldLabel(text = StringResources.get(StringKeyUIExtra.ASK_CONTRIBUTIONS, language))
+        ChipFlowRow {
+            ASHTAKAVARGA_PLANETS.forEach { planet ->
+                ContributionChip(
+                    planet = planet,
+                    bindus = analysis.bhinnashtakavarga[planet]?.getBindusForSign(sign) ?: 0
+                )
+            }
+        }
+    }
+}
+
+/**
+ * One planet's contribution to a house. Abbreviation and count sit side by
+ * side inside a chip that is sized by its content and wraps to the next line
+ * rather than compressing.
+ */
+@Composable
+private fun ContributionChip(planet: Planet, bindus: Int) {
+    val tone = bavTone(bindus)
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(NeoVedicTokens.ChipCornerRadius))
+            .background(tone.copy(alpha = 0.10f))
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = planet.localizedAbbr(),
+            fontFamily = SpaceGroteskFamily,
+            fontSize = NeoVedicFontSizes.S13,
+            lineHeight = NeoVedicFontSizes.S18,
+            fontWeight = FontWeight.Medium,
+            color = AppTheme.TextSecondary
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = bindus.localized(),
+            fontFamily = SpaceGroteskFamily,
+            fontSize = NeoVedicFontSizes.S13,
+            lineHeight = NeoVedicFontSizes.S18,
+            fontWeight = FontWeight.Bold,
+            color = tone
+        )
+    }
+}
+
+// ---------------------------------------------------------------- planets
+
+private fun LazyListScope.planetItems(
+    analysis: AshtakavargaCalculator.AshtakavargaAnalysis,
+    ascendant: ZodiacSign,
+    expandedPlanets: Set<String>,
+    onToggle: (String) -> Unit
+) {
+    item(key = "pl-label") {
+        SectionLabel(
+            title = StringResources.get(
+                StringKeyDosha.ASHTAKAVARGA_PLANET_TOTALS,
+                LocalLanguage.current
+            ),
+            count = ASHTAKAVARGA_PLANETS.size
+        )
+    }
+
+    item(key = "pl-note") {
+        KitNote(
+            text = StringResources.get(
+                StringKeyUIExtra.ASK_PLANET_TOTAL_NOTE,
+                LocalLanguage.current
+            )
+        )
+    }
+
+    items(items = ASHTAKAVARGA_PLANETS, key = { planet -> "pl-" + planet.name }) { planet ->
+        val bav = analysis.bhinnashtakavarga[planet]
+        if (bav != null) {
+            PlanetCard(
+                planet = planet,
+                bav = bav,
+                prastara = analysis.prastarashtakavarga[planet],
+                ascendant = ascendant,
+                expanded = planet.name in expandedPlanets,
+                onToggle = { onToggle(planet.name) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun PlanetCard(
+    planet: Planet,
+    bav: AshtakavargaCalculator.Bhinnashtakavarga,
+    prastara: AshtakavargaCalculator.Prastarashtakavarga?,
+    ascendant: ZodiacSign,
+    expanded: Boolean,
+    onToggle: () -> Unit
+) {
+    val language = LocalLanguage.current
+    val tone = AppTheme.getPlanetColor(planet)
+    val rows = housesOf(ascendant) { sign -> bav.getBindusForSign(sign) }
+    val best = rows.maxByOrNull { it.bindus }
+    val worst = rows.minByOrNull { it.bindus }
+    val rotation by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = tween(220),
+        label = "ashtakavarga-chevron"
+    )
+    val hintKey: StringKeyInterface = if (expanded) {
+        StringKeyUIExtra.ASK_HIDE_SIGNS
+    } else {
+        StringKeyUIExtra.ASK_SHOW_ALL_SIGNS
+    }
+
+    KitCard(onClick = onToggle) {
+        KitCardHeader(
+            title = planet.getLocalizedName(language),
+            meta = StringResources.get(hintKey, language),
+            badge = { KitBadge(text = planet.localizedAbbr(), color = tone) },
+            trailing = {
+                Icon(
+                    imageVector = Icons.Default.ExpandMore,
+                    contentDescription = null,
+                    tint = AppTheme.TextMuted,
+                    modifier = Modifier
+                        .size(24.dp)
+                        .rotate(rotation)
+                )
+            }
+        )
+        KitDataRow(
+            label = StringResources.get(StringKeyUIExtra.ASK_PLANET_TOTAL, language),
+            value = bav.totalBindus.localized()
+        )
+        if (best != null) {
+            KitDataRow(
+                label = StringResources.get(StringKeyUIExtra.ASK_BEST_SIGN, language),
+                value = signHouseLabel(best.sign, best.house) + "  ·  " + outOf(best.bindus, 8)
+            )
+        }
+        if (worst != null) {
+            KitDataRow(
+                label = StringResources.get(StringKeyUIExtra.ASK_WEAKEST_SIGN, language),
+                value = signHouseLabel(worst.sign, worst.house) + "  ·  " + outOf(worst.bindus, 8)
+            )
+        }
+
+        KitExpandable(expanded = expanded) {
+            KitInnerDivider()
+            KitFieldLabel(text = StringResources.get(StringKeyUIExtra.ASK_PER_SIGN, language))
+            rows.forEach { row ->
+                val givers = bav.getContributorsForSign(row.sign)
+                val detail = if (givers.isEmpty()) {
+                    StringResources.get(StringKeyUIExtra.ASK_NO_SUPPORT, language)
+                } else {
+                    StringResources.get(StringKeyUIExtra.ASK_SUPPORTED_BY, language) + ": " +
+                        givers.joinToString(", ") { giver -> contributorName(giver, language) }
+                }
+                MeterRow(
+                    label = signHouseLabel(row.sign, row.house),
+                    value = outOf(row.bindus, 8),
+                    fraction = row.bindus / MAX_BAV,
+                    color = bavTone(row.bindus),
+                    detail = detail
+                )
+            }
+
+            if (prastara != null) {
+                KitInnerDivider()
+                KitFieldLabel(text = StringResources.get(StringKeyUIExtra.ASK_CONTRIBUTORS, language))
+                prastara.bindusByContributor.entries
+                    .sortedByDescending { entry -> entry.value }
+                    .forEach { entry ->
+                        MeterRow(
+                            label = contributorName(entry.key, language),
+                            value = outOf(entry.value, 12),
+                            fraction = entry.value / 12f,
+                            color = tone
+                        )
+                    }
+                KitNote(text = StringResources.get(StringKeyUIExtra.ASK_CONTRIBUTORS_NOTE, language))
+            }
+        }
+    }
+}
