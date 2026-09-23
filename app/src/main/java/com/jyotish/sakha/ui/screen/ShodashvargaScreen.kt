@@ -1,74 +1,127 @@
-﻿package com.jyotish.sakha.ui.screen
+package com.jyotish.sakha.ui.screen
 
-
-import androidx.compose.animation.*
-import androidx.compose.animation.core.*
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material3.*
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.TipsAndUpdates
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
-import com.jyotish.sakha.data.localization.LocalLanguage
-import com.jyotish.sakha.data.localization.localizedAbbr
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyDosha
-import com.jyotish.sakha.core.common.StringResources
-import com.jyotish.sakha.core.common.getLocalizedName
-import com.jyotish.sakha.data.localization.stringResource
+import com.jyotish.sakha.core.common.StringKeyInterface
+import com.jyotish.sakha.core.common.StringKeyUIExtra
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.VedicChart
+import com.jyotish.sakha.data.localization.LocalLanguage
+import com.jyotish.sakha.data.localization.localized
+import com.jyotish.sakha.data.localization.localizedAbbr
+import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.ShodashvargaCalculator
 import com.jyotish.sakha.ephemeris.ShodashvargaCalculator.PlanetShodashvargaStrength
 import com.jyotish.sakha.ephemeris.ShodashvargaCalculator.ShodashvargaAnalysis
 import com.jyotish.sakha.ephemeris.ShodashvargaCalculator.StrengthGrade
 import com.jyotish.sakha.ephemeris.ShodashvargaCalculator.VargaDignity
 import com.jyotish.sakha.ephemeris.ShodashvargaCalculator.VargaType
+import com.jyotish.sakha.ephemeris.ShodashvargaCalculator.VargottamaInfo
+import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.KitBadge
+import com.jyotish.sakha.ui.components.common.KitBody
+import com.jyotish.sakha.ui.components.common.KitBullet
+import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.KitCardHeader
+import com.jyotish.sakha.ui.components.common.KitDataRow
+import com.jyotish.sakha.ui.components.common.KitFieldLabel
+import com.jyotish.sakha.ui.components.common.KitIconBadge
+import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitMeter
+import com.jyotish.sakha.ui.components.common.KitNote
 import com.jyotish.sakha.ui.components.common.ModernPillTabRow
+import com.jyotish.sakha.ui.components.common.NeoVedicChoicePill
+import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.ScreenSpacing
+import com.jyotish.sakha.ui.components.common.SectionLabel
+import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
+import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
+import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
+import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
+import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import androidx.compose.ui.text.style.TextOverflow
 
 /**
- * Shodashvarga Strength Analysis Screen
+ * Shodashvarga strength — hand-redesigned.
  *
- * Comprehensive 16-divisional chart strength analysis displaying:
- * - Overall planetary strength summary
- * - Individual planet strength across all 16 vargas (D1 to D60)
- * - Vimsopaka Bala calculations (Poorva, Madhya, Para schemes)
- * - Vargottama planets identification
- * - Strength grades and detailed interpretations
+ * The screen it replaces had four structural problems.
  *
- * Based on classical Vedic astrology texts including:
- * - Brihat Parashara Hora Shastra (BPHS)
- * - Hora Ratna
- * - Phaladeepika
+ * 1. Every tab was emitted as a single `item { }` inside a `LazyColumn`, so the
+ *    list virtualised nothing at all: the Varga Positions tab composed a
+ *    sixteen-row table, a full interpretation and four metric blocks in one
+ *    measure pass. Here each tab is a `LazyListScope` extension that emits many
+ *    items, so scrolling is incremental.
+ * 2. Numbers were typeset with `String.format("%.2f", …)`, which pins them to
+ *    Western digits even when the app is in Nepali. Everything now goes through
+ *    `Double.localized(precision)` / `Int.localized()`.
+ * 3. The average strength was drawn as a 160dp ring with the number set inside
+ *    it — the one place in the layout where text cannot grow. It is now a
+ *    labelled meter row: label and value share a line, the bar sits underneath.
+ * 4. Verdict words sat in `maxLines = 1, softWrap = false` chips on the same row
+ *    as a planet name, which is exactly the Saturn/"Moderate" wrap the owner
+ *    reported. Verdicts are now `StatusLine`s on their own row.
+ *
+ * Data the old screen computed and then never showed is restored: the
+ * Saptavarga (7-varga) bala, the overall recommendations, the per-varga dignity
+ * points, each varga's division number and life domain, and the full five-grade
+ * strength distribution (it previously folded Average away and merged Weak with
+ * Very Weak).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -86,34 +139,40 @@ fun ShodashvargaScreen(
     }
 
     val language = LocalLanguage.current
+    val errorString = stringResource(StringKeyDosha.SHODASHVARGA_CALCULATION_ERROR)
+
     var showInfoDialog by remember { mutableStateOf(false) }
-    var selectedTab by remember { mutableIntStateOf(0) }
-    var selectedPlanet by remember { mutableStateOf<Planet?>(null) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var selectedPlanet by rememberSaveable { mutableStateOf<String?>(null) }
     var isCalculating by remember { mutableStateOf(true) }
-    var shodashvargaAnalysis by remember { mutableStateOf<ShodashvargaAnalysis?>(null) }
+    var failure by remember { mutableStateOf<String?>(null) }
+    var analysis by remember { mutableStateOf<ShodashvargaAnalysis?>(null) }
+    var attempt by remember { mutableIntStateOf(0) }
 
     val tabs = listOf(
-        stringResource(StringKeyDosha.SHADBALA_OVERVIEW),
-        stringResource(StringKeyDosha.VARGA_POSITIONS),
-        stringResource(StringKeyDosha.VIMSOPAKA_BALA),
-        stringResource(StringKeyDosha.VARGOTTAMA_TITLE)
+        TabItem(title = stringResource(StringKeyDosha.SHADBALA_OVERVIEW)),
+        TabItem(title = stringResource(StringKeyUIExtra.SHO_TAB_PLANETS)),
+        TabItem(title = stringResource(StringKeyDosha.VIMSOPAKA_BALA)),
+        TabItem(title = stringResource(StringKeyDosha.VARGOTTAMA_TITLE))
     )
 
-    // Calculate Shodashvarga
-    LaunchedEffect(chart) {
+    // The old screen swallowed the exception in an empty catch block and left
+    // the user staring at a bare red line with no way to try again.
+    LaunchedEffect(chart, attempt) {
         isCalculating = true
-        try {
-            shodashvargaAnalysis = withContext(Dispatchers.Default) {
-                ShodashvargaCalculator.analyzeShodashvarga(chart)
-            }
-        } catch (e: Exception) {
-            // Handle error silently, analysis will be null
+        failure = null
+        analysis = null
+        val computed = withContext(Dispatchers.Default) {
+            runCatching { ShodashvargaCalculator.analyzeShodashvarga(chart) }
         }
+        computed
+            .onSuccess { analysis = it }
+            .onFailure { failure = it.message ?: errorString }
         isCalculating = false
     }
 
     if (showInfoDialog) {
-        ShodashvargaInfoDialog(onDismiss = { showInfoDialog = false })
+        ShoInfoDialog(language = language, onDismiss = { showInfoDialog = false })
     }
 
     Scaffold(
@@ -126,7 +185,7 @@ fun ShodashvargaScreen(
                 actions = {
                     IconButton(onClick = { showInfoDialog = true }) {
                         Icon(
-                            Icons.Outlined.Info,
+                            imageVector = Icons.Outlined.Info,
                             contentDescription = stringResource(StringKeyDosha.SHODASHVARGA_ABOUT),
                             tint = AppTheme.TextPrimary
                         )
@@ -135,1304 +194,952 @@ fun ShodashvargaScreen(
             )
         }
     ) { paddingValues ->
-        if (isCalculating) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
-                contentAlignment = Alignment.Center
-            ) {
-                CalculatingState(label = stringResource(StringKey.DASHA_CALCULATING))
-            }
-        } else if (shodashvargaAnalysis == null) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    stringResource(StringKeyDosha.SHODASHVARGA_CALCULATION_ERROR),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = AppTheme.ErrorColor
-                )
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .background(AppTheme.ScreenBackground),
-                contentPadding = PaddingValues(bottom = 32.dp)
-            ) {
-                // Tab selector
-                item {
-                    ShodashvargaTabSelector(
-                        tabs = tabs,
-                        selectedTab = selectedTab,
-                        onTabSelected = { selectedTab = it }
-                    )
-                }
-
-                // Tab content
-                when (selectedTab) {
-                    0 -> item {
-                        OverviewTab(
-                            analysis = shodashvargaAnalysis!!,
-                            language = language
-                        )
-                    }
-                    1 -> item {
-                        PlanetStrengthsTab(
-                            analysis = shodashvargaAnalysis!!,
-                            selectedPlanet = selectedPlanet,
-                            onSelectPlanet = { selectedPlanet = if (selectedPlanet == it) null else it },
-                            language = language
-                        )
-                    }
-                    2 -> item {
-                        VimsopakaTab(
-                            analysis = shodashvargaAnalysis!!,
-                            language = language
-                        )
-                    }
-                    3 -> item {
-                        VargottamaTab(
-                            analysis = shodashvargaAnalysis!!,
-                            language = language
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-// ============================================
-// TAB SELECTOR
-// ============================================
-
-@Composable
-private fun ShodashvargaTabSelector(
-    tabs: List<String>,
-    selectedTab: Int,
-    onTabSelected: (Int) -> Unit
-) {
-    val tabItems = tabs.map { TabItem(title = it, accentColor = AppTheme.AccentPrimary) }
-
-    ModernPillTabRow(
-        tabs = tabItems,
-        selectedIndex = selectedTab,
-        onTabSelected = onTabSelected,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-    )
-}
-
-// ============================================
-// OVERVIEW TAB
-// ============================================
-
-@Composable
-private fun OverviewTab(
-    analysis: ShodashvargaAnalysis,
-    language: Language
-) {
-    val averageStrength = analysis.overallAssessment.averageStrength
-    val overallProgress by animateFloatAsState(
-        targetValue = (averageStrength / 16.0).coerceIn(0.0, 1.0).toFloat(),
-        animationSpec = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
-        label = "overall_progress"
-    )
-
-    Column(modifier = Modifier.padding(16.dp)) {
-        // Overall Strength Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
         ) {
-            Column(
-                modifier = Modifier.padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    stringResource(StringKeyDosha.AVERAGE_STRENGTH),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
+            val current = analysis
+            when {
+                isCalculating -> CalculatingState(
+                    label = stringResource(StringKey.DASHA_CALCULATING)
                 )
 
-                Spacer(modifier = Modifier.height(20.dp))
+                failure != null -> ShoErrorBlock(
+                    message = failure ?: errorString,
+                    onRetry = { attempt += 1 }
+                )
 
-                Box(
-                    modifier = Modifier.size(160.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(
-                        progress = { 1f },
+                current == null -> ShoErrorBlock(
+                    message = errorString,
+                    onRetry = { attempt += 1 }
+                )
+
+                else -> {
+                    ModernPillTabRow(
+                        tabs = tabs,
+                        selectedIndex = selectedTab,
+                        onTabSelected = { selectedTab = it },
+                        modifier = Modifier.padding(vertical = ScreenSpacing.ScreenTop)
+                    )
+
+                    LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        strokeWidth = 14.dp,
-                        color = AppTheme.ChipBackground,
-                        strokeCap = StrokeCap.Round
-                    )
-                    CircularProgressIndicator(
-                        progress = { overallProgress },
-                        modifier = Modifier.fillMaxSize(),
-                        strokeWidth = 14.dp,
-                        color = getStrengthColorFromBala(averageStrength),
-                        strokeCap = StrokeCap.Round
-                    )
-
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = String.format("%.1f", averageStrength),
-                            style = MaterialTheme.typography.displaySmall,
-                            fontWeight = FontWeight.Bold,
-                            color = AppTheme.TextPrimary
-                        )
-                        Text(
-                            text = "/16",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.TextMuted
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                // Strength distribution
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    val excellent = analysis.overallAssessment.strengthDistribution.count { it.value == StrengthGrade.EXCELLENT }
-                    val good = analysis.overallAssessment.strengthDistribution.count { it.value == StrengthGrade.GOOD }
-                    val weak = analysis.overallAssessment.strengthDistribution.count {
-                        it.value == StrengthGrade.WEAK || it.value == StrengthGrade.VERY_WEAK
-                    }
-
-                    StrengthCountBadge(
-                        label = stringResource(StringKeyDosha.STRENGTH_EXCELLENT),
-                        count = excellent,
-                        color = AppTheme.SuccessColor
-                    )
-                    StrengthCountBadge(
-                        label = stringResource(StringKeyDosha.STRENGTH_GOOD),
-                        count = good,
-                        color = AppTheme.AccentPrimary
-                    )
-                    StrengthCountBadge(
-                        label = stringResource(StringKeyDosha.STRENGTH_WEAK),
-                        count = weak,
-                        color = AppTheme.WarningColor
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Strongest and Weakest Planet
-        Row(modifier = Modifier.fillMaxWidth()) {
-            analysis.overallAssessment.strongestPlanet?.let { strongest ->
-                StrongestWeakestCard(
-                    title = stringResource(StringKeyDosha.STRONGEST_PLANET),
-                    planet = strongest,
-                    strength = analysis.planetStrengths[strongest],
-                    isStrong = true,
-                    modifier = Modifier.weight(1f),
-                    language = language
-                )
-            }
-            Spacer(modifier = Modifier.width(12.dp))
-            analysis.overallAssessment.weakestPlanet?.let { weakest ->
-                StrongestWeakestCard(
-                    title = stringResource(StringKeyDosha.WEAKEST_PLANET),
-                    planet = weakest,
-                    strength = analysis.planetStrengths[weakest],
-                    isStrong = false,
-                    modifier = Modifier.weight(1f),
-                    language = language
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Key Insights
-        if (analysis.overallAssessment.keyInsights.isNotEmpty()) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = AppTheme.CardElevated),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Outlined.Lightbulb,
-                            contentDescription = null,
-                            tint = AppTheme.AccentGold,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            stringResource(StringKeyDosha.KEY_INSIGHTS),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    analysis.overallAssessment.keyInsights.forEach { insight ->
-                        Row(modifier = Modifier.padding(vertical = 4.dp)) {
-                            Text(
-                                "\u2022",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = AppTheme.AccentPrimary,
-                                modifier = Modifier.padding(end = 8.dp)
+                        contentPadding = screenContentPadding(top = ScreenSpacing.HairGap),
+                        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
+                    ) {
+                        when (selectedTab) {
+                            0 -> shoOverviewTab(current, language)
+                            1 -> shoPlanetsTab(
+                                analysis = current,
+                                selectedPlanet = selectedPlanet,
+                                onSelectPlanet = { planet ->
+                                    selectedPlanet = if (selectedPlanet == planet.name) null else planet.name
+                                },
+                                language = language
                             )
-                            Text(
-                                insight,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = AppTheme.TextSecondary,
-                                modifier = Modifier.weight(1f)
+                            2 -> shoVimsopakaTab(current, language)
+                            else -> shoVargottamaTab(current, language)
+                        }
+
+                        item(key = "reference") {
+                            KitNote(
+                                text = stringResource(StringKeyUIExtra.SHO_REFERENCE),
+                                icon = Icons.Outlined.MenuBook
                             )
                         }
                     }
                 }
             }
         }
+    }
+}
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Planet Summary List
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
+/**
+ * Full-height failure state. The screen previously had no retry path at all:
+ * a single failed calculation left the tab bar hidden for the whole session.
+ */
+@Composable
+private fun ShoErrorBlock(message: String, onRetry: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 36.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Insights,
+            contentDescription = null,
+            tint = AppTheme.TextMuted,
+            modifier = Modifier.size(48.dp)
+        )
+        Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
+        Text(
+            text = stringResource(StringKey.ERROR_SOMETHING_WRONG),
+            fontFamily = CormorantGaramondFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = NeoVedicFontSizes.S24,
+            lineHeight = NeoVedicFontSizes.S30,
+            color = AppTheme.TextPrimary,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
+        Text(
+            text = message,
+            fontFamily = SpaceGroteskFamily,
+            fontSize = NeoVedicFontSizes.S15,
+            lineHeight = NeoVedicFontSizes.S22,
+            color = AppTheme.TextSecondary,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
+        Button(
+            onClick = onRetry,
+            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+            colors = ButtonDefaults.buttonColors(containerColor = AppTheme.AccentPrimary),
+            modifier = Modifier.heightIn(min = 52.dp)
         ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    stringResource(StringKeyDosha.SHODASHVARGA_BALA),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                analysis.planetStrengths.entries
-                    .sortedByDescending { it.value.shodashvargaBala }
-                    .forEach { (planet, strength) ->
-                        PlanetStrengthRow(
-                            planet = planet,
-                            strength = strength,
-                            language = language
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
-            }
+            Text(
+                text = stringResource(StringKey.BTN_RETRY),
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = NeoVedicFontSizes.S14,
+                color = AppTheme.ButtonText
+            )
         }
     }
 }
 
+// ---------------------------------------------------------------------------
+// Shared vocabulary
+// ---------------------------------------------------------------------------
+
+/**
+ * A card with an icon badge, a freely-wrapping title and an optional verdict
+ * line underneath it. Replaces the `Card` + hand-built `Row` that the old
+ * screen repeated fourteen times, each with its own padding and border.
+ */
 @Composable
-private fun StrengthCountBadge(
+private fun ShoCard(
+    title: String,
+    icon: ImageVector,
+    tint: Color,
+    meta: String? = null,
+    status: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    KitCard {
+        KitCardHeader(
+            title = title,
+            meta = meta,
+            badge = { KitIconBadge(icon = icon, color = tint) },
+            status = status
+        )
+        content()
+    }
+}
+
+/**
+ * Label and value on one line, bar underneath.
+ *
+ * The old screen put its numbers inside the graphic — a 160dp ring, a 60dp-wide
+ * column, a proportional bar segment. A number set inside a fixed shape has
+ * nowhere to grow when the system font scale rises or when Devanagari digits
+ * replace Latin ones. Here the number is ordinary text with its own column, so
+ * it wraps or ellipsises never — it simply takes the width it needs.
+ */
+@Composable
+private fun ShoMeterRow(
     label: String,
-    count: Int,
+    valueText: String,
+    fraction: Float,
     color: Color
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(color.copy(alpha = 0.15f)),
-            contentAlignment = Alignment.Center
+    Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top
         ) {
             Text(
-                count.toString(),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = color
+                text = label,
+                fontFamily = SpaceGroteskFamily,
+                fontSize = NeoVedicFontSizes.S13,
+                lineHeight = NeoVedicFontSizes.S18,
+                color = AppTheme.TextMuted,
+                modifier = Modifier.weight(1f)
+            )
+            Spacer(modifier = Modifier.width(ScreenSpacing.RowGap))
+            Text(
+                text = valueText,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = NeoVedicFontSizes.S13,
+                lineHeight = NeoVedicFontSizes.S18,
+                color = color,
+                textAlign = TextAlign.End
             )
         }
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            label,
-            style = MaterialTheme.typography.labelSmall,
-            color = AppTheme.TextMuted
+        KitMeter(fraction = fraction.coerceIn(0f, 1f), color = color)
+    }
+}
+
+
+
+private fun LazyListScope.shoSection(
+    key: String,
+    titleKey: StringKeyInterface,
+    count: Int? = null
+) {
+    item(key = key) {
+        SectionLabel(
+            title = stringResource(titleKey),
+            count = count,
+            modifier = Modifier.padding(top = ScreenSpacing.TightGap)
         )
     }
 }
 
+// ---------------------------------------------------------------------------
+// Number and label formatting
+// ---------------------------------------------------------------------------
+
+/**
+ * "8.42 / 16", in Devanagari digits when the app is in Nepali.
+ *
+ * Every score on the old screen went through `String.format("%.2f", …)`, so a
+ * Nepali reader saw Nepali labels wrapped around Latin numerals.
+ */
 @Composable
-private fun StrongestWeakestCard(
-    title: String,
+private fun shoScore(value: Double, max: Int): String =
+    value.localized(precision = 2) + " / " + max.localized()
+
+@Composable
+private fun shoGradeName(grade: StrengthGrade): String = stringResource(
+    when (grade) {
+        StrengthGrade.EXCELLENT -> StringKeyDosha.STRENGTH_EXCELLENT
+        StrengthGrade.GOOD -> StringKeyDosha.STRENGTH_GOOD
+        StrengthGrade.AVERAGE -> StringKeyDosha.STRENGTH_AVERAGE
+        StrengthGrade.WEAK -> StringKeyDosha.STRENGTH_WEAK
+        StrengthGrade.VERY_WEAK -> StringKeyDosha.STRENGTH_VERY_WEAK
+    }
+)
+
+@Composable
+private fun shoGradeColor(grade: StrengthGrade): Color = when (grade) {
+    StrengthGrade.EXCELLENT -> AppTheme.SuccessColor
+    StrengthGrade.GOOD -> com.jyotish.sakha.ui.theme.SuccessDark
+    StrengthGrade.AVERAGE -> AppTheme.AccentPrimary
+    StrengthGrade.WEAK -> AppTheme.WarningColor
+    StrengthGrade.VERY_WEAK -> AppTheme.ErrorColor
+}
+
+@Composable
+private fun shoBalaColor(bala: Double): Color = when {
+    bala >= 15.0 -> AppTheme.SuccessColor
+    bala >= 12.0 -> com.jyotish.sakha.ui.theme.SuccessDark
+    bala >= 9.0 -> AppTheme.AccentPrimary
+    bala >= 6.0 -> AppTheme.WarningColor
+    else -> AppTheme.ErrorColor
+}
+
+@Composable
+private fun shoDignityName(dignity: VargaDignity): String = stringResource(
+    when (dignity) {
+        VargaDignity.EXALTED -> StringKeyDosha.DIGNITY_EXALTED
+        VargaDignity.MOOLATRIKONA -> StringKeyDosha.DIGNITY_MOOLATRIKONA
+        VargaDignity.OWN_SIGN -> StringKeyDosha.DIGNITY_OWN_SIGN
+        VargaDignity.GREAT_FRIEND -> StringKeyDosha.DIGNITY_GREAT_FRIEND
+        VargaDignity.FRIEND -> StringKeyDosha.DIGNITY_FRIEND
+        VargaDignity.NEUTRAL -> StringKeyDosha.DIGNITY_NEUTRAL
+        VargaDignity.ENEMY -> StringKeyDosha.DIGNITY_ENEMY
+        VargaDignity.GREAT_ENEMY -> StringKeyDosha.DIGNITY_GREAT_ENEMY
+        VargaDignity.DEBILITATED -> StringKeyDosha.DIGNITY_DEBILITATED
+    }
+)
+
+@Composable
+private fun shoDignityColor(dignity: VargaDignity): Color = when (dignity) {
+    VargaDignity.EXALTED -> AppTheme.SuccessColor
+    VargaDignity.MOOLATRIKONA -> com.jyotish.sakha.ui.theme.SuccessDark
+    VargaDignity.OWN_SIGN -> AppTheme.AccentPrimary
+    VargaDignity.GREAT_FRIEND -> com.jyotish.sakha.ui.theme.SuccessDark
+    VargaDignity.FRIEND -> com.jyotish.sakha.ui.theme.SuccessDark
+    VargaDignity.NEUTRAL -> AppTheme.TextMuted
+    VargaDignity.ENEMY -> AppTheme.WarningColor
+    VargaDignity.GREAT_ENEMY -> com.jyotish.sakha.ui.theme.WarningDark
+    VargaDignity.DEBILITATED -> AppTheme.ErrorColor
+}
+
+/**
+ * "D9", used as the badge on a varga card.
+ *
+ * The old screen printed `vargaType.name` — the raw enum constant, so the table
+ * read "D9_NAVAMSA", "D60_SHASHTIAMSHA" in a 60dp-wide column. The division
+ * number is the badge; the localized name is the card title.
+ */
+@Composable
+private fun shoDivisionBadge(vargaType: VargaType): String = "D" + vargaType.division.localized()
+
+// ---------------------------------------------------------------------------
+// Overview
+// ---------------------------------------------------------------------------
+
+/** The grade bands the calculator itself uses, applied to an averaged score. */
+private fun shoGradeForBala(bala: Double): StrengthGrade = when {
+    bala >= StrengthGrade.EXCELLENT.minPoints -> StrengthGrade.EXCELLENT
+    bala >= StrengthGrade.GOOD.minPoints -> StrengthGrade.GOOD
+    bala >= StrengthGrade.AVERAGE.minPoints -> StrengthGrade.AVERAGE
+    bala >= StrengthGrade.WEAK.minPoints -> StrengthGrade.WEAK
+    else -> StrengthGrade.VERY_WEAK
+}
+
+/**
+ * One planet, one score, one verdict — the unit the ranking list and the
+ * strongest/weakest pair are both built from.
+ *
+ * The old screen laid the strongest and weakest planets out as two
+ * `Modifier.weight(1f)` cards in a `Row`. Because a Nepali planet name is
+ * longer than its English counterpart, and because "Strongest Planet" wraps to
+ * two lines in a half-width card while "Weakest Planet" does not, the pair grew
+ * to different heights and the border of the shorter one stopped short. Each is
+ * now full width.
+ */
+@Composable
+private fun ShoPlanetScoreCard(
     planet: Planet,
     strength: PlanetShodashvargaStrength?,
-    isStrong: Boolean,
-    modifier: Modifier = Modifier,
-    language: Language
+    language: Language,
+    meta: String? = null
 ) {
-    val accentColor = if (isStrong) AppTheme.SuccessColor else AppTheme.WarningColor
-
-    Card(
-        modifier = modifier,
-        colors = CardDefaults.cardColors(
-            containerColor = accentColor.copy(alpha = 0.08f)
-        ),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                title,
-                style = MaterialTheme.typography.labelMedium,
-                color = AppTheme.TextMuted,
-                textAlign = TextAlign.Center
+    val bala = strength?.shodashvargaBala ?: 0.0
+    val tone = shoBalaColor(bala)
+    val verdict: (@Composable () -> Unit)? = if (strength != null) {
+        {
+            StatusLine(
+                label = shoGradeName(strength.strengthGrade),
+                color = shoGradeColor(strength.strengthGrade)
             )
+        }
+    } else {
+        null
+    }
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Box(
-                modifier = Modifier
-                    .size(50.dp)
-                    .clip(CircleShape)
-                    .background(accentColor.copy(alpha = 0.15f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    planet.localizedAbbr(),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = accentColor
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                planet.getLocalizedName(language),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
+    KitCard {
+        KitCardHeader(
+            title = planet.getLocalizedName(language),
+            meta = meta,
+            badge = { KitBadge(text = planet.localizedAbbr(), color = tone) },
+            status = verdict
+        )
+        if (strength != null) {
+            ShoMeterRow(
+                label = stringResource(StringKeyDosha.SHODASHVARGA_BALA),
+                valueText = shoScore(bala, 16),
+                fraction = (bala / 16.0).toFloat(),
+                color = tone
             )
-
-            strength?.let {
-                Text(
-                    String.format("%.2f/16", it.shodashvargaBala),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = accentColor
+            if (strength.vargottamaCount > 0) {
+                KitNote(
+                    text = stringResource(
+                        StringKeyUIExtra.SHO_VARGOTTAMA_IN_CHARTS,
+                        strength.vargottamaCount.localized()
+                    ),
+                    icon = Icons.Filled.Star,
+                    tone = AppTheme.AccentGold
                 )
             }
         }
     }
 }
 
-@Composable
-private fun PlanetStrengthRow(
-    planet: Planet,
-    strength: PlanetShodashvargaStrength,
+private fun LazyListScope.shoOverviewTab(
+    analysis: ShodashvargaAnalysis,
     language: Language
 ) {
-    val progress by animateFloatAsState(
-        targetValue = (strength.shodashvargaBala / 16.0).coerceIn(0.0, 1.0).toFloat(),
-        animationSpec = tween(800),
-        label = "progress"
-    )
+    val assessment = analysis.overallAssessment
+    val average = assessment.averageStrength
+    val ranked = analysis.planetStrengths.entries.sortedByDescending { it.value.shodashvargaBala }
+    val total = assessment.strengthDistribution.size.coerceAtLeast(1)
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(32.dp)
-                .clip(CircleShape)
-                .background(AppTheme.getPlanetColor(planet).copy(alpha = 0.15f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                planet.localizedAbbr(),
-                style = MaterialTheme.typography.bodyMedium,
-                color = AppTheme.getPlanetColor(planet)
-            )
-        }
-
-        Spacer(modifier = Modifier.width(10.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(planet.getLocalizedName(language), modifier = Modifier.weight(1f, fill = false),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Medium,
-                    color = AppTheme.TextPrimary
-                )
-                Text(
-                    String.format("%.2f/16", strength.shodashvargaBala),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = getStrengthColorFromBala(strength.shodashvargaBala)
+    item(key = "overall") {
+        val tone = shoBalaColor(average)
+        ShoCard(
+            title = stringResource(StringKeyUIExtra.SHO_OVERALL_STRENGTH),
+            icon = Icons.Outlined.Insights,
+            tint = tone,
+            meta = stringResource(StringKeyDosha.SHODASHVARGA_SUBTITLE),
+            status = {
+                StatusLine(
+                    label = shoGradeName(shoGradeForBala(average)),
+                    color = tone
                 )
             }
-            Spacer(modifier = Modifier.height(4.dp))
-            LinearProgressIndicator(
-                progress = { progress },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)),
-                color = getStrengthColorFromBala(strength.shodashvargaBala),
-                trackColor = AppTheme.ChipBackground
+        ) {
+            ShoMeterRow(
+                label = stringResource(StringKeyDosha.AVERAGE_STRENGTH),
+                valueText = shoScore(average, 16),
+                fraction = (average / 16.0).toFloat(),
+                color = tone
+            )
+            KitNote(text = stringResource(StringKeyUIExtra.SHO_ALL_SIXTEEN))
+        }
+    }
+
+    // The old distribution row showed three badges and dropped Average
+    // entirely, folding Weak and Very Weak together. All five bands are here.
+    shoSection(key = "sec_distribution", titleKey = StringKeyUIExtra.SHO_DISTRIBUTION)
+
+    item(key = "distribution") {
+        KitCard {
+            StrengthGrade.entries.forEach { grade ->
+                val count = assessment.strengthDistribution.count { it.value == grade }
+                ShoMeterRow(
+                    label = shoGradeName(grade),
+                    valueText = count.localized(),
+                    fraction = count.toFloat() / total.toFloat(),
+                    color = shoGradeColor(grade)
+                )
+            }
+        }
+    }
+
+    val strongest = assessment.strongestPlanet
+    val weakest = assessment.weakestPlanet
+    if (strongest != null || weakest != null) {
+        shoSection(key = "sec_extremes", titleKey = StringKeyUIExtra.SHO_STRENGTH_SUMMARY)
+    }
+
+    if (strongest != null) {
+        item(key = "strongest") {
+            ShoPlanetScoreCard(
+                planet = strongest,
+                strength = analysis.planetStrengths[strongest],
+                language = language,
+                meta = stringResource(StringKeyDosha.STRONGEST_PLANET)
             )
         }
+    }
 
-        Spacer(modifier = Modifier.width(8.dp))
+    if (weakest != null) {
+        item(key = "weakest") {
+            ShoPlanetScoreCard(
+                planet = weakest,
+                strength = analysis.planetStrengths[weakest],
+                language = language,
+                meta = stringResource(StringKeyDosha.WEAKEST_PLANET)
+            )
+        }
+    }
 
-        Icon(
-            getStrengthIcon(strength.strengthGrade),
-            contentDescription = null,
-            tint = getStrengthGradeColor(strength.strengthGrade),
-            modifier = Modifier.size(18.dp)
+    if (assessment.keyInsights.isNotEmpty()) {
+        item(key = "insights") {
+            ShoCard(
+                title = stringResource(StringKeyDosha.KEY_INSIGHTS),
+                icon = Icons.Outlined.Lightbulb,
+                tint = AppTheme.AccentGold
+            ) {
+                assessment.keyInsights.forEach { insight ->
+                    KitBullet(text = insight)
+                }
+            }
+        }
+    }
+
+    // Never rendered before: the calculator produced these and the screen
+    // dropped them on the floor.
+    if (assessment.recommendations.isNotEmpty()) {
+        item(key = "recommendations") {
+            ShoCard(
+                title = stringResource(StringKeyDosha.SCREEN_RECOMMENDATIONS),
+                icon = Icons.Outlined.TipsAndUpdates,
+                tint = AppTheme.AccentTeal
+            ) {
+                assessment.recommendations.forEach { line ->
+                    KitBullet(text = line)
+                }
+            }
+        }
+    }
+
+    shoSection(
+        key = "sec_ranking",
+        titleKey = StringKeyUIExtra.SHO_PLANET_RANKING,
+        count = ranked.size
+    )
+
+    items(
+        count = ranked.size,
+        key = { index -> "rank_" + ranked[index].key.name }
+    ) { index ->
+        val entry = ranked[index]
+        ShoPlanetScoreCard(
+            planet = entry.key,
+            strength = entry.value,
+            language = language
         )
     }
 }
 
-// ============================================
-// PLANET STRENGTHS TAB
-// ============================================
+// ---------------------------------------------------------------------------
+// Planets — the sixteen divisional positions of one planet
+// ---------------------------------------------------------------------------
 
+/**
+ * The planet picker.
+ *
+ * It used to be a `LazyRow` nested inside the vertical `LazyColumn`. A lazy row
+ * inside a lazy column measures with unbounded width, which meant the row
+ * silently kept all nine chips composed and the last two sat off-screen with no
+ * indication they existed. A `ChipFlowRow` wraps instead, so every planet is
+ * visible without horizontal scrolling.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PlanetStrengthsTab(
-    analysis: ShodashvargaAnalysis,
-    selectedPlanet: Planet?,
-    onSelectPlanet: (Planet) -> Unit,
+private fun ShoPlanetChips(
+    planets: List<Planet>,
+    selected: Planet?,
+    onSelect: (Planet) -> Unit,
     language: Language
 ) {
-    Column(modifier = Modifier.padding(16.dp)) {
-        // Planet selector chips
-        LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(analysis.planetStrengths.keys.toList()) { planet ->
-                val isSelected = selectedPlanet == planet
-                val strength = analysis.planetStrengths[planet]
-
-                com.jyotish.sakha.ui.components.common.NeoVedicChoicePill(
-                    selected = isSelected,
-                    onClick = { onSelectPlanet(planet) },
-                                    label = {
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Text(planet.localizedAbbr())
-                                            Spacer(modifier = Modifier.width(4.dp))
-                                            Text(planet.getLocalizedName(language))
-                                        }
-                                    },
-                    
-                    leadingIcon = if (isSelected) {
-                        {
-                            Icon(
-                                getStrengthIcon(strength?.strengthGrade ?: StrengthGrade.AVERAGE),
-                                contentDescription = null,
-                                tint = getStrengthGradeColor(strength?.strengthGrade ?: StrengthGrade.AVERAGE),
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    } else null,
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = AppTheme.getPlanetColor(planet).copy(alpha = 0.15f),
-                        selectedLabelColor = AppTheme.getPlanetColor(planet),
+    Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+        KitFieldLabel(text = stringResource(StringKeyUIExtra.SHO_SELECT_PLANET))
+        ChipFlowRow {
+            planets.forEach { planet ->
+                val tone = AppTheme.getPlanetColor(planet)
+                NeoVedicChoicePill(
+                    selected = selected == planet,
+                    onClick = { onSelect(planet) },
+                    label = {
+                        Text(
+                            text = planet.getLocalizedName(language),
+                            fontFamily = SpaceGroteskFamily,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = NeoVedicFontSizes.S13
+                        )
+                    },
+                    colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = tone.copy(alpha = 0.16f),
+                        selectedLabelColor = tone,
                         containerColor = AppTheme.ChipBackground,
                         labelColor = AppTheme.TextSecondary
                     )
                 )
             }
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Planet details
-        val strength = if (selectedPlanet != null) {
-            analysis.planetStrengths[selectedPlanet]
-        } else {
-            analysis.planetStrengths.entries.maxByOrNull { it.value.shodashvargaBala }?.value
-        }
-
-        strength?.let {
-            PlanetDetailCard(strength = it, language = language)
-        }
     }
 }
 
+/**
+ * One divisional chart's verdict for the selected planet.
+ *
+ * The row this replaces crammed the raw enum name into a 60dp column, the sign
+ * into a weighted column and the dignity into a `softWrap = false` chip on the
+ * same line — so "Moolatrikona" in English, and every dignity in Nepali, either
+ * ran past its own chip or pushed the sign into an ellipsis. Each value now has
+ * its own row and wraps freely. The division number and life domain, which the
+ * table never showed, are the badge and the subtitle.
+ */
 @Composable
-private fun PlanetDetailCard(
-    strength: PlanetShodashvargaStrength,
-    language: Language
-) {
-    val planet = strength.planet
-    val accentColor = AppTheme.getPlanetColor(planet)
-
-    Column {
-        // Header Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = accentColor.copy(alpha = 0.08f)
-            ),
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-        ) {
-            Column(
-                modifier = Modifier.padding(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f, fill = false)) {
-                        Text(
-                            planet.getLocalizedName(language),
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = AppTheme.TextPrimary
-                        )
-                        Text(
-                            stringResource(StringKeyDosha.SHODASHVARGA_SUBTITLE),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.TextMuted
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .size(60.dp)
-                            .clip(CircleShape)
-                            .background(accentColor.copy(alpha = 0.15f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            planet.localizedAbbr(),
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = accentColor
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                // Strength summary
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    StrengthMetric(
-                        label = stringResource(StringKeyDosha.SHADVARGA_BALA),
-                        value = strength.shadvargaBala,
-                        maxValue = 6.0,
-                        modifier = Modifier.weight(1f)
-                    )
-                    VerticalDivider(
-                        modifier = Modifier.height(50.dp),
-                        color = AppTheme.BorderColor
-                    )
-                    StrengthMetric(
-                        label = stringResource(StringKeyDosha.DASHAVARGA_BALA),
-                        value = strength.dashavargaBala,
-                        maxValue = 10.0,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                
-                Spacer(modifier = Modifier.height(16.dp))
-                HorizontalDivider(color = AppTheme.BorderColor.copy(alpha = 0.5f))
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    StrengthMetric(
-                        label = stringResource(StringKeyDosha.SHODASHVARGA_BALA),
-                        value = strength.shodashvargaBala,
-                        maxValue = 16.0,
-                        isPrimary = true
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // Strength grade chip
-                Surface(
-                    color = getStrengthGradeColor(strength.strengthGrade).copy(alpha = 0.15f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                    border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.ThinBorderWidth, getStrengthGradeColor(strength.strengthGrade).copy(alpha = 0.3f))
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            getStrengthIcon(strength.strengthGrade),
-                            contentDescription = null,
-                            tint = getStrengthGradeColor(strength.strengthGrade),
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            getLocalizedStrengthGrade(strength.strengthGrade, language),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = getStrengthGradeColor(strength.strengthGrade)
-                        )
-                    }
-                }
-
-                if (strength.vargottamaCount > 0) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Surface(
-                        color = AppTheme.AccentGold.copy(alpha = 0.15f),
-                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.ThinBorderWidth, AppTheme.AccentGold.copy(alpha = 0.3f))
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                Icons.Filled.Star,
-                                contentDescription = null,
-                                tint = AppTheme.AccentGold,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                String.format(stringResource(StringKeyDosha.SHODASHVARGA_VARGOTTAMA_COUNT_FMT), strength.vargottamaCount),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = AppTheme.AccentGold
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Varga Positions Table
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    stringResource(StringKeyDosha.VARGA_POSITIONS),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                VargaType.entries.forEach { vargaType ->
-                    val position = strength.vargaPositions[vargaType]
-                    position?.let {
-                        VargaPositionRow(
-                            vargaType = vargaType,
-                            position = it,
-                            language = language
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Interpretation Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = AppTheme.CardElevated),
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Outlined.Description,
-                        contentDescription = null,
-                        tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        stringResource(StringKeyDosha.SHADBALA_INTERPRETATION),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.TextPrimary
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    strength.interpretation,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = AppTheme.TextSecondary,
-                    lineHeight = 20.sp
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun StrengthMetric(
-    label: String,
-    value: Double,
-    maxValue: Double,
-    isPrimary: Boolean = false,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-    ) {
-        Text(
-            String.format("%.2f", value),
-            style = if (isPrimary) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = if (isPrimary) AppTheme.AccentPrimary else AppTheme.TextPrimary
-        )
-        Text(
-            "/${"%.0f".format(maxValue)}",
-            style = MaterialTheme.typography.labelSmall,
-            color = AppTheme.TextMuted
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            label,
-            style = MaterialTheme.typography.labelSmall,
-            color = AppTheme.TextMuted,
-            textAlign = TextAlign.Center
-        )
-    }
-}
-
-@Composable
-private fun VargaPositionRow(
+private fun ShoVargaCard(
     vargaType: VargaType,
     position: ShodashvargaCalculator.VargaPosition,
     language: Language
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                if (position.isVargottama) AppTheme.AccentGold.copy(alpha = 0.05f)
-                else Color.Transparent,
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-            )
-            .padding(8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                vargaType.name,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.Medium,
-                color = AppTheme.TextPrimary,
-                modifier = Modifier.width(60.dp)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                position.sign.getLocalizedName(language),
-                style = MaterialTheme.typography.bodySmall,
-                color = AppTheme.TextSecondary,
-                modifier = Modifier.weight(1f)
+    val tone = shoDignityColor(position.dignity)
+    val vargottama: (@Composable () -> Unit)? = if (position.isVargottama) {
+        {
+            StatusLine(
+                label = stringResource(StringKeyUIExtra.SHO_VARGOTTAMA_FLAG),
+                color = AppTheme.AccentGold
             )
         }
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Surface(
-                color = getDignityColor(position.dignity).copy(alpha = 0.15f),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.ThinBorderWidth, getDignityColor(position.dignity).copy(alpha = 0.3f))
-            ) {
-                Text(
-                    getLocalizedDignity(position.dignity, language),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = getDignityColor(position.dignity),
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    maxLines = 1,
-                    softWrap = false
-                )
-            }
-
-            if (position.isVargottama) {
-                Spacer(modifier = Modifier.width(4.dp))
-                Icon(
-                    Icons.Filled.Star,
-                    contentDescription = "Vargottama",
-                    tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
-        }
+    } else {
+        null
     }
-}
 
-// ============================================
-// VIMSOPAKA TAB
-// ============================================
-
-@Composable
-private fun VimsopakaTab(
-    analysis: ShodashvargaAnalysis,
-    language: Language
-) {
-    Column(modifier = Modifier.padding(16.dp)) {
-        // Info Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = AppTheme.CardElevated),
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Outlined.Info,
-                        contentDescription = null,
-                        tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        stringResource(StringKeyDosha.VIMSOPAKA_BALA),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.TextPrimary
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    stringResource(StringKeyDosha.VIMSOPAKA_DESC),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AppTheme.TextMuted,
-                    lineHeight = 18.sp
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Vimsopaka comparison for all planets
-        analysis.planetStrengths.entries
-            .sortedByDescending { it.value.vimsopakaBalaPara }
-            .forEach { (planet, strength) ->
-                VimsopakaCard(
-                    planet = planet,
-                    strength = strength,
-                    language = language
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-            }
-    }
-}
-
-@Composable
-private fun VimsopakaCard(
-    planet: Planet,
-    strength: PlanetShodashvargaStrength,
-    language: Language
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(AppTheme.getPlanetColor(planet).copy(alpha = 0.15f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            planet.localizedAbbr(),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = AppTheme.getPlanetColor(planet)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        planet.getLocalizedName(language),
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.TextPrimary
-                    )
-                }
-
-                Surface(
-                    color = getStrengthGradeColor(strength.strengthGrade).copy(alpha = 0.15f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                    border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.ThinBorderWidth, getStrengthGradeColor(strength.strengthGrade).copy(alpha = 0.3f))
-                ) {
-                    Text(
-                        getLocalizedStrengthGrade(strength.strengthGrade, language),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = getStrengthGradeColor(strength.strengthGrade),
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Three schemes
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                VimsopakaSchemeColumn(
-                    label = stringResource(StringKeyDosha.VIMSOPAKA_POORVA),
-                    value = strength.vimsopakaBalaPoorva,
-                    modifier = Modifier.weight(1f)
-                )
-                VimsopakaSchemeColumn(
-                    label = stringResource(StringKeyDosha.VIMSOPAKA_MADHYA),
-                    value = strength.vimsopakaBalaMadhya,
-                    modifier = Modifier.weight(1f)
-                )
-                VimsopakaSchemeColumn(
-                    label = stringResource(StringKeyDosha.VIMSOPAKA_PARA),
-                    value = strength.vimsopakaBalaPara,
-                    modifier = Modifier.weight(1f),
-                    isPrimary = true
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun VimsopakaSchemeColumn(
-    label: String,
-    value: Double,
-    modifier: Modifier = Modifier,
-    isPrimary: Boolean = false
-) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelSmall,
-            color = AppTheme.TextMuted
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            String.format("%.2f", value),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = if (isPrimary) FontWeight.Bold else FontWeight.SemiBold,
-            color = if (isPrimary) AppTheme.AccentPrimary else AppTheme.TextPrimary
-        )
-        Text(
-            "/20",
-            style = MaterialTheme.typography.labelSmall,
-            color = AppTheme.TextMuted
-        )
-
-        Spacer(modifier = Modifier.height(6.dp))
-
-        LinearProgressIndicator(
-            progress = { (value / 20.0).coerceIn(0.0, 1.0).toFloat() },
-            modifier = Modifier
-                .width(60.dp)
-                .height(4.dp)
-                .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)),
-            color = if (isPrimary) AppTheme.AccentPrimary else AppTheme.TextSecondary,
-            trackColor = AppTheme.ChipBackground
-        )
-    }
-}
-
-// ============================================
-// VARGOTTAMA TAB
-// ============================================
-
-@Composable
-private fun VargottamaTab(
-    analysis: ShodashvargaAnalysis,
-    language: Language
-) {
-    Column(modifier = Modifier.padding(16.dp)) {
-        // Info Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = AppTheme.CardElevated),
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Filled.Star,
-                        contentDescription = null,
-                        tint = AppTheme.AccentGold,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        stringResource(StringKeyDosha.VARGOTTAMA_TITLE),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.TextPrimary
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    stringResource(StringKeyDosha.VARGOTTAMA_DESC),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AppTheme.TextMuted,
-                    lineHeight = 18.sp
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        if (analysis.vargottamaPlanets.isEmpty()) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(40.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            Icons.Outlined.StarBorder,
-                            contentDescription = null,
-                            tint = AppTheme.TextMuted,
-                            modifier = Modifier.size(48.dp)
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            stringResource(StringKeyDosha.SHODASHVARGA_NO_VARGOTTAMA),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = AppTheme.TextMuted
-                        )
-                    }
-                }
-            }
+    KitCard(
+        border = if (position.isVargottama) {
+            AppTheme.AccentGold.copy(alpha = 0.4f)
         } else {
-            analysis.vargottamaPlanets.groupBy { it.planet }.forEach { (planet, vargottamas) ->
-                VargottamaPlanetCard(
-                    planet = planet,
-                    vargottamas = vargottamas,
-                    language = language
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-            }
+            AppTheme.BorderColor
         }
+    ) {
+        KitCardHeader(
+            title = vargaType.getLocalizedName(language),
+            meta = vargaType.getLocalizedDomain(language),
+            badge = { KitBadge(text = shoDivisionBadge(vargaType), color = tone) },
+            status = vargottama
+        )
+        KitDataRow(
+            label = stringResource(StringKeyUIExtra.SHO_SIGN),
+            value = position.sign.getLocalizedName(language)
+        )
+        KitDataRow(
+            label = stringResource(StringKeyUIExtra.SHO_DIGNITY),
+            value = shoDignityName(position.dignity),
+            valueColor = tone
+        )
+        ShoMeterRow(
+            label = stringResource(StringKeyUIExtra.SHO_DIGNITY_POINTS),
+            valueText = position.dignityPoints.localized(precision = 1) + " / " + (4).localized(),
+            fraction = (position.dignityPoints / 4.0).toFloat(),
+            color = tone
+        )
     }
 }
 
-@Composable
-private fun VargottamaPlanetCard(
-    planet: Planet,
-    vargottamas: List<ShodashvargaCalculator.VargottamaInfo>,
+private fun LazyListScope.shoPlanetsTab(
+    analysis: ShodashvargaAnalysis,
+    selectedPlanet: String?,
+    onSelectPlanet: (Planet) -> Unit,
     language: Language
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = AppTheme.AccentGold.copy(alpha = 0.08f)
-        ),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(AppTheme.getPlanetColor(planet).copy(alpha = 0.15f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        planet.localizedAbbr(),
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = AppTheme.getPlanetColor(planet)
-                    )
-                }
+    val planets = analysis.planetStrengths.keys.toList()
+    val resolved = planets.firstOrNull { it.name == selectedPlanet }
+        ?: analysis.planetStrengths.entries.maxByOrNull { it.value.shodashvargaBala }?.key
+    val strength = resolved?.let { analysis.planetStrengths[it] }
 
-                Spacer(modifier = Modifier.width(12.dp))
+    item(key = "planet_chips") {
+        ShoPlanetChips(
+            planets = planets,
+            selected = resolved,
+            onSelect = onSelectPlanet,
+            language = language
+        )
+    }
 
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        planet.getLocalizedName(language),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = AppTheme.TextPrimary
-                    )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Filled.Star,
-                            contentDescription = null,
-                            tint = AppTheme.AccentGold,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            String.format(stringResource(StringKeyDosha.SHODASHVARGA_VARGOTTAMA_COUNT_FMT), vargottamas.size),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.AccentGold
-                        )
-                    }
-                }
+    if (resolved == null || strength == null) {
+        item(key = "planet_none") {
+            KitCard {
+                KitNote(text = stringResource(StringKeyDosha.SHODASHVARGA_CALCULATION_ERROR))
             }
+        }
+        return
+    }
 
-            Spacer(modifier = Modifier.height(12.dp))
+    item(key = "planet_summary_" + resolved.name) {
+        val tone = shoBalaColor(strength.shodashvargaBala)
+        KitCard {
+            KitCardHeader(
+                title = resolved.getLocalizedName(language),
+                meta = stringResource(StringKeyDosha.SHODASHVARGA_SUBTITLE),
+                badge = { KitBadge(text = resolved.localizedAbbr(), color = tone) },
+                status = {
+                    StatusLine(
+                        label = shoGradeName(strength.strengthGrade),
+                        color = shoGradeColor(strength.strengthGrade)
+                    )
+                }
+            )
+            // Four cumulative scales, not the two the old header found room for.
+            // Saptavarga was computed on every recomposition and never drawn.
+            ShoMeterRow(
+                label = stringResource(StringKeyDosha.SHODASHVARGA_BALA),
+                valueText = shoScore(strength.shodashvargaBala, 16),
+                fraction = (strength.shodashvargaBala / 16.0).toFloat(),
+                color = tone
+            )
+            KitInnerDivider()
+            ShoMeterRow(
+                label = stringResource(StringKeyDosha.SHADVARGA_BALA),
+                valueText = shoScore(strength.shadvargaBala, 6),
+                fraction = (strength.shadvargaBala / 6.0).toFloat(),
+                color = AppTheme.TextSecondary
+            )
+            ShoMeterRow(
+                label = stringResource(StringKeyDosha.SAPTAVARGA_BALA),
+                valueText = shoScore(strength.saptavargaBala, 7),
+                fraction = (strength.saptavargaBala / 7.0).toFloat(),
+                color = AppTheme.TextSecondary
+            )
+            ShoMeterRow(
+                label = stringResource(StringKeyDosha.DASHAVARGA_BALA),
+                valueText = shoScore(strength.dashavargaBala, 10),
+                fraction = (strength.dashavargaBala / 10.0).toFloat(),
+                color = AppTheme.TextSecondary
+            )
+            if (strength.vargottamaCount > 0) {
+                KitNote(
+                    text = stringResource(
+                        StringKeyUIExtra.SHO_VARGOTTAMA_IN_CHARTS,
+                        strength.vargottamaCount.localized()
+                    ),
+                    icon = Icons.Filled.Star,
+                    tone = AppTheme.AccentGold
+                )
+            }
+        }
+    }
 
-            vargottamas.forEach { vargottama ->
-                Surface(
-                    color = AppTheme.CardBackground,
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor)
-                ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(vargottama.vargaType.name, modifier = Modifier.weight(1f, fill = false),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = AppTheme.TextPrimary
-                            )
-                            Text(
-                                vargottama.sign.getLocalizedName(language),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = AppTheme.AccentPrimary
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            vargottama.significance,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppTheme.TextMuted,
-                            lineHeight = 16.sp
-                        )
-                    }
+    if (strength.interpretation.isNotBlank()) {
+        item(key = "planet_reading_" + resolved.name) {
+            ShoCard(
+                title = stringResource(StringKeyDosha.SHADBALA_INTERPRETATION),
+                icon = Icons.Outlined.AutoAwesome,
+                tint = AppTheme.AccentPrimary
+            ) {
+                KitBody(text = strength.interpretation)
+            }
+        }
+    }
+
+    val positions = VargaType.entries.mapNotNull { vargaType ->
+        strength.vargaPositions[vargaType]?.let { vargaType to it }
+    }
+
+    shoSection(
+        key = "sec_vargas",
+        titleKey = StringKeyDosha.VARGA_POSITIONS,
+        count = positions.size
+    )
+
+    items(
+        count = positions.size,
+        key = { index -> "varga_" + resolved.name + "_" + positions[index].first.name }
+    ) { index ->
+        val (vargaType, position) = positions[index]
+        ShoVargaCard(
+            vargaType = vargaType,
+            position = position,
+            language = language
+        )
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Vimsopaka — the three classical weighting schemes
+// ---------------------------------------------------------------------------
+
+private fun LazyListScope.shoVimsopakaTab(
+    analysis: ShodashvargaAnalysis,
+    language: Language
+) {
+    val ranked = analysis.planetStrengths.entries.sortedByDescending { it.value.vimsopakaBalaPara }
+
+    item(key = "vimsopaka_intro") {
+        ShoCard(
+            title = stringResource(StringKeyDosha.VIMSOPAKA_BALA),
+            icon = Icons.Outlined.Shield,
+            tint = AppTheme.AccentPrimary
+        ) {
+            KitBody(text = stringResource(StringKeyDosha.VIMSOPAKA_DESC))
+        }
+    }
+
+    shoSection(
+        key = "sec_schemes",
+        titleKey = StringKeyUIExtra.SHO_SCHEMES,
+        count = ranked.size
+    )
+
+    items(
+        count = ranked.size,
+        key = { index -> "vim_" + ranked[index].key.name }
+    ) { index ->
+        val planet = ranked[index].key
+        val strength = ranked[index].value
+        val tone = AppTheme.getPlanetColor(planet)
+
+        KitCard {
+            KitCardHeader(
+                title = planet.getLocalizedName(language),
+                meta = stringResource(StringKeyDosha.VIMSOPAKA_BALA),
+                badge = { KitBadge(text = planet.localizedAbbr(), color = tone) },
+                status = {
+                    StatusLine(
+                        label = shoGradeName(strength.strengthGrade),
+                        color = shoGradeColor(strength.strengthGrade)
+                    )
                 }
-                if (vargottama != vargottamas.last()) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
+            )
+            // Three columns of `String.format("%.2f", …)` under a 60dp bar used
+            // to share one `SpaceBetween` row; "Madhya Scheme" wrapped to two
+            // lines in the middle column and shoved its number out of line with
+            // the other two. One labelled meter per scheme, stacked.
+            ShoMeterRow(
+                label = stringResource(StringKeyDosha.VIMSOPAKA_POORVA),
+                valueText = shoScore(strength.vimsopakaBalaPoorva, 20),
+                fraction = (strength.vimsopakaBalaPoorva / 20.0).toFloat(),
+                color = AppTheme.TextSecondary
+            )
+            ShoMeterRow(
+                label = stringResource(StringKeyDosha.VIMSOPAKA_MADHYA),
+                valueText = shoScore(strength.vimsopakaBalaMadhya, 20),
+                fraction = (strength.vimsopakaBalaMadhya / 20.0).toFloat(),
+                color = AppTheme.TextSecondary
+            )
+            ShoMeterRow(
+                label = stringResource(StringKeyDosha.VIMSOPAKA_PARA),
+                valueText = shoScore(strength.vimsopakaBalaPara, 20),
+                fraction = (strength.vimsopakaBalaPara / 20.0).toFloat(),
+                color = tone
+            )
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Vargottama
+// ---------------------------------------------------------------------------
+
+private fun LazyListScope.shoVargottamaTab(
+    analysis: ShodashvargaAnalysis,
+    language: Language
+) {
+    item(key = "vargottama_intro") {
+        ShoCard(
+            title = stringResource(StringKeyDosha.VARGOTTAMA_TITLE),
+            icon = Icons.Filled.Star,
+            tint = AppTheme.AccentGold
+        ) {
+            KitBody(text = stringResource(StringKeyDosha.VARGOTTAMA_DESC))
+        }
+    }
+
+    val grouped = analysis.vargottamaPlanets
+        .groupBy { it.planet }
+        .entries
+        .sortedByDescending { it.value.size }
+
+    if (grouped.isEmpty()) {
+        // The old empty state was a 40dp-padded `Box` with a 48dp icon and one
+        // line of text, and it explained nothing. This says what the absence
+        // means.
+        item(key = "vargottama_empty") {
+            ShoCard(
+                title = stringResource(StringKeyDosha.SHODASHVARGA_NO_VARGOTTAMA),
+                icon = Icons.Outlined.Insights,
+                tint = AppTheme.TextMuted
+            ) {
+                KitBody(text = stringResource(StringKeyUIExtra.SHO_NO_VARGOTTAMA_HINT))
+            }
+        }
+        return
+    }
+
+    shoSection(
+        key = "sec_vargottama",
+        titleKey = StringKeyUIExtra.SHO_VARGOTTAMA_FLAG,
+        count = grouped.size
+    )
+
+    items(
+        count = grouped.size,
+        key = { index -> "vgt_" + grouped[index].key.name }
+    ) { index ->
+        ShoVargottamaCard(
+            planet = grouped[index].key,
+            vargottamas = grouped[index].value,
+            language = language
+        )
+    }
+}
+
+@Composable
+private fun ShoVargottamaCard(
+    planet: Planet,
+    vargottamas: List<VargottamaInfo>,
+    language: Language
+) {
+    KitCard(border = AppTheme.AccentGold.copy(alpha = 0.4f)) {
+        KitCardHeader(
+            title = planet.getLocalizedName(language),
+            meta = stringResource(StringKeyDosha.VARGOTTAMA_TITLE),
+            badge = { KitBadge(text = planet.localizedAbbr(), color = AppTheme.AccentGold) },
+            status = {
+                StatusLine(
+                    label = stringResource(
+                        StringKeyUIExtra.SHO_VARGOTTAMA_IN_CHARTS,
+                        vargottamas.size.localized()
+                    ),
+                    color = AppTheme.AccentGold
+                )
+            }
+        )
+        vargottamas.forEachIndexed { index, info ->
+            if (index > 0) {
+                KitInnerDivider()
+            }
+            KitDataRow(
+                label = info.vargaType.getLocalizedName(language),
+                value = info.sign.getLocalizedName(language),
+                valueColor = AppTheme.AccentGold
+            )
+            // `significance` was typeset at 16sp line height under a
+            // `bodySmall` style, so a three-line sentence overlapped itself.
+            if (info.significance.isNotBlank()) {
+                KitBody(text = info.significance)
             }
         }
     }
 }
 
-// ============================================
-// INFO DIALOG
-// ============================================
+// ---------------------------------------------------------------------------
+// About dialog
+// ---------------------------------------------------------------------------
 
+/**
+ * The reference table of all sixteen divisions.
+ *
+ * The old dialog gave the varga name a hard `Modifier.width(120.dp)`, which is
+ * narrower than "Chaturvimshamsha" and much narrower than its Nepali name, so
+ * the left column ellipsised on every row. Both columns are weighted now, and
+ * the division number leads the row so the table can be read down.
+ */
 @Composable
-private fun ShodashvargaInfoDialog(onDismiss: () -> Unit) {
-    val language = LocalLanguage.current
+private fun ShoInfoDialog(language: Language, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = AppTheme.CardBackground,
         title = {
             Text(
-                stringResource(StringKeyDosha.SHODASHVARGA_ABOUT),
+                text = stringResource(StringKeyDosha.SHODASHVARGA_ABOUT),
+                fontFamily = CormorantGaramondFamily,
                 fontWeight = FontWeight.Bold,
-                color = AppTheme.TextPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                fontSize = NeoVedicFontSizes.S22,
+                lineHeight = NeoVedicFontSizes.S28,
+                color = AppTheme.TextPrimary
             )
         },
         text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                Text(
-                    stringResource(StringKeyDosha.SHODASHVARGA_ABOUT_DESC),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = AppTheme.TextSecondary
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    stringResource(StringKeyDosha.SHODASHVARGA_16_DIAGRAMS_HEADER),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
+            ) {
+                KitBody(text = stringResource(StringKeyDosha.SHODASHVARGA_ABOUT_DESC))
+                KitFieldLabel(text = stringResource(StringKeyDosha.SHODASHVARGA_16_DIAGRAMS_HEADER))
                 VargaType.entries.forEach { varga ->
                     Row(
-                        modifier = Modifier.padding(vertical = 4.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.Top
                     ) {
                         Text(
-                            varga.getLocalizedName(language),
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Medium,
+                            text = shoDivisionBadge(varga),
+                            fontFamily = SpaceGroteskFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = NeoVedicFontSizes.S13,
+                            lineHeight = NeoVedicFontSizes.S20,
                             color = AppTheme.AccentPrimary,
-                            modifier = Modifier.width(120.dp)
+                            modifier = Modifier.width(40.dp)
                         )
                         Text(
-                            "- ${varga.getLocalizedDomain(language)}",
-                            style = MaterialTheme.typography.bodySmall,
+                            text = varga.getLocalizedName(language),
+                            fontFamily = SpaceGroteskFamily,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = NeoVedicFontSizes.S13,
+                            lineHeight = NeoVedicFontSizes.S20,
+                            color = AppTheme.TextPrimary,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
+                        Text(
+                            text = varga.getLocalizedDomain(language),
+                            fontFamily = SpaceGroteskFamily,
+                            fontSize = NeoVedicFontSizes.S13,
+                            lineHeight = NeoVedicFontSizes.S20,
                             color = AppTheme.TextMuted,
+                            textAlign = TextAlign.End,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -1441,90 +1148,14 @@ private fun ShodashvargaInfoDialog(onDismiss: () -> Unit) {
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(StringKey.BTN_CLOSE), color = AppTheme.AccentGold)
+                Text(
+                    text = stringResource(StringKey.BTN_CLOSE),
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = NeoVedicFontSizes.S14,
+                    color = AppTheme.AccentGold
+                )
             }
-        },
-        containerColor = AppTheme.CardBackground
+        }
     )
 }
-
-// ============================================
-// HELPER FUNCTIONS
-// ============================================
-
-@Composable
-private fun getStrengthColorFromBala(bala: Double): Color {
-    return when {
-        bala >= 15.0 -> AppTheme.SuccessColor
-        bala >= 12.0 -> com.jyotish.sakha.ui.theme.SuccessDark
-        bala >= 9.0 -> AppTheme.AccentPrimary
-        bala >= 6.0 -> AppTheme.WarningColor
-        else -> AppTheme.ErrorColor
-    }
-}
-
-@Composable
-private fun getStrengthGradeColor(grade: StrengthGrade): Color {
-    return when (grade) {
-        StrengthGrade.EXCELLENT -> AppTheme.SuccessColor
-        StrengthGrade.GOOD -> com.jyotish.sakha.ui.theme.SuccessDark
-        StrengthGrade.AVERAGE -> AppTheme.AccentPrimary
-        StrengthGrade.WEAK -> AppTheme.WarningColor
-        StrengthGrade.VERY_WEAK -> AppTheme.ErrorColor
-    }
-}
-
-private fun getStrengthIcon(grade: StrengthGrade): ImageVector {
-    return when (grade) {
-        StrengthGrade.EXCELLENT -> Icons.Filled.CheckCircle
-        StrengthGrade.GOOD -> Icons.Filled.ThumbUp
-        StrengthGrade.AVERAGE -> Icons.Outlined.RemoveCircle
-        StrengthGrade.WEAK -> Icons.Outlined.Warning
-        StrengthGrade.VERY_WEAK -> Icons.Filled.Error
-    }
-}
-
-@Composable
-private fun getDignityColor(dignity: VargaDignity): Color {
-    return when (dignity) {
-        VargaDignity.EXALTED -> AppTheme.SuccessColor
-        VargaDignity.MOOLATRIKONA -> com.jyotish.sakha.ui.theme.SuccessDark
-        VargaDignity.OWN_SIGN -> AppTheme.AccentPrimary
-        VargaDignity.GREAT_FRIEND -> com.jyotish.sakha.ui.theme.SuccessDark
-        VargaDignity.FRIEND -> com.jyotish.sakha.ui.theme.SuccessDark
-        VargaDignity.NEUTRAL -> AppTheme.TextMuted
-        VargaDignity.ENEMY -> AppTheme.WarningColor
-        VargaDignity.GREAT_ENEMY -> com.jyotish.sakha.ui.theme.WarningDark
-        VargaDignity.DEBILITATED -> AppTheme.ErrorColor
-    }
-}
-
-private fun getLocalizedStrengthGrade(grade: StrengthGrade, language: Language): String {
-    return when (grade) {
-        StrengthGrade.EXCELLENT -> StringResources.get(StringKeyDosha.STRENGTH_EXCELLENT, language)
-        StrengthGrade.GOOD -> StringResources.get(StringKeyDosha.STRENGTH_GOOD, language)
-        StrengthGrade.AVERAGE -> StringResources.get(StringKeyDosha.STRENGTH_AVERAGE, language)
-        StrengthGrade.WEAK -> StringResources.get(StringKeyDosha.STRENGTH_WEAK, language)
-        StrengthGrade.VERY_WEAK -> StringResources.get(StringKeyDosha.STRENGTH_VERY_WEAK, language)
-    }
-}
-
-private fun getLocalizedDignity(dignity: VargaDignity, language: Language): String {
-    return when (dignity) {
-        VargaDignity.EXALTED -> StringResources.get(StringKeyDosha.DIGNITY_EXALTED, language)
-        VargaDignity.MOOLATRIKONA -> StringResources.get(StringKeyDosha.DIGNITY_MOOLATRIKONA, language)
-        VargaDignity.OWN_SIGN -> StringResources.get(StringKeyDosha.DIGNITY_OWN_SIGN, language)
-        VargaDignity.GREAT_FRIEND -> StringResources.get(StringKeyDosha.DIGNITY_GREAT_FRIEND, language)
-        VargaDignity.FRIEND -> StringResources.get(StringKeyDosha.DIGNITY_FRIEND, language)
-        VargaDignity.NEUTRAL -> StringResources.get(StringKeyDosha.DIGNITY_NEUTRAL, language)
-        VargaDignity.ENEMY -> StringResources.get(StringKeyDosha.DIGNITY_ENEMY, language)
-        VargaDignity.GREAT_ENEMY -> StringResources.get(StringKeyDosha.DIGNITY_GREAT_ENEMY, language)
-        VargaDignity.DEBILITATED -> StringResources.get(StringKeyDosha.DIGNITY_DEBILITATED, language)
-    }
-}
-
-
-
-
-
-

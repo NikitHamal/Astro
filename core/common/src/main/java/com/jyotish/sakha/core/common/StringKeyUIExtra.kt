@@ -189,4 +189,24 @@ enum class StringKeyUIExtra(override val en: String, override val ne: String) : 
 
     // Shadbala specific
     SHADBALA_SIXFOLD_COMP_TITLE("Six-fold Strength Comparison", "षडबल तुलना"),
+
+    // Shodashvarga — hand-redesigned screen
+    SHO_TAB_PLANETS("Planets", "ग्रहहरू"),
+    SHO_OVERALL_STRENGTH("Overall strength", "समग्र बल"),
+    SHO_DISTRIBUTION("Strength distribution", "बल वितरण"),
+    SHO_PLANET_RANKING("Planet ranking", "ग्रह क्रम"),
+    SHO_SELECT_PLANET("Select a planet", "ग्रह छान्नुहोस्"),
+    SHO_STRENGTH_SUMMARY("Strength summary", "बल सारांश"),
+    SHO_SIGN("Sign", "राशि"),
+    SHO_DIGNITY("Dignity", "मर्यादा"),
+    SHO_DIGNITY_POINTS("Dignity points", "मर्यादा अंक"),
+    SHO_DOMAIN("Domain", "क्षेत्र"),
+    SHO_DIVISION("Division", "विभाजन"),
+    SHO_GRADE("Grade", "श्रेणी"),
+    SHO_VARGOTTAMA_FLAG("Vargottama", "वर्गोत्तम"),
+    SHO_VARGOTTAMA_IN_CHARTS("Vargottama in {0} of 16", "१६ मध्ये {0} मा वर्गोत्तम"),
+    SHO_SCHEMES("Weighting schemes", "भार योजनाहरू"),
+    SHO_ALL_SIXTEEN("All 16 divisions", "सबै १६ विभाजन"),
+    SHO_NO_VARGOTTAMA_HINT("No planet repeats its D1 sign in any divisional chart.", "कुनै पनि ग्रहले विभाजन कुण्डलीमा आफ्नो D1 राशि दोहोर्‍याएको छैन।"),
+    SHO_REFERENCE("Source · Brihat Parashara Hora Shastra", "स्रोत · बृहत् पराशर होरा शास्त्र"),
 }
