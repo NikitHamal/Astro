@@ -1,21 +1,11 @@
 ﻿package com.jyotish.sakha.ui.screen.chartdetail.tabs
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,9 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -35,44 +23,30 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.Timeline
-import androidx.compose.material3.ripple
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.Stable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.BikramSambatConverter
-import com.jyotish.sakha.core.common.DateSystem
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.data.localization.DateFormat
 import com.jyotish.sakha.data.localization.LocalDateSystem
@@ -80,15 +54,29 @@ import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyMatch
 import com.jyotish.sakha.data.localization.formatDate
-import com.jyotish.sakha.data.localization.formatDateRange
-import com.jyotish.sakha.data.localization.formatDurationYearsMonths
 import com.jyotish.sakha.data.localization.formatLocalized
-import com.jyotish.sakha.data.localization.formatRemainingDuration
 import com.jyotish.sakha.core.common.getLocalizedName
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.ephemeris.DashaCalculator
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailColors
+import com.jyotish.sakha.ui.components.common.KitBody
+import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.KitCardHeader
+import com.jyotish.sakha.ui.components.common.KitDataRow
+import com.jyotish.sakha.ui.components.common.KitExpandable
+import com.jyotish.sakha.ui.components.common.KitFieldLabel
+import com.jyotish.sakha.ui.components.common.KitIconBadge
+import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitMeter
+import com.jyotish.sakha.ui.components.common.KitNote
+import com.jyotish.sakha.ui.components.common.ScreenSpacing
+import com.jyotish.sakha.ui.components.common.SectionLabel
+import com.jyotish.sakha.ui.components.common.StatusLine
+import com.jyotish.sakha.ui.components.common.screenContentPadding
+import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
+import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.delay
@@ -114,10 +102,6 @@ private val VIMSHOTTARI_SEQUENCE: List<VimshottariPeriod> = listOf(
     VimshottariPeriod(Planet.MERCURY, 17)
 )
 
-private enum class DashaLevel {
-    MAHADASHA, ANTARDASHA, PRATYANTARDASHA, SOOKSHMADASHA, PRANADASHA, DEHADASHA
-}
-
 @Composable
 private fun rememberTimelineNow(
     timeline: DashaCalculator.DashaTimeline,
@@ -130,24 +114,6 @@ private fun rememberTimelineNow(
         }
     }
     return now
-}
-
-@Stable
-private data class DashaSizes(
-    val circleSize: Dp,
-    val mainFontSize: TextUnit,
-    val subFontSize: TextUnit,
-    val symbolSize: TextUnit,
-    val progressHeight: Dp
-)
-
-private fun getDashaSizes(level: DashaLevel): DashaSizes = when (level) {
-    DashaLevel.MAHADASHA -> DashaSizes(44.dp, 16.sp, 12.sp, 17.sp, 6.dp)
-    DashaLevel.ANTARDASHA -> DashaSizes(36.dp, 14.sp, 11.sp, 14.sp, 5.dp)
-    DashaLevel.PRATYANTARDASHA -> DashaSizes(28.dp, 12.sp, 10.sp, 11.sp, 4.dp)
-    DashaLevel.SOOKSHMADASHA -> DashaSizes(24.dp, 11.sp, 9.sp, 10.sp, 3.dp)
-    DashaLevel.PRANADASHA -> DashaSizes(20.dp, 10.sp, 8.sp, 9.sp, 2.dp)
-    DashaLevel.DEHADASHA -> DashaSizes(18.dp, 9.sp, 7.sp, 8.sp, 2.dp)
 }
 
 @Composable
@@ -177,7 +143,7 @@ fun DashasTabContent(
     LaunchedEffect(scrollToTodayEvent) {
         scrollToTodayEvent?.collectLatest {
             if (currentMahadashaIndex >= 0) {
-                val headerItemsCount = if (upcomingSandhis.isNotEmpty()) 3 else 2
+                val headerItemsCount = if (upcomingSandhis.isNotEmpty()) 4 else 3
                 listState.animateScrollToItem(headerItemsCount + currentMahadashaIndex)
             }
         }
@@ -186,11 +152,8 @@ fun DashasTabContent(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         state = listState,
-        contentPadding = PaddingValues(
-            horizontal = com.jyotish.sakha.ui.theme.NeoVedicTokens.ScreenPadding,
-            vertical = com.jyotish.sakha.ui.theme.NeoVedicTokens.ScreenPadding
-        ),
-        verticalArrangement = Arrangement.spacedBy(com.jyotish.sakha.ui.theme.NeoVedicTokens.SpaceMD)
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
         item(key = "current_period_header") {
             CurrentPeriodCard(
@@ -215,13 +178,21 @@ fun DashasTabContent(
             DashaTimelineCard(timeline = timeline, asOfDate = asOfDate)
         }
 
+        item(key = "mahadasha_section_label") {
+            SectionLabel(
+                title = stringResource(StringKeyMatch.DASHA_LEVEL_MAHADASHA),
+                count = timeline.mahadashas.size,
+                accent = ChartDetailColors.AccentGold
+            )
+        }
+
         itemsIndexed(
             items = timeline.mahadashas,
             key = { index, mahadasha ->
-                "mahadasha_${mahadasha.planet.symbol}_${mahadasha.startDate.toLocalDate().toEpochDay()}_$index"
+                "mahadasha_${mahadasha.planet.name}_${mahadasha.startDate.toLocalDate().toEpochDay()}_$index"
             }
         ) { index, mahadasha ->
-            val mahadashaKey = "${mahadasha.planet.symbol}_${mahadasha.startDate.toLocalDate().toEpochDay()}"
+            val mahadashaKey = "${mahadasha.planet.name}_${mahadasha.startDate.toLocalDate().toEpochDay()}"
             val isCurrentMahadasha = mahadasha == currentPeriod.mahadasha
             val isExpanded = mahadashaKey in expandedMahadashaKeys
 
@@ -250,10 +221,36 @@ fun DashasTabContent(
                 )
             }
         }
+    }
+}
 
-        item(key = "bottom_spacer") {
-            Spacer(modifier = Modifier.height(32.dp))
-        }
+/**
+ * A planet token that is not a glyph.
+ *
+ * Every circle in this screen used to hold `planet.symbol` — an astrological
+ * character no bundled typeface covers, so Android fell back per glyph and
+ * drew whatever it could find. The colour already identifies the planet and
+ * the name is right beside it, so the orb carries no text at all.
+ */
+@Composable
+private fun PlanetOrb(
+    color: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 44.dp
+) {
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(color.copy(alpha = 0.12f)),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(size * 0.38f)
+                .clip(CircleShape)
+                .background(color)
+        )
     }
 }
 
@@ -272,227 +269,129 @@ private fun CurrentPeriodCard(
     val currentDehadasha = currentPeriod.dehadasha
 
     val language = LocalLanguage.current
-    val dateSystem = LocalDateSystem.current
     val asOfDate = asOf.toLocalDate()
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, ChartDetailColors.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(bottom = 16.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .background(
-                            brush = Brush.linearGradient(
-                                colors = listOf(
-                                    ChartDetailColors.AccentGold.copy(alpha = 0.2f),
-                                    ChartDetailColors.AccentGold.copy(alpha = 0.1f)
-                                )
-                            ),
-                            shape = CircleShape
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Outlined.Schedule,
-                        contentDescription = null,
-                        tint = ChartDetailColors.AccentGold,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(14.dp))
-                Column {
-                    Text(
-                        text = stringResource(StringKeyMatch.DASHA_CURRENT_DASHA_PERIOD),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18,
-                        fontWeight = FontWeight.Bold,
-                        color = ChartDetailColors.TextPrimary,
-                        letterSpacing = (-0.3).sp
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = getLocalizedShortDescription(currentMahadasha, currentAntardasha, language),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = ChartDetailColors.TextMuted,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
+    KitCard {
+        KitCardHeader(
+            title = stringResource(StringKeyMatch.DASHA_CURRENT_DASHA_PERIOD),
+            meta = getLocalizedShortDescription(currentMahadasha, currentAntardasha, language),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.Schedule,
+                    color = ChartDetailColors.AccentGold,
+                    size = 44.dp
+                )
+            }
+        )
+
+        BirthNakshatraInfo(timeline = timeline)
+
+        if (currentMahadasha != null) {
+            KitInnerDivider()
+
+            DashaPeriodRow(
+                label = stringResource(StringKeyMatch.DASHA_LEVEL_MAHADASHA),
+                planet = currentMahadasha.planet,
+                startDate = currentMahadasha.startDate.toLocalDate(),
+                endDate = currentMahadasha.endDate.toLocalDate(),
+                progress = currentMahadasha.getProgressPercent(asOf).toFloat() / 100f,
+                remainingText = formatRemainingYearsLocalized(currentMahadasha.getRemainingYears(asOf), language)
+            )
+
+            currentAntardasha?.let { ad ->
+                DashaPeriodRow(
+                    label = stringResource(StringKeyMatch.DASHA_LEVEL_ANTARDASHA),
+                    planet = ad.planet,
+                    startDate = ad.startDate.toLocalDate(),
+                    endDate = ad.endDate.toLocalDate(),
+                    progress = ad.getProgressPercent(asOf).toFloat() / 100f,
+                    remainingText = formatRemainingDaysLocalized(ChronoUnit.DAYS.between(asOf, ad.endDate), language)
+                )
             }
 
-            BirthNakshatraInfo(timeline = timeline)
+            currentPratyantardasha?.let { pd ->
+                DashaPeriodRow(
+                    label = stringResource(StringKeyMatch.DASHA_LEVEL_PRATYANTARDASHA),
+                    planet = pd.planet,
+                    startDate = pd.startDate.toLocalDate(),
+                    endDate = pd.endDate.toLocalDate(),
+                    progress = calculateProgress(pd.startDate.toLocalDate(), pd.endDate.toLocalDate(), asOfDate),
+                    remainingText = formatRemainingTimeLocalized(asOfDate, pd.endDate.toLocalDate(), language)
+                )
+            }
 
-            Spacer(modifier = Modifier.height(20.dp))
-
-            if (currentMahadasha != null) {
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            if (includeMicroLevels) {
+                currentSookshmadasha?.let { sd ->
                     DashaPeriodRow(
-                        label = stringResource(StringKeyMatch.DASHA_LEVEL_MAHADASHA),
-                        planet = currentMahadasha.planet,
-                        startDate = currentMahadasha.startDate.toLocalDate(),
-                        endDate = currentMahadasha.endDate.toLocalDate(),
-                        progress = currentMahadasha.getProgressPercent(asOf).toFloat() / 100f,
-                        remainingText = formatRemainingYears(currentMahadasha.getRemainingYears(asOf)),
-                        level = DashaLevel.MAHADASHA
+                        label = stringResource(StringKeyMatch.DASHA_LEVEL_SOOKSHMADASHA),
+                        planet = sd.planet,
+                        startDate = sd.startDate.toLocalDate(),
+                        endDate = sd.endDate.toLocalDate(),
+                        progress = calculateProgress(sd.startDate.toLocalDate(), sd.endDate.toLocalDate(), asOfDate),
+                        remainingText = ""
                     )
-
-                    currentAntardasha?.let { ad ->
-                        DashaPeriodRow(
-                            label = stringResource(StringKeyMatch.DASHA_LEVEL_ANTARDASHA),
-                            planet = ad.planet,
-                            startDate = ad.startDate.toLocalDate(),
-                            endDate = ad.endDate.toLocalDate(),
-                            progress = ad.getProgressPercent(asOf).toFloat() / 100f,
-                            remainingText = formatRemainingDays(ChronoUnit.DAYS.between(asOf, ad.endDate)),
-                            level = DashaLevel.ANTARDASHA
-                        )
-                    }
-
-                    currentPratyantardasha?.let { pd ->
-                        DashaPeriodRow(
-                            label = stringResource(StringKeyMatch.DASHA_LEVEL_PRATYANTARDASHA),
-                            planet = pd.planet,
-                            startDate = pd.startDate.toLocalDate(),
-                            endDate = pd.endDate.toLocalDate(),
-                            progress = calculateProgress(pd.startDate.toLocalDate(), pd.endDate.toLocalDate(), asOfDate),
-                            remainingText = formatRemainingTime(asOfDate, pd.endDate.toLocalDate()),
-                            level = DashaLevel.PRATYANTARDASHA
-                        )
-                    }
-
-                    if (includeMicroLevels) {
-                        currentSookshmadasha?.let { sd ->
-                            DashaPeriodRow(
-                                label = stringResource(StringKeyMatch.DASHA_LEVEL_SOOKSHMADASHA),
-                                planet = sd.planet,
-                                startDate = sd.startDate.toLocalDate(),
-                                endDate = sd.endDate.toLocalDate(),
-                                progress = calculateProgress(sd.startDate.toLocalDate(), sd.endDate.toLocalDate(), asOfDate),
-                                remainingText = "",
-                                level = DashaLevel.SOOKSHMADASHA
-                            )
-                        }
-
-                        currentPranadasha?.let { prd ->
-                            DashaPeriodRow(
-                                label = stringResource(StringKeyMatch.DASHA_LEVEL_PRANADASHA),
-                                planet = prd.planet,
-                                startDate = prd.startDate.toLocalDate(),
-                                endDate = prd.endDate.toLocalDate(),
-                                progress = calculateProgress(prd.startDate.toLocalDate(), prd.endDate.toLocalDate(), asOfDate),
-                                remainingText = formatPranadashaDuration(prd.durationSeconds / 60),
-                                level = DashaLevel.PRANADASHA
-                            )
-                        }
-
-                        currentDehadasha?.let { dd ->
-                            DashaPeriodRow(
-                                label = stringResource(StringKeyMatch.DASHA_LEVEL_DEHADASHA),
-                                planet = dd.planet,
-                                startDate = dd.startDate.toLocalDate(),
-                                endDate = dd.endDate.toLocalDate(),
-                                progress = calculateProgress(dd.startDate.toLocalDate(), dd.endDate.toLocalDate(), asOfDate),
-                                remainingText = formatDehadashaDuration(dd.durationSeconds / 60),
-                                level = DashaLevel.DEHADASHA
-                            )
-                        }
-                    }
                 }
 
-                HorizontalDivider(
-                    color = ChartDetailColors.DividerColor,
-                    modifier = Modifier.padding(vertical = 18.dp)
-                )
+                currentPranadasha?.let { prd ->
+                    DashaPeriodRow(
+                        label = stringResource(StringKeyMatch.DASHA_LEVEL_PRANADASHA),
+                        planet = prd.planet,
+                        startDate = prd.startDate.toLocalDate(),
+                        endDate = prd.endDate.toLocalDate(),
+                        progress = calculateProgress(prd.startDate.toLocalDate(), prd.endDate.toLocalDate(), asOfDate),
+                        remainingText = formatPranadashaDurationLocalized(prd.durationSeconds / 60, language)
+                    )
+                }
 
-                CurrentPeriodSummary(
-                    mahadasha = currentMahadasha,
-                    antardasha = currentAntardasha
-                )
-            } else {
-                EmptyDashaState()
+                currentDehadasha?.let { dd ->
+                    DashaPeriodRow(
+                        label = stringResource(StringKeyMatch.DASHA_LEVEL_DEHADASHA),
+                        planet = dd.planet,
+                        startDate = dd.startDate.toLocalDate(),
+                        endDate = dd.endDate.toLocalDate(),
+                        progress = calculateProgress(dd.startDate.toLocalDate(), dd.endDate.toLocalDate(), asOfDate),
+                        remainingText = formatDehadashaDurationLocalized(dd.durationSeconds / 60, language)
+                    )
+                }
             }
+
+            KitInnerDivider()
+
+            CurrentPeriodSummary(
+                mahadasha = currentMahadasha,
+                antardasha = currentAntardasha
+            )
+        } else {
+            KitNote(
+                text = stringResource(StringKeyMatch.DASHA_UNABLE_CALCULATE),
+                icon = Icons.Outlined.Info
+            )
         }
     }
 }
 
+/**
+ * Birth nakshatra and its lord.
+ *
+ * These were a symbol disc, a weighted column and an end-aligned column on one
+ * row: at Nepali name lengths the lord column pushed the nakshatra name into
+ * a wrap the row had no height for. Two full-width data rows instead.
+ */
 @Composable
 private fun BirthNakshatraInfo(timeline: DashaCalculator.DashaTimeline) {
     val language = LocalLanguage.current
     val nakshatraLordColor = ChartDetailColors.getPlanetColor(timeline.birthNakshatraLord)
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        color = ChartDetailColors.CardBackgroundElevated
-    ) {
-        Row(
-            modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .background(
-                        nakshatraLordColor.copy(alpha = 0.15f),
-                        CircleShape
-                    )
-                    .border(
-                        width = 1.5.dp,
-                        color = nakshatraLordColor.copy(alpha = 0.3f),
-                        shape = CircleShape
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = timeline.birthNakshatraLord.symbol,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                    fontWeight = FontWeight.Bold,
-                    color = nakshatraLordColor
-                )
-            }
-
-            Spacer(modifier = Modifier.width(14.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(StringKeyMatch.DASHA_BIRTH_NAKSHATRA),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                    color = ChartDetailColors.TextMuted,
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 0.5.sp
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = "${timeline.birthNakshatra.getLocalizedName(language)} (${stringResource(StringKeyMatch.DASHA_PADA)} ${formatNumber(timeline.birthNakshatraPada, language)})",
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                    fontWeight = FontWeight.SemiBold,
-                    color = ChartDetailColors.TextPrimary
-                )
-            }
-
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = stringResource(StringKeyMatch.DASHA_LORD),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                    color = ChartDetailColors.TextMuted,
-                    fontWeight = FontWeight.Medium
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = timeline.birthNakshatraLord.getLocalizedName(language),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                    fontWeight = FontWeight.SemiBold,
-                    color = nakshatraLordColor
-                )
-            }
-        }
+    Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+        KitDataRow(
+            label = stringResource(StringKeyMatch.DASHA_BIRTH_NAKSHATRA),
+            value = "${timeline.birthNakshatra.getLocalizedName(language)} \u00b7 ${stringResource(StringKeyMatch.DASHA_PADA)} ${formatNumber(timeline.birthNakshatraPada, language)}"
+        )
+        KitDataRow(
+            label = stringResource(StringKeyMatch.DASHA_LORD),
+            value = timeline.birthNakshatraLord.getLocalizedName(language),
+            valueColor = nakshatraLordColor
+        )
     }
 }
 
@@ -509,245 +408,141 @@ private fun SandhiAlertsCard(
         label = "sandhi_rotation"
     )
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = ripple(color = ChartDetailColors.AccentOrange)
-            ) { onToggleExpand(!isExpanded) },
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        color = ChartDetailColors.AccentOrange.copy(alpha = 0.08f)
+    KitCard(
+        onClick = { onToggleExpand(!isExpanded) },
+        background = ChartDetailColors.AccentOrange.copy(alpha = 0.06f),
+        border = ChartDetailColors.AccentOrange.copy(alpha = 0.22f)
     ) {
-        Column(
-            modifier = Modifier
-                .padding(18.dp)
-                .animateContentSize(animationSpec = tween(durationMillis = 250))
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(42.dp)
-                            .background(
-                                ChartDetailColors.AccentOrange.copy(alpha = 0.2f),
-                                CircleShape
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.Outlined.NotificationsActive,
-                            contentDescription = null,
-                            tint = ChartDetailColors.AccentOrange,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(14.dp))
-                    Column {
-                        Text(
-                            text = stringResource(StringKeyMatch.DASHA_SANDHI_ALERTS),
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
-                            fontWeight = FontWeight.SemiBold,
-                            color = ChartDetailColors.TextPrimary,
-                            letterSpacing = (-0.2).sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = stringResource(StringKeyMatch.DASHA_UPCOMING_TRANSITIONS, sandhis.size, 90),
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = ChartDetailColors.TextMuted,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
+        KitCardHeader(
+            title = stringResource(StringKeyMatch.DASHA_SANDHI_ALERTS),
+            meta = stringResource(StringKeyMatch.DASHA_UPCOMING_TRANSITIONS, sandhis.size, 90),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.NotificationsActive,
+                    color = ChartDetailColors.AccentOrange,
+                    size = 44.dp
+                )
+            },
+            trailing = {
                 Icon(
                     Icons.Default.ExpandMore,
-                    contentDescription = if (isExpanded) stringResource(StringKeyMatch.DASHA_COLLAPSE) else stringResource(StringKeyMatch.DASHA_EXPAND),
+                    contentDescription = if (isExpanded) {
+                        stringResource(StringKeyMatch.DASHA_COLLAPSE)
+                    } else {
+                        stringResource(StringKeyMatch.DASHA_EXPAND)
+                    },
                     tint = ChartDetailColors.TextMuted,
                     modifier = Modifier
                         .size(24.dp)
                         .rotate(rotation)
                 )
             }
+        )
 
-            AnimatedVisibility(
-                visible = isExpanded,
-                enter = expandVertically(tween(250)) + fadeIn(tween(250)),
-                exit = shrinkVertically(tween(200)) + fadeOut(tween(150))
-            ) {
-                Column(modifier = Modifier.padding(top = 16.dp)) {
-                    Text(
-                        text = stringResource(StringKeyMatch.DASHA_SANDHI_EXPLANATION),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = ChartDetailColors.TextSecondary,
-                        lineHeight = 18.sp,
-                        modifier = Modifier.padding(bottom = 14.dp)
-                    )
+        KitExpandable(expanded = isExpanded) {
+            KitBody(text = stringResource(StringKeyMatch.DASHA_SANDHI_EXPLANATION))
 
-                    sandhis.forEachIndexed { index, sandhi ->
-                        SandhiAlertRow(
-                            sandhi = sandhi,
-                            asOfDate = asOfDate,
-                            modifier = Modifier.padding(
-                                top = if (index == 0) 0.dp else 6.dp
-                            )
-                        )
-                    }
+            Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+                sandhis.forEach { sandhi ->
+                    SandhiAlertRow(sandhi = sandhi, asOfDate = asOfDate)
                 }
             }
         }
     }
 }
 
+/**
+ * One upcoming transition.
+ *
+ * Two symbol discs, a swap icon, a weighted name column and an end-aligned
+ * timing column shared one row, which left the transition name about a third
+ * of the screen. The planets are named in full on their own line now and the
+ * timing sits below as a status, where it cannot be compressed.
+ */
 @Composable
 private fun SandhiAlertRow(
     sandhi: DashaCalculator.DashaSandhi,
     asOfDate: LocalDate,
     modifier: Modifier = Modifier
 ) {
-    val fromColor = ChartDetailColors.getPlanetColor(sandhi.fromPlanet)
     val toColor = ChartDetailColors.getPlanetColor(sandhi.toPlanet)
-    val today = asOfDate
-    val daysUntil = ChronoUnit.DAYS.between(today, sandhi.transitionDate.toLocalDate())
+    val daysUntil = ChronoUnit.DAYS.between(asOfDate, sandhi.transitionDate.toLocalDate())
     val isImminent = daysUntil in 0..7
-    val isWithinSandhi = sandhi.isWithinSandhi(today.atStartOfDay())
+    val isWithinSandhi = sandhi.isWithinSandhi(asOfDate.atStartOfDay())
 
     val language = LocalLanguage.current
     val levelLabel = getDashaLevelName(sandhi.level, language)
 
+    val timingText = when {
+        isWithinSandhi -> stringResource(StringKeyMatch.DASHA_ACTIVE_NOW)
+        daysUntil == 0L -> stringResource(StringKeyMatch.DASHA_TODAY)
+        daysUntil == 1L -> stringResource(StringKeyMatch.DASHA_TOMORROW)
+        isImminent -> stringResource(StringKeyMatch.DASHA_IN_DAYS, daysUntil.toInt())
+        else -> formatDate(sandhi.transitionDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.MONTH_YEAR)
+    }
+
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
         color = when {
-            isWithinSandhi -> ChartDetailColors.AccentOrange.copy(alpha = 0.15f)
-            isImminent -> ChartDetailColors.AccentOrange.copy(alpha = 0.1f)
+            isWithinSandhi -> ChartDetailColors.AccentOrange.copy(alpha = 0.14f)
+            isImminent -> ChartDetailColors.AccentOrange.copy(alpha = 0.08f)
             else -> ChartDetailColors.CardBackgroundElevated
-        }
+        },
+        border = androidx.compose.foundation.BorderStroke(
+            NeoVedicTokens.HairlineWidth,
+            if (isWithinSandhi || isImminent) {
+                ChartDetailColors.AccentOrange.copy(alpha = 0.30f)
+            } else {
+                ChartDetailColors.BorderColor
+            }
+        )
     ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .background(fromColor.copy(alpha = 0.15f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = sandhi.fromPlanet.symbol,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                    fontWeight = FontWeight.Bold,
-                    color = fromColor
-                )
-            }
-
-            Icon(
-                Icons.Outlined.SwapHoriz,
-                contentDescription = null,
-                tint = ChartDetailColors.TextMuted,
-                modifier = Modifier
-                    .padding(horizontal = 6.dp)
-                    .size(18.dp)
+            Text(
+                text = "${sandhi.fromPlanet.getLocalizedName(language)} \u2192 ${sandhi.toPlanet.getLocalizedName(language)}",
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = NeoVedicFontSizes.S15,
+                lineHeight = NeoVedicFontSizes.S21,
+                color = ChartDetailColors.TextPrimary
             )
-
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .background(toColor.copy(alpha = 0.15f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
+            Text(
+                text = "$levelLabel ${stringResource(StringKeyMatch.DASHA_TRANSITION)}",
+                fontFamily = SpaceGroteskFamily,
+                fontSize = NeoVedicFontSizes.S13,
+                lineHeight = NeoVedicFontSizes.S19,
+                color = ChartDetailColors.TextMuted
+            )
+            Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
+            StatusLine(
+                label = timingText,
+                color = if (isWithinSandhi || isImminent) ChartDetailColors.AccentOrange else toColor
+            )
+            if (!isWithinSandhi && daysUntil > 0) {
                 Text(
-                    text = sandhi.toPlanet.symbol,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                    fontWeight = FontWeight.Bold,
-                    color = toColor
-                )
-            }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "${sandhi.fromPlanet.getLocalizedName(language)} \u2192 ${sandhi.toPlanet.getLocalizedName(language)}",
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                    fontWeight = FontWeight.SemiBold,
-                    color = ChartDetailColors.TextPrimary
-                )
-                Spacer(modifier = Modifier.height(1.dp))
-                Text(
-                    text = "$levelLabel ${stringResource(StringKeyMatch.DASHA_TRANSITION)}",
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                    text = "${formatDate(sandhi.sandhiStartDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.MONTH_YEAR)} \u2013 ${formatDate(sandhi.sandhiEndDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.MONTH_YEAR)}",
+                    fontFamily = SpaceGroteskFamily,
+                    fontSize = NeoVedicFontSizes.S13,
+                    lineHeight = NeoVedicFontSizes.S19,
                     color = ChartDetailColors.TextMuted
                 )
             }
-
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = when {
-                        isWithinSandhi -> stringResource(StringKeyMatch.DASHA_ACTIVE_NOW)
-                        daysUntil == 0L -> stringResource(StringKeyMatch.DASHA_TODAY)
-                        daysUntil == 1L -> stringResource(StringKeyMatch.DASHA_TOMORROW)
-                        isImminent -> stringResource(StringKeyMatch.DASHA_IN_DAYS, daysUntil.toInt())
-                        else -> formatDate(sandhi.transitionDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.MONTH_YEAR)
-                    },
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                    fontWeight = if (isWithinSandhi || isImminent) FontWeight.Bold else FontWeight.Normal,
-                    color = if (isWithinSandhi || isImminent) {
-                        ChartDetailColors.AccentOrange
-                    } else {
-                        ChartDetailColors.TextMuted
-                    }
-                )
-                if (!isWithinSandhi && daysUntil > 0) {
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = "${formatDate(sandhi.sandhiStartDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.MONTH_YEAR)} \u2013 ${formatDate(sandhi.sandhiEndDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.MONTH_YEAR)}",
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = ChartDetailColors.TextMuted.copy(alpha = 0.8f)
-                    )
-                }
-            }
         }
     }
 }
 
-@Composable
-private fun EmptyDashaState() {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        color = ChartDetailColors.CardBackgroundElevated
-    ) {
-        Column(
-            modifier = Modifier.padding(28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Icon(
-                Icons.Outlined.Info,
-                contentDescription = null,
-                tint = ChartDetailColors.TextMuted,
-                modifier = Modifier.size(40.dp)
-            )
-            Spacer(modifier = Modifier.height(14.dp))
-            Text(
-                text = stringResource(StringKeyMatch.DASHA_UNABLE_CALCULATE),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                color = ChartDetailColors.TextMuted
-            )
-        }
-    }
-}
-
+/**
+ * One level of the running dasha.
+ *
+ * The old row scaled itself down per level — the dehadasha line was set at
+ * 7sp with its dates clamped to one line and its progress bar squeezed into
+ * a 70dp end column. Every level now reads at the same size: label and planet
+ * on one line, a full-width meter under it, dates and percentage beneath.
+ */
 @Composable
 private fun DashaPeriodRow(
     label: String,
@@ -755,118 +550,76 @@ private fun DashaPeriodRow(
     startDate: LocalDate,
     endDate: LocalDate,
     progress: Float,
-    remainingText: String,
-    level: DashaLevel
+    remainingText: String
 ) {
     val language = LocalLanguage.current
-    val dateSystem = LocalDateSystem.current
     val planetColor = ChartDetailColors.getPlanetColor(planet)
-    val sizes = getDashaSizes(level)
     val clampedProgress = progress.coerceIn(0f, 1f)
 
-    // Format dates according to current date system
     val startDateFormatted = startDate.formatLocalized(DateFormat.FULL)
     val endDateFormatted = endDate.formatLocalized(DateFormat.FULL)
     val percentComplete = formatNumber((clampedProgress * 100).toInt(), language)
 
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .semantics {
                 contentDescription = "$label: ${planet.getLocalizedName(language)}, $percentComplete percent complete"
             },
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
     ) {
         Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(sizes.circleSize)
-                    .background(planetColor, CircleShape)
-                    .border(
-                        width = 2.dp,
-                        color = planetColor.copy(alpha = 0.3f),
-                        shape = CircleShape
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = planet.symbol,
-                    fontSize = sizes.symbolSize,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
-            }
-            Spacer(modifier = Modifier.width(12.dp))
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = label,
-                        fontSize = sizes.subFontSize,
-                        color = ChartDetailColors.TextMuted,
-                        fontWeight = FontWeight.Medium
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = planet.getLocalizedName(language),
-                        fontSize = sizes.mainFontSize,
-                        fontWeight = when (level) {
-                            DashaLevel.MAHADASHA -> FontWeight.Bold
-                            DashaLevel.ANTARDASHA -> FontWeight.SemiBold
-                            else -> FontWeight.Medium
-                        },
-                        color = planetColor
-                    )
-                }
-                Spacer(modifier = Modifier.height(3.dp))
-                Text(
-                    text = "$startDateFormatted \u2013 $endDateFormatted",
-                    fontSize = (sizes.subFontSize.value - 1).sp,
-                    color = ChartDetailColors.TextMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (remainingText.isNotEmpty() && level in listOf(
-                        DashaLevel.MAHADASHA,
-                        DashaLevel.ANTARDASHA,
-                        DashaLevel.PRATYANTARDASHA
-                    )
-                ) {
-                    Spacer(modifier = Modifier.height(3.dp))
-                    Text(
-                        text = remainingText,
-                        fontSize = (sizes.subFontSize.value - 1).sp,
-                        color = ChartDetailColors.AccentTeal,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        Column(
-            horizontalAlignment = Alignment.End,
-            modifier = Modifier.width(70.dp)
-        ) {
+            KitFieldLabel(
+                text = label,
+                modifier = Modifier.weight(1f)
+            )
             Text(
-                text = "$percentComplete%",
-                fontSize = sizes.subFontSize,
-                fontWeight = FontWeight.Bold,
+                text = planet.getLocalizedName(language),
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = NeoVedicFontSizes.S15,
+                lineHeight = NeoVedicFontSizes.S21,
                 color = planetColor
             )
-            Spacer(modifier = Modifier.height(5.dp))
-            LinearProgressIndicator(
-                progress = { clampedProgress },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(sizes.progressHeight)
-                    .clip(RoundedCornerShape(sizes.progressHeight / 2)),
-                color = planetColor,
-                trackColor = ChartDetailColors.DividerColor
+        }
+
+        KitMeter(fraction = clampedProgress, color = planetColor)
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
+        ) {
+            Text(
+                text = "$startDateFormatted \u2013 $endDateFormatted",
+                modifier = Modifier.weight(1f),
+                fontFamily = SpaceGroteskFamily,
+                fontSize = NeoVedicFontSizes.S13,
+                lineHeight = NeoVedicFontSizes.S19,
+                color = ChartDetailColors.TextMuted
+            )
+            Text(
+                text = "$percentComplete%",
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = NeoVedicFontSizes.S13,
+                lineHeight = NeoVedicFontSizes.S19,
+                color = planetColor
+            )
+        }
+
+        if (remainingText.isNotEmpty()) {
+            Text(
+                text = remainingText,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = NeoVedicFontSizes.S13,
+                lineHeight = NeoVedicFontSizes.S19,
+                color = ChartDetailColors.AccentTeal
             )
         }
     }
@@ -878,70 +631,6 @@ private fun calculateProgress(startDate: LocalDate, endDate: LocalDate, asOfDate
     val totalDays = ChronoUnit.DAYS.between(startDate, endDate).toFloat()
     val elapsedDays = ChronoUnit.DAYS.between(startDate, today).coerceIn(0L, totalDays.toLong()).toFloat()
     return (elapsedDays / totalDays).coerceIn(0f, 1f)
-}
-
-private fun formatRemainingYears(years: Double): String {
-    if (years <= 0) return ""
-    val wholeYears = years.toInt()
-    val remainingMonths = ((years - wholeYears) * 12).toInt()
-    return when {
-        wholeYears > 0 && remainingMonths > 0 -> "${wholeYears}y ${remainingMonths}m remaining"
-        wholeYears > 0 -> "${wholeYears}y remaining"
-        remainingMonths > 0 -> "${remainingMonths}m remaining"
-        else -> ""
-    }
-}
-
-private fun formatRemainingDays(days: Long): String {
-    if (days <= 0) return ""
-    val months = days / 30
-    val remainingDays = days % 30
-    return when {
-        months > 0 && remainingDays > 0 -> "${months}m ${remainingDays}d remaining"
-        months > 0 -> "${months}m remaining"
-        else -> "${remainingDays}d remaining"
-    }
-}
-
-private fun formatRemainingTime(today: LocalDate, endDate: LocalDate): String {
-    if (!endDate.isAfter(today)) return ""
-    val totalDays = ChronoUnit.DAYS.between(today, endDate)
-    val years = totalDays / 365
-    val remainingDaysAfterYears = totalDays % 365
-    val months = remainingDaysAfterYears / 30
-    val days = remainingDaysAfterYears % 30
-    return when {
-        years > 0 -> "${years}y ${months}m remaining"
-        months > 0 -> "${months}m ${days}d remaining"
-        else -> "${days}d remaining"
-    }
-}
-
-private fun formatPranadashaDuration(durationMinutes: Long): String {
-    if (durationMinutes <= 0) return ""
-    val hours = durationMinutes / 60
-    val mins = durationMinutes % 60
-    return when {
-        hours >= 24 -> {
-            val days = hours / 24
-            val remainingHours = hours % 24
-            if (remainingHours > 0) "${days}d ${remainingHours}h" else "${days}d"
-        }
-        hours > 0 && mins > 0 -> "${hours}h ${mins}m"
-        hours > 0 -> "${hours}h"
-        else -> "${mins}m"
-    }
-}
-
-private fun formatDehadashaDuration(durationMinutes: Long): String {
-    if (durationMinutes <= 0) return ""
-    val hours = durationMinutes / 60
-    val mins = durationMinutes % 60
-    return when {
-        hours > 0 && mins > 0 -> "${hours}h ${mins}m"
-        hours > 0 -> "${hours}h"
-        else -> "${mins}m"
-    }
 }
 
 @Composable
@@ -956,196 +645,116 @@ private fun CurrentPeriodSummary(
         )
     }
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        color = ChartDetailColors.CardBackgroundElevated
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Outlined.Star,
-                    contentDescription = null,
-                    tint = ChartDetailColors.AccentGold,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(StringKeyMatch.DASHA_PERIOD_INSIGHTS),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                    fontWeight = FontWeight.SemiBold,
-                    color = ChartDetailColors.AccentGold
-                )
-            }
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = interpretation,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                color = ChartDetailColors.TextPrimary,
-                lineHeight = 20.sp
-            )
-        }
+    Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+        KitFieldLabel(
+            text = stringResource(StringKeyMatch.DASHA_PERIOD_INSIGHTS),
+            color = ChartDetailColors.AccentGold
+        )
+        KitBody(text = interpretation)
     }
 }
 
+/**
+ * The whole 120-year cycle at a glance.
+ *
+ * Each entry used to hang off a decorative rail: a symbol disc, a 2dp line
+ * pinned to 22dp, then a name fixed to 72dp, a weighted date range and a
+ * duration chip carrying `softWrap = false`. At Nepali lengths the name
+ * column clipped and the chip shoved the dates aside. The rail is gone and
+ * each row is a dot, a name that can wrap, and a duration.
+ */
 @Composable
 private fun DashaTimelineCard(
     timeline: DashaCalculator.DashaTimeline,
     asOfDate: LocalDate
 ) {
-    val today = asOfDate
     val language = LocalLanguage.current
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, ChartDetailColors.BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(bottom = 18.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .background(
-                            ChartDetailColors.AccentTeal.copy(alpha = 0.15f),
-                            CircleShape
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Outlined.Timeline,
-                        contentDescription = null,
-                        tint = ChartDetailColors.AccentTeal,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text(
-                        text = stringResource(StringKeyMatch.DASHA_TIMELINE),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
-                        fontWeight = FontWeight.SemiBold,
-                        color = ChartDetailColors.TextPrimary,
-                        letterSpacing = (-0.2).sp
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = stringResource(StringKeyMatch.DASHA_COMPLETE_CYCLE),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = ChartDetailColors.TextMuted
-                    )
-                }
+    KitCard {
+        KitCardHeader(
+            title = stringResource(StringKeyMatch.DASHA_TIMELINE),
+            meta = stringResource(StringKeyMatch.DASHA_COMPLETE_CYCLE),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.Timeline,
+                    color = ChartDetailColors.AccentTeal,
+                    size = 44.dp
+                )
             }
+        )
 
-            timeline.mahadashas.forEachIndexed { index, dasha ->
-                val isPast = dasha.endDate.toLocalDate().isBefore(today)
-                val isCurrent = dasha.isActiveOn(today.atStartOfDay())
+        Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+            timeline.mahadashas.forEach { dasha ->
+                val isPast = dasha.endDate.toLocalDate().isBefore(asOfDate)
+                val isCurrent = dasha.isActiveOn(asOfDate.atStartOfDay())
                 val planetColor = ChartDetailColors.getPlanetColor(dasha.planet)
-                val isLast = index == timeline.mahadashas.lastIndex
 
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.width(36.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(if (isCurrent) 32.dp else 26.dp)
-                                .background(
-                                    color = when {
-                                        isCurrent -> planetColor
-                                        isPast -> planetColor.copy(alpha = 0.35f)
-                                        else -> planetColor.copy(alpha = 0.6f)
-                                    },
-                                    shape = CircleShape
-                                )
-                                .then(
-                                    if (isCurrent) {
-                                        Modifier.border(
-                                            width = 2.dp,
-                                            color = planetColor.copy(alpha = 0.4f),
-                                            shape = CircleShape
-                                        )
-                                    } else Modifier
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = dasha.planet.symbol,
-                                fontSize = if (isCurrent) 12.sp else 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
-                            )
-                        }
-                        if (!isLast) {
-                            Box(
-                                modifier = Modifier
-                                    .width(2.dp)
-                                    .height(22.dp)
-                                    .background(
-                                        if (isPast || isCurrent) {
-                                            ChartDetailColors.DividerColor
-                                        } else {
-                                            ChartDetailColors.DividerColor.copy(alpha = 0.4f)
-                                        }
-                                    )
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Row(
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
+                ) {
+                    Box(
                         modifier = Modifier
-                            .weight(1f)
-                            .padding(bottom = if (isLast) 0.dp else 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .padding(top = 6.dp)
+                            .size(if (isCurrent) 10.dp else 8.dp)
+                            .clip(CircleShape)
+                            .background(
+                                when {
+                                    isCurrent -> planetColor
+                                    isPast -> planetColor.copy(alpha = 0.35f)
+                                    else -> planetColor.copy(alpha = 0.6f)
+                                }
+                            )
+                    )
+
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Text(
                             text = dasha.planet.getLocalizedName(language),
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                            fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
+                            fontFamily = SpaceGroteskFamily,
+                            fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
+                            fontSize = NeoVedicFontSizes.S15,
+                            lineHeight = NeoVedicFontSizes.S21,
                             color = when {
                                 isCurrent -> planetColor
                                 isPast -> ChartDetailColors.TextMuted
-                                else -> ChartDetailColors.TextSecondary
-                            },
-                            modifier = Modifier.width(72.dp)
+                                else -> ChartDetailColors.TextPrimary
+                            }
                         )
-
                         Text(
                             text = "${formatDate(dasha.startDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.YEAR_ONLY)} \u2013 ${formatDate(dasha.endDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.YEAR_ONLY)}",
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = if (isCurrent) ChartDetailColors.TextPrimary else ChartDetailColors.TextMuted,
-                            modifier = Modifier.weight(1f)
+                            fontFamily = SpaceGroteskFamily,
+                            fontSize = NeoVedicFontSizes.S13,
+                            lineHeight = NeoVedicFontSizes.S19,
+                            color = ChartDetailColors.TextMuted
                         )
-
-                        Surface(
-                            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                            color = if (isCurrent) planetColor.copy(alpha = 0.15f) else Color.Transparent
-                        ) {
-                            Text(
-                                text = formatDurationYearsLocalized(dasha.durationYears, language),
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                                fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal,
-                                color = if (isCurrent) planetColor else ChartDetailColors.TextMuted,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        }
                     }
+
+                    Text(
+                        text = formatDurationYearsLocalized(dasha.durationYears, language),
+                        fontFamily = SpaceGroteskFamily,
+                        fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal,
+                        fontSize = NeoVedicFontSizes.S13,
+                        lineHeight = NeoVedicFontSizes.S21,
+                        color = if (isCurrent) planetColor else ChartDetailColors.TextMuted
+                    )
                 }
             }
         }
     }
 }
 
+/**
+ * One mahadasha, expandable into its antardashas.
+ *
+ * The header put the planet name, an ACTIVE chip under `softWrap = false` and
+ * a chevron on one row, then clamped a duration-plus-two-full-dates string to
+ * a single line under it. Title, meta and status are stacked now, and the
+ * dates are free to take the two lines they need.
+ */
 @Composable
 private fun MahadashaCard(
     mahadasha: DashaCalculator.Mahadasha,
@@ -1161,180 +770,102 @@ private fun MahadashaCard(
         label = "expand_rotation"
     )
 
+    val language = LocalLanguage.current
     val planetColor = ChartDetailColors.getPlanetColor(mahadasha.planet)
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = ripple(color = planetColor.copy(alpha = 0.3f))
-            ) { onToggleExpand(!isExpanded) },
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        color = if (isCurrentMahadasha) {
-            planetColor.copy(alpha = 0.08f)
+    KitCard(
+        onClick = { onToggleExpand(!isExpanded) },
+        background = if (isCurrentMahadasha) {
+            planetColor.copy(alpha = 0.06f)
         } else {
             ChartDetailColors.CardBackground
         },
-        tonalElevation = if (isCurrentMahadasha) 3.dp else 1.dp
+        border = if (isCurrentMahadasha) {
+            planetColor.copy(alpha = 0.34f)
+        } else {
+            ChartDetailColors.BorderColor
+        }
     ) {
-        Column(
-            modifier = Modifier
-                .padding(16.dp)
-                .animateContentSize(animationSpec = tween(durationMillis = 250))
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .background(planetColor, CircleShape)
-                            .then(
-                                if (isCurrentMahadasha) {
-                                    Modifier.border(
-                                        width = 2.5.dp,
-                                        color = planetColor.copy(alpha = 0.4f),
-                                        shape = CircleShape
-                                    )
-                                } else Modifier
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = mahadasha.planet.symbol,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(14.dp))
-                    Column {
-                        val language = LocalLanguage.current
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = "${mahadasha.planet.getLocalizedName(language)} ${stringResource(StringKeyMatch.DASHA_LEVEL_MAHADASHA)}",
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                                fontWeight = FontWeight.SemiBold,
-                                color = ChartDetailColors.TextPrimary,
-                                letterSpacing = (-0.2).sp
-                            )
-                            if (isCurrentMahadasha) {
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Surface(
-                                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                                    color = planetColor.copy(alpha = 0.2f)
-                                ) {
-                                    Text(
-                                        text = stringResource(StringKey.DASHA_ACTIVE),
-                                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                        fontWeight = FontWeight.Bold,
-                                        color = planetColor,
-                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
-                                }
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(3.dp))
-                        Text(
-                            text = "${formatDurationYearsLocalized(mahadasha.durationYears, language)} \u2022 ${formatDate(mahadasha.startDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.FULL)} \u2013 ${formatDate(mahadasha.endDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.FULL)}",
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                            color = ChartDetailColors.TextMuted,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        if (isCurrentMahadasha) {
-                            Spacer(modifier = Modifier.height(3.dp))
-                            val percentComplete = String.format(java.util.Locale.ENGLISH, "%.1f", mahadasha.getProgressPercent(asOf))
-                            Text(
-                                text = "${stringResource(StringKeyMatch.DASHA_PERCENT_COMPLETE, percentComplete)} \u2022 ${formatRemainingYearsLocalized(mahadasha.getRemainingYears(asOf), language)}",
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                color = ChartDetailColors.AccentTeal,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-                    }
+        KitCardHeader(
+            title = "${mahadasha.planet.getLocalizedName(language)} ${stringResource(StringKeyMatch.DASHA_LEVEL_MAHADASHA)}",
+            meta = "${formatDurationYearsLocalized(mahadasha.durationYears, language)} \u00b7 ${formatDate(mahadasha.startDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.FULL)} \u2013 ${formatDate(mahadasha.endDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.FULL)}",
+            badge = {
+                PlanetOrb(color = planetColor, size = 44.dp)
+            },
+            status = if (isCurrentMahadasha) {
+                {
+                    val percentComplete = String.format(java.util.Locale.ENGLISH, "%.1f", mahadasha.getProgressPercent(asOf))
+                    StatusLine(
+                        label = stringResource(StringKey.DASHA_ACTIVE),
+                        color = planetColor,
+                        detail = "${stringResource(StringKeyMatch.DASHA_PERCENT_COMPLETE, percentComplete)} \u00b7 ${formatRemainingYearsLocalized(mahadasha.getRemainingYears(asOf), language)}"
+                    )
                 }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
+            } else {
+                null
+            },
+            trailing = {
                 Icon(
                     Icons.Default.ExpandMore,
-                    contentDescription = if (isExpanded) stringResource(StringKeyMatch.DASHA_COLLAPSE) else stringResource(StringKeyMatch.DASHA_EXPAND),
+                    contentDescription = if (isExpanded) {
+                        stringResource(StringKeyMatch.DASHA_COLLAPSE)
+                    } else {
+                        stringResource(StringKeyMatch.DASHA_EXPAND)
+                    },
                     tint = ChartDetailColors.TextMuted,
                     modifier = Modifier
                         .size(26.dp)
                         .rotate(rotation)
                 )
             }
+        )
 
-            AnimatedVisibility(
-                visible = isExpanded,
-                enter = expandVertically(tween(250)) + fadeIn(tween(250)),
-                exit = shrinkVertically(tween(200)) + fadeOut(tween(150))
+        KitExpandable(expanded = isExpanded) {
+            KitInnerDivider()
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
             ) {
-                Column(modifier = Modifier.padding(top = 16.dp)) {
-                    HorizontalDivider(
-                        color = ChartDetailColors.DividerColor,
-                        modifier = Modifier.padding(bottom = 14.dp)
+                KitFieldLabel(
+                    text = stringResource(StringKeyMatch.DASHA_LEVEL_ANTARDASHA),
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = stringResource(StringKeyMatch.DASHA_SUB_PERIODS, mahadasha.antardashas.size),
+                    fontFamily = SpaceGroteskFamily,
+                    fontSize = NeoVedicFontSizes.S13,
+                    lineHeight = NeoVedicFontSizes.S18,
+                    color = ChartDetailColors.TextMuted
+                )
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+                mahadasha.antardashas.forEach { antardasha ->
+                    AntardashaRow(
+                        antardasha = antardasha,
+                        isCurrent = antardasha == currentAntardasha,
+                        asOf = asOf
                     )
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(bottom = 12.dp)
-                    ) {
-                        Text(
-                            text = stringResource(StringKeyMatch.DASHA_LEVEL_ANTARDASHA),
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                            fontWeight = FontWeight.SemiBold,
-                            color = ChartDetailColors.TextSecondary
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Surface(
-                            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                            color = ChartDetailColors.CardBackgroundElevated
-                        ) {
-                            Text(
-                                text = stringResource(StringKeyMatch.DASHA_SUB_PERIODS, mahadasha.antardashas.size),
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                                color = ChartDetailColors.TextMuted,
-                                fontWeight = FontWeight.Medium,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        }
-                    }
-
-                    mahadasha.antardashas.forEachIndexed { index, antardasha ->
-                        val isCurrentAD = antardasha == currentAntardasha
-                        AntardashaRow(
-                            antardasha = antardasha,
-                            mahadashaPlanet = mahadasha.planet,
-                            isCurrent = isCurrentAD,
-                            asOf = asOf,
-                            modifier = Modifier.padding(top = if (index == 0) 0.dp else 4.dp)
-                        )
-                    }
                 }
             }
         }
     }
 }
 
+/**
+ * One antardasha.
+ *
+ * The name used to read "<mahadasha symbol>-<planet>", where the symbol was
+ * a glyph no bundled font covers; the card it sits in already names the
+ * mahadasha. Progress, remaining time, dates and duration were split between
+ * a weighted column and an end-aligned one on the same row, so the dates
+ * wrapped mid-range. They stack now.
+ */
 @Composable
 private fun AntardashaRow(
     antardasha: DashaCalculator.Antardasha,
-    mahadashaPlanet: Planet,
     isCurrent: Boolean,
     asOf: LocalDateTime,
     modifier: Modifier = Modifier
@@ -1344,93 +875,76 @@ private fun AntardashaRow(
     val isPast = antardasha.endDate.toLocalDate().isBefore(today)
     val language = LocalLanguage.current
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(
-                color = when {
-                    isCurrent -> planetColor.copy(alpha = 0.12f)
-                    else -> Color.Transparent
-                },
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
-            )
-            .padding(horizontal = 10.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        color = if (isCurrent) planetColor.copy(alpha = 0.10f) else Color.Transparent,
+        border = androidx.compose.foundation.BorderStroke(
+            NeoVedicTokens.HairlineWidth,
+            if (isCurrent) planetColor.copy(alpha = 0.34f) else ChartDetailColors.BorderColor
+        )
     ) {
         Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.padding(12.dp),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(30.dp)
-                    .background(
-                        color = when {
-                            isPast -> planetColor.copy(alpha = 0.4f)
-                            else -> planetColor
-                        },
-                        shape = CircleShape
-                    ),
-                contentAlignment = Alignment.Center
+            PlanetOrb(
+                color = if (isPast) planetColor.copy(alpha = 0.45f) else planetColor,
+                modifier = Modifier.padding(top = 2.dp),
+                size = 30.dp
+            )
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
             ) {
-                Text(
-                    text = antardasha.planet.symbol,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
-            }
-            Spacer(modifier = Modifier.width(10.dp))
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
+                ) {
                     Text(
-                        text = "${mahadashaPlanet.symbol}\u2013${antardasha.planet.getLocalizedName(language)}",
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                        fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
+                        text = antardasha.planet.getLocalizedName(language),
+                        modifier = Modifier.weight(1f),
+                        fontFamily = SpaceGroteskFamily,
+                        fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
+                        fontSize = NeoVedicFontSizes.S15,
+                        lineHeight = NeoVedicFontSizes.S21,
                         color = when {
                             isCurrent -> planetColor
                             isPast -> ChartDetailColors.TextMuted
                             else -> ChartDetailColors.TextPrimary
                         }
                     )
-                    if (isCurrent) {
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "${String.format(java.util.Locale.ENGLISH, "%.0f", antardasha.getProgressPercent(asOf))}%",
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            fontWeight = FontWeight.Bold,
-                            color = planetColor.copy(alpha = 0.9f)
-                        )
-                    }
+                    Text(
+                        text = formatDurationYearsLocalized(antardasha.durationYears, language),
+                        fontFamily = SpaceGroteskFamily,
+                        fontSize = NeoVedicFontSizes.S13,
+                        lineHeight = NeoVedicFontSizes.S21,
+                        color = ChartDetailColors.TextMuted
+                    )
                 }
+
+                Text(
+                    text = "${formatDate(antardasha.startDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.MONTH_YEAR)} \u2013 ${formatDate(antardasha.endDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.MONTH_YEAR)}",
+                    fontFamily = SpaceGroteskFamily,
+                    fontSize = NeoVedicFontSizes.S13,
+                    lineHeight = NeoVedicFontSizes.S19,
+                    color = ChartDetailColors.TextMuted
+                )
+
                 if (isCurrent) {
                     val remaining = formatRemainingDaysLocalized(ChronoUnit.DAYS.between(asOf, antardasha.endDate), language)
-                    if (remaining.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = remaining,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = ChartDetailColors.AccentTeal,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
+                    val percent = String.format(java.util.Locale.ENGLISH, "%.0f", antardasha.getProgressPercent(asOf))
+                    Spacer(modifier = Modifier.height(2.dp))
+                    StatusLine(
+                        label = "$percent%",
+                        color = planetColor,
+                        detail = remaining.ifEmpty { null }
+                    )
                 }
             }
-        }
-
-        Column(horizontalAlignment = Alignment.End) {
-            Text(
-                text = "${formatDate(antardasha.startDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.MONTH_YEAR)} \u2013 ${formatDate(antardasha.endDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.MONTH_YEAR)}",
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                color = ChartDetailColors.TextMuted
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = formatDurationYearsLocalized(antardasha.durationYears, language),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                color = ChartDetailColors.TextMuted.copy(alpha = 0.8f)
-            )
         }
     }
 }
@@ -1447,214 +961,84 @@ private fun DashaInfoCard(
         label = "info_rotation"
     )
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, ChartDetailColors.BorderColor)
-    ) {
-        Column(
-            modifier = Modifier
-                .padding(18.dp)
-                .animateContentSize(animationSpec = tween(durationMillis = 250))
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(42.dp)
-                            .background(
-                                ChartDetailColors.AccentPurple.copy(alpha = 0.15f),
-                                CircleShape
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.Outlined.Info,
-                            contentDescription = null,
-                            tint = ChartDetailColors.AccentPurple,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = stringResource(StringKeyMatch.DASHA_ABOUT_VIMSHOTTARI),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
-                        fontWeight = FontWeight.SemiBold,
-                        color = ChartDetailColors.TextPrimary,
-                        letterSpacing = (-0.2).sp
-                    )
-                }
+    KitCard(onClick = { onToggleExpand(!isExpanded) }) {
+        KitCardHeader(
+            title = stringResource(StringKeyMatch.DASHA_ABOUT_VIMSHOTTARI),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.Info,
+                    color = ChartDetailColors.AccentPurple,
+                    size = 44.dp
+                )
+            },
+            trailing = {
                 Icon(
                     Icons.Default.ExpandMore,
-                    contentDescription = if (isExpanded) stringResource(StringKeyMatch.DASHA_COLLAPSE) else stringResource(StringKeyMatch.DASHA_EXPAND),
+                    contentDescription = if (isExpanded) {
+                        stringResource(StringKeyMatch.DASHA_COLLAPSE)
+                    } else {
+                        stringResource(StringKeyMatch.DASHA_EXPAND)
+                    },
                     tint = ChartDetailColors.TextMuted,
                     modifier = Modifier
                         .size(24.dp)
                         .rotate(rotation)
                 )
             }
+        )
 
-            AnimatedVisibility(
-                visible = isExpanded,
-                enter = expandVertically(tween(250)) + fadeIn(tween(250)),
-                exit = shrinkVertically(tween(200)) + fadeOut(tween(150))
-            ) {
-                Column(modifier = Modifier.padding(top = 18.dp)) {
-                    Text(
-                        text = stringResource(StringKeyMatch.DASHA_VIMSHOTTARI_DESC),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                        color = ChartDetailColors.TextSecondary,
-                        lineHeight = 20.sp
-                    )
+        KitExpandable(expanded = isExpanded) {
+            KitBody(text = stringResource(StringKeyMatch.DASHA_VIMSHOTTARI_DESC))
 
-                    Spacer(modifier = Modifier.height(18.dp))
+            KitInnerDivider()
 
-                    Surface(
-                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-                        color = ChartDetailColors.CardBackgroundElevated
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                text = stringResource(StringKeyMatch.DASHA_PERIODS_SEQUENCE),
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                                fontWeight = FontWeight.SemiBold,
-                                color = ChartDetailColors.TextSecondary
-                            )
+            KitFieldLabel(text = stringResource(StringKeyMatch.DASHA_PERIODS_SEQUENCE))
 
-                            Spacer(modifier = Modifier.height(14.dp))
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    VIMSHOTTARI_SEQUENCE.take(5).forEach { period ->
-                                        DashaDurationRow(
-                                            planet = period.planet,
-                                            years = period.years
-                                        )
-                                    }
-                                }
-                                Spacer(modifier = Modifier.width(20.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    VIMSHOTTARI_SEQUENCE.drop(5).forEach { period ->
-                                        DashaDurationRow(
-                                            planet = period.planet,
-                                            years = period.years
-                                        )
-                                    }
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(14.dp))
-                            HorizontalDivider(color = ChartDetailColors.DividerColor)
-                            Spacer(modifier = Modifier.height(12.dp))
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.Center
-                            ) {
-                                Text(
-                                    text = stringResource(StringKeyMatch.DASHA_TOTAL_CYCLE),
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = ChartDetailColors.AccentGold
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    DashaLevelsInfo(includeMicroLevels = includeMicroLevels)
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    Text(
-                        text = stringResource(StringKeyMatch.DASHA_SANDHI_NOTE),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                        color = ChartDetailColors.TextMuted,
-                        lineHeight = 18.sp
-                    )
+            // Two half-width columns of nine planets meant every name had
+            // roughly 130dp; one column gives each its full line.
+            Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+                VIMSHOTTARI_SEQUENCE.forEach { period ->
+                    DashaDurationRow(planet = period.planet, years = period.years)
                 }
             }
+
+            KitNote(
+                text = stringResource(StringKeyMatch.DASHA_TOTAL_CYCLE),
+                tone = ChartDetailColors.AccentGold
+            )
+
+            KitInnerDivider()
+
+            DashaLevelsInfo(includeMicroLevels = includeMicroLevels)
+
+            KitNote(
+                text = stringResource(StringKeyMatch.DASHA_SANDHI_NOTE),
+                icon = Icons.Outlined.Info
+            )
         }
     }
 }
 
 @Composable
 private fun DashaLevelsInfo(includeMicroLevels: Boolean) {
-    val language = LocalLanguage.current
+    val levels = buildList {
+        add(stringResource(StringKeyMatch.DASHA_LEVEL_MAHADASHA) to stringResource(StringKeyMatch.DASHA_MAJOR_PERIOD_YEARS))
+        add("${stringResource(StringKeyMatch.DASHA_LEVEL_ANTARDASHA)} (${stringResource(StringKey.DASHA_BHUKTI)})" to stringResource(StringKeyMatch.DASHA_SUB_PERIOD_MONTHS))
+        add(stringResource(StringKeyMatch.DASHA_LEVEL_PRATYANTARDASHA) to stringResource(StringKeyMatch.DASHA_SUB_SUB_PERIOD_WEEKS))
+        if (includeMicroLevels) {
+            add(stringResource(StringKeyMatch.DASHA_LEVEL_SOOKSHMADASHA) to stringResource(StringKeyMatch.DASHA_SUBTLE_PERIOD_DAYS))
+            add(stringResource(StringKeyMatch.DASHA_LEVEL_PRANADASHA) to stringResource(StringKeyMatch.DASHA_BREATH_PERIOD_HOURS))
+            add(stringResource(StringKeyMatch.DASHA_LEVEL_DEHADASHA) to stringResource(StringKeyMatch.DASHA_BODY_PERIOD_MINUTES))
+        }
+    }
 
-    Surface(
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius),
-        color = ChartDetailColors.CardBackgroundElevated
-    ) {
-        Column(modifier = Modifier.padding(14.dp)) {
-            Text(
-                text = stringResource(StringKeyMatch.DASHA_HIERARCHY),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
-                fontWeight = FontWeight.SemiBold,
-                color = ChartDetailColors.TextSecondary,
-                modifier = Modifier.padding(bottom = 12.dp)
+    Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
+        KitFieldLabel(text = stringResource(StringKeyMatch.DASHA_HIERARCHY))
+        levels.forEachIndexed { index, (name, description) ->
+            KitDataRow(
+                label = "${index + 1}. $name",
+                value = description
             )
-
-            val levels = buildList {
-                add(stringResource(StringKeyMatch.DASHA_LEVEL_MAHADASHA) to stringResource(StringKeyMatch.DASHA_MAJOR_PERIOD_YEARS))
-                add("${stringResource(StringKeyMatch.DASHA_LEVEL_ANTARDASHA)} (${stringResource(StringKey.DASHA_BHUKTI)})" to stringResource(StringKeyMatch.DASHA_SUB_PERIOD_MONTHS))
-                add(stringResource(StringKeyMatch.DASHA_LEVEL_PRATYANTARDASHA) to stringResource(StringKeyMatch.DASHA_SUB_SUB_PERIOD_WEEKS))
-                if (includeMicroLevels) {
-                    add(stringResource(StringKeyMatch.DASHA_LEVEL_SOOKSHMADASHA) to stringResource(StringKeyMatch.DASHA_SUBTLE_PERIOD_DAYS))
-                    add(stringResource(StringKeyMatch.DASHA_LEVEL_PRANADASHA) to stringResource(StringKeyMatch.DASHA_BREATH_PERIOD_HOURS))
-                    add(stringResource(StringKeyMatch.DASHA_LEVEL_DEHADASHA) to stringResource(StringKeyMatch.DASHA_BODY_PERIOD_MINUTES))
-                }
-            }
-
-            levels.forEachIndexed { index, (name, description) ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(22.dp)
-                            .background(
-                                ChartDetailColors.AccentPurple.copy(alpha = 0.15f),
-                                CircleShape
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "${index + 1}",
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
-                            fontWeight = FontWeight.Bold,
-                            color = ChartDetailColors.AccentPurple
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            text = name,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            fontWeight = FontWeight.Medium,
-                            color = ChartDetailColors.TextPrimary
-                        )
-                        Text(
-                            text = description,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-                            color = ChartDetailColors.TextMuted
-                        )
-                    }
-                }
-            }
         }
     }
 }
@@ -1665,33 +1049,31 @@ private fun DashaDurationRow(planet: Planet, years: Int) {
     val planetColor = ChartDetailColors.getPlanetColor(planet)
 
     Row(
-        modifier = Modifier.padding(vertical = 5.dp),
-        verticalAlignment = Alignment.CenterVertically
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
     ) {
         Box(
             modifier = Modifier
-                .size(22.dp)
-                .background(planetColor, CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = planet.symbol,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S9,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
-        }
-        Spacer(modifier = Modifier.width(10.dp))
+                .padding(top = 6.dp)
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(planetColor)
+        )
         Text(
             text = planet.getLocalizedName(language),
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
-            color = ChartDetailColors.TextPrimary,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
+            fontFamily = SpaceGroteskFamily,
+            fontSize = NeoVedicFontSizes.S14,
+            lineHeight = NeoVedicFontSizes.S20,
+            color = ChartDetailColors.TextPrimary
         )
         Text(
             text = "${formatNumber(years, language)} ${stringResource(StringKeyMatch.DASHA_YEARS_ABBR)}",
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+            fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
+            fontSize = NeoVedicFontSizes.S14,
+            lineHeight = NeoVedicFontSizes.S20,
             color = ChartDetailColors.TextMuted
         )
     }
