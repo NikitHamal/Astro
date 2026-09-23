@@ -70,13 +70,13 @@ class TryingOpenProvider : BaseProxyProvider(
         }
         val apiMessages = JSONArray()
         var firstUser = true
-        for ((role, content) in turns) {
+        turns.forEachIndexed { index, (role, content) ->
             val text = if (role == "user" && firstUser && system.isNotBlank()) {
                 "$system\n\n$content"
             } else content
-            firstUser = firstUser && role != "user"
+            if (role == "user") firstUser = false
             apiMessages.put(JSONObject().apply {
-                put("id", UUID.randomUUID().toString().take(8))
+                put("id", "m$index")
                 put("role", role)
                 put("parts", JSONArray().put(JSONObject().put("type", "text").put("text", text)))
             })
@@ -94,40 +94,86 @@ class TryingOpenProvider : BaseProxyProvider(
         )
         var attempt = 0
         var sawContent = false
-        while (attempt < 2 && !sawContent) {
+        var finishReason: String? = null
+        var upstreamError: String? = null
+        while (attempt < 3 && !sawContent && upstreamError == null) {
             attempt++
+            var rateLimited = false
             try {
                 val connection = ProxyHttp.postJson(API_URL, body, headers)
                 try {
                     ProxyHttp.readLines(connection) { line ->
                         val trimmed = line.trim()
                         if (!trimmed.startsWith("data:")) return@readLines true
-                        val parsed = ProxyHttp.vercelDelta(trimmed.removePrefix("data:").trim())
-                            ?: return@readLines true
-                        sawContent = true
+                        val raw = trimmed.removePrefix("data:").trim()
+                        if (raw == "[DONE]") return@readLines false
+                        val parsed = ProxyHttp.vercelDelta(raw) ?: return@readLines true
                         val (kind, text) = parsed
-                        emit(if (kind == "thinking") StreamEvent(type = "thinking", text = text)
-                        else StreamEvent(type = "content", text = text))
+                        when (kind) {
+                            "error" -> {
+                                upstreamError = mapUpstreamError(text)
+                                return@readLines false
+                            }
+                            "finish" -> {
+                                finishReason = text.ifBlank { "stop" }
+                                return@readLines false
+                            }
+                            "thinking" -> {
+                                sawContent = true
+                                emit(StreamEvent(type = "thinking", text = text))
+                            }
+                            else -> {
+                                sawContent = true
+                                emit(StreamEvent(type = "content", text = text))
+                            }
+                        }
                         true
                     }
                 } catch (e: Exception) {
-                    if (!sawContent && attempt >= 2) {
-                        emit(StreamEvent(type = "error", error = "TryingOpen: ${e.message}"))
-                        return@flow
+                    val msg = e.message.orEmpty()
+                    when {
+                        "HTTP 413" in msg || "Too much text" in msg -> {
+                            upstreamError = "TryingOpen: conversation is too long for this model — start a new chat."
+                            return@flow
+                        }
+                        "HTTP 429" in msg || "rate" in msg.lowercase() -> rateLimited = true
+                        !sawContent && attempt >= 3 -> {
+                            upstreamError = "TryingOpen: $msg"
+                            return@flow
+                        }
                     }
                 }
             } catch (e: Exception) {
-                if (attempt >= 2) {
+                if (attempt >= 3) {
                     emit(StreamEvent(type = "error", error = "TryingOpen network error: ${e.message}"))
                     return@flow
                 }
                 kotlinx.coroutines.delay(1500L * attempt)
+                continue
             }
+            if (!sawContent && upstreamError == null && attempt < 3) {
+                // Neb backoff: longer on rate-limit, shorter on empty.
+                kotlinx.coroutines.delay(if (rateLimited) 2000L * attempt else 1500L * attempt)
+            }
+        }
+        upstreamError?.let {
+            emit(StreamEvent(type = "error", error = it))
+            return@flow
         }
         if (!sawContent) {
             emit(StreamEvent(type = "error", error = "TryingOpen returned no content"))
             return@flow
         }
-        emit(StreamEvent(type = "finish", finishReason = "stop"))
+        emit(StreamEvent(type = "finish", finishReason = finishReason ?: "stop"))
     }.flowOn(Dispatchers.IO)
+
+    private fun mapUpstreamError(text: String): String {
+        if ("run out of API credit" in text || "try again later" in text) {
+            return "TryingOpen is out of API credit right now — please try again later or pick another provider."
+        }
+        if ("Too much text" in text) {
+            return "TryingOpen: conversation is too long for this model — start a new chat."
+        }
+        return "TryingOpen: ${text.take(300)}"
+    }
 }

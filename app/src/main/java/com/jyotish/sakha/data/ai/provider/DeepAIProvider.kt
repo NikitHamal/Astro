@@ -75,9 +75,19 @@ class DeepAIProvider : BaseProxyProvider(
             emit(StreamEvent(type = "error", error = "DeepAI: no user content to send"))
             return@flow
         }
-        val history = turns.map { (role, content) -> JSONObject().put("role", role).put("content", content) }
+        val history = turns
+            .filter { it.second.isNotBlank() }
+            .map { (role, content) ->
+                // Neb _build_chat_history: system turns are sent as user turns.
+                JSONObject().put("role", if (role == "system") "user" else role).put("content", content)
+            }
         val chatHistory = history.toMutableList().apply {
-            if (system.isNotBlank()) add(0, JSONObject().put("role", "user").put("content", "[System Instructions]\n$system"))
+            if (system.isNotBlank() && none {
+                    it.optString("content", "").contains(system)
+                }
+            ) {
+                add(0, JSONObject().put("role", "user").put("content", "[System Instructions]\n$system"))
+            }
         }
         val fields = mapOf(
             "chatHistory" to org.json.JSONArray(chatHistory).toString(),
@@ -89,6 +99,9 @@ class DeepAIProvider : BaseProxyProvider(
         ) + (if (resolved in THINKING_IDS) mapOf("thinking_support" to "1") else emptyMap())
         val headers = mapOf(
             "api-key" to tryitKey(),
+            // The try-it key is a hash of this exact UA: the request MUST send
+            // the same UA or the key is rejected (401). (Neb deepai_proxy.)
+            "User-Agent" to UA,
             "Origin" to SITE_URL,
             "Referer" to "$SITE_URL/chat/"
         )
@@ -116,7 +129,7 @@ class DeepAIProvider : BaseProxyProvider(
         }
         if (code != 200) {
             val detail = try {
-                connection.errorStream?.bufferedReader(Charsets.UTF_8)?.readText()?.take(200)
+                connection.errorStream?.bufferedReader(Charsets.UTF_8)?.readText()?.take(500)
             } catch (_: Exception) {
                 null
             }
@@ -135,7 +148,12 @@ class DeepAIProvider : BaseProxyProvider(
                 emit(StreamEvent(type = "error", error = "DeepAI thinking task returned no id"))
                 return@flow
             }
-            val result = pollThinking(taskId, headers["api-key"].orEmpty())
+            val result = try {
+                pollThinking(taskId, headers["api-key"].orEmpty())
+            } catch (e: ThinkingFailedException) {
+                emit(StreamEvent(type = "error", error = "DeepAI thinking task failed"))
+                return@flow
+            }
             if (result == null) {
                 emit(StreamEvent(type = "error", error = "DeepAI thinking task timed out"))
             } else {
@@ -163,6 +181,8 @@ class DeepAIProvider : BaseProxyProvider(
         emit(StreamEvent(type = "finish", finishReason = "stop"))
     }.flowOn(Dispatchers.IO)
 
+    private class ThinkingFailedException : RuntimeException()
+
     private suspend fun pollThinking(taskId: String, apiKey: String): String? {
         repeat(90) {
             try {
@@ -175,8 +195,11 @@ class DeepAIProvider : BaseProxyProvider(
                 when (data.optString("status", "")) {
                     "complete", "completed", "done" ->
                         return data.optString("result", data.optString("text", ""))
-                    "failed", "error" -> return null
+                    // Neb raises here: a failed task is not a timeout.
+                    "failed", "error" -> throw ThinkingFailedException()
                 }
+            } catch (e: ThinkingFailedException) {
+                throw e
             } catch (e: Exception) {
                 Log.w(TAG, "Thinking poll failed", e)
             }

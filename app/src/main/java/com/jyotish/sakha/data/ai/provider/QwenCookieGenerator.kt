@@ -2,7 +2,6 @@ package com.jyotish.sakha.data.ai.provider
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
@@ -27,25 +26,46 @@ object QwenCookieGenerator {
         36 to "full"    // doc attribute hash (10-100)
     )
 
-    private val DEFAULT_TEMPLATE = mapOf(
+    private data class BrowserPreset(
+        val platform: String,
+        val webglRenderer: String,
+        val vendor: String
+    )
+
+    // Mirrors Neb qwen_proxy PLATFORM_PRESETS. Default to a Mac profile + zh-CN:
+    // that is what a typical Qwen web user looks like and it passes the WAF
+    // more often than Win32 + en-US.
+    private val MAC_M4 = BrowserPreset(
+        platform = "MacIntel",
+        webglRenderer = "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)|Google Inc. (Apple)",
+        vendor = "Google Inc."
+    )
+    private val MAC_M1 = BrowserPreset(
+        platform = "MacIntel",
+        webglRenderer = "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)|Google Inc. (Apple)",
+        vendor = "Google Inc."
+    )
+
+    private val SCREEN_PRESETS = listOf(
+        "1920|1080|283|1080|158|0|1920|1080|1920|922|0|0",
+        "1470|956|283|797|158|0|1470|956|1470|798|0|0",
+        "2560|1440|283|1440|158|0|2560|1440|2560|1282|0|0"
+    )
+
+    private val FIXED_TEMPLATE = mapOf(
         "deviceId" to "84985177a19a010dea49",
         "sdkVersion" to "websdk-2.3.15d",
-        "initTimestamp" to "1765348410850",
         "field3" to "91",
         "field4" to "1|15",
-        "language" to "en-US",
+        "language" to "zh-CN",
         "timezoneOffset" to "-480",
         "colorDepth" to "16705151|12791",
-        "screenInfo" to "1920|1080|283|797|158|0|1920|1080|1920|969|0|0",
         "field9" to "5",
-        "platform" to "Win32",
         "field11" to "10",
-        "webglRenderer" to "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0, D3D11)|Google Inc. (NVIDIA)",
         "field13" to "30|30",
         "field14" to "0",
         "field15" to "28",
         "pluginCount" to "5",
-        "vendor" to "Google Inc.",
         "field29" to "8",
         "touchInfo" to "-1|0|0|0|0",
         "field32" to "11",
@@ -67,7 +87,8 @@ object QwenCookieGenerator {
     }
 
     fun generateFingerprint(): String {
-        val config = DEFAULT_TEMPLATE.toMutableMap()
+        val config = FIXED_TEMPLATE.toMutableMap()
+        val preset = if (random.nextBoolean()) MAC_M4 else MAC_M1
         val deviceId = generateDeviceId()
         val currentTimestamp = System.currentTimeMillis()
 
@@ -81,17 +102,17 @@ object QwenCookieGenerator {
         val fields = mutableListOf<String>()
         fields.add(deviceId)
         fields.add(config["sdkVersion"] ?: "")
-        fields.add(config["initTimestamp"] ?: "")
+        fields.add(currentTimestamp.toString())
         fields.add(config["field3"] ?: "")
         fields.add(config["field4"] ?: "")
         fields.add(config["language"] ?: "")
         fields.add(config["timezoneOffset"] ?: "")
         fields.add(config["colorDepth"] ?: "")
-        fields.add(config["screenInfo"] ?: "")
+        fields.add(SCREEN_PRESETS[random.nextInt(SCREEN_PRESETS.size)])
         fields.add(config["field9"] ?: "")
-        fields.add(config["platform"] ?: "")
+        fields.add(preset.platform)
         fields.add(config["field11"] ?: "")
-        fields.add(config["webglRenderer"] ?: "")
+        fields.add(preset.webglRenderer)
         fields.add(config["field13"] ?: "")
         fields.add(config["field14"] ?: "")
         fields.add(config["field15"] ?: "")
@@ -107,7 +128,7 @@ object QwenCookieGenerator {
         fields.add("0")
         fields.add("0")
         fields.add("416")
-        fields.add(config["vendor"] ?: "")
+        fields.add(preset.vendor)
         fields.add(config["field29"] ?: "")
         fields.add(config["touchInfo"] ?: "")
         fields.add(uaHash2.toString())
@@ -424,28 +445,41 @@ object QwenCookieGenerator {
         val fields = fingerprint.split("^")
         if (fields.size < 29) return ""
 
-        val payload = JSONObject().apply {
-            put("v", "231")
-            put("ts", timestamp)
-            put("fp", fingerprint)
-            put("d", JSONObject().apply {
-                put("deviceId", fields[0])
-                put("sdkVer", fields[1])
-                put("lang", fields[5])
-                put("tz", fields[6])
-                put("platform", fields[10])
-                put("renderer", fields[12])
-                put("mode", fields[23])
-                put("vendor", fields[28])
-            })
-            put("rnd", random.nextInt(9000) + 1000)
-            put("seq", 1)
+        fun q(s: String): String {
+            val sb = StringBuilder("\"")
+            for (c in s) {
+                when (c) {
+                    '"' -> sb.append("\\\"")
+                    '\\' -> sb.append("\\\\")
+                    '\n' -> sb.append("\\n")
+                    '\r' -> sb.append("\\r")
+                    '\t' -> sb.append("\\t")
+                    else -> if (c.code < 0x20) sb.append(String.format("\\u%04x", c.code)) else sb.append(c)
+                }
+            }
+            return sb.append("\"").toString()
         }
 
-        val checksumStr = "$fingerprint$timestamp${payload.getInt("rnd")}"
-        payload.put("cs", md5(checksumStr).take(8))
+        val rnd = random.nextInt(9000) + 1000
+        val checksumStr = "$fingerprint$timestamp$rnd"
+        val cs = md5(checksumStr).take(8)
+        // Compact separators (no spaces), exactly like the web client / Neb reference.
+        val payloadJson = StringBuilder().apply {
+            append("{\"v\":\"231\",\"ts\":").append(timestamp)
+            append(",\"fp\":").append(q(fingerprint))
+            append(",\"d\":{\"deviceId\":").append(q(fields[0]))
+            append(",\"sdkVer\":").append(q(fields[1]))
+            append(",\"lang\":").append(q(fields[5]))
+            append(",\"tz\":").append(q(fields[6]))
+            append(",\"platform\":").append(q(fields[10]))
+            append(",\"renderer\":").append(q(fields[12]))
+            append(",\"mode\":").append(q(fields[23]))
+            append(",\"vendor\":").append(q(fields[28]))
+            append("},\"rnd\":").append(rnd)
+            append(",\"seq\":1,\"cs\":").append(q(cs))
+            append("}")
+        }.toString()
 
-        val payloadJson = payload.toString()
         val (key, iv) = generateKeyIv(fingerprint)
         val encrypted = encryptAesCbc(payloadJson.toByteArray(Charsets.UTF_8), key, iv)
 
@@ -453,23 +487,44 @@ object QwenCookieGenerator {
         return "231!$encryptedB64"
     }
 
-    suspend fun fetchMidtoken(): String? = withContext(Dispatchers.IO) {
+    // Midtoken cache: one token is good for ~50 calls (mirrors Neb). Call
+    // invalidateMidtoken() when an attempt fails so the next one mints fresh.
+    @Volatile private var cachedMidtoken: String? = null
+    @Volatile private var midtokenUses: Int = 0
+
+    fun invalidateMidtoken() {
+        cachedMidtoken = null
+        midtokenUses = 0
+    }
+
+    suspend fun fetchMidtoken(forceRefresh: Boolean = false): String? = withContext(Dispatchers.IO) {
+        if (!forceRefresh) {
+            val cached = cachedMidtoken
+            if (!cached.isNullOrBlank() && midtokenUses < 50) {
+                midtokenUses++
+                return@withContext cached
+            }
+        }
         try {
             val url = URL("https://sg-wum.alibaba.com/w/wu.json")
             val connection = url.openConnection() as HttpURLConnection
             connection.apply {
                 requestMethod = "GET"
-                connectTimeout = 5000
-                readTimeout = 5000
+                connectTimeout = 10000
+                readTimeout = 10000
                 setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
             }
             if (connection.responseCode == 200) {
                 val text = connection.inputStream.bufferedReader(Charsets.UTF_8).readText()
                 val match = Regex("""(?:umx\.wu|__fycb)\('([^']+)'\)""").find(text)
-                match?.groupValues?.get(1)
-            } else {
-                null
+                val token = match?.groupValues?.get(1)
+                if (!token.isNullOrBlank()) {
+                    cachedMidtoken = token
+                    midtokenUses = 1
+                    return@withContext token
+                }
             }
+            null
         } catch (e: Exception) {
             null
         }

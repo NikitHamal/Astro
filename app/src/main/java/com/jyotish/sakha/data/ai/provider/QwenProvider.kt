@@ -28,20 +28,20 @@ class QwenProvider : AiProvider {
 
     companion object {
         private const val BASE_URL = "https://chat.qwen.ai"
-        private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
+        // Mirror Neb's primary browser profile (Mac + Chrome 136): the UA,
+        // client hints and fingerprint must tell the same story or the
+        // Aliyun WAF challenges the call.
+        private const val USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
+        private const val SEC_CH_UA = "\"Chromium\";v=\"136\", \"Google Chrome\";v=\"136\", \"Not.A/Brand\";v=\"99\""
+        private const val SEC_CH_UA_PLATFORM = "\"macOS\""
+        private const val WEB_CLIENT_VERSION = "0.2.89"
+        private const val BX_V = "2.5.36"
 
+        // Live catalog at https://chat.qwen.ai/api/v2/models/ (verified 2026-09-23).
         val MODELS = listOf(
             ProviderModel("qwen3.8-max", "Qwen 3.8 Max", AiProvider.QWEN),
-            ProviderModel("qwen3.7-max", "Qwen 3.7 Max", AiProvider.QWEN),
             ProviderModel("qwen3.7-plus", "Qwen 3.7 Plus", AiProvider.QWEN),
-            ProviderModel("qwen3.6-plus", "Qwen 3.6 Plus", AiProvider.QWEN),
-            ProviderModel("qwen3.6-plus-2026-04-02", "Qwen 3.6 Plus (2026-04-02)", AiProvider.QWEN),
-            ProviderModel("qwen3.5-plus", "Qwen 3.5 Plus", AiProvider.QWEN),
-            ProviderModel("qwen3-max", "Qwen 3 Max", AiProvider.QWEN),
-            ProviderModel("qwen-plus", "Qwen Plus", AiProvider.QWEN),
-            ProviderModel("qwen-flash", "Qwen Flash", AiProvider.QWEN),
-            ProviderModel("qwen3-coder-plus", "Qwen 3 Coder Plus", AiProvider.QWEN),
-            ProviderModel("qwen3-coder-flash", "Qwen 3 Coder Flash", AiProvider.QWEN)
+            ProviderModel("qwen3.8-omni-flash", "Qwen 3.8 Omni Flash", AiProvider.QWEN)
         )
 
         private val KNOWN_IDS = MODELS.map { it.id }.toSet()
@@ -94,62 +94,76 @@ class QwenProvider : AiProvider {
         val systemPrompt = buildSystemPrompt(toolDefs)
         val fullPrompt = buildPrompt(systemPrompt, messages)
 
-        val featureConfig = JSONObject().apply {
-            put("auto_thinking", true)
-            put("thinking_mode", "Auto")
-            put("thinking_enabled", true)
-            put("output_schema", "phase")
-            put("research_mode", "normal")
-            put("auto_search", false)
-        }
+        val featureConfig = buildFeatureConfig()
 
         var attempt = 0
         val maxAttempts = 3
         var success = false
 
         val fingerprint = QwenCookieGenerator.generateFingerprint()
-        val midtoken = QwenCookieGenerator.fetchMidtoken()
+        var midtoken = QwenCookieGenerator.fetchMidtoken()
 
         while (attempt < maxAttempts && !success) {
             attempt++
-            var currentChatId = chatId ?: createNewChat(resolvedModel, fingerprint, midtoken)
-            if (chatId == null) chatId = currentChatId
-
-            val payload = buildMsgPayload(currentChatId, resolvedModel, fullPrompt, parentId, featureConfig)
-
             val cookieMap = QwenCookieGenerator.generateCookies(fingerprint)
             val ssxmodItna = cookieMap["ssxmod_itna"] ?: ""
             val ssxmodItna2 = cookieMap["ssxmod_itna2"] ?: ""
             val bxUa = QwenCookieGenerator.generateBxUa(fingerprint)
+            val requestId = UUID.randomUUID().toString()
+
+            if (!warmup(ssxmodItna, ssxmodItna2, bxUa, midtoken, requestId)) {
+                QwenCookieGenerator.invalidateMidtoken()
+                midtoken = QwenCookieGenerator.fetchMidtoken(forceRefresh = true)
+                resetSession()
+                kotlinx.coroutines.delay(1500L * attempt)
+                continue
+            }
+
+            var currentChatId = chatId
+            try {
+                if (currentChatId == null) {
+                    currentChatId = createNewChat(resolvedModel, ssxmodItna, ssxmodItna2, bxUa, midtoken, requestId)
+                    chatId = currentChatId
+                }
+            } catch (e: QwenBusyException) {
+                if (attempt >= maxAttempts) {
+                    emit(StreamEvent(type = "error", error = e.message))
+                    return@flow
+                }
+                resetSession()
+                kotlinx.coroutines.delay(2000L * attempt)
+                continue
+            } catch (e: QwenWafException) {
+                QwenCookieGenerator.invalidateMidtoken()
+                midtoken = QwenCookieGenerator.fetchMidtoken(forceRefresh = true)
+                if (attempt >= maxAttempts) {
+                    emit(StreamEvent(type = "error", error = e.message))
+                    return@flow
+                }
+                resetSession()
+                kotlinx.coroutines.delay(1500L * attempt)
+                continue
+            } catch (e: Exception) {
+                if (attempt >= maxAttempts) {
+                    emit(StreamEvent(type = "error", error = "Qwen chat setup failed: ${e.message}"))
+                    return@flow
+                }
+                resetSession()
+                kotlinx.coroutines.delay(1000L * attempt)
+                continue
+            }
+
+            val payload = buildMsgPayload(currentChatId, resolvedModel, fullPrompt, parentId, featureConfig)
 
             val url = URL("$BASE_URL/api/v2/chat/completions?chat_id=$currentChatId")
             val connection = url.openConnection() as HttpURLConnection
 
             connection.apply {
                 requestMethod = "POST"
-                setRequestProperty("Content-Type", "application/json")
-                setRequestProperty("User-Agent", USER_AGENT)
+                connectTimeout = 20000
+                readTimeout = 240000
+                applyQwenHeaders(ssxmodItna, ssxmodItna2, bxUa, midtoken, requestId)
                 setRequestProperty("Accept", "text/event-stream")
-                setRequestProperty("Accept-Language", "en-US,en;q=0.9")
-                setRequestProperty("Origin", BASE_URL)
-                setRequestProperty("Referer", "$BASE_URL/")
-                setRequestProperty("sec-ch-ua", "\"Google Chrome\";v=\"141\", \"Chromium\";v=\"141\", \"Not.A/Brand\";v=\"99\"")
-                setRequestProperty("sec-ch-ua-mobile", "?0")
-                setRequestProperty("sec-ch-ua-platform", "\"Windows\"")
-                setRequestProperty("sec-fetch-dest", "empty")
-                setRequestProperty("sec-fetch-mode", "cors")
-                setRequestProperty("sec-fetch-site", "same-origin")
-                setRequestProperty("x-requested-with", "XMLHttpRequest")
-                setRequestProperty("x-source", "web")
-
-                setRequestProperty("Cookie", "ssxmod_itna=$ssxmodItna; ssxmod_itna2=$ssxmodItna2")
-                if (bxUa.isNotEmpty()) {
-                    setRequestProperty("bx-ua", bxUa)
-                }
-                if (!midtoken.isNullOrBlank()) {
-                    setRequestProperty("bx-umidtoken", midtoken)
-                    setRequestProperty("bx-v", "2.5.31")
-                }
                 doOutput = true
             }
 
@@ -161,8 +175,16 @@ class QwenProvider : AiProvider {
 
                 val responseCode = connection.responseCode
                 if (responseCode != 200) {
-                    val errorBody = connection.errorStream?.bufferedReader(Charsets.UTF_8)?.readText() ?: "HTTP $responseCode"
+                    val errorBody = try {
+                        connection.errorStream?.bufferedReader(Charsets.UTF_8)?.readText()?.take(500)
+                    } catch (_: Exception) {
+                        null
+                    } ?: "HTTP $responseCode"
                     connection.disconnect()
+                    if (isPunishBody(errorBody)) throw QwenBusyException(busyMessage())
+                    if (responseCode == 403 || isWafHtml(connection.contentType, errorBody)) {
+                        throw QwenWafException("Qwen blocked the request (bot check HTTP $responseCode). Retrying with a fresh identity…")
+                    }
                     if (attempt >= maxAttempts) {
                         emit(StreamEvent(type = "error", error = "Qwen API error: $responseCode - $errorBody"))
                         return@flow
@@ -172,6 +194,23 @@ class QwenProvider : AiProvider {
                     continue
                 }
 
+                val contentType = connection.contentType.orEmpty()
+                if ("text/event-stream" !in contentType) {
+                    // High-demand windows return HTTP 200 with a JSON/HTML error
+                    // body instead of SSE (mirrors Neb's punish handling).
+                    val body = try {
+                        connection.inputStream.bufferedReader(Charsets.UTF_8).readText().take(500)
+                    } catch (_: Exception) {
+                        ""
+                    }
+                    connection.disconnect()
+                    if (isPunishBody(body)) throw QwenBusyException(busyMessage())
+                    if (isWafHtml(contentType, body)) {
+                        throw QwenWafException("Qwen blocked the request (bot check). Retrying with a fresh identity…")
+                    }
+                    throw RuntimeException("Qwen rejected the request: ${body.ifBlank { "empty response" }}")
+                }
+
                 val inputStream = connection.inputStream
                 val fullAnswerText = StringBuilder()
                 val fullThinkingText = StringBuilder()
@@ -179,21 +218,28 @@ class QwenProvider : AiProvider {
                 var currentFcName = ""
                 var currentFcArgs = ""
                 var currentFcId = ""
-                var seenFunctionCallDeltas = false
                 var functionCallYielded = false
                 var hasAnyContent = false
+                var hadQuotaError = false
                 var capturedParentId: String? = null
                 var finishEventEmitted = false
 
                 try {
                     var line: String? = null
                     while (reader.readLine()?.also { line = it } != null) {
-                        val lineStr = line ?: continue
-                        if (!lineStr.startsWith("data: ")) continue
-                        val data = lineStr.removePrefix("data: ").trim()
+                        val lineStr = (line ?: continue).trim()
+                        if (lineStr.isEmpty() || lineStr.startsWith(":")) continue
+                        if (!lineStr.startsWith("data:")) continue
+                        val data = lineStr.removePrefix("data:").trim()
                         if (data == "[DONE]") break
 
                         val chunk = try { JSONObject(data) } catch (_: Exception) { continue }
+
+                        if (chunk.has("error")) {
+                            val errText = chunk.opt("error")?.toString().orEmpty()
+                            if ("quota" in errText.lowercase()) hadQuotaError = true
+                            continue
+                        }
 
                         if (chunk.has("response.created")) {
                             val respId = chunk.optJSONObject("response.created")?.optString("response_id")
@@ -207,15 +253,18 @@ class QwenProvider : AiProvider {
                         val choices = chunk.optJSONArray("choices") ?: continue
                         if (choices.length() == 0) continue
                         val choice = choices.optJSONObject(0) ?: continue
-                        val delta = choice.optJSONObject("delta") ?: continue
-                        val phase = delta.optString("phase", "")
-                        val content = delta.optString("content", "")
-                        val reasoningContent = delta.optString("reasoning_content", "")
+                        val delta = choice.optJSONObject("delta")
+                        val phase = delta?.optString("phase", "").orEmpty()
+                        val content = delta?.optString("content", "").orEmpty()
+                        val reasoningContent = delta?.optString("reasoning_content", "")
+                            .orEmpty()
+                            .ifEmpty { delta?.optString("reasoning", "").orEmpty() }
+                        val messageContent = choice.optJSONObject("message")?.optString("content", "").orEmpty()
                         val finishReasonStr = choice.optString("finish_reason", "")
 
-                        val fcObj = delta.optJSONObject("function_call")
-                        val fcNameDelta = delta.optString("name", "")
-                        val fcIdDelta = delta.optString("function_id", "")
+                        val fcObj = delta?.optJSONObject("function_call")
+                        val fcNameDelta = delta?.optString("name", "").orEmpty()
+                        val fcIdDelta = delta?.optString("function_id", "").orEmpty()
 
                         if (content.isNotEmpty()) {
                             if (phase == "think" || phase == "web_search") {
@@ -236,16 +285,22 @@ class QwenProvider : AiProvider {
                             emit(StreamEvent(type = "thinking", text = reasoningContent, fullThinking = fullThinkingText.toString()))
                         }
 
+                        if (content.isEmpty() && messageContent.isNotEmpty()) {
+                            fullAnswerText.append(messageContent)
+                            hasAnyContent = true
+                            val cleanFull = stripToolCode(fullAnswerText.toString())
+                            emit(StreamEvent(type = "content", text = messageContent, fullContent = cleanFull))
+                        }
+
                         if (fcObj != null) {
                             val fcName = fcObj.optString("name", "")
                             val fcArgs = fcObj.optString("arguments", "")
                             if (fcName.isNotEmpty()) currentFcName = fcName
                             if (fcArgs.isNotEmpty()) currentFcArgs += fcArgs
                             if (fcIdDelta.isNotEmpty()) currentFcId = fcIdDelta
-                            seenFunctionCallDeltas = true
                         }
 
-                        if (fcNameDelta.isNotEmpty() && fcIdDelta.isNotEmpty() && delta.has("extra")) {
+                        if (fcNameDelta.isNotEmpty() && fcIdDelta.isNotEmpty() && delta?.has("extra") == true) {
                             if (currentFcName.isNotEmpty() && currentFcArgs.isNotEmpty()) {
                                 val finalArgs = try {
                                     JSONObject(currentFcArgs).toString()
@@ -320,15 +375,34 @@ class QwenProvider : AiProvider {
                     parentId = capturedParentId
                 }
 
-                if (hasAnyContent) {
+                if (hasAnyContent && !hadQuotaError) {
                     success = true
                 } else {
+                    if (hadQuotaError) QwenCookieGenerator.invalidateMidtoken()
                     resetSession()
                     kotlinx.coroutines.delay(1000L * attempt)
                 }
 
+            } catch (e: QwenBusyException) {
+                try { connection.disconnect() } catch (_: Exception) { }
+                if (attempt >= maxAttempts) {
+                    emit(StreamEvent(type = "error", error = e.message))
+                    return@flow
+                }
+                resetSession()
+                kotlinx.coroutines.delay(2000L * attempt)
+            } catch (e: QwenWafException) {
+                try { connection.disconnect() } catch (_: Exception) { }
+                QwenCookieGenerator.invalidateMidtoken()
+                midtoken = QwenCookieGenerator.fetchMidtoken(forceRefresh = true)
+                if (attempt >= maxAttempts) {
+                    emit(StreamEvent(type = "error", error = e.message))
+                    return@flow
+                }
+                resetSession()
+                kotlinx.coroutines.delay(1500L * attempt)
             } catch (e: Exception) {
-                connection.disconnect()
+                try { connection.disconnect() } catch (_: Exception) { }
                 if (attempt >= maxAttempts) {
                     emit(StreamEvent(type = "error", error = "Connection error: ${e.message}"))
                     return@flow
@@ -339,54 +413,127 @@ class QwenProvider : AiProvider {
         }
 
         if (!success) {
-            emit(StreamEvent(type = "error", error = "Failed to fetch response after $maxAttempts attempts."))
+            emit(StreamEvent(type = "error", error = "Qwen did not respond after $maxAttempts attempts. It may be busy (high demand) — wait about a minute and try again."))
         }
     }.flowOn(Dispatchers.IO)
 
-    private suspend fun createNewChat(model: String, fingerprint: String, midtoken: String?): String = withContext(Dispatchers.IO) {
-        val cookieMap = QwenCookieGenerator.generateCookies(fingerprint)
-        val ssxmodItna = cookieMap["ssxmod_itna"] ?: ""
-        val ssxmodItna2 = cookieMap["ssxmod_itna2"] ?: ""
-        val bxUa = QwenCookieGenerator.generateBxUa(fingerprint)
+    private class QwenBusyException(message: String) : RuntimeException(message)
+    private class QwenWafException(message: String) : RuntimeException(message)
 
+    private fun busyMessage(): String =
+        "Qwen is busy right now (high demand). Please wait about a minute and try again."
+
+    private fun isPunishBody(body: String): Boolean =
+        "RGV587_ERROR" in body || "_____tmd_____" in body || "x5secdata" in body
+
+    private fun isWafHtml(contentType: String?, bodyStart: String): Boolean {
+        if (contentType?.contains("text/html") != true) return false
+        return listOf("aliyun_waf_aa", "acw_sc__v2", "x5secdata", "RGV587_ERROR", "_____tmd_____")
+            .any { it in bodyStart }
+    }
+
+    private fun HttpURLConnection.applyQwenHeaders(
+        ssxmodItna: String,
+        ssxmodItna2: String,
+        bxUa: String,
+        midtoken: String?,
+        requestId: String
+    ) {
+        setRequestProperty("Content-Type", "application/json")
+        setRequestProperty("User-Agent", USER_AGENT)
+        setRequestProperty("Accept", "*/*")
+        setRequestProperty("Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8")
+        setRequestProperty("Origin", BASE_URL)
+        setRequestProperty("Referer", "$BASE_URL/")
+        setRequestProperty("sec-ch-ua", SEC_CH_UA)
+        setRequestProperty("sec-ch-ua-mobile", "?0")
+        setRequestProperty("sec-ch-ua-platform", SEC_CH_UA_PLATFORM)
+        setRequestProperty("sec-fetch-dest", "empty")
+        setRequestProperty("sec-fetch-mode", "cors")
+        setRequestProperty("sec-fetch-site", "same-origin")
+        setRequestProperty("x-requested-with", "XMLHttpRequest")
+        setRequestProperty("source", "web")
+        setRequestProperty("version", WEB_CLIENT_VERSION)
+        setRequestProperty("X-Accel-Buffering", "no")
+        setRequestProperty("x-request-id", requestId)
+        setRequestProperty("Cookie", "ssxmod_itna=$ssxmodItna; ssxmod_itna2=$ssxmodItna2")
+        if (bxUa.isNotEmpty()) {
+            setRequestProperty("bx-ua", bxUa)
+        }
+        if (!midtoken.isNullOrBlank()) {
+            setRequestProperty("bx-umidtoken", midtoken)
+            setRequestProperty("bx-v", BX_V)
+        }
+    }
+
+    /** Session warmup: GET the SPA shell with browser headers (mirrors Neb). */
+    private fun warmup(
+        ssxmodItna: String,
+        ssxmodItna2: String,
+        bxUa: String,
+        midtoken: String?,
+        requestId: String
+    ): Boolean {
+        var connection: HttpURLConnection? = null
+        return try {
+            connection = URL("$BASE_URL/").openConnection() as HttpURLConnection
+            connection.requestMethod = "GET"
+            connection.connectTimeout = 20000
+            connection.readTimeout = 20000
+            connection.instanceFollowRedirects = true
+            connection.applyQwenHeaders(ssxmodItna, ssxmodItna2, bxUa, midtoken, requestId)
+            val code = connection.responseCode
+            if (code == 403 || code in 520..524 || code == 503) return false
+            if (code != 200) return false
+            val head = try {
+                connection.inputStream.bufferedReader(Charsets.UTF_8).readText().take(4000)
+            } catch (_: Exception) {
+                ""
+            }
+            !isWafHtml(connection.contentType, head)
+        } catch (_: Exception) {
+            false
+        } finally {
+            try { connection?.disconnect() } catch (_: Exception) { }
+        }
+    }
+
+    /** Neb-faithful auto-thinking feature config (qwen3.8-class models must think). */
+    private fun buildFeatureConfig(): JSONObject = JSONObject().apply {
+        put("thinking_enabled", true)
+        put("thinking_mode", "Auto")
+        put("auto_thinking", true)
+        put("output_schema", "phase")
+        put("research_mode", "normal")
+        put("auto_search", false)
+    }
+
+    private suspend fun createNewChat(
+        model: String,
+        ssxmodItna: String,
+        ssxmodItna2: String,
+        bxUa: String,
+        midtoken: String?,
+        requestId: String
+    ): String = withContext(Dispatchers.IO) {
         val url = URL("$BASE_URL/api/v2/chats/new")
         val connection = url.openConnection() as HttpURLConnection
         connection.apply {
             requestMethod = "POST"
-            setRequestProperty("Content-Type", "application/json")
-            setRequestProperty("User-Agent", USER_AGENT)
-            setRequestProperty("Accept", "*/*")
-            setRequestProperty("Accept-Language", "en-US,en;q=0.9")
-            setRequestProperty("Origin", BASE_URL)
-            setRequestProperty("Referer", "$BASE_URL/")
-                setRequestProperty("sec-ch-ua", "\"Google Chrome\";v=\"141\", \"Chromium\";v=\"141\", \"Not.A/Brand\";v=\"99\"")
-                setRequestProperty("sec-ch-ua-mobile", "?0")
-                setRequestProperty("sec-ch-ua-platform", "\"Windows\"")
-                setRequestProperty("sec-fetch-dest", "empty")
-                setRequestProperty("sec-fetch-mode", "cors")
-                setRequestProperty("sec-fetch-site", "same-origin")
-                setRequestProperty("x-requested-with", "XMLHttpRequest")
-                setRequestProperty("x-source", "web")
+            connectTimeout = 20000
+            readTimeout = 30000
+            applyQwenHeaders(ssxmodItna, ssxmodItna2, bxUa, midtoken, requestId)
+            doOutput = true
+        }
 
-                setRequestProperty("Cookie", "ssxmod_itna=$ssxmodItna; ssxmod_itna2=$ssxmodItna2")
-                if (bxUa.isNotEmpty()) {
-                    setRequestProperty("bx-ua", bxUa)
-                }
-                if (!midtoken.isNullOrBlank()) {
-                    setRequestProperty("bx-umidtoken", midtoken)
-                    setRequestProperty("bx-v", "2.5.31")
-                }
-                doOutput = true
-            }
-
-            val payload = JSONObject().apply {
-                put("title", "New Chat")
-                put("models", JSONArray().put(model))
-                put("chat_mode", "normal")
-                put("chat_type", "t2t")
-                put("timestamp", System.currentTimeMillis())
-                put("project_id", "")
-            }
+        val payload = JSONObject().apply {
+            put("title", "New Chat")
+            put("models", JSONArray().put(model))
+            put("chat_mode", "normal")
+            put("chat_type", "t2t")
+            put("timestamp", System.currentTimeMillis())
+            put("project_id", "")
+        }
 
         connection.outputStream.bufferedWriter(Charsets.UTF_8).use { writer ->
             writer.write(payload.toString())
@@ -395,17 +542,36 @@ class QwenProvider : AiProvider {
 
         val responseCode = connection.responseCode
         if (responseCode != 200) {
+            val body = try {
+                connection.errorStream?.bufferedReader(Charsets.UTF_8)?.readText()?.take(500)
+            } catch (_: Exception) {
+                null
+            }.orEmpty()
             connection.disconnect()
+            if (isPunishBody(body)) throw QwenBusyException(busyMessage())
+            if (responseCode == 403 || isWafHtml(connection.contentType, body)) {
+                throw QwenWafException("Qwen blocked the request (bot check HTTP $responseCode). Retrying with a fresh identity…")
+            }
             throw RuntimeException("Failed to create Qwen chat: $responseCode")
         }
 
         val response = connection.inputStream.bufferedReader(Charsets.UTF_8).readText()
-        val json = JSONObject(response)
-        val chatIdStr = json.optJSONObject("data")?.optString("id")
-            ?: throw RuntimeException("No chat ID in response")
-
         connection.disconnect()
-        chatIdStr
+        val json = try {
+            JSONObject(response)
+        } catch (_: Exception) {
+            if (isWafHtml("text/html", response.take(4000))) {
+                throw QwenWafException("Qwen blocked the request (bot check). Retrying with a fresh identity…")
+            }
+            throw RuntimeException("Qwen returned a non-JSON chat response")
+        }
+        if (!json.optBoolean("success", false)) {
+            val body = response.take(300)
+            if (isPunishBody(body)) throw QwenBusyException(busyMessage())
+            throw RuntimeException("Qwen refused to create the chat: $body")
+        }
+        json.optJSONObject("data")?.optString("id")?.ifBlank { null }
+            ?: throw RuntimeException("No chat ID in Qwen response")
     }
 
     private fun stripToolCode(content: String): String {
@@ -433,24 +599,17 @@ class QwenProvider : AiProvider {
     }
 
     private fun resolveModel(model: String): String {
-        val m = model.lowercase()
+        val m = model.lowercase().trim()
         if (m.isEmpty()) return "qwen3.8-max"
-        if (m in KNOWN_IDS) return model
+        if (m in KNOWN_IDS) return model.trim()
         return when {
-            m.contains("coder") && m.contains("flash") -> "qwen3-coder-flash"
-            m.contains("coder") -> "qwen3-coder-plus"
-            m == "qwen-flash" || m.contains("flash") -> "qwen-flash"
+            m.contains("omni") -> "qwen3.8-omni-flash"
             m.contains("3.8") -> "qwen3.8-max"
-            m.contains("3.7") && m.contains("plus") -> "qwen3.7-plus"
-            m.contains("3.7") -> "qwen3.7-max"
-            m.contains("3.6-plus-2026") -> "qwen3.6-plus-2026-04-02"
-            m.contains("3.6") -> "qwen3.6-plus"
-            m.contains("3.5") -> "qwen3.5-plus"
-            m.contains("qwen3-max") -> "qwen3-max"
-            m.contains("qwen-plus") || m == "qwen-plus" -> "qwen-plus"
-            m.contains("plus") -> "qwen3.6-plus"
+            m.contains("3.7") -> "qwen3.7-plus"
+            m.contains("flash") -> "qwen3.8-omni-flash"
             m.contains("max") -> "qwen3.8-max"
-            else -> model
+            m.contains("plus") -> "qwen3.7-plus"
+            else -> "qwen3.8-max"
         }
     }
 

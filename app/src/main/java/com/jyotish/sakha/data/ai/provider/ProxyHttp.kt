@@ -102,7 +102,7 @@ object ProxyHttp {
         }
     }
 
-    /** Vercel AI SDK v5 SSE line -> (kind, text). Kinds: "text", "thinking". */
+    /** Vercel AI SDK v5 SSE line -> (kind, text). Kinds: "text", "thinking", "error", "finish". */
     fun vercelDelta(data: String): Pair<String, String>? {
         if (data.isBlank() || data == "[DONE]") return null
         return try {
@@ -111,10 +111,27 @@ object ProxyHttp {
                 "text-delta" -> "text" to payload.optString("delta", "")
                 "reasoning-delta", "reasoning" -> "thinking" to
                     payload.optString("delta", payload.optString("content", ""))
+                "finish" -> "finish" to payload.optString("finishReason", "stop").ifBlank { "stop" }
+                "error" -> "error" to unwrapVercelError(
+                    payload.optString("errorText", payload.optString("error", ""))
+                )
                 else -> null
             }?.takeIf { it.second.isNotEmpty() }
         } catch (_: Exception) {
             null
+        }
+    }
+
+    /** errorText is often itself a JSON string like {"error":"..."} — unwrap it. */
+    fun unwrapVercelError(raw: String): String {
+        val text = raw.trim()
+        if (text.isEmpty()) return ""
+        if (!text.startsWith("{")) return text
+        return try {
+            val inner = JSONObject(text)
+            inner.optString("error", text).ifBlank { text }
+        } catch (_: Exception) {
+            text
         }
     }
 
@@ -192,12 +209,20 @@ abstract class BaseProxyProvider(
         tools: List<ToolDefinition>?
     ): Flow<StreamEvent> = streamProxy(messages, model, config)
 
-    /** Flatten conversation; system messages are returned separately. */
+    /**
+     * Flatten conversation; ALL system messages are joined (TryingOpen/Unikey
+     * reject `system` roles, so callers merge this into the first user turn).
+     * Roles are lowercased, contents stripped, blanks dropped (mirrors Neb).
+     */
     protected fun splitMessages(messages: List<AiMessage>): Pair<String, List<Pair<String, String>>> {
-        val system = messages.firstOrNull { it.role == "system" }?.content.orEmpty()
-        val turns = messages.filter { it.role == "user" || it.role == "assistant" }
-            .map { it.role to it.content }
-            .filter { it.second.isNotBlank() }
+        val system = messages.filter { it.role.lowercase() == "system" }
+            .map { it.content.trim() }
+            .filter { it.isNotBlank() }
+            .joinToString("\n\n")
+        val turns = messages
+            .map { it.role.lowercase() to it.content.trim() }
+            .filter { (role, content) -> content.isNotBlank() && role != "system" }
+            .map { (role, content) -> (if (role == "assistant") "assistant" else "user") to content }
         return system to turns
     }
 

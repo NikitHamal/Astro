@@ -37,12 +37,14 @@ class QwenCloudProvider @Inject constructor(
         private const val DATA_BASE = "https://cs-data.qwencloud.com"
         private const val STREAM_BASE = "https://cs-stream.qwencloud.com"
         private const val PAGE_URL = "https://www.qwencloud.com/try-ai?scene=chat"
+        private const val UA_126 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
         const val DEFAULT_MODEL = "qwen3.8-max"
 
         private const val PREDICT_API = "zeldaEasy.bmp.agentPredictRpcService.predict"
         private const val SESSION_CREATE_API = "zeldaEasy.bmp.agentSessionRpcService.createApi"
         private const val TAB_CREATE_API = "zeldaEasy.bmp.agentSessionTabRpcService.create"
         private const val TOKEN_API = "zeldaEasy.cornerstoneStreamGateway.streamGatewayConsoleService.generateAccessToken"
+        private const val UMID_API = "zeldaEasy.cornerstoneStreamGateway.streamGatewayConsoleService.getXUmidNumber"
 
         val MODELS = listOf(
             ProviderModel("qwen3.8-max", "Qwen3.8 Max", AiProvider.QWENCLOUD),
@@ -66,6 +68,23 @@ class QwenCloudProvider @Inject constructor(
             "QwenCloud needs a risk token: open qwencloud.com/try-ai in a browser, " +
                 "send one chat, copy the bx-umidtoken request header from any " +
                 "/data/api.json call, and paste it in the model sheet."
+
+        @Volatile private var cookieJarReady = false
+
+        /** HttpURLConnection has no cookie store by default; Neb warms up page cookies. */
+        private fun ensureCookieJar() {
+            if (cookieJarReady) return
+            synchronized(this) {
+                if (!cookieJarReady) {
+                    if (java.net.CookieHandler.getDefault() == null) {
+                        java.net.CookieHandler.setDefault(
+                            java.net.CookieManager(null, java.net.CookiePolicy.ACCEPT_ALL)
+                        )
+                    }
+                    cookieJarReady = true
+                }
+            }
+        }
     }
 
     override suspend fun getModels(): List<ProviderModel> = MODELS
@@ -99,8 +118,12 @@ class QwenCloudProvider @Inject constructor(
             return@flow
         }
         try {
+            ensureCookieJar()
             val anon = randomAnonId()
-            val (sessionId, tabCode) = openTab(token, anon, resolved, prompt.take(256))
+            warmup(token, anon)
+            val label = turns.lastOrNull { it.first == "user" }?.second?.take(256)
+                ?: prompt.take(256)
+            val (sessionId, tabCode) = openTab(token, anon, resolved, label)
             var sawAny = false
             streamPredict(token, anon, resolved, sessionId, tabCode, prompt, system) { kind, text ->
                 sawAny = true
@@ -108,7 +131,12 @@ class QwenCloudProvider @Inject constructor(
                 else StreamEvent(type = "content", text = text))
             }
             if (!sawAny) {
-                emit(StreamEvent(type = "error", error = "QwenCloud returned no content (risk token may be stale)"))
+                val quotaHint = try {
+                    quota(token, anon)?.let { (used, limit) -> " (trial usage $used/$limit)" }.orEmpty()
+                } catch (_: Exception) {
+                    ""
+                }
+                emit(StreamEvent(type = "error", error = "QwenCloud returned no content$quotaHint (risk token may be stale)"))
                 return@flow
             }
             emit(StreamEvent(type = "finish", finishReason = "stop"))
@@ -153,6 +181,7 @@ class QwenCloudProvider @Inject constructor(
             "Origin" to "https://www.qwencloud.com",
             "Referer" to PAGE_URL,
             "Accept" to "application/json, text/plain, */*",
+            "User-Agent" to UA_126,
             "bx-umidtoken" to riskToken,
             "x-anonymous-id" to anon
         )
@@ -176,6 +205,44 @@ class QwenCloudProvider @Inject constructor(
             return payload
         } finally {
             connection.disconnect()
+        }
+    }
+
+    /** Cookie warmup: GET the playground page like a browser (mirrors Neb). */
+    private fun warmup(riskToken: String, anon: String) {
+        var connection: HttpURLConnection? = null
+        try {
+            connection = URL(PAGE_URL).openConnection() as HttpURLConnection
+            connection.requestMethod = "GET"
+            connection.connectTimeout = 30000
+            connection.readTimeout = 30000
+            connection.instanceFollowRedirects = true
+            connection.setRequestProperty("User-Agent", UA_126)
+            connection.setRequestProperty("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+            connection.setRequestProperty("Origin", "https://www.qwencloud.com")
+            connection.setRequestProperty("Referer", PAGE_URL)
+            connection.setRequestProperty("bx-umidtoken", riskToken)
+            connection.setRequestProperty("x-anonymous-id", anon)
+            try {
+                connection.inputStream.use { it.readBytes() }
+            } catch (_: Exception) {
+                try { connection.errorStream?.close() } catch (_: Exception) { }
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "QwenCloud warmup failed", e)
+        } finally {
+            try { connection?.disconnect() } catch (_: Exception) { }
+        }
+    }
+
+    /** Trial quota (used/limit), or null when unreachable — mirrors Neb quota(). */
+    private fun quota(riskToken: String, anon: String): Pair<Int, Int>? {
+        return try {
+            val info = rpc(riskToken, anon, UMID_API, JSONObject())
+            val data = info.optJSONObject("data") ?: info
+            Pair(data.optInt("xUmidNumber", -1), data.optInt("limit", -1))
+        } catch (_: Exception) {
+            null
         }
     }
 
@@ -256,7 +323,7 @@ class QwenCloudProvider @Inject constructor(
         connection.setRequestProperty("Accept", "text/event-stream")
         connection.setRequestProperty("Origin", "https://www.qwencloud.com")
         connection.setRequestProperty("Referer", PAGE_URL)
-        connection.setRequestProperty("User-Agent", ProxyHttp.UA_CHROME)
+        connection.setRequestProperty("User-Agent", UA_126)
         connection.setRequestProperty("bx-umidtoken", riskToken)
         connection.setRequestProperty("x-anonymous-id", anon)
         connection.outputStream.bufferedWriter(Charsets.UTF_8).use { it.write(body.toString()) }
@@ -272,7 +339,8 @@ class QwenCloudProvider @Inject constructor(
                     val trimmed = (line ?: continue).trim()
                     if (!trimmed.startsWith("data:")) continue
                     val raw = trimmed.removePrefix("data:").trim()
-                    if (raw.isEmpty() || raw == "[DONE]") continue
+                    if (raw.isEmpty()) continue
+                    if (raw == "[DONE]") break
                     val outerEv = try { JSONObject(raw) } catch (_: Exception) { continue }
                     val arr = outerEv.optJSONArray("data") ?: continue
                     if (arr.length() == 0) continue
@@ -281,7 +349,10 @@ class QwenCloudProvider @Inject constructor(
                     } catch (_: Exception) {
                         continue
                     }
-                    if (!frame.optBoolean("success", true)) continue
+                    if (!frame.optBoolean("success", true)) {
+                        val msg = frame.optString("message", frame.optString("error", "predict failed")).take(200)
+                        throw RuntimeException("QwenCloud predict error: $msg")
+                    }
                     val messageList = frame.optJSONObject("data")?.optJSONArray("messageList") ?: continue
                     for (i in 0 until messageList.length()) {
                         val msg = messageList.optJSONObject(i) ?: continue

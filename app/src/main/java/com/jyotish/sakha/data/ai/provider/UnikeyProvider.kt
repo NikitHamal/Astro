@@ -46,7 +46,14 @@ class UnikeyProvider : BaseProxyProvider(
         model: String,
         config: ProviderConfig?
     ): Flow<StreamEvent> = flow {
-        val resolved = if (model.isBlank() || model !in KNOWN_IDS) DEFAULT_MODEL else model
+        val resolved = when {
+            model.isBlank() -> DEFAULT_MODEL
+            model !in KNOWN_IDS -> {
+                emit(StreamEvent(type = "error", error = "Unikey: unknown model \"$model\""))
+                return@flow
+            }
+            else -> model
+        }
         val (system, turns) = splitMessages(messages)
         if (turns.none { it.first == "user" }) {
             emit(StreamEvent(type = "error", error = "Unikey: no user content to send"))
@@ -63,7 +70,9 @@ class UnikeyProvider : BaseProxyProvider(
             "X-Anonymous-Fingerprint" to ("rnd" + UUID.randomUUID().toString().replace("-", ""))
         )
         val connection = try {
-            ProxyHttp.postJson(CHAT_URL, body, headers)
+            // Cloudflare tarpits non-Chrome TLS (HTTP 524 after ~30-60s), so
+            // fail fast instead of hanging the chat on the 3-minute default.
+            ProxyHttp.postJson(CHAT_URL, body, headers, connectTimeoutMs = 15000, readTimeoutMs = 90000)
         } catch (e: Exception) {
             emit(StreamEvent(type = "error", error = "Unikey network error: ${e.message}"))
             return@flow
@@ -89,7 +98,12 @@ class UnikeyProvider : BaseProxyProvider(
         } catch (e: Exception) {
             // readLines throws only when nothing was readable at all.
             if (!sawContent) {
-                emit(StreamEvent(type = "error", error = "Unikey: ${e.message}"))
+                val msg = e.message.orEmpty()
+                if ("HTTP 524" in msg) {
+                    emit(StreamEvent(type = "error", error = "Unikey timed out at the edge (HTTP 524) — please retry or pick another provider."))
+                } else {
+                    emit(StreamEvent(type = "error", error = "Unikey: $msg"))
+                }
                 return@flow
             }
         }
