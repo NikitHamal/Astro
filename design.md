@@ -1072,7 +1072,7 @@ class MainActivity : ComponentActivity() {
         val useDarkTheme = /* your theme logic */
         
         setContent {
-            AstroVajraTheme(darkTheme = useDarkTheme) {
+            JyotishSakhaTheme(darkTheme = useDarkTheme) {
                 // Your app content
             }
         }
@@ -1242,7 +1242,7 @@ fun TabbedScreen() {
 #### Android
 
 ```
-app/src/main/java/com/astro/vajra/ui/
+app/src/main/java/com/jyotish/sakha/ui/
 ├── theme/
 │   ├── Color.kt          # Color palette definitions
 │   ├── AppTheme.kt       # Semantic theme colors
@@ -1406,4 +1406,4 @@ For questions or contributions to this design system, refer to:
 
 ---
 
-*This document captures the complete Neo-Vedic Design System as implemented in the AstroVajra Android app and website. Use this as the single source of truth for implementing consistent UI across all platforms.*
+*This document captures the complete Neo-Vedic Design System as implemented in the JyotishSakha Android app and website. Use this as the single source of truth for implementing consistent UI across all platforms.*

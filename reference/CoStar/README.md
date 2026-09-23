@@ -29,7 +29,7 @@ Captured 21 September 2026.
 
 ## About this copy
 
-This is a **curated** copy of the study, placed here as a design reference for AstroVajra.
+This is a **curated** copy of the study, placed here as a design reference for JyotishSakha.
 
 | | |
 |---|---|

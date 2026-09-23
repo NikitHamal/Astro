@@ -1,5 +1,5 @@
 {
-  "name": "AstroVajra",
+  "name": "JyotishSakha",
   "description": "Vedic astrology and horoscope application with divisional charts, dashas, transits, and AI insights",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
