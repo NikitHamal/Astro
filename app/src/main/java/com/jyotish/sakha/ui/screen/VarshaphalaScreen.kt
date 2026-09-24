@@ -408,7 +408,7 @@ private fun LoadingState() {
                 modifier = Modifier.size(48.dp),
                 strokeWidth = 3.dp
             )
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceLG))
             Text(
                 stringResource(StringKey.VARSHAPHALA_COMPUTING),
                 style = JyotishTypeScale.RowTitle,
@@ -453,7 +453,7 @@ private fun ErrorState(message: String, onRetry: () -> Unit) {
                 color = AppTheme.TextSecondary,
                 textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceLG))
             OutlinedButton(
                 onClick = onRetry,
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = AppTheme.AccentPrimary)

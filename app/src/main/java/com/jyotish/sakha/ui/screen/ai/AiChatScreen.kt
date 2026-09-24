@@ -378,7 +378,7 @@ private fun ChatEmptyState(onSuggestionClick: (String) -> Unit) {
             color = colors.TextMuted,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(JyotishTokens.SpaceLG))
         suggestions.forEach { suggestion ->
             // Left-aligned and free to wrap: these read as things you might
             // say, not as centred button captions.

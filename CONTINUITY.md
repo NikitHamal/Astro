@@ -51,6 +51,52 @@ compiles against a hand-rolled copy of a system rule.
   land/ocean colours are cartography, not chrome. Dialog containers keep
   `ScreenBackground` because they hold cards that need to read against it.
 
+## Correction round (review feedback on the revamp):
+Ten items, all applied.
+1. **Splash** — loader animation removed; the splash no longer claims to be
+   loading something.
+2. **AI astrologer card** — deleted from `HomeTab`. The topbar
+   `AutoAwesome` action already leads there; the card was a second door to
+   one room, taking a screenful.
+3. **Decorative dots** — the dot-in-ring `StatusLine` marker and the dotted
+   rows in the profile sheet and Settings are gone. `KitMarker` (a 10x2dp
+   rule) carries the same structure. This style was explicitly rejected in
+   NEB and should not come back: hairlines carry structure, not dots.
+4. **Settings** — eight expander cards became one `KitGroup` of one-line
+   rows: noun and current value on the same baseline, description moved
+   inside the disclosure, `RadioButton` replaced by a trailing check.
+5. **Chart input** — the "your sentence" card is gone (it also built an
+   English-only sentence in both languages). The Material date and time
+   dialogs are now `ChartPickerSheet` bottom sheets carrying onboarding's
+   `CosmicDatePicker` / `CosmicBSDatePicker` / `CosmicTimePicker`, and the
+   location field opens the shared `CitySearchSheet`.
+6. **Period tabs** — `PeriodSelector` routes through the new
+   `JyotishSlidingSegments`; one indicator travels instead of three fills
+   cross-fading, and segments take no ripple.
+7. **Daily horoscope drop cap** — restored to the original fonts, sizes and
+   `AccentGold`. The only change kept from its removal is `BreakIterator`
+   for the first grapheme cluster, so Devanagari conjuncts stay whole.
+8. **Compaction** — Settings, the Home masthead, the dasha card, the Big
+   Three row and the chart form, plus 38 spacing literals across 17 screens
+   stepped down onto the tokens.
+9. **Mahadasha card** — the wavy progress bar is gone. A `DashaProgressRing`
+   (Canvas arc, percentage in the middle) replaces the bar, the percentage
+   pill and the planet monogram, which were three statements of one number.
+10. **Home masthead** — name at `SectionTitleEmphasized` instead of a 28sp
+    headline, spacers stepped down, and `BigThreeLine` is one row divided by
+    hairlines instead of a two-line stack.
+
+**Two components came out of screens and into `ui/components/`:**
+`CitySearchSheet` (was private to `OnboardingScreen`) and
+`JyotishSlidingSegments` + `SegmentItem` (generalized from the private
+`SlidingTabs`). Five `ONB_*` keys were added to `StringKeyUIExtra`; the
+sheet had been hardcoded English.
+
+**Left alone deliberately.** `JyotishPageHeader` is already at
+`SpaceXS`/`SpaceSM` — there was nothing to take out of it. The remaining
+large `.dp` values in the detail screens are icon sizes and chart geometry,
+not vertical rhythm.
+
 ## State:
 - Done:
   - Cloned `NikitHamal/Astro`; matched NEB's Material 3 Expressive version
@@ -65,8 +111,9 @@ compiles against a hand-rolled copy of a system rule.
     literals retired outside `ui/theme/`; `InsightsTab` and `OnboardingScreen`
     reworked by hand.
   - `design.md` rewritten for the current tokens, roles and card rule.
+  - Correction round above: all ten items, compiling clean.
 - Now:
-  - Push to a new branch on `NikitHamal/Astro`.
+  - Push the correction round to `design/expressive-revamp`.
 - Next:
   - Visual pass on a device for the spacing residue, which is the one thing
     this environment cannot check.

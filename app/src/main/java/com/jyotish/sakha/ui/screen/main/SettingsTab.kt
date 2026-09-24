@@ -2,6 +2,7 @@ package com.jyotish.sakha.ui.screen.main
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,6 +18,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
@@ -50,11 +54,13 @@ import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
 import com.jyotish.sakha.ui.components.common.KitExpandable
+import com.jyotish.sakha.ui.components.common.KitGroup
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitNote
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
+import com.jyotish.sakha.ui.components.common.pressableCard
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
@@ -64,10 +70,10 @@ import com.jyotish.sakha.ui.theme.JyotishTypeScale
  *
  * Redesigned by hand. The screen it replaces carried eight near-identical
  * hundred-line expander blocks that differed only in their icon, their title
- * and the enum they wrote to; every one of them clamped its title to a single
- * line and typeset the currently selected value in a colour with no room to
- * wrap. All eight now go through one `SettingsChoiceCard`, so a long option
- * name in Nepali simply takes a second line instead of being cut.
+ * and the enum they wrote to. All eight now go through one
+ * `SettingsChoiceRow`, and all eight sit in a single grouped list: one border
+ * instead of eight, one line per preference instead of four, and the noun and
+ * its current value on the same baseline where they can be read together.
  *
  * Two things were also plainly broken and are fixed here:
  *
@@ -78,9 +84,11 @@ import com.jyotish.sakha.ui.theme.JyotishTypeScale
  *    now an ordinary informational card that says what the engine is and that
  *    nothing leaves the device.
  *
- * Every setting also gained a one-line description. The old rows showed a
- * title and the current value with no hint of what the value changes, which
- * is the part a reader actually needs for `Ayanamsa` or `Dasha year basis`.
+ * Every setting also has a one-line description — the part a reader actually
+ * needs for `Ayanamsa` or `Dasha year basis`. It is inside the disclosure
+ * rather than on the closed row: it is only wanted at the moment of choosing,
+ * and on the closed row it was eight sentences of prose stacked between the
+ * reader and the setting they came for.
  */
 @Composable
 fun SettingsTab(
@@ -124,44 +132,40 @@ fun SettingsTab(
             }
         }
 
-        item(key = "profile-action") {
-            if (currentChart != null && selectedChartId != null) {
-                SettingsRow(
-                    icon = Icons.Outlined.Edit,
-                    title = stringResource(StringKey.SETTINGS_EDIT_PROFILE),
-                    subtitle = stringResource(StringKey.SETTINGS_EDIT_PROFILE_DESC),
-                    onClick = { onEditProfile(selectedChartId) }
-                )
-            } else {
-                SettingsRow(
-                    icon = Icons.Outlined.People,
-                    title = stringResource(StringKey.SETTINGS_MANAGE_PROFILES),
-                    subtitle = stringResource(StringKey.SETTINGS_NO_PROFILE),
-                    onClick = onManageProfiles
-                )
-            }
-        }
+        item(key = "profile-actions") {
+            KitGroup {
+                if (currentChart != null && selectedChartId != null) {
+                    SettingsNavRow(
+                        first = true,
+                        icon = Icons.Outlined.Edit,
+                        title = stringResource(StringKey.SETTINGS_EDIT_PROFILE),
+                        onClick = { onEditProfile(selectedChartId) }
+                    )
+                } else {
+                    SettingsNavRow(
+                        first = true,
+                        icon = Icons.Outlined.PersonAdd,
+                        title = stringResource(StringKey.SETTINGS_MANAGE_PROFILES),
+                        onClick = onManageProfiles
+                    )
+                }
 
-        if (selectedSaved != null) {
-            item(key = "profile-switch") {
-                SettingsRow(
-                    icon = Icons.Outlined.People,
-                    title = stringResource(StringKey.SETTINGS_MANAGE_PROFILES),
-                    subtitle = stringResource(StringKey.SETTINGS_TAP_TO_SELECT),
-                    onClick = onManageProfiles
-                )
-            }
+                if (selectedSaved != null) {
+                    SettingsNavRow(
+                        icon = Icons.Outlined.People,
+                        title = stringResource(StringKey.SETTINGS_MANAGE_PROFILES),
+                        onClick = onManageProfiles
+                    )
 
-            // Previously unreachable: the confirmation dialog existed but had
-            // no way to be raised.
-            item(key = "profile-delete") {
-                SettingsRow(
-                    icon = Icons.Outlined.Delete,
-                    title = stringResource(StringKeyUIExtra.SET_DELETE_PROFILE),
-                    subtitle = stringResource(StringKeyUIExtra.SET_DELETE_PROFILE_DESC),
-                    tint = AppTheme.ErrorColor,
-                    onClick = { pendingDelete = selectedSaved }
-                )
+                    // Previously unreachable: the confirmation dialog existed
+                    // but had no way to be raised.
+                    SettingsNavRow(
+                        icon = Icons.Outlined.Delete,
+                        title = stringResource(StringKeyUIExtra.SET_DELETE_PROFILE),
+                        tint = AppTheme.ErrorColor,
+                        onClick = { pendingDelete = selectedSaved }
+                    )
+                }
             }
         }
 
@@ -170,32 +174,45 @@ fun SettingsTab(
                 SectionLabel(title = stringResource(StringKey.SETTINGS_EXPORT))
             }
             item(key = "export") {
-                ExportSetting(onExportChart = onExportChart)
+                KitGroup {
+                    ExportSetting(onExportChart = onExportChart)
+                }
             }
         }
 
         item(key = "label-preferences") {
             SectionLabel(title = stringResource(StringKey.SETTINGS_PREFERENCES))
         }
-        item(key = "pref-language") { LanguageSetting(localizationManager = localizationManager) }
-        item(key = "pref-theme") { ThemeSetting(themeManager = themeManager) }
-        item(key = "pref-house") { HouseSystemSetting() }
-        item(key = "pref-ayanamsa") { AyanamsaSetting() }
-        item(key = "pref-node") { NodeSetting() }
-        item(key = "pref-dasha-year") { DashaYearBasisSetting() }
-        item(key = "pref-ashtamangala") { AshtamangalaModeSetting() }
-        item(key = "pref-outer") { OuterPlanetModeSetting() }
+
+        // All eight preferences in one list. They were eight separate bordered
+        // cards, each three lines tall, which is eight card edges and about six
+        // screens of scrolling to change one setting.
+        item(key = "preferences") {
+            KitGroup {
+                LanguageSetting(localizationManager = localizationManager, first = true)
+                ThemeSetting(themeManager = themeManager)
+                HouseSystemSetting()
+                AyanamsaSetting()
+                NodeSetting()
+                DashaYearBasisSetting()
+                AshtamangalaModeSetting()
+                OuterPlanetModeSetting()
+            }
+        }
 
         item(key = "label-about") {
             SectionLabel(title = stringResource(StringKey.SETTINGS_ABOUT))
         }
         item(key = "about-app") {
-            SettingsRow(
-                icon = Icons.Outlined.Info,
-                title = stringResource(StringKey.SETTINGS_ABOUT_APP),
-                subtitle = stringResource(StringKey.SETTINGS_VERSION, SettingsTokens.VersionName),
-                onClick = onNavigateToAbout
-            )
+            KitGroup {
+                SettingsNavRow(
+                    first = true,
+                    icon = Icons.Outlined.Info,
+                    title = stringResource(StringKey.SETTINGS_ABOUT_APP),
+                    value = SettingsTokens.VersionName,
+                    onClick = onNavigateToAbout
+                )
+            }
         }
         item(key = "about-engine") { CalculationEngineCard() }
         item(key = "about-card") { AboutCard() }
@@ -251,163 +268,191 @@ fun SettingsTab(
 }
 
 private object SettingsTokens {
-    val IconSize = 40.dp
     val IconGlyph = 20.dp
-    val IconGap = 14.dp
-    val RowPadding = 14.dp
-    val Chevron = 22.dp
+    val IconGap = JyotishTokens.SpaceMD
+    val RowPadding = JyotishTokens.SpaceLG
+    val RowPaddingVertical = JyotishTokens.SpaceSM + 2.dp
+    val OptionPaddingVertical = JyotishTokens.SpaceXS + 1.dp
+    val Chevron = 20.dp
+    val Check = 18.dp
     val BottomInset = 100.dp
     const val VersionName = "1.0.0"
 }
 
 /**
- * The square tinted glyph that opens every row. It is the one fixed-size box
- * on the screen; everything to the right of it grows with its text.
+ * Settings rows, all three of them, share one line.
+ *
+ * The version these replace gave every setting a card of its own: a 40dp
+ * tinted glyph box, a 17sp title, a sentence of description and the selected
+ * value on a fourth line, inside its own border. Eight preferences built that
+ * way is eight borders and roughly a hundred points of vertical space each to
+ * say "Language — English".
+ *
+ * A settings screen is a list of nouns and their current values, and a list is
+ * the shape it should be: one group, one hairline between rows, the noun on
+ * the left and its value on the right. The description is the one thing worth
+ * keeping and the one thing nobody reads until they are already deciding — so
+ * it moves inside the disclosure, where it sits above the options it explains.
+ */
+@Composable
+private fun SettingsRowFrame(
+    first: Boolean,
+    onClick: (() -> Unit)?,
+    content: @Composable RowScope.() -> Unit
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        if (!first) {
+            KitInnerDivider()
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(
+                    if (onClick != null) {
+                        Modifier.pressableCard(indication = null, onClick = onClick)
+                    } else {
+                        Modifier
+                    }
+                )
+                .padding(
+                    horizontal = SettingsTokens.RowPadding,
+                    vertical = SettingsTokens.RowPaddingVertical
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content
+        )
+    }
+}
+
+/**
+ * The leading icon, bare.
+ *
+ * It used to sit in a 40dp tinted rounded square, which on a list of eight
+ * rows drew eight coloured chips down the left margin and made the icon the
+ * loudest thing in a row whose subject is its title. The tint survives where
+ * it carries meaning — the delete row is still red.
  */
 @Composable
 private fun SettingsGlyph(
     icon: ImageVector,
     tint: Color
 ) {
-    Box(
-        modifier = Modifier
-            .size(SettingsTokens.IconSize)
-            .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
-            .background(tint.copy(alpha = 0.12f)),
-        contentAlignment = Alignment.Center
-    ) {
+    Icon(
+        imageVector = icon,
+        contentDescription = null,
+        tint = tint,
+        modifier = Modifier.size(SettingsTokens.IconGlyph)
+    )
+}
+
+/** A row that goes somewhere. */
+@Composable
+private fun SettingsNavRow(
+    icon: ImageVector,
+    title: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    first: Boolean = false,
+    value: String? = null,
+    tint: Color = AppTheme.TextSecondary
+) {
+    SettingsRowFrame(first = first, onClick = onClick) {
+        SettingsGlyph(icon = icon, tint = tint)
+        Spacer(modifier = Modifier.width(SettingsTokens.IconGap))
+        Text(
+            modifier = modifier.weight(1f),
+            text = title,
+            style = JyotishTypeScale.RowTitle,
+            color = if (tint == AppTheme.ErrorColor) tint else AppTheme.TextPrimary
+        )
+        if (value != null) {
+            Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
+            Text(
+                text = value,
+                style = JyotishTypeScale.Meta,
+                color = AppTheme.TextMuted
+            )
+        }
+        Spacer(modifier = Modifier.width(ScreenSpacing.HairGap))
         Icon(
-            imageVector = icon,
+            imageVector = Icons.Default.ChevronRight,
             contentDescription = null,
-            tint = tint,
-            modifier = Modifier.size(SettingsTokens.IconGlyph)
+            tint = AppTheme.TextSubtle,
+            modifier = Modifier.size(SettingsTokens.Chevron)
         )
     }
 }
 
 /**
- * A plain navigational row.
+ * A row that opens. The shared shell for the export list and all eight pickers.
  *
- * The version it replaces clamped the title to one line and the subtitle to
- * two, both ellipsised. "Manage profiles" is two words in English and five in
- * Nepali, and the descriptions are full sentences — so both are left to wrap.
+ * The current value is the second half of the row, not a line of its own: on a
+ * settings list the value is what the reader came to check, and it belongs on
+ * the same baseline as the thing it is the value of. It takes at most half the
+ * width, so a long ayanamsa name shortens rather than shoving the title.
  */
 @Composable
-private fun SettingsRow(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    modifier: Modifier = Modifier,
-    tint: Color = AppTheme.AccentPrimary,
-    onClick: (() -> Unit)? = null
-) {
-    KitCard(
-        modifier = modifier,
-        onClick = onClick,
-        padding = SettingsTokens.RowPadding
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Top
-        ) {
-            SettingsGlyph(icon = icon, tint = tint)
-            Spacer(modifier = Modifier.width(SettingsTokens.IconGap))
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
-            ) {
-                Text(
-                    text = title,
-                    style = JyotishTypeScale.CardTitle,
-                    color = AppTheme.TextPrimary
-                )
-                Text(
-                    text = subtitle,
-                    style = JyotishTypeScale.Meta,
-                    color = AppTheme.TextMuted
-                )
-            }
-            if (onClick != null) {
-                Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
-                Icon(
-                    imageVector = Icons.Default.ChevronRight,
-                    contentDescription = null,
-                    tint = AppTheme.TextSubtle,
-                    modifier = Modifier
-                        .padding(top = ScreenSpacing.HairGap)
-                        .size(SettingsTokens.Chevron)
-                )
-            }
-        }
-    }
-}
-
-/**
- * The shared shell for everything that opens: the export list and all eight
- * preference pickers.
- */
-@Composable
-private fun SettingsExpandableCard(
+private fun SettingsDisclosureRow(
     icon: ImageVector,
     title: String,
     description: String,
     valueLabel: String?,
     expanded: Boolean,
     onToggle: () -> Unit,
+    first: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    KitCard(padding = SettingsTokens.RowPadding) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onToggle),
-            verticalAlignment = Alignment.Top
-        ) {
-            SettingsGlyph(icon = icon, tint = AppTheme.AccentPrimary)
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SettingsRowFrame(first = first, onClick = onToggle) {
+            SettingsGlyph(icon = icon, tint = AppTheme.TextSecondary)
             Spacer(modifier = Modifier.width(SettingsTokens.IconGap))
-            Column(
+            Text(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
-            ) {
+                text = title,
+                style = JyotishTypeScale.RowTitle,
+                color = AppTheme.TextPrimary
+            )
+            if (valueLabel != null) {
+                Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
                 Text(
-                    text = title,
-                    style = JyotishTypeScale.CardTitle,
-                    color = AppTheme.TextPrimary
+                    modifier = Modifier.weight(1f, fill = false),
+                    text = valueLabel,
+                    style = JyotishTypeScale.Meta,
+                    color = AppTheme.AccentPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.End
                 )
+            }
+            Spacer(modifier = Modifier.width(ScreenSpacing.HairGap))
+            Icon(
+                imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                contentDescription = null,
+                tint = AppTheme.TextSubtle,
+                modifier = Modifier.size(SettingsTokens.Chevron)
+            )
+        }
+        KitExpandable(expanded = expanded) {
+            Column(
+                modifier = Modifier.padding(
+                    start = SettingsTokens.RowPadding,
+                    end = SettingsTokens.RowPadding,
+                    bottom = SettingsTokens.RowPaddingVertical
+                )
+            ) {
                 Text(
                     text = description,
                     style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted
                 )
-                if (valueLabel != null) {
-                    // The selected value gets its own line. Squeezed onto the
-                    // title row it was the first thing to wrap badly.
-                    Text(
-                        text = valueLabel,
-                        style = JyotishTypeScale.RowTitle,
-                        color = AppTheme.AccentPrimary,
-                        modifier = Modifier.padding(top = ScreenSpacing.HairGap)
-                    )
-                }
+                Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
+                content()
             }
-            Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
-            Icon(
-                imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                contentDescription = null,
-                tint = AppTheme.TextMuted,
-                modifier = Modifier
-                    .padding(top = ScreenSpacing.HairGap)
-                    .size(SettingsTokens.Chevron)
-            )
-        }
-        KitExpandable(expanded = expanded) {
-            KitInnerDivider()
-            content()
         }
     }
 }
 
-/** One selectable option inside a [SettingsChoiceCard]. */
+/** One selectable option inside a [SettingsChoiceRow]. */
 private data class SettingsOption<T>(
     val value: T,
     val label: String,
@@ -415,6 +460,14 @@ private data class SettingsOption<T>(
     val icon: ImageVector? = null
 )
 
+/**
+ * One option.
+ *
+ * A Material radio button reserves a 48dp touch target of its own, so a list of
+ * four options was taller than the card that contained it. The row is the touch
+ * target instead, and the selection is a tick — the same mark this app uses
+ * everywhere else for "this one".
+ */
 @Composable
 private fun SettingsOptionRow(
     label: String,
@@ -426,30 +479,24 @@ private fun SettingsOptionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onSelect),
+            .selectable(
+                selected = selected,
+                role = Role.RadioButton,
+                onClick = onSelect
+            )
+            .padding(vertical = SettingsTokens.OptionPaddingVertical),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        RadioButton(
-            selected = selected,
-            onClick = onSelect,
-            colors = RadioButtonDefaults.colors(
-                selectedColor = AppTheme.AccentPrimary,
-                unselectedColor = AppTheme.TextSubtle
-            )
-        )
         if (icon != null) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 tint = if (selected) AppTheme.AccentPrimary else AppTheme.TextMuted,
-                modifier = Modifier.size(SettingsTokens.IconGlyph)
+                modifier = Modifier.size(SettingsTokens.Check)
             )
             Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
         }
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
-        ) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = label,
                 style = JyotishTypeScale.DataValue,
@@ -463,30 +510,41 @@ private fun SettingsOptionRow(
                 )
             }
         }
+        if (selected) {
+            Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
+            Icon(
+                imageVector = Icons.Default.Check,
+                contentDescription = null,
+                tint = AppTheme.AccentPrimary,
+                modifier = Modifier.size(SettingsTokens.Check)
+            )
+        }
     }
 }
 
 /**
- * One card, eight uses. Everything that used to be copied per preference —
- * the header, the expander state, the divider, the radio list — lives here.
+ * One row, eight uses. Everything that used to be copied per preference — the
+ * header, the expander state, the divider, the option list — lives here.
  */
 @Composable
-private fun <T> SettingsChoiceCard(
+private fun <T> SettingsChoiceRow(
     icon: ImageVector,
     title: String,
     description: String,
     options: List<SettingsOption<T>>,
     selected: T,
-    onSelect: (T) -> Unit
+    onSelect: (T) -> Unit,
+    first: Boolean = false
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
-    SettingsExpandableCard(
+    SettingsDisclosureRow(
         icon = icon,
         title = title,
         description = description,
         valueLabel = options.firstOrNull { it.value == selected }?.label,
         expanded = expanded,
-        onToggle = { expanded = !expanded }
+        onToggle = { expanded = !expanded },
+        first = first
     ) {
         options.forEach { option ->
             SettingsOptionRow(
@@ -594,13 +652,14 @@ private fun EmptyProfileCard(onManageProfiles: () -> Unit) {
 private fun ExportSetting(onExportChart: (ExportFormat) -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
 
-    SettingsExpandableCard(
+    SettingsDisclosureRow(
         icon = Icons.Outlined.Share,
         title = stringResource(StringKey.SETTINGS_EXPORT),
         description = stringResource(StringKeyUIExtra.SET_EXPORT_DESC),
         valueLabel = null,
         expanded = expanded,
-        onToggle = { expanded = !expanded }
+        onToggle = { expanded = !expanded },
+        first = true
     ) {
         ExportFormat.entries.forEach { format ->
             Row(
@@ -609,22 +668,18 @@ private fun ExportSetting(onExportChart: (ExportFormat) -> Unit) {
                     .clickable {
                         onExportChart(format)
                         expanded = false
-                    },
-                verticalAlignment = Alignment.Top
+                    }
+                    .padding(vertical = SettingsTokens.OptionPaddingVertical),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
                     imageVector = format.icon,
                     contentDescription = null,
                     tint = AppTheme.TextSecondary,
-                    modifier = Modifier
-                        .padding(top = ScreenSpacing.HairGap)
-                        .size(SettingsTokens.IconGlyph)
+                    modifier = Modifier.size(SettingsTokens.Check)
                 )
-                Spacer(modifier = Modifier.width(ScreenSpacing.RowGap))
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
-                ) {
+                Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(format.titleKey),
                         style = JyotishTypeScale.DataValue,
@@ -642,11 +697,11 @@ private fun ExportSetting(onExportChart: (ExportFormat) -> Unit) {
 }
 
 @Composable
-private fun LanguageSetting(localizationManager: LocalizationManager?) {
+private fun LanguageSetting(localizationManager: LocalizationManager?, first: Boolean = false) {
     val currentLanguage by localizationManager?.language?.collectAsState()
         ?: remember { mutableStateOf(Language.DEFAULT) }
 
-    SettingsChoiceCard(
+    SettingsChoiceRow(
         icon = Icons.Outlined.Language,
         title = stringResource(StringKey.SETTINGS_LANGUAGE),
         description = stringResource(StringKeyUIExtra.SET_LANGUAGE_DESC),
@@ -658,7 +713,8 @@ private fun LanguageSetting(localizationManager: LocalizationManager?) {
             )
         },
         selected = currentLanguage,
-        onSelect = { localizationManager?.setLanguage(it) }
+        onSelect = { localizationManager?.setLanguage(it) },
+        first = first
     )
 }
 
@@ -675,7 +731,7 @@ private fun ThemeSetting(themeManager: ThemeManager) {
 
     // The old subtitle read `currentTheme.displayName` — the raw English enum
     // label, shown unchanged in the Nepali build.
-    SettingsChoiceCard(
+    SettingsChoiceRow(
         icon = themeIcon(currentTheme),
         title = stringResource(StringKey.SETTINGS_THEME),
         description = stringResource(StringKeyUIExtra.SET_THEME_DESC),
@@ -699,7 +755,7 @@ private fun HouseSystemSetting() {
     val language = LocalLanguage.current
     val selectedSystem by astroSettings.houseSystem.collectAsState()
 
-    SettingsChoiceCard(
+    SettingsChoiceRow(
         icon = Icons.Outlined.GridView,
         title = stringResource(StringKey.SETTINGS_HOUSE_SYSTEM),
         description = stringResource(StringKeyUIExtra.SET_HOUSE_SYSTEM_DESC),
@@ -723,7 +779,7 @@ private fun AyanamsaSetting() {
         Ayanamsa.TRUE_CHITRAPAKSHA
     )
 
-    SettingsChoiceCard(
+    SettingsChoiceRow(
         icon = Icons.Outlined.Tune,
         title = stringResource(StringKey.SETTINGS_AYANAMSA),
         description = stringResource(StringKeyUIExtra.SET_AYANAMSA_DESC),
@@ -754,7 +810,7 @@ private fun NodeSetting() {
     val astroSettings = remember { AstrologySettingsManager.getInstance(context) }
     val currentNodeMode by astroSettings.nodeMode.collectAsState()
 
-    SettingsChoiceCard(
+    SettingsChoiceRow(
         icon = Icons.Outlined.Hub,
         title = stringResource(StringKey.SETTINGS_NODE_CALCULATION),
         description = stringResource(StringKeyUIExtra.SET_NODE_DESC),
@@ -785,7 +841,7 @@ private fun DashaYearBasisSetting() {
         DashaYearBasis.TROPICAL_365_24219 to StringKey.SETTINGS_DASHA_YEAR_TROPICAL
     )
 
-    SettingsChoiceCard(
+    SettingsChoiceRow(
         icon = Icons.Outlined.Schedule,
         title = stringResource(StringKey.SETTINGS_DASHA_YEAR_BASIS),
         description = stringResource(StringKeyUIExtra.SET_DASHA_YEAR_DESC),
@@ -807,7 +863,7 @@ private fun AshtamangalaModeSetting() {
         AshtamangalaMode.CLASSIC_RANDOM to StringKey.SETTINGS_ASHTAMANGALA_CLASSIC_RANDOM
     )
 
-    SettingsChoiceCard(
+    SettingsChoiceRow(
         icon = Icons.Outlined.Animation,
         title = stringResource(StringKey.SETTINGS_ASHTAMANGALA_MODE),
         description = stringResource(StringKeyUIExtra.SET_ASHTAMANGALA_DESC),
@@ -829,7 +885,7 @@ private fun OuterPlanetModeSetting() {
         OuterPlanetMode.INCLUDE_IN_EXTENDED to StringKey.SETTINGS_OUTER_PLANET_EXTENDED
     )
 
-    SettingsChoiceCard(
+    SettingsChoiceRow(
         icon = Icons.Outlined.Public,
         title = stringResource(StringKey.SETTINGS_OUTER_PLANET_MODE),
         description = stringResource(StringKeyUIExtra.SET_OUTER_PLANET_DESC),
@@ -870,7 +926,7 @@ private fun AboutCard() {
     KitCard {
         Text(
             text = stringResource(StringKeyUIExtra.SET_APP_NAME),
-            style = JyotishTypeScale.PageTitle,
+            style = JyotishTypeScale.SectionTitleEmphasized,
             color = AppTheme.TextPrimary
         )
         Text(

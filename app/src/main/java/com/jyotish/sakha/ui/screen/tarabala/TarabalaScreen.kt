@@ -273,7 +273,7 @@ private fun DailyStrengthScoreCard(
         border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
-            modifier = Modifier.padding(24.dp),
+            modifier = Modifier.padding(JyotishTokens.CardPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(

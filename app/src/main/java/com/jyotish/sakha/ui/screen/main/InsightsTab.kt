@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.data.localization.LocalLanguage
@@ -70,6 +71,17 @@ import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.theme.caps
+import com.jyotish.sakha.ui.components.common.KitMarker
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.PoppinsFontFamily
+import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import java.text.BreakIterator
+import com.jyotish.sakha.ui.components.common.JyotishSlidingSegments
+import com.jyotish.sakha.ui.components.common.SegmentItem
 
 enum class HoroscopePeriod(val titleKey: StringKey) {
     TODAY(StringKey.PERIOD_TODAY),
@@ -600,9 +612,13 @@ private fun InsightsLoadingSkeleton() {
  * Three separate outlined boxes became one tonal track with the selection
  * riding inside it. Three boxes are three decisions; a track with a thumb is
  * one control, and it says what the old version never did — that these are
- * mutually exclusive views of the same thing. The selected face is paper on a
- * tonal groove, which is how Material 3 Expressive draws a segmented button,
- * and it morphs to the pill as it takes the selection.
+ * mutually exclusive views of the same thing.
+ *
+ * The thumb is one object that slides. Each segment used to cross-fade its own
+ * fill, which meant that for the length of the fade two of the three segments
+ * were lit — the selection looked like it was being held in two places at once
+ * rather than moving from one to the other. The shared control draws exactly
+ * one, and it travels.
  */
 @Composable
 private fun PeriodSelector(
@@ -612,103 +628,33 @@ private fun PeriodSelector(
     tomorrowAvailable: Boolean,
     weeklyAvailable: Boolean
 ) {
-    val availability = remember(todayAvailable, tomorrowAvailable, weeklyAvailable) {
-        mapOf(
-            HoroscopePeriod.TODAY to todayAvailable,
-            HoroscopePeriod.TOMORROW to tomorrowAvailable,
-            HoroscopePeriod.WEEKLY to weeklyAvailable
+    val language = LocalLanguage.current
+    val periods = HoroscopePeriod.entries
+
+    val segments = periods.map { period ->
+        val available = when (period) {
+            HoroscopePeriod.TODAY -> todayAvailable
+            HoroscopePeriod.TOMORROW -> tomorrowAvailable
+            HoroscopePeriod.WEEKLY -> weeklyAvailable
+        }
+        SegmentItem(
+            title = period.getLocalizedTitle(language),
+            // A period with nothing calculated behind it stays tappable — it
+            // leads to the card that explains why and offers a retry.
+            icon = if (available) null else Icons.Outlined.CloudOff,
+            enabled = available
         )
     }
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                horizontal = JyotishTokens.ScreenPadding,
-                vertical = JyotishTokens.SpaceXS
-            )
-            .clip(RoundedCornerShape(JyotishTokens.PillCornerRadius))
-            .background(AppTheme.ChipBackground)
-            .padding(JyotishTokens.SpaceXXS),
-        horizontalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceXXS)
-    ) {
-        HoroscopePeriod.entries.forEach { period ->
-            PeriodSelectorItem(
-                period = period,
-                isSelected = period == selectedPeriod,
-                isAvailable = availability[period] ?: true,
-                onSelect = { onPeriodSelected(period) },
-                modifier = Modifier.weight(1f)
-            )
-        }
-    }
-}
-
-@Composable
-private fun PeriodSelectorItem(
-    period: HoroscopePeriod,
-    isSelected: Boolean,
-    isAvailable: Boolean,
-    onSelect: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val language = LocalLanguage.current
-
-    val backgroundColor by animateColorAsState(
-        targetValue = if (isSelected) AppTheme.CardBackground else Color.Transparent,
-        animationSpec = JyotishMotion.colorSpec,
-        label = "period_bg_${period.name}"
+    JyotishSlidingSegments(
+        segments = segments,
+        selectedIndex = periods.indexOf(selectedPeriod).coerceAtLeast(0),
+        onSelect = { onPeriodSelected(periods[it]) },
+        modifier = Modifier.padding(
+            horizontal = JyotishTokens.ScreenPadding,
+            vertical = JyotishTokens.SpaceXS
+        )
     )
-
-    val textColor by animateColorAsState(
-        targetValue = when {
-            isSelected -> AppTheme.TextPrimary
-            !isAvailable -> AppTheme.TextMuted.copy(alpha = 0.5f)
-            else -> AppTheme.TextSecondary
-        },
-        animationSpec = JyotishMotion.colorSpec,
-        label = "period_text_${period.name}"
-    )
-
-    // The unselected radius is the smaller one, so taking the selection is a
-    // shape change as well as a colour change. On a track this narrow the
-    // colour alone is easy to miss.
-    val shape = rememberSelectionShape(isSelected)
-    val interactionSource = remember { MutableInteractionSource() }
-
-    Box(
-        modifier = modifier
-            .clip(shape)
-            .background(backgroundColor)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null
-            ) { onSelect() }
-            .padding(vertical = JyotishTokens.SpaceSM - 2.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            Text(
-                text = displayCaps(period.getLocalizedTitle(language)),
-                style = JyotishTypeScale.ChipLabel.caps(),
-                color = textColor,
-                maxLines = 1,
-                softWrap = false
-            )
-            if (!isAvailable) {
-                Spacer(modifier = Modifier.width(JyotishTokens.SpaceXXS))
-                Icon(
-                    imageVector = Icons.Outlined.CloudOff,
-                    contentDescription = stringResource(StringKeyMatch.MISC_UNAVAILABLE),
-                    tint = textColor,
-                    modifier = Modifier.size(12.dp)
-                )
-            }
-        }
-    }
 }
 
 @Composable
@@ -760,21 +706,8 @@ private fun DailyHoroscopeHeader(
 
             Spacer(Modifier.height(JyotishTokens.SpaceLG))
 
-            // This paragraph used to be split into a 40sp gold first character
-            // and a smaller remainder. Two things were wrong with it. In
-            // Devanagari `first()` takes a single UTF-16 unit, which on a
-            // conjunct or a vowel sign orphans the mark from its consonant and
-            // renders as a dotted circle at 40sp — the loudest glyph on the
-            // screen, and a broken one. And a drop cap needs the following
-            // lines to wrap around it, which Compose text does not do, so the
-            // effect read as one oversized letter rather than as a drop cap.
-            // The serif voice carries the same editorial register honestly.
             if (themeDescription.isNotEmpty()) {
-                Text(
-                    text = themeDescription,
-                    style = JyotishTypeScale.SerifBody,
-                    color = AppTheme.TextSecondary
-                )
+                DropCapParagraph(text = themeDescription)
             }
 
             Spacer(Modifier.height(JyotishTokens.SpaceLG))
@@ -796,6 +729,60 @@ private fun DailyHoroscopeHeader(
             }
         }
     }
+}
+
+/**
+ * The day's reading, opened by a raised first letter.
+ *
+ * The gold initial at display size against Poppins body is the one piece of
+ * editorial voice on the insights screen, and it is the thing that makes a
+ * horoscope look like a horoscope rather than like a data row. Both sizes and
+ * both families are the ones this paragraph has always been set in.
+ *
+ * The one change is which character gets raised. `first()` returns a single
+ * UTF-16 unit, and in Devanagari that lands mid-cluster — it takes the
+ * consonant and leaves its vowel sign behind, so the sign renders on a dotted
+ * circle as the largest glyph on the screen. A grapheme break keeps the
+ * cluster whole, which is the same rule the rest of the app initials by.
+ */
+@Composable
+private fun DropCapParagraph(
+    text: String,
+    modifier: Modifier = Modifier
+) {
+    val split = remember(text) {
+        val breaks = BreakIterator.getCharacterInstance()
+        breaks.setText(text)
+        val end = breaks.next()
+        if (end == BreakIterator.DONE || end <= 0) 1 else end
+    }
+
+    Text(
+        modifier = modifier,
+        text = buildAnnotatedString {
+            withStyle(
+                SpanStyle(
+                    fontFamily = SpaceGroteskFamily,
+                    fontSize = JyotishFontSizes.S40,
+                    fontWeight = FontWeight.SemiBold,
+                    color = AppTheme.AccentGold
+                )
+            ) {
+                append(text.take(split))
+            }
+            withStyle(
+                SpanStyle(
+                    fontFamily = PoppinsFontFamily,
+                    fontSize = JyotishFontSizes.S17,
+                    fontWeight = FontWeight.Normal,
+                    color = AppTheme.TextSecondary
+                )
+            ) {
+                append(text.drop(split))
+            }
+        },
+        lineHeight = 28.sp
+    )
 }
 
 @Composable
@@ -1947,18 +1934,18 @@ private fun TransitCard(influence: HoroscopeCalculator.PlanetaryInfluence) {
 
             Spacer(modifier = Modifier.height(JyotishTokens.SpaceXS))
 
-            // Square indicators for the grid feel
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // Five segments of the same hairline the cards are drawn with,
+            // filled up to the strength. It was five dots, which counts the
+            // same but reads as a bullet list of nothing.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceXXS)
+            ) {
                 repeat(5) { index ->
-                    Box(
-                        modifier = Modifier
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(
-                                if (index < strengthDots) trendColor else AppTheme.ChipBackground
-                            )
+                    KitMarker(
+                        color = if (index < strengthDots) trendColor else AppTheme.ChipBackground,
+                        length = 12.dp
                     )
-                    if (index < 4) Spacer(modifier = Modifier.width(4.dp))
                 }
             }
         }

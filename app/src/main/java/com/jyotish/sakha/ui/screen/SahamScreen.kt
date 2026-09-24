@@ -545,7 +545,7 @@ private fun SahamListSection(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(24.dp),
+                        .padding(JyotishTokens.CardPadding),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(

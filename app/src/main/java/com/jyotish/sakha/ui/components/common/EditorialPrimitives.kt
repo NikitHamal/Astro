@@ -1,11 +1,12 @@
 package com.jyotish.sakha.ui.components.common
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -13,6 +14,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Surface
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -67,35 +69,18 @@ fun EyebrowLabel(
 }
 
 /**
- * Statement headline: the one line on a screen allowed to be large.
- *
- * Set in the emphasized cut of the hero role. Material 3 Expressive draws the
- * distinction between "big" and "important" with weight rather than size, and
- * the distinction matters here — this line sits above a paragraph, and a
- * heavier 28sp holds the eye where a lighter 34sp would just push the
- * paragraph off the fold.
- */
-@Composable
-fun StatementHeadline(
-    text: String,
-    modifier: Modifier = Modifier,
-    color: Color = AppTheme.TextPrimary
-) {
-    Text(
-        text = text,
-        modifier = modifier,
-        style = JyotishTypeScale.PageTitleEmphasized,
-        color = color
-    )
-}
-
-/**
  * Big Three identity unit: Sun, Moon and Ascendant as three labelled columns.
  *
  * This used to render the astronomical glyphs inline. Poppins carries none of
  * them, so Android fell back per-glyph and the ascendant arrow in particular
  * came out as stray letters. Spelled-out labels also localise, which the
  * symbols never did.
+ *
+ * The three columns used to be held apart by 20dp of nothing and set at
+ * subheading size, which made a three-word fact as tall as a paragraph. A
+ * hairline between them separates more definitively than the gap did, so the
+ * gap can close and the values can come down a step without the row reading as
+ * one run-on line.
  */
 @Composable
 fun BigThreeLine(
@@ -105,25 +90,38 @@ fun BigThreeLine(
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceXL)
+        modifier = modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        verticalAlignment = Alignment.CenterVertically
     ) {
         BigThreeItem(
             label = stringResource(StringKey.PLANET_SUN),
             value = sun,
             modifier = Modifier.weight(1f)
         )
+        BigThreeRule()
         BigThreeItem(
             label = stringResource(StringKey.PLANET_MOON),
             value = moon,
             modifier = Modifier.weight(1f)
         )
+        BigThreeRule()
         BigThreeItem(
             label = stringResource(StringKey.CHART_ASCENDANT),
             value = rising,
             modifier = Modifier.weight(1f)
         )
     }
+}
+
+@Composable
+private fun BigThreeRule() {
+    VerticalDivider(
+        modifier = Modifier
+            .padding(horizontal = JyotishTokens.SpaceMD)
+            .fillMaxHeight(),
+        thickness = JyotishTokens.HairlineWidth,
+        color = AppTheme.DividerColor
+    )
 }
 
 @Composable
@@ -144,7 +142,7 @@ private fun BigThreeItem(
         Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXS))
         Text(
             text = value,
-            style = JyotishTypeScale.Subheading,
+            style = JyotishTypeScale.RowTitle,
             color = AppTheme.TextPrimary
         )
     }

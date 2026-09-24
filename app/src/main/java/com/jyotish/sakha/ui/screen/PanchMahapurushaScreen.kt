@@ -534,7 +534,7 @@ private fun YogasSection(analysis: PanchMahapurushaYogaCalculator.PanchMahapurus
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(24.dp),
+                        .padding(JyotishTokens.CardPadding),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Icon(
@@ -994,7 +994,7 @@ private fun EmptyYogasMessage() {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(24.dp),
+                .padding(JyotishTokens.CardPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(

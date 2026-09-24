@@ -118,7 +118,7 @@ fun AboutScreen(
                 .padding(horizontal = JyotishTokens.ScreenPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceLG))
 
             Box(
                 modifier = Modifier
@@ -272,7 +272,7 @@ fun AboutScreen(
                 color = AppTheme.TextMuted
             )
 
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceXL))
         }
     }
 }

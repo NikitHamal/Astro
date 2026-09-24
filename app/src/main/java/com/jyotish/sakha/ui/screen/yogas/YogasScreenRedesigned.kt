@@ -219,7 +219,7 @@ fun YogasScreenRedesigned(
                 }
 
                 // Bottom spacer
-                item { Spacer(modifier = Modifier.height(32.dp)) }
+                item { Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXL)) }
             }
         }
     }

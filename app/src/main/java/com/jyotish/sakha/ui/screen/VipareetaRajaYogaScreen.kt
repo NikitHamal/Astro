@@ -710,7 +710,7 @@ private fun BenefitsSection(analysis: VipareetaRajaYogaCalculator.VipareetaRajaY
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(24.dp),
+                        .padding(JyotishTokens.CardPadding),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Icon(
@@ -801,7 +801,7 @@ private fun VipareetaTimingSection(analysis: VipareetaRajaYogaCalculator.Viparee
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(24.dp),
+                        .padding(JyotishTokens.CardPadding),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Icon(
@@ -1016,7 +1016,7 @@ private fun FactorsSection(analysis: VipareetaRajaYogaCalculator.VipareetaRajaYo
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(24.dp),
+                        .padding(JyotishTokens.CardPadding),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(

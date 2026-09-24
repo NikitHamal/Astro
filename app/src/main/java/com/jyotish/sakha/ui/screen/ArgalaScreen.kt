@@ -107,6 +107,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.theme.emphasized
+import com.jyotish.sakha.ui.components.common.KitMarker
 
 /**
  * Argala — the Jaimini "intervention" system.
@@ -357,12 +358,7 @@ private fun ArgPlanetChip(planet: Planet, language: Language) {
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(tint)
-            )
+            KitMarker(color = tint)
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = planet.getLocalizedName(language),
@@ -1305,12 +1301,7 @@ private fun ArgPlanetSelectChip(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(tint)
-            )
+            KitMarker(color = tint)
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = planet.getLocalizedName(language),

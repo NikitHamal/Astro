@@ -366,7 +366,7 @@ private fun LongevityCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(24.dp),
+                .padding(JyotishTokens.CardPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
@@ -994,7 +994,7 @@ private fun MarakaAnalysisTab(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(24.dp),
+                            .padding(JyotishTokens.CardPadding),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Icon(

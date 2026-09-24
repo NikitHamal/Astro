@@ -53,6 +53,7 @@ import kotlinx.coroutines.withContext
 import androidx.compose.foundation.BorderStroke
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.KitMarker
 
 /**
  * Arudha Pada Analysis Screen
@@ -528,12 +529,7 @@ private fun YogaPreviewItem(yoga: ArudhaYoga) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(strengthColor)
-            )
+            KitMarker(color = strengthColor)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = yoga.name,

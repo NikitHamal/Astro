@@ -2,6 +2,7 @@ package com.jyotish.sakha.ui.screen.main
 
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
@@ -20,11 +21,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -42,9 +48,6 @@ import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.DashaCalculator
-import com.jyotish.sakha.ui.components.SnakeWavyProgressBar
-import com.jyotish.sakha.ui.illustration.JyotishArt
-import com.jyotish.sakha.ui.illustration.JyotishIllustration
 import com.jyotish.sakha.ui.illustration.SakhaMascot
 import com.jyotish.sakha.ui.illustration.SakhaPose
 import com.jyotish.sakha.ui.theme.AppTheme
@@ -55,11 +58,9 @@ import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.components.common.BigThreeLine
 import com.jyotish.sakha.ui.components.common.JyotishOutlinedButton
-import com.jyotish.sakha.ui.components.common.JyotishStatusPill
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.rememberPressShape
 import com.jyotish.sakha.ui.components.common.EyebrowLabel
-import com.jyotish.sakha.ui.components.common.StatementHeadline
 import com.jyotish.sakha.core.model.ZodiacSign
 import com.jyotish.sakha.ui.theme.displayCaps
 import kotlinx.coroutines.delay
@@ -68,7 +69,6 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
-import java.text.BreakIterator
 import java.util.Locale
 
 // ============================================================================
@@ -158,22 +158,6 @@ private fun homeLabelSpacing(default: TextUnit, language: Language): TextUnit =
 
 private fun homeLabelSize(default: TextUnit, language: Language, nepaliScale: Float = 1.15f): TextUnit =
     if (language == Language.NEPALI) (default.value * nepaliScale).sp else default
-
-/**
- * First grapheme of a name, for the monogram in the dasha medallion.
- *
- * `take(2)` split "बृहस्पति" between the consonant and its
- * vowel sign, so the circle drew a dotted-circle placeholder next to a stray
- * mark. Grapheme boundaries keep the cluster whole in every script.
- */
-private fun homeInitial(name: String): String {
-    val trimmed = name.trim()
-    if (trimmed.isEmpty()) return "?"
-    val breaks = BreakIterator.getCharacterInstance()
-    breaks.setText(trimmed)
-    val end = breaks.next()
-    return if (end == BreakIterator.DONE || end <= 0) trimmed.take(1) else trimmed.substring(0, end)
-}
 
 /**
  * The small tracked label that opens a card or a section.
@@ -276,28 +260,36 @@ fun HomeTab(
             // reader's own name and sky, set on the page rather than boxed on it —
             // and the date replaces the old hardcoded English greeting, so the
             // header finally localises.
+            //
+            // It used to spend about 150dp saying four short things: a 28sp name
+            // with 16 and 20dp of air around it, and a Big Three stacked two lines
+            // deep. The name is the same name every time the app opens, so it does
+            // not need display size to be recognised — it needs to be first. At
+            // section weight with the Big Three folded onto one line the whole
+            // block reads in the same glance and gives back a third of the fold.
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = HomeDesignTokens.ScreenPadding)
-                    .padding(top = 14.dp)
+                    .padding(top = JyotishTokens.SpaceSM)
             ) {
                 EyebrowLabel(
                     text = today.format(homeFullDateFormatter(language)),
                     color = colors.TextSecondary
                 )
-                Spacer(modifier = Modifier.height(8.dp))
-                StatementHeadline(
+                Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXS))
+                Text(
                     text = chart.birthData.name,
+                    style = JyotishTypeScale.SectionTitleEmphasized,
                     color = colors.TextPrimary
                 )
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
                 BigThreeLine(
                     sun = sunSign.getLocalizedName(language),
                     moon = moonSign.getLocalizedName(language),
                     rising = risingSign.getLocalizedName(language)
                 )
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
                 HorizontalDivider(
                     thickness = HomeDesignTokens.BorderWidth,
                     color = colors.DividerColor
@@ -312,13 +304,6 @@ fun HomeTab(
                 today = today,
                 language = language,
                 onClick = { onFeatureClick(InsightFeature.DASHAS) }
-            )
-        }
-
-        // AI Astrologer Card
-        item(key = "ai_astrologer_card") {
-            AiAstrologerCard(
-                onClick = { onFeatureClick(InsightFeature.AI_CHAT) }
             )
         }
 
@@ -441,7 +426,7 @@ private fun HeroDashaCard(
     val colors = AppTheme.current
 
     // Guarded: a zero-length dasha would divide by zero and feed NaN straight
-    // into the progress bar.
+    // into the ring.
     val progress = currentDasha?.let { dasha ->
         val totalDays = ChronoUnit.DAYS.between(
             dasha.startDate.toLocalDate(),
@@ -467,57 +452,19 @@ private fun HeroDashaCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+                .padding(JyotishTokens.SpaceLG),
+            verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceMD)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                HomeEyebrow(
-                    text = stringResource(StringKey.CURRENT_MAHA_DASHA),
-                    language = language,
-                    modifier = Modifier.weight(1f)
-                )
-
-                // The elapsed share of the period reads as information; the old
-                // chevron pointed at a card that is already entirely tappable.
-                if (progress != null) {
-                    Spacer(modifier = Modifier.width(12.dp))
-                    // Elapsed share of the period. A tonal pill rather than bare
-                    // grey text: it is a value, and values in this app sit in
-                    // containers so the eye can find them without reading.
-                    JyotishStatusPill(
-                        text = "${(progress * 100).toInt()}%",
-                        textColor = colors.TextPrimary,
-                        containerColor = colors.ChipBackground
-                    )
-                }
-            }
+            HomeEyebrow(
+                text = stringResource(StringKey.CURRENT_MAHA_DASHA),
+                language = language
+            )
 
             if (currentDasha != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    // The ruling planet gets a sun, not a circle. It is the one
-                    // ornament on the screen and it is the one place where the
-                    // subject actually is a celestial body — Material 3
-                    // Expressive's shape library happens to carry exactly this.
-                    Box(
-                        modifier = Modifier
-                            .size(56.dp)
-                            .background(
-                                color = colors.TextPrimary.copy(alpha = 0.06f),
-                                shape = MaterialShapes.Sunny.toShape()
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = homeInitial(currentDasha.planet.getLocalizedName(language)),
-                            style = JyotishTypeScale.DataValueEmphasized,
-                            color = colors.TextPrimary
-                        )
-                    }
+                    DashaProgressRing(progress = progress ?: 0f)
 
-                    Spacer(modifier = Modifier.width(16.dp))
+                    Spacer(modifier = Modifier.width(JyotishTokens.SpaceLG))
 
                     // No clamp on the title: this is the one line the reader
                     // opened the app for, and in Nepali it runs to two.
@@ -528,7 +475,7 @@ private fun HeroDashaCard(
                             color = colors.TextPrimary
                         )
 
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXS))
 
                         val remainingDays = ChronoUnit.DAYS.between(today, currentDasha.endDate.toLocalDate())
                         val years = remainingDays / 365
@@ -546,14 +493,9 @@ private fun HeroDashaCard(
                     }
                 }
 
-                SnakeWavyProgressBar(
-                    progress = progress ?: 0f,
-                    modifier = Modifier.fillMaxWidth(),
-                    activeColor = colors.TextPrimary,
-                    trackColor = colors.DividerColor,
-                    strokeWidth = 3.dp,
-                    amplitude = 3.dp,
-                    waveLength = 22.dp
+                HorizontalDivider(
+                    thickness = HomeDesignTokens.BorderWidth,
+                    color = colors.DividerColor
                 )
 
                 // Each date owns half the row and aligns outward. Under
@@ -585,55 +527,68 @@ private fun HeroDashaCard(
     }
 }
 
-// ============================================================================
-// AI ASTROLOGER CARD
-// ============================================================================
+/**
+ * The elapsed share of a dasha, drawn as the medallion rather than under it.
+ *
+ * The card used to state the same number three times: a percentage pill in the
+ * header, a wavy bar across the middle, and the date range beneath. The ring
+ * folds the first two into one object — the arc is the quantity, the numeral in
+ * the middle is the same quantity read out — and the medallion it replaces was
+ * only ever holding the planet's initial next to the planet's spelled-out name.
+ *
+ * A plain arc, not a wavy one. The wave was motion on a figure that moves once
+ * a decade, and it read as a decoration rather than as a measurement.
+ */
 @Composable
-private fun AiAstrologerCard(
-    onClick: () -> Unit
+private fun DashaProgressRing(
+    progress: Float,
+    modifier: Modifier = Modifier,
+    diameter: Dp = 62.dp,
+    stroke: Dp = 3.dp
 ) {
     val colors = AppTheme.current
+    val sweep by animateFloatAsState(
+        targetValue = progress.coerceIn(0f, 1f),
+        animationSpec = JyotishMotion.data(),
+        label = "dashaRingSweep"
+    )
 
-    HomeCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = HomeDesignTokens.ScreenPadding),
-        onClick = onClick
+    Box(
+        modifier = modifier.size(diameter),
+        contentAlignment = Alignment.Center
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 20.dp, top = 18.dp, bottom = 18.dp, end = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(5.dp)
-            ) {
-                Text(
-                    text = stringResource(StringKey.FEATURE_AI_CHAT),
-                    style = JyotishTypeScale.SectionTitle,
-                    color = colors.TextPrimary
-                )
-                // The description was 12sp muted and clamped at two lines: too
-                // small to read and still cut off. It gets to finish now.
-                Text(
-                    text = stringResource(StringKey.FEATURE_AI_CHAT_DESC),
-                    style = JyotishTypeScale.Body,
-                    color = colors.TextSecondary
+        val track = colors.DividerColor
+        val active = colors.TextPrimary
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val width = stroke.toPx()
+            val inset = width / 2f
+            val arcSize = Size(size.width - width, size.height - width)
+            drawArc(
+                color = track,
+                startAngle = 0f,
+                sweepAngle = 360f,
+                useCenter = false,
+                topLeft = Offset(inset, inset),
+                size = arcSize,
+                style = Stroke(width = width)
+            )
+            if (sweep > 0f) {
+                drawArc(
+                    color = active,
+                    startAngle = -90f,
+                    sweepAngle = 360f * sweep,
+                    useCenter = false,
+                    topLeft = Offset(inset, inset),
+                    size = arcSize,
+                    style = Stroke(width = width, cap = StrokeCap.Round)
                 )
             }
-
-            Spacer(modifier = Modifier.width(14.dp))
-
-            // The drawn spark carries the affordance, so the bordered icon chip
-            // and the trailing chevron both come out.
-            JyotishIllustration(
-                art = JyotishArt.AiSpark,
-                sizeDp = 62.dp,
-                strokeScale = 0.9f
-            )
         }
+        Text(
+            text = "${(progress * 100).toInt()}%",
+            style = JyotishTypeScale.DataValueEmphasized,
+            color = colors.TextPrimary
+        )
     }
 }
 
@@ -1080,7 +1035,7 @@ private fun EmptyHomeState(
             // app can introduce itself rather than show an icon in a circle.
             SakhaMascot(pose = SakhaPose.Namaste, sizeDp = 152.dp)
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceLG))
 
             Text(
                 text = stringResource(StringKey.NO_PROFILE_SELECTED),
@@ -1098,7 +1053,7 @@ private fun EmptyHomeState(
                 textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(36.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXL))
 
             // The app's own outlined button: pill at rest, squircle under the
             // finger. A first-run screen is exactly where the reader should meet

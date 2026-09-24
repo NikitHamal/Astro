@@ -117,13 +117,8 @@ fun SectionLabel(
             .padding(top = ScreenSpacing.TightGap, bottom = ScreenSpacing.HairGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(6.dp)
-                .clip(CircleShape)
-                .background(accent)
-        )
-        Spacer(modifier = Modifier.width(10.dp))
+        KitMarker(color = accent)
+        Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
         Text(
             text = displayCaps(title),
             style = JyotishTypeScale.Eyebrow.caps(),
@@ -279,13 +274,36 @@ fun KitCardHeader(
 }
 
 /**
- * A status as a dot and a word on its own baseline. Because nothing shares its
- * row it is measured at its intrinsic width and always sets on one line — this
- * is the direct replacement for the chip that wrapped "Moderate".
+ * The marker that used to be a dot.
  *
- * The dot is drawn as a filled core inside a wash ring rather than a flat
- * circle. At 8dp a flat dot next to 13sp text reads as a bullet; the ring
- * gives it enough presence to read as a state.
+ * A small filled circle in front of a word is a bullet no matter what it is
+ * standing in for — a state, an intensity, a planet's colour — and a bullet
+ * says "list item". The app carries structure in hairlines, so the marker is
+ * a hairline too: a short rule in the colour that was doing the talking.
+ */
+@Composable
+fun KitMarker(
+    color: Color,
+    modifier: Modifier = Modifier,
+    length: Dp = 10.dp
+) {
+    Box(
+        modifier = modifier
+            .size(width = length, height = JyotishTokens.HairlineWidth * 2)
+            .background(color)
+    )
+}
+
+/**
+ * A status as a rule and a word on its own baseline. Because nothing shares
+ * its row it is measured at its intrinsic width and always sets on one line —
+ * this is the direct replacement for the chip that wrapped "Moderate".
+ *
+ * The marker is a short rule, not a dot. A dot in front of a word is a bullet
+ * however it is drawn, and a bullet says "list item" when this is saying
+ * "state". The rule is the same hairline the cards and dividers are built
+ * from, so the status reads as part of the structure rather than as an
+ * ornament sitting next to it.
  */
 @Composable
 fun StatusLine(
@@ -300,18 +318,9 @@ fun StatusLine(
     ) {
         Box(
             modifier = Modifier
-                .size(14.dp)
-                .clip(CircleShape)
-                .background(color.copy(alpha = 0.18f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(6.dp)
-                    .clip(CircleShape)
-                    .background(color)
-            )
-        }
+                .size(width = 10.dp, height = JyotishTokens.HairlineWidth * 2)
+                .background(color)
+        )
         Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
         Text(
             text = label,

@@ -156,8 +156,14 @@ Two things the sweep corrected rather than transliterated. Cinzel
 Decorative ships Regular and Bold only, so every `SemiBold` set on it was
 synthetic — the font is now ornamental, never structural. And the insights
 drop cap took `first()` of a Devanagari string, which splits a conjunct and
-renders a dotted circle at 40sp; Compose text does not wrap around a float
-anyway, so it was never a drop cap. The serif voice carries that paragraph.
+renders a dotted circle at 40sp. It now takes the first **grapheme
+cluster** via `BreakIterator`, so a conjunct stays whole.
+
+The raised letter itself stays: Space Grotesk SemiBold at 40sp in
+`AccentGold`, the paragraph following it in Poppins at 17sp. Compose does
+not wrap text around a float, so it is a raised initial rather than a true
+drop cap — but it is the one ornament on the daily reading and it is what
+marks that screen as the one you read rather than consult.
 
 ---
 
@@ -252,9 +258,17 @@ lengthens the column instead of stealing title width, closing hairline),
 timeline and ephemeris rows.
 
 **`JyotishTabs.kt`** — `JyotishTabRow` (scrolling ink-fill pills that
-centre the selection), `JyotishChipTabs` and `JyotishSegmentedTabs` (a
-single indicator sliding on `animateDpAsState`), `JyotishChoicePill`,
-`JyotishNavItem`.
+centre the selection), `JyotishChipTabs`, `JyotishSegmentedTabs` and
+`JyotishSlidingSegments` (a single indicator sliding on `animateDpAsState`),
+`JyotishChoicePill`, `JyotishNavItem`.
+
+All four draw **one** indicator and move it. A segmented control that
+cross-fades a fill per segment lights two of them for the length of the
+fade, which reads as the selection being in two places rather than
+travelling between them; for the same reason the segments take no ripple —
+the indicator is already under the finger. `SegmentItem` carries the label
+and an optional trailing icon, so a segment with nothing behind it can say
+so without a second control.
 
 **`JyotishCards.kt`** — `ModernCard`, `ExpandableCard`, `InfoCard`,
 `ProgressCard`, `StatCard`, `HighlightCard`, `SectionHeader`.
@@ -272,6 +286,12 @@ indices.
 **`JyotishMotion.kt`** — `pressableCard`, `StaggeredReveal`, `ShimmerBox`,
 `JyotishCardSkeleton`, `rememberChevronRotation`,
 `rememberAnimatedFraction`, `SectionReveal`.
+
+**`CitySearchSheet.kt`** — the birthplace picker, full-height, owning its
+own query, 350ms debounce and results. Popular cities answer instantly and
+`OfflineLocationCatalog` covers the rest with no network. Onboarding and the
+chart form ask for a birthplace with the same sheet; when it was private to
+onboarding the form had a text field with a dropdown, and the two drifted.
 
 **`ScreenKit.kt`** — the heavier screen scaffolding, and the card itself.
 

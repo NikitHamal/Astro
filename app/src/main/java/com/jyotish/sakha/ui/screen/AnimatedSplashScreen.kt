@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,16 +29,11 @@ import kotlinx.coroutines.delay
 /**
  * Launch screen. Two seconds, one mark.
  *
- * The logo used to arrive on a one-second ease, which at that size reads as a
- * slow fade and makes the app feel heavy before it has drawn anything. It now
- * settles on the expressive spring the rest of the app moves on — the same
- * motion the reader will see on every tab change, established on the first
- * frame they ever see.
- *
- * The loader underneath is Material 3 Expressive's shape-morphing indicator,
- * held back until the logo has settled so the two are read in order rather
- * than at once. It says the app is working, which on a cold start with a
- * database to open is true.
+ * The logo settles on the expressive spring the rest of the app moves on —
+ * the same motion the reader will see on every tab change, established on the
+ * first frame they ever see. Nothing else is on screen. A spinner under a
+ * two-second splash is decoration: it cannot report progress it does not
+ * have, and it competes with the one thing the screen is for.
  */
 @Composable
 fun AnimatedSplashScreen(
@@ -47,12 +41,6 @@ fun AnimatedSplashScreen(
 ) {
     val scaleAnim = remember { Animatable(0.82f) }
     val alphaAnim = remember { Animatable(0f) }
-    var showLoader by remember { mutableStateOf(false) }
-    val loaderAlpha by animateFloatAsState(
-        targetValue = if (showLoader) 1f else 0f,
-        animationSpec = JyotishMotion.effects(),
-        label = "splash-loader"
-    )
 
     LaunchedEffect(Unit) {
         scaleAnim.animateTo(targetValue = 1f, animationSpec = JyotishMotion.emphasized())
@@ -60,11 +48,6 @@ fun AnimatedSplashScreen(
 
     LaunchedEffect(Unit) {
         alphaAnim.animateTo(targetValue = 1f, animationSpec = JyotishMotion.effects())
-    }
-
-    LaunchedEffect(Unit) {
-        delay(560L)
-        showLoader = true
     }
 
     LaunchedEffect(Unit) {
@@ -96,20 +79,6 @@ fun AnimatedSplashScreen(
                     tint = primaryColor,
                     animateGlow = false,
                     showHalo = false
-                )
-            }
-
-            // The slot is reserved whether or not the loader is showing, so its
-            // arrival does not shift the logo off centre.
-            Box(
-                modifier = Modifier.height(72.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                LoadingIndicator(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .alpha(loaderAlpha),
-                    color = AppTheme.TextMuted
                 )
             }
         }

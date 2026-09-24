@@ -83,6 +83,7 @@ import java.time.temporal.ChronoUnit
 import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.theme.emphasized
+import com.jyotish.sakha.ui.components.common.KitMarker
 
 @Immutable
 private data class VimshottariPeriod(
@@ -1012,12 +1013,9 @@ private fun DashaDurationRow(planet: Planet, years: Int) {
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
     ) {
-        Box(
-            modifier = Modifier
-                .padding(top = 6.dp)
-                .size(8.dp)
-                .clip(CircleShape)
-                .background(planetColor)
+        KitMarker(
+            color = planetColor,
+            modifier = Modifier.padding(top = 6.dp)
         )
         Text(
             text = planet.getLocalizedName(language),

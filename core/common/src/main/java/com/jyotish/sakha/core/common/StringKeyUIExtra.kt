@@ -489,4 +489,10 @@ enum class StringKeyUIExtra(override val en: String, override val ne: String) : 
     SHB_ABOVE_REQUIRED("Above requirement", "आवश्यकताभन्दा माथि"),
     SHB_BELOW_REQUIRED("Below requirement", "आवश्यकताभन्दा तल"),
     SHB_RANK("Rank", "क्रम"),
+    // Birthplace search — shared by onboarding and the chart form
+    ONB_BIRTHPLACE("Birthplace", "जन्मस्थान"),
+    ONB_SEARCH_CITY("Search city or town", "सहर वा नगर खोज्नुहोस्"),
+    ONB_POPULAR_CITIES("Popular cities & districts", "प्रमुख सहर र जिल्लाहरू"),
+    ONB_SEARCH_RESULTS("Search results", "खोज परिणाम"),
+    ONB_NO_CITIES("No matching cities or districts found", "मिल्ने सहर वा जिल्ला भेटिएन"),
 }

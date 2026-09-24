@@ -57,6 +57,7 @@ import androidx.compose.foundation.BorderStroke
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.theme.caps
 import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.KitMarker
 
 /**
  * JaiminiKarakaScreen - Comprehensive Chara Karaka Analysis Screen
@@ -524,12 +525,9 @@ private fun IndicatorSectionSS(
                 modifier = Modifier.padding(start = 26.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.Top
             ) {
-                Box(
-                    modifier = Modifier
-                        .padding(top = 8.dp)
-                        .size(4.dp)
-                        .clip(CircleShape)
-                        .background(color.copy(alpha = 0.5f))
+                KitMarker(
+                    color = color.copy(alpha = 0.5f),
+                    modifier = Modifier.padding(top = 8.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(

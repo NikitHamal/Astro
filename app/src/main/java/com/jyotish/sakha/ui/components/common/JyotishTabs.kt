@@ -96,6 +96,19 @@ fun rememberSelectionShape(
     return RoundedCornerShape(radius)
 }
 
+/**
+ * One segment of a sliding segmented control.
+ *
+ * [enabled] dims the label and shows [icon] beside it rather than blocking the
+ * tap: a period with nothing calculated for it yet is still a place the reader
+ * is allowed to go and be told so.
+ */
+data class SegmentItem(
+    val title: String,
+    val icon: ImageVector? = null,
+    val enabled: Boolean = true
+)
+
 /** Tab descriptor. [accentColor] tints the selected fill when a tab owns a hue. */
 data class TabItem(
     val title: String,
@@ -285,11 +298,13 @@ fun JyotishChipTabs(
     accentColor: Color = AppTheme.AccentPrimary
 ) {
     SlidingTabs(
-        tabs = tabs,
+        segments = tabs.map { SegmentItem(it) },
         selectedIndex = selectedIndex,
         onTabSelected = onTabSelected,
         modifier = modifier.padding(horizontal = JyotishTokens.ScreenPadding),
-        accentColor = accentColor,
+        indicatorColor = accentColor,
+        selectedLabelColor = AppTheme.ButtonText,
+        unselectedLabelColor = AppTheme.TextMuted,
         trackColor = Color.Transparent,
         trackBorder = null,
         indicatorShape = RoundedCornerShape(JyotishTokens.PillCornerRadius)
@@ -309,11 +324,13 @@ fun JyotishSegmentedTabs(
     accentColor: Color = AppTheme.AccentPrimary
 ) {
     SlidingTabs(
-        tabs = tabs,
+        segments = tabs.map { SegmentItem(it) },
         selectedIndex = selectedIndex,
         onTabSelected = onTabSelected,
         modifier = modifier.padding(horizontal = JyotishTokens.ScreenPadding),
-        accentColor = accentColor,
+        indicatorColor = accentColor,
+        selectedLabelColor = AppTheme.ButtonText,
+        unselectedLabelColor = AppTheme.TextMuted,
         trackColor = AppTheme.ChipBackground,
         trackBorder = null,
         // The indicator is a pill inside a slightly-less-round track. Matching
@@ -326,6 +343,46 @@ fun JyotishSegmentedTabs(
 }
 
 /**
+ * Segmented control whose selected face is paper rather than ink.
+ *
+ * The same one-indicator mechanism as [JyotishSegmentedTabs], exposed for the
+ * controls that want the selection to read as a card lifted out of a groove
+ * instead of as a filled accent — and that need to say a segment has nothing
+ * behind it yet without taking the segment away.
+ *
+ * Anything that switches between mutually exclusive views should come through
+ * here. A control that instead cross-fades a fill on each segment shows two
+ * lit segments for the length of the fade, which reads as two selections and
+ * gives the eye nothing continuous to follow.
+ */
+@Composable
+fun JyotishSlidingSegments(
+    segments: List<SegmentItem>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    indicatorColor: Color = AppTheme.CardBackground,
+    selectedLabelColor: Color = AppTheme.TextPrimary,
+    unselectedLabelColor: Color = AppTheme.TextSecondary,
+    disabledLabelColor: Color = AppTheme.TextMuted.copy(alpha = 0.5f),
+    trackColor: Color = AppTheme.ChipBackground
+) {
+    SlidingTabs(
+        segments = segments,
+        selectedIndex = selectedIndex,
+        onTabSelected = onSelect,
+        modifier = modifier,
+        indicatorColor = indicatorColor,
+        selectedLabelColor = selectedLabelColor,
+        unselectedLabelColor = unselectedLabelColor,
+        disabledLabelColor = disabledLabelColor,
+        trackColor = trackColor,
+        trackBorder = null,
+        indicatorShape = RoundedCornerShape(JyotishTokens.PillCornerRadius)
+    )
+}
+
+/**
  * The shared sliding-indicator implementation.
  *
  * Height comes from [IntrinsicSize.Min] rather than a fixed dp: at the Nepali
@@ -333,17 +390,20 @@ fun JyotishSegmentedTabs(
  */
 @Composable
 private fun SlidingTabs(
-    tabs: List<String>,
+    segments: List<SegmentItem>,
     selectedIndex: Int,
     onTabSelected: (Int) -> Unit,
     modifier: Modifier,
-    accentColor: Color,
+    indicatorColor: Color,
+    selectedLabelColor: Color,
+    unselectedLabelColor: Color,
     trackColor: Color,
     trackBorder: BorderStroke?,
     indicatorShape: Shape,
-    trackShape: Shape = indicatorShape
+    trackShape: Shape = indicatorShape,
+    disabledLabelColor: Color = unselectedLabelColor.copy(alpha = 0.5f)
 ) {
-    if (tabs.isEmpty()) return
+    if (segments.isEmpty()) return
     val language = LocalLanguage.current
     val inset = JyotishTokens.SpaceXXS
 
@@ -363,9 +423,9 @@ private fun SlidingTabs(
             .padding(inset)
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth().fillMaxHeight()) {
-            val tabWidth = maxWidth / tabs.size
+            val tabWidth = maxWidth / segments.size
             val indicatorOffset by animateDpAsState(
-                targetValue = tabWidth * selectedIndex.coerceIn(0, tabs.lastIndex),
+                targetValue = tabWidth * selectedIndex.coerceIn(0, segments.lastIndex),
                 animationSpec = JyotishMotion.indicatorSpec,
                 label = "tab-indicator"
             )
@@ -376,14 +436,18 @@ private fun SlidingTabs(
                     .width(tabWidth)
                     .fillMaxHeight()
                     .clip(indicatorShape)
-                    .background(accentColor)
+                    .background(indicatorColor)
             )
 
             Row(modifier = Modifier.fillMaxWidth().fillMaxHeight()) {
-                tabs.forEachIndexed { index, title ->
+                segments.forEachIndexed { index, segment ->
                     val selected = index == selectedIndex
                     val textColor by animateColorAsState(
-                        targetValue = if (selected) AppTheme.ButtonText else AppTheme.TextMuted,
+                        targetValue = when {
+                            selected -> selectedLabelColor
+                            !segment.enabled -> disabledLabelColor
+                            else -> unselectedLabelColor
+                        },
                         animationSpec = JyotishMotion.colorSpec,
                         label = "tab-label"
                     )
@@ -392,20 +456,40 @@ private fun SlidingTabs(
                             .width(tabWidth)
                             .fillMaxHeight()
                             .clip(indicatorShape)
-                            .pressableCard(onClick = { onTabSelected(index) })
+                            // No ripple. The indicator already travels to the
+                            // segment under the finger, and a ripple lighting up
+                            // one segment while the indicator is still leaving
+                            // another puts two highlights on a three-way control.
+                            .pressableCard(
+                                indication = null,
+                                onClick = { onTabSelected(index) }
+                            )
                             .padding(
                                 horizontal = JyotishTokens.SpaceXS,
                                 vertical = JyotishTokens.PillVerticalPadding
                             ),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = displayCaps(title),
-                            style = JyotishTypeScale.Eyebrow.caps(),
-                            color = textColor,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceXXS)
+                        ) {
+                            Text(
+                                text = displayCaps(segment.title),
+                                style = JyotishTypeScale.Eyebrow.caps(),
+                                color = textColor,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            if (segment.icon != null) {
+                                Icon(
+                                    imageVector = segment.icon,
+                                    contentDescription = null,
+                                    tint = textColor,
+                                    modifier = Modifier.size(12.dp)
+                                )
+                            }
+                        }
                     }
                 }
             }

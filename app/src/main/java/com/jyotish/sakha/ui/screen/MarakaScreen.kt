@@ -446,7 +446,7 @@ private fun MarakaPlanetsSection(analysis: MarakaCalculator.MarakaAnalysis) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(24.dp),
+                        .padding(JyotishTokens.CardPadding),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Icon(
@@ -788,7 +788,7 @@ private fun MarakaDashaSection(analysis: MarakaCalculator.MarakaAnalysis) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(24.dp),
+                        .padding(JyotishTokens.CardPadding),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Icon(
@@ -914,7 +914,7 @@ private fun MarakaRemediesSection(analysis: MarakaCalculator.MarakaAnalysis) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(24.dp),
+                        .padding(JyotishTokens.CardPadding),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Icon(

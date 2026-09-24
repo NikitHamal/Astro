@@ -96,6 +96,7 @@ import com.jyotish.sakha.ui.theme.JyotishTokens
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.components.common.KitMarker
 /**
  * Lal Kitab Remedies.
  *
@@ -619,14 +620,11 @@ private fun DebtTypesReference() {
     KitCard {
         debtTypes.forEachIndexed { index, (name, description, color) ->
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                Box(
-                    modifier = Modifier
-                        .padding(top = 6.dp)
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(color)
+                KitMarker(
+                    color = color,
+                    modifier = Modifier.padding(top = JyotishTokens.SpaceXS)
                 )
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
                 // Previously this Column had no weight, so a long description
                 // overran the card edge instead of wrapping inside it.
                 Column(modifier = Modifier.weight(1f)) {

@@ -157,7 +157,7 @@ fun PanchangaTabContent(chart: VedicChart) {
         }
 
         item(key = "spacer") {
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(com.jyotish.sakha.ui.theme.JyotishTokens.SpaceLG))
         }
     }
 }

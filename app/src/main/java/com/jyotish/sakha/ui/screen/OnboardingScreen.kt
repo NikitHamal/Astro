@@ -7,7 +7,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -19,8 +18,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.ArrowForward
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Public
@@ -37,7 +34,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
@@ -47,8 +43,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.BikramSambatConverter
 import com.jyotish.sakha.core.model.*
-import com.jyotish.sakha.data.api.GeocodingService
-import com.jyotish.sakha.data.api.OfflineLocationCatalog
 import com.jyotish.sakha.data.localization.LocalizationManager
 import com.jyotish.sakha.data.preferences.OnboardingManager
 import com.jyotish.sakha.data.preferences.ThemeManager
@@ -116,7 +110,6 @@ fun OnboardingScreen(
     var isAm by remember { mutableStateOf(false) } // false = PM, true = AM
     var isTimeUnknown by remember { mutableStateOf(false) }
 
-    var locationSearchQuery by remember { mutableStateOf("") }
     var selectedCityName by remember { mutableStateOf("Kathmandu") }
     var selectedRegionName by remember { mutableStateOf("Bagmati, Nepal") }
     var latitude by remember { mutableDoubleStateOf(27.7172) }
@@ -124,39 +117,10 @@ fun OnboardingScreen(
     var timezoneId by remember { mutableStateOf("Asia/Kathmandu") }
     var showCitySearchSheet by remember { mutableStateOf(false) }
 
-    var searchResults by remember { mutableStateOf<List<GeocodingService.GeocodingResult>>(emptyList()) }
-    var isSearchingLocation by remember { mutableStateOf(false) }
-
     // Calculated chart state
     var calculatedChart by remember { mutableStateOf<VedicChart?>(null) }
     var calculationProgress by remember { mutableFloatStateOf(0f) }
     var calculationStatusText by remember { mutableStateOf("Aligning planetary coordinates...") }
-
-    // Popular cities & Nepal district hubs for instant offline selection
-    val popularCities = remember {
-        listOf(
-            Triple("Kathmandu", "Bagmati, Nepal", Pair(27.7172, 85.3240)),
-            Triple("Pokhara", "Kaski, Gandaki, Nepal", Pair(28.2096, 83.9856)),
-            Triple("Lalitpur", "Patan, Bagmati, Nepal", Pair(27.6667, 85.3222)),
-            Triple("Bhaktapur", "Bagmati, Nepal", Pair(27.6710, 85.4298)),
-            Triple("Bharatpur", "Chitwan, Bagmati, Nepal", Pair(27.6833, 84.4333)),
-            Triple("Biratnagar", "Morang, Koshi, Nepal", Pair(26.4525, 87.2718)),
-            Triple("Birgunj", "Parsa, Madhesh, Nepal", Pair(27.0137, 84.8773)),
-            Triple("Butwal", "Rupandehi, Lumbini, Nepal", Pair(27.7000, 83.4500)),
-            Triple("Dharan", "Sunsari, Koshi, Nepal", Pair(26.8124, 87.2834)),
-            Triple("Hetauda", "Makwanpur, Bagmati, Nepal", Pair(27.4286, 85.0333)),
-            Triple("Janakpur", "Dhanusha, Madhesh, Nepal", Pair(26.7288, 85.9244)),
-            Triple("Nepalgunj", "Banke, Lumbini, Nepal", Pair(28.0500, 81.6167)),
-            Triple("Dhangadhi", "Kailali, Sudurpashchim, Nepal", Pair(28.6833, 80.6000)),
-            Triple("Birtamod", "Jhapa, Koshi, Nepal", Pair(26.6385, 87.9892)),
-            Triple("Lumbini", "Rupandehi, Lumbini, Nepal", Pair(27.4833, 83.2750)),
-            Triple("London", "England, United Kingdom", Pair(51.5074, -0.1278)),
-            Triple("New Delhi", "Delhi, India", Pair(28.6139, 77.2090)),
-            Triple("Tokyo", "Kanto, Japan", Pair(35.6762, 139.6503)),
-            Triple("Sydney", "New South Wales, Australia", Pair(-33.8688, 151.2093)),
-            Triple("Dubai", "Dubai, United Arab Emirates", Pair(25.2048, 55.2708))
-        )
-    }
 
     // Step navigation helper
     fun goToStep(nextStep: OnboardingStep) {
@@ -250,22 +214,6 @@ fun OnboardingScreen(
             }
             // Direct to home screen with user's chart ready!
             onComplete(false)
-        }
-    }
-
-    // Location search debounced effect
-    LaunchedEffect(locationSearchQuery) {
-        val query = locationSearchQuery.trim()
-        if (query.length >= 2) {
-            isSearchingLocation = true
-            delay(350)
-            val result = viewModel.searchLocation(query)
-            result.onSuccess { list ->
-                searchResults = list
-            }
-            isSearchingLocation = false
-        } else {
-            searchResults = emptyList()
         }
     }
 
@@ -535,24 +483,17 @@ fun OnboardingScreen(
             }
         }
 
-        // Full Screen Bottom Sheet for Location Search (Reference Image 4)
         if (showCitySearchSheet) {
-            CitySearchBottomSheet(
-                query = locationSearchQuery,
-                onQueryChange = { locationSearchQuery = it },
-                popularCities = popularCities,
-                searchResults = searchResults,
-                isSearching = isSearchingLocation,
+            CitySearchSheet(
                 onDismiss = { showCitySearchSheet = false },
+                onSearch = { viewModel.searchLocation(it) },
                 onSelectCity = { city, region, lat, lon ->
                     selectedCityName = city
                     selectedRegionName = region
                     latitude = lat
                     longitude = lon
-                    locationSearchQuery = ""
                     coroutineScope.launch {
-                        val tz = viewModel.resolveTimezone(lat, lon)
-                        timezoneId = tz
+                        timezoneId = viewModel.resolveTimezone(lat, lon)
                     }
                     showCitySearchSheet = false
                 }
@@ -581,7 +522,7 @@ private fun IntroStepContent(
             contentColor = AppTheme.TextPrimary
         )
 
-        Spacer(modifier = Modifier.height(36.dp))
+        Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXL))
 
         // Editorial Poetic Subtitle - Original to Vajra
         Text(
@@ -631,7 +572,7 @@ private fun IntentStepContent(
                 .padding(horizontal = 24.dp)
         )
 
-        Spacer(modifier = Modifier.height(26.dp))
+        Spacer(modifier = Modifier.height(JyotishTokens.SpaceXL))
 
         Column(
             modifier = Modifier
@@ -710,7 +651,7 @@ private fun NameStepContent(
             )
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXL))
 
         Text(
             text = "YOUR NAME",
@@ -765,7 +706,7 @@ private fun NameStepContent(
                 .background(AppTheme.DividerColor)
         )
 
-        Spacer(modifier = Modifier.height(36.dp))
+        Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXL))
 
         // Celestial Eye Animation centered below the input
         Box(
@@ -780,7 +721,7 @@ private fun NameStepContent(
             )
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(JyotishTokens.SpaceLG))
 
         Text(
             text = "Private to this device. Calculated with Swiss Ephemeris.",
@@ -1076,7 +1017,7 @@ private fun BirthPlaceStepContent(
             softWrap = false
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(JyotishTokens.SpaceLG))
 
         // 3. Search City Card (Clickable to open full-screen search sheet)
         Text(
@@ -1130,273 +1071,6 @@ private fun BirthPlaceStepContent(
                 )
             }
         }
-    }
-}
-
-/**
- * Full-Screen Bottom Sheet for City Search (Reference Image 4)
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun CitySearchBottomSheet(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    popularCities: List<Triple<String, String, Pair<Double, Double>>>,
-    searchResults: List<GeocodingService.GeocodingResult>,
-    isSearching: Boolean,
-    onDismiss: () -> Unit,
-    onSelectCity: (String, String, Double, Double) -> Unit
-) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = AppTheme.BottomSheetBackground,
-        dragHandle = null,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight(0.92f)
-                .statusBarsPadding()
-                .imePadding()
-                .padding(horizontal = 20.dp, vertical = 16.dp)
-        ) {
-            // Header Row: "Birthplace" on left, 'X' close button on right
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    modifier = Modifier.weight(1f, fill = false),
-                    text = "Birthplace",
-                    style = JyotishTypeScale.DisplayTitle.copy(
-                        color = AppTheme.TextPrimary
-                    )
-                )
-
-                IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.size(36.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
-                        tint = AppTheme.TextPrimary.copy(alpha = 0.7f)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Search input field with search icon & clear button
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
-                    .background(AppTheme.InputBackground)
-                    .border(1.dp, AppTheme.BorderColor, RoundedCornerShape(JyotishTokens.ElementCornerRadius))
-                    .padding(horizontal = 14.dp, vertical = 12.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Outlined.Search,
-                        contentDescription = "Search",
-                        tint = AppTheme.TextPrimary.copy(alpha = 0.5f),
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    BasicTextField(
-                        value = query,
-                        onValueChange = onQueryChange,
-                        textStyle = JyotishTypeScale.BodyLarge.copy(
-                            color = AppTheme.TextPrimary
-                        ),
-                        singleLine = true,
-                        cursorBrush = SolidColor(AppTheme.TextPrimary),
-                        modifier = Modifier.weight(1f),
-                        decorationBox = { innerTextField ->
-                            if (query.isEmpty()) {
-                                Text(
-                                    text = "Search city or town",
-                                    style = JyotishTypeScale.BodyLarge.copy(
-                                        color = AppTheme.TextPrimary.copy(alpha = 0.4f)
-                                    )
-                                )
-                            }
-                            innerTextField()
-                        }
-                    )
-                    if (query.isNotEmpty()) {
-                        IconButton(
-                            onClick = { onQueryChange("") },
-                            modifier = Modifier.size(24.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = "Clear",
-                                tint = AppTheme.TextPrimary.copy(alpha = 0.5f),
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // POPULAR CITIES Header
-            Text(
-                text = if (query.isBlank()) "POPULAR CITIES & DISTRICTS" else "SEARCH RESULTS",
-                style = JyotishTypeScale.MonoStandfirst.copy(
-                    color = AppTheme.TextPrimary.copy(alpha = 0.5f)
-                ),
-                maxLines = 1,
-                softWrap = false
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            val offlineMatches: List<OfflineLocationCatalog.OfflineLocation> = remember(query) {
-                if (query.isNotBlank()) {
-                    OfflineLocationCatalog.search(query.trim(), 40)
-                } else {
-                    emptyList()
-                }
-            }
-
-            // City list
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                if (query.isBlank()) {
-                    items(popularCities) { cityItem ->
-                        CitySearchItemRow(
-                            cityName = cityItem.first,
-                            regionName = cityItem.second,
-                            onClick = {
-                                onSelectCity(cityItem.first, cityItem.second, cityItem.third.first, cityItem.third.second)
-                            }
-                        )
-                    }
-                } else {
-                    val displayList = if (searchResults.isNotEmpty()) {
-                        searchResults
-                    } else {
-                        offlineMatches.map { it.toGeocodingResult() }
-                    }
-
-                    if (displayList.isEmpty()) {
-                        if (isSearching) {
-                            item {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(32.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    CircularProgressIndicator(
-                                        color = AppTheme.TextPrimary,
-                                        modifier = Modifier.size(28.dp),
-                                        strokeWidth = 2.dp
-                                    )
-                                }
-                            }
-                        } else {
-                            item {
-                                Text(
-                                    text = "No matching cities or districts found",
-                                    style = JyotishTypeScale.Body.copy(
-                                        color = AppTheme.TextPrimary.copy(alpha = 0.5f)
-                                    ),
-                                    modifier = Modifier.padding(16.dp)
-                                )
-                            }
-                        }
-                    } else {
-                        items(displayList) { result ->
-                            val city = result.city ?: result.displayName.split(",").firstOrNull()?.trim() ?: "Location"
-                            val region = result.state?.let { "$it, ${result.country ?: ""}" } ?: (result.country ?: "")
-                            CitySearchItemRow(
-                                cityName = city,
-                                regionName = region,
-                                onClick = {
-                                    onSelectCity(
-                                        city,
-                                        region,
-                                        result.latitude,
-                                        result.longitude
-                                    )
-                                }
-                            )
-                        }
-
-                        if (isSearching) {
-                            item {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(12.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    CircularProgressIndicator(
-                                        color = AppTheme.TextPrimary.copy(alpha = 0.5f),
-                                        modifier = Modifier.size(18.dp),
-                                        strokeWidth = 1.6.dp
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CitySearchItemRow(
-    cityName: String,
-    regionName: String,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(JyotishTokens.NestedCornerRadius))
-            .clickable { onClick() }
-            .padding(horizontal = 8.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = cityName,
-                style = JyotishTypeScale.CardTitle.copy(
-                    color = AppTheme.TextPrimary
-                )
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = regionName,
-                style = JyotishTypeScale.BodyCompact.copy(
-                    color = AppTheme.TextPrimary.copy(alpha = 0.55f)
-                )
-            )
-        }
-
-        // Diagonal arrow icon ↗ as shown in Image 4
-        Icon(
-            imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
-            contentDescription = null,
-            tint = AppTheme.TextPrimary.copy(alpha = 0.4f),
-            modifier = Modifier
-                .size(18.dp)
-                .graphicsLayer { rotationZ = -45f }
-        )
     }
 }
 
@@ -1637,7 +1311,7 @@ private fun CalculatingStepContent(
             chart = chart
         )
 
-        Spacer(modifier = Modifier.height(28.dp))
+        Spacer(modifier = Modifier.height(JyotishTokens.SpaceXL))
 
         Text(
             text = "Unveiling your sacred Kundali.",
@@ -1657,7 +1331,7 @@ private fun CalculatingStepContent(
             )
         )
 
-        Spacer(modifier = Modifier.height(26.dp))
+        Spacer(modifier = Modifier.height(JyotishTokens.SpaceXL))
 
         // Material 3 Expressive Snake Wavy Progress Bar
         SnakeWavyProgressBar(
@@ -1920,7 +1594,7 @@ private fun BenefitsStepContent(
             softWrap = false
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXL))
 
         items.forEach { item ->
             Row(
@@ -1972,7 +1646,7 @@ private fun ReadyStepContent(
             logoSize = 64.dp
         )
 
-        Spacer(modifier = Modifier.height(36.dp))
+        Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXL))
 
         Text(
             text = "Your universe is ready.",
