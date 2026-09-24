@@ -321,7 +321,7 @@ private fun ActionButton(
             icon,
             contentDescription = label,
             tint = if (enabled) AppTheme.AccentPrimary else AppTheme.TextMuted,
-            modifier = Modifier.size(28.dp)
+            modifier = Modifier.size(20.dp)
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
@@ -680,12 +680,6 @@ private fun SignificationsCard(planet: Planet, language: Language) {
             Text(stringResource(StringKeyAnalysis.DIALOG_REPRESENTS), style = JyotishTypeScale.StatusLabel, color = AppTheme.TextSecondary)
             significations.represents.forEach { item ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(6.dp)
-                            .background(DialogColors.AccentGold, CircleShape)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
                     Text(text = item, style = JyotishTypeScale.Meta, color = AppTheme.TextPrimary)
                 }
             }
@@ -805,7 +799,7 @@ private fun PredictionsCard(
                             PredictionType.NEGATIVE -> DialogColors.AccentOrange
                             PredictionType.NEUTRAL -> DialogColors.AccentBlue
                         },
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
@@ -868,7 +862,7 @@ private fun DialogCard(
                     icon,
                     contentDescription = null,
                     tint = DialogColors.AccentGold,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
@@ -1107,12 +1101,6 @@ fun HouseDetailDialog(
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 houseDetails.significations.forEach { signification ->
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(6.dp)
-                                                .background(AppTheme.AccentPrimary, CircleShape)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
                                         Text(text = signification, style = JyotishTypeScale.Meta, color = AppTheme.TextPrimary)
                                     }
                                 }
@@ -1131,19 +1119,10 @@ fun HouseDetailDialog(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                                                Box(
-                                                    modifier = Modifier
-                                                        .size(8.dp)
-                                                        .background(
-                                                            getPlanetColors()[planet.planet] ?: AppTheme.AccentPrimary,
-                                                            CircleShape
-                                                        )
-                                                )
-                                                Spacer(modifier = Modifier.width(8.dp))
                                                 Text(
                                                     text = planet.planet.getLocalizedName(language),
                                                     style = JyotishTypeScale.DataValue,
-                                                    color = AppTheme.TextPrimary
+                                                    color = getPlanetColors()[planet.planet] ?: AppTheme.TextPrimary
                                                 )
                                             }
                                             Text(

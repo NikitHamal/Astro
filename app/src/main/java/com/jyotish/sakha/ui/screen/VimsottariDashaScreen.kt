@@ -446,7 +446,7 @@ private fun ActiveDashaCard(
                         imageVector = Icons.Outlined.Timeline,
                         contentDescription = null,
                         tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                 }
                 Spacer(modifier = Modifier.width(12.dp))
@@ -750,16 +750,6 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
                                     .padding(bottom = 12.dp),
                                 verticalAlignment = Alignment.Top
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .padding(top = 2.dp)
-                                        .size(8.dp)
-                                        .background(
-                                            color = if (isCurrentAntardasha) AppTheme.AccentTeal else AppTheme.DividerColor, 
-                                            shape = CircleShape
-                                        )
-                                )
-                                Spacer(modifier = Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
@@ -800,15 +790,6 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
                                                     modifier = Modifier.padding(start = 8.dp, bottom = 4.dp),
                                                     verticalAlignment = Alignment.CenterVertically
                                                 ) {
-                                                     Box(
-                                                        modifier = Modifier
-                                                            .size(6.dp)
-                                                            .background(
-                                                                color = if (isCurrentPraty) AppTheme.AccentGold else AppTheme.DividerColor, 
-                                                                shape = CircleShape
-                                                            )
-                                                    )
-                                                    Spacer(modifier = Modifier.width(8.dp))
                                                     Text(
                                                         text = "${praty.planet.getLocalizedName(language)} | ${formatDate(praty.startDate.toLocalDate(), dateSystem, language, DateFormat.DAY_MONTH)} - ${formatDate(praty.endDate.toLocalDate(), dateSystem, language, DateFormat.DAY_MONTH)}",
                                                         style = JyotishTypeScale.Meta,
@@ -974,7 +955,7 @@ private fun PeriodInterpretationCard(
                     imageVector = Icons.Outlined.Info,
                     contentDescription = null,
                     tint = color,
-                    modifier = Modifier.size(18.dp).padding(top = 2.dp)
+                    modifier = Modifier.size(16.dp).padding(top = 2.dp)
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(

@@ -243,7 +243,7 @@ private fun YearRatingBadge(rating: Float) {
                 Icons.Filled.Star,
                 contentDescription = null,
                 tint = color,
-                modifier = Modifier.size(14.dp)
+                modifier = Modifier.size(12.dp)
             )
             Spacer(modifier = Modifier.width(4.dp))
             Text(
@@ -882,13 +882,13 @@ private fun VarshaExpandableCard(
         KitCardHeader(
             title = title,
             meta = subtitle,
-            badge = { KitIconBadge(icon = icon, color = accent, size = 40.dp) },
+            badge = { KitIconBadge(icon = icon, color = accent, size = 34.dp) },
             trailing = {
                 Icon(
                     imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
                     contentDescription = null,
                     tint = AppTheme.TextMuted,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(18.dp)
                 )
             }
         )
@@ -937,7 +937,7 @@ private fun PlanetBalaRow(bala: PanchaVargiyaBala) {
             KitBadge(
                 text = bala.planet.getLocalizedAbbr(language),
                 color = getPlanetColor(bala.planet),
-                size = 34.dp
+                size = 30.dp
             )
             Spacer(modifier = Modifier.width(12.dp))
             Text(
@@ -1049,7 +1049,7 @@ private fun VarshaSectionCard(
     KitCard {
         KitCardHeader(
             title = title,
-            badge = { KitIconBadge(icon = icon, color = accent, size = 40.dp) }
+            badge = { KitIconBadge(icon = icon, color = accent, size = 34.dp) }
         )
         KitInnerDivider()
         content()
@@ -1154,13 +1154,6 @@ private fun KeyDatesCard(result: VarshaphalaResult) {
             // row, so a long event title squeezed it until it broke across
             // lines. It is the row's overline now.
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                Box(
-                    modifier = Modifier
-                        .padding(top = 6.dp)
-                        .size(8.dp)
-                        .background(color, CircleShape)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         keyDate.date.format(dateFormatter),
@@ -1307,7 +1300,7 @@ private fun TajikaAspectCard(aspect: TajikaAspectResult) {
                 KitBadge(
                     text = aspect.planet1.getLocalizedAbbr(language),
                     color = getPlanetColor(aspect.planet1),
-                    size = 40.dp
+                    size = 34.dp
                 )
             },
             status = {

@@ -760,7 +760,7 @@ private fun YoginiSequenceRow(
         KitBadge(
             text = yogini.planet.localizedAbbr(),
             color = color,
-            size = 38.dp
+            size = 32.dp
         )
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
@@ -822,7 +822,7 @@ private fun ExpandChevron(rotation: Float) {
         tint = AppTheme.TextMuted,
         modifier = Modifier
             .padding(top = 10.dp)
-            .size(24.dp)
+            .size(18.dp)
             .rotate(rotation)
     )
 }
@@ -1089,8 +1089,7 @@ private fun DetailsYoginiTab(result: YoginiDashaCalculator.YoginiDashaResult) {
         item(key = "details_header") {
             SectionLabel(
                 title = stringResource(StringKeyDosha.DASHA_YOGINI),
-                count = YoginiDashaCalculator.Yogini.entries.size,
-                accent = AppTheme.AccentGold
+                count = YoginiDashaCalculator.Yogini.entries.size
             )
         }
 

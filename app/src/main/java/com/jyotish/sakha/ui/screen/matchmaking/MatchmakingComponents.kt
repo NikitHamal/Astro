@@ -174,7 +174,7 @@ fun ConnectionIndicator(
                 contentDescription = stringResource(StringKeyMatch.MATCH_CONNECTED),
                 tint = AppTheme.LifeAreaLove,
                 modifier = Modifier
-                    .size(28.dp)
+                    .size(20.dp)
                     .scale(scale)
             )
         } else {
@@ -182,7 +182,7 @@ fun ConnectionIndicator(
                 Icons.Outlined.FavoriteBorder,
                 contentDescription = stringResource(StringKeyMatch.MATCH_NOT_CONNECTED),
                 tint = AppTheme.TextSubtle,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(18.dp)
             )
         }
     }
@@ -344,7 +344,7 @@ fun CalculatingState() {
                     contentDescription = null,
                     tint = AppTheme.AccentPrimary,
                     modifier = Modifier
-                        .size(28.dp)
+                        .size(20.dp)
                         .rotate(rotation)
                 )
             }
@@ -383,7 +383,7 @@ fun ErrorCard(
     ) {
         KitCardHeader(
             title = stringResource(StringKeyMatch.MATCH_CALCULATION_ERROR),
-            badge = { KitIconBadge(icon = Icons.Filled.ErrorOutline, color = AppTheme.ErrorColor, size = 40.dp) }
+            badge = { KitIconBadge(icon = Icons.Filled.ErrorOutline, color = AppTheme.ErrorColor, size = 34.dp) }
         )
         KitBody(error, color = AppTheme.ErrorColor.copy(alpha = 0.85f))
         TextButton(

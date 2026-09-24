@@ -422,8 +422,7 @@ private fun CategorySelectionContent(
             Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
                 SectionLabel(
                     title = stringResource(StringKeyAshtamangala.CAT_TITLE),
-                    count = QueryCategory.entries.size,
-                    accent = AppTheme.AccentGold
+                    count = QueryCategory.entries.size
                 )
                 KitBody(stringResource(StringKeyAshtamangala.CAT_SELECT))
             }
@@ -468,7 +467,7 @@ private fun CategoryCard(
                     tint = AppTheme.TextMuted,
                     modifier = Modifier
                         .padding(top = 12.dp)
-                        .size(20.dp)
+                        .size(16.dp)
                 )
             }
         )
@@ -598,7 +597,7 @@ private fun CowrieThrowContent(
                     Icon(
                         imageVector = Icons.Outlined.Casino,
                         contentDescription = null,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                 }
                 Spacer(modifier = Modifier.width(ScreenSpacing.RowGap))
@@ -755,7 +754,7 @@ private fun SummaryCard(reading: AshtamangalaReading) {
                 KitIconBadge(
                     icon = Icons.Outlined.AutoAwesome,
                     color = indicationTint,
-                    size = 48.dp
+                    size = 38.dp
                 )
             },
             status = {
@@ -801,7 +800,7 @@ private fun ShellResultCard(cowrieThrow: CowrieThrowResult) {
                 KitBadge(
                     text = cowrieThrow.openShells.localized(),
                     color = openColor,
-                    size = 48.dp
+                    size = 38.dp
                 )
             },
             status = {
@@ -869,7 +868,7 @@ private fun YesNoProbabilityCard(probability: YesNoProbability) {
                 KitIconBadge(
                     icon = Icons.Outlined.Balance,
                     color = tint,
-                    size = 48.dp
+                    size = 38.dp
                 )
             },
             status = {
@@ -946,7 +945,7 @@ private fun PrimaryIndicationCard(reading: AshtamangalaReading) {
                 KitIconBadge(
                     icon = Icons.Outlined.Lightbulb,
                     color = AppTheme.AccentPrimary,
-                    size = 48.dp
+                    size = 38.dp
                 )
             }
         )
@@ -1003,7 +1002,7 @@ private fun SpecialReadingsCard(category: QueryCategory, special: SpecialReading
                 KitIconBadge(
                     icon = categoryIcon(category),
                     color = categoryColor(category),
-                    size = 48.dp
+                    size = 38.dp
                 )
             }
         )
@@ -1072,7 +1071,7 @@ private fun AnalysisTab(reading: AshtamangalaReading) {
                         KitIconBadge(
                             icon = Icons.Outlined.MenuBook,
                             color = AppTheme.AccentPrimary,
-                            size = 48.dp
+                            size = 38.dp
                         )
                     }
                 )
@@ -1144,7 +1143,7 @@ private fun ChartValidationCard(validation: ChartValidation) {
                 KitIconBadge(
                     icon = if (validation.isSupporting) Icons.Outlined.CheckCircle else Icons.Outlined.Info,
                     color = tint,
-                    size = 48.dp
+                    size = 38.dp
                 )
             },
             status = { StatusLine(label = stringResource(statusKey), color = tint) }
@@ -1201,8 +1200,7 @@ private fun PositionsTab(reading: AshtamangalaReading) {
         item(key = "header") {
             SectionLabel(
                 title = stringResource(StringKeyAshtamangala.POS_ACTIVE),
-                count = activeCount,
-                accent = AppTheme.AccentGold
+                count = activeCount
             )
         }
 
@@ -1261,7 +1259,7 @@ private fun PositionCard(position: PositionResult, isDominant: Boolean) {
                 KitBadge(
                     text = position.position.number.localized(),
                     color = if (position.isActive) AppTheme.AccentGold else AppTheme.TextMuted,
-                    size = 44.dp
+                    size = 36.dp
                 )
             },
             status = {
@@ -1349,7 +1347,7 @@ private fun TimingTab(reading: AshtamangalaReading) {
                         KitIconBadge(
                             icon = Icons.Outlined.Schedule,
                             color = AppTheme.AccentPrimary,
-                            size = 48.dp
+                            size = 38.dp
                         )
                     },
                     status = {
@@ -1392,8 +1390,7 @@ private fun TimingTab(reading: AshtamangalaReading) {
             item(key = "remedies-label") {
                 SectionLabel(
                     title = stringResource(StringKeyAshtamangala.REMEDY_TITLE),
-                    count = reading.remedies.size,
-                    accent = AppTheme.AccentGold
+                    count = reading.remedies.size
                 )
             }
 
@@ -1442,7 +1439,7 @@ private fun RemedyItem(remedy: Remedy) {
                 KitIconBadge(
                     icon = icon,
                     color = AppTheme.AccentGold,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )

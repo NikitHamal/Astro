@@ -53,7 +53,6 @@ import kotlinx.coroutines.withContext
 import androidx.compose.foundation.BorderStroke
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.components.common.KitCard
-import com.jyotish.sakha.ui.components.common.KitMarker
 
 /**
  * Arudha Pada Analysis Screen
@@ -236,7 +235,7 @@ private fun SummaryCard(analysis: ArudhaPadaAnalysis) {
                     imageVector = Icons.Outlined.AutoAwesome,
                     contentDescription = null,
                     tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(18.dp)
                 )
                 Text(
                     text = stringResource(StringKeyDosha.ARUDHA_ANALYSIS_TITLE),
@@ -336,7 +335,7 @@ private fun KeyArudhaChip(
                     imageVector = icon,
                     contentDescription = null,
                     tint = strengthColor,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
 
@@ -449,7 +448,7 @@ private fun StrengthBar(
             imageVector = icon,
             contentDescription = null,
             tint = AppTheme.TextMuted,
-            modifier = Modifier.size(16.dp)
+            modifier = Modifier.size(14.dp)
         )
         Text(
             text = label,
@@ -492,7 +491,7 @@ private fun KeyYogasPreview(yogas: List<ArudhaYoga>) {
                     imageVector = Icons.Outlined.Stars,
                     contentDescription = null,
                     tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyDosha.ARUDHA_YOGAS_TITLE),
@@ -529,7 +528,6 @@ private fun YogaPreviewItem(yoga: ArudhaYoga) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            KitMarker(color = strengthColor)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = yoga.name,
@@ -566,7 +564,7 @@ private fun RecommendationsCard(recommendations: List<String>) {
                     imageVector = Icons.Outlined.Lightbulb,
                     contentDescription = null,
                     tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyDosha.ARUDHA_RECOMMENDATIONS),
@@ -775,7 +773,7 @@ private fun ArudhaPadaCard(
                                 imageVector = Icons.Outlined.Circle,
                                 contentDescription = null,
                                 tint = AppTheme.AccentPrimary,
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(14.dp)
                             )
                             Text(
                                 text = stringResource(StringKeyDosha.ARUDHA_PLANETS_IN_LABEL, arudha.name),
@@ -911,7 +909,7 @@ private fun YogaCard(yoga: ArudhaYoga) {
                             imageVector = typeIcon,
                             contentDescription = null,
                             tint = strengthColor,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                     Column {
@@ -998,7 +996,7 @@ private fun YogaCard(yoga: ArudhaYoga) {
                     imageVector = Icons.Outlined.Schedule,
                     contentDescription = null,
                     tint = AppTheme.TextMuted,
-                    modifier = Modifier.size(14.dp)
+                    modifier = Modifier.size(12.dp)
                 )
                 Text(
                     text = yoga.timing,
@@ -1090,7 +1088,7 @@ private fun RelationshipCard(relationship: ArudhaRelationship) {
                             Icons.Outlined.CheckCircle else Icons.Outlined.Warning,
                         contentDescription = null,
                         tint = isPositiveColor,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                     HorizontalDivider(
                         modifier = Modifier.width(20.dp),

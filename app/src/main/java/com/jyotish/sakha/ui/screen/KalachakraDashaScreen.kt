@@ -384,7 +384,7 @@ private fun CurrentPeriodCard(
                 KitIconBadge(
                     icon = Icons.Outlined.Timeline,
                     color = AppTheme.AccentGold,
-                    size = 40.dp
+                    size = 34.dp
                 )
             }
         )
@@ -503,7 +503,7 @@ private fun NakshatraGroupCard(
                 KitIconBadge(
                     icon = Icons.Outlined.Timeline,
                     color = groupColor,
-                    size = 40.dp
+                    size = 34.dp
                 )
             }
         )
@@ -545,7 +545,7 @@ private fun HealthIndicatorCard(
                 KitIconBadge(
                     icon = Icons.Outlined.HealthAndSafety,
                     color = healthColor,
-                    size = 40.dp
+                    size = 34.dp
                 )
             }
         )
@@ -581,7 +581,7 @@ private fun InterpretationCard(
                 KitIconBadge(
                     icon = Icons.Outlined.SelfImprovement,
                     color = AppTheme.AccentPrimary,
-                    size = 40.dp
+                    size = 34.dp
                 )
             },
             trailing = {
@@ -590,7 +590,7 @@ private fun InterpretationCard(
                     contentDescription = null,
                     tint = AppTheme.TextMuted,
                     modifier = Modifier
-                        .size(24.dp)
+                        .size(18.dp)
                         .rotate(rotation)
                 )
             }
@@ -630,7 +630,7 @@ private fun AboutKalachakraCard() {
                 KitIconBadge(
                     icon = Icons.Outlined.Info,
                     color = AppTheme.InfoColor,
-                    size = 40.dp
+                    size = 34.dp
                 )
             },
             trailing = {
@@ -639,7 +639,7 @@ private fun AboutKalachakraCard() {
                     contentDescription = null,
                     tint = AppTheme.TextMuted,
                     modifier = Modifier
-                        .size(24.dp)
+                        .size(18.dp)
                         .rotate(rotation)
                 )
             }
@@ -711,7 +711,7 @@ private fun DehaJeevaOverviewCard(
                 KitIconBadge(
                     icon = Icons.Outlined.FavoriteBorder,
                     color = AppTheme.AccentPrimary,
-                    size = 40.dp
+                    size = 34.dp
                 )
             }
         )
@@ -794,7 +794,7 @@ private fun DehaAnalysisCard(
                 KitIconBadge(
                     icon = Icons.Outlined.HealthAndSafety,
                     color = AppTheme.SuccessColor,
-                    size = 40.dp
+                    size = 34.dp
                 )
             }
         )
@@ -833,7 +833,7 @@ private fun JeevaAnalysisCard(
                 KitIconBadge(
                     icon = Icons.Outlined.SelfImprovement,
                     color = AppTheme.InfoColor,
-                    size = 40.dp
+                    size = 34.dp
                 )
             }
         )
@@ -870,7 +870,7 @@ private fun RelationshipCard(
                 KitIconBadge(
                     icon = Icons.Outlined.Favorite,
                     color = relationshipColor,
-                    size = 40.dp
+                    size = 34.dp
                 )
             }
         )
@@ -895,7 +895,7 @@ private fun RecommendationsCard(
                 KitIconBadge(
                     icon = Icons.Outlined.Psychology,
                     color = AppTheme.AccentGold,
-                    size = 40.dp
+                    size = 34.dp
                 )
             }
         )
@@ -927,8 +927,7 @@ private fun TimelineTab(
         item(key = "timeline_header") {
             SectionLabel(
                 title = stringResource(StringKeyDosha.KALACHAKRA_TIMELINE),
-                count = result.mahadashas.size,
-                accent = AppTheme.AccentGold
+                count = result.mahadashas.size
             )
         }
 
@@ -1010,7 +1009,7 @@ private fun MahadashaCard(
                     contentDescription = null,
                     tint = AppTheme.TextMuted,
                     modifier = Modifier
-                        .size(24.dp)
+                        .size(18.dp)
                         .rotate(rotation)
                 )
             }

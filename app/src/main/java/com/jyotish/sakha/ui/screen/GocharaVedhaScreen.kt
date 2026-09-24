@@ -336,7 +336,7 @@ private fun TransitScoreCard(
                             imageVector = Icons.Default.CheckCircle,
                             contentDescription = null,
                             tint = AppTheme.SuccessColor,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(14.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
@@ -357,7 +357,7 @@ private fun TransitScoreCard(
                             imageVector = Icons.Default.Block,
                             contentDescription = null,
                             tint = AppTheme.ErrorColor,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(14.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
@@ -494,7 +494,7 @@ private fun KeyInsightsCard(insights: List<String>) {
                     imageVector = Icons.Outlined.TipsAndUpdates,
                     contentDescription = null,
                     tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyDosha.UI_KEY_INSIGHTS),
@@ -541,7 +541,7 @@ private fun RecommendationsCard(recommendations: List<String>) {
                     imageVector = Icons.Outlined.TrendingUp,
                     contentDescription = null,
                     tint = AppTheme.AccentPrimary,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyDosha.UI_RECOMMENDATIONS),
@@ -684,7 +684,7 @@ private fun TransitCard(transit: GocharaVedhaCalculator.PlanetTransitVedha) {
                     imageVector = if (transit.isNaturallyFavorable) Icons.Default.CheckCircle else Icons.Default.Block,
                     contentDescription = null,
                     tint = if (transit.isNaturallyFavorable) AppTheme.SuccessColor else AppTheme.WarningColor,
-                    modifier = Modifier.size(14.dp)
+                    modifier = Modifier.size(12.dp)
                 )
                 Text(
                     text = if (transit.isNaturallyFavorable) stringResource(StringKeyDosha.GOCHARA_NATURALLY_FAVORABLE) else stringResource(StringKeyDosha.GOCHARA_NATURALLY_UNFAVORABLE),

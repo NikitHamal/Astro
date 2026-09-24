@@ -419,7 +419,7 @@ private fun IshtaKashtaSummaryCard(analysis: IshtaKashtaPhalaCalculator.IshtaKas
                     imageVector = Icons.Outlined.Psychology,
                     contentDescription = null,
                     tint = AppTheme.AccentPrimary,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyDosha.UI_INTERPRETATION),
@@ -785,7 +785,7 @@ private fun LifeAreaImpactSection(analysis: IshtaKashtaPhalaCalculator.IshtaKash
                         imageVector = Icons.Outlined.BarChart,
                         contentDescription = null,
                         tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = stringResource(StringKeyDosha.ISHTA_KASHTA_LIFE_AREAS),
@@ -862,7 +862,7 @@ private fun LifeAreaImpactRow(impact: IshtaKashtaPhalaCalculator.LifeAreaImpact)
                         imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                         contentDescription = null,
                         tint = AppTheme.TextMuted,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                 }
             }
@@ -930,7 +930,7 @@ private fun PeriodPredictionSection(analysis: IshtaKashtaPhalaCalculator.IshtaKa
                         imageVector = Icons.Outlined.Schedule,
                         contentDescription = null,
                         tint = AppTheme.AccentGold,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = stringResource(StringKeyDosha.ISHTA_KASHTA_PERIOD_PREDICTIONS),
@@ -1075,7 +1075,7 @@ private fun RecommendationsSection(analysis: IshtaKashtaPhalaCalculator.IshtaKas
                         imageVector = Icons.Outlined.Lightbulb,
                         contentDescription = null,
                         tint = AppTheme.AccentGold,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = stringResource(StringKeyDosha.UI_RECOMMENDATIONS),

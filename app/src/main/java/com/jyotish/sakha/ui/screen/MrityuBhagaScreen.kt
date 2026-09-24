@@ -290,7 +290,7 @@ private fun OverviewTab(analysis: SensitiveDegreesAnalysis, language: Language) 
                         Icons.Filled.CheckCircle,
                         contentDescription = null,
                         tint = AppTheme.SuccessColor,
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(16.dp))
                     Column {
@@ -354,7 +354,7 @@ private fun OverallAssessmentCard(analysis: SensitiveDegreesAnalysis) {
                     icon,
                     contentDescription = null,
                     tint = iconColor,
-                    modifier = Modifier.size(32.dp)
+                    modifier = Modifier.size(24.dp)
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
@@ -434,7 +434,7 @@ private fun SectionHeader(title: String, icon: androidx.compose.ui.graphics.vect
             icon,
             contentDescription = null,
             tint = tint,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(16.dp)
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
@@ -658,7 +658,7 @@ private fun GandantaPlanetCard(result: GandantaResult, language: Language) {
                             Icons.Filled.Waves,
                             contentDescription = null,
                             tint = AppTheme.getPlanetColor(result.planet),
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                     }
                     Spacer(modifier = Modifier.width(12.dp))
@@ -756,7 +756,7 @@ private fun PushkaraNavamsaCard(result: PushkaraNavamsaResult, language: Languag
                 Icons.Filled.Star,
                 contentDescription = null,
                 tint = AppTheme.SuccessColor,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(18.dp)
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -799,7 +799,7 @@ private fun PushkaraBhagaCard(result: PushkaraBhagaResult, language: Language) {
                 Icons.Filled.Spa,
                 contentDescription = null,
                 tint = AppTheme.AccentGold,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(18.dp)
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -916,7 +916,7 @@ private fun RemediesTab(analysis: SensitiveDegreesAnalysis, language: Language) 
                         Icons.Filled.Lightbulb,
                         contentDescription = null,
                         tint = AppTheme.AccentGold,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
@@ -937,7 +937,7 @@ private fun RemediesTab(analysis: SensitiveDegreesAnalysis, language: Language) 
                             Icons.Filled.Check,
                             contentDescription = null,
                             tint = AppTheme.SuccessColor,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(14.dp)
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
@@ -1035,7 +1035,7 @@ private fun RemediesTab(analysis: SensitiveDegreesAnalysis, language: Language) 
                                     Icons.Filled.Waves,
                                     contentDescription = null,
                                     tint = AppTheme.AccentTeal,
-                                    modifier = Modifier.size(24.dp)
+                                    modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Text(
@@ -1079,7 +1079,7 @@ private fun RemediesTab(analysis: SensitiveDegreesAnalysis, language: Language) 
                         Icons.Outlined.Shield,
                         contentDescription = null,
                         tint = AppTheme.InfoColor,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(

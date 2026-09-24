@@ -317,7 +317,7 @@ private fun OverviewTab(
                             imageVector = Icons.Outlined.Description,
                             contentDescription = null,
                             tint = AppTheme.AccentPrimary,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
@@ -665,7 +665,7 @@ private fun TrimurtiSignItem(
                 imageVector = icon,
                 contentDescription = null,
                 tint = color,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(18.dp)
             )
         }
 
@@ -856,7 +856,7 @@ private fun DashaPeriodCard(
                         else 
                             stringResource(com.jyotish.sakha.core.common.StringKeyMatch.MISC_EXPAND),
                         tint = AppTheme.TextMuted,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                 }
             }
@@ -962,7 +962,7 @@ private fun MarakaAnalysisTab(
                         imageVector = Icons.Outlined.Warning,
                         contentDescription = null,
                         tint = AppTheme.WarningColor,
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
@@ -1037,7 +1037,7 @@ private fun MarakaAnalysisTab(
                             imageVector = Icons.Outlined.HealthAndSafety,
                             contentDescription = null,
                             tint = AppTheme.WarningColor,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
@@ -1092,7 +1092,7 @@ private fun MarakaPeriodCard(
                     imageVector = Icons.Outlined.Warning,
                     contentDescription = null,
                     tint = AppTheme.WarningColor,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
 
@@ -1147,7 +1147,7 @@ private fun SthiraKarakasTab(
                         imageVector = Icons.Outlined.Stars,
                         contentDescription = null,
                         tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {

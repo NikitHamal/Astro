@@ -470,7 +470,7 @@ private fun NityaInterpretationCard(analysis: NityaYogaCalculator.NityaYogaAnaly
                     imageVector = Icons.Outlined.Lightbulb,
                     contentDescription = null,
                     tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyDosha.UI_INTERPRETATION),
@@ -553,7 +553,7 @@ private fun EffectCard(
                     imageVector = icon,
                     contentDescription = null,
                     tint = color,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = title,
@@ -597,7 +597,7 @@ private fun NityaActivitiesSection(analysis: NityaYogaCalculator.NityaYogaAnalys
                         imageVector = Icons.Outlined.CheckCircle,
                         contentDescription = null,
                         tint = AppTheme.SuccessColor,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = stringResource(StringKeyDosha.NITYA_SUITABLE),
@@ -644,7 +644,7 @@ private fun NityaActivitiesSection(analysis: NityaYogaCalculator.NityaYogaAnalys
                         imageVector = Icons.Outlined.Block,
                         contentDescription = null,
                         tint = AppTheme.ErrorColor,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = stringResource(StringKeyDosha.NITYA_AVOID),
@@ -764,7 +764,7 @@ private fun NityaTimingSection(analysis: NityaYogaCalculator.NityaYogaAnalysis) 
                         imageVector = Icons.Outlined.Schedule,
                         contentDescription = null,
                         tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = stringResource(StringKeyAnalysis.UI_TIMING_GUIDANCE),
@@ -796,7 +796,7 @@ private fun NityaTimingSection(analysis: NityaYogaCalculator.NityaYogaAnalysis) 
                         imageVector = Icons.Outlined.AccessTime,
                         contentDescription = null,
                         tint = AppTheme.SuccessColor,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = stringResource(StringKeyAnalysis.UI_BEST_HOURS),
@@ -840,7 +840,7 @@ private fun NityaTimingSection(analysis: NityaYogaCalculator.NityaYogaAnalysis) 
                         imageVector = Icons.Outlined.Block,
                         contentDescription = null,
                         tint = AppTheme.ErrorColor,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = stringResource(StringKeyAnalysis.UI_HOURS_TO_AVOID),

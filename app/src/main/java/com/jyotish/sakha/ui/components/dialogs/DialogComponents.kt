@@ -52,7 +52,7 @@ fun DialogCard(
                     icon,
                     contentDescription = null,
                     tint = DialogColors.AccentGold,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(

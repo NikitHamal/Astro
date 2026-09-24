@@ -37,16 +37,17 @@ object JyotishTokens {
     val SpaceXXL = 24.dp
 
     val ScreenPadding = 16.dp
-    val SectionSpacing = 28.dp
+    val SectionSpacing = 22.dp
     val CardSpacing = 12.dp
-    /** Interior padding of a card. On the grid, and generous enough for the
-     *  expressive radii not to crowd the first line of text. */
-    val CardPadding = 20.dp
+    /** Interior padding of a card. On the grid, and just clear of the
+     *  expressive radii — the corner is what sets the floor here, not the
+     *  text, which now sits a step smaller than the padding was drawn for. */
+    val CardPadding = 16.dp
     /** Interior padding of a *row* inside a grouped container. */
-    val RowPadding = 16.dp
+    val RowPadding = 14.dp
     val PillGap = 8.dp
     val PillHorizontalPadding = 4.dp
-    val PillVerticalPadding = 10.dp
+    val PillVerticalPadding = 8.dp
 
     // --- Shape -------------------------------------------------------------
     /** The app card. Round enough to read as expressive, tight enough to stack. */
@@ -89,35 +90,57 @@ object JyotishTokens {
     val DropdownElevation = 8.dp
 
     // --- Controls ----------------------------------------------------------
-    /** M3 Expressive's large button height. The one full-width action. */
-    val PrimaryButtonHeight = 56.dp
-    val ButtonHeight = 48.dp
-    val FieldHeight = 56.dp
-    val TabHeight = 40.dp
-    val ListItemMinHeight = 56.dp
+    /** The one full-width action. Still a comfortable target, one step
+     *  below M3 Expressive's large button — which is drawn for a 16sp face
+     *  and looks like a slab under a 14sp one. */
+    val PrimaryButtonHeight = 52.dp
+    val ButtonHeight = 44.dp
+    val FieldHeight = 52.dp
+    val TabHeight = 36.dp
+    val ListItemMinHeight = 48.dp
     /** The minimum an adult thumb reliably hits. Nothing tappable is smaller. */
     val TouchTarget = 48.dp
+
+    // --- Icons -------------------------------------------------------------
+    /**
+     * Five icon sizes, and no sixth.
+     *
+     * An icon is punctuation next to a word, not a second heading. The rule
+     * that keeps it that way: an inline glyph is set one step *below* the cap
+     * height of the text it sits beside, never above it. At [IconRow] a
+     * leading icon reads as the row's marker; at 24dp — where most of the app
+     * sat — it reads as the row's subject, and every list turned into a column
+     * of pictures with captions.
+     */
+    val IconTiny = 12.dp
+    val IconSmall = 14.dp
+    /** The default. Leading icons in rows, trailing chevrons, chip glyphs. */
+    val IconRow = 16.dp
+    /** Card headers and anything inside a badge. */
+    val IconCard = 18.dp
+    /** Empty states and the one glyph a screen is built around. */
+    val IconHero = 22.dp
 
     // --- Top bar -----------------------------------------------------------
     val TopBarHeight = 56.dp
     val TopBarHorizontalPadding = 12.dp
     val TopBarVerticalPadding = 8.dp
-    /** The circular back/action affordance. A full 44dp disc, 48dp of slop. */
-    val TopBarIconSize = 44.dp
+    /** The circular back/action affordance. A 40dp disc, 48dp of slop. */
+    val TopBarIconSize = 40.dp
 
     // --- Content -----------------------------------------------------------
     val SectionHorizontalPadding = 16.dp
     val SectionVerticalPadding = 12.dp
     val ContentInset = 16.dp
-    val ScreenBottomInset = 40.dp
+    val ScreenBottomInset = 32.dp
 
     // --- Dense data --------------------------------------------------------
-    val DataRowVerticalPadding = 10.dp
+    val DataRowVerticalPadding = 8.dp
     val DataRowHorizontalPadding = 12.dp
     val TimelineConnectorHeight = 56.dp
     /** Wavy progress needs amplitude to be legible; flat meters share the height. */
-    val MeterHeight = 8.dp
-    val MeterHeightCompact = 6.dp
+    val MeterHeight = 6.dp
+    val MeterHeightCompact = 4.dp
 
     // --- Measures ----------------------------------------------------------
     val AnalysisColumnWidth = 360.dp

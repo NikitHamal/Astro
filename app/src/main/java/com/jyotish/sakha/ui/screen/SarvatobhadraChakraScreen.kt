@@ -256,7 +256,7 @@ private fun BirthNakshatraCard(analysis: SarvatobhadraChakraCalculator.Sarvatobh
                     imageVector = Icons.Outlined.Star,
                     contentDescription = null,
                     tint = AppTheme.AccentPrimary,
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
@@ -410,7 +410,7 @@ private fun KeyInsightsCard(analysis: SarvatobhadraChakraCalculator.Sarvatobhadr
                     imageVector = Icons.Outlined.Lightbulb,
                     contentDescription = null,
                     tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyAnalysis.UI_KEY_INSIGHTS),
@@ -461,7 +461,7 @@ private fun SarvatobhadraChakraGridSection(analysis: SarvatobhadraChakraCalculat
                         imageVector = Icons.Outlined.GridOn,
                         contentDescription = null,
                         tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = "9×9 Chakra Grid",
@@ -600,7 +600,7 @@ private fun SarvatobhadraDailySection(analysis: SarvatobhadraChakraCalculator.Sa
                         imageVector = Icons.Outlined.Today,
                         contentDescription = null,
                         tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = stringResource(StringKeyShadbala.SARVATOBHADRA_TODAY),
@@ -845,7 +845,7 @@ private fun SarvatobhadraNameSection(analysis: SarvatobhadraChakraCalculator.Sar
                         imageVector = Icons.Outlined.Person,
                         contentDescription = null,
                         tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = stringResource(StringKeyShadbala.SARVATOBHADRA_NAME_ANALYSIS),

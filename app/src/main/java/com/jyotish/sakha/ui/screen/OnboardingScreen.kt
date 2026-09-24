@@ -612,7 +612,7 @@ private fun IntentStepContent(
                                 imageVector = Icons.Outlined.Check,
                                 contentDescription = "Selected",
                                 tint = AppTheme.TextPrimary,
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }
@@ -1040,7 +1040,7 @@ private fun BirthPlaceStepContent(
                     imageVector = Icons.Outlined.Search,
                     contentDescription = "Search",
                     tint = AppTheme.TextPrimary.copy(alpha = 0.5f),
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(18.dp)
                 )
 
                 Spacer(modifier = Modifier.width(14.dp))
@@ -1067,7 +1067,7 @@ private fun BirthPlaceStepContent(
                     imageVector = Icons.Outlined.Check,
                     contentDescription = "Confirmed",
                     tint = AppTheme.TextPrimary.copy(alpha = 0.8f),
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
         }
@@ -1257,7 +1257,7 @@ private fun SummaryCardItem(
                 imageVector = icon,
                 contentDescription = null,
                 tint = AppTheme.TextPrimary.copy(alpha = 0.85f),
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(18.dp)
             )
 
             Spacer(modifier = Modifier.width(18.dp))

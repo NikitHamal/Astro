@@ -279,7 +279,7 @@ private fun SectionHeader(title: String, icon: ImageVector, tint: Color) {
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
         Spacer(modifier = Modifier.width(8.dp))
         Text(title, style = JyotishTypeScale.RowTitle, color = AppTheme.TextPrimary)
     }
@@ -378,7 +378,7 @@ private fun OverallAssessmentCard(analysis: UpachayaTransitAnalysis, language: L
                         icon,
                         contentDescription = null,
                         tint = iconColor,
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
                 Spacer(modifier = Modifier.width(16.dp))
@@ -448,7 +448,7 @@ private fun OverallAssessmentCard(analysis: UpachayaTransitAnalysis, language: L
                         Icons.Outlined.Info,
                         contentDescription = null,
                         tint = AppTheme.InfoColor,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
@@ -493,7 +493,7 @@ private fun ReferencePointsCard(analysis: UpachayaTransitAnalysis, language: Lan
                             Icons.Filled.NightsStay,
                             contentDescription = null,
                             tint = AppTheme.PlanetMoon,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                     }
                     Spacer(modifier = Modifier.height(4.dp))
@@ -517,7 +517,7 @@ private fun ReferencePointsCard(analysis: UpachayaTransitAnalysis, language: Lan
                             Icons.Filled.Home,
                             contentDescription = null,
                             tint = AppTheme.AccentPrimary,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                     }
                     Spacer(modifier = Modifier.height(4.dp))
@@ -595,7 +595,7 @@ private fun AlertCard(alert: UpachayaAlert, language: Language) {
                 icon,
                 contentDescription = null,
                 tint = iconColor,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(18.dp)
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -710,7 +710,7 @@ private fun RecommendationsCard(recommendations: List<String>) {
                     Icons.Filled.Lightbulb,
                     contentDescription = null,
                     tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
@@ -728,7 +728,7 @@ private fun RecommendationsCard(recommendations: List<String>) {
                         Icons.Filled.Check,
                         contentDescription = null,
                         tint = AppTheme.SuccessColor,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(rec, style = JyotishTypeScale.BodyCompact, color = AppTheme.TextSecondary)
@@ -822,7 +822,7 @@ private fun HouseAnalysisCard(analysis: HouseTransitAnalysis, language: Language
                             houseIcon,
                             contentDescription = null,
                             tint = strengthColor,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                     Spacer(modifier = Modifier.width(12.dp))
@@ -1051,7 +1051,7 @@ private fun TransitDetailCard(transit: UpachayaTransit, language: Language) {
                             Icons.Outlined.Schedule,
                             contentDescription = null,
                             tint = AppTheme.TextMuted,
-                            modifier = Modifier.size(14.dp)
+                            modifier = Modifier.size(12.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
@@ -1104,7 +1104,7 @@ private fun TransitDetailCard(transit: UpachayaTransit, language: Language) {
                                     Icons.Filled.Check,
                                     contentDescription = null,
                                     tint = AppTheme.SuccessColor,
-                                    modifier = Modifier.size(14.dp)
+                                    modifier = Modifier.size(12.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(

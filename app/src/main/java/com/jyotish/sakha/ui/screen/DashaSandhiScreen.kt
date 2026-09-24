@@ -94,7 +94,6 @@ import java.util.Locale
 import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.components.common.KitCard
-import com.jyotish.sakha.ui.components.common.KitMarker
 
 /**
  * Dasha Sandhi Screen - Displays planetary period transition analysis
@@ -450,7 +449,7 @@ private fun GuidanceCard(guidance: String) {
                     imageVector = Icons.Outlined.TipsAndUpdates,
                     contentDescription = null,
                     tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
             Column {
@@ -495,7 +494,7 @@ private fun CurrentStatusCard(sandhi: DashaSandhiAnalyzer.SandhiAnalysis) {
                     imageVector = Icons.Outlined.Warning,
                     contentDescription = null,
                     tint = intensityColor,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyDosha.SANDHI_CURRENT_ACTIVE),
@@ -617,7 +616,6 @@ private fun SandhiDetailCard(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     // Intensity indicator
-                    KitMarker(color = intensityColor)
                     Column {
                         Text(
                             text = sandhi.sandhi.fromPlanet.getLocalizedName(language) + stringResource(StringKeyUIExtra.ARROW) + sandhi.sandhi.toPlanet.getLocalizedName(language),
@@ -782,7 +780,6 @@ private fun LifeAreaChip(impact: DashaSandhiAnalyzer.LifeAreaImpact) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            KitMarker(color = impactColor)
             Text(
                 text = impact.area,
                 style = JyotishTypeScale.Meta,

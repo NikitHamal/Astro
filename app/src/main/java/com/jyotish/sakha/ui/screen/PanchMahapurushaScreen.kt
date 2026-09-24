@@ -409,7 +409,7 @@ private fun InterpretationCard(interpretation: PanchMahapurushaYogaCalculator.Ov
                     imageVector = Icons.Outlined.Psychology,
                     contentDescription = null,
                     tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyDosha.UI_INTERPRETATION),
@@ -464,7 +464,7 @@ private fun CombinedEffectsCard(combined: PanchMahapurushaYogaCalculator.Combine
                     imageVector = Icons.Outlined.WorkspacePremium,
                     contentDescription = null,
                     tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyDosha.PANCHA_COMBINED),
@@ -819,7 +819,7 @@ private fun TimingSection(analysis: PanchMahapurushaYogaCalculator.PanchMahapuru
                             imageVector = Icons.Outlined.Schedule,
                             contentDescription = null,
                             tint = AppTheme.AccentPrimary,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = stringResource(StringKeyDosha.PANCHA_ACTIVATION_PERIODS),
@@ -925,7 +925,7 @@ private fun RemedyCard(yoga: PanchMahapurushaYogaCalculator.MahapurushaYoga) {
                     imageVector = Icons.Outlined.Spa,
                     contentDescription = null,
                     tint = yogaColor,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyDosha.PANCHA_RECOMMENDATIONS_TITLE, yoga.type.displayName),

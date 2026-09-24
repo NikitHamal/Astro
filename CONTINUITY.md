@@ -59,9 +59,9 @@ Ten items, all applied.
    `AutoAwesome` action already leads there; the card was a second door to
    one room, taking a screenful.
 3. **Decorative dots** — the dot-in-ring `StatusLine` marker and the dotted
-   rows in the profile sheet and Settings are gone. `KitMarker` (a 10x2dp
-   rule) carries the same structure. This style was explicitly rejected in
-   NEB and should not come back: hairlines carry structure, not dots.
+   rows in the profile sheet and Settings are gone. This was first done by
+   swapping the dot for a 10x2dp rule (`KitMarker`), which was wrong — see
+   the crash-and-scale round below, where the marker was deleted outright.
 4. **Settings** — eight expander cards became one `KitGroup` of one-line
    rows: noun and current value on the same baseline, description moved
    inside the disclosure, `RadioButton` replaced by a trailing check.
@@ -97,6 +97,64 @@ sheet had been hardcoded English.
 large `.dp` values in the detail screens are icon sizes and chart geometry,
 not vertical rhythm.
 
+## Crash-and-scale round (second review):
+Four items, all applied and verified by `:app:assembleDebug`.
+
+1. **No marker glyph at all.** Replacing the dot with a dash was read as
+   substitution, not removal — correctly. `KitMarker` is deleted, with
+   nothing in its place. `SectionLabel` lost its `accent` parameter along
+   with the marker it coloured (20 call sites updated), `StatusLine` lost
+   its inline 10x2dp box, and eleven further dots across eight screens were
+   removed: `VarshaphalaScreen`, `VimsottariDashaScreen` (x2),
+   `AshtakavargaTabContent` (`LegendItem`), `YogasScreenRedesigned`,
+   `ChartDialogs` (x3), `PlanetDetailDialog`, `CharaDashaScreen` (its
+   private `ChaDot` composable is gone). Where the dot carried a colour,
+   that colour moved onto the word it preceded, so nothing was lost.
+   In `InsightsTab` the five-dot strength row became one `KitMeter` — a
+   magnitude drawn as five glyphs asks the reader to count before they can
+   compare two cards.
+   **Judgement call, overrulable:** prose bullets (`KitBullet`,
+   `MatchmakingComponents`, `NarayanaDashaScreen:630`) and the timeline
+   node dot in `JyotishPrimitives` were kept. Those are punctuation and
+   structure, not styling on a control.
+
+2. **Insights scroll crash.** `SlidingTabs` measured its track with a
+   `BoxWithConstraints` to derive a tab width, under
+   `Modifier.height(IntrinsicSize.Min)`. `BoxWithConstraints` is a
+   `SubcomposeLayout`, and subcomposition cannot answer an intrinsic query —
+   it throws "Asking for intrinsic measurements of SubcomposeLayout layouts
+   is not supported". The screen died the instant the control scrolled into
+   view, which is why there was no visible error: it was a layout-pass
+   throw, not a logged failure. Fixed by *drawing* the indicator in
+   `drawBehind` (which already knows the track width when it paints) and
+   animating its position as a fraction — `JyotishMotion.indicatorFractionSpec`
+   is new. This was a regression from correction-round item 6: before the
+   revamp `PeriodSelector` used its own `PeriodSelectorItem` and never
+   touched `SlidingTabs`.
+
+3. **About crash.** `painterResource(R.mipmap.ic_launcher_round)` resolves
+   to `mipmap-anydpi-v26/ic_launcher_round.xml` on every device this app
+   runs on (minSdk 26), and that file is an `<adaptive-icon>`.
+   `painterResource` routes any `.xml` to the vector parser, which accepts
+   `<vector>` and nothing else, so it threw `ResourceResolutionException` as
+   the screen composed. Now uses `R.drawable.ic_jyotishsakha`. Separately,
+   `developer.jpg` (1078x1078) moved from `res/drawable/` — which is mdpi,
+   so it was upscaled ~3x into a ~42 MB bitmap on an xxhdpi device — to
+   `res/drawable-nodpi/`, where it decodes at its natural 4.6 MB.
+
+4. **Type and icon scale.** "Minimize" meant the type too. The whole ramp in
+   `Type.kt` steps down one notch: 24 hero, 19 section, 15 card title, 14
+   row title, 13 body, 11 label, with line heights following. Hand-set
+   styles (`Voice`, `SerifBody`, `StatusLabel`, `BadgeLabel`, `Action`,
+   `DataValueEmphasized`) came down with them; the drop cap is 34sp over
+   15sp. `Tokens.kt` gained a five-step icon scale — `IconTiny` 12,
+   `IconSmall` 14, `IconRow` 16, `IconCard` 18, `IconHero` 22 — replacing
+   the ad-hoc 20-28dp sizes that were reading larger than the cards holding
+   them. Controls came down with them: section spacing 28→22, card padding
+   20→16, row padding 16→14, primary button 56→52, button 48→44, field
+   56→52, tab 40→36, list item min 56→48, meters 8→6 and 6→4. `TouchTarget`
+   stays at 48 and the radii are untouched.
+
 ## State:
 - Done:
   - Cloned `NikitHamal/Astro`; matched NEB's Material 3 Expressive version
@@ -113,7 +171,7 @@ not vertical rhythm.
   - `design.md` rewritten for the current tokens, roles and card rule.
   - Correction round above: all ten items, compiling clean.
 - Now:
-  - Push the correction round to `design/expressive-revamp`.
+  - Push the crash-and-scale round to `design/expressive-revamp`.
 - Next:
   - Visual pass on a device for the spacing residue, which is the one thing
     this environment cannot check.

@@ -1567,7 +1567,7 @@ private fun SectionHeaderCard(title: String, icon: ImageVector, color: Color) {
                 .padding(horizontal = ScreenSpacing.CardPadding, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            KitIconBadge(icon = icon, color = color, size = 40.dp)
+            KitIconBadge(icon = icon, color = color, size = 34.dp)
             Spacer(modifier = Modifier.width(14.dp))
             Text(
                 text = title,

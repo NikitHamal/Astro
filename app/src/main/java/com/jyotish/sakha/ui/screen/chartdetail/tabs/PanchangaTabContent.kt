@@ -181,7 +181,7 @@ private fun PanchangaSummaryCard(panchanga: PanchangaData) {
                     Icons.Outlined.WbSunny,
                     contentDescription = null,
                     tint = ChartDetailColors.AccentGold,
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
@@ -285,7 +285,7 @@ private fun SunTimeIndicator(
             icon,
             contentDescription = "$label at $time",
             tint = color,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(16.dp)
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
@@ -641,7 +641,7 @@ private fun ExpandableDetailCard(
                         icon,
                         contentDescription = null,
                         tint = iconColor,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
@@ -684,7 +684,7 @@ private fun ExpandableDetailCard(
                         contentDescription = null,
                         tint = ChartDetailColors.TextMuted,
                         modifier = Modifier
-                            .size(24.dp)
+                            .size(18.dp)
                             .rotate(rotation)
                     )
                 }
@@ -899,7 +899,7 @@ private fun PanchangaInfoCard(
                         Icons.Outlined.Info,
                         contentDescription = null,
                         tint = ChartDetailColors.AccentPurple,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
@@ -924,7 +924,7 @@ private fun PanchangaInfoCard(
                     contentDescription = null,
                     tint = ChartDetailColors.TextMuted,
                     modifier = Modifier
-                        .size(24.dp)
+                        .size(18.dp)
                         .rotate(rotation)
                 )
             }

@@ -408,7 +408,7 @@ private fun TimezoneDialogHeader(
                 imageVector = Icons.Default.AccessTime,
                 contentDescription = null,
                 tint = colors.AccentPrimary,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(18.dp)
             )
             Spacer(modifier = Modifier.width(12.dp))
             Text(
@@ -457,7 +457,7 @@ private fun TimezoneSearchField(
             imageVector = Icons.Default.Search,
             contentDescription = null,
             tint = colors.TextSecondary,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(16.dp)
         )
 
         Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
@@ -502,7 +502,7 @@ private fun TimezoneSearchField(
                     imageVector = Icons.Default.Close,
                     contentDescription = stringResource(StringKeyUICommon.CLEAR_SEARCH),
                     tint = colors.TextSecondary,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
         }
@@ -589,7 +589,7 @@ private fun TimezoneItem(
                         imageVector = Icons.Default.Check,
                         contentDescription = null,
                         tint = colors.AccentPrimary,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                 }
             }
@@ -655,7 +655,7 @@ fun TimezoneSelector(
                     imageVector = Icons.Default.AccessTime,
                     contentDescription = null,
                     tint = colors.AccentPrimary,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
                 Column {
@@ -678,7 +678,7 @@ fun TimezoneSelector(
                 imageVector = Icons.Default.Search,
                 contentDescription = stringResource(StringKeyUICommon.CHANGE_TIMEZONE),
                 tint = colors.TextSecondary,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(16.dp)
             )
         }
     }

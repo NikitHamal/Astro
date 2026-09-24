@@ -168,7 +168,7 @@ private fun TransitOverviewCard(analysis: TransitAnalyzer.TransitAnalysis) {
                     Icons.Outlined.Schedule,
                     contentDescription = null,
                     tint = ChartDetailColors.AccentGold,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
@@ -389,7 +389,7 @@ private fun GocharaResultsCard(
                         Icons.Outlined.Info,
                         contentDescription = null,
                         tint = ChartDetailColors.AccentPurple,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
@@ -483,7 +483,7 @@ private fun GocharaResultRow(result: TransitAnalyzer.GocharaResult) {
                     Icons.Outlined.CheckCircle else Icons.Outlined.Warning,
                 contentDescription = null,
                 tint = effectColor,
-                modifier = Modifier.size(14.dp)
+                modifier = Modifier.size(12.dp)
             )
             Spacer(modifier = Modifier.width(4.dp))
             Text(
@@ -528,7 +528,7 @@ private fun TransitAspectsCard(
                         Icons.Outlined.Info,
                         contentDescription = null,
                         tint = ChartDetailColors.AccentTeal,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
@@ -635,7 +635,7 @@ private fun SignificantPeriodsCard(analysis: TransitAnalyzer.TransitAnalysis) {
                     Icons.Outlined.Info,
                     contentDescription = null,
                     tint = ChartDetailColors.AccentBlue,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(

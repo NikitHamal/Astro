@@ -140,7 +140,7 @@ private fun AshtakavargaSummaryCard(ashtakavarga: AshtakavargaCalculator.Ashtaka
                     Icons.Outlined.GridOn,
                     contentDescription = null,
                     tint = ChartDetailColors.AccentGold,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
@@ -279,7 +279,7 @@ private fun SarvashtakavargaCard(
                         Icons.Outlined.TrendingUp,
                         contentDescription = null,
                         tint = ChartDetailColors.AccentTeal,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
@@ -398,17 +398,13 @@ private fun SAVLegend() {
 
 @Composable
 private fun LegendItem(color: Color, label: String) {
+    // No swatch. The label is set in the colour it is naming, which says the
+    // same thing in one object instead of two.
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            modifier = Modifier
-                .size(8.dp)
-                .background(color, CircleShape)
-        )
-        Spacer(modifier = Modifier.width(4.dp))
         Text(
             text = label,
             style = JyotishTypeScale.Meta,
-            color = ChartDetailColors.TextMuted
+            color = color
         )
     }
 }
@@ -445,7 +441,7 @@ private fun BhinnashtakavargaCard(
                         Icons.Outlined.GridOn,
                         contentDescription = null,
                         tint = ChartDetailColors.AccentPurple,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
@@ -658,7 +654,7 @@ private fun InterpretationGuideCard(isExpanded: Boolean, onToggleExpand: (Boolea
                         Icons.Outlined.Info,
                         contentDescription = null,
                         tint = ChartDetailColors.AccentGold,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(

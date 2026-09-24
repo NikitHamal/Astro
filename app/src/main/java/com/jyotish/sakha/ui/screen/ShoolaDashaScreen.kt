@@ -345,7 +345,7 @@ private fun LongevityCard(longevity: LongevityAssessment, language: Language) {
         KitCardHeader(
             title = categoryName,
             meta = stringResource(StringKeyAdvanced.SHOOLA_LONGEVITY_CATEGORY),
-            badge = { KitIconBadge(icon = Icons.Outlined.Favorite, color = tone, size = 52.dp) }
+            badge = { KitIconBadge(icon = Icons.Outlined.Favorite, color = tone, size = 40.dp) }
         )
         KitInnerDivider()
         KitDataRow(
@@ -419,7 +419,7 @@ private fun CurrentPeriodCard(
         KitCardHeader(
             title = period.sign.getLocalizedName(language),
             meta = stringResource(StringKeyAdvanced.SHOOLA_CURRENT_PERIOD),
-            badge = { KitIconBadge(icon = Icons.Outlined.AccessTime, color = tone, size = 52.dp) },
+            badge = { KitIconBadge(icon = Icons.Outlined.AccessTime, color = tone, size = 40.dp) },
             status = { StatusLine(label = natureName, color = tone) }
         )
         KitInnerDivider()
@@ -878,7 +878,7 @@ private fun LazyListScope.healthTab(
             ) {
                 KitCardHeader(
                     title = stringResource(StringKeyAdvanced.SHOOLA_NO_CRITICAL),
-                    badge = { KitIconBadge(icon = Icons.Outlined.Shield, color = AppTheme.SuccessColor, size = 52.dp) }
+                    badge = { KitIconBadge(icon = Icons.Outlined.Shield, color = AppTheme.SuccessColor, size = 40.dp) }
                 )
                 KitBody(stringResource(StringKeyAdvanced.SHOOLA_NO_VULNERABILITIES_DESC))
             }
@@ -887,8 +887,7 @@ private fun LazyListScope.healthTab(
         item(key = "hl-vuln-label") {
             SectionLabel(
                 title = stringResource(StringKeyAdvanced.SHOOLA_ALL_VULNERABILITIES),
-                count = vulnerabilities.size,
-                accent = AppTheme.WarningColor
+                count = vulnerabilities.size
             )
         }
         // The old screen showed `upcomingCriticalPeriods.take(5)` and dropped
@@ -915,7 +914,7 @@ private fun HealthConcernsCard(period: ShoolaDashaPeriod, language: Language) {
         KitCardHeader(
             title = stringResource(StringKeyAdvanced.SHOOLA_HEALTH_CONCERNS),
             meta = period.sign.getLocalizedName(language),
-            badge = { KitIconBadge(icon = Icons.Outlined.HealthAndSafety, color = tone, size = 52.dp) },
+            badge = { KitIconBadge(icon = Icons.Outlined.HealthAndSafety, color = tone, size = 40.dp) },
             status = { StatusLine(label = severityName(period.healthSeverity, language), color = tone) }
         )
         if (concerns.isNotEmpty()) {
@@ -1150,7 +1149,7 @@ private fun LazyListScope.remediesTab(result: ShoolaDashaResult, language: Langu
             KitCard {
                 KitCardHeader(
                     title = stringResource(StringKeyDosha.KEMA_NO_REMEDIES),
-                    badge = { KitIconBadge(icon = Icons.Outlined.Spa, color = AppTheme.TextMuted, size = 52.dp) }
+                    badge = { KitIconBadge(icon = Icons.Outlined.Spa, color = AppTheme.TextMuted, size = 40.dp) }
                 )
                 KitBody(stringResource(StringKeyAdvanced.SHOOLA_NO_REMEDIES_DESC))
             }
@@ -1163,8 +1162,7 @@ private fun LazyListScope.remediesTab(result: ShoolaDashaResult, language: Langu
         item(key = "rm-label-${type.name}") {
             SectionLabel(
                 title = if (language == Language.NEPALI) type.displayNameNe else type.displayName,
-                count = remedies.size,
-                accent = remedyColor(type)
+                count = remedies.size
             )
         }
         remedies.forEachIndexed { index, remedy ->
@@ -1334,7 +1332,7 @@ private fun ExpandChevron(rotation: Float) {
         tint = AppTheme.TextMuted,
         modifier = Modifier
             .padding(top = 10.dp)
-            .size(24.dp)
+            .size(18.dp)
             .rotate(rotation)
     )
 }

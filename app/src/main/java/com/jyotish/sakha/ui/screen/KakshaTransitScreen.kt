@@ -450,7 +450,7 @@ private fun PlanetsKakshaTab(
                     onClick = { viewModel.selectPlanet(if (selectedPlanet == pos.planet) null else pos.planet) },
                     label = { Text(pos.planet.getLocalizedName(language), style = JyotishTypeScale.DataValue) },
                     leadingIcon = if (selectedPlanet == pos.planet) {
-                        { Icon(Icons.Default.Check, null, modifier = Modifier.size(16.dp)) }
+                        { Icon(Icons.Default.Check, null, modifier = Modifier.size(14.dp)) }
                     } else null,
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = AppTheme.AccentPrimary.copy(alpha = 0.2f),
@@ -546,7 +546,7 @@ private fun FavorablePeriodItem(period: KakshaTransitCalculator.FavorableKakshaP
                         imageVector = Icons.Default.Star,
                         contentDescription = null,
                         tint = AppTheme.AccentGold,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
@@ -577,7 +577,7 @@ private fun FavorablePeriodItem(period: KakshaTransitCalculator.FavorableKakshaP
                     imageVector = Icons.Default.Schedule,
                     contentDescription = null,
                     tint = AppTheme.TextMuted,
-                    modifier = Modifier.size(14.dp)
+                    modifier = Modifier.size(12.dp)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
@@ -622,7 +622,7 @@ private fun KakshaChangeItem(change: KakshaTransitCalculator.KakshaChange, langu
                     Icon(
                         imageVector = Icons.Default.ArrowForward,
                         contentDescription = null,
-                        modifier = Modifier.size(14.dp).padding(horizontal = 4.dp),
+                        modifier = Modifier.size(12.dp).padding(horizontal = 4.dp),
                         tint = AppTheme.TextMuted
                     )
                     Text(
@@ -758,7 +758,7 @@ private fun FavorableKakshaTab(
                             color = AppTheme.AccentGold.copy(alpha = 0.15f)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.Star, null, tint = AppTheme.AccentGold, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Default.Star, null, tint = AppTheme.AccentGold, modifier = Modifier.size(14.dp))
                             }
                         }
                         Spacer(modifier = Modifier.width(12.dp))
@@ -780,7 +780,7 @@ private fun FavorableKakshaTab(
                     Spacer(modifier = Modifier.height(12.dp))
                     
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Schedule, null, tint = AppTheme.TextMuted, modifier = Modifier.size(14.dp))
+                        Icon(Icons.Default.Schedule, null, tint = AppTheme.TextMuted, modifier = Modifier.size(12.dp))
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = "${period.startTime.format(kakshaMonthDayFormatter(language))} - ${period.endTime.format(kakshaMonthDayFormatter(language))} (${period.duration/24} days)",

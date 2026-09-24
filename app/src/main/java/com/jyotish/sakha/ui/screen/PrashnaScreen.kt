@@ -337,7 +337,7 @@ private fun PrashnaHeaderCard() {
                 KitIconBadge(
                     icon = Icons.AutoMirrored.Filled.HelpOutline,
                     color = AppTheme.AccentTeal,
-                    size = 48.dp
+                    size = 38.dp
                 )
             }
         )
@@ -431,7 +431,7 @@ private fun CategorySelectorCard(
                         Icon(
                             getCategoryIcon(category),
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                     },
                     colors = FilterChipDefaults.filterChipColors(
@@ -474,7 +474,7 @@ private fun LocationInfoCard(locationName: String) {
                 KitIconBadge(
                     icon = Icons.Outlined.MyLocation,
                     color = AppTheme.InfoColor,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
@@ -504,7 +504,7 @@ private fun AnalyzeButton(
         Icon(
             Icons.Outlined.Psychology,
             contentDescription = null,
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(18.dp),
             tint = if (enabled) AppTheme.ButtonText else AppTheme.ButtonText.copy(alpha = 0.5f)
         )
         Spacer(modifier = Modifier.width(12.dp))
@@ -540,7 +540,7 @@ private fun PrashnaInstructionsCard() {
                 KitIconBadge(
                     icon = Icons.Outlined.Info,
                     color = AppTheme.InfoColor,
-                    size = 44.dp
+                    size = 36.dp
                 )
             },
             trailing = {
@@ -553,7 +553,7 @@ private fun PrashnaInstructionsCard() {
                     },
                     tint = AppTheme.TextMuted,
                     modifier = Modifier
-                        .size(24.dp)
+                        .size(18.dp)
                         .rotate(rotationAngle)
                 )
             }
@@ -656,7 +656,7 @@ private fun PrashnaErrorContent(
             Icon(
                 Icons.Filled.Refresh,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
             Text(
@@ -895,7 +895,7 @@ private fun MoonAnalysisCard(moonAnalysis: MoonAnalysis) {
                 KitIconBadge(
                     icon = Icons.Outlined.NightsStay,
                     color = AppTheme.AccentPrimary,
-                    size = 44.dp
+                    size = 36.dp
                 )
             },
             // The strength verdict used to sit at the end of the title row
@@ -969,7 +969,7 @@ private fun LagnaAnalysisCard(lagnaAnalysis: LagnaAnalysis) {
                 KitIconBadge(
                     icon = Icons.Outlined.TrendingUp,
                     color = AppTheme.AccentPrimary,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
@@ -1020,7 +1020,7 @@ private fun TimingPredictionCard(timing: TimingPrediction) {
                 KitIconBadge(
                     icon = Icons.Outlined.Schedule,
                     color = AppTheme.AccentTeal,
-                    size = 44.dp
+                    size = 36.dp
                 )
             },
             status = {
@@ -1071,7 +1071,7 @@ private fun SpecialYogasCard(yogas: List<PrashnaYoga>) {
                 KitIconBadge(
                     icon = Icons.Outlined.AutoAwesome,
                     color = AppTheme.AccentGold,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
@@ -1112,7 +1112,7 @@ private fun YogaItem(yoga: PrashnaYoga) {
                     tint = color,
                     modifier = Modifier
                         .padding(top = 3.dp)
-                        .size(18.dp)
+                        .size(16.dp)
                 )
                 Text(
                     text = yoga.name,
@@ -1194,7 +1194,7 @@ private fun RecommendationsCard(recommendations: List<String>) {
                 KitIconBadge(
                     icon = Icons.Outlined.Lightbulb,
                     color = AppTheme.InfoColor,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )

@@ -71,7 +71,6 @@ import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.theme.caps
-import com.jyotish.sakha.ui.components.common.KitMarker
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -476,7 +475,7 @@ private fun PartialErrorBanner(
                 imageVector = Icons.Outlined.Warning,
                 contentDescription = null,
                 tint = AppTheme.WarningColor,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(18.dp)
             )
 
             Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
@@ -523,7 +522,7 @@ private fun HoroscopeUnavailableCard(
             KitIconBadge(
                 icon = Icons.Outlined.CloudOff,
                 color = AppTheme.TextMuted,
-                size = 56.dp
+                size = 44.dp
             )
 
             Spacer(modifier = Modifier.height(JyotishTokens.SpaceLG))
@@ -763,7 +762,7 @@ private fun DropCapParagraph(
             withStyle(
                 SpanStyle(
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S40,
+                    fontSize = JyotishFontSizes.S34,
                     fontWeight = FontWeight.SemiBold,
                     color = AppTheme.AccentGold
                 )
@@ -773,7 +772,7 @@ private fun DropCapParagraph(
             withStyle(
                 SpanStyle(
                     fontFamily = PoppinsFontFamily,
-                    fontSize = JyotishFontSizes.S17,
+                    fontSize = JyotishFontSizes.S15,
                     fontWeight = FontWeight.Normal,
                     color = AppTheme.TextSecondary
                 )
@@ -806,7 +805,7 @@ private fun InfoChip(
                 imageVector = icon,
                 contentDescription = null,
                 tint = AppTheme.AccentPrimary,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(14.dp)
             )
             Spacer(modifier = Modifier.width(JyotishTokens.SpaceXXS + 2.dp))
             Text(
@@ -1012,7 +1011,7 @@ private fun LifeAreaCard(prediction: HoroscopeCalculator.LifeAreaPrediction) {
                             imageVector = Icons.Outlined.Lightbulb,
                             contentDescription = null,
                             tint = areaConfig.color,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(14.dp)
                         )
                         Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
                         Text(
@@ -1035,7 +1034,7 @@ private fun StarRating(rating: Int, color: Color) {
                 imageVector = if (index < rating) Icons.Filled.Star else Icons.Outlined.Star,
                 contentDescription = null,
                 tint = if (index < rating) color else AppTheme.TextSubtle,
-                modifier = Modifier.size(14.dp)
+                modifier = Modifier.size(12.dp)
             )
         }
     }
@@ -1054,7 +1053,7 @@ private fun ExpandIcon(expanded: Boolean) {
         contentDescription = if (expanded) stringResource(StringKeyMatch.MISC_COLLAPSE) else stringResource(StringKeyMatch.MISC_EXPAND),
         tint = AppTheme.TextMuted,
         modifier = Modifier
-            .size(24.dp)
+            .size(18.dp)
             .graphicsLayer { rotationZ = rotation }
     )
 }
@@ -1120,7 +1119,7 @@ private fun LuckyElement(icon: ImageVector, label: String, value: String) {
                 imageVector = icon,
                 contentDescription = null,
                 tint = AppTheme.AccentGold,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(18.dp)
             )
             Spacer(modifier = Modifier.height(JyotishTokens.SpaceXS))
             Text(
@@ -1197,7 +1196,7 @@ private fun BulletItem(
             imageVector = icon,
             contentDescription = null,
             tint = iconTint,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(16.dp)
         )
         Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
         Text(
@@ -1233,7 +1232,7 @@ private fun AffirmationCard(affirmationKey: StringKey) {
                 imageVector = Icons.Outlined.FormatQuote,
                 contentDescription = null,
                 tint = AppTheme.AccentGold,
-                modifier = Modifier.size(28.dp)
+                modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
             Text(
@@ -1414,7 +1413,7 @@ private fun KeyDateCard(keyDate: HoroscopeCalculator.KeyDate) {
                 imageVector = if (keyDate.isPositive) Icons.Filled.TrendingUp else Icons.Filled.TrendingDown,
                 contentDescription = null,
                 tint = indicatorColor,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(16.dp)
             )
         }
     }
@@ -1465,7 +1464,7 @@ private fun WeeklyAreaCard(area: HoroscopeCalculator.LifeArea, prediction: Strin
                 KitIconBadge(
                     icon = areaConfig.icon,
                     color = areaConfig.color,
-                    size = 34.dp
+                    size = 30.dp
                 )
 
                 Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
@@ -1509,7 +1508,7 @@ private fun WeeklyAdviceCard(advice: String) {
                     imageVector = Icons.Outlined.Lightbulb,
                     contentDescription = null,
                     tint = AppTheme.AccentPrimary,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
                 CardLabel(
@@ -1772,7 +1771,7 @@ private fun DashaTimelinePreview(
                         imageVector = Icons.Outlined.Info,
                         contentDescription = null,
                         tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
                     Text(
@@ -1835,7 +1834,7 @@ private fun UpcomingPeriodItem(
         KitBadge(
             text = planet.symbol,
             color = planetColor,
-            size = 34.dp
+            size = 30.dp
         )
 
         Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
@@ -1890,7 +1889,9 @@ private fun TransitCard(influence: HoroscopeCalculator.PlanetaryInfluence) {
     val language = LocalLanguage.current
     val planetColor = getPlanetColor(influence.planet)
     val trendColor = if (influence.isPositive) AppTheme.SuccessColor else AppTheme.WarningColor
-    val strengthDots = remember(influence.strength) { (influence.strength / 2).coerceIn(0, 5) }
+    val strengthFraction = remember(influence.strength) {
+        (influence.strength / 10f).coerceIn(0f, 1f)
+    }
 
     InsightsCard(modifier = Modifier.width(172.dp), inset = false) {
         Column(modifier = Modifier.padding(JyotishTokens.SpaceLG)) {
@@ -1902,7 +1903,7 @@ private fun TransitCard(influence: HoroscopeCalculator.PlanetaryInfluence) {
                 KitBadge(
                     text = influence.planet.symbol,
                     color = planetColor,
-                    size = 38.dp
+                    size = 32.dp
                 )
 
                 Icon(
@@ -1910,7 +1911,7 @@ private fun TransitCard(influence: HoroscopeCalculator.PlanetaryInfluence) {
                     else Icons.Filled.TrendingDown,
                     contentDescription = null,
                     tint = trendColor,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
 
@@ -1934,20 +1935,15 @@ private fun TransitCard(influence: HoroscopeCalculator.PlanetaryInfluence) {
 
             Spacer(modifier = Modifier.height(JyotishTokens.SpaceXS))
 
-            // Five segments of the same hairline the cards are drawn with,
-            // filled up to the strength. It was five dots, which counts the
-            // same but reads as a bullet list of nothing.
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceXXS)
-            ) {
-                repeat(5) { index ->
-                    KitMarker(
-                        color = if (index < strengthDots) trendColor else AppTheme.ChipBackground,
-                        length = 12.dp
-                    )
-                }
-            }
+            // One bar, not a row of counters. Strength is a magnitude, and a
+            // magnitude drawn as five separate glyphs asks the reader to count
+            // before they can compare two cards side by side.
+            KitMeter(
+                fraction = strengthFraction,
+                color = trendColor,
+                modifier = Modifier.fillMaxWidth(),
+                height = JyotishTokens.MeterHeightCompact
+            )
         }
     }
 }

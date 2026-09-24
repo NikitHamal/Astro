@@ -141,7 +141,7 @@ fun LocationSearchField(
                                 imageVector = Icons.Outlined.Clear,
                                 contentDescription = clearSearchText,
                                 tint = colors.TextSecondary,
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }
@@ -250,7 +250,7 @@ private fun LocationResultItem(
                 imageVector = Icons.Outlined.LocationOn,
                 contentDescription = null,
                 tint = colors.AccentPrimary,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(18.dp)
             )
         }
 

@@ -108,8 +108,7 @@ fun screenContentPadding(
 fun SectionLabel(
     title: String,
     modifier: Modifier = Modifier,
-    count: Int? = null,
-    accent: Color = AppTheme.TextMuted
+    count: Int? = null
 ) {
     Row(
         modifier = modifier
@@ -117,8 +116,6 @@ fun SectionLabel(
             .padding(top = ScreenSpacing.TightGap, bottom = ScreenSpacing.HairGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        KitMarker(color = accent)
-        Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
         Text(
             text = displayCaps(title),
             style = JyotishTypeScale.Eyebrow.caps(),
@@ -274,36 +271,14 @@ fun KitCardHeader(
 }
 
 /**
- * The marker that used to be a dot.
- *
- * A small filled circle in front of a word is a bullet no matter what it is
- * standing in for — a state, an intensity, a planet's colour — and a bullet
- * says "list item". The app carries structure in hairlines, so the marker is
- * a hairline too: a short rule in the colour that was doing the talking.
- */
-@Composable
-fun KitMarker(
-    color: Color,
-    modifier: Modifier = Modifier,
-    length: Dp = 10.dp
-) {
-    Box(
-        modifier = modifier
-            .size(width = length, height = JyotishTokens.HairlineWidth * 2)
-            .background(color)
-    )
-}
-
-/**
  * A status as a rule and a word on its own baseline. Because nothing shares
  * its row it is measured at its intrinsic width and always sets on one line —
  * this is the direct replacement for the chip that wrapped "Moderate".
  *
- * The marker is a short rule, not a dot. A dot in front of a word is a bullet
- * however it is drawn, and a bullet says "list item" when this is saying
- * "state". The rule is the same hairline the cards and dividers are built
- * from, so the status reads as part of the structure rather than as an
- * ornament sitting next to it.
+ * There is no marker in front of the word. A dot says "list item" and a dash
+ * says "list item drawn differently"; the state is already carried by the
+ * colour of the word itself, and a second thing saying the same colour is
+ * ornament, not information.
  */
 @Composable
 fun StatusLine(
@@ -316,12 +291,6 @@ fun StatusLine(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(width = 10.dp, height = JyotishTokens.HairlineWidth * 2)
-                .background(color)
-        )
-        Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
         Text(
             text = label,
             style = JyotishTypeScale.StatusLabel,
@@ -366,7 +335,7 @@ fun KitBadge(
     text: String,
     color: Color,
     modifier: Modifier = Modifier,
-    size: Dp = 44.dp,
+    size: Dp = 36.dp,
     emphasized: Boolean = false
 ) {
     Box(
@@ -394,7 +363,7 @@ fun KitIconBadge(
     icon: ImageVector,
     color: Color,
     modifier: Modifier = Modifier,
-    size: Dp = 44.dp,
+    size: Dp = 36.dp,
     emphasized: Boolean = false
 ) {
     Box(
@@ -442,7 +411,7 @@ fun KitBullet(
                     tint = markerColor,
                     modifier = Modifier
                         .padding(top = 3.dp)
-                        .size(14.dp)
+                        .size(12.dp)
                 )
             } else {
                 Text(
@@ -559,7 +528,7 @@ fun KitNote(
                     tint = tone,
                     modifier = Modifier
                         .padding(top = 2.dp)
-                        .size(18.dp)
+                        .size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
             }

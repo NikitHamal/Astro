@@ -385,7 +385,7 @@ private fun EnhancedProfileSelectionSection(
                                 Icons.Filled.SwapHoriz,
                                 contentDescription = stringResource(StringKeyMatch.MATCH_SWAP_PROFILES),
                                 tint = AppTheme.AccentPrimary,
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }
@@ -394,7 +394,7 @@ private fun EnhancedProfileSelectionSection(
                             Icons.Filled.Close,
                             contentDescription = stringResource(StringKeyMatch.MATCH_CLEAR_SELECTION),
                             tint = AppTheme.TextMuted,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                     }
                 }
@@ -492,7 +492,7 @@ private fun EnhancedProfileCard(
                     icon,
                     contentDescription = null,
                     tint = if (isSelected) color else AppTheme.TextMuted,
-                    modifier = Modifier.size(26.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
 
@@ -540,7 +540,7 @@ private fun MatchSectionCard(
         KitCardHeader(
             title = title,
             meta = subtitle,
-            badge = { KitIconBadge(icon = icon, color = accent, size = 40.dp) }
+            badge = { KitIconBadge(icon = icon, color = accent, size = 34.dp) }
         )
         content()
     }
@@ -560,7 +560,7 @@ private fun MatchStatusCard(
         KitCardHeader(
             title = title,
             meta = subtitle,
-            badge = { KitIconBadge(icon = icon, color = statusColor, size = 40.dp) },
+            badge = { KitIconBadge(icon = icon, color = statusColor, size = 34.dp) },
             status = { StatusLine(label = statusLabel, color = statusColor) }
         )
         content()
@@ -685,7 +685,7 @@ private fun EnhancedCompatibilityScoreCard(
                     getRatingIcon(result.rating),
                     contentDescription = null,
                     tint = ratingColor,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(18.dp)
                 )
                 Text(
                     result.rating.getLocalizedName(language),
@@ -1086,7 +1086,7 @@ private fun DoshaSection(result: MatchmakingResult) {
                         getManglikStatusIcon(result.manglikCompatibilityLevel),
                         contentDescription = null,
                         tint = statusColor,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         result.manglikCompatibilityRecommendation,
@@ -1125,7 +1125,7 @@ private fun EnhancedManglikPersonCard(
                 KitIconBadge(
                     icon = if (label == brideLabel) Icons.Filled.Female else Icons.Filled.Male,
                     color = accentColor,
-                    size = 40.dp
+                    size = 34.dp
                 )
             },
             status = {
@@ -1358,7 +1358,7 @@ private fun StreeDeerghFactor(
             icon,
             contentDescription = null,
             tint = AppTheme.SuccessColor,
-            modifier = Modifier.size(28.dp)
+            modifier = Modifier.size(20.dp)
         )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
@@ -1634,7 +1634,7 @@ private fun ProfilePickerRow(
                     Icons.Filled.CheckCircle,
                     contentDescription = stringResource(StringKeyMatch.MATCH_SELECTED),
                     tint = accentColor,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(18.dp)
                 )
             }
         }

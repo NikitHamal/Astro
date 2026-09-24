@@ -104,6 +104,9 @@ object JyotishMotion {
     /** The tab indicator and anything else that tracks a finger. */
     val indicatorSpec: FiniteAnimationSpec<Dp> = Scheme.fastSpatialSpec()
 
+    /** The same curve for an indicator animated as a fraction of its track. */
+    val indicatorFractionSpec: FiniteAnimationSpec<Float> = Scheme.fastSpatialSpec()
+
     /** Press scale — just enough to acknowledge the touch. */
     val pressSpec: FiniteAnimationSpec<Float> = Scheme.fastSpatialSpec()
 

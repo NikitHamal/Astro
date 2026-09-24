@@ -119,11 +119,18 @@ Two working families and one voice.
 | Family | Role |
 |---|---|
 | **Space Grotesk** | every heading, every value, every caps label. Structural. |
-| **Poppins** | running prose at 13–15sp. Nothing else. |
+| **Poppins** | running prose at 12–14sp. Nothing else. |
 | **Cormorant Garamond** | the poetic register only — a sign's character line, a reveal, a blessing. Never structural. |
 
-Headings are SemiBold or Medium; body is Regular. Sizes: 28 hero, 22 card
-title, 17 row title, 14 body, 12 label.
+Headings are SemiBold or Medium; body is Regular. Sizes: 24 hero, 19
+section, 15 card title, 14 row title, 13 body, 11 label.
+
+The whole ramp sits one step below a conventional Material scale. That is
+deliberate and it is the second time it has been set: the first pass used
+Material's own numbers and the screens came back too loud, because this app
+is a reference tool before it is a reading app. A card is judged by how much
+of a chart it holds at once, and every step up the scale costs two or three
+rows of that. Re-pointing a role is free; adding a size is not.
 
 Call sites name a **role**, never a family and a size. A screen that writes
 `fontFamily = … , fontSize = 15.sp, fontWeight = SemiBold` has made a
@@ -134,13 +141,13 @@ sizes between 12 and 24sp; it now has none outside `ui/theme/`.
 | Role | What it sets |
 |---|---|
 | `Eyebrow` | the caps line above a title |
-| `PageTitle` · `PageTitleEmphasized` | screen hero, 28 |
-| `DisplayTitle` | 24, a hero that shares its screen |
-| `SectionTitle` · `SectionTitleEmphasized` | 22 |
-| `Subheading` | 20 |
-| `CardTitle` | 17, the title inside a card |
-| `RowTitle` | 16, a list row |
-| `BodyLarge` · `Body` · `BodyCompact` | 15 · 14 · 13 prose |
+| `PageTitle` · `PageTitleEmphasized` | screen hero, 24 |
+| `DisplayTitle` | 21, a hero that shares its screen |
+| `SectionTitle` · `SectionTitleEmphasized` | 19 |
+| `Subheading` | 17 |
+| `CardTitle` | 15, the title inside a card |
+| `RowTitle` | 14, a list row |
+| `BodyLarge` · `Body` · `BodyCompact` | 14 · 13 · 12 prose |
 | `DataValue` · `DataValueEmphasized` | tabular figures (`tnum`) |
 | `DataLabel` · `FieldLabel` · `Meta` | the small print |
 | `ChipLabel` · `StatusLabel` · `BadgeLabel` | chips, pills, glyph badges |
@@ -156,11 +163,11 @@ Two things the sweep corrected rather than transliterated. Cinzel
 Decorative ships Regular and Bold only, so every `SemiBold` set on it was
 synthetic — the font is now ornamental, never structural. And the insights
 drop cap took `first()` of a Devanagari string, which splits a conjunct and
-renders a dotted circle at 40sp. It now takes the first **grapheme
+renders a dotted circle. It now takes the first **grapheme
 cluster** via `BreakIterator`, so a conjunct stays whole.
 
-The raised letter itself stays: Space Grotesk SemiBold at 40sp in
-`AccentGold`, the paragraph following it in Poppins at 17sp. Compose does
+The raised letter itself stays: Space Grotesk SemiBold at 34sp in
+`AccentGold`, the paragraph following it in Poppins at 15sp. Compose does
 not wrap text around a float, so it is a raised initial rather than a true
 drop cap — but it is the one ornament on the daily reading and it is what
 marks that screen as the one you read rather than consult.
@@ -171,7 +178,7 @@ marks that screen as the one you read rather than consult.
 
 **Spacing.** `SpaceXXS` 4 · `SpaceXS` 8 · `SpaceSM`/`SpaceMD` 12 ·
 `SpaceLG` 16 · `SpaceXL` 20 · `SpaceXXL` 24. Screen padding 16,
-section spacing 28, card spacing 12, card padding 20, row padding 16.
+section spacing 22, card spacing 12, card padding 16, row padding 14.
 
 **Radii.** Cards 22 (`CardCornerRadius`), large cards 28, groups 26
 (`GroupCornerRadius`, a step above a card so a group of rows reads as one
@@ -179,15 +186,30 @@ container), sheets and dialogs 28, controls 16 (`ElementCornerRadius`),
 nested and chips 12, pills 100 (`PillCornerRadius`). Nothing picks a radius
 of its own; `JyotishShapes` binds these into Material's shape slots.
 A badge is the exception that proves it: `badgeShape(size)` scales its
-corner with its diameter, so a 24dp check and a 44dp planet glyph are the
+corner with its diameter, so a 20dp check and a 36dp planet glyph are the
 same silhouette rather than a rounded square and a near-circle.
 
 A bar, a track, a progress meter and a drag handle are capsules —
 `CircleShape`, not a 2dp corner on a 4dp-tall rectangle, which is the same
 capsule drawn the long way round and drifts as soon as the height changes.
 
-**Controls.** Primary button 56 · button 48 · field 56 · tab 40 ·
-list item min 56 · touch target 48.
+**Controls.** Primary button 52 · button 44 · field 52 · tab 36 ·
+list item min 48 · touch target 48. The heights sit a step under M3
+Expressive's, which are drawn for a 16sp button face; under a 14sp one they
+read as slabs. `TouchTarget` does not move — a control may be shorter than
+48dp but its slop never is.
+
+**Icons.** Five sizes and no sixth: `IconTiny` 12 · `IconSmall` 14 ·
+`IconRow` 16 · `IconCard` 18 · `IconHero` 22. An inline glyph is set one
+step *below* the cap height of the text beside it, never above it. At 24dp —
+where most of the app sat — a leading icon reads as the row's subject rather
+than its marker, and a list turns into a column of pictures with captions.
+
+**There is no marker glyph.** Not a dot, not a dash, not a short rule. A
+status, a legend entry and a selected row all carry their meaning in the
+colour of the *word*, which says the same thing in one object instead of
+two. The prose bullet in `KitBullet` is the only survivor, and it is
+punctuation in running text rather than styling on a control.
 
 **Elevation.** `SurfaceElevation` and `CardElevation` are both `0.dp` and
 there are no `shadow` modifiers in `ui/`. Depth is the hairline and the

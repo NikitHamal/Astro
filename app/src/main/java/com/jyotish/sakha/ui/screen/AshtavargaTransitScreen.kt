@@ -926,7 +926,7 @@ private fun AvtExpandHint(expanded: Boolean) {
             imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
             contentDescription = null,
             tint = AppTheme.TextMuted,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(16.dp)
         )
     }
 }

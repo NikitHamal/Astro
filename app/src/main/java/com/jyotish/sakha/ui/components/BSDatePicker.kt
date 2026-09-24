@@ -367,7 +367,7 @@ private fun BSDatePickerHeader(
                     imageVector = Icons.Default.CalendarToday,
                     contentDescription = null,
                     tint = colors.accentColor,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(14.dp)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
@@ -534,7 +534,7 @@ private fun MonthYearNavigator(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                 contentDescription = null,
                 tint = if (canGoPrevious) colors.textPrimary else colors.textMuted,
-                modifier = Modifier.size(28.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
 
@@ -579,7 +579,7 @@ private fun MonthYearNavigator(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
                 tint = if (canGoNext) colors.textPrimary else colors.textMuted,
-                modifier = Modifier.size(28.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
     }
@@ -830,7 +830,7 @@ private fun DropdownSelector(
                     contentDescription = null,
                     tint = colors.textMuted,
                     modifier = Modifier
-                        .size(20.dp)
+                        .size(16.dp)
                         .graphicsLayer { rotationZ = rotation }
                 )
             }
@@ -1117,7 +1117,7 @@ fun BSDateSelector(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
                 tint = colors.textMuted,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(16.dp)
             )
         }
     }

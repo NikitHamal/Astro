@@ -300,7 +300,7 @@ private fun KemadrumaVerdictCard(analysis: KemadrumaYogaCalculator.KemadrumaAnal
                 KitIconBadge(
                     icon = if (isClear) Icons.Default.CheckCircle else Icons.Default.Warning,
                     color = tone,
-                    size = 52.dp
+                    size = 40.dp
                 )
             }
         )
@@ -437,7 +437,7 @@ private fun MoonPositionCard(moon: KemadrumaYogaCalculator.MoonAnalysis) {
                 KitIconBadge(
                     icon = Icons.Outlined.Brightness2,
                     color = AppTheme.PlanetMoon,
-                    size = 52.dp
+                    size = 40.dp
                 )
             }
         )
@@ -629,7 +629,7 @@ private fun TotalCancellationCard(score: Int, count: Int) {
                 KitIconBadge(
                     icon = Icons.Outlined.Shield,
                     color = AppTheme.SuccessColor,
-                    size = 52.dp
+                    size = 40.dp
                 )
             }
         )
@@ -1029,7 +1029,7 @@ private fun ExpandChevron(rotation: Float) {
         tint = AppTheme.TextMuted,
         modifier = Modifier
             .padding(top = 10.dp)
-            .size(24.dp)
+            .size(18.dp)
             .rotate(rotation)
     )
 }

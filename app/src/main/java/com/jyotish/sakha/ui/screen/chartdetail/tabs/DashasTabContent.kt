@@ -83,7 +83,6 @@ import java.time.temporal.ChronoUnit
 import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.theme.emphasized
-import com.jyotish.sakha.ui.components.common.KitMarker
 
 @Immutable
 private data class VimshottariPeriod(
@@ -182,8 +181,7 @@ fun DashasTabContent(
         item(key = "mahadasha_section_label") {
             SectionLabel(
                 title = stringResource(StringKeyMatch.DASHA_LEVEL_MAHADASHA),
-                count = timeline.mahadashas.size,
-                accent = ChartDetailColors.AccentGold
+                count = timeline.mahadashas.size
             )
         }
 
@@ -280,7 +278,7 @@ private fun CurrentPeriodCard(
                 KitIconBadge(
                     icon = Icons.Outlined.Schedule,
                     color = ChartDetailColors.AccentGold,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
@@ -421,7 +419,7 @@ private fun SandhiAlertsCard(
                 KitIconBadge(
                     icon = Icons.Outlined.NotificationsActive,
                     color = ChartDetailColors.AccentOrange,
-                    size = 44.dp
+                    size = 36.dp
                 )
             },
             trailing = {
@@ -434,7 +432,7 @@ private fun SandhiAlertsCard(
                     },
                     tint = ChartDetailColors.TextMuted,
                     modifier = Modifier
-                        .size(24.dp)
+                        .size(18.dp)
                         .rotate(rotation)
                 )
             }
@@ -658,7 +656,7 @@ private fun DashaTimelineCard(
                 KitIconBadge(
                     icon = Icons.Outlined.Timeline,
                     color = ChartDetailColors.AccentTeal,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
@@ -786,7 +784,7 @@ private fun MahadashaCard(
                     },
                     tint = ChartDetailColors.TextMuted,
                     modifier = Modifier
-                        .size(26.dp)
+                        .size(20.dp)
                         .rotate(rotation)
                 )
             }
@@ -928,7 +926,7 @@ private fun DashaInfoCard(
                 KitIconBadge(
                     icon = Icons.Outlined.Info,
                     color = ChartDetailColors.AccentPurple,
-                    size = 44.dp
+                    size = 36.dp
                 )
             },
             trailing = {
@@ -941,7 +939,7 @@ private fun DashaInfoCard(
                     },
                     tint = ChartDetailColors.TextMuted,
                     modifier = Modifier
-                        .size(24.dp)
+                        .size(18.dp)
                         .rotate(rotation)
                 )
             }
@@ -1013,10 +1011,6 @@ private fun DashaDurationRow(planet: Planet, years: Int) {
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
     ) {
-        KitMarker(
-            color = planetColor,
-            modifier = Modifier.padding(top = 6.dp)
-        )
         Text(
             text = planet.getLocalizedName(language),
             modifier = Modifier.weight(1f),

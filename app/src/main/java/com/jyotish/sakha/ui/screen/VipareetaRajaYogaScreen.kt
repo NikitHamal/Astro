@@ -420,7 +420,7 @@ private fun VipareetaSummaryCard(analysis: VipareetaRajaYogaCalculator.Vipareeta
                     imageVector = Icons.Outlined.Psychology,
                     contentDescription = null,
                     tint = AppTheme.LifeAreaSpiritual,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyDosha.UI_INTERPRETATION),
@@ -517,7 +517,7 @@ private fun VipareetaYogaCard(yoga: VipareetaRajaYogaCalculator.VipareetaYoga) {
                                 imageVector = statusIcon,
                                 contentDescription = null,
                                 tint = if (yoga.isFormed) AppTheme.SuccessColor else AppTheme.TextMuted,
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                         Text(
@@ -742,7 +742,7 @@ private fun BenefitsSection(analysis: VipareetaRajaYogaCalculator.VipareetaRajaY
                             imageVector = Icons.Outlined.TrendingUp,
                             contentDescription = null,
                             tint = AppTheme.SuccessColor,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = stringResource(StringKeyDosha.VIPAREETA_PRIMARY_BENEFITS),
@@ -769,7 +769,7 @@ private fun BenefitsSection(analysis: VipareetaRajaYogaCalculator.VipareetaRajaY
                                     imageVector = Icons.Filled.CheckCircle,
                                     contentDescription = null,
                                     tint = AppTheme.SuccessColor,
-                                    modifier = Modifier.size(16.dp)
+                                    modifier = Modifier.size(14.dp)
                                 )
                                 Text(
                                     text = benefit,
@@ -833,7 +833,7 @@ private fun VipareetaTimingSection(analysis: VipareetaRajaYogaCalculator.Viparee
                             imageVector = Icons.Outlined.Schedule,
                             contentDescription = null,
                             tint = AppTheme.AccentPrimary,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = stringResource(StringKeyDosha.VIPAREETA_ACTIVATION_PERIODS),

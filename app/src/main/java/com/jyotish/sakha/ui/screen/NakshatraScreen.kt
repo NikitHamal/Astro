@@ -341,7 +341,7 @@ private fun NakExpandHint(expanded: Boolean) {
             imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
             contentDescription = null,
             tint = AppTheme.TextMuted,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(16.dp)
         )
     }
 }
@@ -1014,8 +1014,7 @@ private fun LazyListScope.nakOverviewTab(details: NakshatraDetails, language: La
         item(key = "nak-str-label") {
             SectionLabel(
                 title = stringResource(StringKeyDosha.NAKSHATRA_STRENGTHS),
-                count = details.strengths.size,
-                accent = AppTheme.SuccessColor
+                count = details.strengths.size
             )
         }
         item(key = "nak-str") {
@@ -1035,8 +1034,7 @@ private fun LazyListScope.nakOverviewTab(details: NakshatraDetails, language: La
         item(key = "nak-weak-label") {
             SectionLabel(
                 title = stringResource(StringKeyDosha.NAKSHATRA_WEAKNESSES),
-                count = details.weaknesses.size,
-                accent = AppTheme.WarningColor
+                count = details.weaknesses.size
             )
         }
         item(key = "nak-weak") {
@@ -1315,8 +1313,7 @@ private fun LazyListScope.nakTarabalaTab(
     item(key = "nak-vedha-label") {
         SectionLabel(
             title = stringResource(StringKeyDosha.NAKSHATRA_VEDHA_PAIRS),
-            count = compat.vedhaPartners.size,
-            accent = AppTheme.WarningColor
+            count = compat.vedhaPartners.size
         )
     }
     item(key = "nak-vedha") {

@@ -303,7 +303,7 @@ private fun BBPointCard(
         KitCardHeader(
             title = degreeText(analysis.bhriguBindu),
             meta = stringResource(StringKeyDosha.BHRIGU_BINDU_LONGITUDE),
-            badge = { KitIconBadge(icon = Icons.Outlined.Explore, color = AppTheme.AccentGold, size = 52.dp) },
+            badge = { KitIconBadge(icon = Icons.Outlined.Explore, color = AppTheme.AccentGold, size = 40.dp) },
             status = {
                 StatusLine(
                     label = stringResource(StringKeyDosha.BB_DESTINY_POINT),
@@ -366,7 +366,7 @@ private fun BBStrengthCard(assessment: BhriguBinduCalculator.StrengthAssessment)
         KitCardHeader(
             title = strengthName(assessment.overallStrength),
             meta = stringResource(StringKeyDosha.BHRIGU_BINDU_STRENGTH),
-            badge = { KitIconBadge(icon = strengthIcon(assessment.overallStrength), color = tone, size = 52.dp) }
+            badge = { KitIconBadge(icon = strengthIcon(assessment.overallStrength), color = tone, size = 40.dp) }
         )
         KitInnerDivider()
         BBMeterRow(
@@ -935,7 +935,7 @@ private fun BBChevron(rotation: Float) {
         tint = AppTheme.TextMuted,
         modifier = Modifier
             .padding(top = 10.dp)
-            .size(24.dp)
+            .size(18.dp)
             .rotate(rotation)
     )
 }

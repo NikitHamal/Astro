@@ -587,7 +587,7 @@ private fun ErrorContent(
             Icon(
                 imageVector = Icons.Filled.Refresh,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
             Text(
@@ -713,7 +713,7 @@ private fun PanchangaCard(muhurta: MuhurtaDetails) {
                 KitIconBadge(
                     icon = Icons.Outlined.AutoAwesome,
                     color = AppTheme.AccentPrimary,
-                    size = 36.dp
+                    size = 32.dp
                 )
             }
         )
@@ -770,7 +770,7 @@ private fun PanchakaCard(panchaka: PanchakaAnalyzer.PanchakaAnalysis) {
                 KitIconBadge(
                     icon = Icons.Outlined.Warning,
                     color = if (isPanchaka) AppTheme.WarningColor else AppTheme.SuccessColor,
-                    size = 36.dp
+                    size = 32.dp
                 )
             },
             status = {
@@ -829,7 +829,7 @@ private fun InauspiciousPeriodsCard(
                 KitIconBadge(
                     icon = Icons.Outlined.Warning,
                     color = AppTheme.ErrorColor,
-                    size = 36.dp
+                    size = 32.dp
                 )
             }
         )
@@ -971,7 +971,7 @@ private fun ChoghadiyaCard(
                 KitIconBadge(
                     icon = Icons.Outlined.AccessTime,
                     color = AppTheme.AccentPrimary,
-                    size = 36.dp
+                    size = 32.dp
                 )
             }
         )
@@ -1087,7 +1087,7 @@ private fun ActivitiesCard(
         KitCardHeader(
             title = title,
             badge = {
-                KitIconBadge(icon = icon, color = accentColor, size = 36.dp)
+                KitIconBadge(icon = icon, color = accentColor, size = 32.dp)
             }
         )
 
@@ -1122,7 +1122,7 @@ private fun ActivityChip(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(14.dp),
                 tint = contentColor
             )
             Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
@@ -1147,7 +1147,7 @@ private fun RecommendationsCard(recommendations: List<String>) {
                 KitIconBadge(
                     icon = Icons.Outlined.Lightbulb,
                     color = AppTheme.InfoColor,
-                    size = 36.dp
+                    size = 32.dp
                 )
             }
         )
@@ -1268,7 +1268,7 @@ private fun ActivitySelectorCard(
                 KitIconBadge(
                     icon = Icons.Outlined.Star,
                     color = AppTheme.AccentPrimary,
-                    size = 36.dp
+                    size = 32.dp
                 )
             }
         )
@@ -1289,7 +1289,7 @@ private fun ActivitySelectorCard(
                         Icon(
                             imageVector = getActivityIcon(activity),
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                     },
                     colors = pillColors,
@@ -1317,7 +1317,7 @@ private fun ActivityInfoCard(selectedActivity: ActivityType) {
                 KitIconBadge(
                     icon = icon,
                     color = AppTheme.AccentPrimary,
-                    size = 40.dp
+                    size = 34.dp
                 )
             }
         )
@@ -1343,7 +1343,7 @@ private fun DateRangeCard(
                 KitIconBadge(
                     icon = Icons.Outlined.CalendarMonth,
                     color = AppTheme.AccentPrimary,
-                    size = 36.dp
+                    size = 32.dp
                 )
             }
         )
@@ -1467,7 +1467,7 @@ private fun SearchButton(
                     Icon(
                         imageVector = Icons.Filled.Search,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(16.dp),
                         tint = AppTheme.ButtonText
                     )
                 }
@@ -1576,7 +1576,6 @@ private fun ResultsHeader(count: Int) {
     SectionLabel(
         title = stringResource(StringKeyMatch.MUHURTA_RESULTS_TITLE),
         count = count,
-        accent = AppTheme.SuccessColor,
         modifier = Modifier.padding(top = ScreenSpacing.TightGap)
     )
 }

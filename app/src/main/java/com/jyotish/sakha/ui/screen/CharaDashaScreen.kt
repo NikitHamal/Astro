@@ -400,19 +400,6 @@ private fun ChaBullets(label: String, items: List<String>) {
     }
 }
 
-/**
- * The 8.dp dot that replaces the `sign.symbol` and `planet.symbol` glyphs the
- * old screen drew. Those code points have no coverage in any bundled font.
- */
-@Composable
-private fun ChaDot(color: Color) {
-    Box(
-        modifier = Modifier
-            .size(8.dp)
-            .background(color = color, shape = CircleShape)
-    )
-}
-
 @Composable
 private fun chaDirectionName(direction: CountDirection): String = when (direction) {
     CountDirection.FORWARD -> stringResource(StringKeyDosha.CHARA_DASHA_DIRECT)
@@ -561,12 +548,6 @@ private fun ChaAntardashaBlock(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Top
         ) {
-            Box(
-                modifier = Modifier.padding(top = 6.dp)
-            ) {
-                ChaDot(color = accent)
-            }
-            Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
@@ -574,7 +555,7 @@ private fun ChaAntardashaBlock(
                 Text(
                     text = antardasha.sign.getLocalizedName(language),
                     style = JyotishTypeScale.RowTitle,
-                    color = if (isCurrent) AppTheme.TextPrimary else AppTheme.TextSecondary
+                    color = if (isCurrent) accent else AppTheme.TextSecondary
                 )
                 Text(
                     text = antardasha.signLord.getLocalizedName(language) + " · " +

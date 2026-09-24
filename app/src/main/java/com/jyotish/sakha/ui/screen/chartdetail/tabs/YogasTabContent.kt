@@ -185,7 +185,7 @@ private fun YogaSummaryCard(analysis: YogaAnalysis) {
                     Icons.Outlined.AutoAwesome,
                     contentDescription = null,
                     tint = ChartDetailColors.AccentGold,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
@@ -295,7 +295,7 @@ private fun TopYogasSection(topYogas: List<Yoga>, language: Language) {
                         if (yoga.isAuspicious) Icons.Outlined.CheckCircle else Icons.Outlined.Warning,
                         contentDescription = null,
                         tint = if (yoga.isAuspicious) ChartDetailColors.SuccessColor else ChartDetailColors.WarningColor,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
@@ -418,7 +418,7 @@ private fun YogaCard(
                             imageVector = getCategoryIcon(yoga.category),
                             contentDescription = null,
                             tint = getCategoryColor(yoga.category),
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                     }
                     Spacer(modifier = Modifier.width(12.dp))
@@ -728,7 +728,7 @@ private fun DetailedAnalysisSummary(result: Any, onViewDeepAnalysis: () -> Unit)
                     Icons.Outlined.AutoAwesome,
                     contentDescription = null,
                     tint = theme.AccentGold,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(14.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(

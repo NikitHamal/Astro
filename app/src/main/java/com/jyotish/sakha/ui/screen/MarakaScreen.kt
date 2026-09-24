@@ -387,7 +387,7 @@ private fun MarakaInterpretationCard(analysis: MarakaCalculator.MarakaAnalysis) 
                     imageVector = Icons.Outlined.Psychology,
                     contentDescription = null,
                     tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyDosha.UI_INTERPRETATION),
@@ -639,7 +639,7 @@ private fun LongevitySection(analysis: MarakaCalculator.MarakaAnalysis) {
                         imageVector = Icons.Outlined.HealthAndSafety,
                         contentDescription = null,
                         tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = stringResource(StringKeyDosha.MARAKA_METHODS),
@@ -820,7 +820,7 @@ private fun MarakaDashaSection(analysis: MarakaCalculator.MarakaAnalysis) {
                             imageVector = Icons.Outlined.AccessTime,
                             contentDescription = null,
                             tint = AppTheme.WarningColor,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = stringResource(StringKeyDosha.MARAKA_CRITICAL_PERIODS),

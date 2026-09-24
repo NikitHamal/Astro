@@ -244,7 +244,7 @@ fun JyotishIconAction(
                 imageVector = icon,
                 contentDescription = contentDescription,
                 tint = tint,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(16.dp)
             )
         }
     }
@@ -548,7 +548,7 @@ fun JyotishEmptyState(
                         imageVector = icon,
                         contentDescription = null,
                         tint = AppTheme.TextMuted,
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                 }
                 Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXS))
@@ -878,7 +878,7 @@ fun JyotishGlyphBadge(
     glyph: String,
     color: Color,
     modifier: Modifier = Modifier,
-    size: Dp = 44.dp
+    size: Dp = 36.dp
 ) {
     Box(
         modifier = modifier
@@ -921,7 +921,7 @@ fun JyotishSummaryStatCard(
                     imageVector = icon,
                     contentDescription = null,
                     tint = accentColor,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXS))
             }
@@ -1014,7 +1014,7 @@ fun JyotishTextField(
                     imageVector = it,
                     contentDescription = null,
                     tint = AppTheme.TextMuted,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
         },
@@ -1097,7 +1097,7 @@ fun JyotishButton(
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
                 }
@@ -1148,7 +1148,7 @@ fun JyotishOutlinedButton(
                     imageVector = icon,
                     contentDescription = null,
                     tint = AppTheme.TextPrimary,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
             }

@@ -182,7 +182,7 @@ fun AiChatScreen(
                             disabledContentColor = colors.TextMuted
                         )
                     ) {
-                        Icon(Icons.Filled.Send, contentDescription = "Send", modifier = Modifier.size(20.dp))
+                        Icon(Icons.Filled.Send, contentDescription = "Send", modifier = Modifier.size(16.dp))
                     }
                 }
             }
@@ -311,7 +311,7 @@ private fun ProcessingCard(
                         Icon(
                             Icons.Filled.Build,
                             contentDescription = null,
-                            modifier = Modifier.size(14.dp),
+                            modifier = Modifier.size(12.dp),
                             tint = colors.AccentTeal
                         )
                         Spacer(modifier = Modifier.width(4.dp))
@@ -451,7 +451,7 @@ private fun MessageBubble(
                         Icon(
                             Icons.Outlined.Psychology,
                             contentDescription = "Thinking",
-                            modifier = Modifier.size(14.dp),
+                            modifier = Modifier.size(12.dp),
                             tint = colors.AccentTeal
                         )
                         Spacer(modifier = Modifier.width(4.dp))
@@ -483,7 +483,7 @@ private fun MessageBubble(
                             Icon(
                                 Icons.Filled.Build,
                                 contentDescription = null,
-                                modifier = Modifier.size(14.dp),
+                                modifier = Modifier.size(12.dp),
                                 tint = colors.AccentTeal
                             )
                             Spacer(modifier = Modifier.width(4.dp))
@@ -530,7 +530,7 @@ private fun ToolResultBubble(message: ChatMessage) {
         Icon(
             Icons.Filled.CheckCircle,
             contentDescription = null,
-            modifier = Modifier.size(14.dp),
+            modifier = Modifier.size(12.dp),
             tint = colors.SuccessColor
         )
         Spacer(modifier = Modifier.width(6.dp))

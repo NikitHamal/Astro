@@ -541,7 +541,7 @@ private fun JyotishBottomNavItem(
                 imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
                 contentDescription = title,
                 tint = contentColor,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(18.dp)
             )
         }
         Text(

@@ -297,7 +297,7 @@ private fun ActionButton(
             icon,
             contentDescription = label,
             tint = if (enabled) DialogColors.AccentGold else DialogColors.TextMuted,
-            modifier = Modifier.size(26.dp)
+            modifier = Modifier.size(20.dp)
         )
         Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXS))
         Text(

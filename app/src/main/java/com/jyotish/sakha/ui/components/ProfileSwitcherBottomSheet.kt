@@ -289,7 +289,7 @@ private fun ProfileSwitcherEmptyState() {
                     imageVector = Icons.Default.Person,
                     contentDescription = null,
                     tint = AppTheme.TextMuted,
-                    modifier = Modifier.size(34.dp)
+                    modifier = Modifier.size(24.dp)
                 )
             }
 
@@ -452,7 +452,7 @@ private fun ProfileItem(
                     imageVector = Icons.Default.Check,
                     contentDescription = null,
                     tint = AppTheme.ButtonText,
-                    modifier = Modifier.size(14.dp)
+                    modifier = Modifier.size(12.dp)
                 )
             }
         }
@@ -466,7 +466,7 @@ private fun ProfileItem(
                 imageVector = Icons.Default.Edit,
                 contentDescription = stringResource(StringKey.BTN_EDIT),
                 tint = AppTheme.TextMuted,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(16.dp)
             )
         }
 
@@ -479,7 +479,7 @@ private fun ProfileItem(
                 imageVector = Icons.Default.Delete,
                 contentDescription = stringResource(StringKey.BTN_DELETE),
                 tint = AppTheme.ErrorColor.copy(alpha = 0.7f),
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(16.dp)
             )
         }
     }
@@ -593,7 +593,7 @@ private fun AddNewChartButton(onClick: () -> Unit) {
                     imageVector = Icons.Default.Add,
                     contentDescription = null,
                     tint = AppTheme.ButtonText,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
 
@@ -685,7 +685,7 @@ fun ProfileHeaderRow(
                         imageVector = Icons.Default.Person,
                         contentDescription = null,
                         tint = AppTheme.TextMuted,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                 }
 
@@ -705,7 +705,7 @@ fun ProfileHeaderRow(
                 imageVector = Icons.Default.KeyboardArrowDown,
                 contentDescription = null,
                 tint = AppTheme.TextMuted,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(16.dp)
             )
         }
     }

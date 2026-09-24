@@ -218,7 +218,7 @@ private fun NadiLagnaCard(nadi: NadiAmshaCalculator.NadiPosition) {
                     Icons.Filled.AccountBalance,
                     contentDescription = null,
                     tint = AppTheme.AccentPrimary,
-                    modifier = Modifier.size(32.dp)
+                    modifier = Modifier.size(24.dp)
                 )
                 Spacer(modifier = Modifier.width(16.dp))
                 Column {
@@ -366,7 +366,7 @@ private fun RectificationCandidateCard(candidate: NadiAmshaCalculator.Rectificat
                 Icons.Filled.Schedule,
                 contentDescription = null,
                 tint = if (candidate.timeAdjustmentMinutes < 0) AppTheme.WarningColor else AppTheme.SuccessColor,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(18.dp)
             )
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {

@@ -362,8 +362,7 @@ private fun LifeAreasTabContent(data: PredictionData) {
         item(key = "areas_label") {
             SectionLabel(
                 title = StringResources.get(StringKey.PREDICTIONS_TAB_LIFE_AREAS, currentLanguage()),
-                count = data.lifeAreas.size,
-                accent = AppTheme.AccentPrimary
+                count = data.lifeAreas.size
             )
         }
 
@@ -435,7 +434,7 @@ private fun LifePathCard(overview: LifeOverview) {
                 KitIconBadge(
                     icon = Icons.Outlined.TrendingUp,
                     color = AppTheme.AccentPrimary,
-                    size = 48.dp
+                    size = 38.dp
                 )
             }
         )
@@ -478,7 +477,7 @@ private fun KarmicPatternsCard(patterns: List<KarmicPatternView>) {
                 KitIconBadge(
                     icon = Icons.Outlined.AllInclusive,
                     color = AppTheme.AccentGold,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
@@ -511,7 +510,7 @@ private fun KarmicPatternRow(pattern: KarmicPatternView) {
             KitBadge(
                 text = intensity.localized(),
                 color = AppTheme.AccentGold,
-                size = 40.dp
+                size = 34.dp
             )
             Spacer(modifier = Modifier.width(14.dp))
             Column(
@@ -548,7 +547,7 @@ private fun CurrentPeriodCard(period: CurrentPeriodAnalysis) {
                 KitIconBadge(
                     icon = Icons.Outlined.Schedule,
                     color = AppTheme.AccentPrimary,
-                    size = 44.dp
+                    size = 36.dp
                 )
             },
             // The dasha name used to be a lone line under the header; it is
@@ -623,7 +622,7 @@ private fun TransitHighlightRow(transit: TransitHighlight) {
             KitIconBadge(
                 icon = if (transit.isPositive) Icons.Filled.TrendingUp else Icons.Filled.TrendingDown,
                 color = trendColor,
-                size = 38.dp
+                size = 32.dp
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column(
@@ -652,7 +651,7 @@ private fun ActiveYogasSummaryCard(yogas: List<ActiveYoga>) {
                 KitIconBadge(
                     icon = Icons.Outlined.AutoAwesome,
                     color = AppTheme.AccentGold,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
@@ -805,7 +804,7 @@ private fun OutlookItem(
                 tint = color,
                 modifier = Modifier
                     .padding(top = 2.dp)
-                    .size(20.dp)
+                    .size(16.dp)
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column(
@@ -872,7 +871,7 @@ private fun QuickLifeAreasSummary(areas: List<LifeAreaPrediction>) {
                 KitIconBadge(
                     icon = Icons.Outlined.InsertChart,
                     color = AppTheme.AccentPrimary,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
@@ -899,7 +898,7 @@ private fun QuickLifeAreaRow(area: LifeAreaPrediction) {
             tint = areaColor,
             modifier = Modifier
                 .padding(top = 2.dp)
-                .size(20.dp)
+                .size(16.dp)
         )
         Text(
             text = area.area.getLocalizedName(language),
@@ -956,7 +955,7 @@ private fun LifeAreaDetailCard(area: LifeAreaPrediction) {
                     contentDescription = null,
                     tint = AppTheme.TextMuted,
                     modifier = Modifier
-                        .size(24.dp)
+                        .size(18.dp)
                         .rotate(rotationAngle)
                 )
             }
@@ -1023,7 +1022,7 @@ private fun FavorablePeriodsCard(periods: List<FavorablePeriod>) {
                 KitIconBadge(
                     icon = Icons.Outlined.TrendingUp,
                     color = AppTheme.SuccessColor,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
@@ -1053,7 +1052,7 @@ private fun UnfavorablePeriodsCard(periods: List<UnfavorablePeriod>) {
                 KitIconBadge(
                     icon = Icons.Outlined.TrendingDown,
                     color = AppTheme.WarningColor,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
@@ -1124,7 +1123,7 @@ private fun KeyDatesCard(dates: List<KeyDate>) {
                 KitIconBadge(
                     icon = Icons.Outlined.CalendarToday,
                     color = AppTheme.AccentPrimary,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
@@ -1178,7 +1177,7 @@ private fun RemedialSuggestionsCard(remedies: List<String>, currentPeriod: Strin
                 KitIconBadge(
                     icon = Icons.Outlined.Spa,
                     color = AppTheme.AccentPrimary,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
@@ -1273,7 +1272,7 @@ private fun ErrorState(
             Icon(
                 Icons.Filled.Refresh,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
             Text(

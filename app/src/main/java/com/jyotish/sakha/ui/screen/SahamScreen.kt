@@ -425,7 +425,7 @@ private fun SahamBirthTypeCard(isDayBirth: Boolean) {
                     imageVector = if (isDayBirth) Icons.Outlined.Brightness7 else Icons.Outlined.Brightness4,
                     contentDescription = null,
                     tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(18.dp)
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
@@ -459,7 +459,7 @@ private fun SahamInsightsCard(insights: List<String>) {
                     imageVector = Icons.Outlined.AutoAwesome,
                     contentDescription = null,
                     tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyAnalysis.UI_KEY_INSIGHTS),
@@ -500,7 +500,7 @@ private fun SahamRecommendationsCard(recommendations: List<String>) {
                     imageVector = Icons.Outlined.Lightbulb,
                     contentDescription = null,
                     tint = AppTheme.AccentTeal,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeySaham.RECOMMENDATIONS),

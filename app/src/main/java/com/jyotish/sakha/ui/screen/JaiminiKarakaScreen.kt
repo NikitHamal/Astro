@@ -57,7 +57,6 @@ import androidx.compose.foundation.BorderStroke
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.theme.caps
 import com.jyotish.sakha.ui.components.common.KitCard
-import com.jyotish.sakha.ui.components.common.KitMarker
 
 /**
  * JaiminiKarakaScreen - Comprehensive Chara Karaka Analysis Screen
@@ -508,7 +507,7 @@ private fun IndicatorSectionSS(
                 imageVector = icon,
                 contentDescription = null,
                 tint = color,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
@@ -525,11 +524,6 @@ private fun IndicatorSectionSS(
                 modifier = Modifier.padding(start = 26.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.Top
             ) {
-                KitMarker(
-                    color = color.copy(alpha = 0.5f),
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = indicator,
                     style = JyotishTypeScale.BodyCompact,
@@ -630,7 +624,7 @@ private fun KarakenshiYogaCardSS(
                             imageVector = Icons.Outlined.Stars,
                             contentDescription = null,
                             tint = yogaColor,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                     }
 
@@ -861,7 +855,7 @@ private fun GemstoneRecommendationsCardSS(
                     imageVector = Icons.Outlined.Diamond,
                     contentDescription = null,
                     tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
@@ -878,7 +872,7 @@ private fun GemstoneRecommendationsCardSS(
                     modifier = Modifier.padding(bottom = 8.dp),
                     verticalAlignment = Alignment.Top
                 ) {
-                    Icon(Icons.Filled.Diamond, null, tint = AppTheme.AccentGold, modifier = Modifier.size(14.dp).padding(top = 4.dp))
+                    Icon(Icons.Filled.Diamond, null, tint = AppTheme.AccentGold, modifier = Modifier.size(12.dp).padding(top = 4.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = recommendation,
@@ -920,7 +914,7 @@ private fun HeaderCardSS(
                     imageVector = icon,
                     contentDescription = null,
                     tint = AppTheme.AccentPrimary,
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
             Spacer(modifier = Modifier.width(16.dp))
@@ -961,7 +955,7 @@ private fun InfoCardSS(
                 imageVector = icon,
                 contentDescription = null,
                 tint = AppTheme.TextMuted,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column {

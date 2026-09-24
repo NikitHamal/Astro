@@ -371,7 +371,7 @@ private fun TarabalaDetailCard(
                             Icons.Filled.Star,
                             contentDescription = null,
                             tint = AppTheme.AccentGold,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                     Spacer(modifier = Modifier.width(12.dp))
@@ -485,7 +485,7 @@ private fun TarabalaDetailCard(
                         if (tarabala.isFavorable) Icons.Filled.CheckCircle else Icons.Filled.Warning,
                         contentDescription = null,
                         tint = taraColor,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
@@ -550,7 +550,7 @@ private fun ChandrabalaDetailCard(
                             Icons.Filled.Nightlight,
                             contentDescription = null,
                             tint = AppTheme.PlanetMoon,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                     Spacer(modifier = Modifier.width(12.dp))
@@ -643,7 +643,7 @@ private fun ChandrabalaDetailCard(
                         Icons.Filled.LightMode,
                         contentDescription = null,
                         tint = strengthColor,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
@@ -736,7 +736,7 @@ private fun ActivityItem(
                 if (isPositive) Icons.Filled.CheckCircle else Icons.Filled.Cancel,
                 contentDescription = null,
                 tint = color,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -1017,7 +1017,7 @@ private fun DailyStrengthCard(
                         contentDescription = null,
                         tint = AppTheme.TextMuted,
                         modifier = Modifier
-                            .size(24.dp)
+                            .size(18.dp)
                             .rotate(rotationAngle)
                     )
                 }
@@ -1132,7 +1132,7 @@ private fun TaraGroupCard(
                             Icons.Filled.Star,
                             contentDescription = null,
                             tint = taraColor,
-                            modifier = Modifier.size(14.dp)
+                            modifier = Modifier.size(12.dp)
                         )
                     }
                 }

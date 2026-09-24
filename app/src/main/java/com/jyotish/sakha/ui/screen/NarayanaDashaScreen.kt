@@ -285,7 +285,7 @@ private fun OverviewTab(
                                 imageVector = Icons.Outlined.Timeline,
                                 contentDescription = null,
                                 tint = AppTheme.AccentGold,
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                         Spacer(modifier = Modifier.width(12.dp))
@@ -550,7 +550,7 @@ private fun InterpretationTab(
                             imageVector = Icons.Outlined.Info,
                             contentDescription = null,
                             tint = AppTheme.AccentGold,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
@@ -580,7 +580,7 @@ private fun InterpretationTab(
                             imageVector = Icons.Outlined.Schedule,
                             contentDescription = null,
                             tint = AppTheme.AccentGold,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
@@ -610,7 +610,7 @@ private fun InterpretationTab(
                             imageVector = Icons.Outlined.SelfImprovement,
                             contentDescription = null,
                             tint = AppTheme.AccentGold,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(

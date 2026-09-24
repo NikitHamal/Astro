@@ -107,7 +107,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.theme.emphasized
-import com.jyotish.sakha.ui.components.common.KitMarker
 
 /**
  * Argala — the Jaimini "intervention" system.
@@ -358,8 +357,6 @@ private fun ArgPlanetChip(planet: Planet, language: Language) {
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            KitMarker(color = tint)
-            Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = planet.getLocalizedName(language),
                 style = JyotishTypeScale.Meta,
@@ -711,7 +708,7 @@ private fun ArgTypeRow(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Top
     ) {
-        KitIconBadge(icon = icon, color = tint, size = 38.dp)
+        KitIconBadge(icon = icon, color = tint, size = 32.dp)
         Spacer(modifier = Modifier.width(14.dp))
         Column(
             modifier = Modifier.weight(1f),
@@ -757,7 +754,7 @@ private fun ArgHighlightBlock(highlight: ArgHighlight, index: Int) {
                 tint = tint,
                 modifier = Modifier
                     .padding(top = 3.dp)
-                    .size(18.dp)
+                    .size(16.dp)
             )
             Spacer(modifier = Modifier.width(10.dp))
             Column(
@@ -1301,8 +1298,6 @@ private fun ArgPlanetSelectChip(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            KitMarker(color = tint)
-            Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = planet.getLocalizedName(language),
                 style = if (selected) JyotishTypeScale.DataValue.emphasized() else JyotishTypeScale.DataValue,

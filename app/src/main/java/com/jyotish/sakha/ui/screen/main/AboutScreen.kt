@@ -122,7 +122,7 @@ fun AboutScreen(
 
             Box(
                 modifier = Modifier
-                    .size(108.dp)
+                    .size(88.dp)
                     .clip(CircleShape)
                     .background(AppTheme.CardBackgroundElevated)
                     .border(
@@ -132,11 +132,18 @@ fun AboutScreen(
                     ),
                 contentAlignment = Alignment.Center
             ) {
+                // The app icon, not the launcher icon. `R.mipmap.ic_launcher_round`
+                // resolves to mipmap-anydpi-v26/ic_launcher_round.xml on every
+                // device this app runs on (minSdk 26), and that file is an
+                // <adaptive-icon>. `painterResource` routes any .xml to the
+                // vector parser, which accepts <vector> and nothing else, so
+                // the call threw ResourceResolutionException the moment this
+                // screen composed — which is why About closed the app.
                 Image(
-                    painter = painterResource(id = R.mipmap.ic_launcher_round),
+                    painter = painterResource(id = R.drawable.ic_jyotishsakha),
                     contentDescription = "JyotishSakha Logo",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(92.dp).clip(CircleShape)
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(72.dp)
                 )
             }
 
@@ -310,7 +317,7 @@ private fun SocialActionCard(
                     imageVector = action.icon,
                     contentDescription = action.label,
                     tint = action.accent,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
             Text(

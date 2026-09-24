@@ -157,7 +157,7 @@ fun CitySearchSheet(
                         imageVector = Icons.Outlined.Search,
                         contentDescription = null,
                         tint = AppTheme.TextMuted,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
                     BasicTextField(
@@ -187,7 +187,7 @@ fun CitySearchSheet(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = stringResource(StringKey.LOCATION_CLEAR),
                                 tint = AppTheme.TextMuted,
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(14.dp)
                             )
                         }
                     }
@@ -338,7 +338,7 @@ private fun CitySearchItemRow(
             contentDescription = null,
             tint = AppTheme.TextSubtle,
             modifier = Modifier
-                .size(18.dp)
+                .size(16.dp)
                 .graphicsLayer { rotationZ = -45f }
         )
     }

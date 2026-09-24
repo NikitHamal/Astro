@@ -302,7 +302,7 @@ private fun SearchTextField(
                 imageVector = Icons.Outlined.Search,
                 contentDescription = null,
                 tint = AppTheme.TextMuted,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(16.dp)
             )
         },
         colors = OutlinedTextFieldDefaults.colors(
@@ -504,7 +504,7 @@ private fun WeakPlanetsCard(weakPlanets: List<Planet>) {
                 KitIconBadge(
                     icon = Icons.Outlined.Warning,
                     color = AppTheme.WarningColor,
-                    size = 36.dp
+                    size = 32.dp
                 )
             }
         )
@@ -571,7 +571,7 @@ private fun EssentialRemediesPreview(result: RemediesResult) {
                 KitIconBadge(
                     icon = Icons.Filled.Star,
                     color = AppTheme.AccentGold,
-                    size = 36.dp
+                    size = 32.dp
                 )
             }
         )
@@ -610,7 +610,7 @@ private fun EssentialRemedyRow(remedy: Remedy, language: Language) {
             tint = accent,
             modifier = Modifier
                 .padding(top = 2.dp)
-                .size(20.dp)
+                .size(16.dp)
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -654,7 +654,7 @@ private fun WeeklyRemedyScheduleCard(result: RemediesResult) {
                 KitIconBadge(
                     icon = Icons.Outlined.CalendarMonth,
                     color = AppTheme.TextPrimary,
-                    size = 36.dp
+                    size = 32.dp
                 )
             }
         )
@@ -750,7 +750,7 @@ private fun LifeAreaRow(area: LifeArea, remedyCount: Int, language: Language) {
             tint = areaColor,
             modifier = Modifier
                 .padding(top = 2.dp)
-                .size(18.dp)
+                .size(16.dp)
         )
         Text(
             text = area.getLocalizedName(language),
@@ -778,7 +778,7 @@ private fun GeneralRecommendationsCard(recommendations: List<String>) {
                 KitIconBadge(
                     icon = Icons.Outlined.Lightbulb,
                     color = AppTheme.InfoColor,
-                    size = 36.dp
+                    size = 32.dp
                 )
             }
         )
@@ -937,7 +937,7 @@ private fun CategoryFilter(
                     Icon(
                         imageVector = getCategoryIcon(category),
                         contentDescription = null,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                 },
                 colors = pillColors
@@ -985,7 +985,7 @@ private fun RemedyCard(
                 KitIconBadge(
                     icon = getCategoryIcon(remedy.category),
                     color = categoryColor,
-                    size = 40.dp
+                    size = 34.dp
                 )
             },
             status = {
@@ -1044,7 +1044,7 @@ private fun RemedyCard(
             tint = AppTheme.TextMuted,
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
-                .size(20.dp)
+                .size(16.dp)
                 .rotate(rotationAngle)
         )
     }
@@ -1137,7 +1137,7 @@ private fun DetailSection(
             tint = AppTheme.TextMuted,
             modifier = Modifier
                 .padding(top = 2.dp)
-                .size(18.dp)
+                .size(16.dp)
         )
         Column(modifier = Modifier.weight(1f)) {
             KitFieldLabel(text = title, color = AppTheme.TextSecondary)
@@ -1399,7 +1399,7 @@ private fun ErrorState(
             Icon(
                 imageVector = Icons.Filled.Refresh,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
             Text(

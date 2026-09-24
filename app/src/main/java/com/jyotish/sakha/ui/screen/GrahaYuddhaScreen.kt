@@ -276,7 +276,7 @@ private fun WarStatusCard(analysis: GrahaYuddhaAnalysis) {
                     imageVector = statusIcon,
                     contentDescription = null,
                     tint = statusColor,
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
 
@@ -317,7 +317,7 @@ private fun SummaryCard(summary: String) {
                     imageVector = Icons.Outlined.AutoAwesome,
                     contentDescription = null,
                     tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(18.dp)
                 )
                 Text(
                     text = stringResource(StringKeyDosha.GRAHA_ANALYSIS_SUMMARY),
@@ -477,7 +477,7 @@ private fun KeyInsightsCard(insights: List<String>) {
                     imageVector = Icons.Outlined.Lightbulb,
                     contentDescription = null,
                     tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyDosha.UI_KEY_INSIGHTS),
@@ -495,7 +495,7 @@ private fun KeyInsightsCard(insights: List<String>) {
                         imageVector = Icons.Default.ArrowRight,
                         contentDescription = null,
                         tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                     Text(
                         text = insight,
@@ -561,7 +561,7 @@ private fun RecommendationsCard(recommendations: List<String>) {
                     imageVector = Icons.Outlined.CheckCircle,
                     contentDescription = null,
                     tint = AppTheme.SuccessColor,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyDosha.UI_RECOMMENDATIONS),
@@ -725,7 +725,7 @@ private fun WarCardHeader(
                     imageVector = Icons.Outlined.CompareArrows,
                     contentDescription = null,
                     tint = intensityColor,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyDosha.GRAHA_VS),
@@ -1037,7 +1037,7 @@ private fun DashaEffectRow(
             imageVector = icon,
             contentDescription = null,
             tint = AppTheme.AccentPrimary,
-            modifier = Modifier.size(16.dp)
+            modifier = Modifier.size(14.dp)
         )
         Column {
             Text(
@@ -1154,7 +1154,7 @@ private fun RemedyCard(remedy: WarRemedy) {
                     imageVector = typeIcon,
                     contentDescription = null,
                     tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(18.dp)
                 )
             }
 
@@ -1195,7 +1195,7 @@ private fun RemedyCard(remedy: WarRemedy) {
                         imageVector = Icons.Outlined.Schedule,
                         contentDescription = null,
                         tint = AppTheme.TextMuted,
-                        modifier = Modifier.size(14.dp)
+                        modifier = Modifier.size(12.dp)
                     )
                     Text(
                         text = remedy.timing,

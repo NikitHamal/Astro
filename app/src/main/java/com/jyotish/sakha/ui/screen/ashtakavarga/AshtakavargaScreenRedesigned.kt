@@ -702,7 +702,7 @@ private fun PlanetCard(
                     contentDescription = null,
                     tint = AppTheme.TextMuted,
                     modifier = Modifier
-                        .size(24.dp)
+                        .size(18.dp)
                         .rotate(rotation)
                 )
             }

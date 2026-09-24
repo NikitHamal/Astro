@@ -417,7 +417,7 @@ private fun BadhakaInterpretationCard(analysis: BadhakaCalculator.BadhakaAnalysi
                     imageVector = Icons.Outlined.Psychology,
                     contentDescription = null,
                     tint = AppTheme.AccentTeal,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyDosha.UI_INTERPRETATION),
@@ -646,7 +646,7 @@ private fun ObstaclesSection(analysis: BadhakaCalculator.BadhakaAnalysis) {
                         imageVector = Icons.Outlined.Warning,
                         contentDescription = null,
                         tint = AppTheme.WarningColor,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = stringResource(StringKeyDosha.BADHAKA_AFFECTED_AREAS),
@@ -695,7 +695,7 @@ private fun ObstaclesSection(analysis: BadhakaCalculator.BadhakaAnalysis) {
                                 imageVector = Icons.Filled.Block,
                                 contentDescription = null,
                                 tint = AppTheme.WarningColor,
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(14.dp)
                             )
                             Text(
                                 text = obstacle.displayName,
@@ -829,7 +829,7 @@ private fun BadhakaDashaSection(analysis: BadhakaCalculator.BadhakaAnalysis) {
                             imageVector = Icons.Outlined.AccessTime,
                             contentDescription = null,
                             tint = AppTheme.AccentTeal,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = stringResource(StringKeyDosha.BADHAKA_CRITICAL_PERIODS),

@@ -21,8 +21,11 @@ import com.jyotish.sakha.R
 //   Cormorant     — reserved for the poetic register (a sign's one-line
 //                   character, a reveal, a quote). Never structural.
 //
-// Sizes are the ones the onboarding flow settled on: 28 hero, 22 card title,
-// 17 row title, 14 body, 12 label. Headings are SemiBold; body is Regular.
+// The whole ramp sits one step below a conventional Material scale: 24 hero,
+// 19 section, 15 card title, 14 row title, 13 body, 11 label. Headings are
+// SemiBold; body is Regular. The app is a reference tool before it is a
+// reading app — a screen is judged by how much of a chart it can hold at
+// once, and a scale that shouts costs two or three rows of that per card.
 // ============================================================================
 
 val CinzelDecorativeFamily = FontFamily(
@@ -62,22 +65,22 @@ val Typography = Typography(
     displayLarge = TextStyle(
         fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 34.sp,
-        lineHeight = 40.sp,
+        fontSize = 28.sp,
+        lineHeight = 34.sp,
         letterSpacing = (-0.4).sp
     ),
     displayMedium = TextStyle(
         fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 28.sp,
-        lineHeight = 34.sp,
+        fontSize = 24.sp,
+        lineHeight = 30.sp,
         letterSpacing = (-0.3).sp
     ),
     displaySmall = TextStyle(
         fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 24.sp,
-        lineHeight = 30.sp,
+        fontSize = 21.sp,
+        lineHeight = 27.sp,
         letterSpacing = (-0.2).sp
     ),
 
@@ -85,22 +88,22 @@ val Typography = Typography(
     headlineLarge = TextStyle(
         fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
+        fontSize = 19.sp,
+        lineHeight = 25.sp,
         letterSpacing = (-0.2).sp
     ),
     headlineMedium = TextStyle(
         fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = 20.sp,
-        lineHeight = 26.sp,
+        fontSize = 17.sp,
+        lineHeight = 23.sp,
         letterSpacing = 0.sp
     ),
     headlineSmall = TextStyle(
         fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = 17.sp,
-        lineHeight = 23.sp,
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
         letterSpacing = 0.sp
     ),
 
@@ -108,22 +111,22 @@ val Typography = Typography(
     titleLarge = TextStyle(
         fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 16.sp,
-        lineHeight = 22.sp,
+        fontSize = 14.sp,
+        lineHeight = 19.sp,
         letterSpacing = 0.sp
     ),
     titleMedium = TextStyle(
         fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = 15.sp,
-        lineHeight = 21.sp,
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
         letterSpacing = 0.sp
     ),
     titleSmall = TextStyle(
         fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = 13.sp,
-        lineHeight = 18.sp,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
         letterSpacing = 0.2.sp
     ),
 
@@ -131,22 +134,22 @@ val Typography = Typography(
     bodyLarge = TextStyle(
         fontFamily = PoppinsFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 15.sp,
-        lineHeight = 22.sp,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
         letterSpacing = 0.sp
     ),
     bodyMedium = TextStyle(
         fontFamily = PoppinsFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        lineHeight = 21.sp,
+        fontSize = 13.sp,
+        lineHeight = 19.sp,
         letterSpacing = 0.sp
     ),
     bodySmall = TextStyle(
         fontFamily = PoppinsFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
-        lineHeight = 19.sp,
+        fontSize = 12.sp,
+        lineHeight = 17.sp,
         letterSpacing = 0.sp
     ),
 
@@ -154,22 +157,22 @@ val Typography = Typography(
     labelLarge = TextStyle(
         fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
+        fontSize = 11.sp,
+        lineHeight = 15.sp,
         letterSpacing = 1.2.sp
     ),
     labelMedium = TextStyle(
         fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
+        fontSize = 11.sp,
+        lineHeight = 15.sp,
         letterSpacing = 1.0.sp
     ),
     labelSmall = TextStyle(
         fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
-        lineHeight = 15.sp,
+        fontSize = 10.sp,
+        lineHeight = 14.sp,
         letterSpacing = 1.0.sp
     )
 )
@@ -214,7 +217,7 @@ object JyotishTypeScale {
     /**
      * Small structural text that is not prose: a house number, a degree, a
      * count, a date fragment, the second line of a data row. Space Grotesk at
-     * 13 rather than Poppins, because these sit next to values and should read
+     * 12 rather than Poppins, because these sit next to values and should read
      * as part of the same apparatus.
      */
     val Meta: TextStyle = Typography.titleSmall
@@ -224,14 +227,14 @@ object JyotishTypeScale {
         fontFamily = CormorantGaramondFamily,
         fontWeight = FontWeight.Medium,
         fontStyle = FontStyle.Italic,
-        fontSize = 22.sp,
-        lineHeight = 30.sp
+        fontSize = 19.sp,
+        lineHeight = 26.sp
     )
     val SerifBody: TextStyle = TextStyle(
         fontFamily = CormorantGaramondFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 19.sp,
-        lineHeight = 27.sp
+        fontSize = 17.sp,
+        lineHeight = 24.sp
     )
 
     /**
@@ -257,8 +260,8 @@ object JyotishTypeScale {
     val StatusLabel: TextStyle = TextStyle(
         fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 13.sp,
-        lineHeight = 18.sp,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
         letterSpacing = 0.1.sp
     )
 
@@ -270,8 +273,8 @@ object JyotishTypeScale {
     val BadgeLabel: TextStyle = TextStyle(
         fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 15.sp,
-        lineHeight = 18.sp,
+        fontSize = 13.sp,
+        lineHeight = 16.sp,
         letterSpacing = (-0.2).sp
     )
 
@@ -283,15 +286,15 @@ object JyotishTypeScale {
     val Action: TextStyle = TextStyle(
         fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 15.sp,
-        lineHeight = 20.sp,
+        fontSize = 14.sp,
+        lineHeight = 18.sp,
         letterSpacing = 0.5.sp
     )
 
     // --- Emphasized -------------------------------------------------------
     // Material 3 Expressive pairs each type role with an emphasized cut for
     // the one string on a screen that has to be louder than its neighbours.
-    // Weight does the work, not size: a 28sp title next to a 28sp Bold title
+    // Weight does the work, not size: a 24sp title next to a 24sp Bold title
     // stays on the same baseline grid, where bumping the size would not.
 
     /** The hero title of a screen that has something to announce. */
@@ -306,8 +309,8 @@ object JyotishTypeScale {
     val DataValueEmphasized: TextStyle = TextStyle(
         fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 26.sp,
-        lineHeight = 30.sp,
+        fontSize = 22.sp,
+        lineHeight = 26.sp,
         letterSpacing = (-0.4).sp,
         fontFeatureSettings = "tnum"
     )

@@ -279,7 +279,7 @@ private fun YogasSummaryCard(
                         Icons.Outlined.AutoAwesome,
                         contentDescription = null,
                         tint = AppTheme.AccentGold,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(18.dp)
                     )
                 }
                 Spacer(modifier = Modifier.width(14.dp))
@@ -514,16 +514,10 @@ private fun CategoryHeader(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(8.dp)
-                .background(categoryColor, CircleShape)
-        )
-        Spacer(modifier = Modifier.width(10.dp))
         Text(
             text = category.getLocalizedName(language),
             style = JyotishTypeScale.RowTitle,
-            color = AppTheme.TextPrimary
+            color = categoryColor
         )
         Spacer(modifier = Modifier.width(8.dp))
         Surface(
@@ -595,7 +589,7 @@ private fun YogaCard(
                             imageVector = getCategoryIcon(yoga.category),
                             contentDescription = null,
                             tint = categoryColor,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                     }
 
@@ -616,7 +610,7 @@ private fun YogaCard(
                                     imageVector = Icons.Outlined.Star,
                                     contentDescription = stringResource(StringKey.YOGA_AUSPICIOUS),
                                     tint = AppTheme.SuccessColor,
-                                    modifier = Modifier.size(14.dp)
+                                    modifier = Modifier.size(12.dp)
                                 )
                             }
                         }
@@ -663,7 +657,7 @@ private fun YogaCard(
                     contentDescription = if (isExpanded) "Collapse" else "Expand",
                     tint = AppTheme.TextMuted,
                     modifier = Modifier
-                        .size(24.dp)
+                        .size(18.dp)
                         .rotate(rotation)
                 )
             }
@@ -799,7 +793,7 @@ private fun YogaCard(
                                     Icons.Outlined.TipsAndUpdates,
                                     contentDescription = null,
                                     tint = categoryColor,
-                                    modifier = Modifier.size(16.dp)
+                                    modifier = Modifier.size(14.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
@@ -906,7 +900,7 @@ private fun DetailedAnalysisSummary(result: Any, onViewDeepAnalysis: () -> Unit)
                     Icons.Outlined.AutoAwesome,
                     contentDescription = null,
                     tint = theme.AccentGold,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(14.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(

@@ -780,7 +780,7 @@ private fun SnapshotCard(
                     imageVector = icon,
                     contentDescription = null,
                     tint = colors.TextSecondary,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 HomeEyebrow(
@@ -841,7 +841,7 @@ private fun FeatureCategoryCard(
                     imageVector = icon,
                     contentDescription = null,
                     tint = accentColor,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(18.dp)
                 )
 
                 Spacer(modifier = Modifier.width(14.dp))
@@ -892,7 +892,7 @@ private fun FeatureCategoryCard(
                     },
                     tint = colors.TextSecondary,
                     modifier = Modifier
-                        .size(20.dp)
+                        .size(16.dp)
                         .graphicsLayer { rotationZ = rotation }
                 )
             }
@@ -967,7 +967,7 @@ private fun CompactFeatureCard(
                 imageVector = feature.icon,
                 contentDescription = null,
                 tint = colors.TextPrimary,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(16.dp)
             )
 
             Spacer(modifier = Modifier.width(12.dp))

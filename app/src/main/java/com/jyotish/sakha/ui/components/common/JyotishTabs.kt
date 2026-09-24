@@ -2,13 +2,13 @@ package com.jyotish.sakha.ui.components.common
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -41,9 +40,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -233,7 +237,7 @@ private fun JyotishTab(
                 imageVector = tab.icon,
                 contentDescription = null,
                 tint = content,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(14.dp)
             )
         }
         Text(
@@ -387,6 +391,13 @@ fun JyotishSlidingSegments(
  *
  * Height comes from [IntrinsicSize.Min] rather than a fixed dp: at the Nepali
  * font scale the labels are taller, and hard-coding a height would clip them.
+ *
+ * The indicator is *drawn*, not laid out. Measuring the track with a
+ * `BoxWithConstraints` to get a tab width would put a `SubcomposeLayout`
+ * underneath [IntrinsicSize.Min], and subcomposition cannot answer an
+ * intrinsic query — it throws instead, taking the screen down the moment the
+ * control scrolls into view. A `drawBehind` needs no measurement pass of its
+ * own: it already knows the track's width when it paints.
  */
 @Composable
 private fun SlidingTabs(
@@ -407,7 +418,14 @@ private fun SlidingTabs(
     val language = LocalLanguage.current
     val inset = JyotishTokens.SpaceXXS
 
-    Box(
+    val layoutDirection = LocalLayoutDirection.current
+    val indicatorStop by animateFloatAsState(
+        targetValue = selectedIndex.coerceIn(0, segments.lastIndex).toFloat(),
+        animationSpec = JyotishMotion.indicatorFractionSpec,
+        label = "tab-indicator"
+    )
+
+    Row(
         modifier = modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
@@ -421,75 +439,66 @@ private fun SlidingTabs(
                 }
             )
             .padding(inset)
+            .drawBehind {
+                val tabWidth = size.width / segments.size
+                val outline = indicatorShape.createOutline(
+                    Size(tabWidth, size.height),
+                    layoutDirection,
+                    this
+                )
+                translate(left = tabWidth * indicatorStop) {
+                    drawOutline(outline, color = indicatorColor)
+                }
+            }
     ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth().fillMaxHeight()) {
-            val tabWidth = maxWidth / segments.size
-            val indicatorOffset by animateDpAsState(
-                targetValue = tabWidth * selectedIndex.coerceIn(0, segments.lastIndex),
-                animationSpec = JyotishMotion.indicatorSpec,
-                label = "tab-indicator"
+        segments.forEachIndexed { index, segment ->
+            val selected = index == selectedIndex
+            val textColor by animateColorAsState(
+                targetValue = when {
+                    selected -> selectedLabelColor
+                    !segment.enabled -> disabledLabelColor
+                    else -> unselectedLabelColor
+                },
+                animationSpec = JyotishMotion.colorSpec,
+                label = "tab-label"
             )
-
             Box(
                 modifier = Modifier
-                    .offset(x = indicatorOffset)
-                    .width(tabWidth)
+                    .weight(1f)
                     .fillMaxHeight()
                     .clip(indicatorShape)
-                    .background(indicatorColor)
-            )
-
-            Row(modifier = Modifier.fillMaxWidth().fillMaxHeight()) {
-                segments.forEachIndexed { index, segment ->
-                    val selected = index == selectedIndex
-                    val textColor by animateColorAsState(
-                        targetValue = when {
-                            selected -> selectedLabelColor
-                            !segment.enabled -> disabledLabelColor
-                            else -> unselectedLabelColor
-                        },
-                        animationSpec = JyotishMotion.colorSpec,
-                        label = "tab-label"
+                    // No ripple. The indicator already travels to the segment
+                    // under the finger, and a ripple lighting up one segment
+                    // while the indicator is still leaving another puts two
+                    // highlights on a three-way control.
+                    .pressableCard(
+                        indication = null,
+                        onClick = { onTabSelected(index) }
                     )
-                    Box(
-                        modifier = Modifier
-                            .width(tabWidth)
-                            .fillMaxHeight()
-                            .clip(indicatorShape)
-                            // No ripple. The indicator already travels to the
-                            // segment under the finger, and a ripple lighting up
-                            // one segment while the indicator is still leaving
-                            // another puts two highlights on a three-way control.
-                            .pressableCard(
-                                indication = null,
-                                onClick = { onTabSelected(index) }
-                            )
-                            .padding(
-                                horizontal = JyotishTokens.SpaceXS,
-                                vertical = JyotishTokens.PillVerticalPadding
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceXXS)
-                        ) {
-                            Text(
-                                text = displayCaps(segment.title),
-                                style = JyotishTypeScale.Eyebrow.caps(),
-                                color = textColor,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            if (segment.icon != null) {
-                                Icon(
-                                    imageVector = segment.icon,
-                                    contentDescription = null,
-                                    tint = textColor,
-                                    modifier = Modifier.size(12.dp)
-                                )
-                            }
-                        }
+                    .padding(
+                        horizontal = JyotishTokens.SpaceXS,
+                        vertical = JyotishTokens.PillVerticalPadding
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceXXS)
+                ) {
+                    Text(
+                        text = displayCaps(segment.title),
+                        style = JyotishTypeScale.Eyebrow.caps(),
+                        color = textColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (segment.icon != null) {
+                        Icon(
+                            imageVector = segment.icon,
+                            contentDescription = null,
+                            tint = textColor,
+                            modifier = Modifier.size(JyotishTokens.IconTiny)
+                        )
                     }
                 }
             }

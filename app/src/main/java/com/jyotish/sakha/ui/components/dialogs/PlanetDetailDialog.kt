@@ -265,12 +265,6 @@ private fun SignificationsCard(planet: Planet) {
             Text(stringResource(StringKeyAnalysis.DIALOG_REPRESENTS), style = JyotishTypeScale.StatusLabel, color = DialogColors.TextSecondary)
             significations.represents.forEach { item ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(6.dp)
-                            .background(DialogColors.AccentGold, CircleShape)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
                     Text(text = item, style = JyotishTypeScale.Meta, color = DialogColors.TextPrimary)
                 }
             }
@@ -374,7 +368,7 @@ private fun PredictionsCard(
                             PredictionType.NEGATIVE -> DialogColors.AccentOrange
                             PredictionType.NEUTRAL -> DialogColors.AccentBlue
                         },
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {

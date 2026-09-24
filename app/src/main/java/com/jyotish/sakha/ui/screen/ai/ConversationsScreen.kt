@@ -82,7 +82,7 @@ fun ConversationsScreen(
                         Icon(
                             Icons.Filled.Add,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
                         Text(
@@ -179,7 +179,7 @@ private fun ConversationCard(
             Icon(
                 Icons.Outlined.ChatBubbleOutline,
                 contentDescription = null,
-                modifier = Modifier.size(22.dp),
+                modifier = Modifier.size(18.dp),
                 tint = AppTheme.TextMuted
             )
             Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
@@ -202,7 +202,7 @@ private fun ConversationCard(
                 Icon(
                     Icons.Outlined.Delete,
                     contentDescription = "Delete",
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(16.dp),
                     tint = AppTheme.TextMuted
                 )
             }

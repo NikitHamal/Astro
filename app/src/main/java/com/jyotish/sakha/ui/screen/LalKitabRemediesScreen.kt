@@ -96,7 +96,6 @@ import com.jyotish.sakha.ui.theme.JyotishTokens
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
-import com.jyotish.sakha.ui.components.common.KitMarker
 /**
  * Lal Kitab Remedies.
  *
@@ -289,8 +288,7 @@ private fun LalKitabOverview(analysis: LalKitabAnalysis, language: Language) {
             item(key = "afflictions_label") {
                 SectionLabel(
                     title = stringResource(StringKeyDosha.LAL_KITAB_SCREEN_PLANETARY_AFFLICTIONS),
-                    count = analysis.planetaryAfflictions.size,
-                    accent = AppTheme.WarningColor
+                    count = analysis.planetaryAfflictions.size
                 )
             }
             items(afflictions, key = { "affliction_${it.planet.name}_${it.house}" }) { affliction ->
@@ -302,8 +300,7 @@ private fun LalKitabOverview(analysis: LalKitabAnalysis, language: Language) {
             item(key = "remedies_label") {
                 SectionLabel(
                     title = stringResource(StringKeyDosha.LAL_KITAB_RECOMMENDED_REMEDIES),
-                    count = analysis.remedies.size,
-                    accent = AppTheme.SuccessColor
+                    count = analysis.remedies.size
                 )
             }
             items(remedies) { remedy ->
@@ -312,8 +309,7 @@ private fun LalKitabOverview(analysis: LalKitabAnalysis, language: Language) {
         }
         item(key = "general_label") {
             SectionLabel(
-                title = stringResource(StringKeyDosha.LAL_KITAB_GENERAL_PRINCIPLES),
-                accent = AppTheme.AccentGold
+                title = stringResource(StringKeyDosha.LAL_KITAB_GENERAL_PRINCIPLES)
             )
         }
         item(key = "general_body") {
@@ -377,7 +373,7 @@ private fun AfflictionCard(affliction: PlanetaryAffliction, language: Language) 
                     imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
                     contentDescription = null,
                     tint = AppTheme.TextMuted,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(18.dp)
                 )
             }
         )
@@ -478,8 +474,7 @@ private fun LalKitabKarmicDebts(analysis: LalKitabAnalysis, language: Language) 
             item(key = "debts_label") {
                 SectionLabel(
                     title = stringResource(StringKeyDosha.LAL_KITAB_SCREEN_KARMIC_DEBTS),
-                    count = analysis.karmicDebts.size,
-                    accent = AppTheme.AccentGold
+                    count = analysis.karmicDebts.size
                 )
             }
             items(analysis.karmicDebts, key = { "debt_${it.type.name}" }) { debt ->
@@ -552,7 +547,7 @@ private fun KarmicDebtCard(debt: KarmicDebt) {
                     imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
                     contentDescription = null,
                     tint = AppTheme.TextMuted,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(18.dp)
                 )
             }
         )
@@ -620,11 +615,6 @@ private fun DebtTypesReference() {
     KitCard {
         debtTypes.forEachIndexed { index, (name, description, color) ->
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                KitMarker(
-                    color = color,
-                    modifier = Modifier.padding(top = JyotishTokens.SpaceXS)
-                )
-                Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
                 // Previously this Column had no weight, so a long description
                 // overran the card edge instead of wrapping inside it.
                 Column(modifier = Modifier.weight(1f)) {
@@ -712,8 +702,7 @@ private fun LalKitabColorAndDirection(analysis: LalKitabAnalysis, language: Lang
         item(key = "color_label") {
             SectionLabel(
                 title = stringResource(StringKeyDosha.LAL_KITAB_COLOR_THERAPY),
-                count = analysis.colorRemedies.size,
-                accent = AppTheme.AccentPrimary
+                count = analysis.colorRemedies.size
             )
         }
         items(analysis.colorRemedies, key = { "color_${it.planet.name}" }) { remedy ->
@@ -722,8 +711,7 @@ private fun LalKitabColorAndDirection(analysis: LalKitabAnalysis, language: Lang
         item(key = "direction_label") {
             SectionLabel(
                 title = stringResource(StringKeyDosha.LAL_KITAB_DIRECTION_GUIDANCE),
-                count = analysis.directionRemedies.size,
-                accent = AppTheme.AccentTeal
+                count = analysis.directionRemedies.size
             )
         }
         items(analysis.directionRemedies, key = { "dir_${it.planet.name}" }) { remedy ->
@@ -737,7 +725,7 @@ private fun ColorRemedyCard(remedy: ColorRemedy, language: Language) {
     KitCard {
         KitCardHeader(
             title = remedy.planet.getLocalizedName(language),
-            badge = { KitIconBadge(icon = Icons.Outlined.Palette, color = planetColor, size = 40.dp) }
+            badge = { KitIconBadge(icon = Icons.Outlined.Palette, color = planetColor, size = 34.dp) }
         )
         // The two colour lists used to be side-by-side LazyRows, each confined
         // to half the card, so any name past the first was clipped off-screen.
@@ -807,7 +795,7 @@ private fun DirectionRemedyCard(remedy: DirectionRemedy, language: Language) {
                 KitIconBadge(
                     icon = Icons.Outlined.Explore,
                     color = AppTheme.AccentTeal,
-                    size = 40.dp
+                    size = 34.dp
                 )
             }
         )

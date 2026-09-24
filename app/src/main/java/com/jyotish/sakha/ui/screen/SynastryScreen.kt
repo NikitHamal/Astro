@@ -508,7 +508,7 @@ private fun SynTextAction(
             imageVector = icon,
             contentDescription = null,
             tint = tint,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(16.dp)
         )
         Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
         Text(
@@ -976,8 +976,7 @@ private fun LazyListScope.synOverlaySection(
             } else {
                 stringResource(StringKeyDosha.SYNASTRY_HOUSE_INFLUENCE)
             },
-            count = overlays.size,
-            accent = accent
+            count = overlays.size
         )
     }
 
@@ -1244,7 +1243,7 @@ private fun SynSheetRow(
                 imageVector = Icons.Outlined.CheckCircle,
                 contentDescription = null,
                 tint = accentColor,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(18.dp)
             )
         }
     }

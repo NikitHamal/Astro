@@ -375,7 +375,7 @@ private fun MainChartCard(
                         Icons.Default.Fullscreen,
                         contentDescription = stringResource(StringKey.ACC_FULLSCREEN),
                         tint = ChartDetailColors.TextMuted,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Surface(
@@ -549,7 +549,7 @@ private fun BirthDetailsCard(
                         Icons.Outlined.Info,
                         contentDescription = null,
                         tint = ChartDetailColors.AccentPurple,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
@@ -630,7 +630,7 @@ private fun BirthDataItem(
             imageVector = icon,
             contentDescription = label,
             tint = ChartDetailColors.TextMuted,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(16.dp)
         )
         Column {
             Text(
@@ -761,7 +761,7 @@ private fun ChartDetailsCard(
                     Icons.Outlined.Star,
                     contentDescription = null,
                     tint = ChartDetailColors.AccentTeal,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
@@ -886,7 +886,7 @@ private fun ClickablePlanetPositionRow(
                 Icons.Default.ChevronRight,
                 contentDescription = stringResource(StringKey.ACC_VIEW_DETAILS),
                 tint = ChartDetailColors.TextMuted,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(14.dp)
             )
         }
         Spacer(modifier = Modifier.height(2.dp))
@@ -937,7 +937,7 @@ private fun HouseCuspsCard(
                         Icons.Outlined.Home,
                         contentDescription = null,
                         tint = ChartDetailColors.AccentPurple,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
@@ -1059,7 +1059,7 @@ private fun AstronomicalDataCard(
                         Icons.Outlined.Info,
                         contentDescription = null,
                         tint = ChartDetailColors.AccentPurple,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(

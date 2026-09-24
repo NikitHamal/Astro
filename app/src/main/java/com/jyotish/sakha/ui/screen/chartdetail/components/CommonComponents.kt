@@ -230,7 +230,7 @@ fun ExpandableSectionCard(
                         icon,
                         contentDescription = null,
                         tint = iconTint,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
                     Text(
@@ -296,7 +296,7 @@ fun SectionCard(
                     icon,
                     contentDescription = null,
                     tint = iconTint,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
                 Column {
