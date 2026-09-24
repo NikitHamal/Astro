@@ -1,18 +1,14 @@
 package com.jyotish.sakha.ui.components.common
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -29,7 +25,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -41,25 +36,30 @@ import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.PositiveWash
-import com.jyotish.sakha.ui.theme.GridConverge
-import com.jyotish.sakha.ui.theme.GridLine
 import com.jyotish.sakha.ui.theme.NegativeWash
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.capsTracking
+import com.jyotish.sakha.ui.theme.displayCaps
 
 // ============================================================================
-// EDITORIAL GRAMMAR — design reference §§5, 8, 11
-// Eyebrow -> serif H2 -> body -> text-link CTA. Tint as highlighter, never as
-// text colour. Underlines are deliberate. Hover/press = full inversion.
-// App geometry: ~24px white cards floating over the perspective grid.
+// EDITORIAL GRAMMAR
+//
+// The reading rhythm a long analysis screen is set in:
+//
+//     eyebrow -> headline -> body -> text link
+//
+// Two rules do most of the work. Colour is a highlighter, never a text colour:
+// tint the wash behind a phrase rather than the phrase itself, so prose stays
+// at full contrast. And a press is a full inversion — ink and paper trade
+// places — which is the same move the primary button makes.
 // ============================================================================
 
 private fun caps(text: String, language: Language): String =
-    if (language == Language.NEPALI) text else text.uppercase()
+    displayCaps(text, language)
 
-/** Mono-caps eyebrow: Akkurat-Mono 12/16 role (DESIGN.md §4.2). */
+/** Tracked caps eyebrow. Sits above a headline, never beside one. */
 @Composable
 fun EyebrowLabel(
     text: String,
@@ -77,9 +77,14 @@ fun EyebrowLabel(
     )
 }
 
-/** Serif statement headline with tight leading (40/40, 30/34). Ends with full stop. */
+/**
+ * Statement headline: the one line on a screen allowed to be large.
+ *
+ * Set in Space Grotesk, not a serif — the name is historical. Cormorant is
+ * reserved for [JyotishTypeScale.Voice], and a heading is structure.
+ */
 @Composable
-fun SerifHeadline(
+fun StatementHeadline(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = AppTheme.TextPrimary
@@ -87,12 +92,13 @@ fun SerifHeadline(
     Text(
         text = text,
         modifier = modifier,
-        style = MaterialTheme.typography.displaySmall.copy(fontFamily = CormorantGaramondFamily),
+        style = MaterialTheme.typography.displaySmall.copy(fontFamily = SpaceGroteskFamily),
         color = color
     )
 }
 
-/** Text-link CTA with `>` — not a button (DESIGN.md §11.17). */
+/** A tracked caps text link. Deliberately not a button: secondary routes
+ *  through the page, primary actions through JyotishButton. */
 @Composable
 fun TextLinkCta(
     text: String,
@@ -123,10 +129,10 @@ fun SectionHeader(
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(NeoVedicTokens.SpaceXS)
+        verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceXS)
     ) {
         EyebrowLabel(text = eyebrow)
-        SerifHeadline(text = headline)
+        StatementHeadline(text = headline)
         if (!body.isNullOrBlank()) {
             Text(
                 text = body,
@@ -141,7 +147,7 @@ fun SectionHeader(
 }
 
 /**
- * App card: white ~24px surface floating over the grid (DESIGN.md §8.1).
+ * App card: white ~24px surface floating over the grid.
  * Light: white fill, no visible border. Dark: dark fill + hairline.
  */
 @Composable
@@ -151,7 +157,7 @@ fun AppCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val colors = AppTheme.current
-    val shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+    val shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
     val cardModifier = modifier.fillMaxWidth().then(
         if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
     )
@@ -159,19 +165,19 @@ fun AppCard(
         modifier = cardModifier,
         shape = shape,
         color = if (colors.isDark) colors.CardBackground else Color.White,
-        tonalElevation = NeoVedicTokens.CardElevation,
-        shadowElevation = NeoVedicTokens.CardElevation,
+        tonalElevation = JyotishTokens.CardElevation,
+        shadowElevation = JyotishTokens.CardElevation,
         border = if (colors.isDark) {
-            androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, colors.BorderColor)
+            androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, colors.BorderColor)
         } else null
     ) {
-        Column(modifier = Modifier.padding(NeoVedicTokens.ScreenPadding)) {
+        Column(modifier = Modifier.padding(JyotishTokens.ScreenPadding)) {
             content()
         }
     }
 }
 
-/** Black header-bar card: 335px outlined card with ink header (DESIGN.md §5.3). */
+/** Black header-bar card: 335px outlined card with ink header. */
 @Composable
 fun HeaderCard(
     header: String,
@@ -181,9 +187,9 @@ fun HeaderCard(
     val language = LocalLanguage.current
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
         color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column {
             Box(
@@ -194,11 +200,11 @@ fun HeaderCard(
             ) {
                 Text(
                     text = caps(header, language),
-                    style = MaterialTheme.typography.headlineSmall.copy(fontFamily = CormorantGaramondFamily),
+                    style = MaterialTheme.typography.headlineSmall.copy(fontFamily = SpaceGroteskFamily),
                     color = AppTheme.ButtonText
                 )
             }
-            Column(modifier = Modifier.padding(NeoVedicTokens.ScreenPadding)) {
+            Column(modifier = Modifier.padding(JyotishTokens.ScreenPadding)) {
                 content()
             }
         }
@@ -206,7 +212,7 @@ fun HeaderCard(
 }
 
 /**
- * Analysis block: PLANET · SIGN + DEGREE · HOUSE + prose (DESIGN.md §5.8).
+ * Analysis block: PLANET · SIGN + DEGREE · HOUSE + prose.
  * Coordinates to arcseconds (19°12'33") as a precision signal.
  */
 @Composable
@@ -223,7 +229,7 @@ fun PlacementAnalysisBlock(
         modifier = modifier
             .fillMaxWidth()
             .background(if (highlighted) PositiveWash else Color.Transparent)
-            .padding(vertical = NeoVedicTokens.SpaceSM),
+            .padding(vertical = JyotishTokens.SpaceSM),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(
@@ -251,7 +257,7 @@ fun PlacementAnalysisBlock(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(NeoVedicTokens.HairlineWidth)
+                .height(JyotishTokens.HairlineWidth)
                 .background(AppTheme.DividerColor)
         )
     }
@@ -259,7 +265,7 @@ fun PlacementAnalysisBlock(
 
 /**
  * Big Three identity unit: Sun, Moon and Ascendant as three labelled columns
- * (DESIGN.md §8.1).
+ *.
  *
  * This used to render the astronomical glyphs inline. Poppins carries none of
  * them, so Android fell back per-glyph and the ascendant arrow in particular
@@ -310,24 +316,24 @@ private fun BigThreeItem(
             text = caps(label, language),
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = NeoVedicFontSizes.S12,
-            lineHeight = NeoVedicFontSizes.S16,
-            letterSpacing = if (language == Language.NEPALI) 0.sp else 1.2.sp,
+            fontSize = JyotishFontSizes.S12,
+            lineHeight = JyotishFontSizes.S16,
+            letterSpacing = capsTracking(1.2.sp),
             color = AppTheme.TextSecondary
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = value,
-            fontFamily = CormorantGaramondFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = NeoVedicFontSizes.S20,
-            lineHeight = NeoVedicFontSizes.S24,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = JyotishFontSizes.S20,
+            lineHeight = JyotishFontSizes.S24,
             color = AppTheme.TextPrimary
         )
     }
 }
 
-/** Do / Don't two-column grid in serif with mono-caps labels (DESIGN.md §8.1). */
+/** Do / Don't two-column grid in serif with mono-caps labels. */
 @Composable
 fun DoDontGrid(
     doItems: List<String>,
@@ -337,7 +343,7 @@ fun DoDontGrid(
     val language = LocalLanguage.current
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(NeoVedicTokens.SpaceMD)
+        horizontalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceMD)
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
@@ -363,7 +369,7 @@ fun DoDontGrid(
 }
 
 /**
- * Sentence-from-rows explainer (DESIGN.md §8.1): stacked rows of
+ * Sentence-from-rows explainer: stacked rows of
  * serif phrase + mono-caps referent reading top-to-bottom as one sentence.
  */
 @Composable
@@ -377,7 +383,7 @@ fun SentenceRows(
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = phrase,
-                    style = MaterialTheme.typography.headlineSmall.copy(fontFamily = CormorantGaramondFamily),
+                    style = MaterialTheme.typography.headlineSmall.copy(fontFamily = SpaceGroteskFamily),
                     color = AppTheme.TextPrimary
                 )
                 Text(
@@ -390,7 +396,7 @@ fun SentenceRows(
     }
 }
 
-/** Numbered section index: `01 WHAT IS ASTROLOGY` (DESIGN.md §4.7c). */
+/** Numbered section index: `01 WHAT IS ASTROLOGY`. */
 @Composable
 fun NumberedIndex(
     items: List<String>,
@@ -424,7 +430,7 @@ fun NumberedIndex(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(NeoVedicTokens.HairlineWidth)
+                    .height(JyotishTokens.HairlineWidth)
                     .background(AppTheme.DividerColor)
             )
         }
@@ -432,8 +438,8 @@ fun NumberedIndex(
 }
 
 /**
- * Sentence form field: dashed underline instead of a box (DESIGN.md §5.6).
- * Errors turn the dashed underline red — no red box (DESIGN.md §5.11).
+ * Sentence form field: dashed underline instead of a box.
+ * Errors turn the dashed underline red — no red box.
  */
 @Composable
 fun SentenceField(
@@ -474,7 +480,7 @@ fun SentenceField(
     )
 }
 
-/** Positive/negative highlight washes behind text (DESIGN.md §4.1). */
+/** Positive/negative highlight washes behind text. */
 @Composable
 fun WashHighlight(
     text: String,
@@ -489,47 +495,7 @@ fun WashHighlight(
     )
 }
 
-/**
- * Fixed perspective-grid background: vertical rules at 36px intervals +
- * converging horizontals, drawn once behind content (DESIGN.md §4.6).
- * Reads as space, not paper. Zero layout cost.
- */
-@Composable
-fun PerspectiveGridBackground(
-    modifier: Modifier = Modifier,
-    content: @Composable BoxScope.() -> Unit
-) {
-    Box(modifier = modifier.fillMaxSize()) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val step = 36.dp.toPx()
-            var x = 0f
-            while (x <= size.width) {
-                drawLine(
-                    color = GridLine,
-                    start = Offset(x, 0f),
-                    end = Offset(x, size.height),
-                    strokeWidth = 1f
-                )
-                x += step
-            }
-            // Converging horizontals toward two vanishing points
-            val rows = 14
-            for (i in 0..rows) {
-                val t = i / rows.toFloat()
-                val y = size.height * t * t
-                drawLine(
-                    color = if (i % 4 == 0) GridConverge else GridLine,
-                    start = Offset(0f, y),
-                    end = Offset(size.width, y),
-                    strokeWidth = 1f
-                )
-            }
-        }
-        content()
-    }
-}
-
-/** Hairline definition-list row: mono label + value separated by hairlines (§6.4). */
+/** Hairline definition-list row: mono label + value separated by hairlines. */
 @Composable
 fun SpecRow(
     label: String,
@@ -564,13 +530,13 @@ fun SpecRow(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(NeoVedicTokens.HairlineWidth)
+                .height(JyotishTokens.HairlineWidth)
                 .background(AppTheme.DividerColor)
         )
     }
 }
 
-/** Compatibility row: glyph + mono label + `Sign — Sign >` + hairline (§8.2). */
+/** Compatibility row: glyph + mono label + `Sign — Sign >` + hairline. */
 @Composable
 fun CompatRow(
     glyph: String,
@@ -601,13 +567,13 @@ fun CompatRow(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(NeoVedicTokens.HairlineWidth)
+                .height(JyotishTokens.HairlineWidth)
                 .background(AppTheme.DividerColor)
         )
     }
 }
 
-/** Square mono button with full inversion (DESIGN.md §5.2). Radius 0–3px, no pills. */
+/** Square mono button with full inversion. Radius 0–3px, no pills. */
 @Composable
 fun SquareButton(
     text: String,
@@ -621,7 +587,7 @@ fun SquareButton(
     val fg = if (dark) AppTheme.ButtonText else AppTheme.TextPrimary
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
         color = if (enabled) bg else bg.copy(alpha = 0.5f),
         border = androidx.compose.foundation.BorderStroke(Dp.Hairline, AppTheme.BorderColor)
     ) {
@@ -658,9 +624,9 @@ fun SquareChip(
     }
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius),
         color = bg,
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Text(
             text = caps(text, language),

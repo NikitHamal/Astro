@@ -67,17 +67,17 @@ import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlinx.coroutines.Dispatchers
@@ -213,7 +213,7 @@ fun AshtottariDashaScreen(
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyDosha.ASHTOTTARI_TITLE),
                 subtitle = chart.birthData.name,
                 onBack = onBack
@@ -231,7 +231,7 @@ fun AshtottariDashaScreen(
                     modifier = Modifier.padding(top = ScreenSpacing.SectionGap)
                 )
 
-                result == null -> NeoVedicEmptyState(
+                result == null -> JyotishEmptyState(
                     title = stringResource(StringKeyUIExtra.ASH_ERROR),
                     subtitle = outcome?.exceptionOrNull()?.message
                         ?: stringResource(StringKeyUICommon.NO_DATA),
@@ -239,13 +239,13 @@ fun AshtottariDashaScreen(
                 )
 
                 else -> {
-                    ModernPillTabRow(
+                    JyotishTabRow(
                         tabs = tabs,
                         selectedIndex = selectedTab,
                         onTabSelected = { selectedTab = it },
                         modifier = Modifier.padding(
-                            horizontal = NeoVedicTokens.ScreenPadding,
-                            vertical = NeoVedicTokens.SpaceXS
+                            horizontal = JyotishTokens.ScreenPadding,
+                            vertical = JyotishTokens.SpaceXS
                         )
                     )
                     // A shared scroll position carries an offset from the long
@@ -334,7 +334,7 @@ private fun LabelValueRow(
             text = label,
             modifier = Modifier.weight(1f),
             fontFamily = PoppinsFontFamily,
-            fontSize = NeoVedicFontSizes.S13,
+            fontSize = JyotishFontSizes.S13,
             color = AppTheme.TextMuted
         )
         Text(
@@ -342,7 +342,7 @@ private fun LabelValueRow(
             modifier = Modifier.weight(1f, fill = false),
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = NeoVedicFontSizes.S14,
+            fontSize = JyotishFontSizes.S14,
             color = valueColor,
             textAlign = TextAlign.End
         )
@@ -374,11 +374,11 @@ private fun ThemeChip(text: String) {
     Text(
         text = text,
         modifier = Modifier
-            .clip(RoundedCornerShape(NeoVedicTokens.ChipCornerRadius))
+            .clip(RoundedCornerShape(JyotishTokens.ChipCornerRadius))
             .background(AppTheme.ChipBackground)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         fontFamily = PoppinsFontFamily,
-        fontSize = NeoVedicFontSizes.S13,
+        fontSize = JyotishFontSizes.S13,
         color = AppTheme.TextSecondary
     )
 }
@@ -720,7 +720,7 @@ private fun AntardashaRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius))
+            .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
             .background(if (isCurrent) AppTheme.ChipBackground else Color.Transparent)
             .padding(
                 horizontal = if (isCurrent) 10.dp else 0.dp,
@@ -736,7 +736,7 @@ private fun AntardashaRow(
         Text(
             text = dateRange(antardasha.startDate, antardasha.endDate),
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S12,
+            fontSize = JyotishFontSizes.S12,
             color = AppTheme.TextSubtle
         )
         if (isCurrent) {

@@ -15,7 +15,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,13 +49,13 @@ import com.jyotish.sakha.ephemeris.PushkaraBhagaResult
 import com.jyotish.sakha.ephemeris.AssessmentLevel
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.TabItem
-import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.style.TextOverflow
@@ -110,7 +110,7 @@ fun MrityuBhagaScreen(
 
     Scaffold(
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyDosha.MRITYU_BHAGA_SCREEN_TITLE),
                 subtitle = stringResource(StringKeyDosha.MRITYU_BHAGA_SCREEN_SUBTITLE),
                 onBack = onBack,
@@ -187,7 +187,7 @@ private fun ErrorContent(paddingValues: PaddingValues, message: String) {
             .padding(paddingValues),
         contentAlignment = Alignment.Center
     ) {
-        NeoVedicEmptyState(
+        JyotishEmptyState(
             title = stringResource(StringKeyDosha.MRITYU_BHAGA_SCREEN_TITLE),
             subtitle = message,
             icon = Icons.Outlined.ErrorOutline
@@ -212,11 +212,11 @@ private fun MrityuBhagaTabSelector(
         )
     }
 
-    ModernPillTabRow(
+    JyotishTabRow(
         tabs = tabItems,
         selectedIndex = selectedTab,
         onTabSelected = onTabSelected,
-        modifier = Modifier.padding(horizontal = NeoVedicTokens.ScreenPadding, vertical = NeoVedicTokens.SpaceXS)
+        modifier = Modifier.padding(horizontal = JyotishTokens.ScreenPadding, vertical = JyotishTokens.SpaceXS)
     )
 }
 
@@ -280,8 +280,8 @@ private fun OverviewTab(analysis: SensitiveDegreesAnalysis, language: Language) 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.SuccessColor.copy(alpha = 0.1f),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-                border = BorderStroke(NeoVedicTokens.ThinBorderWidth, AppTheme.SuccessColor.copy(alpha = 0.2f))
+                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+                border = BorderStroke(JyotishTokens.ThinBorderWidth, AppTheme.SuccessColor.copy(alpha = 0.2f))
             ) {
                 Row(
                     modifier = Modifier.padding(20.dp),
@@ -300,12 +300,12 @@ private fun OverviewTab(analysis: SensitiveDegreesAnalysis, language: Language) 
                             fontFamily = CinzelDecorativeFamily,
                             fontWeight = FontWeight.SemiBold,
                             color = AppTheme.TextPrimary,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16
                         )
                         Text(
                             stringResource(StringKeyDosha.MRITYU_BHAGA_NO_CRITICAL),
                             fontFamily = PoppinsFontFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                             color = AppTheme.TextMuted
                         )
                     }
@@ -350,8 +350,8 @@ private fun OverallAssessmentCard(analysis: SensitiveDegreesAnalysis) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, iconColor.copy(alpha = 0.3f))
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, iconColor.copy(alpha = 0.3f))
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -367,7 +367,7 @@ private fun OverallAssessmentCard(analysis: SensitiveDegreesAnalysis) {
                         stringResource(StringKeyDosha.MRITYU_BHAGA_OVERALL_ASSESSMENT),
                         fontFamily = CinzelDecorativeFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
                         color = AppTheme.TextPrimary
                     )
                     Text(
@@ -379,7 +379,7 @@ private fun OverallAssessmentCard(analysis: SensitiveDegreesAnalysis) {
                             AssessmentLevel.HIGHLY_AUSPICIOUS -> stringResource(StringKeyDosha.MRITYU_BHAGA_LEVEL_HIGHLY_AUSPICIOUS)
                         },
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                         color = iconColor,
                         fontWeight = FontWeight.Medium
                     )
@@ -391,7 +391,7 @@ private fun OverallAssessmentCard(analysis: SensitiveDegreesAnalysis) {
             Text(
                 assessment.summary,
                 fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                 color = AppTheme.TextSecondary,
                 lineHeight = 20.sp
             )
@@ -423,14 +423,14 @@ private fun StatItem(label: String, value: String, color: Color) {
         Text(
             value,
             fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S24,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
             fontWeight = FontWeight.Bold,
             color = color
         )
         Text(
             label,
             fontFamily = PoppinsFontFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
             color = AppTheme.TextMuted
         )
     }
@@ -455,7 +455,7 @@ private fun SectionHeader(title: String, icon: androidx.compose.ui.graphics.vect
             title,
             fontFamily = CinzelDecorativeFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
             color = AppTheme.TextPrimary
         )
     }
@@ -479,8 +479,8 @@ private fun MrityuBhagaPlanetCard(result: MrityuBhagaResult, language: Language)
             .animateContentSize()
             .clickable { expanded = !expanded },
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -500,7 +500,7 @@ private fun MrityuBhagaPlanetCard(result: MrityuBhagaResult, language: Language)
                             result.planet.displayName.take(2),
                             fontFamily = CinzelDecorativeFamily,
                             fontWeight = FontWeight.Bold,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                             color = AppTheme.getPlanetColor(result.planet)
                         )
                     }
@@ -517,7 +517,7 @@ private fun MrityuBhagaPlanetCard(result: MrityuBhagaResult, language: Language)
                         Text(
                             "${result.sign.getLocalizedName(language)} ${String.format("%.1f", result.actualDegree)}\u00B0",
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                             color = AppTheme.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -528,13 +528,13 @@ private fun MrityuBhagaPlanetCard(result: MrityuBhagaResult, language: Language)
                 // Severity Badge
                 Surface(
                     color = severityColor.copy(alpha = 0.2f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)
                 ) {
                     Text(
                         result.severity.getLocalizedName(language),
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                         fontWeight = FontWeight.Medium,
                         color = severityColor,
                         maxLines = 1,
@@ -551,13 +551,13 @@ private fun MrityuBhagaPlanetCard(result: MrityuBhagaResult, language: Language)
             ) {
                 Text(stringResource(StringKeyDosha.MRITYU_BHAGA_SENSITIVE_DEGREE), modifier = Modifier.weight(1f, fill = false),
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextMuted
                 )
                 Text(
                     "${String.format("%.1f", result.mrityuBhagaDegree)}\u00B0",
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     fontWeight = FontWeight.Medium,
                     color = AppTheme.TextPrimary
                 )
@@ -568,13 +568,13 @@ private fun MrityuBhagaPlanetCard(result: MrityuBhagaResult, language: Language)
             ) {
                 Text(stringResource(StringKeyDosha.MRITYU_BHAGA_ORB), modifier = Modifier.weight(1f, fill = false),
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextMuted
                 )
                 Text(
                     "${String.format("%.2f", result.distanceFromMrityuBhaga)}\u00B0",
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     fontWeight = FontWeight.Medium,
                     color = severityColor
                 )
@@ -591,7 +591,7 @@ private fun MrityuBhagaPlanetCard(result: MrityuBhagaResult, language: Language)
                             stringResource(StringKeyDosha.EFFECTS_LABEL),
                             fontFamily = CinzelDecorativeFamily,
                             fontWeight = FontWeight.Medium,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                             color = AppTheme.TextPrimary
                         )
                         Spacer(modifier = Modifier.height(8.dp))
@@ -600,12 +600,12 @@ private fun MrityuBhagaPlanetCard(result: MrityuBhagaResult, language: Language)
                                 modifier = Modifier.padding(vertical = 2.dp),
                                 verticalAlignment = Alignment.Top
                             ) {
-                                Text("\u2022", color = AppTheme.TextMuted, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12)
+                                Text("\u2022", color = AppTheme.TextMuted, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12)
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     effect,
                                     fontFamily = PoppinsFontFamily,
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                                     color = AppTheme.TextSecondary,
                                     lineHeight = 18.sp
                                 )
@@ -619,7 +619,7 @@ private fun MrityuBhagaPlanetCard(result: MrityuBhagaResult, language: Language)
                             stringResource(StringKeyDosha.MRITYU_BHAGA_LIFE_AREAS),
                             fontFamily = CinzelDecorativeFamily,
                             fontWeight = FontWeight.Medium,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                             color = AppTheme.TextPrimary
                         )
                         Spacer(modifier = Modifier.height(8.dp))
@@ -627,13 +627,13 @@ private fun MrityuBhagaPlanetCard(result: MrityuBhagaResult, language: Language)
                             items(result.vulnerabilityAreas) { area ->
                                 Surface(
                                     color = AppTheme.ChipBackground,
-                                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+                                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)
                                 ) {
                                     Text(
                                         area,
                                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                                         fontFamily = PoppinsFontFamily,
-                                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                                         color = AppTheme.TextSecondary,
                                         maxLines = 1,
                                         softWrap = false
@@ -672,8 +672,8 @@ private fun GandantaPlanetCard(result: GandantaResult, language: Language) {
             .animateContentSize()
             .clickable { expanded = !expanded },
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -709,7 +709,7 @@ private fun GandantaPlanetCard(result: GandantaResult, language: Language) {
                         Text(
                             gandantaTypeName,
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                             color = severityColor,
                             fontWeight = FontWeight.Medium,
                             maxLines = 2,
@@ -720,13 +720,13 @@ private fun GandantaPlanetCard(result: GandantaResult, language: Language) {
 
                 Surface(
                     color = severityColor.copy(alpha = 0.2f),
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)
                 ) {
                     Text(
                         result.severity.getLocalizedName(language),
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                         fontWeight = FontWeight.Medium,
                         color = severityColor,
                         maxLines = 1,
@@ -739,13 +739,13 @@ private fun GandantaPlanetCard(result: GandantaResult, language: Language) {
             Text(
                 stringResource(StringKeyDosha.MRITYU_BHAGA_JUNCTION_DESC, result.waterSign.getLocalizedName(language), result.fireSign.getLocalizedName(language)),
                 fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                 color = AppTheme.TextMuted
             )
             Text(
                 stringResource(StringKeyDosha.MRITYU_BHAGA_DISTANCE_JUNCTION, String.format("%.2f", result.distanceFromJunction) + "\u00B0"),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                 color = severityColor
             )
 
@@ -759,7 +759,7 @@ private fun GandantaPlanetCard(result: GandantaResult, language: Language) {
                             stringResource(StringKeyDosha.EFFECTS_LABEL),
                             fontFamily = CinzelDecorativeFamily,
                             fontWeight = FontWeight.Medium,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                             color = AppTheme.TextPrimary
                         )
                         Spacer(modifier = Modifier.height(8.dp))
@@ -768,12 +768,12 @@ private fun GandantaPlanetCard(result: GandantaResult, language: Language) {
                                 modifier = Modifier.padding(vertical = 2.dp),
                                 verticalAlignment = Alignment.Top
                             ) {
-                                Text("\u2022", color = AppTheme.TextMuted, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12)
+                                Text("\u2022", color = AppTheme.TextMuted, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12)
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     effect,
                                     fontFamily = PoppinsFontFamily,
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                                     color = AppTheme.TextSecondary,
                                     lineHeight = 18.sp
                                 )
@@ -791,8 +791,8 @@ private fun PushkaraNavamsaCard(result: PushkaraNavamsaResult, language: Languag
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.SuccessColor.copy(alpha = 0.08f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.ThinBorderWidth, AppTheme.SuccessColor.copy(alpha = 0.2f))
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.ThinBorderWidth, AppTheme.SuccessColor.copy(alpha = 0.2f))
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -815,7 +815,7 @@ private fun PushkaraNavamsaCard(result: PushkaraNavamsaResult, language: Languag
                 Text(
                     "${result.sign.getLocalizedName(language)} ${String.format("%.1f", result.degree)}\u00B0",
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextMuted
                 )
                 if (result.benefits.isNotEmpty()) {
@@ -823,7 +823,7 @@ private fun PushkaraNavamsaCard(result: PushkaraNavamsaResult, language: Languag
                     Text(
                         result.benefits.first(),
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                         color = AppTheme.SuccessColor
                     )
                 }
@@ -837,8 +837,8 @@ private fun PushkaraBhagaCard(result: PushkaraBhagaResult, language: Language) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.AccentGold.copy(alpha = 0.08f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.ThinBorderWidth, AppTheme.AccentGold.copy(alpha = 0.2f))
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.ThinBorderWidth, AppTheme.AccentGold.copy(alpha = 0.2f))
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -861,7 +861,7 @@ private fun PushkaraBhagaCard(result: PushkaraBhagaResult, language: Language) {
                 Text(
                     StringResources.get(StringKeyFinder.LABEL_NOURISHING_DEGREE, language, String.format("%.1f", result.pushkaraBhagaDegree), String.format("%.2f", result.distance)),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextMuted
                 )
             }
@@ -879,7 +879,7 @@ private fun SignDegreesTab(analysis: SensitiveDegreesAnalysis, language: Languag
             stringResource(StringKeyDosha.MRITYU_BHAGA_ALL_SIGNS),
             fontFamily = CinzelDecorativeFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
             color = AppTheme.TextPrimary,
             modifier = Modifier.padding(bottom = 8.dp)
         )
@@ -891,8 +891,8 @@ private fun SignDegreesTab(analysis: SensitiveDegreesAnalysis, language: Languag
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardBackground,
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-                border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+                border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -907,7 +907,7 @@ private fun SignDegreesTab(analysis: SensitiveDegreesAnalysis, language: Languag
                                 planet.displayName.take(2),
                                 fontFamily = CinzelDecorativeFamily,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                                 color = AppTheme.getPlanetColor(planet)
                             )
                         }
@@ -932,21 +932,21 @@ private fun SignDegreesTab(analysis: SensitiveDegreesAnalysis, language: Languag
                         ) {
                             Text(result.sign.getLocalizedName(language), modifier = Modifier.weight(1f, fill = false),
                                 fontFamily = PoppinsFontFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                                 color = if (isInMrityu) AppTheme.WarningColor else AppTheme.TextSecondary
                             )
                             Row {
                                 Text(
                                     StringResources.get(StringKeyFinder.LABEL_MB_DEGREE, language, String.format("%.0f", result.mrityuBhagaDegree)),
                                     fontFamily = SpaceGroteskFamily,
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                                     color = AppTheme.TextMuted
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Text(
                                     StringResources.get(StringKeyFinder.LABEL_ACTUAL_DEGREE, language, String.format("%.1f", result.actualDegree)),
                                     fontFamily = SpaceGroteskFamily,
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                                     color = if (isInMrityu) AppTheme.WarningColor else AppTheme.TextSecondary,
                                     fontWeight = if (isInMrityu) FontWeight.Medium else FontWeight.Normal
                                 )
@@ -969,8 +969,8 @@ private fun RemediesTab(analysis: SensitiveDegreesAnalysis, language: Language) 
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-            border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+            border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -985,7 +985,7 @@ private fun RemediesTab(analysis: SensitiveDegreesAnalysis, language: Language) 
                         stringResource(StringKeyDosha.SCREEN_RECOMMENDATIONS),
                         fontFamily = CinzelDecorativeFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                         color = AppTheme.TextPrimary
                     )
                 }
@@ -1007,7 +1007,7 @@ private fun RemediesTab(analysis: SensitiveDegreesAnalysis, language: Language) 
                         Text(
                             recommendation,
                             fontFamily = PoppinsFontFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                             color = AppTheme.TextSecondary,
                             lineHeight = 20.sp
                         )
@@ -1024,7 +1024,7 @@ private fun RemediesTab(analysis: SensitiveDegreesAnalysis, language: Language) 
                 stringResource(StringKeyFinder.LABEL_PLANET_SPEC_REM),
                 fontFamily = CinzelDecorativeFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                 color = AppTheme.TextPrimary,
                 modifier = Modifier.padding(top = 8.dp)
             )
@@ -1034,8 +1034,8 @@ private fun RemediesTab(analysis: SensitiveDegreesAnalysis, language: Language) 
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         color = AppTheme.CardBackground,
-                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-                        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+                        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1050,7 +1050,7 @@ private fun RemediesTab(analysis: SensitiveDegreesAnalysis, language: Language) 
                                         result.planet.displayName.take(2),
                                         fontFamily = CinzelDecorativeFamily,
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                                         color = AppTheme.getPlanetColor(result.planet)
                                     )
                                 }
@@ -1070,12 +1070,12 @@ private fun RemediesTab(analysis: SensitiveDegreesAnalysis, language: Language) 
                                     modifier = Modifier.padding(vertical = 3.dp),
                                     verticalAlignment = Alignment.Top
                                 ) {
-                                    Text("\u2022", color = AppTheme.AccentPrimary, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14)
+                                    Text("\u2022", color = AppTheme.AccentPrimary, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14)
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
                                         remedy,
                                         fontFamily = PoppinsFontFamily,
-                                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                                         color = AppTheme.TextSecondary,
                                         lineHeight = 18.sp
                                     )
@@ -1095,7 +1095,7 @@ private fun RemediesTab(analysis: SensitiveDegreesAnalysis, language: Language) 
                 stringResource(StringKeyFinder.LABEL_GAND_REM),
                 fontFamily = CinzelDecorativeFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                 color = AppTheme.TextPrimary,
                 modifier = Modifier.padding(top = 8.dp)
             )
@@ -1105,8 +1105,8 @@ private fun RemediesTab(analysis: SensitiveDegreesAnalysis, language: Language) 
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         color = AppTheme.CardBackground,
-                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-                        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+                        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1131,12 +1131,12 @@ private fun RemediesTab(analysis: SensitiveDegreesAnalysis, language: Language) 
                                     modifier = Modifier.padding(vertical = 3.dp),
                                     verticalAlignment = Alignment.Top
                                 ) {
-                                    Text("\u2022", color = AppTheme.AccentTeal, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14)
+                                    Text("\u2022", color = AppTheme.AccentTeal, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14)
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
                                         remedy,
                                         fontFamily = PoppinsFontFamily,
-                                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                                         color = AppTheme.TextSecondary,
                                         lineHeight = 18.sp
                                     )
@@ -1152,8 +1152,8 @@ private fun RemediesTab(analysis: SensitiveDegreesAnalysis, language: Language) 
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = AppTheme.InfoColor.copy(alpha = 0.08f),
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-            border = BorderStroke(NeoVedicTokens.ThinBorderWidth, AppTheme.InfoColor.copy(alpha = 0.2f))
+            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+            border = BorderStroke(JyotishTokens.ThinBorderWidth, AppTheme.InfoColor.copy(alpha = 0.2f))
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1168,7 +1168,7 @@ private fun RemediesTab(analysis: SensitiveDegreesAnalysis, language: Language) 
                         stringResource(StringKeyDosha.MRITYU_BHAGA_PRECAUTIONS),
                         fontFamily = CinzelDecorativeFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                         color = AppTheme.TextPrimary
                     )
                 }
@@ -1176,7 +1176,7 @@ private fun RemediesTab(analysis: SensitiveDegreesAnalysis, language: Language) 
                 Text(
                     stringResource(StringKeyDosha.MRITYU_BHAGA_SCREEN_ABOUT_DESC),
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                     color = AppTheme.TextSecondary,
                     lineHeight = 20.sp
                 )
@@ -1197,7 +1197,7 @@ private fun MrityuBhagaInfoDialog(onDismiss: () -> Unit) {
                 color = AppTheme.TextPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18
             )
         },
             text = {
@@ -1217,6 +1217,6 @@ private fun MrityuBhagaInfoDialog(onDismiss: () -> Unit) {
             }
         },
         containerColor = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius)
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)
     )
 }

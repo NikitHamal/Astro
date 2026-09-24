@@ -72,8 +72,8 @@ import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -81,9 +81,8 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.WarningDark
 import kotlinx.coroutines.Dispatchers
@@ -100,7 +99,7 @@ import kotlinx.coroutines.withContext
  *    its own `padding(horizontal = 16.dp)`. Content now goes into the list as
  *    real, keyed items with one `screenContentPadding()`.
  *  * **Six chips lived in a `LazyRow`.** The tab strip is the app's standard
- *    `ModernPillTabRow`, which scrolls the selected tab into view instead of
+ *    `JyotishTabRow`, which scrolls the selected tab into view instead of
  *    leaving the fifth tab off-screen with no hint it exists.
  *  * **Five `softWrap = false` chips and eight one-line clamps.** Every verdict
  *    word — the cancellation strength, the impact level, the intensity, the
@@ -177,7 +176,7 @@ fun KemadrumaYogaScreen(
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyDosha.KEMA_SCREEN_TITLE),
                 subtitle = stringResource(StringKeyDosha.KEMA_SUBTITLE),
                 onBack = onBack,
@@ -232,7 +231,7 @@ fun KemadrumaYogaScreen(
                         .fillMaxSize()
                         .padding(paddingValues)
                 ) {
-                    ModernPillTabRow(
+                    JyotishTabRow(
                         tabs = tabs,
                         selectedIndex = selectedTab,
                         onTabSelected = { selectedTab = it },
@@ -538,8 +537,8 @@ private fun PlanetGroup(label: String, planets: List<Planet>) {
             Text(
                 text = stringResource(StringKeyDosha.KEMA_HOUSE_EMPTY),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S20,
                 color = AppTheme.TextMuted
             )
         } else {
@@ -557,14 +556,14 @@ private fun PlanetGroup(label: String, planets: List<Planet>) {
 private fun PlanetChip(name: String) {
     Surface(
         color = AppTheme.ChipBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius)
+        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
     ) {
         Text(
             text = name,
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = NeoVedicFontSizes.S13,
-            lineHeight = NeoVedicFontSizes.S18,
+            fontSize = JyotishFontSizes.S13,
+            lineHeight = JyotishFontSizes.S18,
             color = AppTheme.TextSecondary,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
         )
@@ -857,17 +856,17 @@ private fun ActivationPeriodsCard(periods: List<KemadrumaYogaCalculator.Activati
             Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
                 Text(
                     text = period.planet.getLocalizedName(language),
-                    fontFamily = CormorantGaramondFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = NeoVedicFontSizes.S18,
-                    lineHeight = NeoVedicFontSizes.S24,
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = JyotishFontSizes.S18,
+                    lineHeight = JyotishFontSizes.S24,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = periodTypeLabel(period.periodType),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S13,
-                    lineHeight = NeoVedicFontSizes.S18,
+                    fontSize = JyotishFontSizes.S13,
+                    lineHeight = JyotishFontSizes.S18,
                     color = AppTheme.TextMuted
                 )
                 KitBody(period.reasonKey?.let { stringResource(it) } ?: period.reason)
@@ -957,8 +956,8 @@ private fun RemedyBlock(remedy: KemadrumaYogaCalculator.KemadrumaRemedy) {
             Text(
                 text = stringResource(StringKeyDosha.KEMA_TIMING_LABEL, timing),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S18,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S18,
                 color = AppTheme.TextMuted
             )
         }
@@ -972,10 +971,10 @@ private fun KemadrumaInfoDialog(onDismiss: () -> Unit) {
         title = {
             Text(
                 text = stringResource(StringKeyDosha.KEMA_ABOUT_TITLE_MODAL),
-                fontFamily = CormorantGaramondFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S22,
-                lineHeight = NeoVedicFontSizes.S28,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = JyotishFontSizes.S22,
+                lineHeight = JyotishFontSizes.S28,
                 color = AppTheme.TextPrimary
             )
         },
@@ -983,8 +982,8 @@ private fun KemadrumaInfoDialog(onDismiss: () -> Unit) {
             Text(
                 text = stringResource(StringKeyDosha.KEMA_ABOUT_DESC),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S22,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S22,
                 color = AppTheme.TextSecondary
             )
         },
@@ -994,13 +993,13 @@ private fun KemadrumaInfoDialog(onDismiss: () -> Unit) {
                     text = stringResource(StringKeyDosha.BTN_GOT_IT),
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = NeoVedicFontSizes.S14,
+                    fontSize = JyotishFontSizes.S14,
                     color = AppTheme.AccentPrimary
                 )
             }
         },
         containerColor = AppTheme.CardBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
     )
 }
 
@@ -1028,8 +1027,8 @@ private fun KemaMeterRow(
             Text(
                 text = label,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S20,
                 color = AppTheme.TextSecondary,
                 modifier = Modifier.weight(1f)
             )
@@ -1038,8 +1037,8 @@ private fun KemaMeterRow(
                 text = value,
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S20,
                 color = color,
                 textAlign = TextAlign.End
             )
@@ -1086,10 +1085,10 @@ private fun KemaStateBlock(
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = title,
-            fontFamily = CormorantGaramondFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = NeoVedicFontSizes.S24,
-            lineHeight = NeoVedicFontSizes.S30,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = JyotishFontSizes.S24,
+            lineHeight = JyotishFontSizes.S30,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
@@ -1097,8 +1096,8 @@ private fun KemaStateBlock(
         Text(
             text = body,
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S15,
-            lineHeight = NeoVedicFontSizes.S22,
+            fontSize = JyotishFontSizes.S15,
+            lineHeight = JyotishFontSizes.S22,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )

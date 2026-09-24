@@ -14,7 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,7 +51,7 @@ import com.jyotish.sakha.ui.components.ShadbalaDialog
 import com.jyotish.sakha.ui.screen.chartdetail.tabs.*
 import com.jyotish.sakha.ui.screen.main.InsightFeature
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.viewmodel.ChartViewModel
 
 /**
@@ -207,7 +207,7 @@ private fun ChartAnalysisTopBar(
     chartName: String,
     onBack: () -> Unit
 ) {
-    NeoVedicPageHeader(
+    JyotishPageHeader(
                 title = stringResource(StringKeyAnalysis.ANALYSIS_CHART_ANALYSIS),
                 subtitle = chartName,
                 onBack = onBack
@@ -226,13 +226,13 @@ private fun AnalysisTabBar(
             .fillMaxWidth()
             .horizontalScroll(scrollState)
             .background(AppTheme.ScreenBackground)
-            .padding(horizontal = NeoVedicTokens.SpaceSM, vertical = NeoVedicTokens.SpaceXS),
-        horizontalArrangement = Arrangement.spacedBy(NeoVedicTokens.SpaceXS)
+            .padding(horizontal = JyotishTokens.SpaceSM, vertical = JyotishTokens.SpaceXS),
+        horizontalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceXS)
     ) {
         AnalysisTab.entries.forEach { tab ->
             val isSelected = tab == selectedTab
 
-            com.jyotish.sakha.ui.components.common.NeoVedicChoicePill(
+            com.jyotish.sakha.ui.components.common.JyotishChoicePill(
                 selected = isSelected,
                 onClick = { onTabSelected(tab) },
                 label = {
@@ -246,7 +246,7 @@ private fun AnalysisTabBar(
                     Icon(
                         imageVector = tab.icon,
                         contentDescription = null,
-                        modifier = Modifier.size(NeoVedicTokens.SpaceMD + NeoVedicTokens.SpaceXXS)
+                        modifier = Modifier.size(JyotishTokens.SpaceMD + JyotishTokens.SpaceXXS)
                     )
                 },
                 colors = FilterChipDefaults.filterChipColors(

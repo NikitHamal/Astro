@@ -48,14 +48,14 @@ import com.jyotish.sakha.ui.illustration.JyotishIllustration
 import com.jyotish.sakha.ui.illustration.SakhaMascot
 import com.jyotish.sakha.ui.illustration.SakhaPose
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.components.common.BigThreeLine
 import com.jyotish.sakha.ui.components.common.EyebrowLabel
-import com.jyotish.sakha.ui.components.common.SerifHeadline
+import com.jyotish.sakha.ui.components.common.StatementHeadline
 import com.jyotish.sakha.core.model.ZodiacSign
+import com.jyotish.sakha.ui.theme.displayCaps
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -70,15 +70,15 @@ import java.util.Locale
 // "Ethereal Vedic Grid" - Sharp, parchment-flat, scripture-like
 // ============================================================================
 private object HomeDesignTokens {
-    val ScreenPadding = NeoVedicTokens.ScreenPadding
-    val SectionSpacing = NeoVedicTokens.SectionSpacing
-    val CardSpacing = NeoVedicTokens.CardSpacing
-    val CardCornerRadius = NeoVedicTokens.CardCornerRadius
+    val ScreenPadding = JyotishTokens.ScreenPadding
+    val SectionSpacing = JyotishTokens.SectionSpacing
+    val CardSpacing = JyotishTokens.CardSpacing
+    val CardCornerRadius = JyotishTokens.CardCornerRadius
     val QuickActionCardHeight = 104.dp
     val QuickActionIconContainer = 40.dp
     val QuickActionIconSize = 21.dp
     val SnapshotCardMinHeight = 136.dp
-    val BorderWidth = NeoVedicTokens.BorderWidth
+    val BorderWidth = JyotishTokens.BorderWidth
 }
 
 private fun homeLocale(language: Language): Locale =
@@ -94,7 +94,7 @@ private fun homeFullDateFormatter(language: Language): DateTimeFormatter =
     DateTimeFormatter.ofPattern("MMMM d, yyyy", homeLocale(language))
 
 private fun homeLabelText(text: String, language: Language): String =
-    if (language == Language.NEPALI) text else text.uppercase()
+    displayCaps(text, language)
 
 private fun homeLabelFont(language: Language): FontFamily =
     if (language == Language.NEPALI) PoppinsFontFamily else SpaceGroteskFamily
@@ -140,8 +140,8 @@ private fun HomeEyebrow(
         modifier = modifier,
         fontFamily = homeLabelFont(language),
         fontWeight = FontWeight.SemiBold,
-        fontSize = homeLabelSize(com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, language, nepaliScale = 1.08f),
-        lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18,
+        fontSize = homeLabelSize(com.jyotish.sakha.ui.theme.JyotishFontSizes.S13, language, nepaliScale = 1.08f),
+        lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
         letterSpacing = homeLabelSpacing(1.4.sp, language),
         color = color
     )
@@ -237,7 +237,7 @@ fun HomeTab(
                     color = colors.TextSecondary
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                SerifHeadline(
+                StatementHeadline(
                     text = chart.birthData.name,
                     color = colors.TextPrimary
                 )
@@ -443,7 +443,7 @@ private fun HeroDashaCard(
                         text = "${(progress * 100).toInt()}%",
                         fontFamily = SpaceGroteskFamily,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                         color = colors.TextSecondary
                     )
                 }
@@ -464,9 +464,9 @@ private fun HeroDashaCard(
                     ) {
                         Text(
                             text = homeInitial(currentDasha.planet.getLocalizedName(language)),
-                            fontFamily = CormorantGaramondFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S22,
+                            fontFamily = SpaceGroteskFamily,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S22,
                             color = colors.TextPrimary
                         )
                     }
@@ -478,10 +478,10 @@ private fun HeroDashaCard(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "${currentDasha.planet.getLocalizedName(language)} ${stringResource(StringKey.HOME_DASHA_LABEL)}",
-                            fontFamily = CormorantGaramondFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S24,
-                            lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S28,
+                            fontFamily = SpaceGroteskFamily,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
+                            lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S28,
                             color = colors.TextPrimary
                         )
 
@@ -498,8 +498,8 @@ private fun HeroDashaCard(
                                 stringResource(StringKey.REMAINING_PERIOD_MONTHS, months.toString())
                             },
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                            lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                            lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
                             color = colors.TextSecondary
                         )
                     }
@@ -523,7 +523,7 @@ private fun HeroDashaCard(
                         modifier = Modifier.weight(1f),
                         text = currentDasha.startDate.format(homeMonthYearFormatter(language)),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                         color = colors.TextSecondary
                     )
                     Text(
@@ -531,7 +531,7 @@ private fun HeroDashaCard(
                         text = currentDasha.endDate.format(homeMonthYearFormatter(language)),
                         textAlign = TextAlign.End,
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                         color = colors.TextSecondary
                     )
                 }
@@ -539,8 +539,8 @@ private fun HeroDashaCard(
                 Text(
                     text = stringResource(StringKey.TAP_TO_VIEW_DASHAS),
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
-                    lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S24,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
+                    lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
                     color = colors.TextSecondary
                 )
             }
@@ -580,10 +580,10 @@ private fun AiAstrologerCard(
             ) {
                 Text(
                     text = stringResource(StringKey.FEATURE_AI_CHAT),
-                    fontFamily = CormorantGaramondFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S22,
-                    lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S26,
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S22,
+                    lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S26,
                     color = colors.TextPrimary
                 )
                 // The description was 12sp muted and clamped at two lines: too
@@ -591,8 +591,8 @@ private fun AiAstrologerCard(
                 Text(
                     text = stringResource(StringKey.FEATURE_AI_CHAT_DESC),
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                    lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                    lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
                     color = colors.TextSecondary
                 )
             }
@@ -709,8 +709,8 @@ private fun QuickActionItem(
                 text = feature.getLocalizedTitle(language),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Medium,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
+                lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
                 color = colors.TextPrimary
             )
         }
@@ -820,10 +820,10 @@ private fun SnapshotCard(
 
             Text(
                 text = headline,
-                fontFamily = CormorantGaramondFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
-                lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S24,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
+                lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
                 color = colors.TextPrimary
             )
 
@@ -831,8 +831,8 @@ private fun SnapshotCard(
                 Text(
                     text = support,
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                    lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S19,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                    lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S19,
                     color = colors.TextSecondary
                 )
             }
@@ -898,17 +898,17 @@ private fun FeatureCategoryCard(
                 ) {
                     Text(
                         text = title,
-                        fontFamily = CormorantGaramondFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S21,
-                        lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S26,
+                        fontFamily = SpaceGroteskFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S21,
+                        lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S26,
                         color = colors.TextPrimary
                     )
                     Text(
                         text = subtitle,
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
-                        lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S19,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                        lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S19,
                         color = colors.TextSecondary
                     )
                 }
@@ -928,7 +928,7 @@ private fun FeatureCategoryCard(
                         textAlign = TextAlign.Center,
                         fontFamily = SpaceGroteskFamily,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                         color = colors.TextSecondary
                     )
                 }
@@ -1038,8 +1038,8 @@ private fun CompactFeatureCard(
                 text = feature.getLocalizedTitle(language),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Medium,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S19,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
+                lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S19,
                 color = colors.TextPrimary
             )
         }
@@ -1065,8 +1065,8 @@ private fun SectionHeader(
             Text(
                 text = subtitle,
                 fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
-                lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S21,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
+                lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S21,
                 color = colors.TextSecondary
             )
         }
@@ -1104,10 +1104,10 @@ private fun EmptyHomeState(
 
             Text(
                 text = stringResource(StringKey.NO_PROFILE_SELECTED),
-                fontFamily = CormorantGaramondFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S24,
-                lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S28,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
+                lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S28,
                 color = colors.TextPrimary,
                 textAlign = TextAlign.Center
             )
@@ -1117,8 +1117,8 @@ private fun EmptyHomeState(
             Text(
                 text = stringResource(StringKey.NO_PROFILE_MESSAGE),
                 fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
-                lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S24,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
+                lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
                 color = colors.TextSecondary,
                 textAlign = TextAlign.Center
             )
@@ -1130,7 +1130,7 @@ private fun EmptyHomeState(
                 modifier = Modifier
                     .heightIn(min = 52.dp)
                     .widthIn(min = 220.dp),
-                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                 border = BorderStroke(1.dp, colors.TextPrimary),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.TextPrimary)
             ) {
@@ -1146,8 +1146,8 @@ private fun EmptyHomeState(
                     text = homeLabelText(stringResource(StringKey.BTN_CREATE_CHART), language),
                     fontFamily = homeLabelFont(language),
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = homeLabelSize(com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14, language, nepaliScale = 1.05f),
-                    lineHeight = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
+                    fontSize = homeLabelSize(com.jyotish.sakha.ui.theme.JyotishFontSizes.S14, language, nepaliScale = 1.05f),
+                    lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
                     letterSpacing = homeLabelSpacing(1.2.sp, language),
                     textAlign = TextAlign.Center
                 )

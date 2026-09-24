@@ -95,8 +95,8 @@ import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -104,9 +104,8 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.viewmodel.AshtavargaTransitViewModel
 import com.jyotish.sakha.ui.viewmodel.AshtavargaTransitViewModel.AshtavargaTransitUiState
@@ -167,7 +166,7 @@ fun AshtavargaTransitScreen(
 
     Scaffold(
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyAnalysis.ASHTAVARGA_TRANSIT_TITLE),
                 subtitle = chart?.birthData?.name,
                 onBack = onNavigateBack,
@@ -224,7 +223,7 @@ fun AshtavargaTransitScreen(
 /**
  * The full-screen notice used for "no chart" and for a failed calculation.
  *
- * `NeoVedicEmptyState` was used for both, which is why the failure case had
+ * `JyotishEmptyState` was used for both, which is why the failure case had
  * nowhere to put a retry button.
  */
 @Composable
@@ -250,10 +249,10 @@ private fun AvtNotice(
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = title,
-            fontFamily = CormorantGaramondFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = NeoVedicFontSizes.S24,
-            lineHeight = NeoVedicFontSizes.S30,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = JyotishFontSizes.S24,
+            lineHeight = JyotishFontSizes.S30,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
@@ -261,8 +260,8 @@ private fun AvtNotice(
         Text(
             text = message,
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S15,
-            lineHeight = NeoVedicFontSizes.S22,
+            fontSize = JyotishFontSizes.S15,
+            lineHeight = JyotishFontSizes.S22,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )
@@ -277,7 +276,7 @@ private fun AvtNotice(
                     text = stringResource(StringKey.BTN_RETRY),
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = NeoVedicFontSizes.S14,
+                    fontSize = JyotishFontSizes.S14,
                     color = AppTheme.ButtonText
                 )
             }
@@ -320,7 +319,7 @@ private fun AvtContent(
         TabItem(title = stringResource(StringKeyUIExtra.AVT_TAB_SIGNS))
     )
 
-    ModernPillTabRow(
+    JyotishTabRow(
         tabs = tabs,
         selectedIndex = selectedTab,
         onTabSelected = { selectedTab = it },
@@ -438,8 +437,8 @@ private fun AvtMeterRow(
             Text(
                 text = label,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S20,
                 color = AppTheme.TextMuted,
                 modifier = Modifier.weight(1f)
             )
@@ -448,8 +447,8 @@ private fun AvtMeterRow(
                 text = value,
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S16,
-                lineHeight = NeoVedicFontSizes.S22,
+                fontSize = JyotishFontSizes.S16,
+                lineHeight = JyotishFontSizes.S22,
                 color = color,
                 textAlign = TextAlign.End
             )
@@ -717,22 +716,22 @@ private fun AvtChip(
 ) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(NeoVedicTokens.ChipCornerRadius))
+            .clip(RoundedCornerShape(JyotishTokens.ChipCornerRadius))
             .background(AppTheme.ChipBackground)
             .border(
-                width = NeoVedicTokens.HairlineWidth,
+                width = JyotishTokens.HairlineWidth,
                 color = AppTheme.BorderColor,
-                shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius)
+                shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
             )
             .heightIn(min = 34.dp)
-            .padding(horizontal = NeoVedicTokens.PillHorizontalPadding, vertical = 7.dp)
+            .padding(horizontal = JyotishTokens.PillHorizontalPadding, vertical = 7.dp)
     ) {
         Text(
             text = text,
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = NeoVedicFontSizes.S13,
-            lineHeight = NeoVedicFontSizes.S18,
+            fontSize = JyotishFontSizes.S13,
+            lineHeight = JyotishFontSizes.S18,
             color = color,
             modifier = Modifier.align(Alignment.Center)
         )
@@ -803,23 +802,23 @@ private fun AvtSortPill(
     val content = if (selected) AppTheme.ButtonText else AppTheme.TextSecondary
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(NeoVedicTokens.ChipCornerRadius))
+            .clip(RoundedCornerShape(JyotishTokens.ChipCornerRadius))
             .background(background)
             .border(
-                width = NeoVedicTokens.HairlineWidth,
+                width = JyotishTokens.HairlineWidth,
                 color = if (selected) Color.Transparent else AppTheme.BorderColor,
-                shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius)
+                shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
             )
             .clickable(onClick = onClick)
             .heightIn(min = 38.dp)
-            .padding(horizontal = NeoVedicTokens.PillHorizontalPadding, vertical = 8.dp)
+            .padding(horizontal = JyotishTokens.PillHorizontalPadding, vertical = 8.dp)
     ) {
         Text(
             text = label,
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = NeoVedicFontSizes.S13,
-            lineHeight = NeoVedicFontSizes.S18,
+            fontSize = JyotishFontSizes.S13,
+            lineHeight = JyotishFontSizes.S18,
             color = content,
             modifier = Modifier.align(Alignment.Center)
         )
@@ -941,8 +940,8 @@ private fun AvtExpandHint(expanded: Boolean) {
             ),
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = NeoVedicFontSizes.S12,
-            lineHeight = NeoVedicFontSizes.S18,
+            fontSize = JyotishFontSizes.S12,
+            lineHeight = JyotishFontSizes.S18,
             letterSpacing = 1.2.sp,
             color = AppTheme.TextMuted
         )
@@ -1406,8 +1405,8 @@ private fun AvtSignRow(
                 text = name,
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Medium,
-                fontSize = NeoVedicFontSizes.S15,
-                lineHeight = NeoVedicFontSizes.S22,
+                fontSize = JyotishFontSizes.S15,
+                lineHeight = JyotishFontSizes.S22,
                 color = AppTheme.TextPrimary,
                 modifier = Modifier.weight(1f)
             )
@@ -1415,8 +1414,8 @@ private fun AvtSignRow(
             Text(
                 text = stringResource(StringKeyUIExtra.AVT_RANK, rank.localized()),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S12,
-                lineHeight = NeoVedicFontSizes.S18,
+                fontSize = JyotishFontSizes.S12,
+                lineHeight = JyotishFontSizes.S18,
                 color = AppTheme.TextMuted
             )
             Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
@@ -1424,8 +1423,8 @@ private fun AvtSignRow(
                 text = bav.localized(),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S15,
-                lineHeight = NeoVedicFontSizes.S22,
+                fontSize = JyotishFontSizes.S15,
+                lineHeight = JyotishFontSizes.S22,
                 color = color,
                 textAlign = TextAlign.End
             )

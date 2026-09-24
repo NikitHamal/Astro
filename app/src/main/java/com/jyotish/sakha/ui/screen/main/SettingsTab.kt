@@ -57,9 +57,8 @@ import com.jyotish.sakha.ui.components.common.KitNote
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 
 /**
@@ -211,14 +210,14 @@ fun SettingsTab(
             containerColor = AppTheme.CardBackground,
             titleContentColor = AppTheme.TextPrimary,
             textContentColor = AppTheme.TextSecondary,
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
             title = {
                 Text(
                     text = stringResource(StringKey.DIALOG_DELETE_PROFILE),
-                    fontFamily = CormorantGaramondFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = NeoVedicFontSizes.S22,
-                    lineHeight = NeoVedicFontSizes.S28,
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = JyotishFontSizes.S22,
+                    lineHeight = JyotishFontSizes.S28,
                     color = AppTheme.TextPrimary
                 )
             },
@@ -226,8 +225,8 @@ fun SettingsTab(
                 Text(
                     text = stringResource(StringKey.DIALOG_DELETE_CONFIRM, doomed.name),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S14,
-                    lineHeight = NeoVedicFontSizes.S22,
+                    fontSize = JyotishFontSizes.S14,
+                    lineHeight = JyotishFontSizes.S22,
                     color = AppTheme.TextSecondary
                 )
             },
@@ -242,7 +241,7 @@ fun SettingsTab(
                         text = stringResource(StringKey.BTN_DELETE),
                         fontFamily = SpaceGroteskFamily,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = NeoVedicFontSizes.S14,
+                        fontSize = JyotishFontSizes.S14,
                         color = AppTheme.ErrorColor
                     )
                 }
@@ -253,7 +252,7 @@ fun SettingsTab(
                         text = stringResource(StringKey.BTN_CANCEL),
                         fontFamily = SpaceGroteskFamily,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = NeoVedicFontSizes.S14,
+                        fontSize = JyotishFontSizes.S14,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -284,7 +283,7 @@ private fun SettingsGlyph(
     Box(
         modifier = Modifier
             .size(SettingsTokens.IconSize)
-            .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius))
+            .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
             .background(tint.copy(alpha = 0.12f)),
         contentAlignment = Alignment.Center
     ) {
@@ -332,15 +331,15 @@ private fun SettingsRow(
                     text = title,
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.Medium,
-                    fontSize = NeoVedicFontSizes.S16,
-                    lineHeight = NeoVedicFontSizes.S22,
+                    fontSize = JyotishFontSizes.S16,
+                    lineHeight = JyotishFontSizes.S22,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = subtitle,
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S13,
-                    lineHeight = NeoVedicFontSizes.S19,
+                    fontSize = JyotishFontSizes.S13,
+                    lineHeight = JyotishFontSizes.S19,
                     color = AppTheme.TextMuted
                 )
             }
@@ -390,15 +389,15 @@ private fun SettingsExpandableCard(
                     text = title,
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.Medium,
-                    fontSize = NeoVedicFontSizes.S16,
-                    lineHeight = NeoVedicFontSizes.S22,
+                    fontSize = JyotishFontSizes.S16,
+                    lineHeight = JyotishFontSizes.S22,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = description,
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S13,
-                    lineHeight = NeoVedicFontSizes.S19,
+                    fontSize = JyotishFontSizes.S13,
+                    lineHeight = JyotishFontSizes.S19,
                     color = AppTheme.TextMuted
                 )
                 if (valueLabel != null) {
@@ -408,8 +407,8 @@ private fun SettingsExpandableCard(
                         text = valueLabel,
                         fontFamily = SpaceGroteskFamily,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = NeoVedicFontSizes.S14,
-                        lineHeight = NeoVedicFontSizes.S20,
+                        fontSize = JyotishFontSizes.S14,
+                        lineHeight = JyotishFontSizes.S20,
                         color = AppTheme.AccentPrimary,
                         modifier = Modifier.padding(top = ScreenSpacing.HairGap)
                     )
@@ -479,16 +478,16 @@ private fun SettingsOptionRow(
                 text = label,
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Medium,
-                fontSize = NeoVedicFontSizes.S15,
-                lineHeight = NeoVedicFontSizes.S21,
+                fontSize = JyotishFontSizes.S15,
+                lineHeight = JyotishFontSizes.S21,
                 color = if (selected) AppTheme.TextPrimary else AppTheme.TextSecondary
             )
             if (detail != null) {
                 Text(
                     text = detail,
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S13,
-                    lineHeight = NeoVedicFontSizes.S19,
+                    fontSize = JyotishFontSizes.S13,
+                    lineHeight = JyotishFontSizes.S19,
                     color = AppTheme.TextMuted
                 )
             }
@@ -659,15 +658,15 @@ private fun ExportSetting(onExportChart: (ExportFormat) -> Unit) {
                         text = stringResource(format.titleKey),
                         fontFamily = SpaceGroteskFamily,
                         fontWeight = FontWeight.Medium,
-                        fontSize = NeoVedicFontSizes.S15,
-                        lineHeight = NeoVedicFontSizes.S21,
+                        fontSize = JyotishFontSizes.S15,
+                        lineHeight = JyotishFontSizes.S21,
                         color = AppTheme.TextPrimary
                     )
                     Text(
                         text = stringResource(format.descriptionKey),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = NeoVedicFontSizes.S13,
-                        lineHeight = NeoVedicFontSizes.S19,
+                        fontSize = JyotishFontSizes.S13,
+                        lineHeight = JyotishFontSizes.S19,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -905,17 +904,17 @@ private fun AboutCard() {
     KitCard {
         Text(
             text = stringResource(StringKeyUIExtra.SET_APP_NAME),
-            fontFamily = CormorantGaramondFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = NeoVedicFontSizes.S26,
-            lineHeight = NeoVedicFontSizes.S32,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = JyotishFontSizes.S26,
+            lineHeight = JyotishFontSizes.S32,
             color = AppTheme.TextPrimary
         )
         Text(
             text = stringResource(StringKey.SETTINGS_APP_TAGLINE),
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S14,
-            lineHeight = NeoVedicFontSizes.S20,
+            fontSize = JyotishFontSizes.S14,
+            lineHeight = JyotishFontSizes.S20,
             color = AppTheme.AccentPrimary
         )
         KitInnerDivider()
@@ -931,10 +930,10 @@ private fun AboutCard() {
 private fun FeatureBadge(text: String) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(NeoVedicTokens.ChipCornerRadius))
+            .clip(RoundedCornerShape(JyotishTokens.ChipCornerRadius))
             .background(AppTheme.ChipBackground)
             .padding(
-                horizontal = NeoVedicTokens.PillHorizontalPadding,
+                horizontal = JyotishTokens.PillHorizontalPadding,
                 vertical = ScreenSpacing.HairGap
             )
     ) {
@@ -942,8 +941,8 @@ private fun FeatureBadge(text: String) {
             text = text,
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = NeoVedicFontSizes.S12,
-            lineHeight = NeoVedicFontSizes.S18,
+            fontSize = JyotishFontSizes.S12,
+            lineHeight = JyotishFontSizes.S18,
             color = AppTheme.TextSecondary
         )
     }

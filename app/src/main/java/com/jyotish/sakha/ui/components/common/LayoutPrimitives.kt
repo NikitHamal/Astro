@@ -20,9 +20,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
-import com.jyotish.sakha.ui.theme.NeoVedicTypeScale
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * Layout primitives that make cramped rows behave.
@@ -39,27 +38,29 @@ import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 /**
  * A status/severity chip. Sized to its own content and never wrapped, so it is
  * safe to place opposite text of any length.
+ *
+ * [color] is used twice — as the label and, at wash strength, as the fill.
+ * Keeping the fill that faint is what lets the label stay at full saturation
+ * and still read; a 20% tint behind a 100% label is where chips go muddy.
  */
 @Composable
 fun StatusChip(
     text: String,
     color: Color,
     modifier: Modifier = Modifier,
-    horizontalPadding: Dp = 8.dp,
-    verticalPadding: Dp = 4.dp
+    horizontalPadding: Dp = JyotishTokens.SpaceXS + 2.dp,
+    verticalPadding: Dp = 5.dp
 ) {
     Surface(
         modifier = modifier,
-        color = color.copy(alpha = 0.2f),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        color = color.copy(alpha = 0.12f),
+        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
     ) {
         Text(
             text = text,
             modifier = Modifier.padding(horizontal = horizontalPadding, vertical = verticalPadding),
-            style = NeoVedicTypeScale.ChipLabel.copy(
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium
-            ),
+            style = JyotishTypeScale.ChipLabel,
+            fontWeight = FontWeight.SemiBold,
             color = color,
             maxLines = 1,
             softWrap = false
@@ -78,7 +79,7 @@ fun StatusChip(
 fun HeaderRow(
     modifier: Modifier = Modifier,
     verticalAlignment: Alignment.Vertical = Alignment.CenterVertically,
-    spacing: Dp = 12.dp,
+    spacing: Dp = JyotishTokens.SpaceSM,
     trailing: (@Composable () -> Unit)? = null,
     leading: @Composable RowScope.() -> Unit
 ) {
@@ -125,15 +126,15 @@ fun LabelValueRow(
         Text(
             text = label,
             modifier = Modifier.weight(1f, fill = false),
-            style = NeoVedicTypeScale.DataLabel,
+            style = JyotishTypeScale.DataLabel,
             color = labelColor,
             maxLines = maxLabelLines,
             overflow = TextOverflow.Ellipsis
         )
         Text(
             text = value,
-            modifier = Modifier.padding(start = 12.dp),
-            style = NeoVedicTypeScale.DataValue,
+            modifier = Modifier.padding(start = JyotishTokens.SpaceSM),
+            style = JyotishTypeScale.DataValue,
             color = valueColor,
             textAlign = TextAlign.End,
             maxLines = 2,
@@ -150,8 +151,8 @@ fun LabelValueRow(
 @Composable
 fun ChipFlowRow(
     modifier: Modifier = Modifier,
-    horizontalSpacing: Dp = 8.dp,
-    verticalSpacing: Dp = 8.dp,
+    horizontalSpacing: Dp = JyotishTokens.SpaceXS,
+    verticalSpacing: Dp = JyotishTokens.SpaceXS,
     content: @Composable FlowRowScopeShim.() -> Unit
 ) {
     FlowRow(

@@ -61,7 +61,7 @@ import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.ephemeris.DivisionalChartData
 import com.jyotish.sakha.ui.chart.ChartRenderer
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -129,7 +129,7 @@ fun FullScreenChartDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f)
-                        .padding(NeoVedicTokens.ScreenPadding)
+                        .padding(JyotishTokens.ScreenPadding)
                 ) {
                     if (divisionalChartData != null) {
                         chartRenderer.drawDivisionalChart(
@@ -156,7 +156,7 @@ fun FullScreenChartDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(DialogColors.DialogBackground.copy(alpha = 0.9f))
-                    .padding(NeoVedicTokens.ScreenPadding)
+                    .padding(JyotishTokens.ScreenPadding)
                     .align(Alignment.TopCenter),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
@@ -164,7 +164,7 @@ fun FullScreenChartDialog(
                 Text(
                     modifier = Modifier.weight(1f, fill = false),
                     text = chartTitle,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
                     fontWeight = FontWeight.Bold,
                     color = DialogColors.AccentGold
                 )
@@ -191,7 +191,7 @@ fun FullScreenChartDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(DialogColors.DialogBackground.copy(alpha = 0.9f))
-                    .padding(NeoVedicTokens.ScreenPadding)
+                    .padding(JyotishTokens.ScreenPadding)
                     .align(Alignment.BottomCenter),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
@@ -259,17 +259,17 @@ fun FullScreenChartDialog(
                 exit = fadeOut()
             ) {
                 Surface(
-                    shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                    shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                     border = androidx.compose.foundation.BorderStroke(
-                        NeoVedicTokens.ThinBorderWidth,
-                        DialogColors.DividerColor.copy(alpha = 0.6f)
+                        JyotishTokens.ThinBorderWidth,
+                        DialogColors.DividerColor
                     ),
                     color = DialogColors.DialogSurface.copy(alpha = 0.8f)
                 ) {
                     Text(
                         text = "${(scale * 100).toInt()}%",
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                         color = DialogColors.TextSecondary,
                         maxLines = 1,
                         softWrap = false
@@ -290,9 +290,9 @@ private fun ActionButton(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius))
+            .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(NeoVedicTokens.SpaceXS)
+            .padding(JyotishTokens.SpaceXS)
     ) {
         Icon(
             icon,
@@ -300,10 +300,10 @@ private fun ActionButton(
             tint = if (enabled) DialogColors.AccentGold else DialogColors.TextMuted,
             modifier = Modifier.size(26.dp)
         )
-        Spacer(modifier = Modifier.height(NeoVedicTokens.SpaceXXS))
+        Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXS))
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
             color = if (enabled) DialogColors.TextSecondary else DialogColors.TextMuted
         )
     }

@@ -70,7 +70,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
@@ -90,8 +90,7 @@ import com.jyotish.sakha.ui.components.common.KitNote
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.screenContentPadding
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -124,7 +123,7 @@ import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.muhurta.*
 import com.jyotish.sakha.ephemeris.muhurta.MuhurtaCalculator
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
@@ -140,7 +139,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 
 private sealed interface MuhurtaUiState {
@@ -272,7 +271,7 @@ fun MuhurtaScreen(
 
     Scaffold(
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyMatch.MUHURTA_TITLE),
                 onBack = {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -431,7 +430,7 @@ private fun MuhurtaTabs(
 ) {
     val tabItems = tabs.map { TabItem(title = it, accentColor = AppTheme.AccentPrimary) }
 
-    ModernPillTabRow(
+    JyotishTabRow(
         tabs = tabItems,
         selectedIndex = selectedTab,
         onTabSelected = onTabSelected,
@@ -456,8 +455,8 @@ private fun DateSelectorBar(
             .fillMaxWidth()
             .padding(horizontal = ScreenSpacing.ScreenHorizontal, vertical = ScreenSpacing.TightGap),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
+        border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Row(
             modifier = Modifier
@@ -482,7 +481,7 @@ private fun DateSelectorBar(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius))
+                    .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
                     .clickable(
                         interactionSource = interactionSource,
                         indication = LocalIndication.current
@@ -492,10 +491,10 @@ private fun DateSelectorBar(
             ) {
                 Text(
                     text = selectedDate.format(MuhurtaFormatters.dateFormatter(currentLanguage())),
-                    fontFamily = CormorantGaramondFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = NeoVedicFontSizes.S22,
-                    lineHeight = NeoVedicFontSizes.S28,
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = JyotishFontSizes.S22,
+                    lineHeight = JyotishFontSizes.S28,
                     color = AppTheme.TextPrimary,
                     textAlign = TextAlign.Center
                 )
@@ -505,8 +504,8 @@ private fun DateSelectorBar(
                         text = stringResource(StringKeyMatch.MUHURTA_TODAY),
                         fontFamily = SpaceGroteskFamily,
                         fontWeight = FontWeight.Medium,
-                        fontSize = NeoVedicFontSizes.S13,
-                        lineHeight = NeoVedicFontSizes.S18,
+                        fontSize = JyotishFontSizes.S13,
+                        lineHeight = JyotishFontSizes.S18,
                         color = AppTheme.AccentPrimary
                     )
                 }
@@ -575,10 +574,10 @@ private fun ErrorContent(
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = stringResource(StringKeyMatch.MUHURTA_ERROR),
-            fontFamily = CormorantGaramondFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = NeoVedicFontSizes.S24,
-            lineHeight = NeoVedicFontSizes.S30,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = JyotishFontSizes.S24,
+            lineHeight = JyotishFontSizes.S30,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
@@ -586,15 +585,15 @@ private fun ErrorContent(
         Text(
             text = message,
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S15,
-            lineHeight = NeoVedicFontSizes.S22,
+            fontSize = JyotishFontSizes.S15,
+            lineHeight = JyotishFontSizes.S22,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Button(
             onClick = onRetry,
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
             colors = ButtonDefaults.buttonColors(containerColor = AppTheme.AccentPrimary),
             modifier = Modifier.heightIn(min = 52.dp)
         ) {
@@ -608,7 +607,7 @@ private fun ErrorContent(
                 text = stringResource(StringKey.BTN_RETRY),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S14,
+                fontSize = JyotishFontSizes.S14,
                 color = AppTheme.ButtonText
             )
         }
@@ -929,10 +928,10 @@ private fun InauspiciousPeriodRow(
         modifier = Modifier.fillMaxWidth(),
         color = if (isActive) severityColor.copy(alpha = 0.10f) else Color.Transparent,
         border = androidx.compose.foundation.BorderStroke(
-            NeoVedicTokens.HairlineWidth,
+            JyotishTokens.HairlineWidth,
             if (isActive) severityColor.copy(alpha = 0.34f) else AppTheme.BorderColor
         ),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -948,16 +947,16 @@ private fun InauspiciousPeriodRow(
                     modifier = Modifier.weight(1f),
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Medium,
-                    fontSize = NeoVedicFontSizes.S15,
-                    lineHeight = NeoVedicFontSizes.S21,
+                    fontSize = JyotishFontSizes.S15,
+                    lineHeight = JyotishFontSizes.S21,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = "${startTime.format(timeFormatter)} - ${endTime.format(timeFormatter)}",
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.Medium,
-                    fontSize = NeoVedicFontSizes.S14,
-                    lineHeight = NeoVedicFontSizes.S21,
+                    fontSize = JyotishFontSizes.S14,
+                    lineHeight = JyotishFontSizes.S21,
                     color = AppTheme.TextSecondary
                 )
             }
@@ -965,8 +964,8 @@ private fun InauspiciousPeriodRow(
             Text(
                 text = description,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S19,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S19,
                 color = AppTheme.TextMuted
             )
 
@@ -1057,10 +1056,10 @@ private fun ChoghadiyaRow(
         modifier = Modifier.fillMaxWidth(),
         color = if (isCurrent) choghadiyaColor.copy(alpha = 0.10f) else Color.Transparent,
         border = androidx.compose.foundation.BorderStroke(
-            NeoVedicTokens.HairlineWidth,
+            JyotishTokens.HairlineWidth,
             if (isCurrent) choghadiyaColor.copy(alpha = 0.40f) else AppTheme.BorderColor
         ),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -1076,15 +1075,15 @@ private fun ChoghadiyaRow(
                     modifier = Modifier.weight(1f),
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Medium,
-                    fontSize = NeoVedicFontSizes.S15,
-                    lineHeight = NeoVedicFontSizes.S21,
+                    fontSize = JyotishFontSizes.S15,
+                    lineHeight = JyotishFontSizes.S21,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = "${choghadiya.startTime.format(timeFormatter)} - ${choghadiya.endTime.format(timeFormatter)}",
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S14,
-                    lineHeight = NeoVedicFontSizes.S21,
+                    fontSize = JyotishFontSizes.S14,
+                    lineHeight = JyotishFontSizes.S21,
                     color = AppTheme.TextSecondary
                 )
             }
@@ -1092,8 +1091,8 @@ private fun ChoghadiyaRow(
             Text(
                 text = choghadiya.choghadiya.nature.getLocalizedName(language),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S19,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S19,
                 color = choghadiyaColor
             )
 
@@ -1147,10 +1146,10 @@ private fun ActivityChip(
     Surface(
         color = contentColor.copy(alpha = 0.08f),
         border = androidx.compose.foundation.BorderStroke(
-            NeoVedicTokens.HairlineWidth,
+            JyotishTokens.HairlineWidth,
             contentColor.copy(alpha = 0.28f)
         ),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
@@ -1167,8 +1166,8 @@ private fun ActivityChip(
                 text = activity.getLocalizedName(currentLanguage()),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Medium,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S18,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S18,
                 color = contentColor
             )
         }
@@ -1316,7 +1315,7 @@ private fun ActivitySelectorCard(
         ChipFlowRow {
             activities.forEach { activity ->
                 val isSelected = activity == selectedActivity
-                com.jyotish.sakha.ui.components.common.NeoVedicChoicePill(
+                com.jyotish.sakha.ui.components.common.JyotishChoicePill(
                     selected = isSelected,
                     onClick = { onActivityChange(activity) },
                     label = {
@@ -1324,8 +1323,8 @@ private fun ActivitySelectorCard(
                             text = activity.getLocalizedName(language),
                             fontFamily = SpaceGroteskFamily,
                             fontWeight = FontWeight.Medium,
-                            fontSize = NeoVedicFontSizes.S14,
-                            lineHeight = NeoVedicFontSizes.S18
+                            fontSize = JyotishFontSizes.S14,
+                            lineHeight = JyotishFontSizes.S18
                         )
                     },
                     leadingIcon = {
@@ -1455,12 +1454,12 @@ private fun DatePickerButton(
 ) {
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(NeoVedicTokens.CardCornerRadius))
+            .clip(RoundedCornerShape(JyotishTokens.CardCornerRadius))
             .clickable(onClick = onClick),
         color = AppTheme.CardBackgroundElevated,
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
         border = androidx.compose.foundation.BorderStroke(
-            NeoVedicTokens.HairlineWidth,
+            JyotishTokens.HairlineWidth,
             AppTheme.BorderColor
         )
     ) {
@@ -1473,8 +1472,8 @@ private fun DatePickerButton(
                 text = date.format(MuhurtaFormatters.shortDateFormatter(currentLanguage())),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S15,
-                lineHeight = NeoVedicFontSizes.S21,
+                fontSize = JyotishFontSizes.S15,
+                lineHeight = JyotishFontSizes.S21,
                 color = AppTheme.TextPrimary
             )
         }
@@ -1494,7 +1493,7 @@ private fun SearchButton(
             .fillMaxWidth()
             .heightIn(min = 54.dp),
         colors = ButtonDefaults.buttonColors(containerColor = AppTheme.AccentPrimary),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
         enabled = !isSearching
     ) {
         AnimatedContent(
@@ -1531,7 +1530,7 @@ private fun SearchButton(
                     },
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = NeoVedicFontSizes.S15,
+                    fontSize = JyotishFontSizes.S15,
                     color = AppTheme.ButtonText
                 )
             }
@@ -1578,10 +1577,10 @@ private fun SearchStateBlock(
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = title,
-            fontFamily = CormorantGaramondFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = NeoVedicFontSizes.S22,
-            lineHeight = NeoVedicFontSizes.S28,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = JyotishFontSizes.S22,
+            lineHeight = JyotishFontSizes.S28,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
@@ -1589,8 +1588,8 @@ private fun SearchStateBlock(
         Text(
             text = body,
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S14,
-            lineHeight = NeoVedicFontSizes.S21,
+            fontSize = JyotishFontSizes.S14,
+            lineHeight = JyotishFontSizes.S21,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )

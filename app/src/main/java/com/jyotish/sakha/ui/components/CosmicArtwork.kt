@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.jyotish.sakha.ui.theme.AppTheme
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -39,7 +40,7 @@ import kotlin.math.sin
 fun PocketAstrologerArcVisual(
     modifier: Modifier = Modifier,
     size: Dp = 180.dp,
-    contentColor: Color = Color(0xFF111111),
+    contentColor: Color = AppTheme.TextPrimary,
     isDark: Boolean = false
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "pocket_astrologer_anim")
@@ -88,7 +89,7 @@ fun PocketAstrologerArcVisual(
         label = "arc_spark"
     )
 
-    val orbColor = Color(0xFF6C5CE7)
+    val orbColor = AppTheme.AccentPrimary
     val baseStrokeColor = if (isDark) Color.White.copy(alpha = 0.22f) else contentColor.copy(alpha = 0.18f)
 
     Canvas(modifier = modifier.size(size)) {

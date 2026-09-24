@@ -80,9 +80,9 @@ import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicChoicePill
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishChoicePill
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -90,9 +90,8 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -178,7 +177,7 @@ fun ShodashvargaScreen(
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyDosha.SHODASHVARGA_TITLE),
                 subtitle = chart.birthData.name,
                 onBack = onBack,
@@ -216,7 +215,7 @@ fun ShodashvargaScreen(
                 )
 
                 else -> {
-                    ModernPillTabRow(
+                    JyotishTabRow(
                         tabs = tabs,
                         selectedIndex = selectedTab,
                         onTabSelected = { selectedTab = it },
@@ -277,10 +276,10 @@ private fun ShoErrorBlock(message: String, onRetry: () -> Unit) {
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = stringResource(StringKey.ERROR_SOMETHING_WRONG),
-            fontFamily = CormorantGaramondFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = NeoVedicFontSizes.S24,
-            lineHeight = NeoVedicFontSizes.S30,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = JyotishFontSizes.S24,
+            lineHeight = JyotishFontSizes.S30,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
@@ -288,15 +287,15 @@ private fun ShoErrorBlock(message: String, onRetry: () -> Unit) {
         Text(
             text = message,
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S15,
-            lineHeight = NeoVedicFontSizes.S22,
+            fontSize = JyotishFontSizes.S15,
+            lineHeight = JyotishFontSizes.S22,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Button(
             onClick = onRetry,
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
             colors = ButtonDefaults.buttonColors(containerColor = AppTheme.AccentPrimary),
             modifier = Modifier.heightIn(min = 52.dp)
         ) {
@@ -304,7 +303,7 @@ private fun ShoErrorBlock(message: String, onRetry: () -> Unit) {
                 text = stringResource(StringKey.BTN_RETRY),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S14,
+                fontSize = JyotishFontSizes.S14,
                 color = AppTheme.ButtonText
             )
         }
@@ -364,8 +363,8 @@ private fun ShoMeterRow(
             Text(
                 text = label,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S18,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S18,
                 color = AppTheme.TextMuted,
                 modifier = Modifier.weight(1f)
             )
@@ -374,8 +373,8 @@ private fun ShoMeterRow(
                 text = valueText,
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S18,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S18,
                 color = color,
                 textAlign = TextAlign.End
             )
@@ -707,7 +706,7 @@ private fun ShoPlanetChips(
         ChipFlowRow {
             planets.forEach { planet ->
                 val tone = AppTheme.getPlanetColor(planet)
-                NeoVedicChoicePill(
+                JyotishChoicePill(
                     selected = selected == planet,
                     onClick = { onSelect(planet) },
                     label = {
@@ -715,7 +714,7 @@ private fun ShoPlanetChips(
                             text = planet.getLocalizedName(language),
                             fontFamily = SpaceGroteskFamily,
                             fontWeight = FontWeight.Medium,
-                            fontSize = NeoVedicFontSizes.S13
+                            fontSize = JyotishFontSizes.S13
                         )
                     },
                     colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
@@ -1095,10 +1094,10 @@ private fun ShoInfoDialog(language: Language, onDismiss: () -> Unit) {
         title = {
             Text(
                 text = stringResource(StringKeyDosha.SHODASHVARGA_ABOUT),
-                fontFamily = CormorantGaramondFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S22,
-                lineHeight = NeoVedicFontSizes.S28,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = JyotishFontSizes.S22,
+                lineHeight = JyotishFontSizes.S28,
                 color = AppTheme.TextPrimary
             )
         },
@@ -1118,8 +1117,8 @@ private fun ShoInfoDialog(language: Language, onDismiss: () -> Unit) {
                             text = shoDivisionBadge(varga),
                             fontFamily = SpaceGroteskFamily,
                             fontWeight = FontWeight.Bold,
-                            fontSize = NeoVedicFontSizes.S13,
-                            lineHeight = NeoVedicFontSizes.S20,
+                            fontSize = JyotishFontSizes.S13,
+                            lineHeight = JyotishFontSizes.S20,
                             color = AppTheme.AccentPrimary,
                             modifier = Modifier.width(40.dp)
                         )
@@ -1127,8 +1126,8 @@ private fun ShoInfoDialog(language: Language, onDismiss: () -> Unit) {
                             text = varga.getLocalizedName(language),
                             fontFamily = SpaceGroteskFamily,
                             fontWeight = FontWeight.Medium,
-                            fontSize = NeoVedicFontSizes.S13,
-                            lineHeight = NeoVedicFontSizes.S20,
+                            fontSize = JyotishFontSizes.S13,
+                            lineHeight = JyotishFontSizes.S20,
                             color = AppTheme.TextPrimary,
                             modifier = Modifier.weight(1f)
                         )
@@ -1136,8 +1135,8 @@ private fun ShoInfoDialog(language: Language, onDismiss: () -> Unit) {
                         Text(
                             text = varga.getLocalizedDomain(language),
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = NeoVedicFontSizes.S13,
-                            lineHeight = NeoVedicFontSizes.S20,
+                            fontSize = JyotishFontSizes.S13,
+                            lineHeight = JyotishFontSizes.S20,
                             color = AppTheme.TextMuted,
                             textAlign = TextAlign.End,
                             modifier = Modifier.weight(1f)
@@ -1152,7 +1151,7 @@ private fun ShoInfoDialog(language: Language, onDismiss: () -> Unit) {
                     text = stringResource(StringKey.BTN_CLOSE),
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = NeoVedicFontSizes.S14,
+                    fontSize = JyotishFontSizes.S14,
                     color = AppTheme.AccentGold
                 )
             }

@@ -89,18 +89,17 @@ import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.viewmodel.YoginiDashaUiState
 import com.jyotish.sakha.ui.viewmodel.YoginiDashaViewModel
@@ -186,7 +185,7 @@ fun YoginiDashaScreen(
             // The header used to be handed a `currentPeriodInfo` it never read,
             // so the whole extraction ran on every recomposition for nothing.
             // The running period is the first thing on the first tab instead.
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyDosha.YOGINI_DASHA_TITLE),
                 subtitle = chart?.birthData?.name ?: stringResource(StringKeyMatch.MISC_UNKNOWN),
                 onBack = onBack
@@ -244,7 +243,7 @@ fun YoginiDashaScreen(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
                         ) {
-                            NeoVedicEmptyState(
+                            JyotishEmptyState(
                                 title = stringResource(StringKeyDosha.YOGINI_DASHA_TITLE),
                                 subtitle = stringResource(StringKey.NO_PROFILE_MESSAGE),
                                 icon = Icons.Outlined.Timeline
@@ -278,7 +277,7 @@ private fun YoginiDashaTabRow(
         TabItem(title = stringResource(StringKeyDosha.SCREEN_INTERPRETATION))
     )
 
-    ModernPillTabRow(
+    JyotishTabRow(
         tabs = tabs,
         selectedIndex = selectedTab,
         onTabSelected = onTabSelected,
@@ -446,10 +445,10 @@ private fun ActiveYoginiLevelBlock(
         ) {
             Text(
                 text = name,
-                fontFamily = CormorantGaramondFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S22,
-                lineHeight = NeoVedicFontSizes.S28,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = JyotishFontSizes.S22,
+                lineHeight = JyotishFontSizes.S28,
                 color = AppTheme.TextPrimary,
                 modifier = Modifier.weight(1f)
             )
@@ -458,8 +457,8 @@ private fun ActiveYoginiLevelBlock(
                 text = formatPercentLocalized(percent, language),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S18,
-                lineHeight = NeoVedicFontSizes.S24,
+                fontSize = JyotishFontSizes.S18,
+                lineHeight = JyotishFontSizes.S24,
                 color = color
             )
         }
@@ -473,8 +472,8 @@ private fun ActiveYoginiLevelBlock(
         Text(
             text = dateRange,
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S13,
-            lineHeight = NeoVedicFontSizes.S18,
+            fontSize = JyotishFontSizes.S13,
+            lineHeight = JyotishFontSizes.S18,
             color = AppTheme.TextMuted,
             modifier = Modifier.fillMaxWidth()
         )
@@ -485,8 +484,8 @@ private fun ActiveYoginiLevelBlock(
                 text = remaining,
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Medium,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S18,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S18,
                 color = AppTheme.AccentTeal,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -779,17 +778,17 @@ private fun YoginiSequenceRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = yogini.getLocalizedName(language),
-                fontFamily = CormorantGaramondFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S18,
-                lineHeight = NeoVedicFontSizes.S22,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = JyotishFontSizes.S18,
+                lineHeight = JyotishFontSizes.S22,
                 color = if (isStart) color else AppTheme.TextPrimary
             )
             Text(
                 text = yogini.nature.getLocalizedName(language),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S12,
-                lineHeight = NeoVedicFontSizes.S17,
+                fontSize = JyotishFontSizes.S12,
+                lineHeight = JyotishFontSizes.S17,
                 color = AppTheme.TextMuted
             )
         }
@@ -798,8 +797,8 @@ private fun YoginiSequenceRow(
             text = formatYearsLocalized(yogini.years, language),
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = NeoVedicFontSizes.S13,
-            lineHeight = NeoVedicFontSizes.S18,
+            fontSize = JyotishFontSizes.S13,
+            lineHeight = JyotishFontSizes.S18,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.End,
             modifier = Modifier.weight(0.7f, fill = false)
@@ -1037,7 +1036,7 @@ private fun YoginiAntardashaRow(
             .fillMaxWidth()
             .background(
                 color = if (isCurrent) color.copy(alpha = 0.10f) else Color.Transparent,
-                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+                shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius)
             )
             .padding(horizontal = 10.dp, vertical = 10.dp),
         verticalAlignment = Alignment.Top
@@ -1055,7 +1054,7 @@ private fun YoginiAntardashaRow(
                 text = antardasha.yogini.planet.localizedAbbr(),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S12,
+                fontSize = JyotishFontSizes.S12,
                 color = Color.White
             )
         }
@@ -1067,16 +1066,16 @@ private fun YoginiAntardashaRow(
                 text = antardasha.yogini.getLocalizedName(language),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
-                fontSize = NeoVedicFontSizes.S15,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S15,
+                lineHeight = JyotishFontSizes.S20,
                 color = nameColor
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = "${antardasha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} – ${antardasha.endDate.formatLocalized(DateFormat.MONTH_YEAR)} · ${formatMonthsLocalized(antardasha.durationMonths, language)}",
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S18,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S18,
                 color = AppTheme.TextMuted
             )
             if (remaining.isNotEmpty()) {
@@ -1085,8 +1084,8 @@ private fun YoginiAntardashaRow(
                     text = remaining,
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.Medium,
-                    fontSize = NeoVedicFontSizes.S13,
-                    lineHeight = NeoVedicFontSizes.S18,
+                    fontSize = JyotishFontSizes.S13,
+                    lineHeight = JyotishFontSizes.S18,
                     color = AppTheme.AccentTeal
                 )
             }
@@ -1098,8 +1097,8 @@ private fun YoginiAntardashaRow(
                 text = formatPercentLocalized(antardasha.getProgressPercent(asOfDate), language),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S15,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S15,
+                lineHeight = JyotishFontSizes.S20,
                 color = color
             )
         }
@@ -1234,7 +1233,7 @@ private fun YoginiDashaErrorContent(
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Button(
             onClick = onRetry,
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
             colors = ButtonDefaults.buttonColors(containerColor = AppTheme.AccentPrimary),
             modifier = Modifier.heightIn(min = 52.dp)
         ) {
@@ -1242,7 +1241,7 @@ private fun YoginiDashaErrorContent(
                 text = stringResource(StringKey.BTN_TRY_AGAIN),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S14,
+                fontSize = JyotishFontSizes.S14,
                 letterSpacing = 0.6.sp
             )
         }
@@ -1274,10 +1273,10 @@ private fun YoginiStateBlock(
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = title,
-            fontFamily = CormorantGaramondFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = NeoVedicFontSizes.S24,
-            lineHeight = NeoVedicFontSizes.S30,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = JyotishFontSizes.S24,
+            lineHeight = JyotishFontSizes.S30,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
@@ -1285,8 +1284,8 @@ private fun YoginiStateBlock(
         Text(
             text = body,
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S15,
-            lineHeight = NeoVedicFontSizes.S22,
+            fontSize = JyotishFontSizes.S15,
+            lineHeight = JyotishFontSizes.S22,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )

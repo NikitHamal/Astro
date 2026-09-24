@@ -13,7 +13,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -112,7 +112,7 @@ private fun PlanetsTopBar(
     chartName: String,
     onBack: () -> Unit
 ) {
-    NeoVedicPageHeader(
+    JyotishPageHeader(
                 title = stringResource(StringKey.FEATURE_PLANETS),
                 subtitle = chartName,
                 onBack = onBack

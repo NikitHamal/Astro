@@ -60,9 +60,9 @@ import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -70,8 +70,7 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -154,7 +153,7 @@ fun AvasthaScreen(
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyDosha.AVASTHA_SCREEN_TITLE),
                 subtitle = stringResource(StringKeyDosha.AVASTHA_SUBTITLE),
                 onBack = onBack,
@@ -181,14 +180,14 @@ fun AvasthaScreen(
                     .padding(paddingValues)
             )
 
-            error != null -> NeoVedicEmptyState(
+            error != null -> JyotishEmptyState(
                 title = stringResource(StringKey.ERROR_SOMETHING_WRONG),
                 subtitle = error,
                 icon = Icons.Outlined.Info,
                 modifier = Modifier.padding(paddingValues)
             )
 
-            result == null -> NeoVedicEmptyState(
+            result == null -> JyotishEmptyState(
                 title = stringResource(StringKeyDosha.UI_NO_CHART_DATA),
                 subtitle = stringResource(StringKeyDosha.AVASTHA_NO_CHART_DESC),
                 icon = Icons.Outlined.Psychology,
@@ -200,7 +199,7 @@ fun AvasthaScreen(
                     .fillMaxSize()
                     .padding(paddingValues)
             ) {
-                ModernPillTabRow(
+                JyotishTabRow(
                     tabs = listOf(
                         TabItem(title = stringResource(StringKeyAnalysis.AVASTHA_TAB_OVERVIEW)),
                         TabItem(title = stringResource(StringKeyAnalysis.AVASTHA_TAB_PLANETS)),
@@ -254,10 +253,10 @@ private fun AvasthaInfoDialog(onDismiss: () -> Unit) {
             // dialog that had the whole width available to it.
             Text(
                 text = stringResource(StringKeyDosha.AVASTHA_ABOUT_TITLE),
-                fontFamily = CormorantGaramondFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S24,
-                lineHeight = NeoVedicFontSizes.S30,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = JyotishFontSizes.S24,
+                lineHeight = JyotishFontSizes.S30,
                 color = AppTheme.TextPrimary
             )
         },
@@ -265,8 +264,8 @@ private fun AvasthaInfoDialog(onDismiss: () -> Unit) {
             Text(
                 text = stringResource(StringKeyDosha.AVASTHA_ABOUT_DESC),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S15,
-                lineHeight = NeoVedicFontSizes.S24,
+                fontSize = JyotishFontSizes.S15,
+                lineHeight = JyotishFontSizes.S24,
                 color = AppTheme.TextSecondary
             )
         },
@@ -276,7 +275,7 @@ private fun AvasthaInfoDialog(onDismiss: () -> Unit) {
                     text = stringResource(StringKeyDosha.BTN_GOT_IT),
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = NeoVedicFontSizes.S14,
+                    fontSize = JyotishFontSizes.S14,
                     color = AppTheme.AccentPrimary
                 )
             }
@@ -471,8 +470,8 @@ private fun AvExpandHint(expanded: Boolean) {
         text = stringResource(key),
         fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = NeoVedicFontSizes.S12,
-        lineHeight = NeoVedicFontSizes.S18,
+        fontSize = JyotishFontSizes.S12,
+        lineHeight = JyotishFontSizes.S18,
         letterSpacing = 1.2.sp,
         color = AppTheme.TextMuted
     )

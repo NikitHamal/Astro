@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,10 +44,12 @@ import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishMotion
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.capsTracking
+import com.jyotish.sakha.ui.theme.displayCaps
 
 /**
  * Screen kit — the layout vocabulary the redesigned detail screens are built from.
@@ -66,15 +69,18 @@ import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
  *     applied by these containers, not ad-hoc Spacers at each call site.
  */
 object ScreenSpacing {
-    val ScreenHorizontal = 16.dp
-    val ScreenTop = 12.dp
-    val ScreenBottom = 40.dp
-    val SectionGap = 24.dp
-    val CardGap = 12.dp
-    val CardPadding = 18.dp
-    val RowGap = 12.dp
-    val TightGap = 8.dp
-    val HairGap = 4.dp
+    // Aliases, not values. The kit predates JyotishTokens and a lot of screens
+    // name these; pointing them at the tokens means a change to the grid still
+    // reaches every one of those screens.
+    val ScreenHorizontal = JyotishTokens.ScreenPadding
+    val ScreenTop = JyotishTokens.SpaceSM
+    val ScreenBottom = JyotishTokens.ScreenBottomInset
+    val SectionGap = JyotishTokens.SpaceXXL
+    val CardGap = JyotishTokens.CardSpacing
+    val CardPadding = JyotishTokens.CardPadding
+    val RowGap = JyotishTokens.SpaceSM
+    val TightGap = JyotishTokens.SpaceXS
+    val HairGap = JyotishTokens.SpaceXXS
 }
 
 /** Standard content padding for a detail screen's LazyColumn. */
@@ -115,12 +121,12 @@ fun SectionLabel(
         )
         Spacer(modifier = Modifier.width(10.dp))
         Text(
-            text = if (language == Language.NEPALI) title else title.uppercase(),
+            text = displayCaps(title),
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = if (language == Language.NEPALI) NeoVedicFontSizes.S13 else NeoVedicFontSizes.S12,
-            lineHeight = NeoVedicFontSizes.S18,
-            letterSpacing = if (language == Language.NEPALI) 0.sp else 1.6.sp,
+            fontSize = if (language == Language.NEPALI) JyotishFontSizes.S13 else JyotishFontSizes.S12,
+            lineHeight = JyotishFontSizes.S18,
+            letterSpacing = capsTracking(1.6.sp),
             color = AppTheme.TextSecondary,
             modifier = Modifier.weight(1f, fill = false)
         )
@@ -130,7 +136,7 @@ fun SectionLabel(
                 text = count.toString(),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Medium,
-                fontSize = NeoVedicFontSizes.S12,
+                fontSize = JyotishFontSizes.S12,
                 color = AppTheme.TextMuted
             )
         }
@@ -139,7 +145,7 @@ fun SectionLabel(
         // shortens the rule instead of wrapping onto a second line.
         HorizontalDivider(
             modifier = Modifier.weight(0.3f),
-            thickness = NeoVedicTokens.HairlineWidth,
+            thickness = JyotishTokens.HairlineWidth,
             color = AppTheme.DividerColor
         )
     }
@@ -158,10 +164,10 @@ fun KitCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+            .then(if (onClick != null) Modifier.pressableCard(onClick = onClick) else Modifier),
         color = background,
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, border),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        border = BorderStroke(JyotishTokens.HairlineWidth, border),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
     ) {
         Column(
             modifier = Modifier.padding(padding),
@@ -196,10 +202,7 @@ fun KitCardHeader(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                fontFamily = CormorantGaramondFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S20,
-                lineHeight = NeoVedicFontSizes.S26,
+                style = MaterialTheme.typography.headlineSmall,
                 color = AppTheme.TextPrimary
             )
             if (meta != null) {
@@ -207,8 +210,8 @@ fun KitCardHeader(
                 Text(
                     text = meta,
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S13,
-                    lineHeight = NeoVedicFontSizes.S18,
+                    fontSize = JyotishFontSizes.S13,
+                    lineHeight = JyotishFontSizes.S18,
                     color = AppTheme.TextMuted
                 )
             }
@@ -251,8 +254,8 @@ fun StatusLine(
             text = label,
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = NeoVedicFontSizes.S13,
-            lineHeight = NeoVedicFontSizes.S18,
+            fontSize = JyotishFontSizes.S13,
+            lineHeight = JyotishFontSizes.S18,
             letterSpacing = 0.3.sp,
             color = color,
             maxLines = 1,
@@ -263,8 +266,8 @@ fun StatusLine(
             Text(
                 text = detail,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S18,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S18,
                 color = AppTheme.TextMuted,
                 modifier = Modifier.weight(1f, fill = false),
                 maxLines = 1,
@@ -293,7 +296,7 @@ fun KitBadge(
             text = text,
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = NeoVedicFontSizes.S15,
+            fontSize = JyotishFontSizes.S15,
             letterSpacing = 0.sp,
             color = color,
             maxLines = 1
@@ -360,8 +363,8 @@ fun KitBullet(
                 Text(
                     text = marker,
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S14,
-                    lineHeight = NeoVedicFontSizes.S22,
+                    fontSize = JyotishFontSizes.S14,
+                    lineHeight = JyotishFontSizes.S22,
                     color = markerColor
                 )
             }
@@ -369,8 +372,8 @@ fun KitBullet(
         Text(
             text = text,
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S14,
-            lineHeight = NeoVedicFontSizes.S22,
+            fontSize = JyotishFontSizes.S14,
+            lineHeight = JyotishFontSizes.S22,
             color = textColor,
             modifier = Modifier.weight(1f)
         )
@@ -386,12 +389,12 @@ fun KitFieldLabel(
 ) {
     val language = LocalLanguage.current
     Text(
-        text = if (language == Language.NEPALI) text else text.uppercase(),
+        text = displayCaps(text),
         fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = if (language == Language.NEPALI) NeoVedicFontSizes.S12 else NeoVedicFontSizes.S11,
-        lineHeight = NeoVedicFontSizes.S16,
-        letterSpacing = if (language == Language.NEPALI) 0.sp else 1.2.sp,
+        fontSize = if (language == Language.NEPALI) JyotishFontSizes.S12 else JyotishFontSizes.S11,
+        lineHeight = JyotishFontSizes.S16,
+        letterSpacing = capsTracking(1.2.sp),
         color = color,
         modifier = modifier
     )
@@ -407,8 +410,8 @@ fun KitBody(
     Text(
         text = text,
         fontFamily = SpaceGroteskFamily,
-        fontSize = NeoVedicFontSizes.S14,
-        lineHeight = NeoVedicFontSizes.S22,
+        fontSize = JyotishFontSizes.S14,
+        lineHeight = JyotishFontSizes.S22,
         color = color,
         modifier = modifier
     )
@@ -435,8 +438,8 @@ fun KitDataRow(
         Text(
             text = label,
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S14,
-            lineHeight = NeoVedicFontSizes.S20,
+            fontSize = JyotishFontSizes.S14,
+            lineHeight = JyotishFontSizes.S20,
             color = AppTheme.TextMuted,
             modifier = Modifier.weight(1f)
         )
@@ -444,8 +447,8 @@ fun KitDataRow(
             text = value,
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = NeoVedicFontSizes.S14,
-            lineHeight = NeoVedicFontSizes.S20,
+            fontSize = JyotishFontSizes.S14,
+            lineHeight = JyotishFontSizes.S20,
             color = valueColor,
             modifier = Modifier.weight(1.2f, fill = false),
             textAlign = androidx.compose.ui.text.style.TextAlign.End
@@ -464,8 +467,8 @@ fun KitNote(
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = tone.copy(alpha = 0.06f),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, tone.copy(alpha = 0.22f)),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        border = BorderStroke(JyotishTokens.HairlineWidth, tone.copy(alpha = 0.22f)),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -485,8 +488,8 @@ fun KitNote(
             Text(
                 text = text,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S21,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S21,
                 color = AppTheme.TextSecondary,
                 modifier = Modifier.weight(1f)
             )
@@ -505,7 +508,7 @@ fun KitMeter(
     val safe = fraction.coerceIn(0f, 1f)
     val animated by animateFloatAsState(
         targetValue = safe,
-        animationSpec = tween(durationMillis = 420),
+        animationSpec = JyotishMotion.data(),
         label = "kit-meter"
     )
     Box(
@@ -513,7 +516,7 @@ fun KitMeter(
             .fillMaxWidth()
             .height(height)
             .clip(RoundedCornerShape(height / 2))
-            .background(AppTheme.DividerColor.copy(alpha = 0.5f))
+            .background(AppTheme.ChipBackground)
     ) {
         Box(
             modifier = Modifier
@@ -530,7 +533,7 @@ fun KitMeter(
 fun KitInnerDivider(modifier: Modifier = Modifier) {
     HorizontalDivider(
         modifier = modifier.fillMaxWidth(),
-        thickness = NeoVedicTokens.HairlineWidth,
+        thickness = JyotishTokens.HairlineWidth,
         color = AppTheme.DividerColor
     )
 }
@@ -545,8 +548,10 @@ fun KitExpandable(
     AnimatedVisibility(
         visible = expanded,
         modifier = modifier,
-        enter = fadeIn(tween(160)) + expandVertically(tween(220)),
-        exit = fadeOut(tween(120)) + shrinkVertically(tween(180))
+        enter = fadeIn(JyotishMotion.quick()) +
+            expandVertically(tween(JyotishMotion.Short, easing = JyotishMotion.Decelerate)),
+        exit = fadeOut(tween(JyotishMotion.Instant, easing = JyotishMotion.Accelerate)) +
+            shrinkVertically(tween(JyotishMotion.Quick, easing = JyotishMotion.Accelerate))
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),

@@ -90,8 +90,8 @@ import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -99,9 +99,8 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.viewmodel.ChartViewModel
 import kotlinx.coroutines.Dispatchers
@@ -208,7 +207,7 @@ fun SynastryScreen(
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyDosha.SYNASTRY_TITLE),
                 subtitle = stringResource(StringKeyDosha.SYNASTRY_SUBTITLE),
                 onBack = onBack,
@@ -231,7 +230,7 @@ fun SynastryScreen(
                 .padding(paddingValues)
         ) {
             if (result != null) {
-                ModernPillTabRow(
+                JyotishTabRow(
                     tabs = listOf(
                         TabItem(title = stringResource(StringKeyDosha.SYNASTRY_OVERVIEW)),
                         TabItem(title = stringResource(StringKeyDosha.SYNASTRY_ASPECTS)),
@@ -439,7 +438,7 @@ private fun SynPickerRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius))
+            .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
             .clickable(onClick = onClick)
             .padding(vertical = ScreenSpacing.TightGap),
         verticalAlignment = Alignment.CenterVertically
@@ -459,17 +458,17 @@ private fun SynPickerRow(
             Text(
                 text = label,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S12,
-                lineHeight = NeoVedicFontSizes.S18,
+                fontSize = JyotishFontSizes.S12,
+                lineHeight = JyotishFontSizes.S18,
                 letterSpacing = 1.2.sp,
                 color = AppTheme.TextMuted
             )
             Text(
                 text = name ?: stringResource(StringKeyMatch.MATCH_TAP_TO_SELECT),
-                fontFamily = CormorantGaramondFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S20,
-                lineHeight = NeoVedicFontSizes.S26,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = JyotishFontSizes.S20,
+                lineHeight = JyotishFontSizes.S26,
                 color = if (name == null) AppTheme.TextMuted else AppTheme.TextPrimary
             )
             if (chart != null) {
@@ -477,8 +476,8 @@ private fun SynPickerRow(
                     text = ZodiacSign.fromLongitude(chart.ascendant).getLocalizedName(language) +
                         "  ·  " + chart.birthData.dateTime.formatLocalized(DateFormat.FULL),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S13,
-                    lineHeight = NeoVedicFontSizes.S20,
+                    fontSize = JyotishFontSizes.S13,
+                    lineHeight = JyotishFontSizes.S20,
                     color = AppTheme.TextSecondary
                 )
             }
@@ -490,8 +489,8 @@ private fun SynPickerRow(
                 text = stringResource(StringKeyUIExtra.SYN_CHANGE),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Medium,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S20,
                 color = accent
             )
         }
@@ -512,10 +511,10 @@ private fun SynTextAction(
 ) {
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(NeoVedicTokens.ChipCornerRadius))
+            .clip(RoundedCornerShape(JyotishTokens.ChipCornerRadius))
             .clickable(onClick = onClick)
             .heightIn(min = 44.dp)
-            .padding(horizontal = NeoVedicTokens.PillHorizontalPadding, vertical = 10.dp),
+            .padding(horizontal = JyotishTokens.PillHorizontalPadding, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
@@ -529,8 +528,8 @@ private fun SynTextAction(
             text = label,
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = NeoVedicFontSizes.S13,
-            lineHeight = NeoVedicFontSizes.S20,
+            fontSize = JyotishFontSizes.S13,
+            lineHeight = JyotishFontSizes.S20,
             color = tint
         )
     }
@@ -592,8 +591,8 @@ private fun SynMeterRow(
             Text(
                 text = label,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S20,
                 color = AppTheme.TextMuted,
                 modifier = Modifier.weight(1f)
             )
@@ -602,8 +601,8 @@ private fun SynMeterRow(
                 text = value,
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S16,
-                lineHeight = NeoVedicFontSizes.S22,
+                fontSize = JyotishFontSizes.S16,
+                lineHeight = JyotishFontSizes.S22,
                 color = color,
                 textAlign = TextAlign.End
             )
@@ -638,10 +637,10 @@ private fun SynastryInfoDialog(onDismiss: () -> Unit) {
             // dialog whose entire width was free.
             Text(
                 text = stringResource(StringKeyDosha.SYNASTRY_INFO_TITLE),
-                fontFamily = CormorantGaramondFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S22,
-                lineHeight = NeoVedicFontSizes.S28,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = JyotishFontSizes.S22,
+                lineHeight = JyotishFontSizes.S28,
                 color = AppTheme.TextPrimary
             )
         },
@@ -649,8 +648,8 @@ private fun SynastryInfoDialog(onDismiss: () -> Unit) {
             Text(
                 text = stringResource(StringKeyDosha.SYNASTRY_INFO_DESC),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S22,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S22,
                 color = AppTheme.TextSecondary
             )
         },
@@ -660,7 +659,7 @@ private fun SynastryInfoDialog(onDismiss: () -> Unit) {
                     text = stringResource(StringKey.BTN_CLOSE),
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = NeoVedicFontSizes.S14,
+                    fontSize = JyotishFontSizes.S14,
                     color = AppTheme.AccentPrimary
                 )
             }
@@ -954,8 +953,8 @@ private fun SynExpandHint(expanded: Boolean) {
         text = stringResource(key),
         fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = NeoVedicFontSizes.S12,
-        lineHeight = NeoVedicFontSizes.S18,
+        fontSize = JyotishFontSizes.S12,
+        lineHeight = JyotishFontSizes.S18,
         letterSpacing = 1.2.sp,
         color = AppTheme.TextMuted
     )
@@ -1192,18 +1191,18 @@ private fun SynChartSheet(
         ) {
             Text(
                 text = title,
-                fontFamily = CormorantGaramondFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S24,
-                lineHeight = NeoVedicFontSizes.S30,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = JyotishFontSizes.S24,
+                lineHeight = JyotishFontSizes.S30,
                 color = AppTheme.TextPrimary
             )
             Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
             Text(
                 text = stringResource(StringKeyDosha.SYNASTRY_AVAILABLE_CHARTS, available.size),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S20,
                 color = AppTheme.TextMuted
             )
             Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
@@ -1243,12 +1242,12 @@ private fun SynSheetRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius))
+            .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
             .background(if (selected) accentColor.copy(alpha = 0.10f) else Color.Transparent)
             .border(
-                width = NeoVedicTokens.HairlineWidth,
+                width = JyotishTokens.HairlineWidth,
                 color = if (selected) accentColor else AppTheme.BorderColor,
-                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+                shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius)
             )
             .clickable(onClick = onClick)
             .padding(ScreenSpacing.RowGap),
@@ -1267,8 +1266,8 @@ private fun SynSheetRow(
                 text = chart.name,
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S16,
-                lineHeight = NeoVedicFontSizes.S22,
+                fontSize = JyotishFontSizes.S16,
+                lineHeight = JyotishFontSizes.S22,
                 color = AppTheme.TextPrimary
             )
             Text(
@@ -1276,8 +1275,8 @@ private fun SynSheetRow(
                 // city were indistinguishable.
                 text = chart.dateTime.formatLocalized(DateFormat.FULL) + "  ·  " + chart.location,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S20,
                 color = AppTheme.TextSecondary
             )
         }

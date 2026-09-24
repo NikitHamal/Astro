@@ -87,8 +87,8 @@ import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -96,8 +96,8 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -129,7 +129,7 @@ import java.time.ZoneId
  *     `SpaceBetween` row from colliding with the value on its right.
  *  5. It wrote English into a bilingual app — "Forward", "Backward",
  *     "Navamsa:", "12m", "Calculating Chara Dasha periods..." — and mixed
- *     `MaterialTheme.typography` with `NeoVedicFontSizes` in the three
+ *     `MaterialTheme.typography` with `JyotishFontSizes` in the three
  *     full-screen states.
  *
  * Everything here is built from the ScreenKit vocabulary: one column of
@@ -221,7 +221,7 @@ fun CharaDashaScreen(
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyDosha.CHARA_DASHA_TITLE),
                 subtitle = chart.birthData.name,
                 onBack = onBack
@@ -256,7 +256,7 @@ fun CharaDashaScreen(
                 )
 
                 else -> {
-                    ModernPillTabRow(
+                    JyotishTabRow(
                         tabs = tabs,
                         selectedIndex = selectedTab,
                         onTabSelected = { selectedTab = it },
@@ -320,8 +320,8 @@ private fun ChaErrorBlock(
             text = stringResource(StringKey.DASHA_CALCULATION_FAILED),
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = NeoVedicFontSizes.S18,
-            lineHeight = NeoVedicFontSizes.S26,
+            fontSize = JyotishFontSizes.S18,
+            lineHeight = JyotishFontSizes.S26,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
@@ -329,15 +329,15 @@ private fun ChaErrorBlock(
         Text(
             text = message,
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S15,
-            lineHeight = NeoVedicFontSizes.S22,
+            fontSize = JyotishFontSizes.S15,
+            lineHeight = JyotishFontSizes.S22,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Button(
             onClick = onRetry,
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
             colors = ButtonDefaults.buttonColors(containerColor = AppTheme.AccentPrimary),
             modifier = Modifier.heightIn(min = 52.dp)
         ) {
@@ -345,7 +345,7 @@ private fun ChaErrorBlock(
                 text = stringResource(StringKey.BTN_TRY_AGAIN),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S14,
+                fontSize = JyotishFontSizes.S14,
                 color = AppTheme.ButtonText
             )
         }
@@ -530,8 +530,8 @@ private fun ChaPeriodCard(
                 Text(
                     text = stringResource(StringKeyUIExtra.CHARA_PROGRESS_LABEL),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S14,
-                    lineHeight = NeoVedicFontSizes.S20,
+                    fontSize = JyotishFontSizes.S14,
+                    lineHeight = JyotishFontSizes.S20,
                     color = AppTheme.TextSecondary,
                     modifier = Modifier.weight(1f)
                 )
@@ -540,8 +540,8 @@ private fun ChaPeriodCard(
                     text = chaPercentText(progressPercent),
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = NeoVedicFontSizes.S14,
-                    lineHeight = NeoVedicFontSizes.S20,
+                    fontSize = JyotishFontSizes.S14,
+                    lineHeight = JyotishFontSizes.S20,
                     color = AppTheme.TextPrimary,
                     textAlign = TextAlign.End
                 )
@@ -588,16 +588,16 @@ private fun ChaAntardashaBlock(
                     text = antardasha.sign.getLocalizedName(language),
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = NeoVedicFontSizes.S15,
-                    lineHeight = NeoVedicFontSizes.S22,
+                    fontSize = JyotishFontSizes.S15,
+                    lineHeight = JyotishFontSizes.S22,
                     color = if (isCurrent) AppTheme.TextPrimary else AppTheme.TextSecondary
                 )
                 Text(
                     text = antardasha.signLord.getLocalizedName(language) + " · " +
                             formatDateRange(antardasha.startDate, antardasha.endDate),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S13,
-                    lineHeight = NeoVedicFontSizes.S18,
+                    fontSize = JyotishFontSizes.S13,
+                    lineHeight = JyotishFontSizes.S18,
                     color = AppTheme.TextMuted
                 )
             }
@@ -606,8 +606,8 @@ private fun ChaAntardashaBlock(
                 text = formatDurationYearsMonths(antardasha.durationMonths / 12.0),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Medium,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S18,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S18,
                 color = AppTheme.TextSecondary,
                 textAlign = TextAlign.End
             )

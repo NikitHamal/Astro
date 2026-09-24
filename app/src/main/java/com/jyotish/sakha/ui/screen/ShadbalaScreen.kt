@@ -48,9 +48,9 @@ import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -58,7 +58,7 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
@@ -141,7 +141,7 @@ fun ShadbalaScreen(
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyDosha.SHADBALA_TITLE),
                 subtitle = chart.birthData.name,
                 onBack = onBack
@@ -159,7 +159,7 @@ fun ShadbalaScreen(
                     modifier = Modifier.padding(top = ScreenSpacing.SectionGap)
                 )
 
-                analysis == null -> NeoVedicEmptyState(
+                analysis == null -> JyotishEmptyState(
                     title = stringResource(StringKeyUIExtra.SHB_ERROR),
                     subtitle = outcome?.exceptionOrNull()?.message
                         ?: stringResource(StringKeyUICommon.NO_DATA),
@@ -167,13 +167,13 @@ fun ShadbalaScreen(
                 )
 
                 else -> {
-                    ModernPillTabRow(
+                    JyotishTabRow(
                         tabs = tabs,
                         selectedIndex = selectedTab,
                         onTabSelected = { selectedTab = it },
                         modifier = Modifier.padding(
-                            horizontal = NeoVedicTokens.ScreenPadding,
-                            vertical = NeoVedicTokens.SpaceXS
+                            horizontal = JyotishTokens.ScreenPadding,
+                            vertical = JyotishTokens.SpaceXS
                         )
                     )
                     // The planet list is far longer than the other two tabs, so

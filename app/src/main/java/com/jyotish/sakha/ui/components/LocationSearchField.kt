@@ -39,8 +39,8 @@ import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyUIExtra
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ui.theme.LocalAppThemeColors
-import com.jyotish.sakha.ui.components.common.NeoVedicTextField
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.components.common.JyotishTextField
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -110,7 +110,7 @@ fun LocationSearchField(
     }
 
     Column(modifier = modifier) {
-        NeoVedicTextField(
+        JyotishTextField(
             value = value,
             onValueChange = onValueChange,
             label = label,
@@ -119,7 +119,7 @@ fun LocationSearchField(
             trailingIcon = {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(end = NeoVedicTokens.SpaceXXS)
+                    modifier = Modifier.padding(end = JyotishTokens.SpaceXXS)
                 ) {
                     AnimatedVisibility(visible = searchState.isSearching) {
                         CircularProgressIndicator(
@@ -164,10 +164,10 @@ fun LocationSearchField(
             Text(
                 text = errorMessage ?: "",
                 color = colors.ErrorColor,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                 modifier = Modifier.padding(
-                    start = NeoVedicTokens.SectionHorizontalPadding,
-                    top = NeoVedicTokens.SpaceXXS
+                    start = JyotishTokens.SectionHorizontalPadding,
+                    top = JyotishTokens.SpaceXXS
                 )
             )
         }
@@ -180,12 +180,12 @@ fun LocationSearchField(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = NeoVedicTokens.SpaceXXS),
-                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                    .padding(top = JyotishTokens.SpaceXXS),
+                shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                 color = colors.CardBackground,
-                shadowElevation = NeoVedicTokens.SurfaceElevation,
-                tonalElevation = NeoVedicTokens.SurfaceElevation,
-                border = BorderStroke(NeoVedicTokens.BorderWidth, colors.BorderColor)
+                shadowElevation = JyotishTokens.SurfaceElevation,
+                tonalElevation = JyotishTokens.SurfaceElevation,
+                border = BorderStroke(JyotishTokens.BorderWidth, colors.BorderColor)
             ) {
                 LazyColumn(
                     modifier = Modifier
@@ -210,8 +210,8 @@ fun LocationSearchField(
 
                         if (index < searchState.results.lastIndex) {
                             HorizontalDivider(
-                                modifier = Modifier.padding(horizontal = NeoVedicTokens.SectionHorizontalPadding),
-                                thickness = NeoVedicTokens.ThinBorderWidth,
+                                modifier = Modifier.padding(horizontal = JyotishTokens.SectionHorizontalPadding),
+                                thickness = JyotishTokens.ThinBorderWidth,
                                 color = colors.BorderColor.copy(alpha = 0.5f)
                             )
                         }
@@ -234,8 +234,8 @@ private fun LocationResultItem(
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(
-                horizontal = NeoVedicTokens.SectionHorizontalPadding,
-                vertical = NeoVedicTokens.SpaceMD
+                horizontal = JyotishTokens.SectionHorizontalPadding,
+                vertical = JyotishTokens.SpaceMD
             )
             .semantics { contentDescription = selectText },
         verticalAlignment = Alignment.CenterVertically
@@ -243,7 +243,7 @@ private fun LocationResultItem(
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius))
+                .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
                 .background(colors.AccentPrimary.copy(alpha = 0.12f)),
             contentAlignment = Alignment.Center
         ) {
@@ -255,7 +255,7 @@ private fun LocationResultItem(
             )
         }
 
-        Spacer(modifier = Modifier.width(NeoVedicTokens.SpaceMD))
+        Spacer(modifier = Modifier.width(JyotishTokens.SpaceMD))
 
         Column(modifier = Modifier.weight(1f)) {
             val parts = result.displayName.split(",").map { it.trim() }
@@ -268,24 +268,24 @@ private fun LocationResultItem(
             Text(
                 text = mainName,
                 color = colors.TextPrimary,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
 
             if (details.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(NeoVedicTokens.SpaceXXS))
+                Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXS))
                 Text(
                     text = details,
                     color = colors.TextSecondary,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
 
-            Spacer(modifier = Modifier.height(NeoVedicTokens.SpaceXXS))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXS))
             Text(
                 text = String.format(
                     Locale.US,
@@ -296,7 +296,7 @@ private fun LocationResultItem(
                     stringResource(StringKeyUIExtra.DEGREE)
                 ),
                 color = colors.TextMuted,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                 letterSpacing = 0.3.sp
             )
         }

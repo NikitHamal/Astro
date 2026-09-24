@@ -85,8 +85,8 @@ import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -94,8 +94,8 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -151,7 +151,7 @@ fun LalKitabRemediesScreen(
     }
     Scaffold(
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyDosha.LAL_KITAB_SCREEN_TITLE),
                 subtitle = stringResource(StringKeyDosha.LAL_KITAB_SCREEN_SUBTITLE),
                 onBack = onBack,
@@ -180,7 +180,7 @@ fun LalKitabRemediesScreen(
                     .fillMaxSize()
                     .padding(paddingValues)
             ) {
-                ModernPillTabRow(
+                JyotishTabRow(
                     tabs = tabs,
                     selectedIndex = selectedTab,
                     onTabSelected = { selectedTab = it }
@@ -203,8 +203,8 @@ fun LalKitabRemediesScreen(
                     text = stringResource(StringKeyDosha.LAL_KITAB_SCREEN_ABOUT),
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = NeoVedicFontSizes.S18,
-                    lineHeight = NeoVedicFontSizes.S24,
+                    fontSize = JyotishFontSizes.S18,
+                    lineHeight = JyotishFontSizes.S24,
                     color = AppTheme.TextPrimary
                 )
             },
@@ -267,8 +267,8 @@ private fun LalKitabError(paddingValues: PaddingValues, message: String) {
             Text(
                 text = message,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S22,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S22,
                 color = AppTheme.TextMuted,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
@@ -429,8 +429,8 @@ private fun RemedyCard(remedy: LalKitabRemedy) {
             text = remedy.remedy,
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = NeoVedicFontSizes.S16,
-            lineHeight = NeoVedicFontSizes.S24,
+            fontSize = JyotishFontSizes.S16,
+            lineHeight = JyotishFontSizes.S24,
             color = AppTheme.TextPrimary
         )
         if (remedy.method.isNotBlank()) {
@@ -481,8 +481,8 @@ private fun LalKitabKarmicDebts(analysis: LalKitabAnalysis, language: Language) 
                     text = stringResource(StringKeyDosha.LAL_KITAB_RIN_TITLE),
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = NeoVedicFontSizes.S17,
-                    lineHeight = NeoVedicFontSizes.S24,
+                    fontSize = JyotishFontSizes.S17,
+                    lineHeight = JyotishFontSizes.S24,
                     color = AppTheme.TextPrimary
                 )
                 KitBody(stringResource(StringKeyDosha.LAL_KITAB_RIN_DESC))
@@ -649,16 +649,16 @@ private fun DebtTypesReference() {
                         text = name,
                         fontFamily = SpaceGroteskFamily,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = NeoVedicFontSizes.S14,
-                        lineHeight = NeoVedicFontSizes.S20,
+                        fontSize = JyotishFontSizes.S14,
+                        lineHeight = JyotishFontSizes.S20,
                         color = AppTheme.TextPrimary
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = description,
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = NeoVedicFontSizes.S13,
-                        lineHeight = NeoVedicFontSizes.S19,
+                        fontSize = JyotishFontSizes.S13,
+                        lineHeight = JyotishFontSizes.S19,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -796,8 +796,8 @@ private fun ColorRemedyCard(remedy: ColorRemedy, language: Language) {
                 text = remedy.application,
                 fontFamily = SpaceGroteskFamily,
                 fontStyle = FontStyle.Italic,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S20,
                 color = AppTheme.TextMuted
             )
         }
@@ -807,9 +807,9 @@ private fun ColorRemedyCard(remedy: ColorRemedy, language: Language) {
 private fun SwatchChip(label: String, tone: Color) {
     Surface(
         color = tone.copy(alpha = 0.10f),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
         border = androidx.compose.foundation.BorderStroke(
-            NeoVedicTokens.HairlineWidth,
+            JyotishTokens.HairlineWidth,
             tone.copy(alpha = 0.28f)
         )
     ) {
@@ -818,8 +818,8 @@ private fun SwatchChip(label: String, tone: Color) {
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = NeoVedicFontSizes.S13,
-            lineHeight = NeoVedicFontSizes.S18,
+            fontSize = JyotishFontSizes.S13,
+            lineHeight = JyotishFontSizes.S18,
             letterSpacing = 0.sp,
             color = AppTheme.TextPrimary,
             maxLines = 1

@@ -318,10 +318,10 @@ private fun ChartTypeSelector(
 ) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items(chartTypeChips) { chip ->
-            com.jyotish.sakha.ui.components.common.NeoVedicChoicePill(
+            com.jyotish.sakha.ui.components.common.JyotishChoicePill(
                 selected = selectedType == chip.code,
                 onClick = { onTypeSelected(chip.code) },
-                label = { Text(text = stringResource(chip.stringKey), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12) },
+                label = { Text(text = stringResource(chip.stringKey), fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12) },
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = ChartDetailColors.AccentGold.copy(alpha = 0.2f),
                     selectedLabelColor = ChartDetailColors.AccentGold,
@@ -353,9 +353,9 @@ private fun MainChartCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onChartClick(chartInfo.first, currentChartData) },
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
         color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -372,7 +372,7 @@ private fun MainChartCard(
                     if (chartInfo.second.isNotEmpty()) {
                         Text(
                             text = chartInfo.second,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                             color = ChartDetailColors.TextMuted
                         )
                     }
@@ -386,7 +386,7 @@ private fun MainChartCard(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Surface(
-                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ChipCornerRadius),
+                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ChipCornerRadius),
                         color = ChartDetailColors.AccentGold.copy(alpha = 0.15f)
                     ) {
                         Text(
@@ -408,7 +408,7 @@ private fun MainChartCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(1f)
-                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius))
+                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius))
             ) {
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     if (selectedChartType == "D1") {
@@ -440,7 +440,7 @@ private fun MainChartCard(
 
             Text(
                 text = stringResource(StringKeyAnalysis.CHART_TAP_FULLSCREEN),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                 color = ChartDetailColors.TextMuted,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
@@ -455,7 +455,7 @@ private fun MainChartCard(
 private fun ChartLegend() {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
         color = ChartDetailColors.ChartBackground
     ) {
         Column(
@@ -495,13 +495,13 @@ private fun TextLegendItem(
     ) {
         Text(
             text = symbol,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
             fontWeight = FontWeight.Bold,
             color = color
         )
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -542,9 +542,9 @@ private fun BirthDetailsCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
         color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -645,14 +645,14 @@ private fun BirthDataItem(
         Column {
             Text(
                 text = label,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S11,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S11,
                 color = ChartDetailColors.TextMuted,
                 lineHeight = 12.sp,
                 fontFamily = com.jyotish.sakha.ui.theme.SpaceGroteskFamily
             )
             Text(
                 text = value,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                 fontWeight = FontWeight.Medium,
                 color = ChartDetailColors.TextPrimary,
                 lineHeight = 14.sp
@@ -701,7 +701,7 @@ private fun ArrowLegendItem(
         }
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -743,7 +743,7 @@ private fun ShapeLegendItem(
         }
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -764,9 +764,9 @@ private fun ChartDetailsCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
         color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -788,7 +788,7 @@ private fun ChartDetailsCard(
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
                     text = stringResource(StringKeyAnalysis.CHART_TAP_FOR_DETAILS),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                     color = ChartDetailColors.TextMuted
                 )
             }
@@ -821,7 +821,7 @@ private fun AscendantRow(chart: VedicChart) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
         color = ChartDetailColors.AccentGold.copy(alpha = 0.1f)
     ) {
         Row(
@@ -834,7 +834,7 @@ private fun AscendantRow(chart: VedicChart) {
             Text(
                 modifier = Modifier.weight(1f, fill = false),
                 text = stringResource(StringKeyAnalysis.CHART_ASCENDANT_LAGNA),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                 fontWeight = FontWeight.Medium,
                 color = ChartDetailColors.AccentGold,
                 fontFamily = com.jyotish.sakha.ui.theme.SpaceGroteskFamily
@@ -842,13 +842,13 @@ private fun AscendantRow(chart: VedicChart) {
             Row {
                 Text(
                     text = ascSign.getLocalizedName(language),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                     color = ChartDetailColors.AccentTeal
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "${ascDegree.toInt()}\u00B0",
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                     color = ChartDetailColors.TextSecondary
                 )
             }
@@ -882,10 +882,10 @@ private fun ClickablePlanetPositionRow(
             )
             if (position.isRetrograde) {
                 Surface(
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ChipCornerRadius),
+                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ChipCornerRadius),
                     color = ChartDetailColors.WarningColor.copy(alpha = 0.15f),
                     border = androidx.compose.foundation.BorderStroke(
-                        com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth,
+                        com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth,
                         ChartDetailColors.WarningColor
                     )
                 ) {
@@ -921,7 +921,7 @@ private fun ClickablePlanetPositionRow(
         Spacer(modifier = Modifier.height(10.dp))
         HorizontalDivider(
             color = ChartDetailColors.DividerColor,
-            thickness = com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth
+            thickness = com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth
         )
     }
 }
@@ -940,9 +940,9 @@ private fun HouseCuspsCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
         color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -1021,7 +1021,7 @@ private fun HouseCuspItem(
 
     Surface(
         modifier = modifier.clickable { onClick() },
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ChipCornerRadius),
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ChipCornerRadius),
         color = ChartDetailColors.CardBackgroundElevated
     ) {
         Row(
@@ -1032,19 +1032,19 @@ private fun HouseCuspItem(
             Text(
                 modifier = Modifier.weight(1f, fill = false),
                 text = "H$houseNumber",
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                 fontWeight = FontWeight.Bold,
                 color = ChartDetailColors.AccentGold
             )
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = sign.abbreviation,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = ChartDetailColors.AccentTeal
                 )
                 Text(
                     text = "${degreeInSign.toInt()}\u00B0",
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                     color = ChartDetailColors.TextMuted
                 )
             }
@@ -1065,9 +1065,9 @@ private fun AstronomicalDataCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
         color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -1127,13 +1127,13 @@ private fun InfoRow(label: String, value: String) {
         Text(
             modifier = Modifier.weight(1f, fill = false),
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
             color = ChartDetailColors.TextMuted,
             fontFamily = com.jyotish.sakha.ui.theme.SpaceGroteskFamily
         )
         Text(
             text = value,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
             color = ChartDetailColors.TextPrimary
         )
     }

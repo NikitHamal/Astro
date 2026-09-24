@@ -10,7 +10,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Density
@@ -19,109 +18,125 @@ import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.data.localization.LocalLanguage
 
 // ============================================================================
-// NEO-VEDIC MATERIAL 3 COLOR SCHEMES
-// "Ethereal Vedic Grid" Design Language
-// Synchronized with AstroWeb design system
+// JYOTISHSAKHA THEME
+//
+// Material's ColorScheme is kept deliberately plain: ink on paper, inverted at
+// night. Colour that carries meaning — a planet, an element, a verdict — comes
+// from AppTheme, never from `primary`. That separation is what stops the app
+// from acquiring a purple tint the moment a Material default leaks through.
 // ============================================================================
 
 private val DarkColorScheme = darkColorScheme(
-    // Editorial dark inversion: ink ground, white cards, grey body
-    primary = Color(0xFFFBFBFB),
-    onPrimary = Color(0xFF141414),
-    primaryContainer = Color(0xFF1E1E1E),
-    onPrimaryContainer = Color(0xFFFBFBFB),
+    // Night: paper ink on a cool near-black ground.
+    primary = MoonBase,
+    onPrimary = NightBase,
+    primaryContainer = NightSunken,
+    onPrimaryContainer = MoonBase,
 
-    secondary = MutedGrey,
-    onSecondary = Color(0xFF141414),
-    secondaryContainer = Color(0xFF252525),
-    onSecondaryContainer = Color(0xFFC9C9C9),
+    secondary = MoonBody,
+    onSecondary = NightBase,
+    secondaryContainer = NightChip,
+    onSecondaryContainer = MoonBody,
 
-    tertiary = Color(0xFFE07070),
-    onTertiary = Color(0xFF141414),
-    tertiaryContainer = Color(0xFF2A1515),
-    onTertiaryContainer = Color(0xFFE8B8B8),
+    tertiary = MoonMuted,
+    onTertiary = NightBase,
+    tertiaryContainer = NightChip,
+    onTertiaryContainer = MoonBody,
 
-    background = DarkVellum,
-    onBackground = Color(0xFFFBFBFB),
-    surface = DarkPaper,
-    onSurface = Color(0xFFFBFBFB),
-    surfaceVariant = DarkPaperHover,
-    onSurfaceVariant = Color(0xFFA6A6A6),
+    background = NightBase,
+    onBackground = MoonBase,
+    surface = NightCard,
+    onSurface = MoonBase,
+    surfaceVariant = NightSunken,
+    onSurfaceVariant = MoonBody,
+    surfaceContainerLowest = NightBase,
+    surfaceContainerLow = NightSheet,
+    surfaceContainer = NightCard,
+    surfaceContainerHigh = NightSunken,
+    surfaceContainerHighest = NightChip,
 
-    outline = DarkBorderStrong,
-    outlineVariant = Color(0xFF3A3A3A),
+    outline = NightLineStrong,
+    outlineVariant = NightLine,
 
-    inverseSurface = Vellum,
-    inverseOnSurface = CosmicIndigo,
-    inversePrimary = CosmicIndigo,
+    inverseSurface = MoonBase,
+    inverseOnSurface = NightBase,
+    inversePrimary = InkBase,
 
-    error = ErrorRed,
-    onError = Color.White,
-    errorContainer = Color(0xFF2A1515),
-    onErrorContainer = Color(0xFFE8B8B8),
+    error = NegativeDark,
+    onError = NightBase,
+    errorContainer = NightChip,
+    onErrorContainer = NegativeDark,
 
-    surfaceTint = Color(0xFFFBFBFB),
-    scrim = Color(0xFF000000)
+    surfaceTint = Color.Transparent,
+    scrim = Color(0x99000000)
 )
 
 private val LightColorScheme = lightColorScheme(
-    // Editorial light: #f7f7f7 page, #141414 ink, #575657 body, #c7c7c7 hairline
-    primary = CosmicIndigo,
-    onPrimary = Color.White,
-    primaryContainer = ChipGrey,
-    onPrimaryContainer = CosmicIndigo,
+    // Day: near-black ink on a warm-neutral page, white cards.
+    primary = InkBase,
+    onPrimary = PaperCard,
+    primaryContainer = PaperChip,
+    onPrimaryContainer = InkBase,
 
-    secondary = SlateMuted,
-    onSecondary = Color.White,
-    secondaryContainer = ChipGrey,
-    onSecondaryContainer = CosmicIndigo,
+    secondary = InkBody,
+    onSecondary = PaperCard,
+    secondaryContainer = PaperChip,
+    onSecondaryContainer = InkBase,
 
-    tertiary = MarsRed,
-    onTertiary = Color.White,
-    tertiaryContainer = NegativeWash,
-    onTertiaryContainer = MarsRedDark,
+    tertiary = InkMuted,
+    onTertiary = PaperCard,
+    tertiaryContainer = PaperChip,
+    onTertiaryContainer = InkBase,
 
-    background = Vellum,
-    onBackground = CosmicIndigo,
-    surface = Color.White,
-    onSurface = CosmicIndigo,
-    surfaceVariant = PressedPaper,
-    onSurfaceVariant = SlateMuted,
+    background = PaperBase,
+    onBackground = InkBase,
+    surface = PaperCard,
+    onSurface = InkBase,
+    surfaceVariant = PaperSunken,
+    onSurfaceVariant = InkBody,
+    surfaceContainerLowest = PaperCard,
+    surfaceContainerLow = PaperCard,
+    surfaceContainer = PaperBase,
+    surfaceContainerHigh = PaperSunken,
+    surfaceContainerHighest = PaperChip,
 
-    outline = BorderStrong,
-    outlineVariant = BorderSubtle,
+    outline = PaperLineStrong,
+    outlineVariant = PaperLine,
 
-    inverseSurface = CosmicIndigo,
-    inverseOnSurface = Color.White,
-    inversePrimary = Color(0xFFFBFBFB),
+    inverseSurface = InkBase,
+    inverseOnSurface = PaperCard,
+    inversePrimary = MoonBase,
 
-    error = ErrorRed,
-    onError = Color.White,
-    errorContainer = Color(0xFFFDEAEA),
-    onErrorContainer = Color(0xFF7F1D1D),
+    error = NegativeLight,
+    onError = PaperCard,
+    errorContainer = NegativeWash,
+    onErrorContainer = NegativeLight,
 
-    surfaceTint = CosmicIndigo,
+    surfaceTint = Color.Transparent,
     scrim = Color(0x40000000)
 )
 
 /**
- * Main theme composable for JyotishSakha
+ * The app theme.
  *
- * @param darkTheme Whether to use dark theme. If not specified, follows system preference.
- * @param dynamicColor Whether to use dynamic color (Material You). Not currently used.
- * @param content The content to render with this theme.
+ * Provides three things at once: Material's scheme/typography/shapes, the
+ * JyotishSakha colour ramp via [LocalAppThemeColors], and — for Nepali — a
+ * slightly larger font scale, because Devanagari carries more detail per glyph
+ * and needs the extra height to stay readable at label sizes.
+ *
+ * @param darkTheme Whether to use the night ramp. Defaults to the system setting.
+ * @param dynamicColor Accepted for call-site compatibility; deliberately unused.
+ *   Material You would recolour a system whose colours mean something.
  */
 @Composable
 fun JyotishSakhaTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false,
+    @Suppress("UNUSED_PARAMETER") dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    // Select color scheme based on dark/light preference
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
-
-    // Select AppTheme colors based on dark/light preference
     val appThemeColors = if (darkTheme) DarkAppThemeColors else LightAppThemeColors
+
     val language = LocalLanguage.current
     val baseDensity = LocalDensity.current
     val typographyScale = if (language == Language.NEPALI) 1.12f else 1f
@@ -135,32 +150,24 @@ fun JyotishSakhaTheme(
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
+            // The activity is already edge-to-edge, so the bars are transparent
+            // and `statusBarColor` would be a no-op. The only thing left worth
+            // setting is icon contrast — and it has to follow the *app's* theme
+            // choice, which can differ from the system's.
             val window = (view.context as Activity).window
-            // Use appropriate status bar color based on theme
-            window.statusBarColor = if (darkTheme) {
-                DarkAppThemeColors.ScreenBackground.toArgb()
-            } else {
-                LightAppThemeColors.ScreenBackground.toArgb()
-            }
-            window.navigationBarColor = if (darkTheme) {
-                DarkAppThemeColors.NavBarBackground.toArgb()
-            } else {
-                LightAppThemeColors.NavBarBackground.toArgb()
-            }
             WindowCompat.getInsetsController(window, view).apply {
-                // Light status bar icons for dark theme, dark icons for light theme
                 isAppearanceLightStatusBars = !darkTheme
                 isAppearanceLightNavigationBars = !darkTheme
             }
         }
     }
 
-    // Provide both Material theme and custom AppTheme colors
     ProvideAppThemeColors(colors = appThemeColors) {
         CompositionLocalProvider(LocalDensity provides effectiveDensity) {
             MaterialTheme(
                 colorScheme = colorScheme,
                 typography = Typography,
+                shapes = JyotishShapes,
                 content = content
             )
         }

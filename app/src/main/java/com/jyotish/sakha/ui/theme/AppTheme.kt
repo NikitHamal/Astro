@@ -2,6 +2,7 @@ package com.jyotish.sakha.ui.theme
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
@@ -9,11 +10,18 @@ import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.ZodiacSign
 
 // ============================================================================
-// NEO-VEDIC APP THEME COLORS
-// "Ethereal Vedic Grid" Design Language
-// Synchronized with AstroWeb design system
+// JYOTISHSAKHA THEME COLOURS
+//
+// The resolved palette for one appearance. Screens read it through
+// `AppTheme.*` (or `LocalAppThemeColors.current`) and never hold a literal
+// colour of their own, so light and dark stay in step by construction.
+//
+// Marked @Immutable: every field is a value type that never changes after
+// construction, which lets Compose skip any composable taking one as a
+// parameter instead of re-running it on each theme read.
 // ============================================================================
 
+@Immutable
 data class AppThemeColors(
     // Primary Background Colors
     val ScreenBackground: Color,
@@ -117,84 +125,70 @@ data class AppThemeColors(
     // Is dark theme flag
     val isDark: Boolean
 )
-
 // ============================================================================
-// DARK THEME - Deep Cosmic Night (synchronized with AstroWeb .dark-theme)
+// DARK — cool ink. The night ramp is blue-black so the app reads as sky.
 // ============================================================================
 val DarkAppThemeColors = AppThemeColors(
-    // Primary Background Colors — dark inversion of Editorial ramp
-    ScreenBackground = DarkVellum,
-    CardBackground = DarkPaper,
-    CardBackgroundElevated = DarkPaperHover,
-    SurfaceColor = DarkPaper,
+    ScreenBackground = NightBase,
+    CardBackground = NightCard,
+    CardBackgroundElevated = NightSunken,
+    SurfaceColor = NightSheet,
 
-    // Accent Colors — monochrome: ink/white inversion on press (§5.2)
-    AccentPrimary = Color(0xFFFBFBFB),
-    AccentSecondary = MutedGrey,
-    AccentGold = Color(0xFFD4AF37),
-    AccentTeal = MutedGrey,
+    AccentPrimary = MoonBase,
+    AccentSecondary = MoonMuted,
+    AccentGold = PlanetJupiterDark,
+    AccentTeal = DarkTealFg,
 
-    // Text Colors
-    TextPrimary = Color(0xFFFBFBFB),
-    TextSecondary = DarkBodyGrey,
-    TextMuted = DarkSlateMuted,
-    TextSubtle = Color(0xFF8A8A8A),
+    TextPrimary = MoonBase,
+    TextSecondary = MoonBody,
+    TextMuted = MoonMuted,
+    TextSubtle = MoonFaint,
 
-    // Border and Divider Colors — hairlines
-    BorderColor = DarkBorderStrong,
-    DividerColor = Color(0xFF3A3A3A),
+    BorderColor = NightLine,
+    DividerColor = NightLine,
 
-    // Interactive Element Colors — full inversion on press, no tint
-    ChipBackground = DarkChipGrey,
-    ChipBackgroundSelected = Color(0xFF3A3A3A),
-    ButtonBackground = Color(0xFFFBFBFB),
-    ButtonText = InkBlack,
+    ChipBackground = NightChip,
+    ChipBackgroundSelected = MoonBase,
+    ButtonBackground = MoonBase,
+    ButtonText = NightBase,
 
-    // Status Colors — washes carry meaning, type stays full contrast
-    SuccessColor = Color(0xFFA0D8A0),
-    WarningColor = Color(0xFFE8C060),
-    ErrorColor = ErrorRed,
-    InfoColor = Color(0xFF8A9AB0),
+    SuccessColor = PositiveDark,
+    WarningColor = CautionDark,
+    ErrorColor = NegativeDark,
+    InfoColor = InfoDark,
 
-    // Chart-Specific Colors — hairline SVG wheel
-    ChartBackground = DarkVellum,
-    ChartBorder = Color(0xFFFBFBFB),
+    ChartBackground = NightCard,
+    ChartBorder = NightLineStrong,
 
-    // Planet Colors
-    PlanetSun = Color(0xFFD2691E),
-    PlanetMoon = Color(0xFF8C8F96),
-    PlanetMars = MarsRedLight,
-    PlanetMercury = Color(0xFF5AAF6E),
-    PlanetJupiter = Color(0xFFD4AF37),
-    PlanetVenus = Color(0xFF9370DB),
-    PlanetSaturn = Color(0xFF4169E1),
-    PlanetRahu = Color(0xFF7A7AAF),
-    PlanetKetu = Color(0xFFA08070),
+    PlanetSun = PlanetSunDark,
+    PlanetMoon = PlanetMoonDark,
+    PlanetMars = PlanetMarsDark,
+    PlanetMercury = PlanetMercuryDark,
+    PlanetJupiter = PlanetJupiterDark,
+    PlanetVenus = PlanetVenusDark,
+    PlanetSaturn = PlanetSaturnDark,
+    PlanetRahu = PlanetRahuDark,
+    PlanetKetu = PlanetKetuDark,
 
-    // Navigation Colors — active by weight, not colour (§8.1)
-    NavBarBackground = DarkVellum,
-    NavItemSelected = Color(0xFFFBFBFB),
-    NavItemUnselected = DarkSlateMuted,
-    NavIndicator = Color(0x14FFFFFF),
+    NavBarBackground = NightSheet,
+    NavItemSelected = MoonBase,
+    NavItemUnselected = MoonMuted,
+    NavIndicator = NightSunken,
 
-    // Bottom Sheet Colors
-    BottomSheetBackground = DarkCard,
-    BottomSheetHandle = DarkBorderStrong,
+    BottomSheetBackground = NightSheet,
+    BottomSheetHandle = NightLineStrong,
 
-    // Prediction Card Colors
-    PredictionCardToday = DarkCard,
-    PredictionCardTomorrow = DarkCardElevated,
-    PredictionCardWeekly = Color(0xFF222222),
+    PredictionCardToday = NightCard,
+    PredictionCardTomorrow = NightCard,
+    PredictionCardWeekly = NightCard,
 
-    // Life Area Colors
-    LifeAreaCareer = Color(0xFFD4AF37),
-    LifeAreaLove = MarsRedLight,
-    LifeAreaHealth = Color(0xFFA0E8C0),
-    LifeAreaGrowth = Color(0xFF80B0E0),
-    LifeAreaFinance = Color(0xFFE8C060),
-    LifeAreaSpiritual = Color(0xFFC0A0E0),
+    LifeAreaCareer = PlanetJupiterDark,
+    LifeAreaLove = PlanetMarsDark,
+    LifeAreaHealth = PositiveDark,
+    LifeAreaGrowth = InfoDark,
+    LifeAreaFinance = CautionDark,
+    LifeAreaSpiritual = PlanetVenusDark,
 
-    // Feature Accent Colors (dark theme)
     OrangeBg = DarkOrangeBg,
     OrangeFg = DarkOrangeFg,
     PurpleBg = DarkPurpleBg,
@@ -216,92 +210,77 @@ val DarkAppThemeColors = AppThemeColors(
     PinkBg = DarkPinkBg,
     PinkFg = DarkPinkFg,
 
-    // Additional Colors
-    InputBackground = SoftInk,
-    DialogBackground = DarkCard,
-    ScrimColor = Color(0x80000000),
+    InputBackground = NightSunken,
+    DialogBackground = NightSheet,
+    ScrimColor = Color(0xB3000000),
 
-    // Is dark theme flag
     isDark = true
 )
 
 // ============================================================================
-// LIGHT THEME - Clean Neutral (synchronized with AstroWeb :root)
+// LIGHT — paper. One page grey, one white card, one line.
 // ============================================================================
 val LightAppThemeColors = AppThemeColors(
-    // Primary Background Colors — Editorial page + white app cards over grid (§8.1)
-    ScreenBackground = Vellum,
-    CardBackground = Color.White,
-    CardBackgroundElevated = Color.White,
-    SurfaceColor = Vellum,
+    ScreenBackground = PaperBase,
+    CardBackground = PaperCard,
+    CardBackgroundElevated = PaperCard,
+    SurfaceColor = PaperCard,
 
-    // Accent Colors — monochrome inversion
-    AccentPrimary = CosmicIndigo,
-    AccentSecondary = SlateMuted,
-    AccentGold = CosmicIndigo,
-    AccentTeal = SlateMuted,
+    AccentPrimary = InkBase,
+    AccentSecondary = InkMuted,
+    AccentGold = PlanetJupiter,
+    AccentTeal = TealFg,
 
-    // Text Colors — body #575657, headline #141414, muted #a6a6a6
-    TextPrimary = CosmicIndigo,
-    TextSecondary = SlateMuted,
-    TextMuted = SlateLight,
-    TextSubtle = SlateLight,
+    TextPrimary = InkBase,
+    TextSecondary = InkBody,
+    TextMuted = InkMuted,
+    TextSubtle = InkFaint,
 
-    // Border and Divider Colors — .5px hairline #c7c7c7
-    BorderColor = BorderStrong,
-    DividerColor = BorderSubtle,
+    BorderColor = PaperLine,
+    DividerColor = PaperLine,
 
-    // Interactive Element Colors — full inversion #141414<->#fbfbfb (§5.2)
-    ChipBackground = ChipGrey,
-    ChipBackgroundSelected = InkBlack,
-    ButtonBackground = CosmicIndigo,
-    ButtonText = Color.White,
+    ChipBackground = PaperChip,
+    ChipBackgroundSelected = InkBase,
+    ButtonBackground = InkBase,
+    ButtonText = PaperCard,
 
-    // Status Colors — washes as highlight backgrounds, type at full contrast
-    SuccessColor = Color(0xFF2E6B34),
-    WarningColor = Color(0xFF8A5A00),
-    ErrorColor = ErrorRed,
-    InfoColor = BodyGrey,
+    SuccessColor = PositiveLight,
+    WarningColor = CautionLight,
+    ErrorColor = NegativeLight,
+    InfoColor = InfoLight,
 
-    // Chart-Specific Colors — hairline SVG wheel
-    ChartBackground = PressedPaper,
-    ChartBorder = CosmicIndigo,
+    ChartBackground = PaperCard,
+    ChartBorder = PaperLineStrong,
 
-    // Planet Colors
-    PlanetSun = Color(0xFFD2691E),
-    PlanetMoon = SlateMuted,
-    PlanetMars = MarsRed,
-    PlanetMercury = Color(0xFF4A8B5E),
-    PlanetJupiter = VedicGold,
-    PlanetVenus = Color(0xFF9370DB),
-    PlanetSaturn = Color(0xFF4169E1),
-    PlanetRahu = Color(0xFF5C5C8A),
-    PlanetKetu = Color(0xFF8B6B5C),
+    PlanetSun = PlanetSun,
+    PlanetMoon = PlanetMoon,
+    PlanetMars = PlanetMars,
+    PlanetMercury = PlanetMercury,
+    PlanetJupiter = PlanetJupiter,
+    PlanetVenus = PlanetVenus,
+    PlanetSaturn = PlanetSaturn,
+    PlanetRahu = PlanetRahu,
+    PlanetKetu = PlanetKetu,
 
-    // Navigation Colors — active by weight not colour
-    NavBarBackground = Vellum,
-    NavItemSelected = CosmicIndigo,
-    NavItemUnselected = SlateLight,
-    NavIndicator = Color(0x14000000),
+    NavBarBackground = PaperCard,
+    NavItemSelected = InkBase,
+    NavItemUnselected = InkMuted,
+    NavIndicator = PaperSunken,
 
-    // Bottom Sheet Colors
-    BottomSheetBackground = Color.White,
-    BottomSheetHandle = BorderStrong,
+    BottomSheetBackground = PaperCard,
+    BottomSheetHandle = PaperLineStrong,
 
-    // Prediction Card Colors
-    PredictionCardToday = Color.White,
-    PredictionCardTomorrow = PressedPaper,
-    PredictionCardWeekly = ChipGrey,
+    PredictionCardToday = PaperCard,
+    PredictionCardTomorrow = PaperCard,
+    PredictionCardWeekly = PaperCard,
 
-    // Life Area Colors
-    LifeAreaCareer = VedicGoldDark,
-    LifeAreaLove = MarsRed,
-    LifeAreaHealth = Color(0xFF065F46),
-    LifeAreaGrowth = Color(0xFF1E40AF),
-    LifeAreaFinance = VedicGold,
-    LifeAreaSpiritual = Color(0xFF5B21B6),
+    LifeAreaCareer = PlanetJupiter,
+    LifeAreaLove = PlanetMars,
+    LifeAreaHealth = PositiveLight,
+    LifeAreaGrowth = InfoLight,
+    LifeAreaFinance = CautionLight,
+    LifeAreaSpiritual = PlanetVenus,
 
-    // Feature Accent Colors (light theme)
     OrangeBg = OrangeBg,
     OrangeFg = OrangeFg,
     PurpleBg = PurpleBg,
@@ -323,12 +302,10 @@ val LightAppThemeColors = AppThemeColors(
     PinkBg = PinkBg,
     PinkFg = PinkFg,
 
-    // Additional Colors
-    InputBackground = Color.White,
-    DialogBackground = Color.White,
-    ScrimColor = Color(0x40000000),
+    InputBackground = PaperSunken,
+    DialogBackground = PaperCard,
+    ScrimColor = Color(0x66141414),
 
-    // Is dark theme flag
     isDark = false
 )
 
@@ -644,6 +621,18 @@ object AppTheme {
         @ReadOnlyComposable
         get() = LocalAppThemeColors.current.CardBackgroundElevated
 
+    // Surfaces that are not cards: fields, dialogs, and the scrim behind them.
+    val InputBackground: Color
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.InputBackground
+    val DialogBackground: Color
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.DialogBackground
+    val ScrimColor: Color
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.ScrimColor
+
+    /** True when the night ramp is active. For code that must branch on it. */
+    val isDark: Boolean
+        @Composable @ReadOnlyComposable get() = LocalAppThemeColors.current.isDark
+
     /**
      * Get color for a specific planet - Theme-aware composable function
      */
@@ -659,34 +648,87 @@ object AppTheme {
         Planet.SATURN -> LocalAppThemeColors.current.PlanetSaturn
         Planet.RAHU -> LocalAppThemeColors.current.PlanetRahu
         Planet.KETU -> LocalAppThemeColors.current.PlanetKetu
-        else -> LocalAppThemeColors.current.AccentGold
+        else -> LocalAppThemeColors.current.TextSecondary
     }
 
     /**
-     * Get color for a specific zodiac sign based on its element
-     * Neo-Vedic palette: muted, sophisticated tones
+     * Element colour for a zodiac sign, resolved against the current ramp.
+     *
+     * The four elements keep their families across both appearances — fire
+     * warm, earth green, air blue, water violet — but the dark set is lifted
+     * so a sign badge stays legible on the night card.
      */
-    fun getSignColor(sign: ZodiacSign): Color = when (sign) {
-        // Fire signs - warm, muted flame
-        ZodiacSign.ARIES -> Color(0xFFC26B5A)
-        ZodiacSign.LEO -> Color(0xFFD2691E)
-        ZodiacSign.SAGITTARIUS -> Color(0xFFBF7840)
+    @Composable
+    @ReadOnlyComposable
+    fun getSignColor(sign: ZodiacSign): Color =
+        signColor(sign, LocalAppThemeColors.current.isDark)
 
-        // Earth signs - grounded, organic
-        ZodiacSign.TAURUS -> Color(0xFF4A8B5E)
-        ZodiacSign.VIRGO -> Color(0xFF7A9E6B)
-        ZodiacSign.CAPRICORN -> Color(0xFF8B6B5C)
-
-        // Air signs - cool, cerebral
-        ZodiacSign.GEMINI -> Color(0xFF5A8BAF)
-        ZodiacSign.LIBRA -> Color(0xFF5C8C8C)
-        ZodiacSign.AQUARIUS -> Color(0xFF5C5C8A)
-
-        // Water signs - deep, intuitive
-        ZodiacSign.CANCER -> Color(0xFF7B68AE)
-        ZodiacSign.SCORPIO -> Color(0xFF8B4573)
-        ZodiacSign.PISCES -> Color(0xFF4A7EB5)
+    /** Non-composable variant for draw scopes and Canvas code. */
+    fun signColor(sign: ZodiacSign, isDark: Boolean): Color = if (isDark) {
+        when (sign) {
+            ZodiacSign.ARIES -> Color(0xFFF09A86)
+            ZodiacSign.LEO -> Color(0xFFE9A972)
+            ZodiacSign.SAGITTARIUS -> Color(0xFFE2B98A)
+            ZodiacSign.TAURUS -> Color(0xFF6FD3A6)
+            ZodiacSign.VIRGO -> Color(0xFFA8CE96)
+            ZodiacSign.CAPRICORN -> Color(0xFFD1AC97)
+            ZodiacSign.GEMINI -> Color(0xFF8FBCE0)
+            ZodiacSign.LIBRA -> Color(0xFF86C4C4)
+            ZodiacSign.AQUARIUS -> Color(0xFF9E9ED0)
+            ZodiacSign.CANCER -> Color(0xFFB2A2E4)
+            ZodiacSign.SCORPIO -> Color(0xFFD292BC)
+            ZodiacSign.PISCES -> Color(0xFF8FB4E4)
+        }
+    } else {
+        when (sign) {
+            ZodiacSign.ARIES -> Color(0xFFB4543F)
+            ZodiacSign.LEO -> Color(0xFFB05A1C)
+            ZodiacSign.SAGITTARIUS -> Color(0xFF9C6230)
+            ZodiacSign.TAURUS -> Color(0xFF2E7D5B)
+            ZodiacSign.VIRGO -> Color(0xFF5E8250)
+            ZodiacSign.CAPRICORN -> Color(0xFF7A5A4C)
+            ZodiacSign.GEMINI -> Color(0xFF3C6E93)
+            ZodiacSign.LIBRA -> Color(0xFF3F7373)
+            ZodiacSign.AQUARIUS -> Color(0xFF4E4E7C)
+            ZodiacSign.CANCER -> Color(0xFF63509C)
+            ZodiacSign.SCORPIO -> Color(0xFF7A3B63)
+            ZodiacSign.PISCES -> Color(0xFF3A67A0)
+        }
     }
+
+    /** Planet colour outside composition (Canvas, exporters, notifications). */
+    fun planetColor(planet: Planet, isDark: Boolean): Color =
+        (if (isDark) DarkAppThemeColors else LightAppThemeColors).let { c ->
+            when (planet) {
+                Planet.SUN -> c.PlanetSun
+                Planet.MOON -> c.PlanetMoon
+                Planet.MARS -> c.PlanetMars
+                Planet.MERCURY -> c.PlanetMercury
+                Planet.JUPITER -> c.PlanetJupiter
+                Planet.VENUS -> c.PlanetVenus
+                Planet.SATURN -> c.PlanetSaturn
+                Planet.RAHU -> c.PlanetRahu
+                Planet.KETU -> c.PlanetKetu
+                else -> c.TextSecondary
+            }
+        }
+
+    /**
+     * Verdict colour: the one place a value's *meaning* is allowed to pick a
+     * hue. Screens that score something (strength, compatibility, dosha
+     * severity) route through here so "good" looks the same everywhere.
+     */
+    @Composable
+    @ReadOnlyComposable
+    fun verdictColor(fraction: Float): Color {
+        val c = LocalAppThemeColors.current
+        return when {
+            fraction >= 0.66f -> c.SuccessColor
+            fraction >= 0.33f -> c.WarningColor
+            else -> c.ErrorColor
+        }
+    }
+
 }
 
 /**

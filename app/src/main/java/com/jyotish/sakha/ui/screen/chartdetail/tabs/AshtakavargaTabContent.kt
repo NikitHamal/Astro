@@ -1,6 +1,7 @@
 ﻿package com.jyotish.sakha.ui.screen.chartdetail.tabs
 
 
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -74,8 +75,8 @@ fun AshtakavargaTabContent(chart: VedicChart) {
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(com.jyotish.sakha.ui.theme.NeoVedicTokens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(com.jyotish.sakha.ui.theme.NeoVedicTokens.SpaceMD)
+        contentPadding = PaddingValues(com.jyotish.sakha.ui.theme.JyotishTokens.ScreenPadding),
+        verticalArrangement = Arrangement.spacedBy(com.jyotish.sakha.ui.theme.JyotishTokens.SpaceMD)
     ) {
         item {
             AshtakavargaSummaryCard(ashtakavarga)
@@ -128,8 +129,8 @@ fun AshtakavargaTabContent(chart: VedicChart) {
 private fun AshtakavargaSummaryCard(ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor),
         color = ChartDetailColors.CardBackground
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -146,7 +147,7 @@ private fun AshtakavargaSummaryCard(ashtakavarga: AshtakavargaCalculator.Ashtaka
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = stringResource(StringKeyAnalysis.ASHTAK_SUMMARY),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
                     fontWeight = FontWeight.Bold,
                     color = ChartDetailColors.TextPrimary
                 )
@@ -180,7 +181,7 @@ private fun AshtakavargaSummaryCard(ashtakavarga: AshtakavargaCalculator.Ashtaka
 
             Text(
                 text = stringResource(StringKeyAnalysis.ASHTAK_QUICK_ANALYSIS),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                 fontWeight = FontWeight.SemiBold,
                 color = ChartDetailColors.TextSecondary,
                 modifier = Modifier.padding(bottom = 8.dp)
@@ -200,12 +201,12 @@ private fun AshtakavargaSummaryCard(ashtakavarga: AshtakavargaCalculator.Ashtaka
                 Text(
                     modifier = Modifier.weight(1f, fill = false),
                     text = stringResource(StringKeyAnalysis.ASHTAK_FAVORABLE_SIGNS),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                     color = ChartDetailColors.TextMuted
                 )
                 Text(
                     text = stringResource(StringKeyAnalysis.ASHTAK_SIGNS_COUNT, strongSignCount),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                     color = ChartDetailColors.SuccessColor
                 )
             }
@@ -217,12 +218,12 @@ private fun AshtakavargaSummaryCard(ashtakavarga: AshtakavargaCalculator.Ashtaka
                 Text(
                     modifier = Modifier.weight(1f, fill = false),
                     text = stringResource(StringKeyAnalysis.ASHTAK_CHALLENGING_SIGNS),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                     color = ChartDetailColors.TextMuted
                 )
                 Text(
                     text = stringResource(StringKeyAnalysis.ASHTAK_SIGNS_COUNT, weakSignCount),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                     color = ChartDetailColors.WarningColor
                 )
             }
@@ -239,13 +240,13 @@ private fun SummaryItem(
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = value,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S22,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S22,
             fontWeight = FontWeight.Bold,
             color = color
         )
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -264,8 +265,8 @@ private fun SarvashtakavargaCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor),
         color = ChartDetailColors.CardBackground
     ) {
         Column(
@@ -290,7 +291,7 @@ private fun SarvashtakavargaCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(StringKeyAnalysis.ASHTAK_SAV_TITLE),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                         fontWeight = FontWeight.SemiBold,
                         color = ChartDetailColors.TextPrimary
                     )
@@ -311,7 +312,7 @@ private fun SarvashtakavargaCard(
                 Column(modifier = Modifier.padding(top = 12.dp)) {
                     Text(
                         text = stringResource(StringKeyAnalysis.ASHTAK_SAV_COMBINED_DESC),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = ChartDetailColors.TextMuted,
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
@@ -361,19 +362,19 @@ private fun SAVSignBox(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .background(backgroundColor, RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.ElementCornerRadius))
+            .background(backgroundColor, RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius))
             .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         Text(
             text = sign.abbreviation,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
             fontWeight = FontWeight.Medium,
             color = ChartDetailColors.TextSecondary
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = bindus.toString(),
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
             fontWeight = FontWeight.Bold,
             color = textColor
         )
@@ -416,7 +417,7 @@ private fun LegendItem(color: Color, label: String) {
         Spacer(modifier = Modifier.width(4.dp))
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -435,8 +436,8 @@ private fun BhinnashtakavargaCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor),
         color = ChartDetailColors.CardBackground
     ) {
         Column(
@@ -461,7 +462,7 @@ private fun BhinnashtakavargaCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(StringKeyAnalysis.ASHTAK_BAV_TITLE),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                         fontWeight = FontWeight.SemiBold,
                         color = ChartDetailColors.TextPrimary
                     )
@@ -482,7 +483,7 @@ private fun BhinnashtakavargaCard(
                 Column(modifier = Modifier.padding(top = 12.dp)) {
                     Text(
                         text = stringResource(StringKeyAnalysis.ASHTAK_BAV_INDIVIDUAL_DESC),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = ChartDetailColors.TextMuted,
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
@@ -510,12 +511,12 @@ private fun BAVTable(ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis) 
             Box(
                 modifier = Modifier
                     .size(36.dp)
-                    .border(0.5.dp, ChartDetailColors.DividerColor),
+                    .border(JyotishTokens.GridLineWidth, ChartDetailColors.DividerColor),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "",
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S10,
                     color = ChartDetailColors.TextMuted
                 )
             }
@@ -523,12 +524,12 @@ private fun BAVTable(ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis) 
                 Box(
                     modifier = Modifier
                         .size(36.dp)
-                        .border(0.5.dp, ChartDetailColors.DividerColor),
+                        .border(JyotishTokens.GridLineWidth, ChartDetailColors.DividerColor),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = sign.abbreviation,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S10,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S10,
                         fontWeight = FontWeight.Bold,
                         color = ChartDetailColors.AccentTeal
                     )
@@ -538,12 +539,12 @@ private fun BAVTable(ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis) 
                 modifier = Modifier
                     .width(44.dp)
                     .height(36.dp)
-                    .border(0.5.dp, ChartDetailColors.DividerColor),
+                    .border(JyotishTokens.GridLineWidth, ChartDetailColors.DividerColor),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = stringResource(StringKeyAnalysis.ASHTAK_TOTAL),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     fontWeight = FontWeight.Bold,
                     color = ChartDetailColors.AccentGold
                 )
@@ -555,13 +556,13 @@ private fun BAVTable(ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis) 
                 Box(
                     modifier = Modifier
                         .size(36.dp)
-                        .border(0.5.dp, ChartDetailColors.DividerColor)
+                        .border(JyotishTokens.GridLineWidth, ChartDetailColors.DividerColor)
                         .background(ChartDetailColors.getPlanetColor(planet).copy(alpha = 0.1f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = planet.symbol,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                         fontWeight = FontWeight.Bold,
                         color = ChartDetailColors.getPlanetColor(planet)
                     )
@@ -574,13 +575,13 @@ private fun BAVTable(ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis) 
                     modifier = Modifier
                         .width(44.dp)
                         .height(36.dp)
-                        .border(0.5.dp, ChartDetailColors.DividerColor)
+                        .border(JyotishTokens.GridLineWidth, ChartDetailColors.DividerColor)
                         .background(ChartDetailColors.AccentGold.copy(alpha = 0.1f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = bav.totalBindus.toString(),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         fontWeight = FontWeight.Bold,
                         color = ChartDetailColors.AccentGold
                     )
@@ -609,13 +610,13 @@ private fun BAVCell(bindus: Int) {
     Box(
         modifier = Modifier
             .size(36.dp)
-            .border(0.5.dp, ChartDetailColors.DividerColor)
+            .border(JyotishTokens.GridLineWidth, ChartDetailColors.DividerColor)
             .background(backgroundColor),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = bindus.toString(),
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
             fontWeight = FontWeight.Medium,
             color = textColor
         )
@@ -656,8 +657,8 @@ private fun InterpretationGuideCard(isExpanded: Boolean, onToggleExpand: (Boolea
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.NeoVedicTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.NeoVedicTokens.BorderWidth, AppTheme.BorderColor),
+        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
+        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor),
         color = ChartDetailColors.CardBackground
     ) {
         Column(
@@ -682,7 +683,7 @@ private fun InterpretationGuideCard(isExpanded: Boolean, onToggleExpand: (Boolea
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(StringKeyAnalysis.ASHTAK_GUIDE_TITLE),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                         fontWeight = FontWeight.SemiBold,
                         color = ChartDetailColors.TextPrimary
                     )
@@ -748,7 +749,7 @@ private fun GuideSection(
     Column {
         Text(
             text = title,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
             fontWeight = FontWeight.SemiBold,
             color = ChartDetailColors.AccentTeal,
             modifier = Modifier.padding(bottom = 6.dp)
@@ -760,13 +761,13 @@ private fun GuideSection(
             ) {
                 Text(
                     text = "\u2022",
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = ChartDetailColors.TextMuted,
                     modifier = Modifier.padding(end = 8.dp)
                 )
                 Text(
                     text = point,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = ChartDetailColors.TextSecondary,
                     lineHeight = 18.sp
                 )

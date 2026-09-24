@@ -64,8 +64,8 @@ import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -73,10 +73,9 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.enumLabel
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
 import com.jyotish.sakha.ui.theme.MarsRed
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.PlanetVenus
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.SuccessDark
@@ -133,7 +132,7 @@ fun AshtamangalaPrashnaScreen(
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyAshtamangala.SCREEN_TITLE),
                 subtitle = stringResource(StringKeyAshtamangala.SCREEN_SUBTITLE),
                 onBack = onBack,
@@ -172,7 +171,7 @@ fun AshtamangalaPrashnaScreen(
 
             if (currentReading != null) {
                 val tabItems = tabs.map { TabItem(title = it, accentColor = AppTheme.AccentGold) }
-                ModernPillTabRow(
+                JyotishTabRow(
                     tabs = tabItems,
                     selectedIndex = selectedTab,
                     onTabSelected = { selectedTab = it },
@@ -394,18 +393,18 @@ private fun AshtaTag(text: String, color: Color) {
     Surface(
         color = color.copy(alpha = 0.14f),
         border = androidx.compose.foundation.BorderStroke(
-            NeoVedicTokens.HairlineWidth,
+            JyotishTokens.HairlineWidth,
             color.copy(alpha = 0.30f)
         ),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius)
     ) {
         Text(
             text = text,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = NeoVedicFontSizes.S13,
-            lineHeight = NeoVedicFontSizes.S18,
+            fontSize = JyotishFontSizes.S13,
+            lineHeight = JyotishFontSizes.S18,
             color = color
         )
     }
@@ -572,8 +571,8 @@ private fun CowrieThrowContent(
             Text(
                 text = stringResource(StringKeyAshtamangala.COWRIE_INSTRUCTION),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S22,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S22,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -594,7 +593,7 @@ private fun CowrieThrowContent(
                     containerColor = AppTheme.AccentGold,
                     contentColor = Color.Black
                 ),
-                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
             ) {
                 if (isThrowingShells) {
                     CircularProgressIndicator(
@@ -618,7 +617,7 @@ private fun CowrieThrowContent(
                     },
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = NeoVedicFontSizes.S15,
+                    fontSize = JyotishFontSizes.S15,
                     letterSpacing = 0.4.sp
                 )
             }
@@ -653,22 +652,22 @@ private fun CowrieDial(
                 .size(218.dp)
                 .clip(CircleShape)
                 .background(AppTheme.CardBackground)
-                .border(NeoVedicTokens.BorderWidth, AppTheme.BorderColor, CircleShape)
+                .border(JyotishTokens.BorderWidth, AppTheme.BorderColor, CircleShape)
         )
 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = 8.localized(),
-                fontFamily = CormorantGaramondFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S32,
-                lineHeight = NeoVedicFontSizes.S36,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = JyotishFontSizes.S32,
+                lineHeight = JyotishFontSizes.S36,
                 color = AppTheme.AccentGold
             )
             Text(
                 text = stringResource(StringKeyAshtamangala.SHELLS),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S12,
+                fontSize = JyotishFontSizes.S12,
                 color = AppTheme.TextMuted
             )
         }
@@ -725,7 +724,7 @@ private fun CowrieShell(
             text = positionLabel,
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = NeoVedicFontSizes.S11,
+            fontSize = JyotishFontSizes.S11,
             color = AppTheme.TextSecondary
         )
     }
@@ -908,10 +907,10 @@ private fun YesNoProbabilityCard(probability: YesNoProbability) {
                 )
                 Text(
                     text = "${probability.yesPercentage.localized()}%",
-                    fontFamily = CormorantGaramondFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = NeoVedicFontSizes.S28,
-                    lineHeight = NeoVedicFontSizes.S34,
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = JyotishFontSizes.S28,
+                    lineHeight = JyotishFontSizes.S34,
                     color = AppTheme.SuccessColor
                 )
             }
@@ -925,10 +924,10 @@ private fun YesNoProbabilityCard(probability: YesNoProbability) {
                 )
                 Text(
                     text = "${probability.noPercentage.localized()}%",
-                    fontFamily = CormorantGaramondFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = NeoVedicFontSizes.S28,
-                    lineHeight = NeoVedicFontSizes.S34,
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = JyotishFontSizes.S28,
+                    lineHeight = JyotishFontSizes.S34,
                     color = AppTheme.ErrorColor
                 )
             }
@@ -1312,8 +1311,8 @@ private fun PositionCard(position: PositionResult, isDominant: Boolean) {
                 text = "${position.strength.localized()}%",
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S20,
                 color = tint
             )
         }
@@ -1511,10 +1510,10 @@ private fun AshtamangalaInfoDialog(onDismiss: () -> Unit) {
             // ellipsis, so the Nepali title lost its last two words.
             Text(
                 text = stringResource(StringKeyAshtamangala.INFO_TITLE),
-                fontFamily = CormorantGaramondFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S22,
-                lineHeight = NeoVedicFontSizes.S28,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = JyotishFontSizes.S22,
+                lineHeight = JyotishFontSizes.S28,
                 color = AppTheme.TextPrimary
             )
         },
@@ -1543,8 +1542,8 @@ private fun AshtamangalaInfoDialog(onDismiss: () -> Unit) {
                 Text(
                     text = stringResource(StringKeyAshtamangala.INFO_VEDIC_REF),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S12,
-                    lineHeight = NeoVedicFontSizes.S18,
+                    fontSize = JyotishFontSizes.S12,
+                    lineHeight = JyotishFontSizes.S18,
                     color = AppTheme.TextMuted
                 )
             }
@@ -1555,13 +1554,13 @@ private fun AshtamangalaInfoDialog(onDismiss: () -> Unit) {
                     text = stringResource(StringKeyAshtamangala.INFO_CLOSE),
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = NeoVedicFontSizes.S14,
+                    fontSize = JyotishFontSizes.S14,
                     color = AppTheme.AccentPrimary
                 )
             }
         },
         containerColor = AppTheme.CardBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
     )
 }
 

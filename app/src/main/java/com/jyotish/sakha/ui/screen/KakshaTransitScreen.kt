@@ -14,8 +14,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.TabItem
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -45,12 +45,13 @@ import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.ephemeris.KakshaTransitCalculator
 import com.jyotish.sakha.ephemeris.KakshaTransitCalculator.KakshaQuality
 import com.jyotish.sakha.ui.theme.AppTheme
+import com.jyotish.sakha.ui.theme.displayCaps
 import com.jyotish.sakha.ui.viewmodel.KakshaTab
 import com.jyotish.sakha.ui.viewmodel.KakshaTransitUiState
 import com.jyotish.sakha.ui.viewmodel.KakshaTransitViewModel
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
@@ -82,7 +83,7 @@ fun KakshaTransitScreen(
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyAdvanced.KAKSHYA_TITLE),
                 subtitle = stringResource(StringKeyAdvanced.KAKSHYA_SUBTITLE),
                 onBack = onBack,
@@ -144,13 +145,13 @@ private fun KakshaTabSelector(
         )
     }
 
-    ModernPillTabRow(
+    JyotishTabRow(
         tabs = tabItems,
         selectedIndex = selectedTab.ordinal,
         onTabSelected = { index -> onTabSelected(KakshaTab.entries[index]) },
         modifier = Modifier.padding(
-            horizontal = NeoVedicTokens.ScreenPadding,
-            vertical = NeoVedicTokens.SpaceXS
+            horizontal = JyotishTokens.ScreenPadding,
+            vertical = JyotishTokens.SpaceXS
         )
     )
 }
@@ -193,9 +194,9 @@ private fun CurrentKakshaTab(
 
         item {
             Text(
-                text = stringResource(StringKeyAdvanced.KAKSHYA_PLANET_POSITIONS).uppercase(),
+                text = displayCaps(stringResource(StringKeyAdvanced.KAKSHYA_PLANET_POSITIONS)),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                 letterSpacing = 2.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = AppTheme.TextMuted,
@@ -219,8 +220,8 @@ private fun KakshaSummaryCard(summary: com.jyotish.sakha.ui.viewmodel.KakshaSumm
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(
@@ -232,13 +233,13 @@ private fun KakshaSummaryCard(summary: com.jyotish.sakha.ui.viewmodel.KakshaSumm
                     Text(
                         text = stringResource(StringKeyAdvanced.KAKSHYA_OVERALL_QUALITY),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     Text(
                         text = summary.overallQuality.getLocalizedName(language),
                         fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
                         fontWeight = FontWeight.Bold,
                         color = qualityColor
                     )
@@ -256,7 +257,7 @@ private fun KakshaSummaryCard(summary: com.jyotish.sakha.ui.viewmodel.KakshaSumm
                     Text(
                         text = "${summary.overallScore.toInt()}",
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                         fontWeight = FontWeight.Bold,
                         color = AppTheme.TextPrimary
                     )
@@ -302,14 +303,14 @@ private fun SummaryStat(label: String, value: String, color: Color) {
         Text(
             text = value,
             fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
             fontWeight = FontWeight.Bold,
             color = color
         )
         Text(
             text = label,
             fontFamily = PoppinsFontFamily,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
             color = AppTheme.TextMuted,
             textAlign = TextAlign.Center
         )
@@ -323,8 +324,8 @@ private fun KakshaPlanetCard(position: KakshaTransitCalculator.KakshaPlanetPosit
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -343,7 +344,7 @@ private fun KakshaPlanetCard(position: KakshaTransitCalculator.KakshaPlanetPosit
                         Text(
                             text = position.planet.symbol,
                             fontFamily = CinzelDecorativeFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
                             fontWeight = FontWeight.Bold,
                             color = AppTheme.getPlanetColor(position.planet)
                         )
@@ -353,7 +354,7 @@ private fun KakshaPlanetCard(position: KakshaTransitCalculator.KakshaPlanetPosit
                         Text(
                             text = position.planet.getLocalizedName(language),
                             fontFamily = CinzelDecorativeFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                             fontWeight = FontWeight.Bold,
                             color = AppTheme.TextPrimary,
                             maxLines = 1,
@@ -362,7 +363,7 @@ private fun KakshaPlanetCard(position: KakshaTransitCalculator.KakshaPlanetPosit
                         Text(
                             text = position.sign.getLocalizedName(language) + " (${position.degreeInSign.toInt()}\u00B0" + ((position.degreeInSign % 1) * 60).toInt() + "')",
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                             color = AppTheme.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -371,13 +372,13 @@ private fun KakshaPlanetCard(position: KakshaTransitCalculator.KakshaPlanetPosit
                 }
                 
                 Surface(
-                    shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                    shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                     color = qualityColor.copy(alpha = 0.15f)
                 ) {
                     Text(
                         text = position.quality.getLocalizedName(language),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                         fontWeight = FontWeight.Bold,
                         color = qualityColor,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -398,13 +399,13 @@ private fun KakshaPlanetCard(position: KakshaTransitCalculator.KakshaPlanetPosit
                     Text(
                         text = stringResource(StringKeyAdvanced.KAKSHYA_LORD),
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     Text(
                         text = position.kakshaLord,
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                         fontWeight = FontWeight.Medium,
                         color = AppTheme.TextPrimary
                     )
@@ -414,13 +415,13 @@ private fun KakshaPlanetCard(position: KakshaTransitCalculator.KakshaPlanetPosit
                     Text(
                         text = stringResource(StringKeyAshtavarga.BAV_LABEL),
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     Text(
                         text = "${position.bavScore}/8",
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                         fontWeight = FontWeight.Bold,
                         color = if (position.hasBinbu) AppTheme.SuccessColor else AppTheme.TextPrimary
                     )
@@ -430,13 +431,13 @@ private fun KakshaPlanetCard(position: KakshaTransitCalculator.KakshaPlanetPosit
                     Text(
                         text = stringResource(StringKeyAdvanced.KAKSHYA_NEXT),
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         color = AppTheme.TextMuted
                     )
                     Text(
                         text = "${position.timeToNextKaksha}h",
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                         fontWeight = FontWeight.Medium,
                         color = AppTheme.AccentPrimary
                     )
@@ -447,13 +448,13 @@ private fun KakshaPlanetCard(position: KakshaTransitCalculator.KakshaPlanetPosit
             
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                 color = AppTheme.CardBackgroundElevated
             ) {
                 Text(
                     text = if (language == Language.NEPALI) position.interpretationNe else position.interpretation,
                     fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextSecondary,
                     modifier = Modifier.padding(12.dp),
                     lineHeight = 18.sp
@@ -479,7 +480,7 @@ private fun PlanetsKakshaTab(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             items(result.currentPositions) { pos ->
-                com.jyotish.sakha.ui.components.common.NeoVedicChoicePill(
+                com.jyotish.sakha.ui.components.common.JyotishChoicePill(
                     selected = selectedPlanet == pos.planet,
                     onClick = { viewModel.selectPlanet(if (selectedPlanet == pos.planet) null else pos.planet) },
                     label = { Text(pos.planet.getLocalizedName(language), fontFamily = SpaceGroteskFamily) },
@@ -511,9 +512,9 @@ private fun PlanetsKakshaTab(
                 if (favorable.isNotEmpty()) {
                     item {
                         Text(
-                            text = stringResource(StringKeyAdvanced.KAKSHYA_UPCOMING_FAVORABLE).uppercase(),
+                            text = displayCaps(stringResource(StringKeyAdvanced.KAKSHYA_UPCOMING_FAVORABLE)),
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                             letterSpacing = 1.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = AppTheme.SuccessColor,
@@ -529,9 +530,9 @@ private fun PlanetsKakshaTab(
                 if (changes.isNotEmpty()) {
                     item {
                         Text(
-                            text = stringResource(StringKeyAdvanced.KAKSHYA_UPCOMING_CHANGES).uppercase(),
+                            text = displayCaps(stringResource(StringKeyAdvanced.KAKSHYA_UPCOMING_CHANGES)),
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                             letterSpacing = 1.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = AppTheme.AccentPrimary,
@@ -557,7 +558,7 @@ private fun PlanetsKakshaTab(
                     Text(
                         text = stringResource(StringKeyAdvanced.KAKSHYA_SELECT_PLANET),
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -573,8 +574,8 @@ private fun FavorablePeriodItem(period: KakshaTransitCalculator.FavorableKakshaP
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.SuccessColor.copy(alpha = 0.05f),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(NeoVedicTokens.ThinBorderWidth, AppTheme.SuccessColor.copy(alpha = 0.2f))
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
+        border = BorderStroke(JyotishTokens.ThinBorderWidth, AppTheme.SuccessColor.copy(alpha = 0.2f))
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
@@ -593,19 +594,19 @@ private fun FavorablePeriodItem(period: KakshaTransitCalculator.FavorableKakshaP
                     Text(
                         text = period.kakshaLord,
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                         fontWeight = FontWeight.Bold,
                         color = AppTheme.TextPrimary
                     )
                 }
                 Surface(
-                    shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                    shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                     color = AppTheme.SuccessColor.copy(alpha = 0.15f)
                 ) {
                     Text(
                         text = "BAV: ${period.bavScore}",
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         fontWeight = FontWeight.Bold,
                         color = AppTheme.SuccessColor,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
@@ -628,7 +629,7 @@ private fun FavorablePeriodItem(period: KakshaTransitCalculator.FavorableKakshaP
                 Text(
                     text = "${period.startTime.format(dateFormatter)} - ${period.endTime.format(dateFormatter)}",
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextMuted
                 )
             }
@@ -638,7 +639,7 @@ private fun FavorablePeriodItem(period: KakshaTransitCalculator.FavorableKakshaP
             Text(
                 text = if (language == Language.NEPALI) period.descriptionNe else period.description,
                 fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                 color = AppTheme.TextSecondary,
                 lineHeight = 18.sp
             )
@@ -653,8 +654,8 @@ private fun KakshaChangeItem(change: KakshaTransitCalculator.KakshaChange, langu
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Row(
             modifier = Modifier.padding(12.dp),
@@ -665,7 +666,7 @@ private fun KakshaChangeItem(change: KakshaTransitCalculator.KakshaChange, langu
                     Text(
                         text = "Kakshya ${change.currentKaksha}",
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                         color = AppTheme.TextMuted
                     )
                     Icon(
@@ -677,7 +678,7 @@ private fun KakshaChangeItem(change: KakshaTransitCalculator.KakshaChange, langu
                     Text(
                         text = change.nextKakshaLord,
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                         fontWeight = FontWeight.Bold,
                         color = AppTheme.AccentPrimary
                     )
@@ -685,20 +686,20 @@ private fun KakshaChangeItem(change: KakshaTransitCalculator.KakshaChange, langu
                 Text(
                     text = change.expectedTime.format(dateFormatter),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                     color = AppTheme.TextMuted
                 )
             }
             
             Column(horizontalAlignment = Alignment.End) {
                 Surface(
-                    shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                    shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                     color = if (change.willHaveBindu) AppTheme.SuccessColor.copy(alpha = 0.15f) else AppTheme.ErrorColor.copy(alpha = 0.15f)
                 ) {
                     Text(
                         text = if (change.willHaveBindu) "Bindu +" else "Bindu -",
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         fontWeight = FontWeight.Bold,
                         color = if (change.willHaveBindu) AppTheme.SuccessColor else AppTheme.ErrorColor,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
@@ -709,7 +710,7 @@ private fun KakshaChangeItem(change: KakshaTransitCalculator.KakshaChange, langu
                 Text(
                     text = "in ${change.hoursFromNow}h",
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextMuted
                 )
             }
@@ -727,7 +728,7 @@ private fun TimelineKakshaTab(
             Text(
                 text = stringResource(StringKeyAdvanced.KAKSHYA_NO_CHANGES),
                 fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                 color = AppTheme.TextMuted
             )
         }
@@ -743,8 +744,8 @@ private fun TimelineKakshaTab(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardBackground,
-                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-                border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
+                border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
             ) {
                 Row(
                     modifier = Modifier.padding(16.dp),
@@ -760,7 +761,7 @@ private fun TimelineKakshaTab(
                         Text(
                             text = change.planet.symbol,
                             fontFamily = CinzelDecorativeFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
                             fontWeight = FontWeight.Bold,
                             color = AppTheme.getPlanetColor(change.planet)
                         )
@@ -770,7 +771,7 @@ private fun TimelineKakshaTab(
                         Text(
                             text = if (language == Language.NEPALI) change.impactDescriptionNe else change.impactDescription,
                             fontFamily = PoppinsFontFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                             fontWeight = FontWeight.Medium,
                             color = AppTheme.TextPrimary,
                             lineHeight = 18.sp
@@ -778,7 +779,7 @@ private fun TimelineKakshaTab(
                         Text(
                             text = change.expectedTime.format(kakshaDateTimeFormatter(language)),
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                             color = AppTheme.TextMuted
                         )
                     }
@@ -798,7 +799,7 @@ private fun FavorableKakshaTab(
             Text(
                 text = stringResource(StringKeyAdvanced.KAKSHYA_NO_FAVORABLE),
                 fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                 color = AppTheme.TextMuted
             )
         }
@@ -814,8 +815,8 @@ private fun FavorableKakshaTab(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = AppTheme.CardBackground,
-                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-                border = BorderStroke(NeoVedicTokens.HairlineWidth, AppTheme.BorderColor)
+                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
+                border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -832,7 +833,7 @@ private fun FavorableKakshaTab(
                         Text(
                             text = "${period.planet.getLocalizedName(language)} in ${period.kakshaLord} Kakshya",
                             fontFamily = CinzelDecorativeFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
                             fontWeight = FontWeight.Bold,
                             color = AppTheme.TextPrimary
                         )
@@ -843,7 +844,7 @@ private fun FavorableKakshaTab(
                     Text(
                         text = if (language == Language.NEPALI) period.descriptionNe else period.description,
                         fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                         color = AppTheme.TextSecondary,
                         lineHeight = 20.sp
                     )
@@ -856,7 +857,7 @@ private fun FavorableKakshaTab(
                         Text(
                             text = "${period.startTime.format(kakshaMonthDayFormatter(language))} - ${period.endTime.format(kakshaMonthDayFormatter(language))} (${period.duration/24} days)",
                             fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                             color = AppTheme.TextMuted
                         )
                     }

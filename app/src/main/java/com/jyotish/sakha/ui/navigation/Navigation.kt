@@ -6,6 +6,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
+import com.jyotish.sakha.ui.theme.JyotishMotion
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.jyotish.sakha.core.model.VedicChart
@@ -355,9 +356,16 @@ fun JyotishSakhaNavigation(
         }
     }
 
+    // Set once, for every destination in the graph. Individual `composable`
+    // calls can still override a slot, but none need to — the whole app should
+    // push and pop with the same gesture.
     NavHost(
         navController = navController,
-        startDestination = Screen.Main.route
+        startDestination = Screen.Main.route,
+        enterTransition = { JyotishMotion.navEnter() },
+        exitTransition = { JyotishMotion.navExit() },
+        popEnterTransition = { JyotishMotion.navPopEnter() },
+        popExitTransition = { JyotishMotion.navPopExit() }
     ) {
         // Main screen with bottom navigation
         composable(Screen.Main.route) {

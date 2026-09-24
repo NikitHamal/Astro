@@ -98,7 +98,7 @@ import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyMatch
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.components.common.NeoVedicCard
+import com.jyotish.sakha.ui.components.common.JyotishCard
 import java.time.LocalDate
 
 @Immutable
@@ -346,7 +346,7 @@ private fun BSDatePickerHeader(
             modifier = Modifier.weight(1f, fill = false),
             text = stringResource(StringKeyMatch.BS_DATE_PICKER_TITLE),
             fontWeight = FontWeight.SemiBold,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18
         )
 
         val goToTodayDesc = stringResource(StringKeyMatch.BS_GO_TO_TODAY)
@@ -372,7 +372,7 @@ private fun BSDatePickerHeader(
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = stringResource(StringKeyMatch.BS_TODAY),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     fontWeight = FontWeight.Medium,
                     color = colors.accentColor
                 )
@@ -615,7 +615,7 @@ private fun SelectedDateDisplay(
         adDate?.let { "(${it.year}-${it.monthValue.toString().padStart(2, '0')}-${it.dayOfMonth.toString().padStart(2, '0')} AD)" }
     }
 
-    NeoVedicCard(
+    JyotishCard(
         modifier = Modifier.fillMaxWidth(),
         backgroundColor = colors.accentColor.copy(alpha = 0.15f)
     ) {
@@ -845,7 +845,7 @@ private fun DropdownSelector(
             enter = fadeIn(tween(200)) + expandVertically(tween(300)),
             exit = fadeOut(tween(150)) + shrinkVertically(tween(200))
         ) {
-            NeoVedicCard(
+            JyotishCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 4.dp),
@@ -960,7 +960,7 @@ private fun WeekdayHeader(
             val isSaturday = weekday == BSWeekday.SATURDAY
             Text(
                 text = weekday.getName(language, short = true),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                 fontWeight = FontWeight.Medium,
                 color = if (isSaturday) colors.saturdayColor else colors.textMuted,
                 textAlign = TextAlign.Center,
@@ -1060,7 +1060,7 @@ private fun DayCell(
             fontWeight = if (isSelected || isToday) FontWeight.Bold else FontWeight.Normal,
             color = textColor,
             textAlign = TextAlign.Center,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13
         )
     }
 }

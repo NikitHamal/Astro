@@ -1,5 +1,11 @@
 ﻿# JyotishSakha Neo-Vedic UI Revamp Master Plan
 
+> **Superseded — historical record.**
+> The Neo-Vedic rollout described below is complete and has itself been
+> replaced by the JyotishSakha modern minimalist system. For current
+> standards see `design.md` and `AGENTS.MD` §5. This file is kept for the
+> inventory and sequencing history only; do not take its standards as live.
+
 Last updated: 2026-02-15
 
 ## Purpose

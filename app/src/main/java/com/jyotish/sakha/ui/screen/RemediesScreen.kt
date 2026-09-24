@@ -16,7 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.sp
@@ -35,8 +35,7 @@ import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.screenContentPadding
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -72,7 +71,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishTokens
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -123,7 +122,7 @@ fun RemediesScreen(
 
     Scaffold(
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyMatch.REMEDY_TITLE),
                 onBack = {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -182,10 +181,10 @@ fun RemediesScreen(
                         selectedTabIndex = selectedTab,
                         containerColor = Color.Transparent,
                         contentColor = AppTheme.AccentPrimary,
-                        divider = { HorizontalDivider(color = AppTheme.DividerColor.copy(alpha = 0.5f)) }
+                        divider = { HorizontalDivider(color = AppTheme.DividerColor) }
                     ) {
                         tabs.forEachIndexed { index, title ->
-                            com.jyotish.sakha.ui.components.common.NeoVedicNavItem(
+                            com.jyotish.sakha.ui.components.common.JyotishNavItem(
                                 selected = selectedTab == index,
                                 onClick = {
                                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -292,13 +291,13 @@ private fun SearchTextField(
             Text(
                 text = stringResource(StringKeyMatch.REMEDIES_SEARCH),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S15,
+                fontSize = JyotishFontSizes.S15,
                 color = AppTheme.TextMuted
             )
         },
         textStyle = androidx.compose.ui.text.TextStyle(
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S15,
+            fontSize = JyotishFontSizes.S15,
             color = AppTheme.TextPrimary
         ),
         singleLine = true,
@@ -330,7 +329,7 @@ private fun SearchTextField(
         },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
         // A hard `height(48.dp)` clipped the text at larger system font scales.
         modifier = Modifier
             .fillMaxWidth()
@@ -464,8 +463,8 @@ private fun OverallChartHealthIndicator(result: RemediesResult) {
                 text = "${healthPercentage.toInt()}%",
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S18,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S18,
                 color = progressColor
             )
         }
@@ -478,8 +477,8 @@ private fun OverallChartHealthIndicator(result: RemediesResult) {
         Text(
             text = stringResource(StringKeyMatch.REMEDIES_PLANETS_WELL_PLACED, strongPlanets, totalPlanets),
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S13,
-            lineHeight = NeoVedicFontSizes.S19,
+            fontSize = JyotishFontSizes.S13,
+            lineHeight = JyotishFontSizes.S19,
             color = AppTheme.TextSecondary
         )
     }
@@ -496,10 +495,10 @@ private fun StatItem(
     Column(modifier = modifier) {
         Text(
             text = value,
-            fontFamily = CormorantGaramondFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = NeoVedicFontSizes.S28,
-            lineHeight = NeoVedicFontSizes.S32,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = JyotishFontSizes.S28,
+            lineHeight = JyotishFontSizes.S32,
             color = color
         )
         Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
@@ -549,10 +548,10 @@ private fun PlanetChip(planet: Planet, language: Language) {
     Surface(
         color = planetColor.copy(alpha = 0.08f),
         border = androidx.compose.foundation.BorderStroke(
-            NeoVedicTokens.HairlineWidth,
+            JyotishTokens.HairlineWidth,
             planetColor.copy(alpha = 0.32f)
         ),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
         modifier = Modifier.semantics {
             contentDescription = attentionDesc
         }
@@ -562,8 +561,8 @@ private fun PlanetChip(planet: Planet, language: Language) {
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = NeoVedicFontSizes.S14,
-            lineHeight = NeoVedicFontSizes.S18,
+            fontSize = JyotishFontSizes.S14,
+            lineHeight = JyotishFontSizes.S18,
             color = planetColor
         )
     }
@@ -633,16 +632,16 @@ private fun EssentialRemedyRow(remedy: Remedy, language: Language) {
                 text = remedy.title,
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Medium,
-                fontSize = NeoVedicFontSizes.S15,
-                lineHeight = NeoVedicFontSizes.S21,
+                fontSize = JyotishFontSizes.S15,
+                lineHeight = JyotishFontSizes.S21,
                 color = AppTheme.TextPrimary
             )
             Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
             Text(
                 text = meta,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S18,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S18,
                 color = AppTheme.TextSecondary
             )
         }
@@ -713,10 +712,10 @@ private fun WeekDayChip(
     Surface(
         color = if (active) planetColor.copy(alpha = 0.08f) else Color.Transparent,
         border = androidx.compose.foundation.BorderStroke(
-            NeoVedicTokens.HairlineWidth,
+            JyotishTokens.HairlineWidth,
             if (active) planetColor.copy(alpha = 0.32f) else AppTheme.BorderColor
         ),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius)
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
@@ -726,17 +725,17 @@ private fun WeekDayChip(
                 text = day,
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Medium,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S18,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S18,
                 color = tint
             )
             Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
             Text(
                 text = if (active) "$remedyCount" else "—",
-                fontFamily = CormorantGaramondFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S18,
-                lineHeight = NeoVedicFontSizes.S22,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = JyotishFontSizes.S18,
+                lineHeight = JyotishFontSizes.S22,
                 color = tint
             )
         }
@@ -783,16 +782,16 @@ private fun LifeAreaRow(area: LifeArea, remedyCount: Int, language: Language) {
             text = area.getLocalizedName(language),
             modifier = Modifier.weight(1f),
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S14,
-            lineHeight = NeoVedicFontSizes.S20,
+            fontSize = JyotishFontSizes.S14,
+            lineHeight = JyotishFontSizes.S20,
             color = AppTheme.TextPrimary
         )
         Text(
             text = "$remedyCount",
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = NeoVedicFontSizes.S14,
-            lineHeight = NeoVedicFontSizes.S20,
+            fontSize = JyotishFontSizes.S14,
+            lineHeight = JyotishFontSizes.S20,
             color = areaColor
         )
     }
@@ -910,8 +909,8 @@ private fun NoResultsState(searchQuery: String) {
                 stringResource(StringKeyMatch.REMEDIES_NO_CATEGORY)
             },
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S15,
-            lineHeight = NeoVedicFontSizes.S22,
+            fontSize = JyotishFontSizes.S15,
+            lineHeight = JyotishFontSizes.S22,
             color = AppTheme.TextSecondary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
@@ -942,15 +941,15 @@ private fun CategoryFilter(
     )
 
     ChipFlowRow {
-        com.jyotish.sakha.ui.components.common.NeoVedicChoicePill(
+        com.jyotish.sakha.ui.components.common.JyotishChoicePill(
             selected = selectedCategory == null,
             onClick = { onCategoryChange(null) },
             label = {
                 Text(
                     text = stringResource(StringKeyMatch.REMEDIES_FILTER_ALL),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S14,
-                    lineHeight = NeoVedicFontSizes.S18
+                    fontSize = JyotishFontSizes.S14,
+                    lineHeight = JyotishFontSizes.S18
                 )
             },
             colors = pillColors
@@ -960,15 +959,15 @@ private fun CategoryFilter(
             val count = categoryCounts[category] ?: 0
             val label = category.getLocalizedName(language) +
                     if (count > 0) "  $count" else ""
-            com.jyotish.sakha.ui.components.common.NeoVedicChoicePill(
+            com.jyotish.sakha.ui.components.common.JyotishChoicePill(
                 selected = selectedCategory == category,
                 onClick = { onCategoryChange(category) },
                 label = {
                     Text(
                         text = label,
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = NeoVedicFontSizes.S14,
-                        lineHeight = NeoVedicFontSizes.S18
+                        fontSize = JyotishFontSizes.S14,
+                        lineHeight = JyotishFontSizes.S18
                     )
                 },
                 leadingIcon = {
@@ -1094,10 +1093,10 @@ private fun MantraSection(mantraText: String) {
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.AccentGold.copy(alpha = 0.07f),
         border = androidx.compose.foundation.BorderStroke(
-            NeoVedicTokens.HairlineWidth,
+            JyotishTokens.HairlineWidth,
             AppTheme.AccentGold.copy(alpha = 0.26f)
         ),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             KitFieldLabel(
@@ -1107,10 +1106,10 @@ private fun MantraSection(mantraText: String) {
             Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
             Text(
                 text = mantraText,
-                fontFamily = CormorantGaramondFamily,
+                fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Medium,
-                fontSize = NeoVedicFontSizes.S20,
-                lineHeight = NeoVedicFontSizes.S28,
+                fontSize = JyotishFontSizes.S20,
+                lineHeight = JyotishFontSizes.S28,
                 color = AppTheme.TextPrimary
             )
         }
@@ -1143,10 +1142,10 @@ private fun CautionsList(cautions: List<String>) {
         modifier = Modifier.fillMaxWidth(),
         color = AppTheme.WarningColor.copy(alpha = 0.07f),
         border = androidx.compose.foundation.BorderStroke(
-            NeoVedicTokens.HairlineWidth,
+            JyotishTokens.HairlineWidth,
             AppTheme.WarningColor.copy(alpha = 0.26f)
         ),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -1365,10 +1364,10 @@ private fun StatusChip(text: String, color: Color) {
     Surface(
         color = color.copy(alpha = 0.10f),
         border = androidx.compose.foundation.BorderStroke(
-            NeoVedicTokens.HairlineWidth,
+            JyotishTokens.HairlineWidth,
             color.copy(alpha = 0.30f)
         ),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius)
     ) {
         // No `softWrap = false` here any more. The flow row that owns this chip
         // can put it on the next line; refusing to wrap only ever pushed a
@@ -1378,8 +1377,8 @@ private fun StatusChip(text: String, color: Color) {
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = NeoVedicFontSizes.S13,
-            lineHeight = NeoVedicFontSizes.S18,
+            fontSize = JyotishFontSizes.S13,
+            lineHeight = JyotishFontSizes.S18,
             color = color
         )
     }
@@ -1412,10 +1411,10 @@ private fun LoadingState(modifier: Modifier = Modifier) {
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = stringResource(StringKeyMatch.REMEDIES_ANALYZING),
-            fontFamily = CormorantGaramondFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = NeoVedicFontSizes.S22,
-            lineHeight = NeoVedicFontSizes.S28,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = JyotishFontSizes.S22,
+            lineHeight = JyotishFontSizes.S28,
             color = AppTheme.TextPrimary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
@@ -1423,8 +1422,8 @@ private fun LoadingState(modifier: Modifier = Modifier) {
         Text(
             text = stringResource(StringKeyMatch.REMEDIES_PREPARING),
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S15,
-            lineHeight = NeoVedicFontSizes.S22,
+            fontSize = JyotishFontSizes.S15,
+            lineHeight = JyotishFontSizes.S22,
             color = AppTheme.TextSecondary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
@@ -1447,7 +1446,7 @@ private fun ErrorState(
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Button(
             onClick = onRetry,
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
             colors = ButtonDefaults.buttonColors(containerColor = AppTheme.AccentPrimary),
             modifier = Modifier.heightIn(min = 52.dp)
         ) {
@@ -1461,7 +1460,7 @@ private fun ErrorState(
                 text = stringResource(StringKey.BTN_RETRY),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S14,
+                fontSize = JyotishFontSizes.S14,
                 letterSpacing = 0.6.sp
             )
         }
@@ -1500,10 +1499,10 @@ private fun StateBlock(
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = title,
-            fontFamily = CormorantGaramondFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = NeoVedicFontSizes.S24,
-            lineHeight = NeoVedicFontSizes.S30,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = JyotishFontSizes.S24,
+            lineHeight = JyotishFontSizes.S30,
             color = AppTheme.TextPrimary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
@@ -1511,8 +1510,8 @@ private fun StateBlock(
         Text(
             text = body,
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S15,
-            lineHeight = NeoVedicFontSizes.S22,
+            fontSize = JyotishFontSizes.S15,
+            lineHeight = JyotishFontSizes.S22,
             color = AppTheme.TextSecondary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )

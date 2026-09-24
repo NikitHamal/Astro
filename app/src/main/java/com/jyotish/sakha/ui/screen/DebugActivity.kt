@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,7 +28,7 @@ import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ui.theme.JyotishSakhaTheme
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishTokens
 
 class DebugActivity : ComponentActivity() {
 
@@ -69,7 +69,7 @@ fun DebugScreen(
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyAnalysis.DEBUG_UNHANDLED_EXCEPTION)
             )
         }
@@ -78,17 +78,17 @@ fun DebugScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(NeoVedicTokens.SpaceMD),
+                .padding(JyotishTokens.SpaceMD),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 text = stringResource(StringKeyAnalysis.DEBUG_ERROR_OCCURRED),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
                 fontWeight = FontWeight.Bold,
                 color = AppTheme.TextPrimary
             )
             if (hasStackTrace) {
-                Spacer(modifier = Modifier.height(NeoVedicTokens.SpaceMD))
+                Spacer(modifier = Modifier.height(JyotishTokens.SpaceMD))
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -97,13 +97,13 @@ fun DebugScreen(
                             AppTheme.CardBackgroundElevated,
                             shape = MaterialTheme.shapes.medium
                         )
-                        .padding(NeoVedicTokens.SpaceXS)
+                        .padding(JyotishTokens.SpaceXS)
                 ) {
                     Text(
                         text = stackTrace!!,
                         color = AppTheme.TextSecondary,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
@@ -112,10 +112,10 @@ fun DebugScreen(
             } else {
                 Spacer(modifier = Modifier.weight(1f))
             }
-            Spacer(modifier = Modifier.height(NeoVedicTokens.SpaceMD))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceMD))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(NeoVedicTokens.SpaceMD)
+                horizontalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceMD)
             ) {
                 if (hasStackTrace) {
                     OutlinedButton(

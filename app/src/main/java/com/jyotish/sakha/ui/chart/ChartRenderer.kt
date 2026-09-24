@@ -24,6 +24,27 @@ import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.core.model.ZodiacSign
 import com.jyotish.sakha.ephemeris.DivisionalChartCalculator
 import com.jyotish.sakha.ephemeris.VedicAstrologyUtils
+import com.jyotish.sakha.ui.theme.AppTheme
+import com.jyotish.sakha.ui.theme.CautionDark
+import com.jyotish.sakha.ui.theme.CautionLight
+import com.jyotish.sakha.ui.theme.InfoDark
+import com.jyotish.sakha.ui.theme.InfoLight
+import com.jyotish.sakha.ui.theme.InkBase
+import com.jyotish.sakha.ui.theme.InkFaint
+import com.jyotish.sakha.ui.theme.InkMuted
+import com.jyotish.sakha.ui.theme.MoonBase
+import com.jyotish.sakha.ui.theme.MoonFaint
+import com.jyotish.sakha.ui.theme.MoonMuted
+import com.jyotish.sakha.ui.theme.NegativeDark
+import com.jyotish.sakha.ui.theme.NegativeLight
+import com.jyotish.sakha.ui.theme.NightCard
+import com.jyotish.sakha.ui.theme.NightLine
+import com.jyotish.sakha.ui.theme.NightLineStrong
+import com.jyotish.sakha.ui.theme.PaperCard
+import com.jyotish.sakha.ui.theme.PaperLine
+import com.jyotish.sakha.ui.theme.PaperLineStrong
+import com.jyotish.sakha.ui.theme.PositiveDark
+import com.jyotish.sakha.ui.theme.PositiveLight
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.sqrt
@@ -56,55 +77,66 @@ data class ChartColorConfig(
     val debilitatedColor: Color
 ) {
     companion object {
+        /**
+         * The chart on paper.
+         *
+         * The grid is drawn in the app's own ink and hairline so a kundali
+         * sits on a screen as one more card rather than as an imported
+         * artefact. Only the grahas are allowed colour, and they take it from
+         * [AppTheme.planetColor], so a planet is the same hue in the chart, in
+         * the legend, and in every list that mentions it.
+         */
         val Light = ChartColorConfig(
-            backgroundColor = Color(0xFFFAF8F5),
-            chartFillColor = Color(0xFFF5F2ED),
-            borderColor = Color(0xFF6B5D4D),
-            lineColor = Color(0xFF8B7355),
-            houseNumberColor = Color(0xFF5A4D3D),
-            lagnaColor = Color(0xFF6B5D4D),
-            sunColor = Color(0xFFCD6600),
-            moonColor = Color(0xFFB22222),
-            marsColor = Color(0xFFB22222),
-            mercuryColor = Color(0xFF006400),
-            jupiterColor = Color(0xFFB8860B),
-            venusColor = Color(0xFF7B68EE),
-            saturnColor = Color(0xFF3A5FCD),
-            rahuColor = Color(0xFF8B0000),
-            ketuColor = Color(0xFF8B0000),
-            uranusColor = Color(0xFF008B8B),
-            neptuneColor = Color(0xFF4682B4),
-            plutoColor = Color(0xFF800080),
-            exaltedColor = Color(0xFF1E8449),
-            ownSignColor = Color(0xFF2874A6),
-            moolTrikonaColor = Color(0xFF6C3483),
-            debilitatedColor = Color(0xFFC0392B)
+            backgroundColor = PaperCard,
+            chartFillColor = PaperCard,
+            borderColor = PaperLineStrong,
+            lineColor = PaperLine,
+            houseNumberColor = InkFaint,
+            lagnaColor = InkBase,
+            sunColor = AppTheme.planetColor(Planet.SUN, isDark = false),
+            moonColor = AppTheme.planetColor(Planet.MOON, isDark = false),
+            marsColor = AppTheme.planetColor(Planet.MARS, isDark = false),
+            mercuryColor = AppTheme.planetColor(Planet.MERCURY, isDark = false),
+            jupiterColor = AppTheme.planetColor(Planet.JUPITER, isDark = false),
+            venusColor = AppTheme.planetColor(Planet.VENUS, isDark = false),
+            saturnColor = AppTheme.planetColor(Planet.SATURN, isDark = false),
+            rahuColor = AppTheme.planetColor(Planet.RAHU, isDark = false),
+            ketuColor = AppTheme.planetColor(Planet.KETU, isDark = false),
+            uranusColor = InkMuted,
+            neptuneColor = InkMuted,
+            plutoColor = InkMuted,
+            exaltedColor = PositiveLight,
+            ownSignColor = InfoLight,
+            moolTrikonaColor = CautionLight,
+            debilitatedColor = NegativeLight
         )
 
+        /** The same chart at night: ink ground, lifted grid, brighter grahas. */
         val Dark = ChartColorConfig(
-            backgroundColor = Color(0xFF1A1512),
-            chartFillColor = Color(0xFF2A201A),
-            borderColor = Color(0xFFB8A99A),
-            lineColor = Color(0xFF8B7355),
-            houseNumberColor = Color(0xFF9A8A7A),
-            lagnaColor = Color(0xFFB8A99A),
-            sunColor = Color(0xFFD2691E),
-            moonColor = Color(0xFFDC143C),
-            marsColor = Color(0xFFDC143C),
-            mercuryColor = Color(0xFF228B22),
-            jupiterColor = Color(0xFFDAA520),
-            venusColor = Color(0xFF9370DB),
-            saturnColor = Color(0xFF4169E1),
-            rahuColor = Color(0xFF8B0000),
-            ketuColor = Color(0xFF8B0000),
-            uranusColor = Color(0xFF20B2AA),
-            neptuneColor = Color(0xFF4682B4),
-            plutoColor = Color(0xFF800080),
-            exaltedColor = Color(0xFF81C784),
-            ownSignColor = Color(0xFF64B5F6),
-            moolTrikonaColor = Color(0xFFBA68C8),
-            debilitatedColor = Color(0xFFCF6679)
+            backgroundColor = NightCard,
+            chartFillColor = NightCard,
+            borderColor = NightLineStrong,
+            lineColor = NightLine,
+            houseNumberColor = MoonFaint,
+            lagnaColor = MoonBase,
+            sunColor = AppTheme.planetColor(Planet.SUN, isDark = true),
+            moonColor = AppTheme.planetColor(Planet.MOON, isDark = true),
+            marsColor = AppTheme.planetColor(Planet.MARS, isDark = true),
+            mercuryColor = AppTheme.planetColor(Planet.MERCURY, isDark = true),
+            jupiterColor = AppTheme.planetColor(Planet.JUPITER, isDark = true),
+            venusColor = AppTheme.planetColor(Planet.VENUS, isDark = true),
+            saturnColor = AppTheme.planetColor(Planet.SATURN, isDark = true),
+            rahuColor = AppTheme.planetColor(Planet.RAHU, isDark = true),
+            ketuColor = AppTheme.planetColor(Planet.KETU, isDark = true),
+            uranusColor = MoonMuted,
+            neptuneColor = MoonMuted,
+            plutoColor = MoonMuted,
+            exaltedColor = PositiveDark,
+            ownSignColor = InfoDark,
+            moolTrikonaColor = CautionDark,
+            debilitatedColor = NegativeDark
         )
+
 
         val Print = ChartColorConfig(
             backgroundColor = Color.White,

@@ -75,9 +75,9 @@ import com.jyotish.sakha.data.localization.localized
 import com.jyotish.sakha.data.localization.localizedName
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.KalachakraDashaCalculator
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicEmptyState
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import androidx.compose.foundation.layout.ColumnScope
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
 import com.jyotish.sakha.ui.components.common.KitBody
@@ -95,14 +95,13 @@ import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.screenContentPadding
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.viewmodel.KalachakraDashaUiState
 import com.jyotish.sakha.ui.viewmodel.KalachakraDashaViewModel
@@ -222,7 +221,7 @@ fun KalachakraDashaScreen(
                             modifier = Modifier.fillMaxSize().padding(paddingValues),
                             contentAlignment = Alignment.Center
                         ) {
-                            NeoVedicEmptyState(
+                            JyotishEmptyState(
                                 title = stringResource(StringKeyDosha.KALACHAKRA_DASHA_TITLE),
                                 subtitle = stringResource(StringKey.NO_PROFILE_MESSAGE),
                                 icon = Icons.Outlined.Timeline
@@ -302,7 +301,7 @@ private fun KalachakraDashaTopBar(
     currentPeriodInfo: CurrentPeriodInfo,
     onBack: () -> Unit
 ) {
-    NeoVedicPageHeader(
+    JyotishPageHeader(
         title = stringResource(StringKeyDosha.KALACHAKRA_DASHA_TITLE),
         subtitle = chartName,
         onBack = onBack
@@ -320,13 +319,13 @@ private fun KalachakraTabRow(
         TabItem(title = stringResource(StringKeyDosha.KALACHAKRA_TIMELINE))
     )
 
-    ModernPillTabRow(
+    JyotishTabRow(
         tabs = tabs,
         selectedIndex = selectedTab,
         onTabSelected = onTabSelected,
         modifier = Modifier.padding(
-            horizontal = com.jyotish.sakha.ui.theme.NeoVedicTokens.ScreenPadding,
-            vertical = com.jyotish.sakha.ui.theme.NeoVedicTokens.SpaceXS
+            horizontal = com.jyotish.sakha.ui.theme.JyotishTokens.ScreenPadding,
+            vertical = com.jyotish.sakha.ui.theme.JyotishTokens.SpaceXS
         )
     )
 }
@@ -455,8 +454,8 @@ private fun ActiveKalachakraLevelRow(
                 text = sign.localizedName(),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S15,
-                lineHeight = NeoVedicFontSizes.S21,
+                fontSize = JyotishFontSizes.S15,
+                lineHeight = JyotishFontSizes.S21,
                 color = AppTheme.TextPrimary
             )
         }
@@ -466,8 +465,8 @@ private fun ActiveKalachakraLevelRow(
         Text(
             text = dateRange,
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S13,
-            lineHeight = NeoVedicFontSizes.S19,
+            fontSize = JyotishFontSizes.S13,
+            lineHeight = JyotishFontSizes.S19,
             color = AppTheme.TextMuted
         )
     }
@@ -762,10 +761,10 @@ private fun DehaJeevaPillar(
         modifier = modifier,
         color = color.copy(alpha = 0.08f),
         border = androidx.compose.foundation.BorderStroke(
-            NeoVedicTokens.HairlineWidth,
+            JyotishTokens.HairlineWidth,
             color.copy(alpha = 0.30f)
         ),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -774,17 +773,17 @@ private fun DehaJeevaPillar(
             KitFieldLabel(text = label, color = color)
             Text(
                 text = signName,
-                fontFamily = CormorantGaramondFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S22,
-                lineHeight = NeoVedicFontSizes.S28,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = JyotishFontSizes.S22,
+                lineHeight = JyotishFontSizes.S28,
                 color = AppTheme.TextPrimary
             )
             Text(
                 text = caption,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S19,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S19,
                 color = AppTheme.TextMuted
             )
         }
@@ -1087,10 +1086,10 @@ private fun AntardashaRow(
         modifier = Modifier.fillMaxWidth(),
         color = if (isCurrent) signColor.copy(alpha = 0.10f) else Color.Transparent,
         border = androidx.compose.foundation.BorderStroke(
-            NeoVedicTokens.HairlineWidth,
+            JyotishTokens.HairlineWidth,
             if (isCurrent) signColor.copy(alpha = 0.34f) else AppTheme.BorderColor
         ),
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius)
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
@@ -1106,15 +1105,15 @@ private fun AntardashaRow(
                     modifier = Modifier.weight(1f),
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Medium,
-                    fontSize = NeoVedicFontSizes.S15,
-                    lineHeight = NeoVedicFontSizes.S21,
+                    fontSize = JyotishFontSizes.S15,
+                    lineHeight = JyotishFontSizes.S21,
                     color = nameColor
                 )
                 Text(
                     text = "${antardasha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} \u2013 ${antardasha.endDate.formatLocalized(DateFormat.MONTH_YEAR)}",
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S13,
-                    lineHeight = NeoVedicFontSizes.S21,
+                    fontSize = JyotishFontSizes.S13,
+                    lineHeight = JyotishFontSizes.S21,
                     color = AppTheme.TextMuted
                 )
             }
@@ -1126,8 +1125,8 @@ private fun AntardashaRow(
                     "${antardasha.durationMonths.localized(1)} ${stringResource(StringKey.UNIT_MONTHS)}"
                 },
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S19,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S19,
                 color = if (isCurrent) signColor else AppTheme.TextMuted
             )
 
@@ -1157,18 +1156,18 @@ private fun AntardashaTag(text: String, color: Color) {
     Surface(
         color = color.copy(alpha = 0.12f),
         border = androidx.compose.foundation.BorderStroke(
-            NeoVedicTokens.HairlineWidth,
+            JyotishTokens.HairlineWidth,
             color.copy(alpha = 0.30f)
         ),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius)
     ) {
         Text(
             text = text,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
             fontFamily = SpaceGroteskFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = NeoVedicFontSizes.S13,
-            lineHeight = NeoVedicFontSizes.S18,
+            fontSize = JyotishFontSizes.S13,
+            lineHeight = JyotishFontSizes.S18,
             color = color
         )
     }
@@ -1194,10 +1193,10 @@ private fun LoadingContent() {
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = stringResource(StringKey.DASHA_CALCULATING_TIMELINE),
-            fontFamily = CormorantGaramondFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = NeoVedicFontSizes.S22,
-            lineHeight = NeoVedicFontSizes.S28,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = JyotishFontSizes.S22,
+            lineHeight = JyotishFontSizes.S28,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
@@ -1205,8 +1204,8 @@ private fun LoadingContent() {
         Text(
             text = stringResource(StringKey.DASHA_CALCULATING_DESC),
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S15,
-            lineHeight = NeoVedicFontSizes.S22,
+            fontSize = JyotishFontSizes.S15,
+            lineHeight = JyotishFontSizes.S22,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )
@@ -1244,10 +1243,10 @@ private fun KalachakraStateBlock(
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = title,
-            fontFamily = CormorantGaramondFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = NeoVedicFontSizes.S24,
-            lineHeight = NeoVedicFontSizes.S30,
+            fontFamily = SpaceGroteskFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = JyotishFontSizes.S24,
+            lineHeight = JyotishFontSizes.S30,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
@@ -1255,8 +1254,8 @@ private fun KalachakraStateBlock(
         Text(
             text = body,
             fontFamily = SpaceGroteskFamily,
-            fontSize = NeoVedicFontSizes.S15,
-            lineHeight = NeoVedicFontSizes.S22,
+            fontSize = JyotishFontSizes.S15,
+            lineHeight = JyotishFontSizes.S22,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )
@@ -1279,14 +1278,14 @@ private fun ErrorContent(
         Button(
             onClick = onRetry,
             colors = ButtonDefaults.buttonColors(containerColor = AppTheme.AccentPrimary),
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
             modifier = Modifier.heightIn(min = 52.dp)
         ) {
             Text(
                 text = stringResource(StringKey.BTN_TRY_AGAIN),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S14,
+                fontSize = JyotishFontSizes.S14,
                 modifier = Modifier.padding(horizontal = 12.dp)
             )
         }
@@ -1303,14 +1302,14 @@ private fun EmptyContent(onBack: () -> Unit) {
     ) {
         OutlinedButton(
             onClick = onBack,
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
             modifier = Modifier.heightIn(min = 52.dp)
         ) {
             Text(
                 text = stringResource(StringKey.BTN_GO_BACK),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S14,
+                fontSize = JyotishFontSizes.S14,
                 modifier = Modifier.padding(horizontal = 12.dp)
             )
         }

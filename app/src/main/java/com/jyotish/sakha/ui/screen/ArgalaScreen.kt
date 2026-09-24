@@ -94,8 +94,8 @@ import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.ModernPillTabRow
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -103,9 +103,8 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -184,7 +183,7 @@ fun ArgalaScreen(
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKeyDosha.ARGALA_TITLE),
                 subtitle = chart.birthData.name,
                 onBack = onBack,
@@ -206,7 +205,7 @@ fun ArgalaScreen(
                 .padding(padding)
                 .background(AppTheme.ScreenBackground)
         ) {
-            ModernPillTabRow(
+            JyotishTabRow(
                 tabs = tabs,
                 selectedIndex = selectedTab,
                 onTabSelected = { selectedTab = it },
@@ -231,8 +230,8 @@ fun ArgalaScreen(
                     Text(
                         text = stringResource(StringKeyAnalysis.ARGALA_FAILED),
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = NeoVedicFontSizes.S15,
-                        lineHeight = NeoVedicFontSizes.S22,
+                        fontSize = JyotishFontSizes.S15,
+                        lineHeight = JyotishFontSizes.S22,
                         color = AppTheme.ErrorColor,
                         textAlign = TextAlign.Center
                     )
@@ -315,8 +314,8 @@ private fun ArgMeterRow(
             Text(
                 text = label,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S20,
                 color = AppTheme.TextSecondary,
                 modifier = Modifier.weight(1f)
             )
@@ -325,8 +324,8 @@ private fun ArgMeterRow(
                 text = value,
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S20,
                 color = color,
                 textAlign = TextAlign.End
             )
@@ -359,8 +358,8 @@ private fun ArgPlanetChip(planet: Planet, language: Language) {
     val tint = AppTheme.getPlanetColor(planet)
     Surface(
         color = tint.copy(alpha = 0.10f),
-        border = BorderStroke(NeoVedicTokens.HairlineWidth, tint.copy(alpha = 0.30f)),
-        shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius)
+        border = BorderStroke(JyotishTokens.HairlineWidth, tint.copy(alpha = 0.30f)),
+        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
@@ -377,8 +376,8 @@ private fun ArgPlanetChip(planet: Planet, language: Language) {
                 text = planet.getLocalizedName(language),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Medium,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S18,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S18,
                 color = AppTheme.TextPrimary
             )
         }
@@ -737,15 +736,15 @@ private fun ArgTypeRow(
                 text = title,
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = NeoVedicFontSizes.S15,
-                lineHeight = NeoVedicFontSizes.S22,
+                fontSize = JyotishFontSizes.S15,
+                lineHeight = JyotishFontSizes.S22,
                 color = AppTheme.TextPrimary
             )
             Text(
                 text = description,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S13,
+                lineHeight = JyotishFontSizes.S20,
                 color = AppTheme.TextMuted
             )
         }
@@ -789,15 +788,15 @@ private fun ArgHighlightBlock(highlight: ArgHighlight, index: Int) {
                     text = houseName(highlight.house),
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = NeoVedicFontSizes.S15,
-                    lineHeight = NeoVedicFontSizes.S22,
+                    fontSize = JyotishFontSizes.S15,
+                    lineHeight = JyotishFontSizes.S22,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = houseSignification(highlight.house),
                     fontFamily = SpaceGroteskFamily,
-                    fontSize = NeoVedicFontSizes.S13,
-                    lineHeight = NeoVedicFontSizes.S20,
+                    fontSize = JyotishFontSizes.S13,
+                    lineHeight = JyotishFontSizes.S20,
                     color = AppTheme.TextMuted
                 )
             }
@@ -993,10 +992,10 @@ private fun ArgHouseTile(
     Surface(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
         color = if (selected) AppTheme.AccentPrimary.copy(alpha = 0.16f) else AppTheme.ChipBackground,
         border = BorderStroke(
-            if (selected) NeoVedicTokens.BorderWidth else NeoVedicTokens.HairlineWidth,
+            if (selected) JyotishTokens.BorderWidth else JyotishTokens.HairlineWidth,
             if (selected) AppTheme.AccentPrimary else AppTheme.BorderColor
         )
     ) {
@@ -1012,8 +1011,8 @@ private fun ArgHouseTile(
                 text = house.localized(),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                fontSize = NeoVedicFontSizes.S18,
-                lineHeight = NeoVedicFontSizes.S22,
+                fontSize = JyotishFontSizes.S18,
+                lineHeight = JyotishFontSizes.S22,
                 color = if (selected) AppTheme.AccentPrimary else AppTheme.TextPrimary,
                 textAlign = TextAlign.Center
             )
@@ -1021,8 +1020,8 @@ private fun ArgHouseTile(
                 text = signedText(net),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Medium,
-                fontSize = NeoVedicFontSizes.S11,
-                lineHeight = NeoVedicFontSizes.S14,
+                fontSize = JyotishFontSizes.S11,
+                lineHeight = JyotishFontSizes.S14,
                 color = tone,
                 textAlign = TextAlign.Center
             )
@@ -1327,10 +1326,10 @@ private fun ArgPlanetSelectChip(
         onClick = onClick,
         color = if (selected) tint.copy(alpha = 0.16f) else AppTheme.ChipBackground,
         border = BorderStroke(
-            if (selected) NeoVedicTokens.BorderWidth else NeoVedicTokens.HairlineWidth,
+            if (selected) JyotishTokens.BorderWidth else JyotishTokens.HairlineWidth,
             if (selected) tint else AppTheme.BorderColor
         ),
-        shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius)
+        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
@@ -1347,8 +1346,8 @@ private fun ArgPlanetSelectChip(
                 text = planet.getLocalizedName(language),
                 fontFamily = SpaceGroteskFamily,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                fontSize = NeoVedicFontSizes.S14,
-                lineHeight = NeoVedicFontSizes.S20,
+                fontSize = JyotishFontSizes.S14,
+                lineHeight = JyotishFontSizes.S20,
                 color = if (selected) tint else AppTheme.TextSecondary
             )
         }
@@ -1402,10 +1401,10 @@ private fun ArgalaInfoDialog(onDismiss: () -> Unit) {
         title = {
             Text(
                 text = stringResource(StringKeyDosha.ARGALA_ABOUT),
-                fontFamily = CormorantGaramondFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = NeoVedicFontSizes.S22,
-                lineHeight = NeoVedicFontSizes.S28,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = JyotishFontSizes.S22,
+                lineHeight = JyotishFontSizes.S28,
                 color = AppTheme.TextPrimary
             )
         },
@@ -1436,7 +1435,7 @@ private fun ArgalaInfoDialog(onDismiss: () -> Unit) {
                     text = stringResource(StringKey.BTN_CLOSE),
                     fontFamily = SpaceGroteskFamily,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = NeoVedicFontSizes.S14,
+                    fontSize = JyotishFontSizes.S14,
                     color = AppTheme.AccentGold
                 )
             }

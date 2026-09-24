@@ -2,6 +2,7 @@ package com.jyotish.sakha.ui.screen.main
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,6 +31,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -49,11 +51,13 @@ import com.jyotish.sakha.R
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyMatch
 import com.jyotish.sakha.data.localization.stringResource
-import com.jyotish.sakha.ui.components.common.NeoVedicPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishCard
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.pressableCard
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.NeoVedicFontSizes
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 
 @Composable
@@ -104,7 +108,7 @@ fun AboutScreen(
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
         topBar = {
-            NeoVedicPageHeader(
+            JyotishPageHeader(
                 title = stringResource(StringKey.SETTINGS_ABOUT_APP),
                 onBack = onBack
             )
@@ -115,7 +119,7 @@ fun AboutScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = NeoVedicTokens.ScreenPadding),
+                .padding(horizontal = JyotishTokens.ScreenPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(modifier = Modifier.height(24.dp))
@@ -152,7 +156,7 @@ fun AboutScreen(
             Text(
                 text = stringResource(StringKey.SETTINGS_APP_TAGLINE),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S13,
+                fontSize = JyotishFontSizes.S13,
                 color = AppTheme.AccentGold,
                 letterSpacing = 1.6.sp,
                 textAlign = TextAlign.Center,
@@ -163,24 +167,16 @@ fun AboutScreen(
 
             Spacer(modifier = Modifier.height(18.dp))
 
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
-                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-                border = androidx.compose.foundation.BorderStroke(
-                    NeoVedicTokens.BorderWidth,
-                    AppTheme.BorderColor
-                )
+            JyotishCard(
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
                         text = "About The App",
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = NeoVedicFontSizes.S13,
+                        fontSize = JyotishFontSizes.S13,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 1.2.sp,
                         color = AppTheme.AccentPrimary,
@@ -190,14 +186,14 @@ fun AboutScreen(
                     Text(
                         text = "JyotishSakha is a modern Vedic astrology workspace focused on practical clarity. It combines classical systems like Dashas, Yogas, Panchanga, transit layers and divisional analysis into one clean, high-speed interface.",
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = NeoVedicFontSizes.S13,
+                        fontSize = JyotishFontSizes.S13,
                         lineHeight = 21.sp,
                         color = AppTheme.TextSecondary
                     )
                     Text(
                         text = "The design language follows a Neo-Vedic aesthetic: precise structure, balanced density, and calm visual hierarchy for daily interpretation and deeper study.",
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = NeoVedicFontSizes.S13,
+                        fontSize = JyotishFontSizes.S13,
                         lineHeight = 21.sp,
                         color = AppTheme.TextSecondary
                     )
@@ -206,23 +202,16 @@ fun AboutScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
-                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-                border = androidx.compose.foundation.BorderStroke(
-                    NeoVedicTokens.BorderWidth,
-                    AppTheme.BorderColor
-                )
+            JyotishCard(
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
                         text = "Built By",
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = NeoVedicFontSizes.S13,
+                        fontSize = JyotishFontSizes.S13,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 1.2.sp,
                         color = AppTheme.TextMuted,
@@ -232,7 +221,7 @@ fun AboutScreen(
                     Text(
                         text = "Nikit Hamal",
                         fontFamily = CinzelDecorativeFamily,
-                        fontSize = NeoVedicFontSizes.S21,
+                        fontSize = JyotishFontSizes.S21,
                         fontWeight = FontWeight.Bold,
                         color = AppTheme.TextPrimary
                     )
@@ -262,23 +251,16 @@ fun AboutScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackground),
-                shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
-                border = androidx.compose.foundation.BorderStroke(
-                    NeoVedicTokens.BorderWidth,
-                    AppTheme.BorderColor
-                )
+            JyotishCard(
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
                         text = "Connect",
                         fontFamily = SpaceGroteskFamily,
-                        fontSize = NeoVedicFontSizes.S13,
+                        fontSize = JyotishFontSizes.S13,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 1.2.sp,
                         color = AppTheme.TextMuted,
@@ -310,7 +292,7 @@ fun AboutScreen(
             Text(
                 text = stringResource(StringKeyMatch.SETTINGS_VERSION).replace("{0}", BuildConfig.VERSION_NAME),
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S12,
+                fontSize = JyotishFontSizes.S12,
                 color = AppTheme.TextMuted
             )
 
@@ -325,16 +307,14 @@ private fun SocialActionCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Card(
+    // A small tile, so it keeps the control radius rather than the card radius.
+    Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius))
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
-        colors = CardDefaults.cardColors(containerColor = AppTheme.CardBackgroundElevated),
-        border = androidx.compose.foundation.BorderStroke(
-            NeoVedicTokens.ThinBorderWidth,
-            AppTheme.BorderColor
-        )
+            .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
+            .pressableCard(onClick = onClick),
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
+        color = AppTheme.CardBackgroundElevated,
+        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
             modifier = Modifier
@@ -360,7 +340,7 @@ private fun SocialActionCard(
             Text(
                 text = action.label,
                 fontFamily = SpaceGroteskFamily,
-                fontSize = NeoVedicFontSizes.S11,
+                fontSize = JyotishFontSizes.S11,
                 color = AppTheme.TextPrimary,
                 textAlign = TextAlign.Center
             )

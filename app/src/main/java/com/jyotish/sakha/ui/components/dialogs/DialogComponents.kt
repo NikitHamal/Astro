@@ -2,8 +2,8 @@ package com.jyotish.sakha.ui.components.dialogs
 
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.components.common.NeoVedicCard
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.components.common.JyotishCard
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,7 +42,7 @@ fun DialogCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    NeoVedicCard(
+    JyotishCard(
         modifier = modifier
     ) {
         Column {
@@ -59,7 +59,7 @@ fun DialogCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = title,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                     fontWeight = FontWeight.SemiBold,
                     color = DialogColors.TextPrimary,
                     fontFamily = CinzelDecorativeFamily
@@ -86,13 +86,13 @@ fun DetailRow(
         Text(
             modifier = Modifier.weight(1f, fill = false),
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
             color = DialogColors.TextMuted,
             fontFamily = SpaceGroteskFamily
         )
         Text(
             text = value,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
             fontWeight = FontWeight.Medium,
             color = valueColor,
             fontFamily = SpaceGroteskFamily
@@ -117,22 +117,22 @@ fun StatusChip(
         Text(
             modifier = Modifier.weight(1f, fill = false),
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
             color = DialogColors.TextSecondary,
             fontFamily = SpaceGroteskFamily
         )
         Surface(
-            shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius),
+            shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius),
             color = color.copy(alpha = 0.15f)
         ) {
             Text(
                 text = value,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                 fontWeight = FontWeight.SemiBold,
                 color = color,
                 modifier = Modifier.padding(
-                    horizontal = NeoVedicTokens.SpaceSM,
-                    vertical = NeoVedicTokens.SpaceXXS
+                    horizontal = JyotishTokens.SpaceSM,
+                    vertical = JyotishTokens.SpaceXXS
                 ),
                 fontFamily = SpaceGroteskFamily,
                 maxLines = 1,
@@ -158,7 +158,7 @@ fun StrengthRow(
     ) {
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
             color = DialogColors.TextSecondary,
             modifier = Modifier.weight(1f)
         )
@@ -168,14 +168,14 @@ fun StrengthRow(
                 modifier = Modifier
                     .width(60.dp)
                     .height(4.dp)
-                    .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)),
+                    .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius)),
                 color = DialogColors.AccentTeal,
                 trackColor = DialogColors.DividerColor
             )
-            Spacer(modifier = Modifier.width(NeoVedicTokens.SpaceXS))
+            Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
             Text(
                 text = String.format("%.1f", value),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                 fontWeight = FontWeight.Medium,
                 color = DialogColors.TextPrimary,
                 modifier = Modifier.width(40.dp),
@@ -197,13 +197,13 @@ fun SummaryBadge(
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = value,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
             fontWeight = FontWeight.Bold,
             color = color
         )
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
             color = DialogColors.TextMuted
         )
     }
@@ -216,6 +216,6 @@ fun SummaryBadge(
 fun DialogDivider() {
     HorizontalDivider(
         color = DialogColors.DividerColor,
-        modifier = Modifier.padding(vertical = NeoVedicTokens.SpaceXS)
+        modifier = Modifier.padding(vertical = JyotishTokens.SpaceXS)
     )
 }

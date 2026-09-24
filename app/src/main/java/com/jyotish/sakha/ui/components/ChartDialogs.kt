@@ -58,9 +58,9 @@ import com.jyotish.sakha.ui.chart.ChartRenderer
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.components.common.NeoVedicCard
+import com.jyotish.sakha.ui.components.common.JyotishCard
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.theme.NeoVedicTokens
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import androidx.compose.foundation.BorderStroke
 import com.jyotish.sakha.ui.components.dialogs.DialogColors
 import dagger.hilt.android.EntryPointAccessors
@@ -190,7 +190,7 @@ fun FullScreenChartDialog(
                 Text(
                     modifier = Modifier.weight(1f, fill = false),
                     text = chartTitle,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
                     fontWeight = FontWeight.Bold,
                     color = AppTheme.AccentPrimary,
                     fontFamily = CinzelDecorativeFamily
@@ -292,13 +292,13 @@ fun FullScreenChartDialog(
                 exit = fadeOut()
             ) {
                 Surface(
-                    shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+                    shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                     color = AppTheme.CardBackground.copy(alpha = 0.8f)
                 ) {
                     Text(
                         text = "${(scale * 100).toInt()}%",
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                         color = AppTheme.TextSecondary,
                         maxLines = 1,
                         softWrap = false
@@ -319,7 +319,7 @@ private fun ActionButton(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius))
+            .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
             .clickable(enabled = enabled, onClick = onClick)
             .padding(8.dp)
     ) {
@@ -332,7 +332,7 @@ private fun ActionButton(
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
             color = if (enabled) AppTheme.TextSecondary else AppTheme.TextMuted,
             fontFamily = SpaceGroteskFamily
         )
@@ -440,7 +440,7 @@ fun PlanetDetailDialog(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .fillMaxHeight(0.9f),
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
             color = AppTheme.ScreenBackground
         ) {
             Column {
@@ -517,7 +517,7 @@ private fun PlanetDialogHeader(
                 ) {
                     Text(
                         text = planetPosition.planet.localizedAbbr(),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S20,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
                         fontFamily = CinzelDecorativeFamily
@@ -527,7 +527,7 @@ private fun PlanetDialogHeader(
                 Column {
                     Text(
                         text = planetPosition.planet.getLocalizedName(language),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S22,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S22,
                         fontWeight = FontWeight.Bold,
                         color = AppTheme.TextPrimary,
                         fontFamily = CinzelDecorativeFamily,
@@ -536,7 +536,7 @@ private fun PlanetDialogHeader(
                     )
                     Text(
                         text = "${planetPosition.sign.getLocalizedName(language)} • ${stringResource(StringKeyAnalysis.HOUSE)} ${planetPosition.house}",
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                         color = AppTheme.TextSecondary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
@@ -583,13 +583,13 @@ private fun ShadbalaCard(shadbala: PlanetaryShadbala) {
                     Text(
                         modifier = Modifier.weight(1f, fill = false),
                         text = stringResource(StringKeyAnalysis.DIALOG_OVERALL, String.format("%.2f", shadbala.totalRupas), String.format("%.2f", shadbala.requiredRupas)),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                         fontWeight = FontWeight.SemiBold,
                         color = AppTheme.TextPrimary
                     )
                     Text(
                         text = shadbala.strengthRating.getLocalizedName(language),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                         fontWeight = FontWeight.Bold,
                         color = when {
                             shadbala.percentageOfRequired >= 100 -> DialogColors.AccentGreen
@@ -604,7 +604,7 @@ private fun ShadbalaCard(shadbala: PlanetaryShadbala) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(8.dp)
-                        .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)),
+                        .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius)),
                     color = when {
                         shadbala.percentageOfRequired >= 100 -> DialogColors.AccentGreen
                         shadbala.percentageOfRequired >= 85 -> DialogColors.AccentOrange
@@ -615,7 +615,7 @@ private fun ShadbalaCard(shadbala: PlanetaryShadbala) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = stringResource(StringKeyAnalysis.DIALOG_PERCENT_OF_REQUIRED, String.format("%.1f", shadbala.percentageOfRequired)),
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                     color = AppTheme.TextMuted
                 )
             }
@@ -623,7 +623,7 @@ private fun ShadbalaCard(shadbala: PlanetaryShadbala) {
             HorizontalDivider(color = AppTheme.DividerColor)
 
             // Breakdown
-            Text(stringResource(StringKeyAnalysis.DIALOG_STRENGTH_BREAKDOWN), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14, fontWeight = FontWeight.SemiBold, color = AppTheme.TextSecondary)
+            Text(stringResource(StringKeyAnalysis.DIALOG_STRENGTH_BREAKDOWN), fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14, fontWeight = FontWeight.SemiBold, color = AppTheme.TextSecondary)
 
             StrengthRow(stringResource(StringKeyAnalysis.DIALOG_STHANA_BALA), shadbala.sthanaBala.total, 180.0)
             StrengthRow(stringResource(StringKeyAnalysis.DIALOG_DIG_BALA), shadbala.digBala, 60.0)
@@ -642,7 +642,7 @@ private fun StrengthRow(label: String, value: Double, maxValue: Double) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = label, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextSecondary, modifier = Modifier.weight(1f))
+        Text(text = label, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13, color = AppTheme.TextSecondary, modifier = Modifier.weight(1f))
         Row(verticalAlignment = Alignment.CenterVertically) {
             LinearProgressIndicator(
                 progress = { (value / maxValue).coerceIn(0.0, 1.0).toFloat() },
@@ -656,7 +656,7 @@ private fun StrengthRow(label: String, value: Double, maxValue: Double) {
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = String.format("%.1f", value),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                 fontWeight = FontWeight.Medium,
                 color = AppTheme.TextPrimary,
                 modifier = Modifier.width(40.dp),
@@ -691,7 +691,7 @@ private fun SignificationsCard(planet: Planet, language: Language) {
             DetailRow(stringResource(StringKeyAnalysis.DIALOG_ELEMENT), significations.element, AppTheme.TextSecondary)
 
             // Represents
-            Text(stringResource(StringKeyAnalysis.DIALOG_REPRESENTS), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, fontWeight = FontWeight.SemiBold, color = AppTheme.TextSecondary)
+            Text(stringResource(StringKeyAnalysis.DIALOG_REPRESENTS), fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13, fontWeight = FontWeight.SemiBold, color = AppTheme.TextSecondary)
             significations.represents.forEach { item ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
@@ -700,17 +700,17 @@ private fun SignificationsCard(planet: Planet, language: Language) {
                             .background(DialogColors.AccentGold, CircleShape)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = item, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextPrimary)
+                    Text(text = item, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13, color = AppTheme.TextPrimary)
                 }
             }
 
             // Body Parts
-            Text(stringResource(StringKeyAnalysis.DIALOG_BODY_PARTS), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, fontWeight = FontWeight.SemiBold, color = AppTheme.TextSecondary)
-            Text(text = significations.bodyParts, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextPrimary)
+            Text(stringResource(StringKeyAnalysis.DIALOG_BODY_PARTS), fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13, fontWeight = FontWeight.SemiBold, color = AppTheme.TextSecondary)
+            Text(text = significations.bodyParts, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13, color = AppTheme.TextPrimary)
 
             // Professions
-            Text(stringResource(StringKeyAnalysis.DIALOG_PROFESSIONS), fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, fontWeight = FontWeight.SemiBold, color = AppTheme.TextSecondary)
-            Text(text = significations.professions, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextPrimary)
+            Text(stringResource(StringKeyAnalysis.DIALOG_PROFESSIONS), fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13, fontWeight = FontWeight.SemiBold, color = AppTheme.TextSecondary)
+            Text(text = significations.professions, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13, color = AppTheme.TextPrimary)
         }
     }
 }
@@ -724,19 +724,19 @@ private fun HousePlacementCard(position: PlanetPosition) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 text = interpretation.houseName,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S15,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
                 fontWeight = FontWeight.SemiBold,
                 color = DialogColors.AccentGold
             )
             Text(
                 text = interpretation.houseSignification,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                 color = AppTheme.TextSecondary
             )
             HorizontalDivider(color = AppTheme.DividerColor)
             Text(
                 text = interpretation.interpretation,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                 color = AppTheme.TextPrimary,
                 lineHeight = 22.sp
             )
@@ -827,13 +827,13 @@ private fun PredictionsCard(
                     Column {
                         Text(
                             text = prediction.title,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                             fontWeight = FontWeight.SemiBold,
                             color = AppTheme.TextPrimary
                         )
                         Text(
                             text = prediction.description,
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                             color = AppTheme.TextSecondary,
                             lineHeight = 20.sp,
                             fontFamily = PoppinsFontFamily
@@ -852,14 +852,14 @@ private fun StatusChip(label: String, value: String, color: Color) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(modifier = Modifier.weight(1f, fill = false), text = label, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextSecondary, fontFamily = SpaceGroteskFamily)
+        Text(modifier = Modifier.weight(1f, fill = false), text = label, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13, color = AppTheme.TextSecondary, fontFamily = SpaceGroteskFamily)
         Surface(
-            shape = RoundedCornerShape(NeoVedicTokens.ChipCornerRadius),
+            shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius),
             color = color.copy(alpha = 0.15f)
         ) {
             Text(
                 text = value,
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                 fontWeight = FontWeight.SemiBold,
                 color = color,
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -877,7 +877,7 @@ private fun DialogCard(
     icon: ImageVector,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    NeoVedicCard(
+    JyotishCard(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column {
@@ -894,7 +894,7 @@ private fun DialogCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = title,
-                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                     fontWeight = FontWeight.SemiBold,
                     color = AppTheme.TextPrimary,
                     fontFamily = CinzelDecorativeFamily
@@ -911,8 +911,8 @@ private fun DetailRow(label: String, value: String, valueColor: Color) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(modifier = Modifier.weight(1f, fill = false), text = label, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextMuted, fontFamily = SpaceGroteskFamily)
-        Text(text = value, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, fontWeight = FontWeight.Medium, color = valueColor, fontFamily = SpaceGroteskFamily)
+        Text(modifier = Modifier.weight(1f, fill = false), text = label, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13, color = AppTheme.TextMuted, fontFamily = SpaceGroteskFamily)
+        Text(text = value, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13, fontWeight = FontWeight.Medium, color = valueColor, fontFamily = SpaceGroteskFamily)
     }
 }
 
@@ -936,7 +936,7 @@ fun NakshatraDetailDialog(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .fillMaxHeight(0.9f),
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
             color = AppTheme.ScreenBackground
         ) {
             Column {
@@ -955,14 +955,14 @@ fun NakshatraDetailDialog(
                         Column(modifier = Modifier.weight(1f, fill = false)) {
                             Text(
                                 text = nakshatra.getLocalizedName(language),
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S22,
+                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S22,
                                 fontWeight = FontWeight.Bold,
                                 color = AppTheme.TextPrimary,
                                 fontFamily = CinzelDecorativeFamily
                             )
                             Text(
                                 text = "${stringResource(StringKeyAnalysis.PANCHANGA_PADA)} $pada • ${nakshatra.ruler.getLocalizedName(language)}",
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                                 color = AppTheme.TextSecondary
                             )
                         }
@@ -1021,7 +1021,7 @@ fun NakshatraDetailDialog(
                                 DetailRow(stringResource(StringKeyAnalysis.DIALOG_NAVAMSA_SIGN), padaSign.getLocalizedName(language), DialogColors.AccentTeal)
                                 Text(
                                     text = getPadaDescription(nakshatra, pada, language),
-                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                                     color = AppTheme.TextPrimary,
                                     lineHeight = 22.sp
                                 )
@@ -1033,7 +1033,7 @@ fun NakshatraDetailDialog(
                         DialogCard(title = stringResource(StringKeyAnalysis.DIALOG_GENERAL_CHARACTERISTICS), icon = Icons.Outlined.Description) {
                             Text(
                                 text = details.characteristics,
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                                 color = AppTheme.TextPrimary,
                                 lineHeight = 22.sp
                             )
@@ -1044,7 +1044,7 @@ fun NakshatraDetailDialog(
                         DialogCard(title = stringResource(StringKeyAnalysis.DIALOG_CAREER_INDICATIONS), icon = Icons.Outlined.Work) {
                             Text(
                                 text = details.careers,
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                                 color = AppTheme.TextPrimary,
                                 lineHeight = 22.sp
                             )
@@ -1079,7 +1079,7 @@ fun HouseDetailDialog(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .fillMaxHeight(0.85f),
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
             color = AppTheme.ScreenBackground
         ) {
             Column {
@@ -1098,14 +1098,14 @@ fun HouseDetailDialog(
                         Column(modifier = Modifier.weight(1f, fill = false)) {
                             Text(
                                 text = "${stringResource(StringKeyAnalysis.HOUSE)} $houseNumber",
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S22,
+                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S22,
                                 fontWeight = FontWeight.Bold,
                                 color = AppTheme.TextPrimary,
                                 fontFamily = CinzelDecorativeFamily
                             )
                             Text(
                                 text = houseDetails.name,
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                                 color = AppTheme.AccentPrimary
                             )
                         }
@@ -1143,7 +1143,7 @@ fun HouseDetailDialog(
                                                 .background(AppTheme.AccentPrimary, CircleShape)
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
-                                        Text(text = signification, fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13, color = AppTheme.TextPrimary)
+                                        Text(text = signification, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13, color = AppTheme.TextPrimary)
                                     }
                                 }
                             }
@@ -1172,14 +1172,14 @@ fun HouseDetailDialog(
                                                 Spacer(modifier = Modifier.width(8.dp))
                                                 Text(
                                                     text = planet.planet.getLocalizedName(language),
-                                                    fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                                                     fontWeight = FontWeight.Medium,
                                                     color = AppTheme.TextPrimary
                                                 )
                                             }
                                             Text(
                                                 text = formatDegreeInSign(planet.longitude),
-                                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                                                 color = AppTheme.TextSecondary
                                             )
                                         }
@@ -1193,7 +1193,7 @@ fun HouseDetailDialog(
                         DialogCard(title = stringResource(StringKeyAnalysis.DIALOG_DETAILED_INTERPRETATION), icon = Icons.Outlined.Description) {
                             Text(
                                 text = houseDetails.interpretation,
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                                 color = AppTheme.TextPrimary,
                                 lineHeight = 22.sp
                             )
@@ -1227,7 +1227,7 @@ fun ShadbalaDialog(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .fillMaxHeight(0.9f),
-            shape = RoundedCornerShape(NeoVedicTokens.CardCornerRadius),
+            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
             color = AppTheme.ScreenBackground
         ) {
             Column {
@@ -1246,13 +1246,13 @@ fun ShadbalaDialog(
                         Column(modifier = Modifier.weight(1f, fill = false)) {
                             Text(
                                 text = stringResource(StringKeyAnalysis.DIALOG_SHADBALA_ANALYSIS),
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S22,
+                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S22,
                                 fontWeight = FontWeight.Bold,
                                 color = AppTheme.TextPrimary
                             )
                             Text(
                                 text = stringResource(StringKeyAnalysis.DIALOG_SIXFOLD_STRENGTH),
-                                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                                 color = AppTheme.TextSecondary
                             )
                         }
@@ -1315,13 +1315,13 @@ private fun SummaryBadge(label: String, value: String, color: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = value,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S18,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
             fontWeight = FontWeight.Bold,
             color = color
         )
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
             color = AppTheme.TextMuted
         )
     }
@@ -1331,7 +1331,7 @@ private fun SummaryBadge(label: String, value: String, color: Color) {
 private fun PlanetStrengthCard(shadbala: PlanetaryShadbala, language: Language) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(NeoVedicTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
         color = AppTheme.CardBackground
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -1352,7 +1352,7 @@ private fun PlanetStrengthCard(shadbala: PlanetaryShadbala, language: Language) 
                     ) {
                         Text(
                             text = shadbala.planet.localizedAbbr(),
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
@@ -1361,7 +1361,7 @@ private fun PlanetStrengthCard(shadbala: PlanetaryShadbala, language: Language) 
                     Column {
                         Text(
                             text = shadbala.planet.getLocalizedName(language),
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S16,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
                             fontWeight = FontWeight.SemiBold,
                             color = AppTheme.TextPrimary,
                             maxLines = 1,
@@ -1369,7 +1369,7 @@ private fun PlanetStrengthCard(shadbala: PlanetaryShadbala, language: Language) 
                         )
                         Text(
                             text = shadbala.strengthRating.getLocalizedName(language),
-                            fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S12,
+                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
                             color = when {
                                 shadbala.isStrong -> AppTheme.SuccessColor
                                 shadbala.percentageOfRequired >= 85 -> AppTheme.WarningColor
@@ -1384,13 +1384,13 @@ private fun PlanetStrengthCard(shadbala: PlanetaryShadbala, language: Language) 
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = stringResource(StringKeyDosha.SHADBALA_RUPAS_VALUE, String.format("%.2f", shadbala.totalRupas)),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S14,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
                         fontWeight = FontWeight.Bold,
                         color = AppTheme.TextPrimary
                     )
                     Text(
                         text = stringResource(StringKeyDosha.LABEL_REQUIRED_VALUE, String.format("%.2f", shadbala.requiredRupas)),
-                        fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -1405,7 +1405,7 @@ private fun PlanetStrengthCard(shadbala: PlanetaryShadbala, language: Language) 
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(6.dp)
-                    .clip(RoundedCornerShape(NeoVedicTokens.ElementCornerRadius)),
+                    .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius)),
                 color = when {
                     shadbala.isStrong -> AppTheme.SuccessColor
                     shadbala.percentageOfRequired >= 85 -> AppTheme.WarningColor
@@ -1418,7 +1418,7 @@ private fun PlanetStrengthCard(shadbala: PlanetaryShadbala, language: Language) 
 
             Text(
                 text = stringResource(StringKeyDosha.LABEL_PERCENT_REQUIRED_VALUE, String.format("%.1f", shadbala.percentageOfRequired)),
-                fontSize = com.jyotish.sakha.ui.theme.NeoVedicFontSizes.S13,
+                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
                 color = AppTheme.TextMuted
             )
         }
