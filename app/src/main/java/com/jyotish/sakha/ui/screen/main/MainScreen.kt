@@ -28,6 +28,8 @@ import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.R
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.core.common.StringKey
+import com.jyotish.sakha.core.common.StringKeyDashboard
+import com.jyotish.sakha.core.common.StringKeyInterface
 import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.data.repository.SavedChart
@@ -181,6 +183,74 @@ fun MainScreen(
         }
     }
 
+    // One dispatch table, two readers. The Home grid and the Dashboard both
+    // open feature screens, and a second copy of a seventy-branch `when` is a
+    // second place for a route to go stale. Hoisting it here also keeps the
+    // Dashboard from needing a navigation callback of its own.
+    val onFeatureClick: (InsightFeature) -> Unit = { feature ->
+        if (feature.isImplemented) {
+            when (feature) {
+                InsightFeature.MATCHMAKING -> onNavigateToMatchmaking()
+                InsightFeature.MUHURTA -> onNavigateToMuhurta()
+                InsightFeature.PRASHNA -> selectedChartId?.let { onNavigateToPrashna(it) } ?: onNavigateToPrashna(0L)
+                InsightFeature.CHART_COMPARISON -> onNavigateToSynastry()
+                InsightFeature.KAKSHYA_TRANSIT -> selectedChartId?.let { onNavigateToKakshaTransit(it) }
+                InsightFeature.NADI_AMSHA -> selectedChartId?.let { onNavigateToNadiAmsha(it) }
+                InsightFeature.FULL_CHART -> if (currentChart != null) onNavigateToBirthChart()
+                InsightFeature.PLANETS -> if (currentChart != null) onNavigateToPlanets()
+                InsightFeature.YOGAS -> if (currentChart != null) onNavigateToYogas()
+                InsightFeature.DASHAS -> if (currentChart != null) onNavigateToDashas()
+                InsightFeature.TRANSITS -> if (currentChart != null) onNavigateToTransits()
+                InsightFeature.ASHTAKAVARGA -> if (currentChart != null) onNavigateToAshtakavarga()
+                InsightFeature.PANCHANGA -> if (currentChart != null) onNavigateToPanchanga()
+                InsightFeature.REMEDIES -> if (currentChart != null) onNavigateToRemedies()
+                InsightFeature.VARSHAPHALA -> if (currentChart != null) onNavigateToVarshaphala()
+                InsightFeature.NAKSHATRA_ANALYSIS -> if (currentChart != null) onNavigateToNakshatra()
+                InsightFeature.SHADBALA -> if (currentChart != null) onNavigateToShadbala()
+                InsightFeature.SHODASHVARGA -> if (currentChart != null) onNavigateToShodashvarga()
+                InsightFeature.YOGINI_DASHA -> if (currentChart != null) onNavigateToYoginiDasha()
+                InsightFeature.ARGALA -> if (currentChart != null) onNavigateToArgala()
+                InsightFeature.CHARA_DASHA -> if (currentChart != null) onNavigateToCharaDasha()
+                InsightFeature.BHRIGU_BINDU -> if (currentChart != null) onNavigateToBhriguBindu()
+                InsightFeature.PREDICTIONS -> if (currentChart != null) onNavigateToPredictions()
+                InsightFeature.ASHTOTTARI_DASHA -> if (currentChart != null) onNavigateToAshtottariDasha()
+                InsightFeature.SUDARSHANA_CHAKRA -> if (currentChart != null) onNavigateToSudarshanaChakra()
+                InsightFeature.MRITYU_BHAGA -> if (currentChart != null) onNavigateToMrityuBhaga()
+                InsightFeature.LAL_KITAB -> if (currentChart != null) onNavigateToLalKitab()
+                InsightFeature.DIVISIONAL_CHARTS -> if (currentChart != null) onNavigateToDivisionalCharts()
+                InsightFeature.UPACHAYA_TRANSIT -> if (currentChart != null) onNavigateToUpachayaTransit()
+                InsightFeature.KALACHAKRA_DASHA -> if (currentChart != null) onNavigateToKalachakraDasha()
+                InsightFeature.NARAYANA_DASHA -> if (currentChart != null) onNavigateToNarayanaDasha()
+                InsightFeature.TARABALA -> if (currentChart != null) onNavigateToTarabala()
+                InsightFeature.ARUDHA_PADA -> if (currentChart != null) onNavigateToArudhaPada()
+                InsightFeature.GRAHA_YUDDHA -> if (currentChart != null) onNavigateToGrahaYuddha()
+                InsightFeature.DASHA_SANDHI -> if (currentChart != null) onNavigateToDashaSandhi()
+                InsightFeature.GOCHARA_VEDHA -> if (currentChart != null) onNavigateToGocharaVedha()
+                InsightFeature.KEMADRUMA_YOGA -> if (currentChart != null) onNavigateToKemadrumaYoga()
+                InsightFeature.PANCH_MAHAPURUSHA -> if (currentChart != null) onNavigateToPanchMahapurusha()
+                InsightFeature.NITYA_YOGA -> if (currentChart != null) onNavigateToNityaYoga()
+                InsightFeature.AVASTHA -> if (currentChart != null) onNavigateToAvastha()
+                InsightFeature.MARAKA -> if (currentChart != null) onNavigateToMaraka()
+                InsightFeature.BADHAKA -> if (currentChart != null) onNavigateToBadhaka()
+                InsightFeature.VIPAREETA_RAJA_YOGA -> if (currentChart != null) onNavigateToVipareetaRajaYoga()
+                InsightFeature.ISHTA_KASHTA_PHALA -> if (currentChart != null) onNavigateToIshtaKashtaPhala()
+                InsightFeature.SHOOLA_DASHA -> if (currentChart != null) onNavigateToShoolaDasha()
+                InsightFeature.ASHTAVARGA_TRANSIT -> if (currentChart != null) onNavigateToAshtavargaTransit()
+                InsightFeature.SARVATOBHADRA_CHAKRA -> if (currentChart != null) onNavigateToSarvatobhadraChakra()
+                InsightFeature.DRIG_BALA -> if (currentChart != null) onNavigateToDrigBala()
+                InsightFeature.STHANA_BALA -> if (currentChart != null) onNavigateToSthanaBala()
+                InsightFeature.KALA_BALA -> if (currentChart != null) onNavigateToKalaBala()
+                InsightFeature.SAHAM -> if (currentChart != null) onNavigateToSaham()
+                InsightFeature.NATIVE_ANALYSIS -> if (currentChart != null) onNavigateToNativeAnalysis()
+                InsightFeature.JAIMINI_KARAKA -> if (currentChart != null) onNavigateToJaiminiKaraka()
+                InsightFeature.DRIG_DASHA -> if (currentChart != null) onNavigateToDrigDasha()
+                InsightFeature.SAPTAMSA -> if (currentChart != null) onNavigateToSaptamsa()
+                InsightFeature.AI_CHAT -> onNavigateToAiChat()
+                else -> if (currentChart != null) onNavigateToChartAnalysis(feature)
+            }
+        }
+    }
+
     // Find the current SavedChart for display
     val currentSavedChart = savedCharts.find { it.id == selectedChartId }
 
@@ -235,69 +305,14 @@ fun MainScreen(
                         HomeTab(
                             chart = currentChart,
                             onAddNewChart = onAddNewChart,
-                            onFeatureClick = { feature ->
-                                if (feature.isImplemented) {
-                                    when (feature) {
-                                        InsightFeature.MATCHMAKING -> onNavigateToMatchmaking()
-                                        InsightFeature.MUHURTA -> onNavigateToMuhurta()
-                                        InsightFeature.PRASHNA -> selectedChartId?.let { onNavigateToPrashna(it) } ?: onNavigateToPrashna(0L)
-                                        InsightFeature.CHART_COMPARISON -> onNavigateToSynastry()
-                                        InsightFeature.KAKSHYA_TRANSIT -> selectedChartId?.let { onNavigateToKakshaTransit(it) }
-                                        InsightFeature.NADI_AMSHA -> selectedChartId?.let { onNavigateToNadiAmsha(it) }
-                                        InsightFeature.FULL_CHART -> if (currentChart != null) onNavigateToBirthChart()
-                                        InsightFeature.PLANETS -> if (currentChart != null) onNavigateToPlanets()
-                                        InsightFeature.YOGAS -> if (currentChart != null) onNavigateToYogas()
-                                        InsightFeature.DASHAS -> if (currentChart != null) onNavigateToDashas()
-                                        InsightFeature.TRANSITS -> if (currentChart != null) onNavigateToTransits()
-                                        InsightFeature.ASHTAKAVARGA -> if (currentChart != null) onNavigateToAshtakavarga()
-                                        InsightFeature.PANCHANGA -> if (currentChart != null) onNavigateToPanchanga()
-                                        InsightFeature.REMEDIES -> if (currentChart != null) onNavigateToRemedies()
-                                        InsightFeature.VARSHAPHALA -> if (currentChart != null) onNavigateToVarshaphala()
-                                        InsightFeature.NAKSHATRA_ANALYSIS -> if (currentChart != null) onNavigateToNakshatra()
-                                        InsightFeature.SHADBALA -> if (currentChart != null) onNavigateToShadbala()
-                                        InsightFeature.SHODASHVARGA -> if (currentChart != null) onNavigateToShodashvarga()
-                                        InsightFeature.YOGINI_DASHA -> if (currentChart != null) onNavigateToYoginiDasha()
-                                        InsightFeature.ARGALA -> if (currentChart != null) onNavigateToArgala()
-                                        InsightFeature.CHARA_DASHA -> if (currentChart != null) onNavigateToCharaDasha()
-                                        InsightFeature.BHRIGU_BINDU -> if (currentChart != null) onNavigateToBhriguBindu()
-                                        InsightFeature.PREDICTIONS -> if (currentChart != null) onNavigateToPredictions()
-                                        InsightFeature.ASHTOTTARI_DASHA -> if (currentChart != null) onNavigateToAshtottariDasha()
-                                        InsightFeature.SUDARSHANA_CHAKRA -> if (currentChart != null) onNavigateToSudarshanaChakra()
-                                        InsightFeature.MRITYU_BHAGA -> if (currentChart != null) onNavigateToMrityuBhaga()
-                                        InsightFeature.LAL_KITAB -> if (currentChart != null) onNavigateToLalKitab()
-                                        InsightFeature.DIVISIONAL_CHARTS -> if (currentChart != null) onNavigateToDivisionalCharts()
-                                        InsightFeature.UPACHAYA_TRANSIT -> if (currentChart != null) onNavigateToUpachayaTransit()
-                                        InsightFeature.KALACHAKRA_DASHA -> if (currentChart != null) onNavigateToKalachakraDasha()
-                                        InsightFeature.NARAYANA_DASHA -> if (currentChart != null) onNavigateToNarayanaDasha()
-                                        InsightFeature.TARABALA -> if (currentChart != null) onNavigateToTarabala()
-                                        InsightFeature.ARUDHA_PADA -> if (currentChart != null) onNavigateToArudhaPada()
-                                        InsightFeature.GRAHA_YUDDHA -> if (currentChart != null) onNavigateToGrahaYuddha()
-                                        InsightFeature.DASHA_SANDHI -> if (currentChart != null) onNavigateToDashaSandhi()
-                                        InsightFeature.GOCHARA_VEDHA -> if (currentChart != null) onNavigateToGocharaVedha()
-                                        InsightFeature.KEMADRUMA_YOGA -> if (currentChart != null) onNavigateToKemadrumaYoga()
-                                        InsightFeature.PANCH_MAHAPURUSHA -> if (currentChart != null) onNavigateToPanchMahapurusha()
-                                        InsightFeature.NITYA_YOGA -> if (currentChart != null) onNavigateToNityaYoga()
-                                        InsightFeature.AVASTHA -> if (currentChart != null) onNavigateToAvastha()
-                                        InsightFeature.MARAKA -> if (currentChart != null) onNavigateToMaraka()
-                                        InsightFeature.BADHAKA -> if (currentChart != null) onNavigateToBadhaka()
-                                        InsightFeature.VIPAREETA_RAJA_YOGA -> if (currentChart != null) onNavigateToVipareetaRajaYoga()
-                                        InsightFeature.ISHTA_KASHTA_PHALA -> if (currentChart != null) onNavigateToIshtaKashtaPhala()
-                                        InsightFeature.SHOOLA_DASHA -> if (currentChart != null) onNavigateToShoolaDasha()
-                                        InsightFeature.ASHTAVARGA_TRANSIT -> if (currentChart != null) onNavigateToAshtavargaTransit()
-                                        InsightFeature.SARVATOBHADRA_CHAKRA -> if (currentChart != null) onNavigateToSarvatobhadraChakra()
-                                        InsightFeature.DRIG_BALA -> if (currentChart != null) onNavigateToDrigBala()
-                                        InsightFeature.STHANA_BALA -> if (currentChart != null) onNavigateToSthanaBala()
-                                        InsightFeature.KALA_BALA -> if (currentChart != null) onNavigateToKalaBala()
-                                        InsightFeature.SAHAM -> if (currentChart != null) onNavigateToSaham()
-                                        InsightFeature.NATIVE_ANALYSIS -> if (currentChart != null) onNavigateToNativeAnalysis()
-                                        InsightFeature.JAIMINI_KARAKA -> if (currentChart != null) onNavigateToJaiminiKaraka()
-                                        InsightFeature.DRIG_DASHA -> if (currentChart != null) onNavigateToDrigDasha()
-                                        InsightFeature.SAPTAMSA -> if (currentChart != null) onNavigateToSaptamsa()
-                                        InsightFeature.AI_CHAT -> onNavigateToAiChat()
-                                        else -> if (currentChart != null) onNavigateToChartAnalysis(feature)
-                                    }
-                                }
-                            }
+                            onFeatureClick = onFeatureClick
+                        )
+                    }
+                    MainTab.DASHBOARD -> {
+                        DashboardTab(
+                            chart = currentChart,
+                            onFeatureClick = onFeatureClick,
+                            onAddNewChart = onAddNewChart
                         )
                     }
                     MainTab.INSIGHTS -> {
@@ -562,7 +577,7 @@ private fun JyotishBottomNavItem(
  * Main navigation tabs
  */
 enum class MainTab(
-    val titleKey: StringKey,
+    val titleKey: StringKeyInterface,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector
 ) {
@@ -570,6 +585,13 @@ enum class MainTab(
         titleKey = StringKey.TAB_HOME,
         selectedIcon = Icons.Filled.Home,
         unselectedIcon = Icons.Outlined.Home
+    ),
+    // Second, not last: it is the answer to "what does my chart say", which is
+    // the question Home's sixty tiles were making the reader assemble by hand.
+    DASHBOARD(
+        titleKey = StringKeyDashboard.TAB_DASHBOARD,
+        selectedIcon = Icons.Filled.Dashboard,
+        unselectedIcon = Icons.Outlined.Dashboard
     ),
     INSIGHTS(
         titleKey = StringKey.TAB_INSIGHTS,

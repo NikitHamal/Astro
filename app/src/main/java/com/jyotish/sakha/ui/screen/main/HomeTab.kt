@@ -14,10 +14,17 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAdvanced
+import com.jyotish.sakha.core.common.StringKeyDashboard
 import com.jyotish.sakha.core.common.StringKeyDosha
 import com.jyotish.sakha.core.common.StringKeyInterface
 import com.jyotish.sakha.core.common.StringKeyUICommon
@@ -239,6 +247,24 @@ fun HomeTab(
         dashaTimeline?.getDashaAtDate(now)?.mahadasha
     }
 
+    // Fifty-six tools behind six accordions is a filing cabinet, not a menu.
+    // The query matches a feature's name, its description and its enum name, so
+    // "varga", "saturn" and "shodashvarga" all land somewhere; while it is
+    // empty the screen is exactly what it was.
+    var featureQuery by rememberSaveable { mutableStateOf("") }
+    val featureMatches = remember(featureQuery, language) {
+        val needle = featureQuery.trim()
+        if (needle.isBlank()) {
+            emptyList()
+        } else {
+            InsightFeature.entries.filter { feature ->
+                feature.getLocalizedTitle(language).contains(needle, ignoreCase = true) ||
+                    feature.getLocalizedDescription(language).contains(needle, ignoreCase = true) ||
+                    feature.name.replace('_', ' ').contains(needle, ignoreCase = true)
+            }
+        }
+    }
+
     LazyColumn(
         state = listState,
         modifier = modifier
@@ -335,81 +361,208 @@ fun HomeTab(
             )
         }
 
-        // Feature Categories
-        item(key = "category_core") {
-            FeatureCategoryCard(
-                title = stringResource(StringKey.CATEGORY_CORE_ANALYSIS),
-                subtitle = stringResource(StringKey.CATEGORY_CORE_DESC),
-                icon = Icons.Outlined.GridView,
-                accentColor = colors.TextPrimary,
-                features = FeatureCategory.CORE.features,
-                onFeatureClick = onFeatureClick,
-                language = language
+        item(key = "feature_finder") {
+            FeatureFinderField(
+                query = featureQuery,
+                onQueryChange = { featureQuery = it },
+                modifier = Modifier.padding(horizontal = HomeDesignTokens.ScreenPadding)
             )
         }
 
-        item(key = "category_dashas") {
-            FeatureCategoryCard(
-                title = stringResource(StringKey.CATEGORY_TIMING_SYSTEMS),
-                subtitle = stringResource(StringKey.CATEGORY_TIMING_DESC),
-                icon = Icons.Outlined.Timeline,
-                accentColor = colors.TextPrimary,
-                features = FeatureCategory.TIMING_SYSTEMS.features,
-                onFeatureClick = onFeatureClick,
-                language = language
-            )
-        }
+        if (featureQuery.isNotBlank()) {
+            item(key = "feature_matches") {
+                FeatureFinderResults(
+                    matches = featureMatches,
+                    query = featureQuery,
+                    language = language,
+                    onFeatureClick = onFeatureClick
+                )
+            }
+        } else {
+            // Feature Categories
+            item(key = "category_core") {
+                FeatureCategoryCard(
+                    title = stringResource(StringKey.CATEGORY_CORE_ANALYSIS),
+                    subtitle = stringResource(StringKey.CATEGORY_CORE_DESC),
+                    icon = Icons.Outlined.GridView,
+                    accentColor = colors.TextPrimary,
+                    features = FeatureCategory.CORE.features,
+                    onFeatureClick = onFeatureClick,
+                    language = language
+                )
+            }
 
-        item(key = "category_predictions") {
-            FeatureCategoryCard(
-                title = stringResource(StringKey.CATEGORY_PREDICTIONS),
-                subtitle = stringResource(StringKey.CATEGORY_PREDICTIONS_DESC),
-                icon = Icons.Outlined.AutoAwesome,
-                accentColor = colors.TextPrimary,
-                features = FeatureCategory.PREDICTIONS.features,
-                onFeatureClick = onFeatureClick,
-                language = language
-            )
-        }
+            item(key = "category_dashas") {
+                FeatureCategoryCard(
+                    title = stringResource(StringKey.CATEGORY_TIMING_SYSTEMS),
+                    subtitle = stringResource(StringKey.CATEGORY_TIMING_DESC),
+                    icon = Icons.Outlined.Timeline,
+                    accentColor = colors.TextPrimary,
+                    features = FeatureCategory.TIMING_SYSTEMS.features,
+                    onFeatureClick = onFeatureClick,
+                    language = language
+                )
+            }
 
-        item(key = "category_strength") {
-            FeatureCategoryCard(
-                title = stringResource(StringKey.CATEGORY_STRENGTH_ANALYSIS),
-                subtitle = stringResource(StringKey.CATEGORY_STRENGTH_DESC),
-                icon = Icons.Outlined.Speed,
-                accentColor = colors.TextPrimary,
-                features = FeatureCategory.STRENGTH_ANALYSIS.features,
-                onFeatureClick = onFeatureClick,
-                language = language
-            )
-        }
+            item(key = "category_predictions") {
+                FeatureCategoryCard(
+                    title = stringResource(StringKey.CATEGORY_PREDICTIONS),
+                    subtitle = stringResource(StringKey.CATEGORY_PREDICTIONS_DESC),
+                    icon = Icons.Outlined.AutoAwesome,
+                    accentColor = colors.TextPrimary,
+                    features = FeatureCategory.PREDICTIONS.features,
+                    onFeatureClick = onFeatureClick,
+                    language = language
+                )
+            }
 
-        item(key = "category_advanced") {
-            FeatureCategoryCard(
-                title = stringResource(StringKey.CATEGORY_ADVANCED),
-                subtitle = stringResource(StringKey.CATEGORY_ADVANCED_DESC),
-                icon = Icons.Outlined.Psychology,
-                accentColor = colors.TextPrimary,
-                features = FeatureCategory.ADVANCED.features,
-                onFeatureClick = onFeatureClick,
-                language = language
-            )
-        }
+            item(key = "category_strength") {
+                FeatureCategoryCard(
+                    title = stringResource(StringKey.CATEGORY_STRENGTH_ANALYSIS),
+                    subtitle = stringResource(StringKey.CATEGORY_STRENGTH_DESC),
+                    icon = Icons.Outlined.Speed,
+                    accentColor = colors.TextPrimary,
+                    features = FeatureCategory.STRENGTH_ANALYSIS.features,
+                    onFeatureClick = onFeatureClick,
+                    language = language
+                )
+            }
 
-        item(key = "category_remedial") {
-            FeatureCategoryCard(
-                title = stringResource(StringKey.CATEGORY_REMEDIAL),
-                subtitle = stringResource(StringKey.CATEGORY_REMEDIAL_DESC),
-                icon = Icons.Outlined.Spa,
-                accentColor = colors.TextPrimary,
-                features = FeatureCategory.REMEDIAL.features,
-                onFeatureClick = onFeatureClick,
-                language = language
-            )
+            item(key = "category_advanced") {
+                FeatureCategoryCard(
+                    title = stringResource(StringKey.CATEGORY_ADVANCED),
+                    subtitle = stringResource(StringKey.CATEGORY_ADVANCED_DESC),
+                    icon = Icons.Outlined.Psychology,
+                    accentColor = colors.TextPrimary,
+                    features = FeatureCategory.ADVANCED.features,
+                    onFeatureClick = onFeatureClick,
+                    language = language
+                )
+            }
+
+            item(key = "category_remedial") {
+                FeatureCategoryCard(
+                    title = stringResource(StringKey.CATEGORY_REMEDIAL),
+                    subtitle = stringResource(StringKey.CATEGORY_REMEDIAL_DESC),
+                    icon = Icons.Outlined.Spa,
+                    accentColor = colors.TextPrimary,
+                    features = FeatureCategory.REMEDIAL.features,
+                    onFeatureClick = onFeatureClick,
+                    language = language
+                )
+            }
         }
 
         item(key = "bottom_spacer") {
             Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+/**
+ * The feature finder.
+ *
+ * Six accordions is a reasonable way to *store* fifty-six tools and a poor way
+ * to find one, because finding one means knowing which of six words it was
+ * filed under. Typing does not.
+ */
+@Composable
+private fun FeatureFinderField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = AppTheme.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        placeholder = {
+            Text(
+                text = stringResource(StringKeyDashboard.FINDER_HINT, InsightFeature.entries.size),
+                style = JyotishTypeScale.DataValue,
+                color = colors.TextMuted
+            )
+        },
+        textStyle = JyotishTypeScale.DataValue.copy(color = colors.TextPrimary),
+        singleLine = true,
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Outlined.Search,
+                contentDescription = null,
+                tint = colors.TextMuted,
+                modifier = Modifier.size(JyotishTokens.IconRow)
+            )
+        },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = stringResource(StringKeyDashboard.FINDER_CLEAR),
+                        tint = colors.TextMuted,
+                        modifier = Modifier.size(JyotishTokens.IconRow)
+                    )
+                }
+            }
+        },
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = colors.AccentPrimary.copy(alpha = 0.5f),
+            unfocusedBorderColor = colors.BorderColor,
+            focusedContainerColor = colors.CardBackground,
+            unfocusedContainerColor = colors.CardBackground,
+            cursorColor = colors.AccentPrimary
+        ),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),
+        shape = RoundedCornerShape(HomeDesignTokens.CardCornerRadius),
+        // heightIn, not height: a hard height clips the text at large system
+        // font scales, which is the bug the remedies search field already fixed.
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 54.dp)
+    )
+}
+
+@Composable
+private fun FeatureFinderResults(
+    matches: List<InsightFeature>,
+    query: String,
+    language: Language,
+    onFeatureClick: (InsightFeature) -> Unit
+) {
+    val colors = AppTheme.current
+
+    HomeCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = HomeDesignTokens.ScreenPadding)
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (matches.isEmpty()) {
+                Text(
+                    text = stringResource(StringKeyDashboard.FINDER_EMPTY, query),
+                    style = JyotishTypeScale.CardTitle,
+                    color = colors.TextPrimary
+                )
+                Text(
+                    text = stringResource(StringKeyDashboard.FINDER_EMPTY_HINT),
+                    style = JyotishTypeScale.DataValue,
+                    color = colors.TextSecondary
+                )
+            } else {
+                matches.forEach { feature ->
+                    FeatureRow(
+                        feature = feature,
+                        language = language,
+                        onClick = { onFeatureClick(feature) }
+                    )
+                }
+            }
         }
     }
 }
@@ -913,29 +1066,18 @@ private fun FeatureCategoryCard(
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
 
-                    // IntrinsicSize.Max: when one tile's name wraps, its partner
-                    // grows with it instead of leaving a ragged step in the grid.
-                    features.chunked(2).forEach { rowFeatures ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(IntrinsicSize.Max),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            rowFeatures.forEach { feature ->
-                                CompactFeatureCard(
-                                    feature = feature,
-                                    language = language,
-                                    onClick = { onFeatureClick(feature) },
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .fillMaxHeight()
-                                )
-                            }
-                            if (rowFeatures.size == 1) {
-                                Spacer(modifier = Modifier.weight(1f))
-                            }
-                        }
+                    // One feature per row, each carrying the sentence that says
+                    // what it does. The grid was two tiles wide and name-only,
+                    // which is how a reader ends up with fifty-six tools and no
+                    // idea what most of them are for. Every entry has had a
+                    // `descriptionKey` since the enum was written and nothing
+                    // had ever printed one.
+                    features.forEach { feature ->
+                        FeatureRow(
+                            feature = feature,
+                            language = language,
+                            onClick = { onFeatureClick(feature) }
+                        )
                     }
                 }
             }
@@ -943,8 +1085,16 @@ private fun FeatureCategoryCard(
     }
 }
 
+/**
+ * One feature, named and explained.
+ *
+ * The row is full width, so a name never has to be shrunk to fit half a tile —
+ * which is what [FitText] was doing here, and what "Shodashvarg / a" was before
+ * that. The second line is the feature's own `descriptionKey`, which the enum
+ * has always carried and no screen has ever read.
+ */
 @Composable
-private fun CompactFeatureCard(
+private fun FeatureRow(
     feature: InsightFeature,
     language: Language,
     onClick: () -> Unit,
@@ -953,7 +1103,7 @@ private fun CompactFeatureCard(
     val colors = AppTheme.current
 
     HomeCard(
-        modifier = modifier,
+        modifier = modifier.fillMaxWidth(),
         onClick = onClick,
         color = colors.ChipBackground
     ) {
@@ -971,20 +1121,22 @@ private fun CompactFeatureCard(
                 modifier = Modifier.size(JyotishTokens.IconSmall)
             )
 
-            Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
+            Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
 
-            // FitText, not Text: "Shodashvarga" is one word wider than half a
-            // tile, and Compose's fallback for a word it cannot fit is to break
-            // inside it — the grid was reading "Shodashvarg / a". Shrinking the
-            // label half a point is the cheaper compromise. "Ishta & Kashta
-            // Phala" still gets its two lines in Nepali; the row is
-            // intrinsically measured so the tile follows.
-            FitText(
-                text = feature.getLocalizedTitle(language),
-                style = JyotishTypeScale.DataValue,
-                color = colors.TextPrimary,
-                maxLines = 2
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = feature.getLocalizedTitle(language),
+                    style = JyotishTypeScale.DataValue,
+                    color = colors.TextPrimary
+                )
+                Text(
+                    text = feature.getLocalizedDescription(language),
+                    style = JyotishTypeScale.DataLabel,
+                    color = colors.TextSubtle,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }

@@ -383,7 +383,35 @@ The design system is also the performance budget.
 
 ---
 
-## 10. Checklist for a new screen
+## 10. Wayfinding — `MainTab.DASHBOARD`, `DashCard`, `FeatureRow`
+
+The app computes more than any one screen shows, and for a while the only way
+to read a chart was to visit nine screens and remember all nine. The Dashboard
+tab is the index: six cards, one per subject, each stating the one or two
+figures its subject leads with and then handing off to the screen that owns it.
+
+- **It is a contents page, not a seventh analysis.** A card shows what fits on
+  three lines. Anything more belongs on the screen the card points at, and that
+  screen keeps everything it had.
+- **`DashCard(title, onClick, meta, content)`** is the shell: a `KitCard` with
+  a `KitCardHeader` and a right chevron at `IconRow`. The chevron is the promise
+  that the card goes somewhere; a card with no destination does not belong here.
+- **Nothing on the Dashboard calculates.** `DashboardViewModel` calls the
+  existing calculators and keeps a handful of numbers. Each block is its own
+  `runCatching`, so one calculator throwing costs one card rather than the tab.
+- **Navigation is not duplicated.** `MainScreen` owns one `onFeatureClick`
+  dispatch; Home and the Dashboard both read it. A second copy of that `when`
+  is a second place for a route to go stale.
+
+`FeatureRow` is the Home grid's replacement: one feature per row, full width,
+name on the first line and the feature's own `descriptionKey` on the second. A
+full-width row needs no `FitText`, and a tool with a sentence attached is a tool
+a reader can choose. Above the categories, the finder filters on title,
+description and enum name; empty query means the screen is unchanged.
+
+---
+
+## 11. Checklist for a new screen
 
 - [ ] `JyotishPageHeader` at the top. No Material `TopAppBar`.
 - [ ] Content in `KitCard` / `KitGroup`. No hand-built `Surface` card, no

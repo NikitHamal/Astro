@@ -232,6 +232,60 @@ same screen, and "Ripening next" fell back to the Temporal patterns card
 verbatim. `LifeRoadmap` lost `stopRepeating` and the never-read
 `recurringObstacles`; `ripeningNext` has no fallback.
 
+## Issue #206, commit 2 — the dashboard and the finder:
+
+Separate commit by the reporter's own instruction: "only then do the new
+thing i asked so that if i don't like it, we can revert." Commit 1 is
+`56fe2aa`; this sits on top of it and nothing in it is load-bearing for
+commit 1.
+
+**The complaint.** Two halves. "There's no single place to see all the
+curations results on some single dashboard" — the app computes a great deal
+and shows each result only on the screen that owns it, so reading a chart
+means visiting nine screens and holding them in your head. And "Even I don't
+know most what most of the features are for" — the Home grid was fifty-six
+two-across name-only tiles behind six accordions.
+
+**A dashboard, not a seventh analysis.** New `MainTab.DASHBOARD`, second in
+the bottom bar, because "what does my chart say" is the question Home's tiles
+were making the reader assemble by hand. `DashboardViewModel` runs no new
+mathematics: it calls the existing `DashaCalculator`, `YogaCalculator`,
+`ShadbalaCalculator`, `AshtakavargaCalculator`, `ManglikDoshaCalculator` and
+`SadeSatiCalculator` and keeps one or two figures from each. Every block is
+in its own `runCatching`, so one calculator failing costs one card, not the
+screen. Result is cached per chart key plus date.
+
+Six cards — current period, chart signature, yogas, strength, ashtakavarga,
+cautions — and each is a tap through to the screen that owns the subject. So
+it is a contents page. Nothing was moved off the screen it lived on, which is
+what "without ruining or breaking anything" asks for.
+
+Two of the six show results that had no screen at all: `ManglikDoshaCalculator`
+and `SadeSatiCalculator` were referenced only by `ChartExporter` and
+`MatchmakingCalculator`. The app was computing both and displaying neither.
+Panchanga and today's transits are deliberately absent — `TodaySnapshotSection`
+on Home already has them, and duplication is half of what the reporter is
+complaining about.
+
+No navigation was added. `MainScreen`'s seventy-branch `onFeatureClick` was
+hoisted out of the `HomeTab(...)` argument list into a local the Dashboard
+reads too; a second copy of that `when` would be a second place for a route to
+go stale.
+
+**Fifty-six tools, now named and explained.** Every `InsightFeature` entry has
+carried a `descriptionKey` since the enum was written and `getLocalizedDescription`
+was never called from anywhere. The two-column grid is now one feature per row,
+full width, with that sentence under the name — which also retires the `FitText`
+shrinking that was squeezing names into half a tile.
+
+Above the accordions, a finder: it matches title, description and enum name, so
+"varga", "saturn" and "shodashvarga" all land somewhere. While the field is
+empty the screen is exactly what it was. It does not auto-focus — the remedies
+search does, but popping a keyboard on the home screen is not the same thing.
+
+New strings live in `StringKeyDashboard`, in their own file, so the whole
+de-cluttering change is one file to read and one file to drop.
+
 ## State:
 - Done:
   - Cloned `NikitHamal/Astro`; matched NEB's Material 3 Expressive version
@@ -251,15 +305,16 @@ verbatim. `LifeRoadmap` lost `stopRepeating` and the never-read
     icon scale.
   - Issue #206 commit 1 above: all nine screenshots plus the Predictions and
     Native Analysis clutter, compiling clean.
+  - Issue #206 commit 1 pushed as `56fe2aa` on `design/expressive-revamp`.
+  - Issue #206 commit 2 above: the Dashboard tab, the feature finder, and the
+    feature descriptions the enum had always carried, compiling clean.
 - Now:
-  - Push issue #206 commit 1 to `design/expressive-revamp`.
+  - Push issue #206 commit 2 as its own commit on top of `56fe2aa`, so the
+    reporter can revert it alone.
 - Next:
-  - Issue #206 commit 2, and it must be its own commit: one place to see the
-    curation results, which are currently scattered across ~29 feature
-    screens with no index. "Without ruining or breaking anything" — add the
-    hub, do not remove the screens.
-  - Visual pass on a device for the spacing residue, which is the one thing
-    this environment cannot check.
+  - Visual pass on a device for the spacing residue, and for whether four
+    bottom-nav labels fit at large font scales — the two things this
+    environment cannot check.
 
 ## Open Questions (UNCONFIRMED if needed):
 - None.
