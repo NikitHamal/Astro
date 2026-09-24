@@ -59,7 +59,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.Language
@@ -112,11 +111,10 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * Divisional charts, D-1 through D-144.
@@ -258,19 +256,14 @@ fun DivisionalChartsScreen(
                 // Nepali heading in half on a narrow dialog.
                 Text(
                     text = stringResource(StringKeyDosha.DIVISIONAL_CHARTS_ABOUT),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S22,
-                    lineHeight = JyotishFontSizes.S28,
+                    style = JyotishTypeScale.SectionTitle,
                     color = AppTheme.TextPrimary
                 )
             },
             text = {
                 Text(
                     text = stringResource(StringKeyDosha.DIVISIONAL_CHARTS_ABOUT_DESC),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S14,
-                    lineHeight = JyotishFontSizes.S22,
+                    style = JyotishTypeScale.DataValue,
                     color = AppTheme.TextSecondary
                 )
             },
@@ -278,9 +271,7 @@ fun DivisionalChartsScreen(
                 TextButton(onClick = { showInfoDialog = false }) {
                     Text(
                         text = stringResource(StringKey.BTN_CLOSE),
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = JyotishFontSizes.S14,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.AccentPrimary
                     )
                 }
@@ -358,10 +349,7 @@ private fun DvChip(text: String, tint: Color) {
         // inside its own chip and the chip grows, rather than being cut.
         Text(
             text = text,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
+            style = JyotishTypeScale.Meta,
             color = AppTheme.TextPrimary,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
         )
@@ -375,19 +363,14 @@ private fun DvMeterRow(label: String, value: String, fraction: Float, color: Col
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Text(
                 text = label,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextSecondary,
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = value,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.RowTitle,
                 color = color,
                 textAlign = TextAlign.End
             )
@@ -1382,19 +1365,14 @@ private fun DvHouseBlock(house: HouseAnalysisSummary, language: Language) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Text(
                 text = stringResource(StringKeyDosha.DV_HOUSE_NUMBER_FMT, house.houseNumber.localized()),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary,
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = house.houseLord.getLocalizedName(language),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.End
             )

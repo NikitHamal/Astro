@@ -45,7 +45,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -63,10 +62,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringKeyDosha
@@ -82,10 +79,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.style.TextOverflow
 
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
+import com.jyotish.sakha.ui.components.common.KitCard
 
 /**
  * Badhaka Analysis Screen
@@ -204,9 +201,7 @@ private fun BadhakaTabSelector(
                 label = {
                     Text(
                         text = tabs[index],
-                        fontSize = 13.sp,
-                        fontFamily = PoppinsFontFamily,
-                        fontWeight = if (selectedTab == index) FontWeight.SemiBold else FontWeight.Normal
+                        style = if (selectedTab == index) JyotishTypeScale.BodyCompact.emphasized() else JyotishTypeScale.BodyCompact
                     )
                 },
                 colors = FilterChipDefaults.filterChipColors(
@@ -250,11 +245,11 @@ private fun BadhakaSthanaCard(analysis: BadhakaCalculator.BadhakaAnalysis) {
         BadhakaCalculator.SignModality.DUAL -> AppTheme.AccentTeal
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = modalityColor.copy(alpha = 0.1f),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, modalityColor.copy(alpha = 0.2f)),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        background = modalityColor.copy(alpha = 0.1f),
+        border = modalityColor.copy(alpha = 0.2f),
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -279,9 +274,7 @@ private fun BadhakaSthanaCard(analysis: BadhakaCalculator.BadhakaAnalysis) {
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = stringResource(StringKeyDosha.BADHAKA_STHANA) + stringResource(StringKeyUIExtra.COLON_SPACE) + analysis.badhakaHouse + getOrdinalSuffix(analysis.badhakaHouse) + " " + stringResource(StringKeyAnalysis.EXPORT_HOUSE),
-                fontSize = 24.sp,
-                fontFamily = CinzelDecorativeFamily,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.DisplayTitle,
                 color = modalityColor
             )
             Spacer(modifier = Modifier.height(4.dp))
@@ -295,8 +288,7 @@ private fun BadhakaSthanaCard(analysis: BadhakaCalculator.BadhakaAnalysis) {
                 ) {
                     Text(
                         text = analysis.signModality.displayName,
-                        fontSize = 12.sp,
-                        fontFamily = SpaceGroteskFamily,
+                        style = JyotishTypeScale.Meta,
                         color = modalityColor,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         maxLines = 1,
@@ -305,16 +297,14 @@ private fun BadhakaSthanaCard(analysis: BadhakaCalculator.BadhakaAnalysis) {
                 }
                 Text(
                     text = analysis.ascendantSign.getLocalizedName(language),
-                    fontSize = 14.sp,
-                    fontFamily = PoppinsFontFamily,
+                    style = JyotishTypeScale.Body,
                     color = AppTheme.TextSecondary
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = getBadhakaSthanaExplanation(analysis.signModality),
-                fontSize = 14.sp,
-                fontFamily = PoppinsFontFamily,
+                style = JyotishTypeScale.Body,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -386,11 +376,9 @@ private fun BadhakaStatCard(
     color: Color,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    KitCard(
         modifier = modifier,
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -400,16 +388,13 @@ private fun BadhakaStatCard(
         ) {
             Text(
                 text = value,
-                fontSize = 24.sp,
-                fontFamily = CinzelDecorativeFamily,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.DisplayTitle,
                 color = color
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = title,
-                fontSize = 12.sp,
-                fontFamily = SpaceGroteskFamily,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -419,11 +404,9 @@ private fun BadhakaStatCard(
 
 @Composable
 private fun BadhakaInterpretationCard(analysis: BadhakaCalculator.BadhakaAnalysis) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -438,27 +421,21 @@ private fun BadhakaInterpretationCard(analysis: BadhakaCalculator.BadhakaAnalysi
                 )
                 Text(
                     text = stringResource(StringKeyDosha.UI_INTERPRETATION),
-                    fontSize = 16.sp,
-                    fontFamily = CinzelDecorativeFamily,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = analysis.summary,
-                fontSize = 14.sp,
-                fontFamily = PoppinsFontFamily,
-                color = AppTheme.TextSecondary,
-                lineHeight = 24.sp
+                style = JyotishTypeScale.Body,
+                color = AppTheme.TextSecondary
             )
             if (analysis.protectiveFactors.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = stringResource(StringKeyDosha.BADHAKA_MITIGATING),
-                    fontSize = 12.sp,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.StatusLabel,
                     color = AppTheme.SuccessColor
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -467,11 +444,10 @@ private fun BadhakaInterpretationCard(analysis: BadhakaCalculator.BadhakaAnalysi
                         modifier = Modifier.padding(vertical = 2.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("\u2713", color = AppTheme.SuccessColor, fontWeight = FontWeight.Bold)
+                        Text("\u2713", color = AppTheme.SuccessColor, style = JyotishTypeScale.RowTitle)
                         Text(
                             text = factor,
-                            fontSize = 14.sp,
-                            fontFamily = PoppinsFontFamily,
+                            style = JyotishTypeScale.Body,
                             color = AppTheme.TextSecondary
                         )
                     }
@@ -493,9 +469,7 @@ private fun BadhakaPlanetsSection(analysis: BadhakaCalculator.BadhakaAnalysis) {
         // Primary Badhakesh
         Text(
             text = stringResource(StringKeyDosha.BADHAKA_PRIMARY_TITLE),
-            fontSize = 14.sp,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
+            style = JyotishTypeScale.RowTitle,
             color = AppTheme.ErrorColor
         )
         BadhakaPlanetCard(badhaka = analysis.badhakeshPosition, isPrimary = true)
@@ -505,9 +479,7 @@ private fun BadhakaPlanetsSection(analysis: BadhakaCalculator.BadhakaAnalysis) {
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(StringKeyDosha.BADHAKA_SECONDARY_TITLE),
-                fontSize = 14.sp,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.WarningColor
             )
             analysis.planetsInBadhakaHouse.forEach { badhaka ->
@@ -533,13 +505,11 @@ private fun BadhakaPlanetCard(
         BadhakaCalculator.BadhakaSeverity.NONE -> AppTheme.TextMuted
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -562,24 +532,21 @@ private fun BadhakaPlanetCard(
                     ) {
                         Text(
                             text = badhaka.planet.symbol,
-                            fontSize = 22.sp,
+                            style = JyotishTypeScale.BodyLarge,
                             color = severityColor
                         )
                     }
                     Column {
                         Text(
                             text = badhaka.planet.displayName,
-                            fontSize = 16.sp,
-                            fontFamily = CinzelDecorativeFamily,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.RowTitle,
                             color = AppTheme.TextPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = badhaka.position.sign.getLocalizedName(language) + stringResource(StringKeyUIExtra.BULLET_SPACE) + stringResource(StringKeyUIExtra.HOUSE_PREFIX_SHORT) + badhaka.position.house,
-                            fontSize = 12.sp,
-                            fontFamily = PoppinsFontFamily,
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -596,9 +563,7 @@ private fun BadhakaPlanetCard(
                     ) {
                         Text(
                             text = badhaka.severity.displayName,
-                            fontSize = 12.sp,
-                            fontFamily = SpaceGroteskFamily,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.StatusLabel,
                             color = severityColor,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             maxLines = 1,
@@ -630,8 +595,7 @@ private fun BadhakaPlanetCard(
                         ) {
                             Text(
                                 text = stringResource(StringKeyDosha.BADHAKA_LORD),
-                                fontSize = 12.sp,
-                                fontFamily = SpaceGroteskFamily,
+                                style = JyotishTypeScale.Meta,
                                 color = AppTheme.ErrorColor,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                 maxLines = 1,
@@ -642,18 +606,15 @@ private fun BadhakaPlanetCard(
 
                     Text(
                         text = badhaka.interpretation,
-                        fontSize = 14.sp,
-                        fontFamily = PoppinsFontFamily,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 20.sp
+                        style = JyotishTypeScale.Body,
+                        color = AppTheme.TextSecondary
                     )
 
                     if (false) { // badhaka.obstacleTypes property does not exist in BadhakaPlanet
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = stringResource(StringKeyDosha.BADHAKA_OBSTACLE_TYPES),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.StatusLabel,
                             color = AppTheme.TextPrimary
                         )
                     }
@@ -672,11 +633,9 @@ private fun ObstaclesSection(analysis: BadhakaCalculator.BadhakaAnalysis) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // Affected Life Areas Card
-        Surface(
+        KitCard(
             modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.CardBackground,
-            border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+            padding = 0.dp
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -691,9 +650,7 @@ private fun ObstaclesSection(analysis: BadhakaCalculator.BadhakaAnalysis) {
                     )
                     Text(
                         text = stringResource(StringKeyDosha.BADHAKA_AFFECTED_AREAS),
-                        fontSize = 16.sp,
-                        fontFamily = CinzelDecorativeFamily,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                 }
@@ -702,8 +659,7 @@ private fun ObstaclesSection(analysis: BadhakaCalculator.BadhakaAnalysis) {
                 if (analysis.affectedLifeAreas.isEmpty()) {
                     Text(
                         text = stringResource(StringKeyDosha.BADHAKA_NO_AREAS),
-                        fontSize = 14.sp,
-                        fontFamily = PoppinsFontFamily,
+                        style = JyotishTypeScale.Body,
                         color = AppTheme.TextMuted
                     )
                 } else {
@@ -716,18 +672,14 @@ private fun ObstaclesSection(analysis: BadhakaCalculator.BadhakaAnalysis) {
 
         // Primary Obstacles Card (Replaces Obstacle Nature)
         if (analysis.primaryObstacles.isNotEmpty()) {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+                padding = 0.dp
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         text = stringResource(StringKeyDosha.BADHAKA_NATURE),
-                        fontSize = 16.sp,
-                        fontFamily = CinzelDecorativeFamily,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                     Spacer(modifier = Modifier.height(12.dp))
@@ -747,8 +699,7 @@ private fun ObstaclesSection(analysis: BadhakaCalculator.BadhakaAnalysis) {
                             )
                             Text(
                                 text = obstacle.displayName,
-                                fontSize = 14.sp,
-                                fontFamily = PoppinsFontFamily,
+                                style = JyotishTypeScale.Body,
                                 color = AppTheme.TextSecondary
                             )
                         }
@@ -788,9 +739,7 @@ private fun ObstacleAreaRow(area: BadhakaCalculator.AffectedLifeArea) {
                 Text(
                     modifier = Modifier.weight(1f, fill = false),
                     text = area.area,
-                    fontSize = 14.sp,
-                    fontFamily = PoppinsFontFamily,
-                    fontWeight = FontWeight.Medium,
+                    style = JyotishTypeScale.DataValue,
                     color = AppTheme.TextPrimary
                 )
                 Surface(
@@ -799,9 +748,7 @@ private fun ObstacleAreaRow(area: BadhakaCalculator.AffectedLifeArea) {
                 ) {
                     Text(
                         text = "${area.impactLevel}%",
-                        fontSize = 12.sp,
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.StatusLabel,
                         color = areaColor,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         maxLines = 1,
@@ -824,8 +771,7 @@ private fun ObstacleAreaRow(area: BadhakaCalculator.AffectedLifeArea) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = area.description,
-                    fontSize = 12.sp,
-                    fontFamily = SpaceGroteskFamily,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted
                 )
             }
@@ -842,11 +788,11 @@ private fun BadhakaDashaSection(analysis: BadhakaCalculator.BadhakaAnalysis) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (analysis.dashaPeriods.isEmpty()) {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.SuccessColor.copy(alpha = 0.1f),
-                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.SuccessColor.copy(alpha = 0.2f)),
-                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+                background = AppTheme.SuccessColor.copy(alpha = 0.1f),
+                border = AppTheme.SuccessColor.copy(alpha = 0.2f),
+                padding = 0.dp
             ) {
                 Column(
                     modifier = Modifier
@@ -863,20 +809,16 @@ private fun BadhakaDashaSection(analysis: BadhakaCalculator.BadhakaAnalysis) {
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = stringResource(StringKeyDosha.BADHAKA_NO_CRITICAL),
-                        fontSize = 16.sp,
-                        fontFamily = CinzelDecorativeFamily,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary,
                         textAlign = TextAlign.Center
                     )
                 }
             }
         } else {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+                padding = 0.dp
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
@@ -891,9 +833,7 @@ private fun BadhakaDashaSection(analysis: BadhakaCalculator.BadhakaAnalysis) {
                         )
                         Text(
                             text = stringResource(StringKeyDosha.BADHAKA_CRITICAL_PERIODS),
-                            fontSize = 16.sp,
-                            fontFamily = CinzelDecorativeFamily,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.RowTitle,
                             color = AppTheme.TextPrimary
                         )
                     }
@@ -934,14 +874,12 @@ private fun BadhakaDashaPeriodRow(period: BadhakaCalculator.BadhakaDashaPeriod) 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "${period.planet.displayName} Period",
-                    fontSize = 14.sp,
-                    fontFamily = PoppinsFontFamily,
-                    fontWeight = FontWeight.Medium,
+                    style = JyotishTypeScale.DataValue,
                     color = AppTheme.TextPrimary
                 )
 //                Text(
 //                    text = period.dateRange,
-//                    style = MaterialTheme.typography.labelSmall,
+//                    style = JyotishTypeScale.ChipLabel,
 //                    color = AppTheme.TextMuted
 //                )
             }
@@ -951,9 +889,7 @@ private fun BadhakaDashaPeriodRow(period: BadhakaCalculator.BadhakaDashaPeriod) 
             ) {
                 Text(
                     text = "${period.obstructionLevel.level * 20}%",
-                    fontSize = 12.sp,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.StatusLabel,
                     color = riskColor,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     maxLines = 1,
@@ -973,11 +909,9 @@ private fun BadhakaRemediesSection(analysis: BadhakaCalculator.BadhakaAnalysis) 
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (analysis.remedies.isEmpty()) {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+                padding = 0.dp
             ) {
                 Column(
                     modifier = Modifier
@@ -994,8 +928,7 @@ private fun BadhakaRemediesSection(analysis: BadhakaCalculator.BadhakaAnalysis) 
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = stringResource(StringKeyDosha.BADHAKA_NO_REMEDIES),
-                        fontSize = 14.sp,
-                        fontFamily = PoppinsFontFamily,
+                        style = JyotishTypeScale.Body,
                         color = AppTheme.TextMuted,
                         textAlign = TextAlign.Center
                     )
@@ -1025,11 +958,9 @@ private fun BadhakaRemedyCard(remedy: BadhakaCalculator.BadhakaRemedy) {
         else -> AppTheme.TextSecondary
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -1042,8 +973,7 @@ private fun BadhakaRemedyCard(remedy: BadhakaCalculator.BadhakaRemedy) {
                 ) {
                     Text(
                         text = remedy.remedyType,
-                        fontSize = 12.sp,
-                        fontFamily = SpaceGroteskFamily,
+                        style = JyotishTypeScale.Meta,
                         color = categoryColor,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         maxLines = 1,
@@ -1052,30 +982,25 @@ private fun BadhakaRemedyCard(remedy: BadhakaCalculator.BadhakaRemedy) {
                 }
                 Text(
                     text = remedy.planet?.displayName ?: "General",
-                    fontSize = 12.sp,
-                    fontFamily = SpaceGroteskFamily,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = remedy.description,
-                fontSize = 14.sp,
-                fontFamily = PoppinsFontFamily,
-                fontWeight = FontWeight.Medium,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextPrimary
             )
             Text(
                 text = (remedy.mantra ?: "").ifEmpty { remedy.charity ?: "" },
-                fontSize = 14.sp,
-                fontFamily = PoppinsFontFamily,
+                style = JyotishTypeScale.Body,
                 color = AppTheme.TextSecondary
             )
             if (!remedy.ritual.isNullOrEmpty()) {
                 Text(
                     text = stringResource(StringKeyDosha.UI_TIMING) + stringResource(StringKeyUIExtra.COLON_SPACE) + remedy.ritual,
-                    fontSize = 12.sp,
-                    fontFamily = SpaceGroteskFamily,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted,
                     modifier = Modifier.padding(top = 4.dp)
                 )
@@ -1113,16 +1038,13 @@ private fun BadhakaEmptyContent(modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = stringResource(StringKeyDosha.UI_NO_CHART_DATA),
-                fontSize = 18.sp,
-                fontFamily = CinzelDecorativeFamily,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.SectionTitle,
                 color = AppTheme.TextPrimary
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(StringKeyDosha.BADHAKA_NO_CHART_DESC),
-                fontSize = 14.sp,
-                fontFamily = PoppinsFontFamily,
+                style = JyotishTypeScale.Body,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -1137,25 +1059,21 @@ private fun BadhakaInfoDialog(onDismiss: () -> Unit) {
         title = {
             Text(
                 text = stringResource(StringKeyDosha.BADHAKA_ABOUT_TITLE),
-                fontSize = 18.sp,
-                fontFamily = CinzelDecorativeFamily,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.SectionTitle,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Ellipsis
             )
         },
         text = {
             Text(
                 text = stringResource(StringKeyDosha.BADHAKA_ABOUT_DESC),
-                fontSize = 14.sp,
-                fontFamily = PoppinsFontFamily,
-                color = AppTheme.TextSecondary,
-                lineHeight = 22.sp
+                style = JyotishTypeScale.Body,
+                color = AppTheme.TextSecondary
             )
         },
         confirmButton = {
             androidx.compose.material3.TextButton(onClick = onDismiss) {
-                Text(stringResource(StringKeyDosha.BTN_GOT_IT), color = AppTheme.AccentTeal, fontFamily = SpaceGroteskFamily)
+                Text(stringResource(StringKeyDosha.BTN_GOT_IT), color = AppTheme.AccentTeal, style = JyotishTypeScale.DataValue)
             }
         },
         containerColor = AppTheme.CardBackground

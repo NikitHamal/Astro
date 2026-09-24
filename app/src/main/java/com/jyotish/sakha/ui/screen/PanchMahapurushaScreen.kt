@@ -68,10 +68,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.core.common.*
 import com.jyotish.sakha.data.localization.stringResource
@@ -84,9 +82,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.style.TextOverflow
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
+import com.jyotish.sakha.ui.components.common.KitCard
 
 /**
  * Panch Mahapurusha Yoga Screen
@@ -211,8 +209,7 @@ private fun TabSelector(
                 label = {
                     Text(
                         text = tabs[index],
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                        fontWeight = if (selectedTab == index) FontWeight.SemiBold else FontWeight.Normal
+                        style = if (selectedTab == index) JyotishTypeScale.Meta.emphasized() else JyotishTypeScale.Meta
                     )
                 },
                 colors = FilterChipDefaults.filterChipColors(
@@ -261,11 +258,10 @@ private fun StatusCard(analysis: PanchMahapurushaYogaCalculator.PanchMahapurusha
     val hasYogas = analysis.hasAnyYoga
     val statusColor = if (hasYogas) AppTheme.AccentGold else AppTheme.TextMuted
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = statusColor.copy(alpha = 0.1f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        background = statusColor.copy(alpha = 0.1f),
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -296,9 +292,7 @@ private fun StatusCard(analysis: PanchMahapurushaYogaCalculator.PanchMahapurusha
                      // Note: Handled dynamically, but title is "Yoga(s) Found!" or "No Yogas Formed"
                      if(analysis.yogaCount > 0) stringResource(StringKeyDosha.PANCHA_STATUS_FOUND) else stringResource(StringKeyDosha.PANCHA_NO_YOGAS)
                 } else stringResource(StringKeyDosha.PANCHA_NO_YOGAS),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S21,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.SectionTitle,
                 color = statusColor
             )
 
@@ -310,8 +304,7 @@ private fun StatusCard(analysis: PanchMahapurushaYogaCalculator.PanchMahapurusha
                 } else {
                     stringResource(StringKeyDosha.PANCHA_STATUS_NONE_DESC)
                 },
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                style = JyotishTypeScale.Body,
                 color = AppTheme.TextSecondary,
                 textAlign = TextAlign.Center
             )
@@ -328,9 +321,7 @@ private fun StatusCard(analysis: PanchMahapurushaYogaCalculator.PanchMahapurusha
                         ) {
                             Text(
                                 text = yoga.type.displayName,
-                                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                                fontWeight = FontWeight.SemiBold,
+                                style = JyotishTypeScale.StatusLabel,
                                 color = getYogaColor(yoga.type),
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                                 maxLines = 1,
@@ -378,11 +369,9 @@ private fun StatCard(
     color: Color,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    KitCard(
         modifier = modifier,
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -392,16 +381,13 @@ private fun StatCard(
         ) {
             Text(
                 text = value,
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.DisplayTitle,
                 color = color
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = title,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted
             )
         }
@@ -410,11 +396,9 @@ private fun StatCard(
 
 @Composable
 private fun InterpretationCard(interpretation: PanchMahapurushaYogaCalculator.OverallInterpretation) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -429,19 +413,15 @@ private fun InterpretationCard(interpretation: PanchMahapurushaYogaCalculator.Ov
                 )
                 Text(
                     text = stringResource(StringKeyDosha.UI_INTERPRETATION),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = interpretation.summary,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                color = AppTheme.TextSecondary,
-                lineHeight = 24.sp
+                style = JyotishTypeScale.Body,
+                color = AppTheme.TextSecondary
             )
 
             if (interpretation.keyInsights.isNotEmpty()) {
@@ -454,12 +434,11 @@ private fun InterpretationCard(interpretation: PanchMahapurushaYogaCalculator.Ov
                         Text(
                             text = "\u2022",
                             color = AppTheme.AccentGold,
-                            fontWeight = FontWeight.Bold
+                            style = JyotishTypeScale.RowTitle
                         )
                         Text(
                             text = insight,
-                            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.TextSecondary
                         )
                     }
@@ -471,11 +450,10 @@ private fun InterpretationCard(interpretation: PanchMahapurushaYogaCalculator.Ov
 
 @Composable
 private fun CombinedEffectsCard(combined: PanchMahapurushaYogaCalculator.CombinedYogaEffects) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.AccentGold.copy(alpha = 0.08f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        background = AppTheme.AccentGold.copy(alpha = 0.08f),
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -490,9 +468,7 @@ private fun CombinedEffectsCard(combined: PanchMahapurushaYogaCalculator.Combine
                 )
                 Text(
                     text = stringResource(StringKeyDosha.PANCHA_COMBINED),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
                 Surface(
@@ -501,8 +477,7 @@ private fun CombinedEffectsCard(combined: PanchMahapurushaYogaCalculator.Combine
                 ) {
                     Text(
                         text = combined.rarity,
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.Meta,
                         color = AppTheme.AccentGold,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                         maxLines = 1,
@@ -513,19 +488,15 @@ private fun CombinedEffectsCard(combined: PanchMahapurushaYogaCalculator.Combine
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = combined.overallInterpretation,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                color = AppTheme.TextSecondary,
-                lineHeight = 22.sp
+                style = JyotishTypeScale.Body,
+                color = AppTheme.TextSecondary
             )
 
             if (combined.synergies.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = stringResource(StringKeyDosha.PANCHA_SYNERGIES),
-                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.StatusLabel,
                     color = AppTheme.TextPrimary
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -534,11 +505,10 @@ private fun CombinedEffectsCard(combined: PanchMahapurushaYogaCalculator.Combine
                         modifier = Modifier.padding(vertical = 2.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("\u2728", fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12)
+                        Text("\u2728", style = JyotishTypeScale.Meta)
                         Text(
                             text = synergy,
-                            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.TextSecondary
                         )
                     }
@@ -557,12 +527,10 @@ private fun YogasSection(analysis: PanchMahapurushaYogaCalculator.PanchMahapurus
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (analysis.yogas.isEmpty()) {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.CardBackground,
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
+                padding = 0.dp
+            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -578,16 +546,13 @@ private fun YogasSection(analysis: PanchMahapurushaYogaCalculator.PanchMahapurus
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = stringResource(StringKeyDosha.PANCHA_NO_YOGAS_DISPLAY),
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S17,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = stringResource(StringKeyDosha.PANCHA_NO_YOGAS_DESC),
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                        style = JyotishTypeScale.Body,
                         color = AppTheme.TextMuted,
                         textAlign = TextAlign.Center
                     )
@@ -607,13 +572,11 @@ private fun YogaDetailCard(yoga: PanchMahapurushaYogaCalculator.MahapurushaYoga)
     var expanded by remember { mutableStateOf(true) }
     val yogaColor = getYogaColor(yoga.type)
 
-    Surface(
+    KitCard(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -636,16 +599,14 @@ private fun YogaDetailCard(yoga: PanchMahapurushaYogaCalculator.MahapurushaYoga)
                     ) {
                         Text(
                             text = yoga.planet.symbol,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
+                            style = JyotishTypeScale.BodyLarge,
                             color = yogaColor
                         )
                     }
                     Column {
                         Text(
                             text = yoga.type.displayName,
-                            fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S17,
-                            fontWeight = FontWeight.Bold,
+                            style = JyotishTypeScale.RowTitle,
                             color = AppTheme.TextPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -656,8 +617,7 @@ private fun YogaDetailCard(yoga: PanchMahapurushaYogaCalculator.MahapurushaYoga)
                                 yoga.planet.getLocalizedName(language),
                                 yoga.sign.getLocalizedName(language)
                             ) + ", " + stringResource(StringKeyUICommon.HOUSE) + " " + yoga.house.localized(),
-                            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -674,9 +634,7 @@ private fun YogaDetailCard(yoga: PanchMahapurushaYogaCalculator.MahapurushaYoga)
                     ) {
                         Text(
                             text = yoga.strength.toString() + stringResource(StringKeyUIExtra.PERCENT),
-                            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.StatusLabel,
                             color = yogaColor,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             maxLines = 1,
@@ -712,8 +670,7 @@ private fun YogaDetailCard(yoga: PanchMahapurushaYogaCalculator.MahapurushaYoga)
                         ) {
                             Text(
                                 text = if (yoga.isExalted) stringResource(StringKeyUICommon.EXALTED) else stringResource(StringKeyUICommon.OWN_SIGN),
-                                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                style = JyotishTypeScale.Meta,
                                 color = if (yoga.isExalted) AppTheme.SuccessColor else AppTheme.AccentTeal,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                 maxLines = 1,
@@ -726,8 +683,7 @@ private fun YogaDetailCard(yoga: PanchMahapurushaYogaCalculator.MahapurushaYoga)
                         ) {
                             Text(
                                 text = yoga.strengthLevel.displayName,
-                                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                style = JyotishTypeScale.Meta,
                                 color = AppTheme.TextMuted,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                 maxLines = 1,
@@ -740,10 +696,8 @@ private fun YogaDetailCard(yoga: PanchMahapurushaYogaCalculator.MahapurushaYoga)
 
                     Text(
                         text = yoga.interpretation,
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 22.sp
+                        style = JyotishTypeScale.Body,
+                        color = AppTheme.TextSecondary
                     )
                 }
             }
@@ -773,11 +727,9 @@ private fun EffectsSection(analysis: PanchMahapurushaYogaCalculator.PanchMahapur
 private fun EffectsCard(yoga: PanchMahapurushaYogaCalculator.MahapurushaYoga) {
     val yogaColor = getYogaColor(yoga.type)
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -786,14 +738,12 @@ private fun EffectsCard(yoga: PanchMahapurushaYogaCalculator.MahapurushaYoga) {
             ) {
                 Text(
                     text = yoga.planet.symbol,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
+                    style = JyotishTypeScale.BodyLarge,
                     color = yogaColor
                 )
                 Text(
                     text = stringResource(StringKeyDosha.PANCHA_EFFECTS_TITLE, yoga.type.displayName),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
             }
@@ -814,8 +764,7 @@ private fun EffectsCard(yoga: PanchMahapurushaYogaCalculator.MahapurushaYoga) {
             ) {
                 Text(
                     text = yoga.effects.houseSpecificEffect,
-                    fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextSecondary,
                     modifier = Modifier.padding(12.dp)
                 )
@@ -834,16 +783,13 @@ private fun EffectRow(label: String, value: String) {
     ) {
         Text(
             text = label + stringResource(StringKeyUICommon.COLON),
-            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-            fontWeight = FontWeight.SemiBold,
+            style = JyotishTypeScale.StatusLabel,
             color = AppTheme.TextMuted,
             modifier = Modifier.width(90.dp)
         )
         Text(
             text = value,
-            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+            style = JyotishTypeScale.BodyCompact,
             color = AppTheme.TextSecondary
         )
     }
@@ -860,12 +806,10 @@ private fun TimingSection(analysis: PanchMahapurushaYogaCalculator.PanchMahapuru
         if (analysis.activationPeriods.isEmpty()) {
             EmptyYogasMessage()
         } else {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.CardBackground,
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
+                padding = 0.dp
+            ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -879,9 +823,7 @@ private fun TimingSection(analysis: PanchMahapurushaYogaCalculator.PanchMahapuru
                         )
                         Text(
                             text = stringResource(StringKeyDosha.PANCHA_ACTIVATION_PERIODS),
-                            fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.RowTitle,
                             color = AppTheme.TextPrimary
                         )
                     }
@@ -905,15 +847,12 @@ private fun TimingSection(analysis: PanchMahapurushaYogaCalculator.PanchMahapuru
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = period.periodType,
-                                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                                        fontWeight = FontWeight.Medium,
+                                        style = JyotishTypeScale.DataValue,
                                         color = AppTheme.TextPrimary
                                     )
                                     Text(
                                         text = period.description,
-                                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                        style = JyotishTypeScale.Meta,
                                         color = AppTheme.TextMuted
                                     )
                                 }
@@ -929,9 +868,7 @@ private fun TimingSection(analysis: PanchMahapurushaYogaCalculator.PanchMahapuru
                                 ) {
                                     Text(
                                         text = period.importance.name,
-                                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                                        fontWeight = FontWeight.SemiBold,
+                                        style = JyotishTypeScale.StatusLabel,
                                         color = when (period.importance) {
                                             PanchMahapurushaYogaCalculator.ActivationImportance.HIGH ->
                                                 AppTheme.SuccessColor
@@ -975,11 +912,9 @@ private fun RemediesSection(analysis: PanchMahapurushaYogaCalculator.PanchMahapu
 private fun RemedyCard(yoga: PanchMahapurushaYogaCalculator.MahapurushaYoga) {
     val yogaColor = getYogaColor(yoga.type)
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -994,9 +929,7 @@ private fun RemedyCard(yoga: PanchMahapurushaYogaCalculator.MahapurushaYoga) {
                 )
                 Text(
                     text = stringResource(StringKeyDosha.PANCHA_RECOMMENDATIONS_TITLE, yoga.type.displayName),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
             }
@@ -1021,8 +954,7 @@ private fun RemedyCard(yoga: PanchMahapurushaYogaCalculator.MahapurushaYoga) {
                             ) {
                                 Text(
                                     text = recommendation.category.getLocalizedName(LocalLanguage.current),
-                                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                    style = JyotishTypeScale.Meta,
                                     color = yogaColor,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                     maxLines = 1,
@@ -1033,21 +965,17 @@ private fun RemedyCard(yoga: PanchMahapurushaYogaCalculator.MahapurushaYoga) {
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = recommendation.action,
-                            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                            fontWeight = FontWeight.Medium,
+                            style = JyotishTypeScale.DataValue,
                             color = AppTheme.TextPrimary
                         )
                         Text(
                             text = recommendation.benefit,
-                            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.TextMuted
                         )
                         Text(
                             text = stringResource(StringKeyDosha.PANCHA_TIMING_LABEL, recommendation.timing),
-                            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.Meta,
                             color = AppTheme.TextSecondary
                         )
                     }
@@ -1059,11 +987,9 @@ private fun RemedyCard(yoga: PanchMahapurushaYogaCalculator.MahapurushaYoga) {
 
 @Composable
 private fun EmptyYogasMessage() {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -1073,16 +999,13 @@ private fun EmptyYogasMessage() {
         ) {
             Text(
                 text = stringResource(StringKeyDosha.PANCHA_NO_YOGAS_DISPLAY),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S17,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(StringKeyDosha.PANCHA_DETAILS_EMPTY_DESC),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                style = JyotishTypeScale.Body,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -1119,16 +1042,13 @@ private fun EmptyContent(modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = stringResource(StringKeyDosha.UI_NO_CHART_DATA),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S17,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(StringKeyDosha.PANCHA_NO_CHART_DESC),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                style = JyotishTypeScale.Body,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -1143,20 +1063,16 @@ private fun InfoDialog(onDismiss: () -> Unit) {
         title = {
             Text(
                 text = stringResource(StringKeyDosha.PANCHA_ABOUT_TITLE),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S17,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Ellipsis
             )
         },
         text = {
             Text(
                 text = stringResource(StringKeyDosha.PANCHA_ABOUT_DESC),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                color = AppTheme.TextSecondary,
-                lineHeight = 22.sp
+                style = JyotishTypeScale.Body,
+                color = AppTheme.TextSecondary
             )
         },
         confirmButton = {

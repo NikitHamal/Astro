@@ -29,12 +29,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyMatch
 import com.jyotish.sakha.core.common.StringKeyUIExtra
@@ -59,9 +57,9 @@ import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitBody
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import kotlinx.coroutines.delay
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import androidx.compose.ui.text.TextStyle
 
 /**
  * Reusable UI components for matchmaking screens.
@@ -213,17 +211,14 @@ fun QuickInsightChip(
         ) {
             Text(
                 label,
-                style = MaterialTheme.typography.labelSmall,
-                color = color.copy(alpha = 0.8f),
-                fontFamily = SpaceGroteskFamily
+                style = JyotishTypeScale.Meta,
+                color = color.copy(alpha = 0.8f)
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 value,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.SemiBold,
-                color = color,
-                fontFamily = SpaceGroteskFamily
+                style = JyotishTypeScale.StatusLabel,
+                color = color
             )
         }
     }
@@ -251,8 +246,7 @@ fun ComparisonRow(
         label = label,
         brideValue = brideValue,
         groomValue = groomValue,
-        valueSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-        valueLineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
+        valueStyle = JyotishTypeScale.DataValue,
         verticalPadding = 8.dp
     )
 }
@@ -270,8 +264,7 @@ fun NakshatraComparisonRow(
         label = label,
         brideValue = brideValue,
         groomValue = groomValue,
-        valueSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-        valueLineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S22,
+        valueStyle = JyotishTypeScale.CardTitle,
         verticalPadding = 10.dp
     )
 }
@@ -281,8 +274,7 @@ private fun ComparisonValues(
     label: String,
     brideValue: String,
     groomValue: String,
-    valueSize: androidx.compose.ui.unit.TextUnit,
-    valueLineHeight: androidx.compose.ui.unit.TextUnit,
+    valueStyle: TextStyle,
     verticalPadding: androidx.compose.ui.unit.Dp
 ) {
     Column(
@@ -300,20 +292,14 @@ private fun ComparisonValues(
             Text(
                 brideValue,
                 modifier = Modifier.weight(1f),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = valueSize,
-                lineHeight = valueLineHeight,
+                style = valueStyle,
                 color = AppTheme.LifeAreaLove,
                 textAlign = TextAlign.Start
             )
             Text(
                 groomValue,
                 modifier = Modifier.weight(1f),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = valueSize,
-                lineHeight = valueLineHeight,
+                style = valueStyle,
                 color = AppTheme.AccentTeal,
                 textAlign = TextAlign.End
             )
@@ -365,14 +351,13 @@ fun CalculatingState() {
             Spacer(modifier = Modifier.height(20.dp))
             Text(
                 stringResource(StringKeyMatch.MATCH_ANALYZING_COMPATIBILITY),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextPrimary
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 stringResource(StringKeyMatch.MATCH_CALCULATING_DOSHAS),
-                style = MaterialTheme.typography.bodySmall,
+                style = JyotishTypeScale.BodyCompact,
                 color = AppTheme.TextMuted
             )
         }
@@ -407,9 +392,7 @@ fun ErrorCard(
         ) {
             Text(
                 stringResource(StringKey.BTN_RETRY),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.ErrorColor
             )
         }
@@ -480,20 +463,16 @@ fun RemedyItem(number: Int, remedy: String) {
         ) {
             Text(
                 "$number",
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color = AppTheme.AccentPrimary,
-                fontFamily = SpaceGroteskFamily
+                style = JyotishTypeScale.StatusLabel,
+                color = AppTheme.AccentPrimary
             )
         }
         Spacer(modifier = Modifier.width(14.dp))
         Text(
             remedy,
-            style = MaterialTheme.typography.bodyMedium,
+            style = JyotishTypeScale.Body,
             color = AppTheme.TextSecondary,
-            lineHeight = 22.sp,
-            modifier = Modifier.weight(1f),
-            fontFamily = PoppinsFontFamily
+            modifier = Modifier.weight(1f)
         )
     }
 }

@@ -45,7 +45,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -63,7 +62,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -84,10 +82,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.style.TextOverflow
 
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.emphasized
+import com.jyotish.sakha.ui.components.common.KitCard
 
 /**
  * Saham (Arabic Parts/Lots) Analysis Screen
@@ -204,8 +201,7 @@ private fun SahamTabSelector(
                 label = {
                     Text(
                         text = tabs[index],
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = if (selectedTab == index) FontWeight.SemiBold else FontWeight.Normal
+                        style = if (selectedTab == index) JyotishTypeScale.BodyCompact.emphasized() else JyotishTypeScale.BodyCompact
                     )
                 },
                 colors = FilterChipDefaults.filterChipColors(
@@ -254,11 +250,11 @@ private fun SahamScoreCard(analysis: SahamCalculator.SahamAnalysis) {
         else -> AppTheme.ErrorColor
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = scoreColor.copy(alpha = 0.1f),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, scoreColor.copy(alpha = 0.2f)),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        background = scoreColor.copy(alpha = 0.1f),
+        border = scoreColor.copy(alpha = 0.2f),
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -283,16 +279,13 @@ private fun SahamScoreCard(analysis: SahamCalculator.SahamAnalysis) {
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = "${analysis.overallScore.toInt()}%",
-                fontSize = 32.sp,
-                fontFamily = CinzelDecorativeFamily,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.PageTitle,
                 color = scoreColor
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = stringResource(StringKeyShadbala.SAHAM_STRENGTH),
-                fontSize = 16.sp,
-                fontFamily = PoppinsFontFamily,
+                style = JyotishTypeScale.BodyLarge,
                 color = AppTheme.TextSecondary
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -317,15 +310,12 @@ private fun SahamScoreCard(analysis: SahamCalculator.SahamAnalysis) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
                             text = stringResource(StringKeySaham.STRONGEST),
-                            fontSize = 12.sp,
-                            fontFamily = SpaceGroteskFamily,
+                            style = JyotishTypeScale.Meta,
                             color = AppTheme.TextMuted
                         )
                         Text(
                             text = strongest.type.displayName.split(" ")[0],
-                            fontSize = 14.sp,
-                            fontFamily = PoppinsFontFamily,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.RowTitle,
                             color = AppTheme.SuccessColor
                         )
                     }
@@ -333,15 +323,12 @@ private fun SahamScoreCard(analysis: SahamCalculator.SahamAnalysis) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = stringResource(StringKeySaham.NEEDS_FOCUS),
-                                fontSize = 12.sp,
-                                fontFamily = SpaceGroteskFamily,
+                                style = JyotishTypeScale.Meta,
                                 color = AppTheme.TextMuted
                             )
                             Text(
                                 text = weakest.type.displayName.split(" ")[0],
-                                fontSize = 14.sp,
-                                fontFamily = PoppinsFontFamily,
-                                fontWeight = FontWeight.SemiBold,
+                                style = JyotishTypeScale.RowTitle,
                                 color = AppTheme.WarningColor
                             )
                         }
@@ -388,11 +375,9 @@ private fun SahamStatCard(
     color: Color,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    KitCard(
         modifier = modifier,
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -402,16 +387,13 @@ private fun SahamStatCard(
         ) {
             Text(
                 text = value,
-                fontSize = 24.sp,
-                fontFamily = CinzelDecorativeFamily,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.DisplayTitle,
                 color = color
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = title,
-                fontSize = 12.sp,
-                fontFamily = SpaceGroteskFamily,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -421,11 +403,9 @@ private fun SahamStatCard(
 
 @Composable
 private fun SahamBirthTypeCard(isDayBirth: Boolean) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        padding = 0.dp
     ) {
         Row(
             modifier = Modifier
@@ -451,15 +431,12 @@ private fun SahamBirthTypeCard(isDayBirth: Boolean) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = if (isDayBirth) stringResource(StringKeySaham.DAY_BIRTH) else stringResource(StringKeySaham.NIGHT_BIRTH),
-                    fontSize = 14.sp,
-                    fontFamily = PoppinsFontFamily,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = stringResource(StringKeySaham.FORMULA_ADJUSTED_DESC),
-                    fontSize = 12.sp,
-                    fontFamily = PoppinsFontFamily,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextMuted
                 )
             }
@@ -469,11 +446,9 @@ private fun SahamBirthTypeCard(isDayBirth: Boolean) {
 
 @Composable
 private fun SahamInsightsCard(insights: List<String>) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -488,9 +463,7 @@ private fun SahamInsightsCard(insights: List<String>) {
                 )
                 Text(
                     text = stringResource(StringKeyAnalysis.UI_KEY_INSIGHTS),
-                    fontSize = 16.sp,
-                    fontFamily = CinzelDecorativeFamily,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
             }
@@ -500,13 +473,11 @@ private fun SahamInsightsCard(insights: List<String>) {
                     modifier = Modifier.padding(vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("\u2022", color = AppTheme.AccentGold, fontWeight = FontWeight.Bold)
+                    Text("\u2022", color = AppTheme.AccentGold, style = JyotishTypeScale.RowTitle)
                     Text(
                         text = insight,
-                        fontSize = 14.sp,
-                        fontFamily = PoppinsFontFamily,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 20.sp
+                        style = JyotishTypeScale.Body,
+                        color = AppTheme.TextSecondary
                     )
                 }
             }
@@ -516,11 +487,9 @@ private fun SahamInsightsCard(insights: List<String>) {
 
 @Composable
 private fun SahamRecommendationsCard(recommendations: List<String>) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -535,9 +504,7 @@ private fun SahamRecommendationsCard(recommendations: List<String>) {
                 )
                 Text(
                     text = stringResource(StringKeySaham.RECOMMENDATIONS),
-                    fontSize = 16.sp,
-                    fontFamily = CinzelDecorativeFamily,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
             }
@@ -547,13 +514,11 @@ private fun SahamRecommendationsCard(recommendations: List<String>) {
                     modifier = Modifier.padding(vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("\u2192", color = AppTheme.AccentTeal, fontWeight = FontWeight.Bold)
+                    Text("\u2192", color = AppTheme.AccentTeal, style = JyotishTypeScale.RowTitle)
                     Text(
                         text = recommendation,
-                        fontSize = 14.sp,
-                        fontFamily = PoppinsFontFamily,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 20.sp
+                        style = JyotishTypeScale.Body,
+                        color = AppTheme.TextSecondary
                     )
                 }
             }
@@ -573,11 +538,9 @@ private fun SahamListSection(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (sahams.isEmpty()) {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius)
+                padding = 0.dp
             ) {
                 Column(
                     modifier = Modifier
@@ -587,7 +550,7 @@ private fun SahamListSection(
                 ) {
                     Text(
                         text = stringResource(StringKeySaham.NO_SAHAMS_TYPE_FOUND, sectionTitle),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = JyotishTypeScale.Body,
                         color = AppTheme.TextMuted,
                         textAlign = TextAlign.Center
                     )
@@ -613,13 +576,11 @@ private fun SahamCard(saham: SahamCalculator.SahamResult) {
         SahamCalculator.SahamStrength.AFFLICTED -> AppTheme.ErrorColor
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -642,24 +603,21 @@ private fun SahamCard(saham: SahamCalculator.SahamResult) {
                     ) {
                         Text(
                             text = saham.lord.symbol,
-                            fontSize = 24.sp,
+                            style = JyotishTypeScale.BodyLarge,
                             color = strengthColor
                         )
                     }
                     Column {
                         Text(
                             text = saham.type.displayName,
-                            fontSize = 16.sp,
-                            fontFamily = CinzelDecorativeFamily,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.RowTitle,
                             color = AppTheme.TextPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = saham.type.nepaliName,
-                            fontSize = 12.sp,
-                            fontFamily = PoppinsFontFamily,
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -676,9 +634,7 @@ private fun SahamCard(saham: SahamCalculator.SahamResult) {
                     ) {
                         Text(
                             text = saham.strength.displayName,
-                            fontSize = 12.sp,
-                            fontFamily = SpaceGroteskFamily,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.StatusLabel,
                             color = strengthColor,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             maxLines = 1,
@@ -731,15 +687,12 @@ private fun SahamCard(saham: SahamCalculator.SahamResult) {
                         Text(
                             modifier = Modifier.weight(1f, fill = false),
                             text = stringResource(StringKeyShadbala.SAHAM_NAKSHATRA),
-                            fontSize = 12.sp,
-                            fontFamily = SpaceGroteskFamily,
+                            style = JyotishTypeScale.Meta,
                             color = AppTheme.TextMuted
                         )
                         Text(
                             text = "${saham.nakshatra.displayName} (Pada ${saham.nakshatraPada})",
-                            fontSize = 14.sp,
-                            fontFamily = PoppinsFontFamily,
-                            fontWeight = FontWeight.Medium,
+                            style = JyotishTypeScale.DataValue,
                             color = AppTheme.TextSecondary
                         )
                     }
@@ -754,15 +707,12 @@ private fun SahamCard(saham: SahamCalculator.SahamResult) {
                         Text(
                             modifier = Modifier.weight(1f, fill = false),
                             text = stringResource(StringKeyShadbala.SAHAM_FORMULA),
-                            fontSize = 12.sp,
-                            fontFamily = SpaceGroteskFamily,
+                            style = JyotishTypeScale.Meta,
                             color = AppTheme.TextMuted
                         )
                         Text(
                             text = saham.formula,
-                            fontSize = 12.sp,
-                            fontFamily = PoppinsFontFamily,
-                            fontWeight = FontWeight.Medium,
+                            style = JyotishTypeScale.Meta,
                             color = AppTheme.AccentGold
                         )
                     }
@@ -777,15 +727,12 @@ private fun SahamCard(saham: SahamCalculator.SahamResult) {
                         Text(
                             modifier = Modifier.weight(1f, fill = false),
                             text = stringResource(StringKeyShadbala.SAHAM_POSITION),
-                            fontSize = 12.sp,
-                            fontFamily = SpaceGroteskFamily,
+                            style = JyotishTypeScale.Meta,
                             color = AppTheme.TextMuted
                         )
                         Text(
                             text = "${String.format("%.2f", saham.degreeInSign)}\u00B0",
-                            fontSize = 14.sp,
-                            fontFamily = PoppinsFontFamily,
-                            fontWeight = FontWeight.Medium,
+                            style = JyotishTypeScale.DataValue,
                             color = AppTheme.TextSecondary
                         )
                     }
@@ -802,11 +749,10 @@ private fun SahamCard(saham: SahamCalculator.SahamResult) {
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("\u2713", color = AppTheme.SuccessColor, fontWeight = FontWeight.Bold)
+                                Text("\u2713", color = AppTheme.SuccessColor, style = JyotishTypeScale.RowTitle)
                                 Text(
                                     text = stringResource(StringKeySaham.ACTIVATED),
-                                    fontSize = 12.sp,
-                                    fontFamily = SpaceGroteskFamily,
+                                    style = JyotishTypeScale.Meta,
                                     color = AppTheme.SuccessColor
                                 )
                             }
@@ -818,26 +764,21 @@ private fun SahamCard(saham: SahamCalculator.SahamResult) {
                     // Interpretation
                     Text(
                         text = stringResource(StringKeyShadbala.SAHAM_INTERPRETATION),
-                        fontSize = 12.sp,
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.StatusLabel,
                         color = AppTheme.TextPrimary
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = saham.interpretation,
-                        fontSize = 14.sp,
-                        fontFamily = PoppinsFontFamily,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 20.sp
+                        style = JyotishTypeScale.Body,
+                        color = AppTheme.TextSecondary
                     )
 
                     // Description
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = saham.type.description,
-                        fontSize = 12.sp,
-                        fontFamily = PoppinsFontFamily,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextMuted,
                         fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
                     )
@@ -852,16 +793,13 @@ private fun DetailItem(label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = label,
-            fontSize = 12.sp,
-            fontFamily = SpaceGroteskFamily,
+            style = JyotishTypeScale.Meta,
             color = AppTheme.TextMuted
         )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = value,
-            fontSize = 14.sp,
-            fontFamily = PoppinsFontFamily,
-            fontWeight = FontWeight.SemiBold,
+            style = JyotishTypeScale.RowTitle,
             color = AppTheme.TextPrimary
         )
     }
@@ -904,15 +842,14 @@ private fun SahamEmptyContent(modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = stringResource(StringKeyShadbala.SAHAM_UNABLE),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary,
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(StringKeySaham.SELECT_CHART_MESSAGE),
-                style = MaterialTheme.typography.bodyMedium,
+                style = JyotishTypeScale.Body,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -923,32 +860,29 @@ private fun SahamEmptyContent(modifier: Modifier = Modifier) {
 @Composable
 private fun SahamInfoDialog(onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
-        Surface(
+        KitCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius)
+            padding = 0.dp
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Text(
                     text = stringResource(StringKeyShadbala.SAHAM_INFO_TITLE),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = stringResource(StringKeyShadbala.SAHAM_INFO_DESC),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = JyotishTypeScale.Body,
                     color = AppTheme.TextSecondary,
                     lineHeight = 22.sp
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = stringResource(StringKeyShadbala.SAHAM_VEDIC_REF),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextMuted,
                     fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
                 )
@@ -962,8 +896,7 @@ private fun SahamInfoDialog(onDismiss: () -> Unit) {
                 ) {
                     Text(
                         text = stringResource(StringKeyShadbala.COMMON_GOT_IT),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.StatusLabel,
                         color = AppTheme.AccentPrimary,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         maxLines = 1,

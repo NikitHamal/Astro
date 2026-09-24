@@ -52,7 +52,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.Language
@@ -103,7 +102,6 @@ import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.util.TimezoneSanitizer
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -111,6 +109,7 @@ import java.time.LocalTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * Bhrigu Bindu — the Rahu/Moon midpoint used in Bhrigu Nandi Nadi to time
@@ -912,19 +911,14 @@ private fun BBMeterRow(
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Text(
                 text = label,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextSecondary,
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = value,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.RowTitle,
                 color = color,
                 textAlign = TextAlign.End
             )
@@ -954,10 +948,7 @@ private fun BBChip(text: String) {
     ) {
         Text(
             text = text,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
+            style = JyotishTypeScale.Meta,
             color = AppTheme.TextSecondary,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
         )
@@ -983,10 +974,7 @@ private fun BBPlanetChip(planet: Planet, language: Language) {
     ) {
         Text(
             text = planet.getLocalizedName(language),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
+            style = JyotishTypeScale.Meta,
             color = tone,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
         )
@@ -1261,10 +1249,7 @@ private fun BhriguBinduInfoDialog(onDismiss: () -> Unit) {
         title = {
             Text(
                 text = stringResource(StringKeyDosha.BHRIGU_BINDU_ABOUT),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S24,
-                lineHeight = JyotishFontSizes.S30,
+                style = JyotishTypeScale.DisplayTitle,
                 color = AppTheme.TextPrimary
             )
         },
@@ -1272,16 +1257,12 @@ private fun BhriguBinduInfoDialog(onDismiss: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)) {
                 Text(
                     text = stringResource(StringKeyDosha.BHRIGU_BINDU_ABOUT_DESC),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S15,
-                    lineHeight = JyotishFontSizes.S22,
+                    style = JyotishTypeScale.DataValue,
                     color = AppTheme.TextSecondary
                 )
                 Text(
                     text = stringResource(StringKeyDosha.BB_MIDPOINT_NOTE),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S15,
-                    lineHeight = JyotishFontSizes.S22,
+                    style = JyotishTypeScale.DataValue,
                     color = AppTheme.TextMuted
                 )
             }
@@ -1290,9 +1271,7 @@ private fun BhriguBinduInfoDialog(onDismiss: () -> Unit) {
             TextButton(onClick = onDismiss) {
                 Text(
                     text = stringResource(StringKeyDosha.BTN_GOT_IT),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S15,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.AccentPrimary
                 )
             }

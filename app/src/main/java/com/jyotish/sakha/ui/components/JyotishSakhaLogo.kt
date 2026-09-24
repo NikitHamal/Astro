@@ -23,6 +23,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.R
+import com.jyotish.sakha.ui.theme.JyotishTokens
 
 /**
  * JyotishSakha Logo Component
@@ -120,7 +121,7 @@ fun JyotishSakhaLogoCard(
     Box(
         modifier = modifier
             .size(cardSize)
-            .clip(RoundedCornerShape(26.dp))
+            .clip(RoundedCornerShape(JyotishTokens.GroupCornerRadius))
             .background(containerColor)
             .padding(1.dp)
             .background(
@@ -130,7 +131,7 @@ fun JyotishSakhaLogoCard(
                         borderColor.copy(alpha = 0.2f)
                     )
                 ),
-                shape = RoundedCornerShape(26.dp)
+                shape = RoundedCornerShape(JyotishTokens.GroupCornerRadius)
             ),
         contentAlignment = Alignment.Center
     ) {
@@ -138,7 +139,7 @@ fun JyotishSakhaLogoCard(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(1.5.dp)
-                .clip(RoundedCornerShape(25.dp))
+                .clip(RoundedCornerShape(JyotishTokens.GroupCornerRadius - 1.5.dp))
                 .background(containerColor),
             contentAlignment = Alignment.Center
         ) {

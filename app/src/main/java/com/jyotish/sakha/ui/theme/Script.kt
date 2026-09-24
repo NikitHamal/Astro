@@ -2,6 +2,7 @@ package com.jyotish.sakha.ui.theme
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
@@ -42,3 +43,17 @@ fun displayCaps(text: String): String = displayCaps(text, LocalLanguage.current)
 @ReadOnlyComposable
 fun capsTracking(default: TextUnit = 1.2.sp): TextUnit =
     capsTracking(default, LocalLanguage.current)
+
+/**
+ * The same rule applied to a whole style.
+ *
+ * A caps role in [JyotishTypeScale] carries its Latin tracking in the style
+ * itself, which is right until the string is Devanagari. Pairing
+ * `displayCaps(text)` with `Eyebrow.caps()` keeps the two halves of the
+ * treatment from drifting apart — which is exactly what happened when call
+ * sites remembered the uppercase and forgot the tracking.
+ */
+@Composable
+@ReadOnlyComposable
+fun TextStyle.caps(): TextStyle =
+    if (LocalLanguage.current == Language.NEPALI) copy(letterSpacing = 0.sp) else this

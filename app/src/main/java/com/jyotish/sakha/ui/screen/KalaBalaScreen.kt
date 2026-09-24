@@ -62,7 +62,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
@@ -77,9 +76,6 @@ import com.jyotish.sakha.ephemeris.KalaBalaCalculator
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.JyotishEmptyState
@@ -89,6 +85,9 @@ import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Surface
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.caps
+import com.jyotish.sakha.ui.components.common.KitCard
 
 /**
  * Kala Bala Screen
@@ -235,11 +234,11 @@ private fun KalaBalaOverviewSection(analysis: KalaBalaCalculator.KalaBalaAnalysi
  */
 @Composable
 private fun BirthContextCard(context: KalaBalaCalculator.BirthContext) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.AccentPrimary.copy(alpha = 0.06f),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.ThinBorderWidth, AppTheme.AccentPrimary.copy(alpha = 0.2f))
+        background = AppTheme.AccentPrimary.copy(alpha = 0.06f),
+        border = AppTheme.AccentPrimary.copy(alpha = 0.2f),
+        padding = 0.dp
     ) {
         Row(
             modifier = Modifier
@@ -265,21 +264,17 @@ private fun BirthContextCard(context: KalaBalaCalculator.BirthContext) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = if (context.isDay) stringResource(StringKeyShadbala.KALA_DAY_BIRTH) else stringResource(StringKeyShadbala.KALA_NIGHT_BIRTH),
-                    fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
-                    fontWeight = FontWeight.Bold,
+                    style = JyotishTypeScale.SectionTitle,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = "${context.pakshaType.displayName} " + stringResource(StringKeyUICommon.BULLET) + " " + stringResource(StringKeyShadbala.KALA_TITHI_LABEL) + " ${context.tithiNumber}",
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextSecondary
                 )
                 Text(
                     text = stringResource(StringKeyShadbala.KALA_HORA_LABEL) + stringResource(StringKeyUICommon.COLON) + " ${context.horaLord.displayName} " + stringResource(StringKeyUICommon.BULLET) + " " + stringResource(StringKeyShadbala.KALA_DAY_LABEL) + stringResource(StringKeyUICommon.COLON) + " ${context.dayLord.displayName}",
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted
                 )
             }
@@ -300,11 +295,9 @@ private fun KalaBalaScoreCard(analysis: KalaBalaCalculator.KalaBalaAnalysis) {
         else -> AppTheme.ErrorColor
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -314,9 +307,7 @@ private fun KalaBalaScoreCard(analysis: KalaBalaCalculator.KalaBalaAnalysis) {
         ) {
             Text(
                 text = displayCaps(stringResource(StringKeyShadbala.KALA_TOTAL)),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                letterSpacing = 1.sp,
+                style = JyotishTypeScale.Eyebrow.caps(),
                 color = AppTheme.TextMuted,
                 maxLines = 1,
                 softWrap = false
@@ -325,15 +316,14 @@ private fun KalaBalaScoreCard(analysis: KalaBalaCalculator.KalaBalaAnalysis) {
             val scoreText = if (language == Language.NEPALI) com.jyotish.sakha.core.common.BikramSambatConverter.toNepaliNumerals(analysis.overallScore.toInt()) else String.format("%.0f", analysis.overallScore)
             Text(
                 text = scoreText,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = 32.sp, // S32 fixed
+                style = JyotishTypeScale.PageTitle,
+                // S32 fixed
                 fontWeight = FontWeight.Bold,
                 color = scoreColor
             )
             Text(
                 text = stringResource(StringKeyUIExtra.SLASH) + "100",
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                style = JyotishTypeScale.BodyCompact,
                 color = AppTheme.TextMuted
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -361,11 +351,11 @@ private fun KalaBalaStrongestWeakestRow(analysis: KalaBalaCalculator.KalaBalaAna
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(JyotishTokens.CardSpacing)
     ) {
-        Surface(
+        KitCard(
             modifier = Modifier.weight(1f),
-            color = AppTheme.SuccessColor.copy(alpha = 0.06f),
-            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-            border = BorderStroke(JyotishTokens.ThinBorderWidth, AppTheme.SuccessColor.copy(alpha = 0.2f))
+            background = AppTheme.SuccessColor.copy(alpha = 0.06f),
+            border = AppTheme.SuccessColor.copy(alpha = 0.2f),
+            padding = 0.dp
         ) {
             Column(
                 modifier = Modifier
@@ -375,9 +365,7 @@ private fun KalaBalaStrongestWeakestRow(analysis: KalaBalaCalculator.KalaBalaAna
             ) {
                 Text(
                     text = displayCaps(stringResource(StringKeyShadbala.STHANA_STRONG)),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                    letterSpacing = 1.sp,
+                    style = JyotishTypeScale.Eyebrow.caps(),
                     color = AppTheme.SuccessColor,
                     maxLines = 1,
                     softWrap = false
@@ -385,15 +373,12 @@ private fun KalaBalaStrongestWeakestRow(analysis: KalaBalaCalculator.KalaBalaAna
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = analysis.strongestPlanet.symbol,
-                    fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
+                    style = JyotishTypeScale.DisplayTitle,
                     color = AppTheme.SuccessColor
                 )
                 Text(
                     text = analysis.strongestPlanet.displayName,
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                    fontWeight = FontWeight.Medium,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextPrimary
                 )
                 val strongestBala = analysis.planetaryKalaBala[analysis.strongestPlanet]
@@ -401,19 +386,18 @@ private fun KalaBalaStrongestWeakestRow(analysis: KalaBalaCalculator.KalaBalaAna
                     val perc = if (language == Language.NEPALI) com.jyotish.sakha.core.common.BikramSambatConverter.toNepaliNumerals(it.percentageOfRequired.toInt()) else String.format("%.0f", it.percentageOfRequired)
                     Text(
                         text = "$perc" + stringResource(StringKeyUIExtra.PERCENT),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.Meta,
                         color = AppTheme.SuccessColor
                     )
                 }
             }
         }
 
-        Surface(
+        KitCard(
             modifier = Modifier.weight(1f),
-            color = AppTheme.ErrorColor.copy(alpha = 0.06f),
-            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-            border = BorderStroke(JyotishTokens.ThinBorderWidth, AppTheme.ErrorColor.copy(alpha = 0.2f))
+            background = AppTheme.ErrorColor.copy(alpha = 0.06f),
+            border = AppTheme.ErrorColor.copy(alpha = 0.2f),
+            padding = 0.dp
         ) {
             Column(
                 modifier = Modifier
@@ -423,9 +407,7 @@ private fun KalaBalaStrongestWeakestRow(analysis: KalaBalaCalculator.KalaBalaAna
             ) {
                 Text(
                     text = displayCaps(stringResource(StringKeyShadbala.STHANA_WEAK)),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                    letterSpacing = 1.sp,
+                    style = JyotishTypeScale.Eyebrow.caps(),
                     color = AppTheme.ErrorColor,
                     maxLines = 1,
                     softWrap = false
@@ -433,15 +415,12 @@ private fun KalaBalaStrongestWeakestRow(analysis: KalaBalaCalculator.KalaBalaAna
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = analysis.weakestPlanet.symbol,
-                    fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
+                    style = JyotishTypeScale.DisplayTitle,
                     color = AppTheme.ErrorColor
                 )
                 Text(
                     text = analysis.weakestPlanet.displayName,
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                    fontWeight = FontWeight.Medium,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextPrimary
                 )
                 val weakestBala = analysis.planetaryKalaBala[analysis.weakestPlanet]
@@ -449,8 +428,7 @@ private fun KalaBalaStrongestWeakestRow(analysis: KalaBalaCalculator.KalaBalaAna
                     val perc = if (language == Language.NEPALI) com.jyotish.sakha.core.common.BikramSambatConverter.toNepaliNumerals(it.percentageOfRequired.toInt()) else String.format("%.0f", it.percentageOfRequired)
                     Text(
                         text = "$perc" + stringResource(StringKeyUIExtra.PERCENT),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.Meta,
                         color = AppTheme.ErrorColor
                     )
                 }
@@ -463,11 +441,9 @@ private fun KalaBalaStrongestWeakestRow(analysis: KalaBalaCalculator.KalaBalaAna
 private fun KalaBalaInsightsCard(analysis: KalaBalaCalculator.KalaBalaAnalysis) {
     if (analysis.keyInsights.isEmpty()) return
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -482,9 +458,7 @@ private fun KalaBalaInsightsCard(analysis: KalaBalaCalculator.KalaBalaAnalysis) 
                 )
                 Text(
                     text = stringResource(StringKeyAnalysis.UI_KEY_INSIGHTS),
-                    fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
             }
@@ -494,11 +468,10 @@ private fun KalaBalaInsightsCard(analysis: KalaBalaCalculator.KalaBalaAnalysis) 
                     modifier = Modifier.padding(vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(text = stringResource(StringKeyUICommon.BULLET), color = AppTheme.AccentGold, fontWeight = FontWeight.Bold)
+                    Text(text = stringResource(StringKeyUICommon.BULLET), color = AppTheme.AccentGold, style = JyotishTypeScale.RowTitle)
                     Text(
                         text = insight,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -511,18 +484,16 @@ private fun KalaBalaInsightsCard(analysis: KalaBalaCalculator.KalaBalaAnalysis) 
 private fun KalaBalaRecommendationsCard(analysis: KalaBalaCalculator.KalaBalaAnalysis) {
     if (analysis.recommendations.isEmpty()) return
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.AccentPrimary.copy(alpha = 0.06f),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.ThinBorderWidth, AppTheme.AccentPrimary.copy(alpha = 0.2f))
+        background = AppTheme.AccentPrimary.copy(alpha = 0.06f),
+        border = AppTheme.AccentPrimary.copy(alpha = 0.2f),
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = stringResource(StringKeyUICommon.REMEDIES),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.AccentPrimary
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -531,11 +502,10 @@ private fun KalaBalaRecommendationsCard(analysis: KalaBalaCalculator.KalaBalaAna
                     modifier = Modifier.padding(vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(text = stringResource(StringKeyUIExtra.ARROW), color = AppTheme.AccentPrimary, fontWeight = FontWeight.Bold)
+                    Text(text = stringResource(StringKeyUIExtra.ARROW), color = AppTheme.AccentPrimary, style = JyotishTypeScale.RowTitle)
                     Text(
                         text = rec,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -554,10 +524,7 @@ private fun KalaBalaComponentsSection(analysis: KalaBalaCalculator.KalaBalaAnaly
     ) {
         Text(
             text = displayCaps(stringResource(StringKeyShadbala.KALA_TAB_COMPONENTS)),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-            letterSpacing = 2.sp,
-            fontWeight = FontWeight.SemiBold,
+            style = JyotishTypeScale.MonoStandfirst.caps(),
             color = AppTheme.TextPrimary,
             modifier = Modifier.padding(bottom = 4.dp),
             maxLines = 1,
@@ -580,11 +547,9 @@ private fun KalaBalaComponentCard(component: KalaBalaCalculator.ComponentSummary
         else -> AppTheme.ErrorColor
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
@@ -595,30 +560,24 @@ private fun KalaBalaComponentCard(component: KalaBalaCalculator.ComponentSummary
                 Column {
                     Text(
                         text = component.name,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                        fontWeight = FontWeight.Medium,
+                        style = JyotishTypeScale.DataValue,
                         color = AppTheme.TextPrimary
                     )
                     Text(
                         text = component.description,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextMuted
                     )
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = String.format("%.1f", component.avgVirupas),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                        fontWeight = FontWeight.Bold,
+                        style = JyotishTypeScale.RowTitle,
                         color = scoreColor
                     )
                     Text(
                         text = stringResource(StringKeyUIExtra.SLASH) + " ${String.format("%.0f", component.maxVirupas)}",
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.Meta,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -665,13 +624,11 @@ private fun PlanetKalaBalaCard(planetBala: KalaBalaCalculator.PlanetKalaBala) {
         else -> AppTheme.ErrorColor
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
@@ -694,25 +651,21 @@ private fun PlanetKalaBalaCard(planetBala: KalaBalaCalculator.PlanetKalaBala) {
                     ) {
                         Text(
                             text = planetBala.planet.symbol,
-                            fontFamily = CinzelDecorativeFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S22,
+                            style = JyotishTypeScale.SectionTitle,
                             color = scoreColor
                         )
                     }
                     Column {
                         Text(
                             text = planetBala.planet.displayName,
-                            fontFamily = CinzelDecorativeFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.RowTitle,
                             color = AppTheme.TextPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = planetBala.strengthRating,
-                            fontFamily = PoppinsFontFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.BodyCompact,
                             color = scoreColor,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -725,16 +678,13 @@ private fun PlanetKalaBalaCard(planetBala: KalaBalaCalculator.PlanetKalaBala) {
                     val perc = if (language == Language.NEPALI) com.jyotish.sakha.core.common.BikramSambatConverter.toNepaliNumerals(planetBala.percentageOfRequired.toInt()) else String.format("%.0f", planetBala.percentageOfRequired)
                     Text(
                         text = "$perc" + stringResource(StringKeyUIExtra.PERCENT),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                        fontWeight = FontWeight.Bold,
+                        style = JyotishTypeScale.RowTitle,
                         color = scoreColor
                     )
                     val rupas = if (language == Language.NEPALI) com.jyotish.sakha.core.common.BikramSambatConverter.toNepaliNumerals(String.format("%.1f", planetBala.totalRupas)) else String.format("%.1f", planetBala.totalRupas)
                     Text(
                         text = "$rupas ${stringResource(StringKeyShadbala.COMMON_RUPAS)}",
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.Meta,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -759,8 +709,7 @@ private fun PlanetKalaBalaCard(planetBala: KalaBalaCalculator.PlanetKalaBala) {
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = planetBala.interpretation,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -793,15 +742,12 @@ private fun KalaBalaBreakdownRow(name: String, value: Double, max: Double) {
         Text(
             modifier = Modifier.weight(1f, fill = false),
             text = name,
-            fontFamily = PoppinsFontFamily,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+            style = JyotishTypeScale.BodyCompact,
             color = AppTheme.TextSecondary
         )
         Text(
             text = "${String.format("%.1f", value)} " + stringResource(StringKeyUIExtra.SLASH) + " ${String.format("%.0f", max)}",
-            fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-            fontWeight = FontWeight.Medium,
+            style = JyotishTypeScale.Meta,
             color = AppTheme.TextPrimary
         )
     }
@@ -837,27 +783,22 @@ private fun KalaBalaInfoDialog(onDismiss: () -> Unit) {
         title = {
             Text(
                 text = stringResource(StringKeyShadbala.KALA_INFO_TITLE),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.SectionTitle,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Ellipsis
             )
         },
         text = {
             Column {
                 Text(
                     text = stringResource(StringKeyShadbala.KALA_INFO_DESC),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                    color = AppTheme.TextSecondary,
-                    lineHeight = 22.sp
+                    style = JyotishTypeScale.Body,
+                    color = AppTheme.TextSecondary
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = stringResource(StringKeyShadbala.KALA_VEDIC_REF),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted,
                     fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
                 )
@@ -865,7 +806,7 @@ private fun KalaBalaInfoDialog(onDismiss: () -> Unit) {
         },
         confirmButton = {
             androidx.compose.material3.TextButton(onClick = onDismiss) {
-                Text(stringResource(StringKeyShadbala.COMMON_GOT_IT), color = AppTheme.AccentPrimary, fontFamily = SpaceGroteskFamily)
+                Text(stringResource(StringKeyShadbala.COMMON_GOT_IT), color = AppTheme.AccentPrimary, style = JyotishTypeScale.DataValue)
             }
         },
         containerColor = AppTheme.CardBackground

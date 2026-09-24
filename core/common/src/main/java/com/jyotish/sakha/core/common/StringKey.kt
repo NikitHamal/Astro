@@ -678,6 +678,7 @@ enum class StringKey(override val en: String, override val ne: String) : StringK
     INPUT_IDENTITY("Identity", "पहिचान"),
     INPUT_DATE_TIME("Date & Time", "मिति र समय"),
     INPUT_COORDINATES("Coordinates", "निर्देशांकहरू"),
+    INPUT_YOUR_SENTENCE("Your sentence", "तपाईंको वाक्य"),
 
     INPUT_FULL_NAME("Full name", "पूरा नाम"),
     INPUT_GENDER("Gender", "लिङ्ग"),

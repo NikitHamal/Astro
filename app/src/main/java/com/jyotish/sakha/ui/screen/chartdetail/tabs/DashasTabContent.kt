@@ -43,7 +43,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.BikramSambatConverter
@@ -74,15 +73,16 @@ import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.screenContentPadding
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
+import com.jyotish.sakha.ui.theme.JyotishMotion
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
 
 @Immutable
 private data class VimshottariPeriod(
@@ -404,7 +404,7 @@ private fun SandhiAlertsCard(
 ) {
     val rotation by animateFloatAsState(
         targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = tween(durationMillis = 250),
+        animationSpec = JyotishMotion.standard(),
         label = "sandhi_rotation"
     )
 
@@ -481,22 +481,19 @@ private fun SandhiAlertRow(
         else -> formatDate(sandhi.transitionDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.MONTH_YEAR)
     }
 
-    Surface(
+    KitCard(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        color = when {
+        background = when {
             isWithinSandhi -> ChartDetailColors.AccentOrange.copy(alpha = 0.14f)
             isImminent -> ChartDetailColors.AccentOrange.copy(alpha = 0.08f)
             else -> ChartDetailColors.CardBackgroundElevated
         },
-        border = androidx.compose.foundation.BorderStroke(
-            JyotishTokens.HairlineWidth,
-            if (isWithinSandhi || isImminent) {
+        border = if (isWithinSandhi || isImminent) {
                 ChartDetailColors.AccentOrange.copy(alpha = 0.30f)
             } else {
                 ChartDetailColors.BorderColor
-            }
-        )
+            },
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -504,17 +501,12 @@ private fun SandhiAlertRow(
         ) {
             Text(
                 text = "${sandhi.fromPlanet.getLocalizedName(language)} \u2192 ${sandhi.toPlanet.getLocalizedName(language)}",
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S15,
-                lineHeight = JyotishFontSizes.S21,
+                style = JyotishTypeScale.RowTitle,
                 color = ChartDetailColors.TextPrimary
             )
             Text(
                 text = "$levelLabel ${stringResource(StringKeyMatch.DASHA_TRANSITION)}",
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S19,
+                style = JyotishTypeScale.Meta,
                 color = ChartDetailColors.TextMuted
             )
             Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
@@ -525,9 +517,7 @@ private fun SandhiAlertRow(
             if (!isWithinSandhi && daysUntil > 0) {
                 Text(
                     text = "${formatDate(sandhi.sandhiStartDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.MONTH_YEAR)} \u2013 ${formatDate(sandhi.sandhiEndDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.MONTH_YEAR)}",
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S13,
-                    lineHeight = JyotishFontSizes.S19,
+                    style = JyotishTypeScale.Meta,
                     color = ChartDetailColors.TextMuted
                 )
             }
@@ -579,10 +569,7 @@ private fun DashaPeriodRow(
             )
             Text(
                 text = planet.getLocalizedName(language),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S15,
-                lineHeight = JyotishFontSizes.S21,
+                style = JyotishTypeScale.RowTitle,
                 color = planetColor
             )
         }
@@ -597,17 +584,12 @@ private fun DashaPeriodRow(
             Text(
                 text = "$startDateFormatted \u2013 $endDateFormatted",
                 modifier = Modifier.weight(1f),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S19,
+                style = JyotishTypeScale.Meta,
                 color = ChartDetailColors.TextMuted
             )
             Text(
                 text = "$percentComplete%",
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S19,
+                style = JyotishTypeScale.StatusLabel,
                 color = planetColor
             )
         }
@@ -615,10 +597,7 @@ private fun DashaPeriodRow(
         if (remainingText.isNotEmpty()) {
             Text(
                 text = remainingText,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S19,
+                style = JyotishTypeScale.Meta,
                 color = ChartDetailColors.AccentTeal
             )
         }
@@ -714,10 +693,7 @@ private fun DashaTimelineCard(
                     ) {
                         Text(
                             text = dasha.planet.getLocalizedName(language),
-                            fontFamily = SpaceGroteskFamily,
-                            fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
-                            fontSize = JyotishFontSizes.S15,
-                            lineHeight = JyotishFontSizes.S21,
+                            style = if (isCurrent) JyotishTypeScale.DataValue.emphasized() else JyotishTypeScale.DataValue,
                             color = when {
                                 isCurrent -> planetColor
                                 isPast -> ChartDetailColors.TextMuted
@@ -726,19 +702,14 @@ private fun DashaTimelineCard(
                         )
                         Text(
                             text = "${formatDate(dasha.startDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.YEAR_ONLY)} \u2013 ${formatDate(dasha.endDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.YEAR_ONLY)}",
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = JyotishFontSizes.S13,
-                            lineHeight = JyotishFontSizes.S19,
+                            style = JyotishTypeScale.Meta,
                             color = ChartDetailColors.TextMuted
                         )
                     }
 
                     Text(
                         text = formatDurationYearsLocalized(dasha.durationYears, language),
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal,
-                        fontSize = JyotishFontSizes.S13,
-                        lineHeight = JyotishFontSizes.S21,
+                        style = if (isCurrent) JyotishTypeScale.Meta.emphasized() else JyotishTypeScale.Meta,
                         color = if (isCurrent) planetColor else ChartDetailColors.TextMuted
                     )
                 }
@@ -766,7 +737,7 @@ private fun MahadashaCard(
 ) {
     val rotation by animateFloatAsState(
         targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = tween(durationMillis = 250),
+        animationSpec = JyotishMotion.standard(),
         label = "expand_rotation"
     )
 
@@ -834,9 +805,7 @@ private fun MahadashaCard(
                 )
                 Text(
                     text = stringResource(StringKeyMatch.DASHA_SUB_PERIODS, mahadasha.antardashas.size),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S13,
-                    lineHeight = JyotishFontSizes.S18,
+                    style = JyotishTypeScale.Meta,
                     color = ChartDetailColors.TextMuted
                 )
             }
@@ -875,14 +844,11 @@ private fun AntardashaRow(
     val isPast = antardasha.endDate.toLocalDate().isBefore(today)
     val language = LocalLanguage.current
 
-    Surface(
+    KitCard(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        color = if (isCurrent) planetColor.copy(alpha = 0.10f) else Color.Transparent,
-        border = androidx.compose.foundation.BorderStroke(
-            JyotishTokens.HairlineWidth,
-            if (isCurrent) planetColor.copy(alpha = 0.34f) else ChartDetailColors.BorderColor
-        )
+        background = if (isCurrent) planetColor.copy(alpha = 0.10f) else Color.Transparent,
+        border = if (isCurrent) planetColor.copy(alpha = 0.34f) else ChartDetailColors.BorderColor,
+        padding = 0.dp
     ) {
         Row(
             modifier = Modifier.padding(12.dp),
@@ -907,10 +873,7 @@ private fun AntardashaRow(
                     Text(
                         text = antardasha.planet.getLocalizedName(language),
                         modifier = Modifier.weight(1f),
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
-                        fontSize = JyotishFontSizes.S15,
-                        lineHeight = JyotishFontSizes.S21,
+                        style = if (isCurrent) JyotishTypeScale.DataValue.emphasized() else JyotishTypeScale.DataValue,
                         color = when {
                             isCurrent -> planetColor
                             isPast -> ChartDetailColors.TextMuted
@@ -919,18 +882,14 @@ private fun AntardashaRow(
                     )
                     Text(
                         text = formatDurationYearsLocalized(antardasha.durationYears, language),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = JyotishFontSizes.S13,
-                        lineHeight = JyotishFontSizes.S21,
+                        style = JyotishTypeScale.Meta,
                         color = ChartDetailColors.TextMuted
                     )
                 }
 
                 Text(
                     text = "${formatDate(antardasha.startDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.MONTH_YEAR)} \u2013 ${formatDate(antardasha.endDate.toLocalDate(), LocalDateSystem.current, LocalLanguage.current, DateFormat.MONTH_YEAR)}",
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S13,
-                    lineHeight = JyotishFontSizes.S19,
+                    style = JyotishTypeScale.Meta,
                     color = ChartDetailColors.TextMuted
                 )
 
@@ -957,7 +916,7 @@ private fun DashaInfoCard(
 ) {
     val rotation by animateFloatAsState(
         targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = tween(durationMillis = 250),
+        animationSpec = JyotishMotion.standard(),
         label = "info_rotation"
     )
 
@@ -1063,17 +1022,12 @@ private fun DashaDurationRow(planet: Planet, years: Int) {
         Text(
             text = planet.getLocalizedName(language),
             modifier = Modifier.weight(1f),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S14,
-            lineHeight = JyotishFontSizes.S20,
+            style = JyotishTypeScale.DataValue,
             color = ChartDetailColors.TextPrimary
         )
         Text(
             text = "${formatNumber(years, language)} ${stringResource(StringKeyMatch.DASHA_YEARS_ABBR)}",
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S14,
-            lineHeight = JyotishFontSizes.S20,
+            style = JyotishTypeScale.DataValue,
             color = ChartDetailColors.TextMuted
         )
     }

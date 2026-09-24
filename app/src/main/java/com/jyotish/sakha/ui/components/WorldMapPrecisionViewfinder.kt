@@ -48,12 +48,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlin.math.acos
 import kotlin.math.atan2
 import kotlin.math.ceil
@@ -63,6 +60,9 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sqrt
+import com.jyotish.sakha.ui.theme.JyotishMotion
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
 
 @Composable
 fun WorldMapPrecisionViewfinder(
@@ -80,7 +80,7 @@ fun WorldMapPrecisionViewfinder(
 
     val currentZoom by animateFloatAsState(
         targetValue = if (isZoomed4x) 4.0f else 1.0f,
-        animationSpec = tween(700, easing = FastOutSlowInEasing),
+        animationSpec = JyotishMotion.data(),
         label = "globe_zoom"
     )
 
@@ -120,12 +120,12 @@ fun WorldMapPrecisionViewfinder(
 
     val centerLatitude by animateFloatAsState(
         targetValue = currentLat.coerceIn(-89.9, 89.9).toFloat(),
-        animationSpec = if (isUserInteracting) snap() else tween(600, easing = FastOutSlowInEasing),
+        animationSpec = if (isUserInteracting) snap() else JyotishMotion.standard(),
         label = "globe_latitude"
     )
     val centerLongitude by animateFloatAsState(
         targetValue = accumulatedLongitude,
-        animationSpec = if (isUserInteracting) snap() else tween(600, easing = FastOutSlowInEasing),
+        animationSpec = if (isUserInteracting) snap() else JyotishMotion.standard(),
         label = "globe_longitude"
     )
 
@@ -447,12 +447,12 @@ fun WorldMapPrecisionViewfinder(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(12.dp)
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(JyotishTokens.PillCornerRadius))
                 .background(AppTheme.CardBackground.copy(alpha = 0.92f))
                 .border(
                     width = 1.dp,
                     color = AppTheme.BorderColor,
-                    shape = RoundedCornerShape(20.dp)
+                    shape = RoundedCornerShape(JyotishTokens.PillCornerRadius)
                 )
                 .padding(3.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -460,7 +460,7 @@ fun WorldMapPrecisionViewfinder(
             // 1x button
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(JyotishTokens.PillCornerRadius))
                     .background(
                         if (!isZoomed4x) {
                             AppTheme.DividerColor
@@ -472,11 +472,7 @@ fun WorldMapPrecisionViewfinder(
             ) {
                 Text(
                     text = "1x",
-                    style = TextStyle(
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = 13.sp,
-                        fontWeight = if (!isZoomed4x) FontWeight.Bold else FontWeight.Medium,
-                        letterSpacing = 0.5.sp,
+                    style = if (!isZoomed4x) JyotishTypeScale.Meta.emphasized() else JyotishTypeScale.Meta.copy(
                         color = if (!isZoomed4x) contentColor else contentColor.copy(alpha = 0.45f)
                     )
                 )
@@ -485,7 +481,7 @@ fun WorldMapPrecisionViewfinder(
             // 4x button
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(JyotishTokens.PillCornerRadius))
                     .background(
                         if (isZoomed4x) {
                             AppTheme.DividerColor
@@ -497,11 +493,7 @@ fun WorldMapPrecisionViewfinder(
             ) {
                 Text(
                     text = "4x",
-                    style = TextStyle(
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = 13.sp,
-                        fontWeight = if (isZoomed4x) FontWeight.Bold else FontWeight.Medium,
-                        letterSpacing = 0.5.sp,
+                    style = if (isZoomed4x) JyotishTypeScale.Meta.emphasized() else JyotishTypeScale.Meta.copy(
                         color = if (isZoomed4x) contentColor else contentColor.copy(alpha = 0.45f)
                     )
                 )

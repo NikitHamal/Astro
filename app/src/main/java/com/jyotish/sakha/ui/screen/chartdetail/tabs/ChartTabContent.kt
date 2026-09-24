@@ -41,7 +41,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -62,10 +61,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAnalysis
@@ -83,13 +80,12 @@ import com.jyotish.sakha.ui.chart.ChartRenderer
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailColors
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailUtils
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.components.common.KitCard
 
 private fun chartTabLocale(language: Language): Locale =
     if (language == Language.NEPALI) Locale.forLanguageTag("ne-NP") else Locale.ENGLISH
@@ -321,7 +317,7 @@ private fun ChartTypeSelector(
             com.jyotish.sakha.ui.components.common.JyotishChoicePill(
                 selected = selectedType == chip.code,
                 onClick = { onTypeSelected(chip.code) },
-                label = { Text(text = stringResource(chip.stringKey), fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12) },
+                label = { Text(text = stringResource(chip.stringKey), style = JyotishTypeScale.Meta) },
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = ChartDetailColors.AccentGold.copy(alpha = 0.2f),
                     selectedLabelColor = ChartDetailColors.AccentGold,
@@ -349,13 +345,10 @@ private fun MainChartCard(
     onChartClick: (String, DivisionalChartData?) -> Unit
 ) {
     val language = LocalLanguage.current
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onChartClick(chartInfo.first, currentChartData) },
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+    KitCard(
+        onClick = { onChartClick(chartInfo.first, currentChartData) },
+        modifier = Modifier.fillMaxWidth(),
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -366,13 +359,13 @@ private fun MainChartCard(
                 Column {
                     Text(
                         text = chartInfo.first,
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = JyotishTypeScale.CardTitle,
                         color = ChartDetailColors.TextPrimary
                     )
                     if (chartInfo.second.isNotEmpty()) {
                         Text(
                             text = chartInfo.second,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.Meta,
                             color = ChartDetailColors.TextMuted
                         )
                     }
@@ -391,8 +384,7 @@ private fun MainChartCard(
                     ) {
                         Text(
                             text = chartInfo.third,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
+                            style = JyotishTypeScale.StatusLabel,
                             color = ChartDetailColors.TextPrimary,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                             maxLines = 1,
@@ -440,7 +432,7 @@ private fun MainChartCard(
 
             Text(
                 text = stringResource(StringKeyAnalysis.CHART_TAP_FULLSCREEN),
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                style = JyotishTypeScale.Meta,
                 color = ChartDetailColors.TextMuted,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
@@ -453,10 +445,11 @@ private fun MainChartCard(
 
 @Composable
 private fun ChartLegend() {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        color = ChartDetailColors.ChartBackground
+        background = ChartDetailColors.ChartBackground,
+        border = ChartDetailColors.BorderColor,
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -495,13 +488,12 @@ private fun TextLegendItem(
     ) {
         Text(
             text = symbol,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-            fontWeight = FontWeight.Bold,
+            style = JyotishTypeScale.StatusLabel,
             color = color
         )
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+            style = JyotishTypeScale.Meta,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -540,11 +532,9 @@ private fun BirthDetailsCard(
             ?: "${String.format(Locale.US, "%.3f", birthData.latitude)} / ${String.format(Locale.US, "%.3f", birthData.longitude)}"
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -564,7 +554,7 @@ private fun BirthDetailsCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(StringKeyAnalysis.CHART_BIRTH_DETAILS),
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = JyotishTypeScale.CardTitle,
                         color = ChartDetailColors.TextPrimary
                     )
                 }
@@ -645,17 +635,13 @@ private fun BirthDataItem(
         Column {
             Text(
                 text = label,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S11,
-                color = ChartDetailColors.TextMuted,
-                lineHeight = 12.sp,
-                fontFamily = com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+                style = JyotishTypeScale.Meta,
+                color = ChartDetailColors.TextMuted
             )
             Text(
                 text = value,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                fontWeight = FontWeight.Medium,
-                color = ChartDetailColors.TextPrimary,
-                lineHeight = 14.sp
+                style = JyotishTypeScale.Meta,
+                color = ChartDetailColors.TextPrimary
             )
         }
     }
@@ -701,7 +687,7 @@ private fun ArrowLegendItem(
         }
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+            style = JyotishTypeScale.Meta,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -743,7 +729,7 @@ private fun ShapeLegendItem(
         }
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+            style = JyotishTypeScale.Meta,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -762,11 +748,9 @@ private fun ChartDetailsCard(
         currentChartData?.planetPositions ?: emptyList()
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -782,13 +766,13 @@ private fun ChartDetailsCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = stringResource(StringKeyAnalysis.CHART_PLANETARY_POSITIONS),
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = JyotishTypeScale.CardTitle,
                     color = ChartDetailColors.TextPrimary
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
                     text = stringResource(StringKeyAnalysis.CHART_TAP_FOR_DETAILS),
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                    style = JyotishTypeScale.Meta,
                     color = ChartDetailColors.TextMuted
                 )
             }
@@ -817,12 +801,13 @@ private fun AscendantRow(chart: VedicChart) {
     val ascSign = ZodiacSign.fromLongitude(chart.ascendant)
     val ascDegree = chart.ascendant % 30.0
 
-    Surface(
+    KitCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        color = ChartDetailColors.AccentGold.copy(alpha = 0.1f)
+        background = ChartDetailColors.AccentGold.copy(alpha = 0.1f),
+        border = ChartDetailColors.AccentGold.copy(alpha = 0.30f),
+        padding = 0.dp
     ) {
         Row(
             modifier = Modifier
@@ -834,21 +819,19 @@ private fun AscendantRow(chart: VedicChart) {
             Text(
                 modifier = Modifier.weight(1f, fill = false),
                 text = stringResource(StringKeyAnalysis.CHART_ASCENDANT_LAGNA),
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                fontWeight = FontWeight.Medium,
-                color = ChartDetailColors.AccentGold,
-                fontFamily = com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+                style = JyotishTypeScale.Meta,
+                color = ChartDetailColors.AccentGold
             )
             Row {
                 Text(
                     text = ascSign.getLocalizedName(language),
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                    style = JyotishTypeScale.Meta,
                     color = ChartDetailColors.AccentTeal
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "${ascDegree.toInt()}\u00B0",
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                    style = JyotishTypeScale.Meta,
                     color = ChartDetailColors.TextSecondary
                 )
             }
@@ -876,7 +859,7 @@ private fun ClickablePlanetPositionRow(
         ) {
             Text(
                 text = position.planet.getLocalizedName(language).uppercase(),
-                style = MaterialTheme.typography.labelMedium,
+                style = JyotishTypeScale.Eyebrow,
                 color = ChartDetailColors.TextMuted,
                 modifier = Modifier.weight(1f)
             )
@@ -891,8 +874,7 @@ private fun ClickablePlanetPositionRow(
                 ) {
                     Text(
                         text = "R",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
+                        style = JyotishTypeScale.StatusLabel,
                         color = ChartDetailColors.WarningColor,
                         modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
                         maxLines = 1,
@@ -910,12 +892,12 @@ private fun ClickablePlanetPositionRow(
         Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = "${position.sign.getLocalizedName(language).uppercase()}, ${ChartDetailUtils.formatDegree(position.longitude)}",
-            style = MaterialTheme.typography.labelMedium,
+            style = JyotishTypeScale.Eyebrow,
             color = ChartDetailColors.TextPrimary
         )
         Text(
             text = "HOUSE ${position.house}",
-            style = MaterialTheme.typography.labelMedium,
+            style = JyotishTypeScale.Eyebrow,
             color = ChartDetailColors.TextMuted
         )
         Spacer(modifier = Modifier.height(10.dp))
@@ -938,11 +920,9 @@ private fun HouseCuspsCard(
         label = "rotation"
     )
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -962,7 +942,7 @@ private fun HouseCuspsCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(StringKeyAnalysis.CHART_HOUSE_CUSPS),
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = JyotishTypeScale.CardTitle,
                         color = ChartDetailColors.TextPrimary
                     )
                 }
@@ -1032,19 +1012,18 @@ private fun HouseCuspItem(
             Text(
                 modifier = Modifier.weight(1f, fill = false),
                 text = "H$houseNumber",
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.StatusLabel,
                 color = ChartDetailColors.AccentGold
             )
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = sign.abbreviation,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.Meta,
                     color = ChartDetailColors.AccentTeal
                 )
                 Text(
                     text = "${degreeInSign.toInt()}\u00B0",
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                    style = JyotishTypeScale.Meta,
                     color = ChartDetailColors.TextMuted
                 )
             }
@@ -1063,11 +1042,9 @@ private fun AstronomicalDataCard(
         label = "rotation"
     )
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -1087,7 +1064,7 @@ private fun AstronomicalDataCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(StringKeyAnalysis.CHART_ASTRONOMICAL_DATA),
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = JyotishTypeScale.CardTitle,
                         color = ChartDetailColors.TextPrimary
                     )
                 }
@@ -1127,13 +1104,12 @@ private fun InfoRow(label: String, value: String) {
         Text(
             modifier = Modifier.weight(1f, fill = false),
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-            color = ChartDetailColors.TextMuted,
-            fontFamily = com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+            style = JyotishTypeScale.Meta,
+            color = ChartDetailColors.TextMuted
         )
         Text(
             text = value,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+            style = JyotishTypeScale.Meta,
             color = ChartDetailColors.TextPrimary
         )
     }

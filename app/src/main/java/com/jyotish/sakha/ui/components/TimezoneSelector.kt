@@ -36,7 +36,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -54,7 +53,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -77,6 +75,9 @@ import com.jyotish.sakha.ui.theme.LocalAppThemeColors
 import com.jyotish.sakha.ui.theme.AppThemeColors
 import com.jyotish.sakha.ui.components.common.JyotishCard
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
+import com.jyotish.sakha.ui.components.common.KitCard
 
 /**
  * Production-grade Searchable Timezone Selector Dialog
@@ -230,14 +231,14 @@ fun TimezonePickerDialog(
             dismissOnClickOutside = true
         )
     ) {
-        Surface(
+        KitCard(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .heightIn(max = 600.dp)
                 .imePadding(),
-            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-            color = colors.CardBackground,
-            border = BorderStroke(JyotishTokens.BorderWidth, colors.BorderColor)
+            background = colors.CardBackground,
+            border = colors.BorderColor,
+            padding = 0.dp
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth()
@@ -279,7 +280,7 @@ fun TimezonePickerDialog(
                         } else {
                                     stringResource(StringKeyUIExtra.TIMEZONES_COUNT_FMT, filteredTimezones.size)
                         },
-                        style = MaterialTheme.typography.bodySmall,
+                        style = JyotishTypeScale.BodyCompact,
                         color = colors.TextSecondary
                     )
 
@@ -289,7 +290,7 @@ fun TimezonePickerDialog(
                         ) {
                             Text(
                                 text = stringResource(StringKey.LOCATION_CLEAR),
-                                style = MaterialTheme.typography.bodySmall,
+                                style = JyotishTypeScale.BodyCompact,
                                 color = colors.AccentPrimary
                             )
                         }
@@ -309,8 +310,7 @@ fun TimezonePickerDialog(
                         item {
                             Text(
                                 text = stringResource(StringKeyUICommon.COMMON_TIMEZONES),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
+                                style = JyotishTypeScale.StatusLabel,
                                 color = colors.AccentPrimary,
                                 modifier = Modifier.padding(
                                     horizontal = JyotishTokens.SectionHorizontalPadding,
@@ -342,8 +342,7 @@ fun TimezonePickerDialog(
                             if (nextTimezone != null && !nextTimezone.isCommon) {
                                 Text(
                                     text = stringResource(StringKeyUICommon.ALL_TIMEZONES),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.SemiBold,
+                                    style = JyotishTypeScale.StatusLabel,
                                     color = colors.AccentPrimary,
                                     modifier = Modifier.padding(
                                         horizontal = JyotishTokens.SectionHorizontalPadding,
@@ -377,7 +376,7 @@ fun TimezonePickerDialog(
                                     Spacer(modifier = Modifier.height(16.dp))
                                     Text(
                                         text = stringResource(StringKeyUICommon.NO_TIMEZONES_FOUND),
-                                        style = MaterialTheme.typography.bodyMedium,
+                                        style = JyotishTypeScale.Body,
                                         color = colors.TextSecondary
                                     )
                                 }
@@ -414,8 +413,7 @@ private fun TimezoneDialogHeader(
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = stringResource(StringKeyUICommon.SELECT_TIMEZONE),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 color = colors.TextPrimary
             )
         }
@@ -470,9 +468,8 @@ private fun TimezoneSearchField(
             modifier = Modifier
                 .weight(1f)
                 .focusRequester(focusRequester),
-            textStyle = TextStyle(
-                color = colors.TextPrimary,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16
+            textStyle = JyotishTypeScale.BodyLarge.copy(
+                color = colors.TextPrimary
             ),
             singleLine = true,
             cursorBrush = SolidColor(colors.AccentPrimary),
@@ -483,7 +480,7 @@ private fun TimezoneSearchField(
                     if (query.isEmpty()) {
                         Text(
                             text = stringResource(StringKeyUICommon.SEARCH_TIMEZONE),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = JyotishTypeScale.Body,
                             color = colors.TextSecondary
                         )
                     }
@@ -546,8 +543,7 @@ private fun TimezoneItem(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = timezone.city,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                    style = if (isSelected) JyotishTypeScale.Body.emphasized() else JyotishTypeScale.Body,
                     color = if (isSelected) colors.AccentPrimary else colors.TextPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -557,7 +553,7 @@ private fun TimezoneItem(
                 ) {
                     Text(
                         text = timezone.region,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = JyotishTypeScale.BodyCompact,
                         color = colors.TextSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -565,14 +561,13 @@ private fun TimezoneItem(
                     if (timezone.region.isNotEmpty()) {
                         Text(
                                 text = stringResource(StringKeyUIExtra.BULLET_SPACE),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = JyotishTypeScale.BodyCompact,
                             color = colors.TextSecondary
                         )
                     }
                     Text(
                         text = timezone.utcOffset,
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Medium,
+                        style = JyotishTypeScale.Meta,
                         color = colors.TextSecondary
                     )
                 }
@@ -584,8 +579,7 @@ private fun TimezoneItem(
                 // Current time in this timezone
                 Text(
                     text = timezone.currentTime,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Medium,
+                    style = JyotishTypeScale.Meta,
                     color = colors.AccentPrimary
                 )
 
@@ -667,13 +661,12 @@ fun TimezoneSelector(
                 Column {
                     Text(
                         text = stringResource(StringKey.INPUT_TIMEZONE),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = JyotishTypeScale.ChipLabel,
                         color = colors.TextSecondary
                     )
                     Text(
                         text = timezoneInfo,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
+                        style = JyotishTypeScale.DataValue,
                         color = if (enabled) colors.TextPrimary else colors.TextSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis

@@ -131,14 +131,14 @@ fun ConversationsScreen(
             title = {
                 Text(
                     text = "Delete conversation",
-                    style = MaterialTheme.typography.headlineSmall
+                    style = JyotishTypeScale.CardTitle
                 )
             },
             text = {
                 Text(
                     text = "This removes the conversation and everything in it. " +
                         "It cannot be undone.",
-                    style = MaterialTheme.typography.bodyMedium
+                    style = JyotishTypeScale.Body
                 )
             },
             confirmButton = {
@@ -194,7 +194,7 @@ private fun ConversationCard(
                 Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXS))
                 Text(
                     text = formatTimestamp(conversation.updatedAt),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextMuted
                 )
             }

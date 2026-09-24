@@ -48,7 +48,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -65,7 +64,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -88,15 +86,14 @@ import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.jyotish.sakha.ui.theme.JyotishMotion
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.components.common.KitCard
 
 /**
  * Dasha Sandhi Screen - Displays planetary period transition analysis
@@ -303,12 +300,10 @@ private fun OverviewSection(analysis: DashaSandhiAnalyzer.CompleteSandhiAnalysis
 @Composable
 private fun VolatilityScoreCard(score: Int) {
     val scoreColor = getVolatilityColor(score)
-    Surface(
+    KitCard(
         modifier = Modifier
             .fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -318,10 +313,8 @@ private fun VolatilityScoreCard(score: Int) {
         ) {
             Text(
                 text = stringResource(StringKeyDosha.SANDHI_VOLATILITY),
-                fontSize = JyotishFontSizes.S14,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary,
-                fontFamily = SpaceGroteskFamily
+                style = JyotishTypeScale.RowTitle,
+                color = AppTheme.TextPrimary
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -333,7 +326,7 @@ private fun VolatilityScoreCard(score: Int) {
             ) {
                 val progress by animateFloatAsState(
                     targetValue = score / 100f,
-                    animationSpec = tween(1000),
+                    animationSpec = JyotishMotion.data(),
                     label = "volatilityProgress"
                 )
                 CircularProgressIndicator(
@@ -349,16 +342,13 @@ private fun VolatilityScoreCard(score: Int) {
                     val scoreText = if (language == Language.NEPALI) com.jyotish.sakha.core.common.BikramSambatConverter.toNepaliNumerals(score) else score.toString()
                     Text(
                         text = scoreText + stringResource(StringKeyUIExtra.PERCENT),
-                        fontSize = JyotishFontSizes.S28,
-                        fontWeight = FontWeight.Bold,
-                        color = getVolatilityColor(score),
-                        fontFamily = CinzelDecorativeFamily
+                        style = JyotishTypeScale.PageTitle,
+                        color = getVolatilityColor(score)
                     )
                     Text(
                         text = getVolatilityLabel(score),
-                        fontSize = JyotishFontSizes.S13,
-                        color = AppTheme.TextMuted,
-                        fontFamily = PoppinsFontFamily
+                        style = JyotishTypeScale.BodyCompact,
+                        color = AppTheme.TextMuted
                     )
                 }
             }
@@ -367,11 +357,9 @@ private fun VolatilityScoreCard(score: Int) {
 
             Text(
                 text = stringResource(StringKeyDosha.SANDHI_VOLATILITY_DESC),
-                fontSize = JyotishFontSizes.S13,
+                style = JyotishTypeScale.BodyCompact,
                 color = AppTheme.TextMuted,
-                textAlign = TextAlign.Center,
-                fontFamily = PoppinsFontFamily,
-                lineHeight = 20.sp
+                textAlign = TextAlign.Center
             )
         }
     }
@@ -414,11 +402,9 @@ private fun StatCard(
     color: Color,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    KitCard(
         modifier = modifier,
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -428,17 +414,14 @@ private fun StatCard(
         ) {
             Text(
                 text = value,
-                fontSize = JyotishFontSizes.S20,
-                fontWeight = FontWeight.Bold,
-                color = color,
-                fontFamily = SpaceGroteskFamily
+                style = JyotishTypeScale.SectionTitle,
+                color = color
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = title,
-                fontSize = JyotishFontSizes.S13,
-                color = AppTheme.TextMuted,
-                fontFamily = PoppinsFontFamily
+                style = JyotishTypeScale.BodyCompact,
+                color = AppTheme.TextMuted
             )
         }
     }
@@ -446,11 +429,9 @@ private fun StatCard(
 
 @Composable
 private fun GuidanceCard(guidance: String) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Row(
             modifier = Modifier
@@ -474,18 +455,14 @@ private fun GuidanceCard(guidance: String) {
             Column {
                 Text(
                     text = stringResource(StringKeyDosha.SANDHI_GUIDANCE),
-                    fontSize = JyotishFontSizes.S14,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary,
-                    fontFamily = CinzelDecorativeFamily
+                    style = JyotishTypeScale.RowTitle,
+                    color = AppTheme.TextPrimary
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = guidance,
-                    fontSize = JyotishFontSizes.S13,
-                    color = AppTheme.TextSecondary,
-                    lineHeight = 20.sp,
-                    fontFamily = PoppinsFontFamily
+                    style = JyotishTypeScale.BodyCompact,
+                    color = AppTheme.TextSecondary
                 )
             }
         }
@@ -498,11 +475,11 @@ private fun CurrentStatusCard(sandhi: DashaSandhiAnalyzer.SandhiAnalysis) {
     val monthDayYearFormatter = sandhiMonthDayYearFormatter()
     val intensityColor = getSandhiIntensityColor(sandhi.intensity)
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = intensityColor.copy(alpha = 0.08f),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, intensityColor.copy(alpha = 0.2f))
+        background = intensityColor.copy(alpha = 0.08f),
+        border = intensityColor.copy(alpha = 0.2f),
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -521,10 +498,8 @@ private fun CurrentStatusCard(sandhi: DashaSandhiAnalyzer.SandhiAnalysis) {
                 )
                 Text(
                     text = stringResource(StringKeyDosha.SANDHI_CURRENT_ACTIVE),
-                    fontSize = JyotishFontSizes.S14,
-                    fontWeight = FontWeight.SemiBold,
-                    color = intensityColor,
-                    fontFamily = SpaceGroteskFamily
+                    style = JyotishTypeScale.RowTitle,
+                    color = intensityColor
                 )
             }
 
@@ -532,10 +507,8 @@ private fun CurrentStatusCard(sandhi: DashaSandhiAnalyzer.SandhiAnalysis) {
 
             Text(
                 text = sandhi.sandhi.fromPlanet.getLocalizedName(language) + stringResource(StringKeyUIExtra.ARROW) + sandhi.sandhi.toPlanet.getLocalizedName(language),
-                fontSize = JyotishFontSizes.S18,
-                fontWeight = FontWeight.Medium,
-                color = AppTheme.TextPrimary,
-                fontFamily = CinzelDecorativeFamily
+                style = JyotishTypeScale.SectionTitle,
+                color = AppTheme.TextPrimary
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -547,15 +520,13 @@ private fun CurrentStatusCard(sandhi: DashaSandhiAnalyzer.SandhiAnalysis) {
                 Text(
                     modifier = Modifier.weight(1f, fill = false),
                     text = "${stringResource(StringKeyDosha.SANDHI_INTENSITY)} ${sandhi.intensity.displayName}",
-                    fontSize = JyotishFontSizes.S12,
-                    color = AppTheme.TextSecondary,
-                    fontFamily = PoppinsFontFamily
+                    style = JyotishTypeScale.BodyCompact,
+                    color = AppTheme.TextSecondary
                 )
                 Text(
                     text = "${stringResource(StringKeyDosha.SANDHI_ENDS)} ${sandhi.sandhi.sandhiEndDate.format(monthDayYearFormatter)}",
-                    fontSize = JyotishFontSizes.S12,
-                    color = AppTheme.TextSecondary,
-                    fontFamily = PoppinsFontFamily
+                    style = JyotishTypeScale.BodyCompact,
+                    color = AppTheme.TextSecondary
                 )
             }
         }
@@ -598,14 +569,13 @@ private fun CurrentSandhiSection(analysis: DashaSandhiAnalyzer.CompleteSandhiAna
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = stringResource(StringKeyDosha.SANDHI_NO_ACTIVE),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = stringResource(StringKeyDosha.SANDHI_NO_ACTIVE_DESC),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = JyotishTypeScale.Body,
                         color = AppTheme.TextMuted,
                         textAlign = TextAlign.Center
                     )
@@ -626,13 +596,11 @@ private fun SandhiDetailCard(
     var expanded by remember { mutableStateOf(isExpanded) }
     val intensityColor = getSandhiIntensityColor(sandhi.intensity)
 
-    Surface(
+    KitCard(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             // Header
@@ -657,18 +625,15 @@ private fun SandhiDetailCard(
                     Column {
                         Text(
                             text = sandhi.sandhi.fromPlanet.getLocalizedName(language) + stringResource(StringKeyUIExtra.ARROW) + sandhi.sandhi.toPlanet.getLocalizedName(language),
-                            fontSize = JyotishFontSizes.S15,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.RowTitle,
                             color = AppTheme.TextPrimary,
-                            fontFamily = CinzelDecorativeFamily,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = sandhi.transitionType.name.replace("_", " "),
-                            fontSize = JyotishFontSizes.S12,
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.TextMuted,
-                            fontFamily = PoppinsFontFamily,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -684,11 +649,9 @@ private fun SandhiDetailCard(
                     ) {
                         Text(
                             text = sandhi.intensity.displayName,
-                            fontSize = JyotishFontSizes.S12,
-                            fontWeight = FontWeight.Bold,
+                            style = JyotishTypeScale.StatusLabel,
                             color = intensityColor,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            fontFamily = SpaceGroteskFamily,
                             maxLines = 1,
                             softWrap = false
                         )
@@ -709,15 +672,13 @@ private fun SandhiDetailCard(
             ) {
                 Text(
                     text = "${stringResource(StringKeyDosha.UI_START)} ${sandhi.sandhi.sandhiStartDate.format(monthDayYearFormatter)}",
-                    fontSize = JyotishFontSizes.S13,
-                    color = AppTheme.TextSecondary,
-                    fontFamily = SpaceGroteskFamily
+                    style = JyotishTypeScale.Meta,
+                    color = AppTheme.TextSecondary
                 )
                 Text(
                     text = "${stringResource(StringKeyDosha.UI_END)} ${sandhi.sandhi.sandhiEndDate.format(monthDayYearFormatter)}",
-                    fontSize = JyotishFontSizes.S13,
-                    color = AppTheme.TextSecondary,
-                    fontFamily = SpaceGroteskFamily
+                    style = JyotishTypeScale.Meta,
+                    color = AppTheme.TextSecondary
                 )
             }
 
@@ -734,10 +695,8 @@ private fun SandhiDetailCard(
                     // Predictions
                     Text(
                         text = stringResource(StringKeyDosha.SANDHI_PREDICTIONS),
-                        fontSize = JyotishFontSizes.S14,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.TextPrimary,
-                        fontFamily = CinzelDecorativeFamily
+                        style = JyotishTypeScale.RowTitle,
+                        color = AppTheme.TextPrimary
                     )
                     Spacer(modifier = Modifier.height(8.dp))
 
@@ -751,10 +710,8 @@ private fun SandhiDetailCard(
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             text = stringResource(StringKeyDosha.SANDHI_IMPACTS),
-                            fontSize = JyotishFontSizes.S14,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary,
-                            fontFamily = CinzelDecorativeFamily
+                            style = JyotishTypeScale.RowTitle,
+                            color = AppTheme.TextPrimary
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         FlowRow(
@@ -772,10 +729,8 @@ private fun SandhiDetailCard(
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             text = stringResource(StringKeyDosha.SANDHI_REMEDIES),
-                            fontSize = JyotishFontSizes.S14,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AppTheme.TextPrimary,
-                            fontFamily = CinzelDecorativeFamily
+                            style = JyotishTypeScale.RowTitle,
+                            color = AppTheme.TextPrimary
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         sandhi.remedies.take(3).forEach { remedy ->
@@ -800,25 +755,20 @@ private fun KeyDateItem(keyDate: DashaSandhiAnalyzer.KeyDatePrediction) {
     ) {
         Text(
             text = keyDate.date.format(monthDayFormatter),
-            fontSize = JyotishFontSizes.S12,
-            fontWeight = FontWeight.Medium,
+            style = JyotishTypeScale.Meta,
             color = AppTheme.AccentPrimary,
-            modifier = Modifier.width(50.dp),
-            fontFamily = SpaceGroteskFamily
+            modifier = Modifier.width(50.dp)
         )
         Column {
             Text(
                 text = keyDate.event,
-                fontSize = JyotishFontSizes.S13,
-                fontWeight = FontWeight.Medium,
-                color = AppTheme.TextPrimary,
-                fontFamily = PoppinsFontFamily
+                style = JyotishTypeScale.Meta,
+                color = AppTheme.TextPrimary
             )
             Text(
                 text = keyDate.significance,
-                fontSize = JyotishFontSizes.S13,
-                color = AppTheme.TextMuted,
-                fontFamily = PoppinsFontFamily
+                style = JyotishTypeScale.BodyCompact,
+                color = AppTheme.TextMuted
             )
         }
     }
@@ -844,10 +794,8 @@ private fun LifeAreaChip(impact: DashaSandhiAnalyzer.LifeAreaImpact) {
             )
             Text(
                 text = impact.area,
-                fontSize = JyotishFontSizes.S11,
-                fontWeight = FontWeight.Medium,
-                color = AppTheme.TextPrimary,
-                fontFamily = PoppinsFontFamily
+                style = JyotishTypeScale.Meta,
+                color = AppTheme.TextPrimary
             )
         }
     }
@@ -867,18 +815,15 @@ private fun RemedyItem(remedy: DashaSandhiAnalyzer.SandhiRemedy) {
             ) {
                 Text(
                     text = remedy.type.name.replace("_", " "),
-                    fontSize = JyotishFontSizes.S13,
-                    fontWeight = FontWeight.Bold,
-                    color = AppTheme.AccentPrimary,
-                    fontFamily = SpaceGroteskFamily
+                    style = JyotishTypeScale.StatusLabel,
+                    color = AppTheme.AccentPrimary
                 )
             }
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = remedy.description,
-                fontSize = JyotishFontSizes.S12,
-                color = AppTheme.TextSecondary,
-                fontFamily = PoppinsFontFamily
+                style = JyotishTypeScale.BodyCompact,
+                color = AppTheme.TextSecondary
             )
         }
     }
@@ -894,11 +839,9 @@ private fun UpcomingSandhiSection(analysis: DashaSandhiAnalyzer.CompleteSandhiAn
         verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceMD)
     ) {
         if (analysis.upcomingSandhis.isEmpty()) {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.CardBackground,
-                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-                border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+                padding = 0.dp
             ) {
                 Column(
                     modifier = Modifier
@@ -908,10 +851,9 @@ private fun UpcomingSandhiSection(analysis: DashaSandhiAnalyzer.CompleteSandhiAn
                 ) {
                     Text(
                         text = stringResource(StringKeyDosha.SANDHI_NO_UPCOMING),
-                        fontSize = JyotishFontSizes.S14,
+                        style = JyotishTypeScale.Body,
                         color = AppTheme.TextMuted,
-                        textAlign = TextAlign.Center,
-                        fontFamily = PoppinsFontFamily
+                        textAlign = TextAlign.Center
                     )
                 }
             }
@@ -933,11 +875,9 @@ private fun CalendarSection(analysis: DashaSandhiAnalyzer.CompleteSandhiAnalysis
         verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceMD)
     ) {
         if (analysis.sandhiCalendar.isEmpty()) {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.CardBackground,
-                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-                border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+                padding = 0.dp
             ) {
                 Column(
                     modifier = Modifier
@@ -954,10 +894,9 @@ private fun CalendarSection(analysis: DashaSandhiAnalyzer.CompleteSandhiAnalysis
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = stringResource(StringKeyDosha.SANDHI_NO_CALENDAR),
-                        fontSize = JyotishFontSizes.S14,
+                        style = JyotishTypeScale.Body,
                         color = AppTheme.TextMuted,
-                        textAlign = TextAlign.Center,
-                        fontFamily = PoppinsFontFamily
+                        textAlign = TextAlign.Center
                     )
                 }
             }
@@ -970,11 +909,9 @@ private fun CalendarSection(analysis: DashaSandhiAnalyzer.CompleteSandhiAnalysis
             groupedByMonth.forEach { (month, entries) ->
                 Text(
                     text = month,
-                    fontSize = JyotishFontSizes.S14,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary,
-                    modifier = Modifier.padding(vertical = 8.dp),
-                    fontFamily = SpaceGroteskFamily
+                    modifier = Modifier.padding(vertical = 8.dp)
                 )
 
                 entries.forEach { entry ->
@@ -991,11 +928,11 @@ private fun CalendarEntryCard(entry: DashaSandhiAnalyzer.SandhiCalendarEntry) {
     val weekdayFormatter = sandhiWeekdayFormatter()
     val intensityColor = getSandhiIntensityColor(entry.intensity)
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = intensityColor.copy(alpha = 0.08f),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, intensityColor.copy(alpha = 0.2f))
+        background = intensityColor.copy(alpha = 0.08f),
+        border = intensityColor.copy(alpha = 0.2f),
+        padding = 0.dp
     ) {
         Row(
             modifier = Modifier
@@ -1017,16 +954,13 @@ private fun CalendarEntryCard(entry: DashaSandhiAnalyzer.SandhiCalendarEntry) {
                     val dayStr = entry.date.format(dayFormatter)
                     Text(
                         text = if (language == Language.NEPALI) com.jyotish.sakha.core.common.BikramSambatConverter.toNepaliNumerals(dayStr.toInt()) else dayStr,
-                        fontSize = JyotishFontSizes.S16,
-                        fontWeight = FontWeight.Bold,
-                        color = AppTheme.TextPrimary,
-                        fontFamily = SpaceGroteskFamily
+                        style = JyotishTypeScale.RowTitle,
+                        color = AppTheme.TextPrimary
                     )
                     Text(
                         text = entry.date.format(weekdayFormatter),
-                        fontSize = JyotishFontSizes.S13,
-                        color = AppTheme.TextMuted,
-                        fontFamily = PoppinsFontFamily
+                        style = JyotishTypeScale.BodyCompact,
+                        color = AppTheme.TextMuted
                     )
                 }
             }
@@ -1035,18 +969,15 @@ private fun CalendarEntryCard(entry: DashaSandhiAnalyzer.SandhiCalendarEntry) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = entry.sandhiType,
-                    fontSize = JyotishFontSizes.S14,
-                    fontWeight = FontWeight.Medium,
-                    color = AppTheme.TextPrimary,
-                    fontFamily = PoppinsFontFamily
+                    style = JyotishTypeScale.DataValue,
+                    color = AppTheme.TextPrimary
                 )
                 Text(
                     text = entry.fromPlanet.displayName + stringResource(StringKeyUIExtra.ARROW) + entry.toPlanet.displayName,
-                    fontSize = JyotishFontSizes.S12,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextSecondary,
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    fontFamily = PoppinsFontFamily
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
@@ -1057,11 +988,9 @@ private fun CalendarEntryCard(entry: DashaSandhiAnalyzer.SandhiCalendarEntry) {
             ) {
                 Text(
                     text = entry.intensity.displayName,
-                    fontSize = JyotishFontSizes.S12,
-                    fontWeight = FontWeight.Bold,
+                    style = JyotishTypeScale.StatusLabel,
                     color = intensityColor,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    fontFamily = SpaceGroteskFamily,
                     maxLines = 1,
                     softWrap = false
                 )
@@ -1106,16 +1035,15 @@ private fun InfoDialog(
         title = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Ellipsis
             )
         },
         text = {
             Text(
                 text = content,
-                style = MaterialTheme.typography.bodyMedium,
+                style = JyotishTypeScale.Body,
                 color = AppTheme.TextSecondary,
                 lineHeight = 22.sp
             )

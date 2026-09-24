@@ -43,7 +43,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
@@ -82,8 +81,6 @@ import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -91,6 +88,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.delay
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * Panchanga — the five limbs of the Hindu calendar, hand-redesigned.
@@ -246,10 +244,7 @@ private fun PanchangaInfoDialog(onDismiss: () -> Unit) {
             // the Nepali heading. A dialog has all the vertical room it needs.
             Text(
                 text = stringResource(StringKeyDosha.PANCHANGA_ABOUT_TITLE),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S24,
-                lineHeight = JyotishFontSizes.S30,
+                style = JyotishTypeScale.DisplayTitle,
                 color = AppTheme.TextPrimary
             )
         },
@@ -264,9 +259,7 @@ private fun PanchangaInfoDialog(onDismiss: () -> Unit) {
             TextButton(onClick = onDismiss) {
                 Text(
                     text = stringResource(StringKey.BTN_BACK),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S14,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.AccentPrimary
                 )
             }
@@ -475,9 +468,7 @@ private fun LimbCard(facts: LimbFacts) {
             if (facts.remaining.isNotEmpty()) {
                 Text(
                     text = facts.remaining,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = JyotishFontSizes.S13,
+                    style = JyotishTypeScale.Meta,
                     color = facts.tone,
                     textAlign = TextAlign.End
                 )
@@ -657,9 +648,7 @@ private fun DayHeroCard(
                 )
                 Text(
                     text = percentOf(illumination),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S14,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.AccentGold,
                     textAlign = TextAlign.End
                 )

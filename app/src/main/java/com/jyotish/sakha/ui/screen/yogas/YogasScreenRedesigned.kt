@@ -81,11 +81,9 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.getLocalizedName
@@ -98,9 +96,11 @@ import com.jyotish.sakha.ephemeris.yoga.YogaCategory
 import com.jyotish.sakha.ephemeris.yoga.YogaStrength
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailColors
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.JyotishMotion
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
+import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.theme.JyotishTokens
 
 /**
  * Redesigned Yogas Screen
@@ -234,7 +234,7 @@ private fun YogasTopBar(
 ) {
     Surface(
         color = AppTheme.ScreenBackground,
-        shadowElevation = 2.dp
+        shadowElevation = JyotishTokens.SurfaceElevation
     ) {
         JyotishPageHeader(
                 title = stringResource(StringKey.FEATURE_YOGAS),
@@ -250,12 +250,10 @@ private fun YogasSummaryCard(
 ) {
     val language = LocalLanguage.current
 
-    Surface(
+    KitCard(
         modifier = Modifier
             .fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             // Header
@@ -288,17 +286,13 @@ private fun YogasSummaryCard(
                 Column {
                     Text(
                         text = stringResource(StringKey.YOGA_ANALYSIS_SUMMARY),
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S17,
-                        fontWeight = FontWeight.Bold,
-                        fontFamily = CinzelDecorativeFamily,
-                        color = AppTheme.TextPrimary,
-                        letterSpacing = (-0.3).sp
+                        style = JyotishTypeScale.RowTitle,
+                        color = AppTheme.TextPrimary
                     )
                     Text(
                         text = stringResource(StringKey.YOGA_SUBTITLE),
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                        color = AppTheme.TextMuted,
-                        fontWeight = FontWeight.Medium
+                        style = JyotishTypeScale.Meta,
+                        color = AppTheme.TextMuted
                     )
                 }
             }
@@ -331,10 +325,11 @@ private fun YogasSummaryCard(
             Spacer(modifier = Modifier.height(16.dp))
 
             // Overall strength bar
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-                color = AppTheme.CardBackgroundElevated
+                background = AppTheme.CardBackgroundElevated,
+                border = AppTheme.BorderColor,
+                padding = 0.dp
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Row(
@@ -345,14 +340,12 @@ private fun YogasSummaryCard(
                         Text(
                             modifier = Modifier.weight(1f, fill = false),
                             text = stringResource(StringKey.YOGA_OVERALL_STRENGTH),
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                            fontWeight = FontWeight.Medium,
+                            style = JyotishTypeScale.Meta,
                             color = AppTheme.TextMuted
                         )
                         Text(
                             text = "${analysis.overallYogaStrength.toInt()}%",
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                            fontWeight = FontWeight.Bold,
+                            style = JyotishTypeScale.RowTitle,
                             color = getStrengthColor(analysis.overallYogaStrength)
                         )
                     }
@@ -380,7 +373,7 @@ private fun YogasSummaryCard(
                 Text(
                     modifier = Modifier.weight(1f, fill = false),
                     text = stringResource(StringKey.YOGA_DOMINANT_CATEGORY),
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted
                 )
                 Surface(
@@ -389,8 +382,7 @@ private fun YogasSummaryCard(
                 ) {
                     Text(
                         text = analysis.dominantYogaCategory.getLocalizedName(language),
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.StatusLabel,
                         color = getCategoryColor(analysis.dominantYogaCategory),
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                         maxLines = 1,
@@ -420,16 +412,13 @@ private fun YogaStatItem(
         ) {
             Text(
                 text = value,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S21,
-                fontWeight = FontWeight.Bold,
-                fontFamily = SpaceGroteskFamily,
+                style = JyotishTypeScale.SectionTitle,
                 color = color
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = label,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                fontWeight = FontWeight.Medium,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted
             )
         }
@@ -448,8 +437,7 @@ private fun YogaCategoryFilter(
     Column {
         Text(
             text = stringResource(StringKey.YOGA_FILTER_BY_CATEGORY),
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-            fontWeight = FontWeight.SemiBold,
+            style = JyotishTypeScale.RowTitle,
             color = AppTheme.TextSecondary,
             modifier = Modifier.padding(bottom = 10.dp)
         )
@@ -462,7 +450,7 @@ private fun YogaCategoryFilter(
                 val isSelected = selectedCategory == null
                 val chipColor by animateColorAsState(
                     targetValue = if (isSelected) AppTheme.AccentPrimary else Color.Transparent,
-                    animationSpec = tween(200),
+                    animationSpec = JyotishMotion.colorSpec,
                     label = "allChipColor"
                 )
 
@@ -476,8 +464,7 @@ private fun YogaCategoryFilter(
                 ) {
                     Text(
                         text = String.format(stringResource(com.jyotish.sakha.core.common.StringKeyAnalysis.UI_ALL_COUNT_FMT), categoryStats.values.sum()),
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                        style = if (isSelected) JyotishTypeScale.Meta.emphasized() else JyotishTypeScale.Meta,
                         color = if (isSelected) AppTheme.AccentPrimary else AppTheme.TextSecondary,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                         maxLines = 1,
@@ -502,8 +489,7 @@ private fun YogaCategoryFilter(
                 ) {
                     Text(
                         text = "${category.getLocalizedName(language)} ($count)",
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                        style = if (isSelected) JyotishTypeScale.Meta.emphasized() else JyotishTypeScale.Meta,
                         color = if (isSelected) categoryColor else AppTheme.TextSecondary,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                         maxLines = 1,
@@ -536,8 +522,7 @@ private fun CategoryHeader(
         Spacer(modifier = Modifier.width(10.dp))
         Text(
             text = category.getLocalizedName(language),
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-            fontWeight = FontWeight.SemiBold,
+            style = JyotishTypeScale.RowTitle,
             color = AppTheme.TextPrimary
         )
         Spacer(modifier = Modifier.width(8.dp))
@@ -547,9 +532,8 @@ private fun CategoryHeader(
         ) {
             Text(
                 text = "$count $yogasSuffix",
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted,
-                fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                 maxLines = 1,
                 softWrap = false
@@ -568,7 +552,7 @@ private fun YogaCard(
 ) {
     val rotation by animateFloatAsState(
         targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = tween(250),
+        animationSpec = JyotishMotion.standard(),
         label = "yogaRotation"
     )
 
@@ -576,22 +560,15 @@ private fun YogaCard(
     val categoryColor = getCategoryColor(yoga.category)
     val strengthColor = getStrengthColor(yoga.strengthPercentage)
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = ripple(color = categoryColor.copy(alpha = 0.3f))
-            ) { onToggleExpand(!isExpanded) },
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+    KitCard(
+        onClick = { onToggleExpand(!isExpanded) },
+        modifier = Modifier.fillMaxWidth(),
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
                 .padding(16.dp)
-                .animateContentSize(animationSpec = tween(250))
+                .animateContentSize(animationSpec = JyotishMotion.sizeSpec)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -628,9 +605,7 @@ private fun YogaCard(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = com.jyotish.sakha.ephemeris.yoga.YogaLocalization.getLocalizedYogaName(yoga, language),
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                                fontWeight = FontWeight.SemiBold,
-                                fontFamily = CinzelDecorativeFamily,
+                                style = JyotishTypeScale.RowTitle,
                                 color = AppTheme.TextPrimary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -647,7 +622,7 @@ private fun YogaCard(
                         }
                         Text(
                             text = yoga.sanskritName,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.Meta,
                             color = AppTheme.TextMuted
                         )
                         Spacer(modifier = Modifier.height(4.dp))
@@ -658,9 +633,7 @@ private fun YogaCard(
                             ) {
                                 Text(
                                     text = yoga.category.getLocalizedName(language),
-                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                                    fontWeight = FontWeight.Medium,
-                                    fontFamily = SpaceGroteskFamily,
+                                    style = JyotishTypeScale.Meta,
                                     color = categoryColor,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                     maxLines = 1,
@@ -674,9 +647,7 @@ private fun YogaCard(
                             ) {
                                 Text(
                                     text = "${yoga.strengthPercentage.toInt()}%",
-                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                                    fontWeight = FontWeight.Bold,
-                                    fontFamily = SpaceGroteskFamily,
+                                    style = JyotishTypeScale.StatusLabel,
                                     color = strengthColor,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                     maxLines = 1,
@@ -699,8 +670,8 @@ private fun YogaCard(
 
             AnimatedVisibility(
                 visible = isExpanded,
-                enter = expandVertically(tween(250)) + fadeIn(tween(250)),
-                exit = shrinkVertically(tween(200)) + fadeOut(tween(150))
+                enter = expandVertically(JyotishMotion.enter()) + fadeIn(JyotishMotion.effects()),
+                exit = shrinkVertically(JyotishMotion.exit()) + fadeOut(JyotishMotion.fastEffects())
             ) {
                 Column(modifier = Modifier.padding(top = 14.dp)) {
                     HorizontalDivider(color = AppTheme.DividerColor, modifier = Modifier.padding(bottom = 14.dp))
@@ -709,8 +680,7 @@ private fun YogaCard(
                     if (yoga.planets.isNotEmpty()) {
                         Text(
                             text = stringResource(StringKey.YOGA_PLANETS_INVOLVED),
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.StatusLabel,
                             color = AppTheme.TextSecondary,
                             modifier = Modifier.padding(bottom = 8.dp)
                         )
@@ -736,16 +706,14 @@ private fun YogaCard(
                                         ) {
                                             Text(
                                                 text = planet.symbol,
-                                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S10,
-                                                fontWeight = FontWeight.Bold,
+                                                style = JyotishTypeScale.StatusLabel,
                                                 color = Color.White
                                             )
                                         }
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(
                                             text = planet.getLocalizedName(language),
-                                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                                            fontWeight = FontWeight.Medium,
+                                            style = JyotishTypeScale.Meta,
                                             color = planetColor
                                         )
                                     }
@@ -763,13 +731,12 @@ private fun YogaCard(
                         ) {
                             Text(
                                 text = stringResource(StringKey.YOGA_HOUSES_LABEL),
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                style = JyotishTypeScale.Meta,
                                 color = AppTheme.TextMuted
                             )
                             Text(
                                 text = yoga.houses.joinToString(", ") { "${it}H" },
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                                fontWeight = FontWeight.SemiBold,
+                                style = JyotishTypeScale.StatusLabel,
                                 color = AppTheme.TextPrimary
                             )
                         }
@@ -796,15 +763,12 @@ private fun YogaCard(
                                 Text(
                                     modifier = Modifier.weight(1f, fill = false),
                                     text = stringResource(StringKey.YOGA_STRENGTH_LABEL),
-                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                                    fontWeight = FontWeight.Medium,
+                                    style = JyotishTypeScale.Meta,
                                     color = AppTheme.TextMuted
                                 )
                                 Text(
                                     text = yoga.strength.getLocalizedName(language),
-                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontFamily = SpaceGroteskFamily,
+                                    style = JyotishTypeScale.StatusLabel,
                                     color = strengthColor
                                 )
                             }
@@ -840,18 +804,15 @@ private fun YogaCard(
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = stringResource(StringKey.YOGA_EFFECTS),
-                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                                    fontWeight = FontWeight.SemiBold,
+                                    style = JyotishTypeScale.StatusLabel,
                                     color = categoryColor
                                 )
                             }
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = com.jyotish.sakha.ephemeris.yoga.YogaLocalization.getLocalizedYogaEffects(yoga, language),
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                                fontFamily = PoppinsFontFamily,
-                                color = AppTheme.TextPrimary,
-                                lineHeight = 19.sp
+                                style = JyotishTypeScale.BodyCompact,
+                                color = AppTheme.TextPrimary
                             )
                         }
                     }
@@ -864,12 +825,12 @@ private fun YogaCard(
                         ) {
                             Text(
                                 text = stringResource(StringKey.YOGA_ACTIVATION_LABEL),
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                style = JyotishTypeScale.Meta,
                                 color = AppTheme.TextMuted
                             )
                             Text(
                                 text = yoga.activationPeriod,
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                style = JyotishTypeScale.Meta,
                                 color = AppTheme.TextPrimary
                             )
                         }
@@ -880,8 +841,7 @@ private fun YogaCard(
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
                             text = stringResource(StringKey.YOGA_CANCELLATION_FACTORS),
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.StatusLabel,
                             color = AppTheme.WarningColor,
                             modifier = Modifier.padding(bottom = 4.dp)
                         )
@@ -892,13 +852,13 @@ private fun YogaCard(
                             ) {
                                 Text(
                                     text = "\u2022",
-                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                                    style = JyotishTypeScale.Meta,
                                     color = AppTheme.WarningColor
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = factor,
-                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                                    style = JyotishTypeScale.Meta,
                                     color = AppTheme.TextMuted
                                 )
                             }
@@ -951,16 +911,14 @@ private fun DetailedAnalysisSummary(result: Any, onViewDeepAnalysis: () -> Unit)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = stringResource(com.jyotish.sakha.core.common.StringKeyAnalysis.YOGA_DEEP_ANALYSIS),
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                    fontWeight = FontWeight.Bold,
+                    style = JyotishTypeScale.StatusLabel,
                     color = theme.TextPrimary,
                     modifier = Modifier.weight(1f)
                 )
 
                 Text(
                     text = stringResource(com.jyotish.sakha.core.common.StringKeyAnalysis.YOGA_VIEW_MORE),
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                    fontWeight = FontWeight.Bold,
+                    style = JyotishTypeScale.StatusLabel,
                     color = theme.AccentGold,
                     modifier = Modifier
                         .clickable { onViewDeepAnalysis() }
@@ -1004,9 +962,8 @@ private fun DetailedAnalysisSummary(result: Any, onViewDeepAnalysis: () -> Unit)
 
             Text(
                 text = summaryText,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                color = theme.TextSecondary,
-                lineHeight = 20.sp
+                style = JyotishTypeScale.Meta,
+                color = theme.TextSecondary
             )
         }
     }

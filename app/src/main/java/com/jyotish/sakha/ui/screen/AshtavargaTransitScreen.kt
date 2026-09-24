@@ -52,7 +52,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -104,9 +103,7 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.viewmodel.AshtavargaTransitViewModel
 import com.jyotish.sakha.ui.viewmodel.AshtavargaTransitViewModel.AshtavargaTransitUiState
 import com.jyotish.sakha.ui.viewmodel.AshtavargaTransitViewModel.PlanetTransitDetails
@@ -114,6 +111,7 @@ import com.jyotish.sakha.ui.viewmodel.AshtavargaTransitViewModel.TransitSortCrit
 import com.jyotish.sakha.ui.viewmodel.AshtavargaTransitViewModel.TransitSummary
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * Ashtavarga transit predictions.
@@ -249,19 +247,14 @@ private fun AvtNotice(
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = title,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S24,
-            lineHeight = JyotishFontSizes.S30,
+            style = JyotishTypeScale.DisplayTitle,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
         Text(
             text = message,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S15,
-            lineHeight = JyotishFontSizes.S22,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )
@@ -274,9 +267,7 @@ private fun AvtNotice(
             ) {
                 Text(
                     text = stringResource(StringKey.BTN_RETRY),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S14,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.ButtonText
                 )
             }
@@ -436,19 +427,14 @@ private fun AvtMeterRow(
         ) {
             Text(
                 text = label,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextMuted,
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(ScreenSpacing.RowGap))
             Text(
                 text = value,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S16,
-                lineHeight = JyotishFontSizes.S22,
+                style = JyotishTypeScale.RowTitle,
                 color = color,
                 textAlign = TextAlign.End
             )
@@ -728,10 +714,7 @@ private fun AvtChip(
     ) {
         Text(
             text = text,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
+            style = JyotishTypeScale.Meta,
             color = color,
             modifier = Modifier.align(Alignment.Center)
         )
@@ -815,10 +798,7 @@ private fun AvtSortPill(
     ) {
         Text(
             text = label,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
+            style = JyotishTypeScale.Meta,
             color = content,
             modifier = Modifier.align(Alignment.Center)
         )
@@ -938,11 +918,7 @@ private fun AvtExpandHint(expanded: Boolean) {
             text = stringResource(
                 if (expanded) StringKeyAshtavarga.COLLAPSE else StringKeyAshtavarga.EXPAND
             ),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S12,
-            lineHeight = JyotishFontSizes.S18,
-            letterSpacing = 1.2.sp,
+            style = JyotishTypeScale.Eyebrow,
             color = AppTheme.TextMuted
         )
         Spacer(modifier = Modifier.width(ScreenSpacing.HairGap))
@@ -1403,28 +1379,20 @@ private fun AvtSignRow(
         ) {
             Text(
                 text = name,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = JyotishFontSizes.S15,
-                lineHeight = JyotishFontSizes.S22,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextPrimary,
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(ScreenSpacing.RowGap))
             Text(
                 text = stringResource(StringKeyUIExtra.AVT_RANK, rank.localized()),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S12,
-                lineHeight = JyotishFontSizes.S18,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted
             )
             Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
             Text(
                 text = bav.localized(),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S15,
-                lineHeight = JyotishFontSizes.S22,
+                style = JyotishTypeScale.RowTitle,
                 color = color,
                 textAlign = TextAlign.End
             )

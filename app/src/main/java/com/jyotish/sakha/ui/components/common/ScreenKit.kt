@@ -2,14 +2,8 @@ package com.jyotish.sakha.ui.components.common
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,36 +20,37 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.jyotish.sakha.core.common.Language
-import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.capsTracking
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.caps
 import com.jyotish.sakha.ui.theme.displayCaps
 
 /**
- * Screen kit — the layout vocabulary the redesigned detail screens are built from.
+ * Screen kit — the layout vocabulary every detail screen is built from.
  *
- * Every piece here exists to remove one of the three failure modes the old
- * screens shared:
+ * Every piece here exists to remove one of the three failure modes the screens
+ * used to share:
  *
  *  1. **Awkward wrapping.** A title and a status badge used to share one row,
  *     so the badge was squeezed down to the width of its longest syllable and
@@ -67,6 +62,12 @@ import com.jyotish.sakha.ui.theme.displayCaps
  *     survive Nepali, which runs roughly 1.3x longer than English.
  *  3. **Missing gaps.** Spacing comes from one scale (4 / 8 / 12 / 16 / 20 / 24)
  *     applied by these containers, not ad-hoc Spacers at each call site.
+ *
+ * **Type comes from the scale, not from this file.** An earlier version set
+ * every string here with an explicit family and size, which quietly put prose
+ * in the structural face and made the detail screens the one corner of the app
+ * the type scale did not reach. Each component below now names a role —
+ * `Body`, `DataValue`, `Eyebrow` — and the scale decides what that looks like.
  */
 object ScreenSpacing {
     // Aliases, not values. The kit predates JyotishTokens and a lot of screens
@@ -95,9 +96,13 @@ fun screenContentPadding(
 )
 
 /**
- * Section label: an uppercase eyebrow with an optional count and a hairline
- * that runs to the edge. Replaces the old icon + serif-title row, which set
- * a 20dp icon against an 18sp serif and left the two optically unaligned.
+ * Section label: a tracked eyebrow with an optional count.
+ *
+ * The count used to be a bare number and the row ended in a rule that ran to
+ * the screen edge. Both are gone. The rule was the third horizontal line in
+ * every viewport — card top, card bottom, section rule — and at that density a
+ * line stops separating anything. The count is now a tonal pill, which reads
+ * as a quantity at a glance instead of as a stray digit beside a word.
  */
 @Composable
 fun SectionLabel(
@@ -106,7 +111,6 @@ fun SectionLabel(
     count: Int? = null,
     accent: Color = AppTheme.TextMuted
 ) {
-    val language = LocalLanguage.current
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -122,36 +126,28 @@ fun SectionLabel(
         Spacer(modifier = Modifier.width(10.dp))
         Text(
             text = displayCaps(title),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = if (language == Language.NEPALI) JyotishFontSizes.S13 else JyotishFontSizes.S12,
-            lineHeight = JyotishFontSizes.S18,
-            letterSpacing = capsTracking(1.6.sp),
+            style = JyotishTypeScale.Eyebrow.caps(),
             color = AppTheme.TextSecondary,
             modifier = Modifier.weight(1f, fill = false)
         )
         if (count != null) {
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = count.toString(),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = JyotishFontSizes.S12,
-                color = AppTheme.TextMuted
-            )
+            Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
+            Surface(
+                color = AppTheme.ChipBackground,
+                shape = RoundedCornerShape(JyotishTokens.PillCornerRadius)
+            ) {
+                Text(
+                    text = count.toString(),
+                    style = JyotishTypeScale.ChipLabel,
+                    color = AppTheme.TextMuted,
+                    modifier = Modifier.padding(horizontal = JyotishTokens.SpaceXS, vertical = 2.dp)
+                )
+            }
         }
-        Spacer(modifier = Modifier.width(12.dp))
-        // The title keeps the lion's share of the row: a long Nepali heading
-        // shortens the rule instead of wrapping onto a second line.
-        HorizontalDivider(
-            modifier = Modifier.weight(0.3f),
-            thickness = JyotishTokens.HairlineWidth,
-            color = AppTheme.DividerColor
-        )
     }
 }
 
-/** The single card shell every redesigned screen uses. */
+/** The single card shell every detail screen uses. */
 @Composable
 fun KitCard(
     modifier: Modifier = Modifier,
@@ -172,6 +168,63 @@ fun KitCard(
         Column(
             modifier = Modifier.padding(padding),
             verticalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap),
+            content = content
+        )
+    }
+}
+
+/**
+ * A group of related rows sharing one container.
+ *
+ * Use this where a screen would otherwise stack four small cards that all say
+ * the same kind of thing. One container with inset rules reads as a single
+ * list; four cards read as four topics, and the reader has to work out that
+ * they are not. The corner is a size larger than [KitCard]'s so the difference
+ * is legible even when the group holds only two rows.
+ */
+@Composable
+fun KitGroup(
+    modifier: Modifier = Modifier,
+    background: Color = AppTheme.CardBackground,
+    border: Color = AppTheme.BorderColor,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = background,
+        border = BorderStroke(JyotishTokens.HairlineWidth, border),
+        shape = RoundedCornerShape(JyotishTokens.GroupCornerRadius)
+    ) {
+        Column(content = content)
+    }
+}
+
+/**
+ * One row of a [KitGroup]. Draws its own leading rule unless it is the first,
+ * inset past the label column so the rule separates rows rather than boxing
+ * them.
+ */
+@Composable
+fun KitGroupRow(
+    modifier: Modifier = Modifier,
+    first: Boolean = false,
+    onClick: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        if (!first) {
+            HorizontalDivider(
+                modifier = Modifier.padding(start = JyotishTokens.RowPadding),
+                thickness = JyotishTokens.HairlineWidth,
+                color = AppTheme.DividerColor
+            )
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(if (onClick != null) Modifier.pressableCard(onClick = onClick) else Modifier)
+                .padding(JyotishTokens.RowPadding),
+            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap),
             content = content
         )
     }
@@ -202,16 +255,14 @@ fun KitCardHeader(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineSmall,
+                style = JyotishTypeScale.CardTitle,
                 color = AppTheme.TextPrimary
             )
             if (meta != null) {
                 Spacer(modifier = Modifier.height(3.dp))
                 Text(
                     text = meta,
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S13,
-                    lineHeight = JyotishFontSizes.S18,
+                    style = JyotishTypeScale.DataLabel,
                     color = AppTheme.TextMuted
                 )
             }
@@ -221,7 +272,7 @@ fun KitCardHeader(
             }
         }
         if (trailing != null) {
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
             trailing()
         }
     }
@@ -231,6 +282,10 @@ fun KitCardHeader(
  * A status as a dot and a word on its own baseline. Because nothing shares its
  * row it is measured at its intrinsic width and always sets on one line — this
  * is the direct replacement for the chip that wrapped "Moderate".
+ *
+ * The dot is drawn as a filled core inside a wash ring rather than a flat
+ * circle. At 8dp a flat dot next to 13sp text reads as a bullet; the ring
+ * gives it enough presence to read as a state.
  */
 @Composable
 fun StatusLine(
@@ -245,29 +300,31 @@ fun StatusLine(
     ) {
         Box(
             modifier = Modifier
-                .size(8.dp)
+                .size(14.dp)
                 .clip(CircleShape)
-                .background(color)
-        )
-        Spacer(modifier = Modifier.width(8.dp))
+                .background(color.copy(alpha = 0.18f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(color)
+            )
+        }
+        Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
         Text(
             text = label,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
-            letterSpacing = 0.3.sp,
+            style = JyotishTypeScale.StatusLabel,
             color = color,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
         if (detail != null) {
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
             Text(
                 text = detail,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S18,
+                style = JyotishTypeScale.DataLabel,
                 color = AppTheme.TextMuted,
                 modifier = Modifier.weight(1f, fill = false),
                 maxLines = 1,
@@ -277,27 +334,45 @@ fun StatusLine(
     }
 }
 
+/**
+ * The badge container shape.
+ *
+ * Not a circle. A circle is what every avatar in every app is, and a planet
+ * glyph is not an avatar — it is a token in a table. The squircle at 36% of
+ * the badge size reads as a *container* (Material 3 Expressive's word for it),
+ * which is what distinguishes the badge from the round status dot two lines
+ * below it.
+ */
+/**
+ * The badge silhouette: a squircle whose corner tracks its size, so a 24dp
+ * check and a 44dp planet glyph read as the same shape rather than as a
+ * rounded square and a nearly-circle. Public because the formula was being
+ * copied out by hand wherever a badge appeared outside the kit.
+ */
+fun badgeShape(size: Dp): Shape = RoundedCornerShape(size * 0.36f)
+
 /** Round glyph badge — planet initials, a house number, a rank. */
 @Composable
 fun KitBadge(
     text: String,
     color: Color,
     modifier: Modifier = Modifier,
-    size: Dp = 44.dp
+    size: Dp = 44.dp,
+    emphasized: Boolean = false
 ) {
     Box(
         modifier = modifier
             .size(size)
-            .clip(CircleShape)
-            .background(color.copy(alpha = 0.10f)),
+            // The cookie is reserved for the one badge a screen leads with.
+            // Used on every row it becomes wallpaper; used once it is a focal
+            // point, which is the only reason to spend a shape on it.
+            .clip(if (emphasized) MaterialShapes.Cookie12Sided.toShape() else badgeShape(size))
+            .background(color.copy(alpha = if (emphasized) 0.16f else 0.10f)),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = text,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = JyotishFontSizes.S15,
-            letterSpacing = 0.sp,
+            style = JyotishTypeScale.BadgeLabel,
             color = color,
             maxLines = 1
         )
@@ -310,13 +385,14 @@ fun KitIconBadge(
     icon: ImageVector,
     color: Color,
     modifier: Modifier = Modifier,
-    size: Dp = 44.dp
+    size: Dp = 44.dp,
+    emphasized: Boolean = false
 ) {
     Box(
         modifier = modifier
             .size(size)
-            .clip(CircleShape)
-            .background(color.copy(alpha = 0.10f)),
+            .clip(if (emphasized) MaterialShapes.Cookie12Sided.toShape() else badgeShape(size))
+            .background(color.copy(alpha = if (emphasized) 0.16f else 0.10f)),
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -362,18 +438,14 @@ fun KitBullet(
             } else {
                 Text(
                     text = marker,
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S14,
-                    lineHeight = JyotishFontSizes.S22,
+                    style = JyotishTypeScale.Body,
                     color = markerColor
                 )
             }
         }
         Text(
             text = text,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S14,
-            lineHeight = JyotishFontSizes.S22,
+            style = JyotishTypeScale.Body,
             color = textColor,
             modifier = Modifier.weight(1f)
         )
@@ -387,14 +459,9 @@ fun KitFieldLabel(
     modifier: Modifier = Modifier,
     color: Color = AppTheme.TextMuted
 ) {
-    val language = LocalLanguage.current
     Text(
         text = displayCaps(text),
-        fontFamily = SpaceGroteskFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = if (language == Language.NEPALI) JyotishFontSizes.S12 else JyotishFontSizes.S11,
-        lineHeight = JyotishFontSizes.S16,
-        letterSpacing = capsTracking(1.2.sp),
+        style = JyotishTypeScale.FieldLabel.caps(),
         color = color,
         modifier = modifier
     )
@@ -409,9 +476,7 @@ fun KitBody(
 ) {
     Text(
         text = text,
-        fontFamily = SpaceGroteskFamily,
-        fontSize = JyotishFontSizes.S14,
-        lineHeight = JyotishFontSizes.S22,
+        style = JyotishTypeScale.Body,
         color = color,
         modifier = modifier
     )
@@ -422,6 +487,10 @@ fun KitBody(
  * second line and the value keeps its intrinsic width, so neither is ever
  * chopped; when both are long the value drops its own ellipsis rather than
  * crushing the label.
+ *
+ * The value sets in tabular figures — see [JyotishTypeScale.DataValue] — so a
+ * column of degrees, percentages and durations lines up on the decimal instead
+ * of jittering row to row.
  */
 @Composable
 fun KitDataRow(
@@ -433,30 +502,31 @@ fun KitDataRow(
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
+        horizontalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceLG)
     ) {
         Text(
             text = label,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S14,
-            lineHeight = JyotishFontSizes.S20,
+            style = JyotishTypeScale.DataLabel,
             color = AppTheme.TextMuted,
             modifier = Modifier.weight(1f)
         )
         Text(
             text = value,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S14,
-            lineHeight = JyotishFontSizes.S20,
+            style = JyotishTypeScale.DataValue,
             color = valueColor,
             modifier = Modifier.weight(1.2f, fill = false),
-            textAlign = androidx.compose.ui.text.style.TextAlign.End
+            textAlign = TextAlign.End
         )
     }
 }
 
-/** Framed note: an icon in its own column, text taking the rest. */
+/**
+ * Framed note: an icon in its own column, text taking the rest.
+ *
+ * Tonal rather than outlined. A note already sits inside a card, and a second
+ * border inside a border is the thing that made the old detail screens look
+ * boxed; the wash alone is enough to say "this is an aside".
+ */
 @Composable
 fun KitNote(
     text: String,
@@ -466,12 +536,11 @@ fun KitNote(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = tone.copy(alpha = 0.06f),
-        border = BorderStroke(JyotishTokens.HairlineWidth, tone.copy(alpha = 0.22f)),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        color = tone.copy(alpha = 0.08f),
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius)
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(JyotishTokens.SpaceLG),
             verticalAlignment = Alignment.Top
         ) {
             if (icon != null) {
@@ -483,13 +552,11 @@ fun KitNote(
                         .padding(top = 2.dp)
                         .size(18.dp)
                 )
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
             }
             Text(
                 text = text,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S21,
+                style = JyotishTypeScale.Body,
                 color = AppTheme.TextSecondary,
                 modifier = Modifier.weight(1f)
             )
@@ -497,13 +564,21 @@ fun KitNote(
     }
 }
 
-/** Horizontal meter. Used where a number alone reads as noise. */
+/**
+ * Horizontal meter. Used where a number alone reads as noise.
+ *
+ * Drawn as Material 3 Expressive draws progress: the filled indicator and the
+ * remaining track are two separate bars with a gap between them, and the track
+ * ends in a stop dot. The gap is the whole point — a single two-tone bar makes
+ * the eye hunt for the boundary, whereas a break in the line *is* the
+ * boundary, readable at a glance and at any contrast.
+ */
 @Composable
 fun KitMeter(
     fraction: Float,
     color: Color,
     modifier: Modifier = Modifier,
-    height: Dp = 6.dp
+    height: Dp = JyotishTokens.MeterHeight
 ) {
     val safe = fraction.coerceIn(0f, 1f)
     val animated by animateFloatAsState(
@@ -511,20 +586,45 @@ fun KitMeter(
         animationSpec = JyotishMotion.data(),
         label = "kit-meter"
     )
-    Box(
+    val trackColor = AppTheme.ChipBackground
+    androidx.compose.foundation.Canvas(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(height / 2))
-            .background(AppTheme.ChipBackground)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(animated)
-                .height(height)
-                .clip(RoundedCornerShape(height / 2))
-                .background(color)
-        )
+        val stroke = size.height
+        val radius = stroke / 2f
+        val gap = stroke * 0.75f
+        val y = size.height / 2f
+        // Both bars are inset by the cap radius so the rounded ends land on
+        // the component's bounds instead of overhanging them.
+        val left = radius
+        val right = size.width - radius
+        val span = (right - left).coerceAtLeast(0f)
+        val head = left + span * animated.coerceIn(0f, 1f)
+
+        if (head > left) {
+            drawLine(
+                color = color,
+                start = Offset(left, y),
+                end = Offset(head, y),
+                strokeWidth = stroke,
+                cap = StrokeCap.Round
+            )
+        }
+        val trackStart = (head + gap + radius).coerceAtMost(right)
+        if (right - trackStart > 0.5f) {
+            drawLine(
+                color = trackColor,
+                start = Offset(trackStart, y),
+                end = Offset(right, y),
+                strokeWidth = stroke,
+                cap = StrokeCap.Round
+            )
+        }
+        // The stop dot marks the maximum, so a bar at 90% still reads as
+        // "nearly all of something" rather than as a bar that ran out of room.
+        drawCircle(color = color, radius = radius * 0.7f, center = Offset(right, y))
     }
 }
 
@@ -548,10 +648,8 @@ fun KitExpandable(
     AnimatedVisibility(
         visible = expanded,
         modifier = modifier,
-        enter = fadeIn(JyotishMotion.quick()) +
-            expandVertically(tween(JyotishMotion.Short, easing = JyotishMotion.Decelerate)),
-        exit = fadeOut(tween(JyotishMotion.Instant, easing = JyotishMotion.Accelerate)) +
-            shrinkVertically(tween(JyotishMotion.Quick, easing = JyotishMotion.Accelerate))
+        enter = JyotishMotion.expandIn(),
+        exit = JyotishMotion.collapseOut()
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),

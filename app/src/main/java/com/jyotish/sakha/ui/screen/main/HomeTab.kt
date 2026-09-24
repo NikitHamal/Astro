@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -23,7 +24,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -48,10 +48,16 @@ import com.jyotish.sakha.ui.illustration.JyotishIllustration
 import com.jyotish.sakha.ui.illustration.SakhaMascot
 import com.jyotish.sakha.ui.illustration.SakhaPose
 import com.jyotish.sakha.ui.theme.AppTheme
+import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.components.common.BigThreeLine
+import com.jyotish.sakha.ui.components.common.JyotishOutlinedButton
+import com.jyotish.sakha.ui.components.common.JyotishStatusPill
+import com.jyotish.sakha.ui.components.common.KitBadge
+import com.jyotish.sakha.ui.components.common.rememberPressShape
 import com.jyotish.sakha.ui.components.common.EyebrowLabel
 import com.jyotish.sakha.ui.components.common.StatementHeadline
 import com.jyotish.sakha.core.model.ZodiacSign
@@ -79,6 +85,54 @@ private object HomeDesignTokens {
     val QuickActionIconSize = 21.dp
     val SnapshotCardMinHeight = 136.dp
     val BorderWidth = JyotishTokens.BorderWidth
+}
+
+/**
+ * Every card on the home screen.
+ *
+ * They were six separate `Surface` calls with the same six arguments, which is
+ * how one of them ended up without the press response and how the radius drifted
+ * between them. One function now owns the paper, the hairline, the absence of
+ * shadow, and the press morph: tapping a card pulls its corners in, so the whole
+ * screen answers a finger the same way.
+ */
+@Composable
+private fun HomeCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    color: Color = AppTheme.CardBackground,
+    content: @Composable () -> Unit
+) {
+    val border = BorderStroke(HomeDesignTokens.BorderWidth, AppTheme.BorderColor)
+    if (onClick == null) {
+        Surface(
+            modifier = modifier,
+            shape = RoundedCornerShape(HomeDesignTokens.CardCornerRadius),
+            color = color,
+            border = border,
+            tonalElevation = JyotishTokens.SurfaceElevation,
+            shadowElevation = JyotishTokens.SurfaceElevation,
+            content = content
+        )
+        return
+    }
+    val interactionSource = remember { MutableInteractionSource() }
+    val shape = rememberPressShape(
+        interactionSource = interactionSource,
+        rest = HomeDesignTokens.CardCornerRadius,
+        pressed = JyotishTokens.NestedCornerRadius
+    )
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        shape = shape,
+        color = color,
+        border = border,
+        tonalElevation = JyotishTokens.SurfaceElevation,
+        shadowElevation = JyotishTokens.SurfaceElevation,
+        interactionSource = interactionSource,
+        content = content
+    )
 }
 
 private fun homeLocale(language: Language): Locale =
@@ -138,11 +192,7 @@ private fun HomeEyebrow(
     Text(
         text = homeLabelText(text, language),
         modifier = modifier,
-        fontFamily = homeLabelFont(language),
-        fontWeight = FontWeight.SemiBold,
-        fontSize = homeLabelSize(com.jyotish.sakha.ui.theme.JyotishFontSizes.S13, language, nepaliScale = 1.08f),
-        lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
-        letterSpacing = homeLabelSpacing(1.4.sp, language),
+        style = JyotishTypeScale.MonoStandfirst,
         color = color
     )
 }
@@ -408,15 +458,10 @@ private fun HeroDashaCard(
         }
     }
 
-    Surface(
+    HomeCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = HomeDesignTokens.ScreenPadding),
-        shape = RoundedCornerShape(HomeDesignTokens.CardCornerRadius),
-        color = colors.CardBackground,
-        border = BorderStroke(HomeDesignTokens.BorderWidth, colors.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
         onClick = onClick
     ) {
         Column(
@@ -439,34 +484,35 @@ private fun HeroDashaCard(
                 // chevron pointed at a card that is already entirely tappable.
                 if (progress != null) {
                     Spacer(modifier = Modifier.width(12.dp))
-                    Text(
+                    // Elapsed share of the period. A tonal pill rather than bare
+                    // grey text: it is a value, and values in this app sit in
+                    // containers so the eye can find them without reading.
+                    JyotishStatusPill(
                         text = "${(progress * 100).toInt()}%",
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                        color = colors.TextSecondary
+                        textColor = colors.TextPrimary,
+                        containerColor = colors.ChipBackground
                     )
                 }
             }
 
             if (currentDasha != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    // The ruling planet gets a sun, not a circle. It is the one
+                    // ornament on the screen and it is the one place where the
+                    // subject actually is a celestial body — Material 3
+                    // Expressive's shape library happens to carry exactly this.
                     Box(
                         modifier = Modifier
-                            .size(52.dp)
-                            .border(
-                                width = HomeDesignTokens.BorderWidth,
-                                color = colors.BorderColor,
-                                shape = CircleShape
-                            )
-                            .background(colors.TextPrimary.copy(alpha = 0.04f), CircleShape),
+                            .size(56.dp)
+                            .background(
+                                color = colors.TextPrimary.copy(alpha = 0.06f),
+                                shape = MaterialShapes.Sunny.toShape()
+                            ),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = homeInitial(currentDasha.planet.getLocalizedName(language)),
-                            fontFamily = SpaceGroteskFamily,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S22,
+                            style = JyotishTypeScale.DataValueEmphasized,
                             color = colors.TextPrimary
                         )
                     }
@@ -478,10 +524,7 @@ private fun HeroDashaCard(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "${currentDasha.planet.getLocalizedName(language)} ${stringResource(StringKey.HOME_DASHA_LABEL)}",
-                            fontFamily = SpaceGroteskFamily,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
-                            lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S28,
+                            style = JyotishTypeScale.CardTitle,
                             color = colors.TextPrimary
                         )
 
@@ -497,9 +540,7 @@ private fun HeroDashaCard(
                             } else {
                                 stringResource(StringKey.REMAINING_PERIOD_MONTHS, months.toString())
                             },
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                            lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
+                            style = JyotishTypeScale.DataValue,
                             color = colors.TextSecondary
                         )
                     }
@@ -522,25 +563,21 @@ private fun HeroDashaCard(
                     Text(
                         modifier = Modifier.weight(1f),
                         text = currentDasha.startDate.format(homeMonthYearFormatter(language)),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                        style = JyotishTypeScale.Meta,
                         color = colors.TextSecondary
                     )
                     Text(
                         modifier = Modifier.weight(1f),
                         text = currentDasha.endDate.format(homeMonthYearFormatter(language)),
                         textAlign = TextAlign.End,
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                        style = JyotishTypeScale.Meta,
                         color = colors.TextSecondary
                     )
                 }
             } else {
                 Text(
                     text = stringResource(StringKey.TAP_TO_VIEW_DASHAS),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                    lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
+                    style = JyotishTypeScale.BodyLarge,
                     color = colors.TextSecondary
                 )
             }
@@ -557,15 +594,10 @@ private fun AiAstrologerCard(
 ) {
     val colors = AppTheme.current
 
-    Surface(
+    HomeCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = HomeDesignTokens.ScreenPadding),
-        shape = RoundedCornerShape(HomeDesignTokens.CardCornerRadius),
-        color = colors.CardBackground,
-        border = BorderStroke(HomeDesignTokens.BorderWidth, colors.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
         onClick = onClick
     ) {
         Row(
@@ -580,19 +612,14 @@ private fun AiAstrologerCard(
             ) {
                 Text(
                     text = stringResource(StringKey.FEATURE_AI_CHAT),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S22,
-                    lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S26,
+                    style = JyotishTypeScale.SectionTitle,
                     color = colors.TextPrimary
                 )
                 // The description was 12sp muted and clamped at two lines: too
                 // small to read and still cut off. It gets to finish now.
                 Text(
                     text = stringResource(StringKey.FEATURE_AI_CHAT_DESC),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                    lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
+                    style = JyotishTypeScale.Body,
                     color = colors.TextSecondary
                 )
             }
@@ -672,13 +699,8 @@ private fun QuickActionItem(
 ) {
     val colors = AppTheme.current
 
-    Surface(
+    HomeCard(
         modifier = modifier.heightIn(min = HomeDesignTokens.QuickActionCardHeight),
-        shape = RoundedCornerShape(HomeDesignTokens.CardCornerRadius),
-        color = colors.CardBackground,
-        border = BorderStroke(HomeDesignTokens.BorderWidth, colors.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
         onClick = onClick
     ) {
         Column(
@@ -687,12 +709,15 @@ private fun QuickActionItem(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // A squircle, matching the badges and the icon actions. The bordered
+            // circle read as a bullet point sitting on top of the tile.
             Box(
                 modifier = Modifier
                     .size(HomeDesignTokens.QuickActionIconContainer)
-                    .clip(CircleShape)
-                    .border(HomeDesignTokens.BorderWidth, colors.BorderColor, CircleShape)
-                    .background(colors.TextPrimary.copy(alpha = 0.04f)),
+                    .background(
+                        color = colors.ChipBackground,
+                        shape = RoundedCornerShape(HomeDesignTokens.QuickActionIconContainer * 0.36f)
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -707,10 +732,7 @@ private fun QuickActionItem(
             // makes both tiles taller instead of losing its second line.
             Text(
                 text = feature.getLocalizedTitle(language),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
+                style = JyotishTypeScale.DataValue,
                 color = colors.TextPrimary
             )
         }
@@ -788,13 +810,8 @@ private fun SnapshotCard(
     val colors = AppTheme.current
     val language = LocalLanguage.current
 
-    Surface(
+    HomeCard(
         modifier = modifier.heightIn(min = HomeDesignTokens.SnapshotCardMinHeight),
-        shape = RoundedCornerShape(HomeDesignTokens.CardCornerRadius),
-        color = colors.CardBackground,
-        border = BorderStroke(HomeDesignTokens.BorderWidth, colors.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
         onClick = onClick
     ) {
         Column(
@@ -820,19 +837,14 @@ private fun SnapshotCard(
 
             Text(
                 text = headline,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
-                lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
+                style = JyotishTypeScale.SectionTitle,
                 color = colors.TextPrimary
             )
 
             if (support != null) {
                 Text(
                     text = support,
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                    lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S19,
+                    style = JyotishTypeScale.DataValue,
                     color = colors.TextSecondary
                 )
             }
@@ -856,21 +868,11 @@ private fun FeatureCategoryCard(
     val colors = AppTheme.current
     var isExpanded by remember { mutableStateOf(false) }
 
-    Surface(
+    HomeCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = HomeDesignTokens.ScreenPadding)
-            .animateContentSize(
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessMediumLow
-                )
-            ),
-        shape = RoundedCornerShape(HomeDesignTokens.CardCornerRadius),
-        color = colors.CardBackground,
-        border = BorderStroke(HomeDesignTokens.BorderWidth, colors.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
+            .animateContentSize(animationSpec = JyotishMotion.sizeSpec)
     ) {
         Column {
             Row(
@@ -898,46 +900,31 @@ private fun FeatureCategoryCard(
                 ) {
                     Text(
                         text = title,
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S21,
-                        lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S26,
+                        style = JyotishTypeScale.CardTitle,
                         color = colors.TextPrimary
                     )
                     Text(
                         text = subtitle,
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                        lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S19,
+                        style = JyotishTypeScale.DataValue,
                         color = colors.TextSecondary
                     )
                 }
 
                 Spacer(modifier = Modifier.width(12.dp))
 
-                Surface(
-                    shape = CircleShape,
-                    color = colors.ChipBackground,
-                    border = BorderStroke(HomeDesignTokens.BorderWidth, colors.BorderColor)
-                ) {
-                    Text(
-                        text = features.size.toString(),
-                        modifier = Modifier
-                            .widthIn(min = 28.dp)
-                            .padding(horizontal = 9.dp, vertical = 5.dp),
-                        textAlign = TextAlign.Center,
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                        color = colors.TextSecondary
-                    )
-                }
+                KitBadge(
+                    text = features.size.toString(),
+                    color = colors.TextSecondary,
+                    size = 30.dp
+                )
 
                 Spacer(modifier = Modifier.width(8.dp))
 
+                // Springs, not a 220ms curve: the chevron settles with the card
+                // it belongs to instead of finishing before the rows arrive.
                 val rotation by animateFloatAsState(
                     targetValue = if (isExpanded) 90f else 0f,
-                    animationSpec = tween(220),
+                    animationSpec = JyotishMotion.standard(),
                     label = "expand_rotation"
                 )
 
@@ -957,8 +944,8 @@ private fun FeatureCategoryCard(
 
             AnimatedVisibility(
                 visible = isExpanded,
-                enter = expandVertically(animationSpec = tween(220)) + fadeIn(),
-                exit = shrinkVertically(animationSpec = tween(160)) + fadeOut()
+                enter = JyotishMotion.expandIn(),
+                exit = JyotishMotion.collapseOut()
             ) {
                 Column(
                     modifier = Modifier.padding(start = 18.dp, end = 18.dp, bottom = 18.dp),
@@ -1009,12 +996,10 @@ private fun CompactFeatureCard(
 ) {
     val colors = AppTheme.current
 
-    Surface(
+    HomeCard(
         modifier = modifier,
-        shape = RoundedCornerShape(HomeDesignTokens.CardCornerRadius),
-        color = colors.ChipBackground,
-        border = BorderStroke(HomeDesignTokens.BorderWidth, colors.BorderColor),
-        onClick = onClick
+        onClick = onClick,
+        color = colors.ChipBackground
     ) {
         Row(
             modifier = Modifier
@@ -1036,10 +1021,7 @@ private fun CompactFeatureCard(
             // them; the row is intrinsically measured so the tile follows.
             Text(
                 text = feature.getLocalizedTitle(language),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S19,
+                style = JyotishTypeScale.DataValue,
                 color = colors.TextPrimary
             )
         }
@@ -1064,9 +1046,7 @@ private fun SectionHeader(
             Spacer(modifier = Modifier.height(5.dp))
             Text(
                 text = subtitle,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S21,
+                style = JyotishTypeScale.BodyLarge,
                 color = colors.TextSecondary
             )
         }
@@ -1104,10 +1084,7 @@ private fun EmptyHomeState(
 
             Text(
                 text = stringResource(StringKey.NO_PROFILE_SELECTED),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
-                lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S28,
+                style = JyotishTypeScale.SectionTitleEmphasized,
                 color = colors.TextPrimary,
                 textAlign = TextAlign.Center
             )
@@ -1116,42 +1093,22 @@ private fun EmptyHomeState(
 
             Text(
                 text = stringResource(StringKey.NO_PROFILE_MESSAGE),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
+                style = JyotishTypeScale.BodyLarge,
                 color = colors.TextSecondary,
                 textAlign = TextAlign.Center
             )
 
             Spacer(modifier = Modifier.height(36.dp))
 
-            OutlinedButton(
+            // The app's own outlined button: pill at rest, squircle under the
+            // finger. A first-run screen is exactly where the reader should meet
+            // the vocabulary the rest of the app is written in.
+            JyotishOutlinedButton(
+                text = stringResource(StringKey.BTN_CREATE_CHART),
                 onClick = onCreateProfile,
-                modifier = Modifier
-                    .heightIn(min = 52.dp)
-                    .widthIn(min = 220.dp),
-                shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
-                border = BorderStroke(1.dp, colors.TextPrimary),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.TextPrimary)
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Add,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                // The label was 12sp with 1.5sp tracking inside a 48dp pill and
-                // clipped in Nepali; the button now grows to fit its word.
-                Text(
-                    text = homeLabelText(stringResource(StringKey.BTN_CREATE_CHART), language),
-                    fontFamily = homeLabelFont(language),
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = homeLabelSize(com.jyotish.sakha.ui.theme.JyotishFontSizes.S14, language, nepaliScale = 1.05f),
-                    lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
-                    letterSpacing = homeLabelSpacing(1.2.sp, language),
-                    textAlign = TextAlign.Center
-                )
-            }
+                icon = Icons.Outlined.Add,
+                modifier = Modifier.widthIn(max = 320.dp)
+            )
         }
     }
 }

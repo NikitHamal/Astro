@@ -32,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.StringKey
@@ -76,16 +75,14 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * Ashtottari Dasha - the 108-year conditional cycle.
@@ -333,16 +330,13 @@ private fun LabelValueRow(
         Text(
             text = label,
             modifier = Modifier.weight(1f),
-            fontFamily = PoppinsFontFamily,
-            fontSize = JyotishFontSizes.S13,
+            style = JyotishTypeScale.BodyCompact,
             color = AppTheme.TextMuted
         )
         Text(
             text = value,
             modifier = Modifier.weight(1f, fill = false),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S14,
+            style = JyotishTypeScale.RowTitle,
             color = valueColor,
             textAlign = TextAlign.End
         )
@@ -377,8 +371,7 @@ private fun ThemeChip(text: String) {
             .clip(RoundedCornerShape(JyotishTokens.ChipCornerRadius))
             .background(AppTheme.ChipBackground)
             .padding(horizontal = 12.dp, vertical = 8.dp),
-        fontFamily = PoppinsFontFamily,
-        fontSize = JyotishFontSizes.S13,
+        style = JyotishTypeScale.BodyCompact,
         color = AppTheme.TextSecondary
     )
 }
@@ -735,8 +728,7 @@ private fun AntardashaRow(
         )
         Text(
             text = dateRange(antardasha.startDate, antardasha.endDate),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S12,
+            style = JyotishTypeScale.Meta,
             color = AppTheme.TextSubtle
         )
         if (isCurrent) {

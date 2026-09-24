@@ -35,16 +35,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailColors
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.components.common.KitCard
 
 /**
  * Info row displaying a label-value pair.
@@ -65,12 +65,12 @@ fun InfoRow(
         Text(
             modifier = Modifier.weight(1f, fill = false),
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+            style = JyotishTypeScale.Meta,
             color = ChartDetailColors.TextMuted
         )
         Text(
             text = value,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+            style = JyotishTypeScale.Meta,
             color = valueColor
         )
     }
@@ -98,15 +98,14 @@ fun StatusBadge(
         ) {
             Text(
                 text = count.toString(),
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.SectionTitle,
                 color = color
             )
         }
         Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXS))
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+            style = JyotishTypeScale.Meta,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -128,13 +127,12 @@ fun SummaryBadge(
     ) {
         Text(
             text = value,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
-            fontWeight = FontWeight.Bold,
+            style = JyotishTypeScale.SectionTitle,
             color = color
         )
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+            style = JyotishTypeScale.Meta,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -157,7 +155,7 @@ fun ConditionChip(
     ) {
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+            style = JyotishTypeScale.Meta,
             color = color,
             modifier = Modifier.padding(
                 horizontal = JyotishTokens.SpaceXS,
@@ -190,7 +188,7 @@ fun LegendChip(
         Spacer(modifier = Modifier.width(JyotishTokens.SpaceXXS))
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+            style = JyotishTypeScale.Meta,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -214,14 +212,10 @@ fun ExpandableSectionCard(
         label = "rotation"
     )
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        color = ChartDetailColors.CardBackground,
-        border = BorderStroke(
-            JyotishTokens.BorderWidth,
-            ChartDetailColors.DividerColor
-        )
+        border = ChartDetailColors.DividerColor,
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(JyotishTokens.ScreenPadding)) {
             Row(
@@ -241,8 +235,7 @@ fun ExpandableSectionCard(
                     Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
                     Text(
                         text = title,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = ChartDetailColors.TextPrimary
                     )
                 }
@@ -250,7 +243,7 @@ fun ExpandableSectionCard(
                     hint?.let {
                         Text(
                             text = it,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                            style = JyotishTypeScale.Meta,
                             color = ChartDetailColors.TextMuted
                         )
                         Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
@@ -289,14 +282,10 @@ fun SectionCard(
     subtitle: String? = null,
     content: @Composable () -> Unit
 ) {
-    Surface(
+    KitCard(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        color = ChartDetailColors.CardBackground,
-        border = BorderStroke(
-            JyotishTokens.BorderWidth,
-            ChartDetailColors.DividerColor
-        )
+        border = ChartDetailColors.DividerColor,
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(JyotishTokens.ScreenPadding)) {
             Row(
@@ -313,14 +302,13 @@ fun SectionCard(
                 Column {
                     Text(
                         text = title,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
-                        fontWeight = FontWeight.Bold,
+                        style = JyotishTypeScale.SectionTitle,
                         color = ChartDetailColors.TextPrimary
                     )
                     subtitle?.let {
                         Text(
                             text = it,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.Meta,
                             color = ChartDetailColors.TextMuted
                         )
                     }
@@ -355,7 +343,7 @@ fun LabeledProgressIndicator(
         Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXS))
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+            style = JyotishTypeScale.Meta,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -379,7 +367,7 @@ fun StrengthProgressRow(
     ) {
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+            style = JyotishTypeScale.Meta,
             color = ChartDetailColors.TextSecondary,
             modifier = Modifier.weight(1f)
         )
@@ -396,8 +384,7 @@ fun StrengthProgressRow(
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = String.format("%.1f", value),
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                fontWeight = FontWeight.Medium,
+                style = JyotishTypeScale.Meta,
                 color = ChartDetailColors.TextPrimary,
                 modifier = Modifier.width(40.dp),
                 textAlign = TextAlign.End

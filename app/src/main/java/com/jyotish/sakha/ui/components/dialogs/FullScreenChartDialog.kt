@@ -52,7 +52,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -66,6 +65,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * Full-screen chart dialog with zoom, pan, and download functionality.
@@ -164,8 +164,7 @@ fun FullScreenChartDialog(
                 Text(
                     modifier = Modifier.weight(1f, fill = false),
                     text = chartTitle,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
-                    fontWeight = FontWeight.Bold,
+                    style = JyotishTypeScale.SectionTitle,
                     color = DialogColors.AccentGold
                 )
                 IconButton(onClick = onDismiss) {
@@ -269,7 +268,7 @@ fun FullScreenChartDialog(
                     Text(
                         text = "${(scale * 100).toInt()}%",
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                        style = JyotishTypeScale.Body,
                         color = DialogColors.TextSecondary,
                         maxLines = 1,
                         softWrap = false
@@ -303,7 +302,7 @@ private fun ActionButton(
         Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXS))
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+            style = JyotishTypeScale.Meta,
             color = if (enabled) DialogColors.TextSecondary else DialogColors.TextMuted
         )
     }

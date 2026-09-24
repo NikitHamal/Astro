@@ -48,10 +48,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAnalysis
@@ -92,9 +90,9 @@ import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
 
 /**
  * Nakshatra analysis — hand-redesigned.
@@ -234,10 +232,7 @@ private fun NakshatraInfoDialog(onDismiss: () -> Unit) {
             // Clamped to one line before, which cut the Nepali heading short.
             Text(
                 text = stringResource(StringKeyDosha.NAKSHATRA_INFO_TITLE),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S22,
-                lineHeight = JyotishFontSizes.S28,
+                style = JyotishTypeScale.SectionTitle,
                 color = AppTheme.TextPrimary
             )
         },
@@ -246,9 +241,7 @@ private fun NakshatraInfoDialog(onDismiss: () -> Unit) {
             TextButton(onClick = onDismiss) {
                 Text(
                     text = stringResource(StringKeyDosha.BTN_GOT_IT),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S14,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.AccentPrimary
                 )
             }
@@ -292,18 +285,13 @@ private fun NakMeterRow(
         ) {
             Text(
                 text = label,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S18,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted,
                 modifier = Modifier.weight(1f)
             )
             Text(
                 text = value,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.RowTitle,
                 color = color,
                 textAlign = TextAlign.End
             )
@@ -330,10 +318,7 @@ private fun NakChip(
     ) {
         Text(
             text = text,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = if (emphasised) FontWeight.SemiBold else FontWeight.Normal,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
+            style = if (emphasised) JyotishTypeScale.Meta.emphasized() else JyotishTypeScale.Meta,
             color = if (emphasised) tone else AppTheme.TextSecondary,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
         )
@@ -348,11 +333,7 @@ private fun NakExpandHint(expanded: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = stringResource(key),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S12,
-            lineHeight = JyotishFontSizes.S16,
-            letterSpacing = 0.8.sp,
+            style = JyotishTypeScale.MonoStandfirst,
             color = AppTheme.TextMuted
         )
         Spacer(modifier = Modifier.width(ScreenSpacing.HairGap))
@@ -1454,10 +1435,7 @@ private fun LazyListScope.nakRemediesTab(
             // both edges. Ranged left it reads as a line of verse.
             Text(
                 text = remedy.mantra,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S22,
-                lineHeight = JyotishFontSizes.S32,
+                style = JyotishTypeScale.SectionTitle,
                 color = AppTheme.AccentGold,
                 modifier = Modifier.fillMaxWidth()
             )

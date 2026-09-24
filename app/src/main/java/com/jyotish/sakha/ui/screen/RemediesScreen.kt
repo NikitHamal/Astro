@@ -19,7 +19,6 @@ import androidx.compose.material3.*
 import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitNote
@@ -35,7 +34,6 @@ import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.screenContentPadding
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -48,7 +46,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.StringKey
@@ -70,8 +67,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishMotion
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -193,7 +192,7 @@ fun RemediesScreen(
                                 text = {
                                     Text(
                                         title,
-                                        fontWeight = if (selectedTab == index) FontWeight.SemiBold else FontWeight.Normal,
+                                        style = if (selectedTab == index) JyotishTypeScale.BodyLarge.emphasized() else JyotishTypeScale.BodyLarge,
                                         color = if (selectedTab == index) AppTheme.AccentPrimary else AppTheme.TextMuted
                                     )
                                 },
@@ -232,8 +231,8 @@ fun RemediesScreen(
                                     } else {
                                         AnimatedContentTransitionScope.SlideDirection.Right
                                     }
-                                    slideIntoContainer(direction, tween(300)) togetherWith
-                                            slideOutOfContainer(direction, tween(300))
+                                    slideIntoContainer(direction, JyotishMotion.enter()) togetherWith
+                                            slideOutOfContainer(direction, JyotishMotion.exit())
                                 },
                                 label = "TabContent"
                             ) { tab ->
@@ -290,14 +289,11 @@ private fun SearchTextField(
         placeholder = {
             Text(
                 text = stringResource(StringKeyMatch.REMEDIES_SEARCH),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S15,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextMuted
             )
         },
-        textStyle = androidx.compose.ui.text.TextStyle(
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S15,
+        textStyle = JyotishTypeScale.DataValue.copy(
             color = AppTheme.TextPrimary
         ),
         singleLine = true,
@@ -461,10 +457,7 @@ private fun OverallChartHealthIndicator(result: RemediesResult) {
             )
             Text(
                 text = "${healthPercentage.toInt()}%",
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S18,
+                style = JyotishTypeScale.RowTitle,
                 color = progressColor
             )
         }
@@ -476,9 +469,7 @@ private fun OverallChartHealthIndicator(result: RemediesResult) {
 
         Text(
             text = stringResource(StringKeyMatch.REMEDIES_PLANETS_WELL_PLACED, strongPlanets, totalPlanets),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S19,
+            style = JyotishTypeScale.Meta,
             color = AppTheme.TextSecondary
         )
     }
@@ -495,10 +486,7 @@ private fun StatItem(
     Column(modifier = modifier) {
         Text(
             text = value,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S28,
-            lineHeight = JyotishFontSizes.S32,
+            style = JyotishTypeScale.PageTitle,
             color = color
         )
         Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
@@ -559,10 +547,7 @@ private fun PlanetChip(planet: Planet, language: Language) {
         Text(
             text = name,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S14,
-            lineHeight = JyotishFontSizes.S18,
+            style = JyotishTypeScale.DataValue,
             color = planetColor
         )
     }
@@ -630,18 +615,13 @@ private fun EssentialRemedyRow(remedy: Remedy, language: Language) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = remedy.title,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = JyotishFontSizes.S15,
-                lineHeight = JyotishFontSizes.S21,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextPrimary
             )
             Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
             Text(
                 text = meta,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S18,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextSecondary
             )
         }
@@ -723,19 +703,13 @@ private fun WeekDayChip(
         ) {
             Text(
                 text = day,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S18,
+                style = JyotishTypeScale.DataValue,
                 color = tint
             )
             Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
             Text(
                 text = if (active) "$remedyCount" else "—",
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S18,
-                lineHeight = JyotishFontSizes.S22,
+                style = JyotishTypeScale.SectionTitle,
                 color = tint
             )
         }
@@ -781,17 +755,12 @@ private fun LifeAreaRow(area: LifeArea, remedyCount: Int, language: Language) {
         Text(
             text = area.getLocalizedName(language),
             modifier = Modifier.weight(1f),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S14,
-            lineHeight = JyotishFontSizes.S20,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextPrimary
         )
         Text(
             text = "$remedyCount",
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = JyotishFontSizes.S14,
-            lineHeight = JyotishFontSizes.S20,
+            style = JyotishTypeScale.RowTitle,
             color = areaColor
         )
     }
@@ -908,9 +877,7 @@ private fun NoResultsState(searchQuery: String) {
             } else {
                 stringResource(StringKeyMatch.REMEDIES_NO_CATEGORY)
             },
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S15,
-            lineHeight = JyotishFontSizes.S22,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextSecondary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
@@ -947,9 +914,7 @@ private fun CategoryFilter(
             label = {
                 Text(
                     text = stringResource(StringKeyMatch.REMEDIES_FILTER_ALL),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S14,
-                    lineHeight = JyotishFontSizes.S18
+                    style = JyotishTypeScale.DataValue
                 )
             },
             colors = pillColors
@@ -965,9 +930,7 @@ private fun CategoryFilter(
                 label = {
                     Text(
                         text = label,
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = JyotishFontSizes.S14,
-                        lineHeight = JyotishFontSizes.S18
+                        style = JyotishTypeScale.DataValue
                     )
                 },
                 leadingIcon = {
@@ -1003,7 +966,7 @@ private fun RemedyCard(
 
     val rotationAngle by animateFloatAsState(
         targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = tween(300),
+        animationSpec = JyotishMotion.standard(),
         label = "ChevronRotation"
     )
 
@@ -1089,14 +1052,11 @@ private fun RemedyCard(
 
 @Composable
 private fun MantraSection(mantraText: String) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.AccentGold.copy(alpha = 0.07f),
-        border = androidx.compose.foundation.BorderStroke(
-            JyotishTokens.HairlineWidth,
-            AppTheme.AccentGold.copy(alpha = 0.26f)
-        ),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        background = AppTheme.AccentGold.copy(alpha = 0.07f),
+        border = AppTheme.AccentGold.copy(alpha = 0.26f),
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             KitFieldLabel(
@@ -1106,10 +1066,7 @@ private fun MantraSection(mantraText: String) {
             Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
             Text(
                 text = mantraText,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = JyotishFontSizes.S20,
-                lineHeight = JyotishFontSizes.S28,
+                style = JyotishTypeScale.Subheading,
                 color = AppTheme.TextPrimary
             )
         }
@@ -1138,14 +1095,11 @@ private fun BenefitsList(benefits: List<String>) {
 
 @Composable
 private fun CautionsList(cautions: List<String>) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.WarningColor.copy(alpha = 0.07f),
-        border = androidx.compose.foundation.BorderStroke(
-            JyotishTokens.HairlineWidth,
-            AppTheme.WarningColor.copy(alpha = 0.26f)
-        ),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        background = AppTheme.WarningColor.copy(alpha = 0.07f),
+        border = AppTheme.WarningColor.copy(alpha = 0.26f),
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -1375,10 +1329,7 @@ private fun StatusChip(text: String, color: Color) {
         Text(
             text = text,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
+            style = JyotishTypeScale.Meta,
             color = color
         )
     }
@@ -1411,19 +1362,14 @@ private fun LoadingState(modifier: Modifier = Modifier) {
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = stringResource(StringKeyMatch.REMEDIES_ANALYZING),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S22,
-            lineHeight = JyotishFontSizes.S28,
+            style = JyotishTypeScale.SectionTitle,
             color = AppTheme.TextPrimary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
         Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
         Text(
             text = stringResource(StringKeyMatch.REMEDIES_PREPARING),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S15,
-            lineHeight = JyotishFontSizes.S22,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextSecondary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
@@ -1458,10 +1404,7 @@ private fun ErrorState(
             Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
             Text(
                 text = stringResource(StringKey.BTN_RETRY),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
-                letterSpacing = 0.6.sp
+                style = JyotishTypeScale.RowTitle
             )
         }
     }
@@ -1499,19 +1442,14 @@ private fun StateBlock(
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = title,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S24,
-            lineHeight = JyotishFontSizes.S30,
+            style = JyotishTypeScale.DisplayTitle,
             color = AppTheme.TextPrimary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
         Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
         Text(
             text = body,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S15,
-            lineHeight = JyotishFontSizes.S22,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextSecondary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )

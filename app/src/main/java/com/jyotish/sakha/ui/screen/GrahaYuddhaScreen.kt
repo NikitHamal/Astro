@@ -25,11 +25,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAnalysis
@@ -58,13 +56,12 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.components.common.JyotishEmptyState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.BorderStroke
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.components.common.KitCard
 
 /**
  * Graha Yuddha (Planetary War) Analysis Screen
@@ -257,11 +254,9 @@ private fun WarStatusCard(analysis: GrahaYuddhaAnalysis) {
         )
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Row(
             modifier = Modifier
@@ -288,8 +283,7 @@ private fun WarStatusCard(analysis: GrahaYuddhaAnalysis) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = statusText,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
                 Text(
@@ -297,8 +291,7 @@ private fun WarStatusCard(analysis: GrahaYuddhaAnalysis) {
                         stringResource(com.jyotish.sakha.core.common.StringKeyDosha.GRAHA_WAR_AFFECTS_DESC)
                     else
                         stringResource(com.jyotish.sakha.core.common.StringKeyDosha.GRAHA_NO_WARS_DESC),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextMuted
                 )
             }
@@ -308,11 +301,9 @@ private fun WarStatusCard(analysis: GrahaYuddhaAnalysis) {
 
 @Composable
 private fun SummaryCard(summary: String) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -330,19 +321,15 @@ private fun SummaryCard(summary: String) {
                 )
                 Text(
                     text = stringResource(StringKeyDosha.GRAHA_ANALYSIS_SUMMARY),
-                    fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.SectionTitle,
                     color = AppTheme.TextPrimary
                 )
             }
 
             Text(
                 text = summary,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                color = AppTheme.TextSecondary,
-                lineHeight = 22.sp
+                style = JyotishTypeScale.Body,
+                color = AppTheme.TextSecondary
             )
         }
     }
@@ -359,11 +346,9 @@ private fun ImpactAssessmentCard(analysis: GrahaYuddhaAnalysis) {
         WarImpactLevel.SEVERE -> AppTheme.ErrorColor
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -371,9 +356,7 @@ private fun ImpactAssessmentCard(analysis: GrahaYuddhaAnalysis) {
         ) {
             Text(
                 text = stringResource(StringKeyDosha.GRAHA_OVERALL_IMPACT),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary
             )
 
@@ -404,9 +387,7 @@ private fun ImpactAssessmentCard(analysis: GrahaYuddhaAnalysis) {
                     Text(
                         text = impactLevel.displayName,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                        fontWeight = FontWeight.Medium,
+                        style = JyotishTypeScale.Meta,
                         color = impactColor,
                         maxLines = 1,
                         softWrap = false
@@ -429,7 +410,7 @@ private fun ImpactAssessmentCard(analysis: GrahaYuddhaAnalysis) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(StringKeyDosha.GRAHA_VICTORY),
-                            style = MaterialTheme.typography.labelSmall,
+                            style = JyotishTypeScale.ChipLabel,
                             color = AppTheme.TextMuted
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -443,7 +424,7 @@ private fun ImpactAssessmentCard(analysis: GrahaYuddhaAnalysis) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(StringKeyDosha.GRAHA_DEFEATED),
-                            style = MaterialTheme.typography.labelSmall,
+                            style = JyotishTypeScale.ChipLabel,
                             color = AppTheme.TextMuted
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -470,8 +451,7 @@ private fun PlanetChip(planet: com.jyotish.sakha.core.model.Planet, isWinner: Bo
         Text(
             text = planet.symbol,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+            style = JyotishTypeScale.Meta,
             color = color,
             maxLines = 1,
             softWrap = false
@@ -481,11 +461,9 @@ private fun PlanetChip(planet: com.jyotish.sakha.core.model.Planet, isWinner: Bo
 
 @Composable
 private fun KeyInsightsCard(insights: List<String>) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -503,9 +481,7 @@ private fun KeyInsightsCard(insights: List<String>) {
                 )
                 Text(
                     text = stringResource(StringKeyDosha.UI_KEY_INSIGHTS),
-                    fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
             }
@@ -523,8 +499,7 @@ private fun KeyInsightsCard(insights: List<String>) {
                     )
                     Text(
                         text = insight,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -535,11 +510,9 @@ private fun KeyInsightsCard(insights: List<String>) {
 
 @Composable
 private fun AffectedAreasCard(areas: List<String>) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -547,9 +520,7 @@ private fun AffectedAreasCard(areas: List<String>) {
         ) {
             Text(
                 text = stringResource(StringKeyDosha.GRAHA_AFFECTED_AREAS),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary
             )
 
@@ -559,7 +530,7 @@ private fun AffectedAreasCard(areas: List<String>) {
                 items(areas) { area ->
                     SuggestionChip(
                         onClick = {},
-                        label = { Text(area, fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12) },
+                        label = { Text(area, style = JyotishTypeScale.Meta) },
                         colors = SuggestionChipDefaults.suggestionChipColors(
                             containerColor = AppTheme.WarningColor.copy(alpha = 0.1f),
                             labelColor = AppTheme.WarningColor
@@ -574,11 +545,9 @@ private fun AffectedAreasCard(areas: List<String>) {
 
 @Composable
 private fun RecommendationsCard(recommendations: List<String>) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -596,9 +565,7 @@ private fun RecommendationsCard(recommendations: List<String>) {
                 )
                 Text(
                     text = stringResource(StringKeyDosha.UI_RECOMMENDATIONS),
-                    fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
             }
@@ -614,10 +581,8 @@ private fun RecommendationsCard(recommendations: List<String>) {
                     )
                     Text(
                         text = rec,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 18.sp
+                        style = JyotishTypeScale.BodyCompact,
+                        color = AppTheme.TextSecondary
                     )
                 }
             }
@@ -648,14 +613,12 @@ private fun ActiveWarsTab(analysis: GrahaYuddhaAnalysis) {
                 )
                 Text(
                     text = stringResource(StringKeyDosha.GRAHA_NO_WARS),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                    style = JyotishTypeScale.Body,
                     color = AppTheme.TextMuted
                 )
                 Text(
                     text = stringResource(StringKeyDosha.GRAHA_NO_WARS_DESC),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextSubtle
                 )
             }
@@ -685,12 +648,10 @@ private fun WarCard(war: GrahaYuddhaResult) {
         WarIntensity.MILD -> AppTheme.TextMuted
     }
 
-    Surface(
+    KitCard(
         onClick = { isExpanded = !isExpanded },
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -751,9 +712,7 @@ private fun WarCardHeader(
             ) {
                 Text(
                     text = war.winner.symbol,
-                    fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
-                    fontWeight = FontWeight.Bold,
+                    style = JyotishTypeScale.SectionTitle,
                     color = AppTheme.SuccessColor
                 )
             }
@@ -770,7 +729,7 @@ private fun WarCardHeader(
                 )
                 Text(
                     text = stringResource(StringKeyDosha.GRAHA_VS),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = JyotishTypeScale.ChipLabel,
                     color = AppTheme.TextMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -788,9 +747,7 @@ private fun WarCardHeader(
             ) {
                 Text(
                     text = war.loser.symbol,
-                    fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
-                    fontWeight = FontWeight.Bold,
+                    style = JyotishTypeScale.SectionTitle,
                     color = AppTheme.ErrorColor
                 )
             }
@@ -804,9 +761,7 @@ private fun WarCardHeader(
             Text(
                 text = war.intensityLevel.displayName,
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.StatusLabel,
                 color = intensityColor,
                 maxLines = 1,
                 softWrap = false
@@ -824,15 +779,12 @@ private fun WarCardSummary(war: GrahaYuddhaResult) {
         Column {
             Text(
                 text = stringResource(StringKeyDosha.GRAHA_DEFEATS_MSG, war.winner.displayName, war.loser.displayName),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                fontWeight = FontWeight.Medium,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextPrimary
             )
             Text(
                 text = stringResource(StringKeyDosha.GRAHA_IN_HOUSE_MSG, war.warSign.displayName, war.warHouse),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                style = JyotishTypeScale.BodyCompact,
                 color = AppTheme.TextMuted
             )
         }
@@ -867,10 +819,8 @@ private fun WarCardExpandedContent(war: GrahaYuddhaResult) {
         // Interpretation
         Text(
             text = war.interpretation,
-            fontFamily = PoppinsFontFamily,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-            color = AppTheme.TextSecondary,
-            lineHeight = 20.sp
+            style = JyotishTypeScale.BodyCompact,
+            color = AppTheme.TextSecondary
         )
 
         // Winner effects
@@ -891,16 +841,14 @@ private fun WarCardExpandedContent(war: GrahaYuddhaResult) {
         // Weakness areas
         Text(
             text = stringResource(StringKeyDosha.GRAHA_WEAKNESS_AREAS),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-            fontWeight = FontWeight.Medium,
+            style = JyotishTypeScale.Meta,
             color = AppTheme.TextPrimary
         )
         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             items(war.loserEffects.weaknessAreas) { area ->
                 SuggestionChip(
                     onClick = {},
-                    label = { Text(area, fontFamily = SpaceGroteskFamily, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12) },
+                    label = { Text(area, style = JyotishTypeScale.Meta) },
                     colors = SuggestionChipDefaults.suggestionChipColors(
                         containerColor = AppTheme.ChipBackground,
                         labelColor = AppTheme.TextMuted
@@ -924,14 +872,12 @@ private fun DetailChip(label: String, value: String) {
         ) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
+                style = JyotishTypeScale.ChipLabel,
                 color = AppTheme.TextMuted
             )
             Text(
                 text = value,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                fontWeight = FontWeight.Medium,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextPrimary
             )
         }
@@ -951,18 +897,14 @@ private fun EffectsSection(title: String, color: Color, content: String) {
         ) {
             Text(
                 text = title,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.StatusLabel,
                 color = color
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = content,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                color = AppTheme.TextSecondary,
-                lineHeight = 18.sp
+                style = JyotishTypeScale.BodyCompact,
+                color = AppTheme.TextSecondary
             )
         }
     }
@@ -991,8 +933,7 @@ private fun DashaEffectsTab(analysis: GrahaYuddhaAnalysis) {
                 )
                 Text(
                     text = stringResource(StringKeyDosha.GRAHA_NO_DASHA_EFFECTS),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                    style = JyotishTypeScale.Body,
                     color = AppTheme.TextMuted
                 )
             }
@@ -1014,11 +955,9 @@ private fun DashaEffectsTab(analysis: GrahaYuddhaAnalysis) {
 private fun DashaEffectCard(effect: DashaWarEffect) {
     val color = if (effect.isWinner) AppTheme.SuccessColor else AppTheme.ErrorColor
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -1038,9 +977,7 @@ private fun DashaEffectCard(effect: DashaWarEffect) {
                 ) {
                     Text(
                         text = effect.planet.symbol,
-                        fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
-                        fontWeight = FontWeight.Bold,
+                        style = JyotishTypeScale.SectionTitle,
                         color = color
                     )
                 }
@@ -1048,9 +985,7 @@ private fun DashaEffectCard(effect: DashaWarEffect) {
                     val language = currentLanguage()
                     Text(
                         text = stringResource(StringKeyDosha.GRAHA_PERIODS_LABEL_FMT, effect.planet.getLocalizedName(language)),
-                        fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                     Text(
@@ -1058,7 +993,7 @@ private fun DashaEffectCard(effect: DashaWarEffect) {
                             stringResource(StringKeyDosha.GRAHA_VICTOR_LABEL) 
                         else 
                             stringResource(StringKeyDosha.GRAHA_DEFEATED_LABEL),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = JyotishTypeScale.ChipLabel,
                         color = color
                     )
                 }
@@ -1107,17 +1042,13 @@ private fun DashaEffectRow(
         Column {
             Text(
                 text = title,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                fontWeight = FontWeight.Medium,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextPrimary
             )
             Text(
                 text = content,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                color = AppTheme.TextMuted,
-                lineHeight = 18.sp
+                style = JyotishTypeScale.BodyCompact,
+                color = AppTheme.TextMuted
             )
         }
     }
@@ -1146,14 +1077,12 @@ private fun RemediesTab(analysis: GrahaYuddhaAnalysis) {
                 )
                 Text(
                     text = stringResource(StringKeyDosha.GRAHA_NO_REMEDIES),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                    style = JyotishTypeScale.Body,
                     color = AppTheme.TextMuted
                 )
                 Text(
                     text = stringResource(StringKeyDosha.GRAHA_NO_REMEDIES_DESC),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextSubtle
                 )
             }
@@ -1172,9 +1101,7 @@ private fun RemediesTab(analysis: GrahaYuddhaAnalysis) {
                     val language = currentLanguage()
                     Text(
                         text = planet?.getLocalizedName(language) ?: stringResource(StringKeyDosha.GRAHA_GENERAL_REMEDIES),
-                        fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary,
                         modifier = Modifier.padding(vertical = 4.dp)
                     )
@@ -1206,11 +1133,9 @@ private fun RemedyCard(remedy: WarRemedy) {
         RemedyType.GENERAL -> stringResource(StringKeyRemedy.CAT_LIFESTYLE)
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Row(
             modifier = Modifier
@@ -1239,14 +1164,12 @@ private fun RemedyCard(remedy: WarRemedy) {
             ) {
                 Text(
                     text = typeName,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.StatusLabel,
                     color = AppTheme.AccentGold
                 )
                 Text(
                     text = remedy.description,
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                    style = JyotishTypeScale.Body,
                     color = AppTheme.TextPrimary
                 )
 
@@ -1258,8 +1181,7 @@ private fun RemedyCard(remedy: WarRemedy) {
                         Text(
                             text = mantra,
                             modifier = Modifier.padding(8.dp),
-                            fontFamily = PoppinsFontFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.AccentPrimary
                         )
                     }
@@ -1277,15 +1199,14 @@ private fun RemedyCard(remedy: WarRemedy) {
                     )
                     Text(
                         text = remedy.timing,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = JyotishTypeScale.ChipLabel,
                         color = AppTheme.TextMuted
                     )
                 }
 
                 Text(
                     text = remedy.expectedBenefit,
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextSecondary
                 )
             }
@@ -1304,11 +1225,9 @@ private fun GrahaYuddhaInfoDialog(onDismiss: () -> Unit) {
         title = {
             Text(
                 text = stringResource(StringKeyDosha.GRAHA_ABOUT_TITLE),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.SectionTitle,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Ellipsis
             )
         },
         text = {
@@ -1318,16 +1237,14 @@ private fun GrahaYuddhaInfoDialog(onDismiss: () -> Unit) {
             ) {
                 Text(
                     text = stringResource(StringKeyDosha.GRAHA_ABOUT_DESC),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                    color = AppTheme.TextSecondary,
-                    lineHeight = 22.sp
+                    style = JyotishTypeScale.Body,
+                    color = AppTheme.TextSecondary
                 )
             }
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(StringKeyDosha.BTN_GOT_IT), color = AppTheme.AccentPrimary, fontFamily = SpaceGroteskFamily)
+                Text(stringResource(StringKeyDosha.BTN_GOT_IT), color = AppTheme.AccentPrimary, style = JyotishTypeScale.DataValue)
             }
         },
         containerColor = AppTheme.CardBackground

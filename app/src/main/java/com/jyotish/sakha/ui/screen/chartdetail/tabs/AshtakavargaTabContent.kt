@@ -49,10 +49,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.core.model.Planet
@@ -61,6 +59,8 @@ import com.jyotish.sakha.core.model.ZodiacSign
 import com.jyotish.sakha.ephemeris.AshtakavargaCalculator
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailColors
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.components.common.KitCard
 
 /**
  * Ashtakavarga tab content displaying SAV and BAV analysis with interpretation.
@@ -127,11 +127,9 @@ fun AshtakavargaTabContent(chart: VedicChart) {
 
 @Composable
 private fun AshtakavargaSummaryCard(ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor),
-        color = ChartDetailColors.CardBackground
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -147,8 +145,7 @@ private fun AshtakavargaSummaryCard(ashtakavarga: AshtakavargaCalculator.Ashtaka
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = stringResource(StringKeyAnalysis.ASHTAK_SUMMARY),
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
-                    fontWeight = FontWeight.Bold,
+                    style = JyotishTypeScale.SectionTitle,
                     color = ChartDetailColors.TextPrimary
                 )
             }
@@ -181,8 +178,7 @@ private fun AshtakavargaSummaryCard(ashtakavarga: AshtakavargaCalculator.Ashtaka
 
             Text(
                 text = stringResource(StringKeyAnalysis.ASHTAK_QUICK_ANALYSIS),
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 color = ChartDetailColors.TextSecondary,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
@@ -201,12 +197,12 @@ private fun AshtakavargaSummaryCard(ashtakavarga: AshtakavargaCalculator.Ashtaka
                 Text(
                     modifier = Modifier.weight(1f, fill = false),
                     text = stringResource(StringKeyAnalysis.ASHTAK_FAVORABLE_SIGNS),
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                    style = JyotishTypeScale.Meta,
                     color = ChartDetailColors.TextMuted
                 )
                 Text(
                     text = stringResource(StringKeyAnalysis.ASHTAK_SIGNS_COUNT, strongSignCount),
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                    style = JyotishTypeScale.Meta,
                     color = ChartDetailColors.SuccessColor
                 )
             }
@@ -218,12 +214,12 @@ private fun AshtakavargaSummaryCard(ashtakavarga: AshtakavargaCalculator.Ashtaka
                 Text(
                     modifier = Modifier.weight(1f, fill = false),
                     text = stringResource(StringKeyAnalysis.ASHTAK_CHALLENGING_SIGNS),
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                    style = JyotishTypeScale.Meta,
                     color = ChartDetailColors.TextMuted
                 )
                 Text(
                     text = stringResource(StringKeyAnalysis.ASHTAK_SIGNS_COUNT, weakSignCount),
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                    style = JyotishTypeScale.Meta,
                     color = ChartDetailColors.WarningColor
                 )
             }
@@ -240,13 +236,12 @@ private fun SummaryItem(
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = value,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S22,
-            fontWeight = FontWeight.Bold,
+            style = JyotishTypeScale.SectionTitle,
             color = color
         )
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+            style = JyotishTypeScale.Meta,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -263,11 +258,9 @@ private fun SarvashtakavargaCard(
         label = "rotation"
     )
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor),
-        color = ChartDetailColors.CardBackground
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -291,8 +284,7 @@ private fun SarvashtakavargaCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(StringKeyAnalysis.ASHTAK_SAV_TITLE),
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = ChartDetailColors.TextPrimary
                     )
                 }
@@ -312,7 +304,7 @@ private fun SarvashtakavargaCard(
                 Column(modifier = Modifier.padding(top = 12.dp)) {
                     Text(
                         text = stringResource(StringKeyAnalysis.ASHTAK_SAV_COMBINED_DESC),
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.Meta,
                         color = ChartDetailColors.TextMuted,
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
@@ -367,15 +359,13 @@ private fun SAVSignBox(
     ) {
         Text(
             text = sign.abbreviation,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-            fontWeight = FontWeight.Medium,
+            style = JyotishTypeScale.Meta,
             color = ChartDetailColors.TextSecondary
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = bindus.toString(),
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
-            fontWeight = FontWeight.Bold,
+            style = JyotishTypeScale.SectionTitle,
             color = textColor
         )
     }
@@ -417,7 +407,7 @@ private fun LegendItem(color: Color, label: String) {
         Spacer(modifier = Modifier.width(4.dp))
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+            style = JyotishTypeScale.Meta,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -434,11 +424,9 @@ private fun BhinnashtakavargaCard(
         label = "rotation"
     )
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor),
-        color = ChartDetailColors.CardBackground
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -462,8 +450,7 @@ private fun BhinnashtakavargaCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(StringKeyAnalysis.ASHTAK_BAV_TITLE),
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = ChartDetailColors.TextPrimary
                     )
                 }
@@ -483,7 +470,7 @@ private fun BhinnashtakavargaCard(
                 Column(modifier = Modifier.padding(top = 12.dp)) {
                     Text(
                         text = stringResource(StringKeyAnalysis.ASHTAK_BAV_INDIVIDUAL_DESC),
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.Meta,
                         color = ChartDetailColors.TextMuted,
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
@@ -516,7 +503,7 @@ private fun BAVTable(ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis) 
             ) {
                 Text(
                     text = "",
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S10,
+                    style = JyotishTypeScale.Meta,
                     color = ChartDetailColors.TextMuted
                 )
             }
@@ -529,8 +516,7 @@ private fun BAVTable(ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis) 
                 ) {
                     Text(
                         text = sign.abbreviation,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S10,
-                        fontWeight = FontWeight.Bold,
+                        style = JyotishTypeScale.StatusLabel,
                         color = ChartDetailColors.AccentTeal
                     )
                 }
@@ -544,8 +530,7 @@ private fun BAVTable(ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis) 
             ) {
                 Text(
                     text = stringResource(StringKeyAnalysis.ASHTAK_TOTAL),
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                    fontWeight = FontWeight.Bold,
+                    style = JyotishTypeScale.StatusLabel,
                     color = ChartDetailColors.AccentGold
                 )
             }
@@ -562,8 +547,7 @@ private fun BAVTable(ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis) 
                 ) {
                     Text(
                         text = planet.symbol,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                        fontWeight = FontWeight.Bold,
+                        style = JyotishTypeScale.RowTitle,
                         color = ChartDetailColors.getPlanetColor(planet)
                     )
                 }
@@ -581,8 +565,7 @@ private fun BAVTable(ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis) 
                 ) {
                     Text(
                         text = bav.totalBindus.toString(),
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                        fontWeight = FontWeight.Bold,
+                        style = JyotishTypeScale.StatusLabel,
                         color = ChartDetailColors.AccentGold
                     )
                 }
@@ -616,8 +599,7 @@ private fun BAVCell(bindus: Int) {
     ) {
         Text(
             text = bindus.toString(),
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-            fontWeight = FontWeight.Medium,
+            style = JyotishTypeScale.Meta,
             color = textColor
         )
     }
@@ -655,11 +637,9 @@ private fun InterpretationGuideCard(isExpanded: Boolean, onToggleExpand: (Boolea
         label = "rotation"
     )
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor),
-        color = ChartDetailColors.CardBackground
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -683,8 +663,7 @@ private fun InterpretationGuideCard(isExpanded: Boolean, onToggleExpand: (Boolea
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(StringKeyAnalysis.ASHTAK_GUIDE_TITLE),
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = ChartDetailColors.TextPrimary
                     )
                 }
@@ -749,8 +728,7 @@ private fun GuideSection(
     Column {
         Text(
             text = title,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-            fontWeight = FontWeight.SemiBold,
+            style = JyotishTypeScale.StatusLabel,
             color = ChartDetailColors.AccentTeal,
             modifier = Modifier.padding(bottom = 6.dp)
         )
@@ -761,15 +739,14 @@ private fun GuideSection(
             ) {
                 Text(
                     text = "\u2022",
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.Meta,
                     color = ChartDetailColors.TextMuted,
                     modifier = Modifier.padding(end = 8.dp)
                 )
                 Text(
                     text = point,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                    color = ChartDetailColors.TextSecondary,
-                    lineHeight = 18.sp
+                    style = JyotishTypeScale.Meta,
+                    color = ChartDetailColors.TextSecondary
                 )
             }
         }

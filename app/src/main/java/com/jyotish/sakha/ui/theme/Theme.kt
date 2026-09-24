@@ -3,6 +3,7 @@ package com.jyotish.sakha.ui.theme
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -19,6 +20,10 @@ import com.jyotish.sakha.data.localization.LocalLanguage
 
 // ============================================================================
 // JYOTISHSAKHA THEME
+//
+// Built on Material 3 Expressive: the expressive motion scheme is installed
+// here, so every spring in the app — Material's own and JyotishSakha's — is
+// resolved in one place.
 //
 // Material's ColorScheme is kept deliberately plain: ink on paper, inverted at
 // night. Colour that carries meaning — a planet, an element, a verdict — comes
@@ -54,6 +59,8 @@ private val DarkColorScheme = darkColorScheme(
     surfaceContainer = NightCard,
     surfaceContainerHigh = NightSunken,
     surfaceContainerHighest = NightChip,
+    surfaceBright = NightSunken,
+    surfaceDim = NightBase,
 
     outline = NightLineStrong,
     outlineVariant = NightLine,
@@ -99,6 +106,8 @@ private val LightColorScheme = lightColorScheme(
     surfaceContainer = PaperBase,
     surfaceContainerHigh = PaperSunken,
     surfaceContainerHighest = PaperChip,
+    surfaceBright = PaperCard,
+    surfaceDim = PaperLine,
 
     outline = PaperLineStrong,
     outlineVariant = PaperLine,
@@ -166,6 +175,12 @@ fun JyotishSakhaTheme(
         CompositionLocalProvider(LocalDensity provides effectiveDensity) {
             MaterialTheme(
                 colorScheme = colorScheme,
+                // Material 3 Expressive's spring set. Everything Material draws
+                // for itself — ripples, sheets, the app bar collapse, chip
+                // selection — then moves on the same springs the JyotishSakha
+                // components use, so house and Material widgets never disagree
+                // about how fast the app is.
+                motionScheme = MotionScheme.expressive(),
                 typography = Typography,
                 shapes = JyotishShapes,
                 content = content

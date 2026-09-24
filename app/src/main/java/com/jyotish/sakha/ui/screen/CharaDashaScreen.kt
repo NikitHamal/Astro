@@ -46,7 +46,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.Language
@@ -98,12 +97,12 @@ import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.ZoneId
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * Chara Dasha — Jaimini's sign-based timing system.
@@ -299,7 +298,7 @@ fun CharaDashaScreen(
 }
 
 /**
- * The error state. The old one centred `MaterialTheme.typography.bodyMedium`
+ * The error state. The old one centred `JyotishTypeScale.Body`
  * inside a fixed 80.dp box and clamped the button label to one line with
  * `softWrap = false`, so "फेरि प्रयास गर्नुहोस्" was cut. This one lets both
  * the message and the button label wrap.
@@ -318,19 +317,14 @@ private fun ChaErrorBlock(
     ) {
         Text(
             text = stringResource(StringKey.DASHA_CALCULATION_FAILED),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S18,
-            lineHeight = JyotishFontSizes.S26,
+            style = JyotishTypeScale.SectionTitle,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
         Text(
             text = message,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S15,
-            lineHeight = JyotishFontSizes.S22,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )
@@ -343,9 +337,7 @@ private fun ChaErrorBlock(
         ) {
             Text(
                 text = stringResource(StringKey.BTN_TRY_AGAIN),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.ButtonText
             )
         }
@@ -529,19 +521,14 @@ private fun ChaPeriodCard(
             ) {
                 Text(
                     text = stringResource(StringKeyUIExtra.CHARA_PROGRESS_LABEL),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S14,
-                    lineHeight = JyotishFontSizes.S20,
+                    style = JyotishTypeScale.DataValue,
                     color = AppTheme.TextSecondary,
                     modifier = Modifier.weight(1f)
                 )
                 Spacer(modifier = Modifier.width(ScreenSpacing.RowGap))
                 Text(
                     text = chaPercentText(progressPercent),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S14,
-                    lineHeight = JyotishFontSizes.S20,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary,
                     textAlign = TextAlign.End
                 )
@@ -586,28 +573,20 @@ private fun ChaAntardashaBlock(
             ) {
                 Text(
                     text = antardasha.sign.getLocalizedName(language),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S15,
-                    lineHeight = JyotishFontSizes.S22,
+                    style = JyotishTypeScale.RowTitle,
                     color = if (isCurrent) AppTheme.TextPrimary else AppTheme.TextSecondary
                 )
                 Text(
                     text = antardasha.signLord.getLocalizedName(language) + " · " +
                             formatDateRange(antardasha.startDate, antardasha.endDate),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S13,
-                    lineHeight = JyotishFontSizes.S18,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted
                 )
             }
             Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
             Text(
                 text = formatDurationYearsMonths(antardasha.durationMonths / 12.0),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S18,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextSecondary,
                 textAlign = TextAlign.End
             )

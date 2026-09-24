@@ -40,14 +40,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.BikramSambatConverter
 import com.jyotish.sakha.core.model.*
 import com.jyotish.sakha.data.api.GeocodingService
@@ -58,9 +55,6 @@ import com.jyotish.sakha.data.preferences.ThemeManager
 import com.jyotish.sakha.data.preferences.ThemeMode
 import com.jyotish.sakha.ephemeris.SwissEphemerisEngine
 import com.jyotish.sakha.ui.components.*
-import com.jyotish.sakha.ui.theme.CormorantGaramondFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.viewmodel.ChartViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -71,6 +65,12 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.util.Locale
+import com.jyotish.sakha.ui.theme.JyotishMotion
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
+import com.jyotish.sakha.ui.theme.AppTheme
+import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.theme.JyotishTokens
 
 /**
  * Editorial Onboarding Step Progression
@@ -93,7 +93,6 @@ enum class OnboardingStep {
 @OptIn(ExperimentalAnimationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun OnboardingScreen(
-    themeManager: ThemeManager,
     localizationManager: LocalizationManager,
     onboardingManager: OnboardingManager,
     ephemerisEngine: SwissEphemerisEngine,
@@ -132,19 +131,6 @@ fun OnboardingScreen(
     var calculatedChart by remember { mutableStateOf<VedicChart?>(null) }
     var calculationProgress by remember { mutableFloatStateOf(0f) }
     var calculationStatusText by remember { mutableStateOf("Aligning planetary coordinates...") }
-
-    // Dynamic Theme Adaptation: Light mode by default, adapts dynamically to dark mode
-    val themeMode by themeManager.themeMode.collectAsState()
-    val isSystemDark = isSystemInDarkTheme()
-    val isDark = when (themeMode) {
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
-        ThemeMode.SYSTEM -> isSystemDark
-    }
-    val bgColor = if (isDark) Color(0xFF0E0E16) else Color(0xFFF7F7F7)
-    val onBgColor = if (isDark) Color(0xFFFBFBFB) else Color(0xFF141414)
-    val cardBg = if (isDark) Color(0xFF181824) else Color(0xFFFFFFFF)
-    val cardBorder = if (isDark) Color(0xFF2C2C3E) else Color(0xFFE5E5EB)
 
     // Popular cities & Nepal district hubs for instant offline selection
     val popularCities = remember {
@@ -286,7 +272,7 @@ fun OnboardingScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(bgColor)
+            .background(AppTheme.ScreenBackground)
     ) {
         Scaffold(
             containerColor = Color.Transparent,
@@ -309,7 +295,7 @@ fun OnboardingScreen(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                                 contentDescription = "Back",
-                                tint = onBgColor
+                                tint = AppTheme.TextPrimary
                             )
                         }
                     }
@@ -317,12 +303,8 @@ fun OnboardingScreen(
                     if (currentStep == OnboardingStep.CALCULATING) {
                         Text(
                             text = "JYOTISHSAKHA",
-                            style = TextStyle(
-                                fontFamily = SpaceGroteskFamily,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium,
-                                letterSpacing = 4.sp,
-                                color = onBgColor.copy(alpha = 0.85f)
+                            style = JyotishTypeScale.Eyebrow.copy(
+                                color = AppTheme.TextPrimary.copy(alpha = 0.85f)
                             ),
                             maxLines = 1,
                             softWrap = false
@@ -330,7 +312,7 @@ fun OnboardingScreen(
                     } else {
                         JyotishSakhaLogo(
                             size = if (currentStep == OnboardingStep.INTRO) 24.dp else 20.dp,
-                            tint = onBgColor.copy(alpha = if (currentStep == OnboardingStep.INTRO) 1f else 0.7f)
+                            tint = AppTheme.TextPrimary.copy(alpha = if (currentStep == OnboardingStep.INTRO) 1f else 0.7f)
                         )
                     }
                 }
@@ -383,10 +365,8 @@ fun OnboardingScreen(
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Text(
                                         text = if (isTimeUnknown) "✓ Using solar noon (12:00 PM)" else "I don't know my birth time",
-                                        style = TextStyle(
-                                            fontFamily = PoppinsFontFamily,
-                                            fontSize = 13.sp,
-                                            color = onBgColor.copy(alpha = 0.6f)
+                                        style = JyotishTypeScale.BodyCompact.copy(
+                                            color = AppTheme.TextPrimary.copy(alpha = 0.6f)
                                         ),
                                         modifier = Modifier
                                             .clickable {
@@ -455,25 +435,25 @@ fun OnboardingScreen(
                         val forward = targetState.ordinal >= initialState.ordinal
                         if (forward) {
                             (slideInHorizontally(
-                                animationSpec = tween(380, easing = FastOutSlowInEasing),
+                                animationSpec = JyotishMotion.enter(),
                                 initialOffsetX = { fullWidth -> (fullWidth * 0.30f).toInt() }
-                            ) + fadeIn(animationSpec = tween(320, easing = LinearOutSlowInEasing)))
+                            ) + fadeIn(animationSpec = JyotishMotion.effects()))
                                 .togetherWith(
                                     slideOutHorizontally(
-                                        animationSpec = tween(350, easing = FastOutSlowInEasing),
+                                        animationSpec = JyotishMotion.exit(),
                                         targetOffsetX = { fullWidth -> -(fullWidth * 0.30f).toInt() }
-                                    ) + fadeOut(animationSpec = tween(240, easing = FastOutLinearInEasing))
+                                    ) + fadeOut(animationSpec = JyotishMotion.fastEffects())
                                 )
                         } else {
                             (slideInHorizontally(
-                                animationSpec = tween(380, easing = FastOutSlowInEasing),
+                                animationSpec = JyotishMotion.enter(),
                                 initialOffsetX = { fullWidth -> -(fullWidth * 0.30f).toInt() }
-                            ) + fadeIn(animationSpec = tween(320, easing = LinearOutSlowInEasing)))
+                            ) + fadeIn(animationSpec = JyotishMotion.effects()))
                                 .togetherWith(
                                     slideOutHorizontally(
-                                        animationSpec = tween(350, easing = FastOutSlowInEasing),
+                                        animationSpec = JyotishMotion.exit(),
                                         targetOffsetX = { fullWidth -> (fullWidth * 0.30f).toInt() }
-                                    ) + fadeOut(animationSpec = tween(240, easing = FastOutLinearInEasing))
+                                    ) + fadeOut(animationSpec = JyotishMotion.fastEffects())
                                 )
                         }
                     },
@@ -481,15 +461,9 @@ fun OnboardingScreen(
                 ) { step ->
                     when (step) {
                         OnboardingStep.INTRO -> IntroStepContent(
-                            onBgColor = onBgColor,
-                            isDark = isDark
                         )
                         OnboardingStep.INTENT -> IntentStepContent(
                             selectedIntents = selectedIntents,
-                            isDark = isDark,
-                            onBgColor = onBgColor,
-                            cardBg = cardBg,
-                            cardBorder = cardBorder,
                             onToggleIntent = { intent ->
                                 if (selectedIntents.contains(intent)) {
                                     if (selectedIntents.size > 1) selectedIntents.remove(intent)
@@ -500,15 +474,10 @@ fun OnboardingScreen(
                         )
                         OnboardingStep.NAME -> NameStepContent(
                             name = name,
-                            isDark = isDark,
-                            onBgColor = onBgColor,
-                            cardBorder = cardBorder,
                             onNameChange = { name = it }
                         )
                         OnboardingStep.BIRTH_DATE -> BirthDateStepContent(
                             birthDate = birthDate,
-                            onBgColor = onBgColor,
-                            isDark = isDark,
                             onDateChange = { birthDate = it }
                         )
                         OnboardingStep.BIRTH_TIME -> BirthTimeStepContent(
@@ -516,7 +485,6 @@ fun OnboardingScreen(
                             minute = birthMinute,
                             isAm = isAm,
                             isUnknown = isTimeUnknown,
-                            onBgColor = onBgColor,
                             onTimeChange = { h, m, am ->
                                 birthHour = h
                                 birthMinute = m
@@ -529,10 +497,6 @@ fun OnboardingScreen(
                             selectedRegion = selectedRegionName,
                             latitude = latitude,
                             longitude = longitude,
-                            isDark = isDark,
-                            onBgColor = onBgColor,
-                            cardBg = cardBg,
-                            cardBorder = cardBorder,
                             onOpenSearchSheet = { showCitySearchSheet = true },
                             onCoordinatesChange = { newLat, newLon ->
                                 latitude = newLat
@@ -549,9 +513,6 @@ fun OnboardingScreen(
                             city = selectedCityName,
                             region = selectedRegionName,
                             timezone = timezoneId,
-                            onBgColor = onBgColor,
-                            cardBg = cardBg,
-                            cardBorder = cardBorder,
                             onEditDate = { goToStep(OnboardingStep.BIRTH_DATE) },
                             onEditTime = { goToStep(OnboardingStep.BIRTH_TIME) },
                             onEditPlace = { goToStep(OnboardingStep.BIRTH_PLACE) }
@@ -560,20 +521,14 @@ fun OnboardingScreen(
                             progress = calculationProgress,
                             statusText = calculationStatusText,
                             chart = calculatedChart,
-                            onBgColor = onBgColor
                         )
                         OnboardingStep.REVEAL_SKY -> RevealSkyStepContent(
                             name = name.ifBlank { "Seeker" },
                             chart = calculatedChart,
-                            onBgColor = onBgColor,
-                            cardBg = cardBg,
-                            cardBorder = cardBorder
                         )
                         OnboardingStep.BENEFITS -> BenefitsStepContent(
-                            onBgColor = onBgColor
                         )
                         OnboardingStep.READY -> ReadyStepContent(
-                            onBgColor = onBgColor
                         )
                     }
                 }
@@ -588,8 +543,6 @@ fun OnboardingScreen(
                 popularCities = popularCities,
                 searchResults = searchResults,
                 isSearching = isSearchingLocation,
-                isDark = isDark,
-                onBgColor = onBgColor,
                 onDismiss = { showCitySearchSheet = false },
                 onSelectCity = { city, region, lat, lon ->
                     selectedCityName = city
@@ -614,8 +567,6 @@ fun OnboardingScreen(
 
 @Composable
 private fun IntroStepContent(
-    onBgColor: Color,
-    isDark: Boolean
 ) {
     Column(
         modifier = Modifier
@@ -627,7 +578,7 @@ private fun IntroStepContent(
         // Spinning Zodiac Signs Visual on the very first page of onboarding
         ZodiacWheelVisual(
             size = 250.dp,
-            contentColor = onBgColor
+            contentColor = AppTheme.TextPrimary
         )
 
         Spacer(modifier = Modifier.height(36.dp))
@@ -635,13 +586,9 @@ private fun IntroStepContent(
         // Editorial Poetic Subtitle - Original to Vajra
         Text(
             text = "Every star has a story.\nYours began the moment you arrived.\n\nAwaken to your sacred celestial blueprint.",
-            style = TextStyle(
-                fontFamily = CormorantGaramondFamily,
-                fontStyle = FontStyle.Italic,
-                fontSize = 24.sp,
-                lineHeight = 35.sp,
+            style = JyotishTypeScale.Voice.copy(
                 textAlign = TextAlign.Center,
-                color = onBgColor.copy(alpha = 0.92f)
+                color = AppTheme.TextPrimary.copy(alpha = 0.92f)
             )
         )
     }
@@ -650,10 +597,6 @@ private fun IntroStepContent(
 @Composable
 private fun IntentStepContent(
     selectedIntents: List<String>,
-    isDark: Boolean,
-    onBgColor: Color,
-    cardBg: Color,
-    cardBorder: Color,
     onToggleIntent: (String) -> Unit
 ) {
     val options = listOf(
@@ -672,20 +615,16 @@ private fun IntentStepContent(
         CosmicStarFall(
             modifier = Modifier.fillMaxWidth(),
             height = 145.dp,
-            starColor = if (isDark) Color.White.copy(alpha = 0.5f) else onBgColor.copy(alpha = 0.32f)
+            starColor = if (AppTheme.isDark) Color.White.copy(alpha = 0.5f) else AppTheme.TextPrimary.copy(alpha = 0.32f)
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
             text = "What brings you\nto the stars?",
-            style = TextStyle(
-                fontFamily = SpaceGroteskFamily,
-                fontSize = 28.sp,
-                lineHeight = 36.sp,
-                fontWeight = FontWeight.SemiBold,
+            style = JyotishTypeScale.PageTitle.copy(
                 textAlign = TextAlign.Center,
-                color = onBgColor
+                color = AppTheme.TextPrimary
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -702,19 +641,10 @@ private fun IntentStepContent(
             options.forEach { (title, symbolType) ->
                 val isSelected = selectedIntents.contains(title)
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 6.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(cardBg)
-                        .border(
-                            width = if (isSelected) 1.6.dp else 1.dp,
-                            color = if (isSelected) onBgColor else cardBorder,
-                            shape = RoundedCornerShape(16.dp)
-                        )
-                        .clickable { onToggleIntent(title) }
-                        .padding(horizontal = 20.dp, vertical = 18.dp)
+                KitCard(
+                    onClick = { onToggleIntent(title) },
+                    modifier = Modifier.padding(vertical = JyotishTokens.SpaceXS),
+                    border = if (isSelected) AppTheme.TextPrimary else AppTheme.BorderColor
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -723,18 +653,15 @@ private fun IntentStepContent(
                         CosmicIntentSymbol(
                             type = symbolType,
                             size = 22.dp,
-                            tint = onBgColor
+                            tint = AppTheme.TextPrimary
                         )
 
                         Spacer(modifier = Modifier.width(18.dp))
 
                         Text(
                             text = title,
-                            style = TextStyle(
-                                fontFamily = SpaceGroteskFamily,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = onBgColor
+                            style = JyotishTypeScale.CardTitle.copy(
+                                color = AppTheme.TextPrimary
                             ),
                             modifier = Modifier.weight(1f)
                         )
@@ -743,7 +670,7 @@ private fun IntentStepContent(
                             Icon(
                                 imageVector = Icons.Outlined.Check,
                                 contentDescription = "Selected",
-                                tint = onBgColor,
+                                tint = AppTheme.TextPrimary,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -757,9 +684,6 @@ private fun IntentStepContent(
 @Composable
 private fun NameStepContent(
     name: String,
-    isDark: Boolean,
-    onBgColor: Color,
-    cardBorder: Color,
     onNameChange: (String) -> Unit
 ) {
     val focusManager = LocalFocusManager.current
@@ -772,12 +696,8 @@ private fun NameStepContent(
     ) {
         Text(
             text = "Welcome to your universe.",
-            style = TextStyle(
-                fontFamily = SpaceGroteskFamily,
-                fontSize = 26.sp,
-                lineHeight = 34.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = onBgColor
+            style = JyotishTypeScale.PageTitle.copy(
+                color = AppTheme.TextPrimary
             )
         )
 
@@ -785,10 +705,8 @@ private fun NameStepContent(
 
         Text(
             text = "What should we call you?",
-            style = TextStyle(
-                fontFamily = PoppinsFontFamily,
-                fontSize = 14.sp,
-                color = onBgColor.copy(alpha = 0.6f)
+            style = JyotishTypeScale.Body.copy(
+                color = AppTheme.TextPrimary.copy(alpha = 0.6f)
             )
         )
 
@@ -796,12 +714,8 @@ private fun NameStepContent(
 
         Text(
             text = "YOUR NAME",
-            style = TextStyle(
-                fontFamily = SpaceGroteskFamily,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 2.sp,
-                color = onBgColor.copy(alpha = 0.5f)
+            style = JyotishTypeScale.MonoStandfirst.copy(
+                color = AppTheme.TextPrimary.copy(alpha = 0.5f)
             ),
             maxLines = 1,
             softWrap = false
@@ -813,14 +727,11 @@ private fun NameStepContent(
         BasicTextField(
             value = name,
             onValueChange = onNameChange,
-            textStyle = TextStyle(
-                fontFamily = CormorantGaramondFamily,
-                fontStyle = FontStyle.Normal,
-                fontSize = 22.sp,
-                color = onBgColor
+            textStyle = JyotishTypeScale.SerifBody.copy(
+                color = AppTheme.TextPrimary
             ),
             singleLine = true,
-            cursorBrush = SolidColor(onBgColor),
+            cursorBrush = SolidColor(AppTheme.TextPrimary),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Words,
                 imeAction = ImeAction.Done
@@ -836,11 +747,8 @@ private fun NameStepContent(
                     if (name.isEmpty()) {
                         Text(
                             text = "e.g. Nikit Hamal",
-                            style = TextStyle(
-                                fontFamily = CormorantGaramondFamily,
-                                fontStyle = FontStyle.Normal,
-                                fontSize = 22.sp,
-                                color = onBgColor.copy(alpha = 0.35f)
+                            style = JyotishTypeScale.SerifBody.copy(
+                                color = AppTheme.TextPrimary.copy(alpha = 0.35f)
                             )
                         )
                     }
@@ -854,7 +762,7 @@ private fun NameStepContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(1.dp)
-                .background(if (isDark) Color(0xFF2C2C3E) else Color(0xFFD4D4DE))
+                .background(AppTheme.DividerColor)
         )
 
         Spacer(modifier = Modifier.height(36.dp))
@@ -868,7 +776,7 @@ private fun NameStepContent(
         ) {
             CelestialEyeArtwork(
                 size = 145.dp,
-                tint = onBgColor
+                tint = AppTheme.TextPrimary
             )
         }
 
@@ -876,10 +784,8 @@ private fun NameStepContent(
 
         Text(
             text = "Private to this device. Calculated with Swiss Ephemeris.",
-            style = TextStyle(
-                fontFamily = SpaceGroteskFamily,
-                fontSize = 11.5.sp,
-                color = onBgColor.copy(alpha = 0.45f),
+            style = JyotishTypeScale.Meta.copy(
+                color = AppTheme.TextPrimary.copy(alpha = 0.45f),
                 textAlign = TextAlign.Center
             ),
             modifier = Modifier
@@ -892,8 +798,6 @@ private fun NameStepContent(
 @Composable
 private fun BirthDateStepContent(
     birthDate: LocalDate,
-    onBgColor: Color,
-    isDark: Boolean,
     onDateChange: (LocalDate) -> Unit
 ) {
     var useBS by rememberSaveable { mutableStateOf(false) }
@@ -914,12 +818,8 @@ private fun BirthDateStepContent(
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = "When were you born?",
-                style = TextStyle(
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = 28.sp,
-                    lineHeight = 36.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = onBgColor
+                style = JyotishTypeScale.PageTitle.copy(
+                    color = AppTheme.TextPrimary
                 )
             )
 
@@ -927,10 +827,8 @@ private fun BirthDateStepContent(
 
             Text(
                 text = "The beginning of your story.",
-                style = TextStyle(
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = 14.sp,
-                    color = onBgColor.copy(alpha = 0.6f)
+                style = JyotishTypeScale.Body.copy(
+                    color = AppTheme.TextPrimary.copy(alpha = 0.6f)
                 )
             )
         }
@@ -940,15 +838,15 @@ private fun BirthDateStepContent(
         // AD / BS Calendar System Selector Toggle
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(22.dp))
-                .background(onBgColor.copy(alpha = 0.08f))
+                .clip(RoundedCornerShape(JyotishTokens.PillCornerRadius))
+                .background(AppTheme.TextPrimary.copy(alpha = 0.08f))
                 .padding(3.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(19.dp))
-                    .background(if (!useBS) onBgColor else Color.Transparent)
+                    .clip(RoundedCornerShape(JyotishTokens.PillCornerRadius))
+                    .background(if (!useBS) AppTheme.TextPrimary else Color.Transparent)
                     .clickable {
                         if (useBS) {
                             useBS = false
@@ -958,17 +856,15 @@ private fun BirthDateStepContent(
             ) {
                 Text(
                     text = "AD",
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = 12.sp,
-                    fontWeight = if (!useBS) FontWeight.Bold else FontWeight.Medium,
-                    color = if (!useBS) (if (isDark) Color.Black else Color.White) else onBgColor.copy(alpha = 0.6f)
+                    style = if (!useBS) JyotishTypeScale.Meta.emphasized() else JyotishTypeScale.Meta,
+                    color = if (!useBS) (if (AppTheme.isDark) Color.Black else Color.White) else AppTheme.TextPrimary.copy(alpha = 0.6f)
                 )
             }
 
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(19.dp))
-                    .background(if (useBS) onBgColor else Color.Transparent)
+                    .clip(RoundedCornerShape(JyotishTokens.PillCornerRadius))
+                    .background(if (useBS) AppTheme.TextPrimary else Color.Transparent)
                     .clickable {
                         if (!useBS) {
                             useBS = true
@@ -978,10 +874,8 @@ private fun BirthDateStepContent(
             ) {
                 Text(
                     text = "BS",
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = 12.sp,
-                    fontWeight = if (useBS) FontWeight.Bold else FontWeight.Medium,
-                    color = if (useBS) (if (isDark) Color.Black else Color.White) else onBgColor.copy(alpha = 0.6f)
+                    style = if (useBS) JyotishTypeScale.Meta.emphasized() else JyotishTypeScale.Meta,
+                    color = if (useBS) (if (AppTheme.isDark) Color.Black else Color.White) else AppTheme.TextPrimary.copy(alpha = 0.6f)
                 )
             }
         }
@@ -997,11 +891,8 @@ private fun BirthDateStepContent(
 
         Text(
             text = dateBadgeText,
-            style = TextStyle(
-                fontFamily = SpaceGroteskFamily,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = onBgColor.copy(alpha = 0.75f)
+            style = JyotishTypeScale.StatusLabel.copy(
+                color = AppTheme.TextPrimary.copy(alpha = 0.75f)
             )
         )
 
@@ -1036,10 +927,8 @@ private fun BirthDateStepContent(
 
         Text(
             text = "Private to this device. Calculated with Swiss Ephemeris.",
-            style = TextStyle(
-                fontFamily = SpaceGroteskFamily,
-                fontSize = 11.5.sp,
-                color = onBgColor.copy(alpha = 0.45f),
+            style = JyotishTypeScale.Meta.copy(
+                color = AppTheme.TextPrimary.copy(alpha = 0.45f),
                 textAlign = TextAlign.Center
             ),
             modifier = Modifier
@@ -1055,7 +944,6 @@ private fun BirthTimeStepContent(
     minute: Int,
     isAm: Boolean,
     isUnknown: Boolean,
-    onBgColor: Color,
     onTimeChange: (hour: Int, minute: Int, isAm: Boolean) -> Unit,
     onToggleUnknown: () -> Unit
 ) {
@@ -1069,12 +957,8 @@ private fun BirthTimeStepContent(
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = "What time were you born?",
-                style = TextStyle(
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = 28.sp,
-                    lineHeight = 36.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = onBgColor
+                style = JyotishTypeScale.PageTitle.copy(
+                    color = AppTheme.TextPrimary
                 )
             )
 
@@ -1082,10 +966,8 @@ private fun BirthTimeStepContent(
 
             Text(
                 text = "Your birth time reveals your rising sign (Lagna).",
-                style = TextStyle(
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = 14.sp,
-                    color = onBgColor.copy(alpha = 0.6f)
+                style = JyotishTypeScale.Body.copy(
+                    color = AppTheme.TextPrimary.copy(alpha = 0.6f)
                 )
             )
         }
@@ -1102,11 +984,8 @@ private fun BirthTimeStepContent(
         )
         Text(
             text = if (isUnknown) "Solar Noon (12:00 PM Approximate)" else formattedTime,
-            style = TextStyle(
-                fontFamily = SpaceGroteskFamily,
-                fontSize = 13.5.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = onBgColor.copy(alpha = 0.75f)
+            style = JyotishTypeScale.StatusLabel.copy(
+                color = AppTheme.TextPrimary.copy(alpha = 0.75f)
             )
         )
 
@@ -1124,10 +1003,8 @@ private fun BirthTimeStepContent(
 
         Text(
             text = "Private to this device. Calculated with Swiss Ephemeris.",
-            style = TextStyle(
-                fontFamily = SpaceGroteskFamily,
-                fontSize = 11.5.sp,
-                color = onBgColor.copy(alpha = 0.45f),
+            style = JyotishTypeScale.Meta.copy(
+                color = AppTheme.TextPrimary.copy(alpha = 0.45f),
                 textAlign = TextAlign.Center
             ),
             modifier = Modifier
@@ -1148,10 +1025,6 @@ private fun BirthPlaceStepContent(
     selectedRegion: String,
     latitude: Double,
     longitude: Double,
-    isDark: Boolean,
-    onBgColor: Color,
-    cardBg: Color,
-    cardBorder: Color,
     onOpenSearchSheet: () -> Unit,
     onCoordinatesChange: ((Double, Double) -> Unit)? = null
 ) {
@@ -1163,12 +1036,8 @@ private fun BirthPlaceStepContent(
     ) {
         Text(
             text = "Where were you born?",
-            style = TextStyle(
-                fontFamily = SpaceGroteskFamily,
-                fontSize = 28.sp,
-                lineHeight = 36.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = onBgColor
+            style = JyotishTypeScale.PageTitle.copy(
+                color = AppTheme.TextPrimary
             )
         )
 
@@ -1176,10 +1045,8 @@ private fun BirthPlaceStepContent(
 
         Text(
             text = "Find the sky above your first home.",
-            style = TextStyle(
-                fontFamily = PoppinsFontFamily,
-                fontSize = 14.sp,
-                color = onBgColor.copy(alpha = 0.6f)
+            style = JyotishTypeScale.Body.copy(
+                color = AppTheme.TextPrimary.copy(alpha = 0.6f)
             )
         )
 
@@ -1189,8 +1056,7 @@ private fun BirthPlaceStepContent(
         WorldMapPrecisionViewfinder(
             latitude = latitude,
             longitude = longitude,
-            isDark = isDark,
-            contentColor = onBgColor,
+            contentColor = AppTheme.TextPrimary,
             onCoordinatesChange = onCoordinatesChange
         )
 
@@ -1201,12 +1067,8 @@ private fun BirthPlaceStepContent(
         val lonStr = String.format(Locale.US, "%.2f° %s", kotlin.math.abs(longitude), if (longitude >= 0) "E" else "W")
         Text(
             text = "$latStr   $lonStr",
-            style = TextStyle(
-                fontFamily = SpaceGroteskFamily,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                letterSpacing = 1.sp,
-                color = onBgColor.copy(alpha = 0.7f),
+            style = JyotishTypeScale.Eyebrow.copy(
+                color = AppTheme.TextPrimary.copy(alpha = 0.7f),
                 textAlign = TextAlign.Center
             ),
             modifier = Modifier.fillMaxWidth(),
@@ -1219,12 +1081,8 @@ private fun BirthPlaceStepContent(
         // 3. Search City Card (Clickable to open full-screen search sheet)
         Text(
             text = "BIRTHPLACE",
-            style = TextStyle(
-                fontFamily = SpaceGroteskFamily,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 1.5.sp,
-                color = onBgColor.copy(alpha = 0.5f)
+            style = JyotishTypeScale.MonoStandfirst.copy(
+                color = AppTheme.TextPrimary.copy(alpha = 0.5f)
             ),
             maxLines = 1,
             softWrap = false
@@ -1232,15 +1090,7 @@ private fun BirthPlaceStepContent(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(cardBg)
-                .border(1.dp, cardBorder, RoundedCornerShape(16.dp))
-                .clickable { onOpenSearchSheet() }
-                .padding(horizontal = 16.dp, vertical = 14.dp)
-        ) {
+        KitCard(onClick = { onOpenSearchSheet() }) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -1248,7 +1098,7 @@ private fun BirthPlaceStepContent(
                 Icon(
                     imageVector = Icons.Outlined.Search,
                     contentDescription = "Search",
-                    tint = onBgColor.copy(alpha = 0.5f),
+                    tint = AppTheme.TextPrimary.copy(alpha = 0.5f),
                     modifier = Modifier.size(22.dp)
                 )
 
@@ -1257,20 +1107,15 @@ private fun BirthPlaceStepContent(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = selectedCity,
-                        style = TextStyle(
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = onBgColor
+                        style = JyotishTypeScale.RowTitle.copy(
+                            color = AppTheme.TextPrimary
                         )
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = selectedRegion,
-                        style = TextStyle(
-                            fontFamily = PoppinsFontFamily,
-                            fontSize = 13.sp,
-                            color = onBgColor.copy(alpha = 0.55f)
+                        style = JyotishTypeScale.BodyCompact.copy(
+                            color = AppTheme.TextPrimary.copy(alpha = 0.55f)
                         ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -1280,7 +1125,7 @@ private fun BirthPlaceStepContent(
                 Icon(
                     imageVector = Icons.Outlined.Check,
                     contentDescription = "Confirmed",
-                    tint = onBgColor.copy(alpha = 0.8f),
+                    tint = AppTheme.TextPrimary.copy(alpha = 0.8f),
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -1299,14 +1144,12 @@ private fun CitySearchBottomSheet(
     popularCities: List<Triple<String, String, Pair<Double, Double>>>,
     searchResults: List<GeocodingService.GeocodingResult>,
     isSearching: Boolean,
-    isDark: Boolean,
-    onBgColor: Color,
     onDismiss: () -> Unit,
     onSelectCity: (String, String, Double, Double) -> Unit
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = if (isDark) Color(0xFF14141E) else Color(0xFFFFFFFF),
+        containerColor = AppTheme.BottomSheetBackground,
         dragHandle = null,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {
@@ -1327,11 +1170,8 @@ private fun CitySearchBottomSheet(
                 Text(
                     modifier = Modifier.weight(1f, fill = false),
                     text = "Birthplace",
-                    style = TextStyle(
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = onBgColor
+                    style = JyotishTypeScale.DisplayTitle.copy(
+                        color = AppTheme.TextPrimary
                     )
                 )
 
@@ -1342,7 +1182,7 @@ private fun CitySearchBottomSheet(
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = "Close",
-                        tint = onBgColor.copy(alpha = 0.7f)
+                        tint = AppTheme.TextPrimary.copy(alpha = 0.7f)
                     )
                 }
             }
@@ -1353,38 +1193,34 @@ private fun CitySearchBottomSheet(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(if (isDark) Color(0xFF20202C) else Color(0xFFF2F2F6))
-                    .border(1.dp, if (isDark) Color(0xFF303040) else Color(0xFFE2E2E8), RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
+                    .background(AppTheme.InputBackground)
+                    .border(1.dp, AppTheme.BorderColor, RoundedCornerShape(JyotishTokens.ElementCornerRadius))
                     .padding(horizontal = 14.dp, vertical = 12.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Outlined.Search,
                         contentDescription = "Search",
-                        tint = onBgColor.copy(alpha = 0.5f),
+                        tint = AppTheme.TextPrimary.copy(alpha = 0.5f),
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     BasicTextField(
                         value = query,
                         onValueChange = onQueryChange,
-                        textStyle = TextStyle(
-                            fontFamily = PoppinsFontFamily,
-                            fontSize = 15.sp,
-                            color = onBgColor
+                        textStyle = JyotishTypeScale.BodyLarge.copy(
+                            color = AppTheme.TextPrimary
                         ),
                         singleLine = true,
-                        cursorBrush = SolidColor(onBgColor),
+                        cursorBrush = SolidColor(AppTheme.TextPrimary),
                         modifier = Modifier.weight(1f),
                         decorationBox = { innerTextField ->
                             if (query.isEmpty()) {
                                 Text(
                                     text = "Search city or town",
-                                    style = TextStyle(
-                                        fontFamily = PoppinsFontFamily,
-                                        fontSize = 15.sp,
-                                        color = onBgColor.copy(alpha = 0.4f)
+                                    style = JyotishTypeScale.BodyLarge.copy(
+                                        color = AppTheme.TextPrimary.copy(alpha = 0.4f)
                                     )
                                 )
                             }
@@ -1399,7 +1235,7 @@ private fun CitySearchBottomSheet(
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "Clear",
-                                tint = onBgColor.copy(alpha = 0.5f),
+                                tint = AppTheme.TextPrimary.copy(alpha = 0.5f),
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -1412,12 +1248,8 @@ private fun CitySearchBottomSheet(
             // POPULAR CITIES Header
             Text(
                 text = if (query.isBlank()) "POPULAR CITIES & DISTRICTS" else "SEARCH RESULTS",
-                style = TextStyle(
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 1.5.sp,
-                    color = onBgColor.copy(alpha = 0.5f)
+                style = JyotishTypeScale.MonoStandfirst.copy(
+                    color = AppTheme.TextPrimary.copy(alpha = 0.5f)
                 ),
                 maxLines = 1,
                 softWrap = false
@@ -1445,7 +1277,6 @@ private fun CitySearchBottomSheet(
                         CitySearchItemRow(
                             cityName = cityItem.first,
                             regionName = cityItem.second,
-                            onBgColor = onBgColor,
                             onClick = {
                                 onSelectCity(cityItem.first, cityItem.second, cityItem.third.first, cityItem.third.second)
                             }
@@ -1468,7 +1299,7 @@ private fun CitySearchBottomSheet(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     CircularProgressIndicator(
-                                        color = onBgColor,
+                                        color = AppTheme.TextPrimary,
                                         modifier = Modifier.size(28.dp),
                                         strokeWidth = 2.dp
                                     )
@@ -1478,10 +1309,8 @@ private fun CitySearchBottomSheet(
                             item {
                                 Text(
                                     text = "No matching cities or districts found",
-                                    style = TextStyle(
-                                        fontFamily = PoppinsFontFamily,
-                                        fontSize = 14.sp,
-                                        color = onBgColor.copy(alpha = 0.5f)
+                                    style = JyotishTypeScale.Body.copy(
+                                        color = AppTheme.TextPrimary.copy(alpha = 0.5f)
                                     ),
                                     modifier = Modifier.padding(16.dp)
                                 )
@@ -1494,7 +1323,6 @@ private fun CitySearchBottomSheet(
                             CitySearchItemRow(
                                 cityName = city,
                                 regionName = region,
-                                onBgColor = onBgColor,
                                 onClick = {
                                     onSelectCity(
                                         city,
@@ -1515,7 +1343,7 @@ private fun CitySearchBottomSheet(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     CircularProgressIndicator(
-                                        color = onBgColor.copy(alpha = 0.5f),
+                                        color = AppTheme.TextPrimary.copy(alpha = 0.5f),
                                         modifier = Modifier.size(18.dp),
                                         strokeWidth = 1.6.dp
                                     )
@@ -1533,13 +1361,12 @@ private fun CitySearchBottomSheet(
 private fun CitySearchItemRow(
     cityName: String,
     regionName: String,
-    onBgColor: Color,
     onClick: () -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(JyotishTokens.NestedCornerRadius))
             .clickable { onClick() }
             .padding(horizontal = 8.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1548,20 +1375,15 @@ private fun CitySearchItemRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = cityName,
-                style = TextStyle(
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = onBgColor
+                style = JyotishTypeScale.CardTitle.copy(
+                    color = AppTheme.TextPrimary
                 )
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = regionName,
-                style = TextStyle(
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = 13.sp,
-                    color = onBgColor.copy(alpha = 0.55f)
+                style = JyotishTypeScale.BodyCompact.copy(
+                    color = AppTheme.TextPrimary.copy(alpha = 0.55f)
                 )
             )
         }
@@ -1570,7 +1392,7 @@ private fun CitySearchItemRow(
         Icon(
             imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
             contentDescription = null,
-            tint = onBgColor.copy(alpha = 0.4f),
+            tint = AppTheme.TextPrimary.copy(alpha = 0.4f),
             modifier = Modifier
                 .size(18.dp)
                 .graphicsLayer { rotationZ = -45f }
@@ -1589,9 +1411,6 @@ private fun SummaryStepContent(
     city: String,
     region: String,
     timezone: String,
-    onBgColor: Color,
-    cardBg: Color,
-    cardBorder: Color,
     onEditDate: () -> Unit = {},
     onEditTime: () -> Unit = {},
     onEditPlace: () -> Unit = {}
@@ -1617,12 +1436,8 @@ private fun SummaryStepContent(
     ) {
         Text(
             text = "Your starting point.",
-            style = TextStyle(
-                fontFamily = SpaceGroteskFamily,
-                fontSize = 28.sp,
-                lineHeight = 36.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = onBgColor,
+            style = JyotishTypeScale.PageTitle.copy(
+                color = AppTheme.TextPrimary,
                 textAlign = TextAlign.Center
             ),
             modifier = Modifier.fillMaxWidth()
@@ -1632,10 +1447,8 @@ private fun SummaryStepContent(
 
         Text(
             text = "Does everything look right?",
-            style = TextStyle(
-                fontFamily = PoppinsFontFamily,
-                fontSize = 14.sp,
-                color = onBgColor.copy(alpha = 0.6f),
+            style = JyotishTypeScale.Body.copy(
+                color = AppTheme.TextPrimary.copy(alpha = 0.6f),
                 textAlign = TextAlign.Center
             ),
             modifier = Modifier.fillMaxWidth()
@@ -1650,7 +1463,7 @@ private fun SummaryStepContent(
         ) {
             StartingPointCelestialEmblem(
                 size = 86.dp,
-                tint = onBgColor
+                tint = AppTheme.TextPrimary
             )
         }
 
@@ -1659,9 +1472,6 @@ private fun SummaryStepContent(
             icon = Icons.Outlined.WbSunny,
             title = formattedDate,
             subtitle = "Birth date",
-            onBgColor = onBgColor,
-            cardBg = cardBg,
-            cardBorder = cardBorder,
             onClick = onEditDate
         )
 
@@ -1672,9 +1482,6 @@ private fun SummaryStepContent(
             icon = Icons.Outlined.AccessTime,
             title = formattedTime,
             subtitle = "Birth time",
-            onBgColor = onBgColor,
-            cardBg = cardBg,
-            cardBorder = cardBorder,
             onClick = onEditTime
         )
 
@@ -1685,9 +1492,6 @@ private fun SummaryStepContent(
             icon = Icons.Outlined.Public,
             title = city.ifBlank { "Unknown City" },
             subtitle = region.ifBlank { "Unknown Region" },
-            onBgColor = onBgColor,
-            cardBg = cardBg,
-            cardBorder = cardBorder,
             onClick = onEditPlace
         )
 
@@ -1696,10 +1500,8 @@ private fun SummaryStepContent(
         // Subtitle indicator below cards
         Text(
             text = "${city.ifBlank { "Local" }} local time",
-            style = TextStyle(
-                fontFamily = PoppinsFontFamily,
-                fontSize = 13.sp,
-                color = onBgColor.copy(alpha = 0.50f),
+            style = JyotishTypeScale.BodyCompact.copy(
+                color = AppTheme.TextPrimary.copy(alpha = 0.50f),
                 textAlign = TextAlign.Center
             ),
             modifier = Modifier
@@ -1771,27 +1573,16 @@ private fun SummaryCardItem(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     title: String,
     subtitle: String,
-    onBgColor: Color,
-    cardBg: Color,
-    cardBorder: Color,
     onClick: () -> Unit = {}
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(cardBg)
-            .border(1.dp, cardBorder, RoundedCornerShape(16.dp))
-            .clickable { onClick() }
-            .padding(horizontal = 20.dp, vertical = 18.dp)
-    ) {
+    KitCard(onClick = { onClick() }) {
         Row(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = onBgColor.copy(alpha = 0.85f),
+                tint = AppTheme.TextPrimary.copy(alpha = 0.85f),
                 modifier = Modifier.size(24.dp)
             )
 
@@ -1800,20 +1591,15 @@ private fun SummaryCardItem(
             Column {
                 Text(
                     text = title,
-                    style = TextStyle(
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = onBgColor
+                    style = JyotishTypeScale.RowTitle.copy(
+                        color = AppTheme.TextPrimary
                     )
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = subtitle,
-                    style = TextStyle(
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = 13.sp,
-                        color = onBgColor.copy(alpha = 0.55f)
+                    style = JyotishTypeScale.BodyCompact.copy(
+                        color = AppTheme.TextPrimary.copy(alpha = 0.55f)
                     )
                 )
             }
@@ -1835,7 +1621,6 @@ private fun CalculatingStepContent(
     progress: Float,
     statusText: String,
     chart: VedicChart?,
-    onBgColor: Color
 ) {
     Column(
         modifier = Modifier
@@ -1848,7 +1633,7 @@ private fun CalculatingStepContent(
         KundaliRevealVisual(
             progress = progress,
             size = 260.dp,
-            contentColor = onBgColor,
+            contentColor = AppTheme.TextPrimary,
             chart = chart
         )
 
@@ -1856,13 +1641,9 @@ private fun CalculatingStepContent(
 
         Text(
             text = "Unveiling your sacred Kundali.",
-            style = TextStyle(
-                fontFamily = SpaceGroteskFamily,
-                fontSize = 22.sp,
-                lineHeight = 30.sp,
-                fontWeight = FontWeight.SemiBold,
+            style = JyotishTypeScale.SectionTitle.copy(
                 textAlign = TextAlign.Center,
-                color = onBgColor
+                color = AppTheme.TextPrimary
             )
         )
 
@@ -1870,11 +1651,9 @@ private fun CalculatingStepContent(
 
         Text(
             text = "Ancient Vedic geometry, mapped to your exact moment.",
-            style = TextStyle(
-                fontFamily = PoppinsFontFamily,
-                fontSize = 13.sp,
+            style = JyotishTypeScale.BodyCompact.copy(
                 textAlign = TextAlign.Center,
-                color = onBgColor.copy(alpha = 0.65f)
+                color = AppTheme.TextPrimary.copy(alpha = 0.65f)
             )
         )
 
@@ -1883,18 +1662,16 @@ private fun CalculatingStepContent(
         // Material 3 Expressive Snake Wavy Progress Bar
         SnakeWavyProgressBar(
             progress = progress,
-            activeColor = onBgColor,
-            trackColor = onBgColor.copy(alpha = 0.16f)
+            activeColor = AppTheme.TextPrimary,
+            trackColor = AppTheme.TextPrimary.copy(alpha = 0.16f)
         )
 
         Spacer(modifier = Modifier.height(14.dp))
 
         Text(
             text = statusText,
-            style = TextStyle(
-                fontFamily = SpaceGroteskFamily,
-                fontSize = 13.sp,
-                color = onBgColor.copy(alpha = 0.60f),
+            style = JyotishTypeScale.Meta.copy(
+                color = AppTheme.TextPrimary.copy(alpha = 0.60f),
                 textAlign = TextAlign.Center
             )
         )
@@ -1905,9 +1682,6 @@ private fun CalculatingStepContent(
 private fun RevealSkyStepContent(
     name: String,
     chart: VedicChart?,
-    onBgColor: Color,
-    cardBg: Color,
-    cardBorder: Color
 ) {
     val risingSign = remember(chart) {
         chart?.ascendant?.let { ZodiacSign.fromLongitude(it) } ?: ZodiacSign.ARIES
@@ -1997,28 +1771,22 @@ private fun RevealSkyStepContent(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "$name, meet your sky.",
-                    style = TextStyle(
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = 28.sp,
-                        lineHeight = 34.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = onBgColor
+                    style = JyotishTypeScale.PageTitle.copy(
+                        color = AppTheme.TextPrimary
                     )
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "The cosmic alignment at your first breath.",
-                    style = TextStyle(
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = 13.sp,
-                        color = onBgColor.copy(alpha = 0.65f)
+                    style = JyotishTypeScale.BodyCompact.copy(
+                        color = AppTheme.TextPrimary.copy(alpha = 0.65f)
                     )
                 )
             }
 
             CelestialEyeArtwork(
                 size = 50.dp,
-                tint = onBgColor
+                tint = AppTheme.TextPrimary
             )
         }
 
@@ -2031,9 +1799,6 @@ private fun RevealSkyStepContent(
             degree = "$risingDeg°",
             symbol = risingSign.symbol,
             poeticLine = getSignVedicPoetic(risingSign, "RISING"),
-            onBgColor = onBgColor,
-            cardBg = cardBg,
-            cardBorder = cardBorder
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -2044,9 +1809,6 @@ private fun RevealSkyStepContent(
             degree = "$sunDeg°",
             symbol = sunSign.symbol,
             poeticLine = getSignVedicPoetic(sunSign, "SUN"),
-            onBgColor = onBgColor,
-            cardBg = cardBg,
-            cardBorder = cardBorder
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -2057,9 +1819,6 @@ private fun RevealSkyStepContent(
             degree = "$moonDeg°",
             symbol = moonSign.symbol,
             poeticLine = getSignVedicPoetic(moonSign, "MOON"),
-            onBgColor = onBgColor,
-            cardBg = cardBg,
-            cardBorder = cardBorder
         )
     }
 }
@@ -2071,18 +1830,8 @@ private fun SkyBigThreeCard(
     degree: String,
     symbol: String,
     poeticLine: String,
-    onBgColor: Color,
-    cardBg: Color,
-    cardBorder: Color
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(cardBg)
-            .border(1.dp, cardBorder, RoundedCornerShape(18.dp))
-            .padding(18.dp)
-    ) {
+    KitCard {
         Column {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -2092,12 +1841,8 @@ private fun SkyBigThreeCard(
                 Text(
                     modifier = Modifier.weight(1f, fill = false),
                     text = eyebrow,
-                    style = TextStyle(
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 1.2.sp,
-                        color = onBgColor.copy(alpha = 0.55f)
+                    style = JyotishTypeScale.MonoStandfirst.copy(
+                        color = AppTheme.TextPrimary.copy(alpha = 0.55f)
                     ),
                     maxLines = 1,
                     softWrap = false
@@ -2105,10 +1850,8 @@ private fun SkyBigThreeCard(
 
                 Text(
                     text = degree,
-                    style = TextStyle(
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = 12.sp,
-                        color = onBgColor.copy(alpha = 0.7f)
+                    style = JyotishTypeScale.Meta.copy(
+                        color = AppTheme.TextPrimary.copy(alpha = 0.7f)
                     )
                 )
             }
@@ -2118,18 +1861,15 @@ private fun SkyBigThreeCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = symbol,
-                    fontSize = 20.sp,
-                    color = onBgColor,
+                    style = JyotishTypeScale.BodyLarge,
+                    color = AppTheme.TextPrimary,
                     modifier = Modifier.padding(end = 8.dp)
                 )
 
                 Text(
                     text = signName,
-                    style = TextStyle(
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = onBgColor
+                    style = JyotishTypeScale.SectionTitle.copy(
+                        color = AppTheme.TextPrimary
                     )
                 )
             }
@@ -2138,10 +1878,8 @@ private fun SkyBigThreeCard(
 
             Text(
                 text = poeticLine,
-                style = TextStyle(
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = 13.sp,
-                    color = onBgColor.copy(alpha = 0.75f)
+                style = JyotishTypeScale.BodyCompact.copy(
+                    color = AppTheme.TextPrimary.copy(alpha = 0.75f)
                 )
             )
         }
@@ -2150,7 +1888,6 @@ private fun SkyBigThreeCard(
 
 @Composable
 private fun BenefitsStepContent(
-    onBgColor: Color
 ) {
     val items = listOf(
         "Your complete Vedic Janam Kundali & chart",
@@ -2167,12 +1904,8 @@ private fun BenefitsStepContent(
     ) {
         Text(
             text = "Get to know yourself.",
-            style = TextStyle(
-                fontFamily = SpaceGroteskFamily,
-                fontSize = 28.sp,
-                lineHeight = 36.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = onBgColor
+            style = JyotishTypeScale.PageTitle.copy(
+                color = AppTheme.TextPrimary
             )
         )
 
@@ -2180,11 +1913,8 @@ private fun BenefitsStepContent(
 
         Text(
             text = "Your personal sky, decoded.",
-            style = TextStyle(
-                fontFamily = SpaceGroteskFamily,
-                fontSize = 14.sp,
-                letterSpacing = 1.sp,
-                color = onBgColor.copy(alpha = 0.6f)
+            style = JyotishTypeScale.Eyebrow.copy(
+                color = AppTheme.TextPrimary.copy(alpha = 0.6f)
             ),
             maxLines = 1,
             softWrap = false
@@ -2203,7 +1933,7 @@ private fun BenefitsStepContent(
                     modifier = Modifier
                         .size(24.dp)
                         .clip(CircleShape)
-                        .background(onBgColor),
+                        .background(AppTheme.TextPrimary),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -2218,10 +1948,8 @@ private fun BenefitsStepContent(
 
                 Text(
                     text = item,
-                    style = TextStyle(
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = 15.sp,
-                        color = onBgColor.copy(alpha = 0.9f)
+                    style = JyotishTypeScale.BodyLarge.copy(
+                        color = AppTheme.TextPrimary.copy(alpha = 0.9f)
                     )
                 )
             }
@@ -2231,7 +1959,6 @@ private fun BenefitsStepContent(
 
 @Composable
 private fun ReadyStepContent(
-    onBgColor: Color
 ) {
     Column(
         modifier = Modifier
@@ -2249,13 +1976,9 @@ private fun ReadyStepContent(
 
         Text(
             text = "Your universe is ready.",
-            style = TextStyle(
-                fontFamily = SpaceGroteskFamily,
-                fontSize = 28.sp,
-                lineHeight = 36.sp,
-                fontWeight = FontWeight.SemiBold,
+            style = JyotishTypeScale.PageTitle.copy(
                 textAlign = TextAlign.Center,
-                color = onBgColor
+                color = AppTheme.TextPrimary
             )
         )
 
@@ -2263,11 +1986,9 @@ private fun ReadyStepContent(
 
         Text(
             text = "Start whenever you are.",
-            style = TextStyle(
-                fontFamily = PoppinsFontFamily,
-                fontSize = 14.sp,
+            style = JyotishTypeScale.Body.copy(
                 textAlign = TextAlign.Center,
-                color = onBgColor.copy(alpha = 0.65f)
+                color = AppTheme.TextPrimary.copy(alpha = 0.65f)
             )
         )
     }
@@ -2291,19 +2012,15 @@ private fun OnboardingPillButton(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(54.dp)
-            .clip(RoundedCornerShape(27.dp))
+            .height(JyotishTokens.PrimaryButtonHeight)
+            .clip(CircleShape)
             .background(if (enabled) onBg else onBg.copy(alpha = 0.25f))
             .clickable(enabled = enabled) { onClick() },
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = text,
-            style = TextStyle(
-                fontFamily = SpaceGroteskFamily,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 0.5.sp,
+            style = JyotishTypeScale.RowTitle.copy(
                 color = if (enabled) bg else onBg.copy(alpha = 0.5f)
             )
         )

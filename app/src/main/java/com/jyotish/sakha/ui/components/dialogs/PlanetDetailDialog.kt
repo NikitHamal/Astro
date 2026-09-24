@@ -3,9 +3,6 @@ package com.jyotish.sakha.ui.components.dialogs
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,9 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.jyotish.sakha.core.common.StringKeyAnalysis as StringKey
@@ -68,6 +63,8 @@ import com.jyotish.sakha.ephemeris.PlanetaryShadbala
 import com.jyotish.sakha.ephemeris.RetrogradeCombustionCalculator
 import com.jyotish.sakha.ephemeris.ShadbalaCalculator
 import com.jyotish.sakha.data.localization.LocalLanguage
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.components.common.KitCard
 
 /**
  * Comprehensive planet detail dialog showing position, strength, and interpretations.
@@ -87,13 +84,13 @@ fun PlanetDetailDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Surface(
+        KitCard(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .fillMaxHeight(0.9f),
-            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-            color = DialogColors.DialogBackground,
-            border = BorderStroke(JyotishTokens.BorderWidth, DialogColors.DividerColor)
+            background = DialogColors.DialogBackground,
+            border = DialogColors.DividerColor,
+            padding = 0.dp
         ) {
             Column {
                 PlanetDialogHeader(planetPosition, onDismiss)
@@ -142,26 +139,22 @@ private fun PlanetDialogHeader(
                 ) {
                     Text(
                         text = planetPosition.planet.localizedAbbr(),
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                        fontFamily = CinzelDecorativeFamily
+                        style = JyotishTypeScale.SectionTitle,
+                        color = Color.White
                     )
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Column {
                     Text(
                         text = planetPosition.planet.getLocalizedName(LocalLanguage.current),
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S22,
-                        fontWeight = FontWeight.Bold,
+                        style = JyotishTypeScale.SectionTitle,
                         color = DialogColors.TextPrimary,
-                        fontFamily = CinzelDecorativeFamily,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = "${planetPosition.sign.getLocalizedName(LocalLanguage.current)} • ${stringResource(StringKeyAnalysis.HOUSE)} ${planetPosition.house}",
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                        style = JyotishTypeScale.Body,
                         color = DialogColors.TextSecondary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
@@ -207,14 +200,12 @@ private fun ShadbalaCard(shadbala: PlanetaryShadbala) {
                     Text(
                         modifier = Modifier.weight(1f, fill = false),
                         text = stringResource(StringKeyAnalysis.DIALOG_OVERALL, String.format("%.2f", shadbala.totalRupas), String.format("%.2f", shadbala.requiredRupas)),
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = DialogColors.TextPrimary
                     )
                     Text(
                         text = shadbala.strengthRating.displayName,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                        fontWeight = FontWeight.Bold,
+                        style = JyotishTypeScale.StatusLabel,
                         color = color
                     )
                 }
@@ -231,14 +222,14 @@ private fun ShadbalaCard(shadbala: PlanetaryShadbala) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = stringResource(StringKeyAnalysis.DIALOG_PERCENT_OF_REQUIRED, String.format("%.1f", shadbala.percentageOfRequired)),
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.Meta,
                     color = DialogColors.TextMuted
                 )
             }
 
             HorizontalDivider(color = DialogColors.DividerColor)
 
-            Text(stringResource(StringKeyAnalysis.DIALOG_STRENGTH_BREAKDOWN), fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14, fontWeight = FontWeight.SemiBold, color = DialogColors.TextSecondary)
+            Text(stringResource(StringKeyAnalysis.DIALOG_STRENGTH_BREAKDOWN), style = JyotishTypeScale.RowTitle, color = DialogColors.TextSecondary)
 
             StrengthRow(stringResource(StringKeyAnalysis.DIALOG_STHANA_BALA), shadbala.sthanaBala.total, 180.0)
             StrengthRow(stringResource(StringKeyAnalysis.DIALOG_DIG_BALA), shadbala.digBala, 60.0)
@@ -271,7 +262,7 @@ private fun SignificationsCard(planet: Planet) {
             DetailRow(stringResource(StringKeyAnalysis.DIALOG_NATURE), significations.nature, natureColor)
             DetailRow(stringResource(StringKeyAnalysis.DIALOG_ELEMENT), significations.element, DialogColors.TextSecondary)
 
-            Text(stringResource(StringKeyAnalysis.DIALOG_REPRESENTS), fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13, fontWeight = FontWeight.SemiBold, color = DialogColors.TextSecondary)
+            Text(stringResource(StringKeyAnalysis.DIALOG_REPRESENTS), style = JyotishTypeScale.StatusLabel, color = DialogColors.TextSecondary)
             significations.represents.forEach { item ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
@@ -280,15 +271,15 @@ private fun SignificationsCard(planet: Planet) {
                             .background(DialogColors.AccentGold, CircleShape)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = item, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13, color = DialogColors.TextPrimary)
+                    Text(text = item, style = JyotishTypeScale.Meta, color = DialogColors.TextPrimary)
                 }
             }
 
-            Text(stringResource(StringKeyAnalysis.DIALOG_BODY_PARTS), fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13, fontWeight = FontWeight.SemiBold, color = DialogColors.TextSecondary)
-            Text(text = significations.bodyParts, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13, color = DialogColors.TextPrimary)
+            Text(stringResource(StringKeyAnalysis.DIALOG_BODY_PARTS), style = JyotishTypeScale.StatusLabel, color = DialogColors.TextSecondary)
+            Text(text = significations.bodyParts, style = JyotishTypeScale.Meta, color = DialogColors.TextPrimary)
 
-            Text(stringResource(StringKeyAnalysis.DIALOG_PROFESSIONS), fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13, fontWeight = FontWeight.SemiBold, color = DialogColors.TextSecondary)
-            Text(text = significations.professions, fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13, color = DialogColors.TextPrimary)
+            Text(stringResource(StringKeyAnalysis.DIALOG_PROFESSIONS), style = JyotishTypeScale.StatusLabel, color = DialogColors.TextSecondary)
+            Text(text = significations.professions, style = JyotishTypeScale.Meta, color = DialogColors.TextPrimary)
         }
     }
 }
@@ -301,21 +292,19 @@ private fun HousePlacementCard(position: PlanetPosition) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 text = interpretation.houseName,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 color = DialogColors.AccentGold
             )
             Text(
                 text = interpretation.houseSignification,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                style = JyotishTypeScale.Meta,
                 color = DialogColors.TextSecondary
             )
             HorizontalDivider(color = DialogColors.DividerColor)
             Text(
                 text = interpretation.interpretation,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                color = DialogColors.TextPrimary,
-                lineHeight = 22.sp
+                style = JyotishTypeScale.Body,
+                color = DialogColors.TextPrimary
             )
         }
     }
@@ -391,17 +380,13 @@ private fun PredictionsCard(
                     Column {
                         Text(
                             text = prediction.title,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                            fontWeight = FontWeight.SemiBold,
-                            color = DialogColors.TextPrimary,
-                            fontFamily = SpaceGroteskFamily
+                            style = JyotishTypeScale.RowTitle,
+                            color = DialogColors.TextPrimary
                         )
                         Text(
                             text = prediction.description,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                            color = DialogColors.TextSecondary,
-                            lineHeight = 20.sp,
-                            fontFamily = PoppinsFontFamily
+                            style = JyotishTypeScale.BodyCompact,
+                            color = DialogColors.TextSecondary
                         )
                     }
                 }

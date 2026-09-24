@@ -1,54 +1,83 @@
 ## Goal (incl. success criteria):
-Fix Nepali readability regression where UI text appears optically smaller than English in the analysis screens, and push a production-safe patch without running build/test/gradle commands.
+Hand-redesign and revamp every component and every screen of the Astro
+(JyotishSakha) app onto one design system, on the same Material 3 Expressive
+version as NEB, and push the result to its own branch. Success: the whole app
+speaks one language for type, chrome, radius, colour and motion; nothing
+compiles against a hand-rolled copy of a system rule.
 
 ## Constraints/Assumptions:
-- User requested direct fix + push.
-- Skip tests and Gradle/`gradlew` commands.
-- Preserve existing app behavior and navigation/contracts.
+- AGP 9.1.1 carries Kotlin itself — `org.jetbrains.kotlin.android` must NOT be
+  applied. Gradle 9.3.1, KSP 2.3.5, Hilt 2.60.1, compileSdk 37, minSdk 26,
+  Java 17.
+- `material3:1.5.0-alpha10` is pinned *ahead of* the Compose BOM (2026.09.00)
+  to match NEB, with the `ExperimentalMaterial3Api` / `ExpressiveApi` opt-ins.
+- Bilingual English/Nepali throughout: `LocalLanguage`, `displayCaps`,
+  `.caps()`, and a 1.12x Nepali font scale. No user-visible string is a
+  literal; everything goes through `StringKey*` + `stringResource()`.
+- Build environment is JDK 17, 2 CPUs, ~1.6 GB RAM. Cold build 2-5 min,
+  incremental 7-20 s, so edits are batched before compiling.
+- Every scripted replacement asserts its own match count, and every sweep is
+  preceded by a tarball of `ui/`.
+- Never commit `local.properties`, `google-services.json`, keystores or
+  `.env*`. `app/build.gradle.kts` contains a committed release keystore
+  password — do not echo it anywhere.
 
 ## Key Decisions:
-- Apply a centralized Nepali-only typography scale via `LocalDensity.fontScale` in app theme so all `sp` text scales consistently without per-screen refactors.
-- Remove forced uppercase + high tracking for Nepali in key high-visibility shell/home labels while keeping English styling unchanged.
-- Keep patch scope to shared shell/home primitives for immediate perceptual impact and low regression risk.
+- **One card.** `KitCard` is the only card: paper, one 1dp hairline,
+  `CardCornerRadius`, no shadow, `pressableCard` morph when clickable. 253
+  hand-built `Surface` cards across 49 files now go through it, including 13
+  that had been drawn with no border at all and 10 that rolled their own
+  `clip().clickable(ripple)`.
+- **Type is a role, not a font.** 1,768 call sites that named a family, a size
+  and a weight now name a `JyotishTypeScale` role. `fontFamily`, `fontSize`
+  and `fontWeight` no longer appear anywhere outside `ui/theme/`. New roles
+  are aliases onto existing `Typography` steps, so the scale cannot grow a
+  new size by accident; `TextStyle.emphasized()` covers selected states.
+- **Preserve intent over pixels.** Where the old code contradicted itself the
+  intent was rebuilt, not transliterated, with the reasoning left in a
+  comment: Cinzel Decorative's synthetic SemiBold (it ships Regular and Bold
+  only), the Devanagari drop cap that rendered a dotted circle, the wheel
+  picker's doubled size cue, and `PlanetSymbolBadge`'s solid fill.
+- **The theme is already applied.** `OnboardingScreen` recomputed
+  `darkTheme` and rebuilt four colours in hex that matched their tokens byte
+  for byte, then threaded them through 12 composables. It now reads
+  `AppTheme` like the other sixty screens; 82 parameters and arguments went
+  away with them.
+- **Signature stability.** Public component signatures stay source-compatible,
+  so 60+ screens restyle without call-site churn.
+- **Left deliberately alone.** The residual off-grid `.dp` values (6, 10, 14,
+  18) are mostly icon sizes and stroke widths; snapping them wholesale would
+  move layout that cannot be visually verified in this environment. The map's
+  land/ocean colours are cartography, not chrome. Dialog containers keep
+  `ScreenBackground` because they hold cards that need to read against it.
 
 ## State:
 - Done:
-  - CI hotfix for Nepali readability patch (2026-03-04):
-    - issue:
-      - release compile failed with `Unresolved reference: language` in `HomeTab.kt` around snapshot-card label rendering.
-    - updated:
-      - `app/src/main/java/com/jyotish/sakha/ui/screen/main/HomeTab.kt`
-        - added missing `val language = LocalLanguage.current` inside `SnapshotCard(...)`.
-  - Implemented Nepali readability patch set:
-    - `app/src/main/java/com/jyotish/sakha/ui/theme/Theme.kt`
-      - added Nepali-only typography scale (`1.12x`) through `CompositionLocalProvider(LocalDensity ...)`.
-    - `app/src/main/java/com/jyotish/sakha/ui/screen/main/MainScreen.kt`
-      - bottom nav labels now avoid uppercase for Nepali, use `PoppinsFontFamily`, and reduced tracking.
-    - `app/src/main/java/com/jyotish/sakha/ui/screen/main/HomeTab.kt`
-      - added localized micro-label helpers for case/font/spacing/size.
-      - applied to home labels (`Current Maha Dasha`, snapshot card titles, section headers, create-chart CTA).
-    - `app/src/main/java/com/jyotish/sakha/ui/screen/main/SettingsTab.kt`
-      - section headers now avoid uppercase for Nepali and switch to `PoppinsFontFamily`.
-    - `app/src/main/java/com/jyotish/sakha/ui/components/common/NeoVedicPrimitives.kt`
-      - `NeoVedicSectionDivider` now avoids uppercase in Nepali.
+  - Cloned `NikitHamal/Astro`; matched NEB's Material 3 Expressive version
+    and verified it compiles.
+  - Component layer: `ScreenKit` (`KitCard`, `KitGroup`, `KitCardHeader`,
+    `KitBadge`, `KitMeter`, `KitNote`, `StatusLine`, `SectionLabel`,
+    `badgeShape`), tabs, primitives, motion, empty and loading states.
+  - Type sweep across 67 files; `MaterialTheme.typography` call sites aliased
+    onto roles; five roles added (`DisplayTitle`, `Subheading`, `RowTitle`,
+    `BodyLarge`, `Meta`) plus `emphasized()`.
+  - Chrome sweep: 253 cards onto `KitCard`; shape, elevation and colour
+    literals retired outside `ui/theme/`; `InsightsTab` and `OnboardingScreen`
+    reworked by hand.
+  - `design.md` rewritten for the current tokens, roles and card rule.
 - Now:
-  - Commit and push CI hotfix for `HomeTab.kt`.
+  - Push to a new branch on `NikitHamal/Astro`.
 - Next:
-  - Ask user to rerun release CI and verify successful Kotlin compile.
+  - Visual pass on a device for the spacing residue, which is the one thing
+    this environment cannot check.
 
 ## Open Questions (UNCONFIRMED if needed):
 - None.
 
 ## Working Set (files/ids/commands):
-- `app/src/main/java/com/jyotish/sakha/ui/theme/Theme.kt`
-- `app/src/main/java/com/jyotish/sakha/ui/screen/main/MainScreen.kt`
-- `app/src/main/java/com/jyotish/sakha/ui/screen/main/HomeTab.kt`
-- `app/src/main/java/com/jyotish/sakha/ui/screen/main/SettingsTab.kt`
-- `app/src/main/java/com/jyotish/sakha/ui/components/common/NeoVedicPrimitives.kt`
-- `CONTINUITY.md`
-- Commands:
-  - `git status --short`
-  - `git diff -- <files>`
-  - `git add <files>`
-  - `git commit`
-  - `git push`
+- `app/src/main/java/com/jyotish/sakha/ui/theme/` — `Type.kt`, `Tokens.kt`,
+  `Color.kt`, `AppTheme.kt`, `Motion.kt`
+- `app/src/main/java/com/jyotish/sakha/ui/components/common/ScreenKit.kt`
+- `app/src/main/java/com/jyotish/sakha/ui/screen/` — all screens
+- `design.md`
+- Build: `./gradlew :app:compileDebugKotlin`

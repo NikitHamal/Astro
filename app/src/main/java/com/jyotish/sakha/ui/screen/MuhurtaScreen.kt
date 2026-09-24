@@ -90,7 +90,6 @@ import com.jyotish.sakha.ui.components.common.KitNote
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.screenContentPadding
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -113,7 +112,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.model.VedicChart
@@ -140,7 +138,9 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.JyotishMotion
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
 
 private sealed interface MuhurtaUiState {
     data object Loading : MuhurtaUiState
@@ -314,7 +314,7 @@ fun MuhurtaScreen(
             AnimatedContent(
                 targetState = selectedTab,
                 transitionSpec = {
-                    fadeIn(animationSpec = tween(300)) togetherWith fadeOut(animationSpec = tween(300))
+                    fadeIn(animationSpec = JyotishMotion.effects()) togetherWith fadeOut(animationSpec = JyotishMotion.fastEffects())
                 },
                 label = "tab_content"
             ) { tabIndex ->
@@ -450,13 +450,11 @@ private fun DateSelectorBar(
     val prevDayDesc = stringResource(StringKeyMatch.MUHURTA_PREV_DAY_A11Y)
     val nextDayDesc = stringResource(StringKeyMatch.MUHURTA_NEXT_DAY_A11Y)
 
-    Surface(
+    KitCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = ScreenSpacing.ScreenHorizontal, vertical = ScreenSpacing.TightGap),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Row(
             modifier = Modifier
@@ -491,10 +489,7 @@ private fun DateSelectorBar(
             ) {
                 Text(
                     text = selectedDate.format(MuhurtaFormatters.dateFormatter(currentLanguage())),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S22,
-                    lineHeight = JyotishFontSizes.S28,
+                    style = JyotishTypeScale.SectionTitle,
                     color = AppTheme.TextPrimary,
                     textAlign = TextAlign.Center
                 )
@@ -502,10 +497,7 @@ private fun DateSelectorBar(
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = stringResource(StringKeyMatch.MUHURTA_TODAY),
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = JyotishFontSizes.S13,
-                        lineHeight = JyotishFontSizes.S18,
+                        style = JyotishTypeScale.Meta,
                         color = AppTheme.AccentPrimary
                     )
                 }
@@ -574,19 +566,14 @@ private fun ErrorContent(
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = stringResource(StringKeyMatch.MUHURTA_ERROR),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S24,
-            lineHeight = JyotishFontSizes.S30,
+            style = JyotishTypeScale.DisplayTitle,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
         Text(
             text = message,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S15,
-            lineHeight = JyotishFontSizes.S22,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )
@@ -605,9 +592,7 @@ private fun ErrorContent(
             Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
             Text(
                 text = stringResource(StringKey.BTN_RETRY),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.ButtonText
             )
         }
@@ -924,14 +909,11 @@ private fun InauspiciousPeriodRow(
 
     val timeFormatter = MuhurtaFormatters.timeFormatter(currentLanguage())
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = if (isActive) severityColor.copy(alpha = 0.10f) else Color.Transparent,
-        border = androidx.compose.foundation.BorderStroke(
-            JyotishTokens.HairlineWidth,
-            if (isActive) severityColor.copy(alpha = 0.34f) else AppTheme.BorderColor
-        ),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        background = if (isActive) severityColor.copy(alpha = 0.10f) else Color.Transparent,
+        border = if (isActive) severityColor.copy(alpha = 0.34f) else AppTheme.BorderColor,
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -945,27 +927,19 @@ private fun InauspiciousPeriodRow(
                 Text(
                     text = name,
                     modifier = Modifier.weight(1f),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Medium,
-                    fontSize = JyotishFontSizes.S15,
-                    lineHeight = JyotishFontSizes.S21,
+                    style = if (isActive) JyotishTypeScale.DataValue.emphasized() else JyotishTypeScale.DataValue,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = "${startTime.format(timeFormatter)} - ${endTime.format(timeFormatter)}",
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = JyotishFontSizes.S14,
-                    lineHeight = JyotishFontSizes.S21,
+                    style = JyotishTypeScale.DataValue,
                     color = AppTheme.TextSecondary
                 )
             }
 
             Text(
                 text = description,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S19,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted
             )
 
@@ -1052,14 +1026,11 @@ private fun ChoghadiyaRow(
     val choghadiyaColor = remember(choghadiya.choghadiya) { getChoghadiyaColor(choghadiya.choghadiya) }
     val timeFormatter = MuhurtaFormatters.timeFormatter(language)
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = if (isCurrent) choghadiyaColor.copy(alpha = 0.10f) else Color.Transparent,
-        border = androidx.compose.foundation.BorderStroke(
-            JyotishTokens.HairlineWidth,
-            if (isCurrent) choghadiyaColor.copy(alpha = 0.40f) else AppTheme.BorderColor
-        ),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        background = if (isCurrent) choghadiyaColor.copy(alpha = 0.10f) else Color.Transparent,
+        border = if (isCurrent) choghadiyaColor.copy(alpha = 0.40f) else AppTheme.BorderColor,
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -1073,26 +1044,19 @@ private fun ChoghadiyaRow(
                 Text(
                     text = choghadiya.choghadiya.getLocalizedName(language),
                     modifier = Modifier.weight(1f),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Medium,
-                    fontSize = JyotishFontSizes.S15,
-                    lineHeight = JyotishFontSizes.S21,
+                    style = if (isCurrent) JyotishTypeScale.DataValue.emphasized() else JyotishTypeScale.DataValue,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = "${choghadiya.startTime.format(timeFormatter)} - ${choghadiya.endTime.format(timeFormatter)}",
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S14,
-                    lineHeight = JyotishFontSizes.S21,
+                    style = JyotishTypeScale.DataValue,
                     color = AppTheme.TextSecondary
                 )
             }
 
             Text(
                 text = choghadiya.choghadiya.nature.getLocalizedName(language),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S19,
+                style = JyotishTypeScale.Meta,
                 color = choghadiyaColor
             )
 
@@ -1164,10 +1128,7 @@ private fun ActivityChip(
             Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
             Text(
                 text = activity.getLocalizedName(currentLanguage()),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S18,
+                style = JyotishTypeScale.DataValue,
                 color = contentColor
             )
         }
@@ -1321,10 +1282,7 @@ private fun ActivitySelectorCard(
                     label = {
                         Text(
                             text = activity.getLocalizedName(language),
-                            fontFamily = SpaceGroteskFamily,
-                            fontWeight = FontWeight.Medium,
-                            fontSize = JyotishFontSizes.S14,
-                            lineHeight = JyotishFontSizes.S18
+                            style = JyotishTypeScale.DataValue
                         )
                     },
                     leadingIcon = {
@@ -1452,16 +1410,11 @@ private fun DatePickerButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        modifier = modifier
-            .clip(RoundedCornerShape(JyotishTokens.CardCornerRadius))
-            .clickable(onClick = onClick),
-        color = AppTheme.CardBackgroundElevated,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(
-            JyotishTokens.HairlineWidth,
-            AppTheme.BorderColor
-        )
+    KitCard(
+        onClick = onClick,
+        modifier = modifier,
+        background = AppTheme.CardBackgroundElevated,
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -1470,10 +1423,7 @@ private fun DatePickerButton(
             KitFieldLabel(text = label)
             Text(
                 text = date.format(MuhurtaFormatters.shortDateFormatter(currentLanguage())),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S15,
-                lineHeight = JyotishFontSizes.S21,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary
             )
         }
@@ -1499,7 +1449,7 @@ private fun SearchButton(
         AnimatedContent(
             targetState = isSearching,
             transitionSpec = {
-                fadeIn(animationSpec = tween(200)) togetherWith fadeOut(animationSpec = tween(200))
+                fadeIn(animationSpec = JyotishMotion.effects()) togetherWith fadeOut(animationSpec = JyotishMotion.fastEffects())
             },
             label = "search_button_content"
         ) { searching ->
@@ -1528,9 +1478,7 @@ private fun SearchButton(
                     } else {
                         stringResource(StringKeyMatch.MUHURTA_FIND_DATES)
                     },
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S15,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.ButtonText
                 )
             }
@@ -1577,19 +1525,14 @@ private fun SearchStateBlock(
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = title,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S22,
-            lineHeight = JyotishFontSizes.S28,
+            style = JyotishTypeScale.SectionTitle,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
         Text(
             text = body,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S14,
-            lineHeight = JyotishFontSizes.S21,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )

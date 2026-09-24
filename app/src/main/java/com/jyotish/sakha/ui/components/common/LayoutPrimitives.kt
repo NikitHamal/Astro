@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -22,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
 
 /**
  * Layout primitives that make cramped rows behave.
@@ -42,25 +42,28 @@ import com.jyotish.sakha.ui.theme.JyotishTypeScale
  * [color] is used twice — as the label and, at wash strength, as the fill.
  * Keeping the fill that faint is what lets the label stay at full saturation
  * and still read; a 20% tint behind a 100% label is where chips go muddy.
+ *
+ * Fully round, matching [JyotishStatusPill]. The two are the same object
+ * reached from two layers of the kit, and until now they disagreed by 12dp of
+ * corner — visible whenever a screen used both, which several did.
  */
 @Composable
 fun StatusChip(
     text: String,
     color: Color,
     modifier: Modifier = Modifier,
-    horizontalPadding: Dp = JyotishTokens.SpaceXS + 2.dp,
+    horizontalPadding: Dp = JyotishTokens.SpaceSM - 2.dp,
     verticalPadding: Dp = 5.dp
 ) {
     Surface(
         modifier = modifier,
         color = color.copy(alpha = 0.12f),
-        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
+        shape = RoundedCornerShape(JyotishTokens.PillCornerRadius)
     ) {
         Text(
             text = text,
             modifier = Modifier.padding(horizontal = horizontalPadding, vertical = verticalPadding),
-            style = JyotishTypeScale.ChipLabel,
-            fontWeight = FontWeight.SemiBold,
+            style = JyotishTypeScale.ChipLabel.emphasized(),
             color = color,
             maxLines = 1,
             softWrap = false

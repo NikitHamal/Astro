@@ -125,10 +125,39 @@ Two working families and one voice.
 Headings are SemiBold or Medium; body is Regular. Sizes: 28 hero, 22 card
 title, 17 row title, 14 body, 12 label.
 
-Call sites should reach for a `JyotishTypeScale` alias — `Eyebrow`,
-`PageTitle`, `SectionTitle`, `CardTitle`, `Body`, `DataValue`, `DataLabel`,
-`ChipLabel`, `Action`, `Voice` — rather than naming a family and a size, so
-a change to the scale lands everywhere at once.
+Call sites name a **role**, never a family and a size. A screen that writes
+`fontFamily = … , fontSize = 15.sp, fontWeight = SemiBold` has made a
+decision the scale already made, and made it slightly differently from the
+screen next to it. The app had 1,768 such call sites and eleven distinct
+sizes between 12 and 24sp; it now has none outside `ui/theme/`.
+
+| Role | What it sets |
+|---|---|
+| `Eyebrow` | the caps line above a title |
+| `PageTitle` · `PageTitleEmphasized` | screen hero, 28 |
+| `DisplayTitle` | 24, a hero that shares its screen |
+| `SectionTitle` · `SectionTitleEmphasized` | 22 |
+| `Subheading` | 20 |
+| `CardTitle` | 17, the title inside a card |
+| `RowTitle` | 16, a list row |
+| `BodyLarge` · `Body` · `BodyCompact` | 15 · 14 · 13 prose |
+| `DataValue` · `DataValueEmphasized` | tabular figures (`tnum`) |
+| `DataLabel` · `FieldLabel` · `Meta` | the small print |
+| `ChipLabel` · `StatusLabel` · `BadgeLabel` | chips, pills, glyph badges |
+| `TimelineTime` · `MonoStandfirst` · `Action` | timeline, standfirst, buttons |
+| `Voice` · `SerifBody` | Cormorant. The poetic register only. |
+
+Every role is an alias onto a step that already exists in `Typography`, so
+the scale stays closed: a new role can only ever re-point, never add a size.
+`TextStyle.emphasized()` bumps one weight step for a selected or active
+state — it exists so a screen never reaches for `fontWeight` directly.
+
+Two things the sweep corrected rather than transliterated. Cinzel
+Decorative ships Regular and Bold only, so every `SemiBold` set on it was
+synthetic — the font is now ornamental, never structural. And the insights
+drop cap took `first()` of a Devanagari string, which splits a conjunct and
+renders a dotted circle at 40sp; Compose text does not wrap around a float
+anyway, so it was never a drop cap. The serif voice carries that paragraph.
 
 ---
 
@@ -136,15 +165,27 @@ a change to the scale lands everywhere at once.
 
 **Spacing.** `SpaceXXS` 4 · `SpaceXS` 8 · `SpaceSM`/`SpaceMD` 12 ·
 `SpaceLG` 16 · `SpaceXL` 20 · `SpaceXXL` 24. Screen padding 16,
-section spacing 28, card spacing 12, card padding 18, bottom inset 40.
+section spacing 28, card spacing 12, card padding 20, row padding 16.
 
-**Radii.** Cards 18 (`CardCornerRadius`), large cards 22, sheets 24,
-controls 12 (`ElementCornerRadius`), chips 10 (`ChipCornerRadius`),
-primary actions 26 (`PillCornerRadius`). Nothing picks a radius of its own.
-`JyotishShapes` binds these into Material's shape slots.
+**Radii.** Cards 22 (`CardCornerRadius`), large cards 28, groups 26
+(`GroupCornerRadius`, a step above a card so a group of rows reads as one
+container), sheets and dialogs 28, controls 16 (`ElementCornerRadius`),
+nested and chips 12, pills 100 (`PillCornerRadius`). Nothing picks a radius
+of its own; `JyotishShapes` binds these into Material's shape slots.
+A badge is the exception that proves it: `badgeShape(size)` scales its
+corner with its diameter, so a 24dp check and a 44dp planet glyph are the
+same silhouette rather than a rounded square and a near-circle.
 
-**Controls.** Primary button 54 · button 48 · field 52 · tab 38 ·
-list item min 52 · touch target 44 · top-bar icon 40.
+A bar, a track, a progress meter and a drag handle are capsules —
+`CircleShape`, not a 2dp corner on a 4dp-tall rectangle, which is the same
+capsule drawn the long way round and drifts as soon as the height changes.
+
+**Controls.** Primary button 56 · button 48 · field 56 · tab 40 ·
+list item min 56 · touch target 48.
+
+**Elevation.** `SurfaceElevation` and `CardElevation` are both `0.dp` and
+there are no `shadow` modifiers in `ui/`. Depth is the hairline and the
+fill; a shadow would also cost an elevation-overlay pass per surface.
 
 ---
 
@@ -232,7 +273,20 @@ indices.
 `JyotishCardSkeleton`, `rememberChevronRotation`,
 `rememberAnimatedFraction`, `SectionReveal`.
 
-**`ScreenKit.kt`** — the heavier screen scaffolding built on the above.
+**`ScreenKit.kt`** — the heavier screen scaffolding, and the card itself.
+
+`KitCard` is the one card. Paper, a 1dp hairline, `CardCornerRadius`, no
+shadow, and — when it takes an `onClick` — the `pressableCard` morph that
+tells a reader the card is a button. It had been written out longhand at 253
+call sites across the analysis screens, each one a chance for a radius or a
+border weight to drift, and none of the hand-built ones morphed on press.
+Ten of them rolled their own `clip().clickable(ripple)` instead, two
+clipping to a *smaller* radius than the border they washed over.
+
+Pass a `background`/`border` pair for a tonal card; pass `padding = 0.dp`
+when the body already sets its own insets. `KitGroup` is the same chrome at
+group radius with no padding, for rows that should read as one list.
+A card never draws a second border inside itself — a tonal wash instead.
 
 ---
 
@@ -266,11 +320,15 @@ The design system is also the performance budget.
 ## 10. Checklist for a new screen
 
 - [ ] `JyotishPageHeader` at the top. No Material `TopAppBar`.
-- [ ] Content in `JyotishCard` / `ModernCard`. No `Card` with elevation.
-- [ ] Every colour from `AppTheme`. No `Color(0x…)`.
+- [ ] Content in `KitCard` / `KitGroup`. No hand-built `Surface` card, no
+      `Card` with elevation, no `shadow`.
+- [ ] Every colour from `AppTheme`. No `Color(0x…)`, and no screen-local
+      palette rebuilt from `isDark` — the screen is already inside the theme.
 - [ ] Every radius, gap and stroke from `JyotishTokens`. No literal `.dp`
       for those three.
-- [ ] Every text style from `JyotishTypeScale` or `MaterialTheme.typography`.
+- [ ] Every text style a `JyotishTypeScale` role. No `fontFamily`,
+      `fontSize` or `fontWeight` at a call site — `emphasized()` for a
+      selected state.
 - [ ] Every animation from `JyotishMotion`.
 - [ ] Caps via `displayCaps`, tracking via `capsTracking`.
 - [ ] All strings via `StringKey*` + `stringResource()`.

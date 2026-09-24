@@ -32,7 +32,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.StringKey
@@ -72,12 +71,10 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * Sudarshana Chakra - one year of life read from three birth points at once.
@@ -355,16 +352,13 @@ private fun LabelValueRow(
         Text(
             text = label,
             modifier = Modifier.weight(1f),
-            fontFamily = PoppinsFontFamily,
-            fontSize = JyotishFontSizes.S13,
+            style = JyotishTypeScale.BodyCompact,
             color = AppTheme.TextMuted
         )
         Text(
             text = value,
             modifier = Modifier.weight(1f, fill = false),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S14,
+            style = JyotishTypeScale.RowTitle,
             color = valueColor,
             textAlign = TextAlign.End
         )
@@ -399,8 +393,7 @@ private fun ThemeChip(text: String) {
             .clip(RoundedCornerShape(JyotishTokens.ChipCornerRadius))
             .background(AppTheme.ChipBackground)
             .padding(horizontal = 12.dp, vertical = 8.dp),
-        fontFamily = PoppinsFontFamily,
-        fontSize = JyotishFontSizes.S13,
+        style = JyotishTypeScale.BodyCompact,
         color = AppTheme.TextSecondary
     )
 }
@@ -421,8 +414,7 @@ private fun StepButton(
     ) {
         Text(
             text = label,
-            fontFamily = PoppinsFontFamily,
-            fontSize = JyotishFontSizes.S13,
+            style = JyotishTypeScale.BodyCompact,
             color = if (enabled) AppTheme.TextPrimary else AppTheme.TextSubtle,
             textAlign = TextAlign.Center
         )
@@ -501,8 +493,7 @@ private fun YearCard(
             ) {
                 Text(
                     text = stringResource(StringKeyUIExtra.SUD_GO_TO_CURRENT),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = JyotishFontSizes.S13,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.AccentPrimary,
                     textAlign = TextAlign.Center
                 )

@@ -61,10 +61,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.data.localization.localizedAbbr
@@ -85,9 +83,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.style.TextOverflow
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
+import com.jyotish.sakha.ui.components.common.KitCard
 
 /**
  * Vipareeta Raja Yoga Screen
@@ -206,8 +204,7 @@ private fun VipareetaTabSelector(
                 label = {
                     Text(
                         text = tabs[index],
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                        fontWeight = if (selectedTab == index) FontWeight.SemiBold else FontWeight.Normal
+                        style = if (selectedTab == index) JyotishTypeScale.Meta.emphasized() else JyotishTypeScale.Meta
                     )
                 },
                 colors = FilterChipDefaults.filterChipColors(
@@ -252,11 +249,10 @@ private fun VipareetaStatusCard(analysis: VipareetaRajaYogaCalculator.VipareetaR
         else -> AppTheme.TextMuted
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = statusColor.copy(alpha = 0.1f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        background = statusColor.copy(alpha = 0.1f),
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -286,16 +282,13 @@ private fun VipareetaStatusCard(analysis: VipareetaRajaYogaCalculator.VipareetaR
                     2 -> stringResource(StringKeyDosha.VIPAREETA_TWO_YOGAS)
                     else -> stringResource(StringKeyDosha.VIPAREETA_ALL_YOGAS)
                 },
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S21,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.SectionTitle,
                 color = statusColor
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "${stringResource(StringKeyDosha.VIPAREETA_STRENGTH)}: ${analysis.overallStrength.displayName}",
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                style = JyotishTypeScale.Body,
                 color = AppTheme.TextSecondary
             )
 
@@ -334,9 +327,7 @@ private fun YogaBadge(name: String, color: Color) {
     ) {
         Text(
             text = name,
-            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-            fontWeight = FontWeight.SemiBold,
+            style = JyotishTypeScale.StatusLabel,
             color = color,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             maxLines = 1,
@@ -388,11 +379,9 @@ private fun VipareetaStatCard(
     color: Color,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    KitCard(
         modifier = modifier,
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -402,16 +391,13 @@ private fun VipareetaStatCard(
         ) {
             Text(
                 text = value,
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.DisplayTitle,
                 color = color
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = title,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -421,11 +407,9 @@ private fun VipareetaStatCard(
 
 @Composable
 private fun VipareetaSummaryCard(analysis: VipareetaRajaYogaCalculator.VipareetaRajaYogaAnalysis) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -440,19 +424,15 @@ private fun VipareetaSummaryCard(analysis: VipareetaRajaYogaCalculator.Vipareeta
                 )
                 Text(
                     text = stringResource(StringKeyDosha.UI_INTERPRETATION),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = analysis.summary,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                color = AppTheme.TextSecondary,
-                lineHeight = 24.sp
+                style = JyotishTypeScale.Body,
+                color = AppTheme.TextSecondary
             )
         }
     }
@@ -474,9 +454,7 @@ private fun VipareetaYogasSection(analysis: VipareetaRajaYogaCalculator.Vipareet
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(StringKeyDosha.VIPAREETA_EXCHANGES_TITLE),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.AccentGold
             )
             analysis.dusthanaExchanges.forEach { exchange ->
@@ -493,13 +471,12 @@ private fun VipareetaYogaCard(yoga: VipareetaRajaYogaCalculator.VipareetaYoga) {
     val yogaColor = getYogaTypeColor(yoga.yogaType)
     val statusIcon = if (yoga.isFormed) Icons.Filled.CheckCircle else Icons.Filled.RemoveCircle
 
-    Surface(
+    KitCard(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(),
-        color = if (yoga.isFormed) AppTheme.CardBackground else AppTheme.CardBackground.copy(alpha = 0.6f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        background = if (yoga.isFormed) AppTheme.CardBackground else AppTheme.CardBackground.copy(alpha = 0.6f),
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -522,7 +499,7 @@ private fun VipareetaYogaCard(yoga: VipareetaRajaYogaCalculator.VipareetaYoga) {
                     ) {
                         Text(
                             text = yoga.dusthanaLord.localizedAbbr(),
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
+                            style = JyotishTypeScale.BodyLarge,
                             color = if (yoga.isFormed) yogaColor else AppTheme.TextMuted
                         )
                     }
@@ -533,9 +510,7 @@ private fun VipareetaYogaCard(yoga: VipareetaRajaYogaCalculator.VipareetaYoga) {
                         ) {
                             Text(
                                 text = yoga.yogaType.displayName,
-                                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S17,
-                                fontWeight = FontWeight.SemiBold,
+                                style = JyotishTypeScale.RowTitle,
                                 color = if (yoga.isFormed) AppTheme.TextPrimary else AppTheme.TextMuted
                             )
                             Icon(
@@ -547,8 +522,7 @@ private fun VipareetaYogaCard(yoga: VipareetaRajaYogaCalculator.VipareetaYoga) {
                         }
                         Text(
                             text = stringResource(StringKeyDosha.VIPAREETA_DUSTHANA_LORD_FMT, yoga.yogaType.houseLord, yoga.dusthanaLord.getLocalizedName(language)),
-                            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.TextMuted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -566,9 +540,7 @@ private fun VipareetaYogaCard(yoga: VipareetaRajaYogaCalculator.VipareetaYoga) {
                         ) {
                             Text(
                                 text = yoga.strength.displayName,
-                                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                                fontWeight = FontWeight.SemiBold,
+                                style = JyotishTypeScale.StatusLabel,
                                 color = yogaColor,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                 maxLines = 1,
@@ -604,8 +576,7 @@ private fun VipareetaYogaCard(yoga: VipareetaRajaYogaCalculator.VipareetaYoga) {
                             ) {
                                 Text(
                                     text = "H${yoga.placedInHouse}",
-                                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                    style = JyotishTypeScale.Meta,
                                     color = AppTheme.TextSecondary,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                     maxLines = 1,
@@ -618,8 +589,7 @@ private fun VipareetaYogaCard(yoga: VipareetaRajaYogaCalculator.VipareetaYoga) {
                             ) {
                                 Text(
                                     text = yoga.placedInSign.getLocalizedName(language),
-                                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                    style = JyotishTypeScale.Meta,
                                     color = AppTheme.TextSecondary,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                     maxLines = 1,
@@ -641,8 +611,7 @@ private fun VipareetaYogaCard(yoga: VipareetaRajaYogaCalculator.VipareetaYoga) {
                                         yoga.isRetrograde -> stringResource(StringKey.PLANET_RETROGRADE)
                                         else -> stringResource(StringKey.DIGNITY_NEUTRAL_STATUS)
                                     },
-                                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                    style = JyotishTypeScale.Meta,
                                     color = when {
                                         yoga.isExalted -> AppTheme.SuccessColor
                                         yoga.isDebilitated -> AppTheme.ErrorColor
@@ -659,26 +628,21 @@ private fun VipareetaYogaCard(yoga: VipareetaRajaYogaCalculator.VipareetaYoga) {
 
                     Text(
                         text = yoga.interpretation,
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 20.sp
+                        style = JyotishTypeScale.BodyCompact,
+                        color = AppTheme.TextSecondary
                     )
 
                     if (yoga.isFormed && yoga.benefitsAreas.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = stringResource(StringKeyDosha.VIPAREETA_BENEFITS),
-                            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.StatusLabel,
                             color = AppTheme.SuccessColor
                         )
                         yoga.benefitsAreas.take(3).forEach { benefit ->
                             Text(
                                 text = "\u2022 $benefit",
-                                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                style = JyotishTypeScale.Meta,
                                 color = AppTheme.TextMuted
                             )
                         }
@@ -691,11 +655,10 @@ private fun VipareetaYogaCard(yoga: VipareetaRajaYogaCalculator.VipareetaYoga) {
 
 @Composable
 private fun DusthanaExchangeCard(exchange: VipareetaRajaYogaCalculator.DusthanaExchange) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.AccentGold.copy(alpha = 0.08f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        background = AppTheme.AccentGold.copy(alpha = 0.08f),
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -704,8 +667,7 @@ private fun DusthanaExchangeCard(exchange: VipareetaRajaYogaCalculator.DusthanaE
             ) {
                 Text(
                     text = "${exchange.planet1.localizedAbbr()} \u2194 ${exchange.planet2.localizedAbbr()}",
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S17,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.AccentGold
                 )
                 Surface(
@@ -714,8 +676,7 @@ private fun DusthanaExchangeCard(exchange: VipareetaRajaYogaCalculator.DusthanaE
                 ) {
                     Text(
                         text = "${com.jyotish.sakha.data.localization.stringResource(com.jyotish.sakha.core.common.StringKeyUIExtra.HOUSE_PREFIX_SHORT)}${exchange.house1}-${com.jyotish.sakha.data.localization.stringResource(com.jyotish.sakha.core.common.StringKeyUIExtra.HOUSE_PREFIX_SHORT)}${exchange.house2}",
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.Meta,
                         color = AppTheme.AccentGold,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                         maxLines = 1,
@@ -726,10 +687,8 @@ private fun DusthanaExchangeCard(exchange: VipareetaRajaYogaCalculator.DusthanaE
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = exchange.effect,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                color = AppTheme.TextSecondary,
-                lineHeight = 20.sp
+                style = JyotishTypeScale.BodyCompact,
+                color = AppTheme.TextSecondary
             )
         }
     }
@@ -744,12 +703,10 @@ private fun BenefitsSection(analysis: VipareetaRajaYogaCalculator.VipareetaRajaY
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (analysis.primaryBenefits.isEmpty()) {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.CardBackground,
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
+                padding = 0.dp
+            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -765,20 +722,17 @@ private fun BenefitsSection(analysis: VipareetaRajaYogaCalculator.VipareetaRajaY
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = stringResource(StringKeyDosha.VIPAREETA_NO_BENEFITS),
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                        style = JyotishTypeScale.Body,
                         color = AppTheme.TextMuted,
                         textAlign = TextAlign.Center
                     )
                 }
             }
         } else {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.CardBackground,
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
+                padding = 0.dp
+            ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -792,9 +746,7 @@ private fun BenefitsSection(analysis: VipareetaRajaYogaCalculator.VipareetaRajaY
                         )
                         Text(
                             text = stringResource(StringKeyDosha.VIPAREETA_PRIMARY_BENEFITS),
-                            fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.RowTitle,
                             color = AppTheme.TextPrimary
                         )
                     }
@@ -821,8 +773,7 @@ private fun BenefitsSection(analysis: VipareetaRajaYogaCalculator.VipareetaRajaY
                                 )
                                 Text(
                                     text = benefit,
-                                    fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                    style = JyotishTypeScale.BodyCompact,
                                     color = AppTheme.TextSecondary
                                 )
                             }
@@ -843,12 +794,10 @@ private fun VipareetaTimingSection(analysis: VipareetaRajaYogaCalculator.Viparee
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (analysis.activationTimeline.isEmpty()) {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.CardBackground,
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
+                padding = 0.dp
+            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -864,20 +813,17 @@ private fun VipareetaTimingSection(analysis: VipareetaRajaYogaCalculator.Viparee
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = stringResource(StringKeyDosha.VIPAREETA_NO_TIMING),
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                        style = JyotishTypeScale.Body,
                         color = AppTheme.TextMuted,
                         textAlign = TextAlign.Center
                     )
                 }
             }
         } else {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.CardBackground,
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
+                padding = 0.dp
+            ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -891,9 +837,7 @@ private fun VipareetaTimingSection(analysis: VipareetaRajaYogaCalculator.Viparee
                         )
                         Text(
                             text = stringResource(StringKeyDosha.VIPAREETA_ACTIVATION_PERIODS),
-                            fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.RowTitle,
                             color = AppTheme.TextPrimary
                         )
                     }
@@ -936,14 +880,12 @@ private fun ActivationPeriodRow(period: VipareetaRajaYogaCalculator.ActivationPe
                 ) {
                     Text(
                         text = period.planet.localizedAbbr(),
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
+                        style = JyotishTypeScale.BodyLarge,
                         color = yogaColor
                     )
                     Text(
                         text = StringResources.get(com.jyotish.sakha.core.common.StringKeyMatch.DASHA_LEVEL_MAHADASHA, language) + " - ${period.planet.getLocalizedName(language)}",
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                        fontWeight = FontWeight.Medium,
+                        style = JyotishTypeScale.DataValue,
                         color = AppTheme.TextPrimary
                     )
                 }
@@ -954,8 +896,7 @@ private fun ActivationPeriodRow(period: VipareetaRajaYogaCalculator.ActivationPe
                     ) {
                         Text(
                             text = stringResource(type.nameKey).split(" ").first(),
-                            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.Meta,
                             color = yogaColor,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             maxLines = 1,
@@ -967,8 +908,7 @@ private fun ActivationPeriodRow(period: VipareetaRajaYogaCalculator.ActivationPe
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = period.description,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted
             )
             if (period.expectedEffects.isNotEmpty()) {
@@ -983,8 +923,7 @@ private fun ActivationPeriodRow(period: VipareetaRajaYogaCalculator.ActivationPe
                         ) {
                             Text(
                                 text = effect,
-                                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                style = JyotishTypeScale.Meta,
                                 color = AppTheme.TextMuted,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                 maxLines = 1,
@@ -1008,18 +947,15 @@ private fun FactorsSection(analysis: VipareetaRajaYogaCalculator.VipareetaRajaYo
     ) {
         // Enhancement Factors
         if (analysis.enhancementFactors.isNotEmpty()) {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.SuccessColor.copy(alpha = 0.08f),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
+                background = AppTheme.SuccessColor.copy(alpha = 0.08f),
+                padding = 0.dp
+            ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         text = stringResource(StringKeyDosha.VIPAREETA_ENHANCEMENT),
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.SuccessColor
                     )
                     Spacer(modifier = Modifier.height(12.dp))
@@ -1028,11 +964,10 @@ private fun FactorsSection(analysis: VipareetaRajaYogaCalculator.VipareetaRajaYo
                             modifier = Modifier.padding(vertical = 4.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("\u2713", color = AppTheme.SuccessColor, fontWeight = FontWeight.Bold)
+                            Text("\u2713", color = AppTheme.SuccessColor, style = JyotishTypeScale.RowTitle)
                             Text(
                                 text = factor,
-                                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                style = JyotishTypeScale.BodyCompact,
                                 color = AppTheme.TextSecondary
                             )
                         }
@@ -1043,18 +978,15 @@ private fun FactorsSection(analysis: VipareetaRajaYogaCalculator.VipareetaRajaYo
 
         // Cancellation Factors
         if (analysis.cancellationFactors.isNotEmpty()) {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.WarningColor.copy(alpha = 0.08f),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
+                background = AppTheme.WarningColor.copy(alpha = 0.08f),
+                padding = 0.dp
+            ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         text = stringResource(StringKeyDosha.VIPAREETA_CANCELLATION),
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.WarningColor
                     )
                     Spacer(modifier = Modifier.height(12.dp))
@@ -1066,8 +998,7 @@ private fun FactorsSection(analysis: VipareetaRajaYogaCalculator.VipareetaRajaYo
                             Text("\u26A0", color = AppTheme.WarningColor)
                             Text(
                                 text = factor,
-                                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                style = JyotishTypeScale.BodyCompact,
                                 color = AppTheme.TextSecondary
                             )
                         }
@@ -1078,12 +1009,10 @@ private fun FactorsSection(analysis: VipareetaRajaYogaCalculator.VipareetaRajaYo
 
         // Empty state
         if (analysis.enhancementFactors.isEmpty() && analysis.cancellationFactors.isEmpty()) {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.CardBackground,
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
+                padding = 0.dp
+            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1092,8 +1021,7 @@ private fun FactorsSection(analysis: VipareetaRajaYogaCalculator.VipareetaRajaYo
                 ) {
                     Text(
                         text = stringResource(StringKeyDosha.VIPAREETA_NO_FACTORS),
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                        style = JyotishTypeScale.Body,
                         color = AppTheme.TextMuted,
                         textAlign = TextAlign.Center
                     )
@@ -1132,16 +1060,13 @@ private fun VipareetaEmptyContent(modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = stringResource(StringKeyDosha.UI_NO_CHART_DATA),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S17,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(StringKeyDosha.VIPAREETA_NO_CHART_DESC),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                style = JyotishTypeScale.Body,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -1156,20 +1081,16 @@ private fun VipareetaInfoDialog(onDismiss: () -> Unit) {
         title = {
             Text(
                 text = stringResource(StringKeyDosha.VIPAREETA_ABOUT_TITLE),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S17,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Ellipsis
             )
         },
         text = {
             Text(
                 text = stringResource(StringKeyDosha.VIPAREETA_ABOUT_DESC),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                color = AppTheme.TextSecondary,
-                lineHeight = 22.sp
+                style = JyotishTypeScale.Body,
+                color = AppTheme.TextSecondary
             )
         },
         confirmButton = {

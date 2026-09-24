@@ -56,7 +56,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -87,13 +86,13 @@ import com.jyotish.sakha.ui.components.common.KitDataRow
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.StatusLine
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.viewmodel.NativeAnalysisUiState
 import com.jyotish.sakha.ui.viewmodel.NativeAnalysisViewModel
 import com.jyotish.sakha.ui.viewmodel.NativeSection
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
 
 /**
  * Native Analysis Screen - Comprehensive personality and life profile
@@ -230,21 +229,15 @@ private fun NativeTabSelector(
             val section = tabs[index]
             val selected = selectedTab == index
             val displayName = if (language == Language.NEPALI) section.displayNameNe else section.displayName
-            Surface(
+            KitCard(
                 onClick = { onTabSelected(index) },
-                color = if (selected) AppTheme.TextPrimary else AppTheme.CardBackground,
-                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-                border = androidx.compose.foundation.BorderStroke(
-                    JyotishTokens.HairlineWidth,
-                    if (selected) AppTheme.TextPrimary else AppTheme.BorderColor
-                )
+                background = if (selected) AppTheme.TextPrimary else AppTheme.CardBackground,
+                border = if (selected) AppTheme.TextPrimary else AppTheme.BorderColor,
+                padding = 0.dp
             ) {
                 Text(
                     text = displayName,
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S13,
-                    lineHeight = JyotishFontSizes.S18,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    style = if (selected) JyotishTypeScale.Meta.emphasized() else JyotishTypeScale.Meta,
                     color = if (selected) AppTheme.ScreenBackground else AppTheme.TextSecondary,
                     maxLines = 1,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
@@ -320,9 +313,7 @@ private fun OverallScoreCard(score: Double) {
             ) {
                 Text(
                     text = "${score.toInt()}",
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S28,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.PageTitle,
                     color = scoreColor
                 )
             }
@@ -335,10 +326,7 @@ private fun OverallScoreCard(score: Double) {
                 Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
                 Text(
                     text = getScoreDescription(score),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S22,
-                    lineHeight = JyotishFontSizes.S28,
+                    style = JyotishTypeScale.SectionTitle,
                     color = scoreColor
                 )
                 Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
@@ -431,10 +419,7 @@ private fun ElementFact(label: String, value: String, modifier: Modifier = Modif
         Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
         Text(
             text = value,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S15,
-            lineHeight = JyotishFontSizes.S20,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextPrimary
         )
     }
@@ -463,27 +448,20 @@ private fun SignBadge(
             // different sign ("Sag" for Sagittarius was the only honest one).
             Text(
                 text = sign.trim().take(1),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S22,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.SectionTitle,
                 color = color
             )
         }
         Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
         Text(
             text = label,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S12,
-            lineHeight = JyotishFontSizes.S16,
+            style = JyotishTypeScale.Meta,
             color = AppTheme.TextMuted,
             textAlign = TextAlign.Center
         )
         Text(
             text = sign,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S14,
-            lineHeight = JyotishFontSizes.S19,
+            style = JyotishTypeScale.RowTitle,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
@@ -550,9 +528,7 @@ private fun TraitListCard(
                 }
                 Text(
                     text = if (language == Language.NEPALI) trait.trait.ne else trait.trait.en,
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S14,
-                    lineHeight = JyotishFontSizes.S22,
+                    style = JyotishTypeScale.DataValue,
                     color = AppTheme.TextPrimary
                 )
             }
@@ -594,14 +570,9 @@ private fun QuickInsightCard(
     color: Color,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    KitCard(
         modifier = modifier,
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(
-            JyotishTokens.HairlineWidth,
-            AppTheme.BorderColor
-        )
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -614,19 +585,14 @@ private fun QuickInsightCard(
             // to two lines now and the row simply grows.
             Text(
                 text = title,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S12,
-                lineHeight = JyotishFontSizes.S16,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
             Text(
                 text = value,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S19,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 color = color,
                 textAlign = TextAlign.Center
             )
@@ -666,10 +632,7 @@ private fun TemporalPatternsCard(patterns: List<TemporalPattern>, language: Lang
             Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
                 Text(
                     text = pattern.motif,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S15,
-                    lineHeight = JyotishFontSizes.S20,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
                 KitBody(pattern.summary)
@@ -773,10 +736,7 @@ private fun SubdomainInsightsCard(title: String, color: Color, entries: List<Pai
             Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
                 Text(
                     text = entry.first,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S15,
-                    lineHeight = JyotishFontSizes.S20,
+                    style = JyotishTypeScale.RowTitle,
                     color = color
                 )
                 KitBody(entry.second)
@@ -1595,14 +1555,11 @@ private fun RecommendedPracticesCard(practices: List<String>) {
  */
 @Composable
 private fun SectionHeaderCard(title: String, icon: ImageVector, color: Color) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = color.copy(alpha = 0.08f),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(
-            JyotishTokens.HairlineWidth,
-            color.copy(alpha = 0.25f)
-        )
+        background = color.copy(alpha = 0.08f),
+        border = color.copy(alpha = 0.25f),
+        padding = 0.dp
     ) {
         Row(
             modifier = Modifier
@@ -1614,10 +1571,7 @@ private fun SectionHeaderCard(title: String, icon: ImageVector, color: Color) {
             Spacer(modifier = Modifier.width(14.dp))
             Text(
                 text = title,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S22,
-                lineHeight = JyotishFontSizes.S28,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.SectionTitle,
                 color = color,
                 modifier = Modifier.weight(1f)
             )
@@ -1638,10 +1592,7 @@ private fun StrengthIndicatorCard(title: String, strength: StrengthLevel, langua
             KitFieldLabel(title)
             Text(
                 text = getStrengthLabel(strength, language),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S24,
-                lineHeight = JyotishFontSizes.S28,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.DisplayTitle,
                 color = color
             )
         }
@@ -1673,10 +1624,7 @@ private fun NativeVerdictCard(
                 Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
                 Text(
                     text = value,
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S24,
-                    lineHeight = JyotishFontSizes.S28,
-                    fontWeight = FontWeight.Bold,
+                    style = JyotishTypeScale.DisplayTitle,
                     color = tone
                 )
             }
@@ -1733,10 +1681,7 @@ private fun LordStrengthRow(
         if (planet != null) {
             Text(
                 text = planet,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S15,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary
             )
         }
@@ -1820,10 +1765,7 @@ private fun PlanetsInHouseCard(houseNumber: Int, planets: List<String>, color: C
                 ) {
                     Text(
                         text = planet,
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = JyotishFontSizes.S13,
-                        lineHeight = JyotishFontSizes.S18,
-                        fontWeight = FontWeight.Medium,
+                        style = JyotishTypeScale.Meta,
                         color = color,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         maxLines = 1
@@ -1839,10 +1781,7 @@ private fun TraitCard(title: String, content: String, color: Color) {
     KitCard {
         Text(
             text = title,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S20,
-            lineHeight = JyotishFontSizes.S26,
-            fontWeight = FontWeight.Bold,
+            style = JyotishTypeScale.SectionTitle,
             color = color
         )
         KitBody(content)
@@ -1942,18 +1881,13 @@ private fun NativeStateMessage(
             )
             Text(
                 text = title,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S24,
-                lineHeight = JyotishFontSizes.S28,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.DisplayTitle,
                 color = AppTheme.TextPrimary,
                 textAlign = TextAlign.Center
             )
             Text(
                 text = body,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S22,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -1970,10 +1904,7 @@ private fun NativeInfoDialog(onDismiss: () -> Unit) {
             // in a dialog that has the whole screen width to spend.
             Text(
                 text = stringResource(StringKeyNative.NATIVE_ANALYSIS_TITLE),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S24,
-                lineHeight = JyotishFontSizes.S28,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.DisplayTitle,
                 color = AppTheme.TextPrimary
             )
         },
@@ -1982,9 +1913,7 @@ private fun NativeInfoDialog(onDismiss: () -> Unit) {
                 KitBody(stringResource(StringKeyNative.LABEL_COMPREHENSIVE_DESC))
                 Text(
                     text = stringResource(StringKeyNative.REPORT_DISCLAIMER),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S12,
-                    lineHeight = JyotishFontSizes.S18,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted,
                     fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
                 )
@@ -2107,10 +2036,7 @@ private fun JyotishYogasCard(
             Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
                 Text(
                     text = yoga.sanskritName,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S15,
-                    lineHeight = JyotishFontSizes.S20,
+                    style = JyotishTypeScale.RowTitle,
                     color = tone
                 )
                 // The effects paragraph used to be indented 12dp under a bullet

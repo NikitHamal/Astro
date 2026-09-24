@@ -51,9 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyDosha
@@ -94,11 +92,10 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 /**
  * Lal Kitab Remedies.
  *
@@ -201,10 +198,7 @@ fun LalKitabRemediesScreen(
             title = {
                 Text(
                     text = stringResource(StringKeyDosha.LAL_KITAB_SCREEN_ABOUT),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S18,
-                    lineHeight = JyotishFontSizes.S24,
+                    style = JyotishTypeScale.SectionTitle,
                     color = AppTheme.TextPrimary
                 )
             },
@@ -222,8 +216,7 @@ fun LalKitabRemediesScreen(
                 TextButton(onClick = { showInfoDialog = false }) {
                     Text(
                         text = stringResource(StringKey.BTN_CLOSE),
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.Medium,
+                        style = JyotishTypeScale.DataValue,
                         color = AppTheme.AccentPrimary
                     )
                 }
@@ -266,9 +259,7 @@ private fun LalKitabError(paddingValues: PaddingValues, message: String) {
             )
             Text(
                 text = message,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S22,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextMuted,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
@@ -427,10 +418,7 @@ private fun RemedyCard(remedy: LalKitabRemedy) {
         // as a wrapping headline rather than sitting beside an icon.
         Text(
             text = remedy.remedy,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S16,
-            lineHeight = JyotishFontSizes.S24,
+            style = JyotishTypeScale.RowTitle,
             color = AppTheme.TextPrimary
         )
         if (remedy.method.isNotBlank()) {
@@ -479,10 +467,7 @@ private fun LalKitabKarmicDebts(analysis: LalKitabAnalysis, language: Language) 
             ) {
                 Text(
                     text = stringResource(StringKeyDosha.LAL_KITAB_RIN_TITLE),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S17,
-                    lineHeight = JyotishFontSizes.S24,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
                 KitBody(stringResource(StringKeyDosha.LAL_KITAB_RIN_DESC))
@@ -647,18 +632,13 @@ private fun DebtTypesReference() {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = name,
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = JyotishFontSizes.S14,
-                        lineHeight = JyotishFontSizes.S20,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = description,
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = JyotishFontSizes.S13,
-                        lineHeight = JyotishFontSizes.S19,
+                        style = JyotishTypeScale.Meta,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -794,10 +774,8 @@ private fun ColorRemedyCard(remedy: ColorRemedy, language: Language) {
             KitInnerDivider()
             Text(
                 text = remedy.application,
-                fontFamily = SpaceGroteskFamily,
+                style = JyotishTypeScale.Meta,
                 fontStyle = FontStyle.Italic,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S20,
                 color = AppTheme.TextMuted
             )
         }
@@ -816,11 +794,7 @@ private fun SwatchChip(label: String, tone: Color) {
         Text(
             text = label,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
-            letterSpacing = 0.sp,
+            style = JyotishTypeScale.Meta,
             color = AppTheme.TextPrimary,
             maxLines = 1
         )

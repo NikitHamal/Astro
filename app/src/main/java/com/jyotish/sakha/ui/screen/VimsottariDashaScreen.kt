@@ -39,7 +39,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -58,10 +57,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jyotish.sakha.core.common.Language
@@ -84,11 +81,7 @@ import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailColors
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.displayCaps
 import com.jyotish.sakha.ui.viewmodel.DashaUiState
 import com.jyotish.sakha.ui.viewmodel.DashaViewModel
@@ -96,6 +89,13 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.delay
+import com.jyotish.sakha.ui.theme.JyotishMotion
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.caps
+import com.jyotish.sakha.ui.theme.emphasized
+import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.JyotishStatusPill
+import androidx.compose.ui.res.stringResource
 
 private enum class VimsottariTab { ABOUT, TIMELINE, INTERPRETATION }
 
@@ -276,19 +276,15 @@ private fun VimsottariAboutTab(timeline: DashaCalculator.DashaTimeline) {
         }
 
         item {
-            Surface(
+            KitCard(
                 modifier = Modifier
                     .fillMaxWidth(),
-                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-                color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+                padding = 0.dp
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
                         text = stringResource(StringKeyMatch.DASHA_PERIODS_SEQUENCE),
-                        fontFamily = CinzelDecorativeFamily,
-                        fontSize = JyotishFontSizes.S17,
-                        fontWeight = FontWeight.Bold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                     Spacer(modifier = Modifier.height(16.dp))
@@ -309,8 +305,7 @@ private fun VimsottariAboutTab(timeline: DashaCalculator.DashaTimeline) {
                             ) {
                                 Text(
                                     text = planet.symbol,
-                                    fontSize = JyotishFontSizes.S11,
-                                    fontWeight = FontWeight.Bold,
+                                    style = JyotishTypeScale.StatusLabel,
                                     color = planetColor
                                 )
                             }
@@ -318,8 +313,7 @@ private fun VimsottariAboutTab(timeline: DashaCalculator.DashaTimeline) {
                             Text(
                                 text = planet.getLocalizedName(language),
                                 modifier = Modifier.weight(1f),
-                                fontFamily = PoppinsFontFamily,
-                                fontSize = JyotishFontSizes.S14,
+                                style = JyotishTypeScale.Body,
                                 color = AppTheme.TextPrimary
                             )
                             Surface(
@@ -330,8 +324,7 @@ private fun VimsottariAboutTab(timeline: DashaCalculator.DashaTimeline) {
                                 Text(
                                     text = formatDurationYearsMonths(years.toDouble()),
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                    fontFamily = SpaceGroteskFamily,
-                                    fontSize = JyotishFontSizes.S13,
+                                    style = JyotishTypeScale.Meta,
                                     color = AppTheme.TextSecondary,
                                     maxLines = 1,
                                     softWrap = false
@@ -344,18 +337,14 @@ private fun VimsottariAboutTab(timeline: DashaCalculator.DashaTimeline) {
         }
 
         item {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-                color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+                padding = 0.dp
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
                         text = stringResource(StringKeyMatch.DASHA_HIERARCHY),
-                        fontFamily = CinzelDecorativeFamily,
-                        fontSize = JyotishFontSizes.S17,
-                        fontWeight = FontWeight.Bold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                     Spacer(modifier = Modifier.height(16.dp))
@@ -384,11 +373,9 @@ private fun VimsottariAboutTab(timeline: DashaCalculator.DashaTimeline) {
 
         nextMahadasha?.let { next ->
             item {
-                Surface(
+                KitCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-                    color = AppTheme.CardBackground,
-                    border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+                    padding = 0.dp
                 ) {
                     Row(
                         modifier = Modifier.padding(20.dp),
@@ -397,21 +384,16 @@ private fun VimsottariAboutTab(timeline: DashaCalculator.DashaTimeline) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = displayCaps(stringResource(StringKeyMatch.DASHA_NEXT_PERIOD)),
-                                fontFamily = SpaceGroteskFamily,
-                                fontSize = JyotishFontSizes.S13,
-                                fontWeight = FontWeight.SemiBold,
+                                style = JyotishTypeScale.MonoStandfirst.caps(),
                                 color = AppTheme.TextMuted,
-                                letterSpacing = 1.sp,
                                 maxLines = 1,
                                 softWrap = false
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 text = next.planet.getLocalizedName(language),
-                                fontFamily = CinzelDecorativeFamily,
-                                fontSize = JyotishFontSizes.S18,
-                                color = AppTheme.TextPrimary,
-                                fontWeight = FontWeight.Bold
+                                style = JyotishTypeScale.SectionTitle,
+                                color = AppTheme.TextPrimary
                             )
                         }
                         Surface(
@@ -421,10 +403,8 @@ private fun VimsottariAboutTab(timeline: DashaCalculator.DashaTimeline) {
                             Text(
                                 text = "${formatDate(next.startDate.toLocalDate(), dateSystem, language, DateFormat.MONTH_YEAR)} - ${formatDate(next.endDate.toLocalDate(), dateSystem, language, DateFormat.MONTH_YEAR)}",
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                fontFamily = SpaceGroteskFamily,
-                                fontSize = JyotishFontSizes.S12,
+                                style = JyotishTypeScale.Meta,
                                 color = AppTheme.AccentPrimary,
-                                fontWeight = FontWeight.Medium,
                                 maxLines = 1,
                                 softWrap = false
                             )
@@ -449,12 +429,10 @@ private fun ActiveDashaCard(
     val antar = currentPeriod.antardasha
     val praty = currentPeriod.pratyantardasha
 
-    Surface(
+    KitCard(
         modifier = Modifier
             .fillMaxWidth(),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -475,15 +453,12 @@ private fun ActiveDashaCard(
                 Column {
                     Text(
                         text = stringResource(StringKeyMatch.DASHA_CURRENT_DASHA_PERIOD),
-                        fontFamily = CinzelDecorativeFamily,
-                        fontSize = JyotishFontSizes.S17,
-                        fontWeight = FontWeight.Bold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                     Text(
                         text = stringResource(StringKey.DASHA_CURRENT_PERIOD),
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = JyotishFontSizes.S13,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -543,20 +518,15 @@ private fun ActiveLevelRow(
             Text(
                 modifier = Modifier.weight(1f, fill = false),
                 text = displayCaps(label),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S12,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.MonoStandfirst.caps(),
                 color = AppTheme.TextSecondary,
-                letterSpacing = 1.sp,
                 maxLines = 1,
                 softWrap = false
             )
             Text(
                 text = planet.getLocalizedName(language),
-                fontFamily = PoppinsFontFamily,
-                fontSize = JyotishFontSizes.S14,
-                color = AppTheme.TextPrimary,
-                fontWeight = FontWeight.SemiBold
+                style = JyotishTypeScale.RowTitle,
+                color = AppTheme.TextPrimary
             )
         }
         Spacer(modifier = Modifier.height(4.dp))
@@ -577,8 +547,7 @@ private fun ActiveLevelRow(
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = dateRange,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S12,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted
             )
         }
@@ -601,9 +570,7 @@ private fun HierarchyRow(level: String, name: String, desc: String, color: Color
         ) {
             Text(
                 text = level,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S14,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.RowTitle,
                 color = color
             )
         }
@@ -611,15 +578,12 @@ private fun HierarchyRow(level: String, name: String, desc: String, color: Color
         Column {
             Text(
                 text = name,
-                fontFamily = PoppinsFontFamily,
-                fontSize = JyotishFontSizes.S15,
-                fontWeight = FontWeight.Medium,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextPrimary
             )
             Text(
                 text = desc,
-                fontFamily = PoppinsFontFamily,
-                fontSize = JyotishFontSizes.S12,
+                style = JyotishTypeScale.BodyCompact,
                 color = AppTheme.TextSecondary
             )
         }
@@ -643,25 +607,20 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
         verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceMD)
     ) {
         item {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-                color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+                padding = 0.dp
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         text = stringResource(StringKeyDosha.DASHA_TITLE_VIMSOTTARI),
-                        fontFamily = CinzelDecorativeFamily,
-                        fontSize = JyotishFontSizes.S17,
-                        fontWeight = FontWeight.Bold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = "120-year cycle with Mahadasha -> Antardasha -> Pratyantardasha.",
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = JyotishFontSizes.S13,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -681,20 +640,17 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
             val activePratyantardasha = if (isCurrent) currentPratyantardasha else null
             val expandRotation by animateFloatAsState(
                 targetValue = if (isExpanded) 180f else 0f,
-                animationSpec = tween(220),
+                animationSpec = JyotishMotion.standard(),
                 label = "vimsottari_expand_rotation"
             )
             val planetColor = ChartDetailColors.getPlanetColor(mahadasha.planet)
 
-            Surface(
+            KitCard(
                 modifier = Modifier
                     .fillMaxWidth(),
-                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-                color = if (isCurrent) AppTheme.AccentPrimary.copy(alpha = 0.05f) else AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(
-                    JyotishTokens.BorderWidth,
-                    if (isCurrent) AppTheme.AccentPrimary.copy(alpha = 0.5f) else AppTheme.BorderColor
-                )
+                background = if (isCurrent) AppTheme.AccentPrimary.copy(alpha = 0.05f) else AppTheme.CardBackground,
+                border = if (isCurrent) AppTheme.AccentPrimary.copy(alpha = 0.5f) else AppTheme.BorderColor,
+                padding = 0.dp
             ) {
                 Column(
                     modifier = Modifier
@@ -722,8 +678,7 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
                         ) {
                             Text(
                                 text = mahadasha.planet.symbol,
-                                fontSize = JyotishFontSizes.S16,
-                                fontWeight = FontWeight.Bold,
+                                style = JyotishTypeScale.RowTitle,
                                 color = planetColor
                             )
                         }
@@ -732,9 +687,7 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     text = mahadasha.planet.getLocalizedName(language),
-                                    fontFamily = CinzelDecorativeFamily,
-                                    fontSize = JyotishFontSizes.S16,
-                                    fontWeight = FontWeight.Bold,
+                                    style = JyotishTypeScale.RowTitle,
                                     color = AppTheme.TextPrimary
                                 )
                                 if (isCurrent) {
@@ -746,9 +699,7 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
                                         Text(
                                             text = displayCaps(stringResource(StringKeyMatch.MISC_CURRENT)),
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                            fontFamily = SpaceGroteskFamily,
-                                            fontSize = JyotishFontSizes.S12,
-                                            fontWeight = FontWeight.Bold,
+                                            style = JyotishTypeScale.MonoStandfirst.caps(),
                                             color = AppTheme.AccentPrimary,
                                             maxLines = 1,
                                             softWrap = false
@@ -758,8 +709,7 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
                             }
                             Text(
                                 text = "${formatDurationYearsMonths(mahadasha.durationYears)} | ${formatDate(mahadasha.startDate.toLocalDate(), dateSystem, language, DateFormat.MONTH_YEAR)} - ${formatDate(mahadasha.endDate.toLocalDate(), dateSystem, language, DateFormat.MONTH_YEAR)}",
-                                fontFamily = SpaceGroteskFamily,
-                                fontSize = JyotishFontSizes.S13,
+                                style = JyotishTypeScale.Meta,
                                 color = AppTheme.TextMuted
                             )
                         }
@@ -819,16 +769,13 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
                                         Text(
                                             modifier = Modifier.weight(1f, fill = false),
                                             text = antardasha.planet.getLocalizedName(language),
-                                            fontFamily = PoppinsFontFamily,
-                                            fontSize = JyotishFontSizes.S14,
-                                            fontWeight = if (isCurrentAntardasha) FontWeight.Bold else FontWeight.Medium,
+                                            style = if (isCurrentAntardasha) JyotishTypeScale.DataValue.emphasized() else JyotishTypeScale.DataValue,
                                             color = if (isCurrentAntardasha) AppTheme.TextPrimary else AppTheme.TextSecondary
                                         )
                                         
                                         Text(
                                             text = "${formatDate(antardasha.startDate.toLocalDate(), dateSystem, language, DateFormat.MONTH_YEAR)} - ${formatDate(antardasha.endDate.toLocalDate(), dateSystem, language, DateFormat.MONTH_YEAR)}",
-                                            fontFamily = SpaceGroteskFamily,
-                                            fontSize = JyotishFontSizes.S13,
+                                            style = JyotishTypeScale.Meta,
                                             color = AppTheme.TextMuted
                                         )
                                     }
@@ -864,27 +811,16 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
                                                     Spacer(modifier = Modifier.width(8.dp))
                                                     Text(
                                                         text = "${praty.planet.getLocalizedName(language)} | ${formatDate(praty.startDate.toLocalDate(), dateSystem, language, DateFormat.DAY_MONTH)} - ${formatDate(praty.endDate.toLocalDate(), dateSystem, language, DateFormat.DAY_MONTH)}",
-                                                        fontFamily = SpaceGroteskFamily,
-                                                        fontSize = JyotishFontSizes.S12,
+                                                        style = JyotishTypeScale.Meta,
                                                         color = if (isCurrentPraty) AppTheme.AccentGold else AppTheme.TextMuted
                                                     )
                                                     if (isCurrentPraty) {
                                                         Spacer(modifier = Modifier.width(6.dp))
-                                                        Surface(
-                                                            shape = RoundedCornerShape(2.dp),
-                                                            color = AppTheme.AccentGold.copy(alpha = 0.15f)
-                                                        ) {
-                                                             Text(
-                                                                text = "NOW",
-                                                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
-                                                                fontFamily = SpaceGroteskFamily,
-                                                                fontSize = 12.sp,
-                                                                fontWeight = FontWeight.Bold,
-                                                                color = AppTheme.AccentGold,
-                                                                maxLines = 1,
-                                                                softWrap = false
-                                                            )
-                                                        }
+                                                        JyotishStatusPill(
+                                                            text = stringResource(StringKey.DASHA_ACTIVE),
+                                                            textColor = AppTheme.AccentGold,
+                                                            containerColor = AppTheme.AccentGold.copy(alpha = 0.15f)
+                                                        )
                                                     }
                                                 }
                                             }
@@ -978,11 +914,9 @@ private fun PeriodInterpretationCard(
     summary: String,
     color: Color
 ) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(
@@ -992,15 +926,12 @@ private fun PeriodInterpretationCard(
             ) {
                  Text(
                      modifier = Modifier.weight(1f, fill = false),
-                    text = displayCaps(title),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S12,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextSecondary,
-                    letterSpacing = 1.sp,
-                    maxLines = 1,
-                    softWrap = false
-                )
+                     text = displayCaps(title),
+                     style = JyotishTypeScale.MonoStandfirst.caps(),
+                     color = AppTheme.TextSecondary,
+                     maxLines = 1,
+                     softWrap = false
+                 )
                  Surface(
                     shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius),
                     color = color.copy(alpha = 0.1f)
@@ -1008,9 +939,7 @@ private fun PeriodInterpretationCard(
                     Text(
                         text = dateRange,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = JyotishFontSizes.S12,
-                        fontWeight = FontWeight.Medium,
+                        style = JyotishTypeScale.Meta,
                         color = color,
                         maxLines = 1,
                         softWrap = false
@@ -1022,10 +951,8 @@ private fun PeriodInterpretationCard(
             
             Text(
                 text = planetName,
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = JyotishFontSizes.S20,
-                color = AppTheme.TextPrimary,
-                fontWeight = FontWeight.Bold
+                style = JyotishTypeScale.SectionTitle,
+                color = AppTheme.TextPrimary
             )
             
             Spacer(modifier = Modifier.height(12.dp))
@@ -1052,10 +979,8 @@ private fun PeriodInterpretationCard(
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = summary,
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = JyotishFontSizes.S14,
-                    color = AppTheme.TextPrimary,
-                    lineHeight = 22.sp
+                    style = JyotishTypeScale.Body,
+                    color = AppTheme.TextPrimary
                 )
             }
         }
@@ -1068,11 +993,9 @@ private fun VimsottariInfoCard(
     title: String,
     subtitle: String
 ) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Row(
             modifier = Modifier
@@ -1097,16 +1020,13 @@ private fun VimsottariInfoCard(
             Column {
                 Text(
                     text = title,
-                    fontFamily = CinzelDecorativeFamily,
-                    fontSize = JyotishFontSizes.S16,
-                    fontWeight = FontWeight.Bold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = subtitle,
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = JyotishFontSizes.S13,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextMuted
                 )
             }
@@ -1121,7 +1041,7 @@ private fun VimsottariInfoDialog(onDismiss: () -> Unit) {
         title = {
             Text(
                 text = stringResource(StringKeyDosha.DASHA_TITLE_VIMSOTTARI),
-                style = MaterialTheme.typography.titleLarge,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary
             )
         },
@@ -1129,17 +1049,17 @@ private fun VimsottariInfoDialog(onDismiss: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = stringResource(StringKeyDosha.DASHA_VIMSOTTARI_DESC),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = JyotishTypeScale.Body,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = "This screen focuses on Mahadasha, Antardasha, and Pratyantardasha.",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextSecondary
                 )
                 Text(
                     text = "Use Timeline for full period flow and Interpretation for active-period guidance.",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextSecondary
                 )
             }
@@ -1166,7 +1086,7 @@ private fun VimsottariErrorContent(
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(text = message, style = MaterialTheme.typography.bodyMedium, color = AppTheme.TextSecondary)
+            Text(text = message, style = JyotishTypeScale.Body, color = AppTheme.TextSecondary)
             Spacer(modifier = Modifier.height(12.dp))
             Button(onClick = onRetry) {
                 Text(text = stringResource(StringKey.BTN_RETRY))

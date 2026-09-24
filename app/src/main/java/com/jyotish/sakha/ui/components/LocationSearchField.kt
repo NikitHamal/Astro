@@ -29,11 +29,9 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.data.api.GeocodingService
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyUIExtra
@@ -47,6 +45,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import java.util.Locale
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * Error type enum for tracking error state without calling @Composable in LaunchedEffect
@@ -164,7 +163,7 @@ fun LocationSearchField(
             Text(
                 text = errorMessage ?: "",
                 color = colors.ErrorColor,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                style = JyotishTypeScale.Meta,
                 modifier = Modifier.padding(
                     start = JyotishTokens.SectionHorizontalPadding,
                     top = JyotishTokens.SpaceXXS
@@ -268,8 +267,7 @@ private fun LocationResultItem(
             Text(
                 text = mainName,
                 color = colors.TextPrimary,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                fontWeight = FontWeight.Medium,
+                style = JyotishTypeScale.DataValue,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -279,7 +277,7 @@ private fun LocationResultItem(
                 Text(
                     text = details,
                     color = colors.TextSecondary,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                    style = JyotishTypeScale.Meta,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -296,8 +294,7 @@ private fun LocationResultItem(
                     stringResource(StringKeyUIExtra.DEGREE)
                 ),
                 color = colors.TextMuted,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                letterSpacing = 0.3.sp
+                style = JyotishTypeScale.Meta
             )
         }
     }

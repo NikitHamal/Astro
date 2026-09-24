@@ -17,7 +17,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
@@ -57,9 +56,8 @@ import com.jyotish.sakha.ui.components.common.KitNote
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * Settings — profile, export, preferences, about.
@@ -214,19 +212,14 @@ fun SettingsTab(
             title = {
                 Text(
                     text = stringResource(StringKey.DIALOG_DELETE_PROFILE),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S22,
-                    lineHeight = JyotishFontSizes.S28,
+                    style = JyotishTypeScale.SectionTitle,
                     color = AppTheme.TextPrimary
                 )
             },
             text = {
                 Text(
                     text = stringResource(StringKey.DIALOG_DELETE_CONFIRM, doomed.name),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S14,
-                    lineHeight = JyotishFontSizes.S22,
+                    style = JyotishTypeScale.DataValue,
                     color = AppTheme.TextSecondary
                 )
             },
@@ -239,9 +232,7 @@ fun SettingsTab(
                 ) {
                     Text(
                         text = stringResource(StringKey.BTN_DELETE),
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = JyotishFontSizes.S14,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.ErrorColor
                     )
                 }
@@ -250,9 +241,7 @@ fun SettingsTab(
                 TextButton(onClick = { pendingDelete = null }) {
                     Text(
                         text = stringResource(StringKey.BTN_CANCEL),
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = JyotishFontSizes.S14,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -329,17 +318,12 @@ private fun SettingsRow(
             ) {
                 Text(
                     text = title,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = JyotishFontSizes.S16,
-                    lineHeight = JyotishFontSizes.S22,
+                    style = JyotishTypeScale.CardTitle,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = subtitle,
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S13,
-                    lineHeight = JyotishFontSizes.S19,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted
                 )
             }
@@ -387,17 +371,12 @@ private fun SettingsExpandableCard(
             ) {
                 Text(
                     text = title,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = JyotishFontSizes.S16,
-                    lineHeight = JyotishFontSizes.S22,
+                    style = JyotishTypeScale.CardTitle,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = description,
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S13,
-                    lineHeight = JyotishFontSizes.S19,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted
                 )
                 if (valueLabel != null) {
@@ -405,10 +384,7 @@ private fun SettingsExpandableCard(
                     // title row it was the first thing to wrap badly.
                     Text(
                         text = valueLabel,
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = JyotishFontSizes.S14,
-                        lineHeight = JyotishFontSizes.S20,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.AccentPrimary,
                         modifier = Modifier.padding(top = ScreenSpacing.HairGap)
                     )
@@ -476,18 +452,13 @@ private fun SettingsOptionRow(
         ) {
             Text(
                 text = label,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = JyotishFontSizes.S15,
-                lineHeight = JyotishFontSizes.S21,
+                style = JyotishTypeScale.DataValue,
                 color = if (selected) AppTheme.TextPrimary else AppTheme.TextSecondary
             )
             if (detail != null) {
                 Text(
                     text = detail,
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S13,
-                    lineHeight = JyotishFontSizes.S19,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted
                 )
             }
@@ -656,17 +627,12 @@ private fun ExportSetting(onExportChart: (ExportFormat) -> Unit) {
                 ) {
                     Text(
                         text = stringResource(format.titleKey),
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = JyotishFontSizes.S15,
-                        lineHeight = JyotishFontSizes.S21,
+                        style = JyotishTypeScale.DataValue,
                         color = AppTheme.TextPrimary
                     )
                     Text(
                         text = stringResource(format.descriptionKey),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = JyotishFontSizes.S13,
-                        lineHeight = JyotishFontSizes.S19,
+                        style = JyotishTypeScale.Meta,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -904,17 +870,12 @@ private fun AboutCard() {
     KitCard {
         Text(
             text = stringResource(StringKeyUIExtra.SET_APP_NAME),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S26,
-            lineHeight = JyotishFontSizes.S32,
+            style = JyotishTypeScale.PageTitle,
             color = AppTheme.TextPrimary
         )
         Text(
             text = stringResource(StringKey.SETTINGS_APP_TAGLINE),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S14,
-            lineHeight = JyotishFontSizes.S20,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.AccentPrimary
         )
         KitInnerDivider()
@@ -939,10 +900,7 @@ private fun FeatureBadge(text: String) {
     ) {
         Text(
             text = text,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S12,
-            lineHeight = JyotishFontSizes.S18,
+            style = JyotishTypeScale.Meta,
             color = AppTheme.TextSecondary
         )
     }

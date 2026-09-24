@@ -24,21 +24,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.data.localization.LocalLanguage
@@ -53,21 +45,31 @@ import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.ephemeris.DashaCalculator
 import com.jyotish.sakha.ephemeris.HoroscopeCalculator
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.displayCaps
 import com.jyotish.sakha.ui.viewmodel.InsightsUiState
 import com.jyotish.sakha.ui.viewmodel.InsightsViewModel
 import com.jyotish.sakha.ui.viewmodel.InsightsData
 import com.jyotish.sakha.ui.viewmodel.InsightError
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
+import com.jyotish.sakha.core.common.BikramSambatConverter
+import com.jyotish.sakha.ui.components.common.JyotishCardSkeleton
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishOutlinedButton
+import com.jyotish.sakha.ui.components.common.JyotishStatusPill
+import com.jyotish.sakha.ui.components.common.KitBadge
+import com.jyotish.sakha.ui.components.common.KitIconBadge
+import com.jyotish.sakha.ui.components.common.KitMeter
+import com.jyotish.sakha.ui.components.common.SectionLabel
+import com.jyotish.sakha.ui.components.common.rememberPressShape
+import com.jyotish.sakha.ui.components.common.rememberSelectionShape
+import com.jyotish.sakha.ui.theme.JyotishMotion
+import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.caps
 
 enum class HoroscopePeriod(val titleKey: StringKey) {
     TODAY(StringKey.PERIOD_TODAY),
@@ -119,6 +121,129 @@ private data class ChartIdentity(
             )
         }
     }
+}
+
+// ============================================================================
+// INSIGHTS CHROME
+//
+// Sixteen cards on this screen, and before this revamp sixteen copies of the
+// same Surface: card colour, hairline, radius, two zeroed elevations and the
+// page inset, written out by hand each time. They are one object now. The
+// clickable ones deform under the finger, which they never did — the screen
+// had the app's press morph nowhere, so a card that expanded gave no signal
+// that it was a control until it had already moved.
+//
+// The radii are the other repair. A sweep had put the *card* radius on
+// everything it could find, which on a 20dp dot is a circle, on an 8dp meter
+// is a pill, and on a chip is a card pretending to be a chip — the shapes were
+// artefacts of a find-and-replace rather than decisions. Here cards take the
+// card radius, badges take the squircle scaled to their size, meters and chips
+// take a pill, and dots take a circle.
+// ============================================================================
+
+/** The page inset every top-level card on this screen carries. */
+private val InsightsCardInset = PaddingValues(
+    horizontal = JyotishTokens.ScreenPadding,
+    vertical = JyotishTokens.SpaceXS
+)
+
+/**
+ * The one card on the insights screen.
+ *
+ * [inset] is false for the cards that sit inside a section column, which has
+ * already paid the page margin; passing it twice was how the old screen ended
+ * up with two different left edges in the same viewport.
+ */
+@Composable
+private fun InsightsCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    background: Color = AppTheme.CardBackground,
+    borderColor: Color = AppTheme.BorderColor,
+    inset: Boolean = true,
+    content: @Composable () -> Unit
+) {
+    val border = BorderStroke(JyotishTokens.HairlineWidth, borderColor)
+    val layout = Modifier
+        .then(if (inset) Modifier.padding(InsightsCardInset) else Modifier)
+        .then(modifier)
+        .fillMaxWidth()
+
+    if (onClick == null) {
+        Surface(
+            modifier = layout,
+            color = background,
+            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
+            border = border,
+            tonalElevation = JyotishTokens.SurfaceElevation,
+            shadowElevation = JyotishTokens.SurfaceElevation,
+            content = content
+        )
+        return
+    }
+
+    val interactionSource = remember { MutableInteractionSource() }
+    val shape = rememberPressShape(
+        interactionSource = interactionSource,
+        rest = JyotishTokens.CardCornerRadius,
+        pressed = JyotishTokens.NestedCornerRadius
+    )
+    Surface(
+        onClick = onClick,
+        modifier = layout,
+        color = background,
+        shape = shape,
+        border = border,
+        tonalElevation = JyotishTokens.SurfaceElevation,
+        shadowElevation = JyotishTokens.SurfaceElevation,
+        interactionSource = interactionSource,
+        content = content
+    )
+}
+
+/**
+ * The caps heading inside a card.
+ *
+ * Every one of these used to name its own family, size, weight and tracking,
+ * and they had drifted: the same role appeared at 11sp, 13sp, 1.5 and 2.0
+ * tracking on cards stacked directly on top of each other.
+ */
+@Composable
+private fun CardLabel(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = AppTheme.TextPrimary
+) {
+    Text(
+        text = displayCaps(text),
+        modifier = modifier,
+        style = JyotishTypeScale.MonoStandfirst.caps(),
+        color = color,
+        maxLines = 1,
+        softWrap = false
+    )
+}
+
+/**
+ * A tonal aside inside a card: an advice line, a lucky element, a transit note.
+ *
+ * Tonal, never outlined. A note already sits inside a bordered card, and the
+ * second border inside the first is what made this screen read as a grid of
+ * boxes rather than a column of cards.
+ */
+@Composable
+private fun InsightsChip(
+    modifier: Modifier = Modifier,
+    tone: Color = AppTheme.ChipBackground,
+    shape: Shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
+    content: @Composable () -> Unit
+) {
+    Surface(
+        modifier = modifier,
+        color = tone,
+        shape = shape,
+        content = content
+    )
 }
 
 @Composable
@@ -201,7 +326,10 @@ private fun InsightsContent(
         modifier = Modifier
             .fillMaxSize()
             .background(AppTheme.ScreenBackground),
-        contentPadding = PaddingValues(bottom = 100.dp)
+        contentPadding = PaddingValues(
+            top = JyotishTokens.SpaceXS,
+            bottom = JyotishTokens.ScreenBottomInset
+        )
     ) {
         if (data.errors.isNotEmpty()) {
             item(key = "partial_error_banner") {
@@ -229,12 +357,8 @@ private fun InsightsContent(
         }
 
         if (hasHoroscopeContent) {
-            item(key = "section_divider") {
-                Spacer(modifier = Modifier.height(16.dp))
-                HorizontalDivider(
-                    color = AppTheme.DividerColor,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
+            item(key = "section_gap") {
+                Spacer(modifier = Modifier.height(JyotishTokens.SpaceLG))
             }
 
             item(key = "period_selector") {
@@ -324,22 +448,16 @@ private fun PartialErrorBanner(
     val language = LocalLanguage.current
     val errorCount = remember(errors) { errors.size }
     val localizedCount = remember(errorCount, language) {
-        if (language == Language.NEPALI) com.jyotish.sakha.core.common.BikramSambatConverter.toNepaliNumerals(errorCount.toString())
+        if (language == Language.NEPALI) BikramSambatConverter.toNepaliNumerals(errorCount.toString())
         else errorCount.toString()
     }
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.WarningColor.copy(alpha = 0.15f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.WarningColor.copy(alpha = 0.3f)),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
+    InsightsCard(
+        background = AppTheme.WarningColor.copy(alpha = 0.10f),
+        borderColor = AppTheme.WarningColor.copy(alpha = 0.30f)
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(JyotishTokens.SpaceLG),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
@@ -349,30 +467,26 @@ private fun PartialErrorBanner(
                 modifier = Modifier.size(24.dp)
             )
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(StringKey.ERROR_PARTIAL),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.Medium,
+                    style = JyotishTypeScale.StatusLabel,
                     color = AppTheme.WarningColor
                 )
                 Text(
                     text = stringResource(StringKey.ERROR_CALCULATIONS_FAILED, localizedCount),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontFamily = PoppinsFontFamily,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextMuted
                 )
             }
 
             TextButton(onClick = onRetry) {
                 Text(
-                    text = stringResource(StringKey.BTN_RETRY),
-                    color = AppTheme.WarningColor,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold
+                    text = displayCaps(stringResource(StringKey.BTN_RETRY)),
+                    style = JyotishTypeScale.ChipLabel.caps(),
+                    color = AppTheme.WarningColor
                 )
             }
         }
@@ -387,80 +501,44 @@ private fun HoroscopeUnavailableCard(
     val language = LocalLanguage.current
     val displayPeriod = remember(periodKey, language) { StringResources.get(periodKey, language) }
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
-    ) {
+    InsightsCard {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(32.dp),
+                .padding(JyotishTokens.SpaceXXL),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius))
-                    .background(AppTheme.ChipBackground),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.CloudOff,
-                    contentDescription = null,
-                    tint = AppTheme.TextMuted,
-                    modifier = Modifier.size(28.dp)
-                )
-            }
+            KitIconBadge(
+                icon = Icons.Outlined.CloudOff,
+                color = AppTheme.TextMuted,
+                size = 56.dp
+            )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceLG))
 
             Text(
                 text = stringResource(StringKey.ERROR_HOROSCOPE_UNAVAILABLE, displayPeriod),
-                style = MaterialTheme.typography.titleSmall,
-                fontFamily = PoppinsFontFamily,
-                fontWeight = FontWeight.Medium,
+                style = JyotishTypeScale.CardTitle,
                 color = AppTheme.TextPrimary,
                 textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceXS))
 
             Text(
                 text = stringResource(StringKey.ERROR_EPHEMERIS_DATA),
-                style = MaterialTheme.typography.bodySmall,
-                fontFamily = PoppinsFontFamily,
+                style = JyotishTypeScale.BodyCompact,
                 color = AppTheme.TextMuted,
-                textAlign = TextAlign.Center,
-                lineHeight = 18.sp
+                textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceXL))
 
-            OutlinedButton(
+            JyotishOutlinedButton(
+                text = stringResource(StringKey.BTN_TRY_AGAIN),
                 onClick = onRetry,
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = AppTheme.AccentPrimary
-                ),
-                border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.AccentPrimary)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Refresh,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(StringKey.BTN_TRY_AGAIN),
-                    fontFamily = SpaceGroteskFamily
-                )
-            }
+                icon = Icons.Default.Refresh
+            )
         }
     }
 }
@@ -474,129 +552,58 @@ private fun InsightsErrorState(
         modifier = Modifier
             .fillMaxSize()
             .background(AppTheme.ScreenBackground)
-            .padding(32.dp),
-        contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(
-                modifier = Modifier
-                    .size(80.dp)
-                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius))
-                    .background(AppTheme.ErrorColor.copy(alpha = 0.15f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.ErrorOutline,
-                    contentDescription = null,
-                    tint = AppTheme.ErrorColor,
-                    modifier = Modifier.size(40.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Text(
-                text = stringResource(StringKey.ERROR_UNABLE_TO_LOAD),
-                style = MaterialTheme.typography.titleLarge,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = stringResource(messageKey),
-                style = MaterialTheme.typography.bodyMedium,
-                fontFamily = PoppinsFontFamily,
-                color = AppTheme.TextMuted,
-                textAlign = TextAlign.Center,
-                lineHeight = 22.sp
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            OutlinedButton(
-                onClick = onRetry,
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = AppTheme.AccentPrimary
-                ),
-                border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.AccentPrimary)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Refresh,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
+        JyotishEmptyState(
+            title = stringResource(StringKey.ERROR_UNABLE_TO_LOAD),
+            subtitle = stringResource(messageKey),
+            icon = Icons.Outlined.ErrorOutline,
+            action = {
+                JyotishOutlinedButton(
                     text = stringResource(StringKey.BTN_TRY_AGAIN),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold
+                    onClick = onRetry,
+                    icon = Icons.Default.Refresh
                 )
             }
-        }
+        )
     }
 }
 
+/**
+ * Loading placeholder.
+ *
+ * Was six gradient rectangles animated by a local infinite transition, sized
+ * 180 / 140 / 100 / 48 / 200 / 120 to mimic cards that no longer had those
+ * heights. The kit's skeleton is card-shaped, shimmers on the shared sweep,
+ * and cannot fall out of step with what actually arrives.
+ */
 @Composable
 private fun InsightsLoadingSkeleton() {
-    val cardBackground = AppTheme.CardBackground
-    val shimmerColors = remember(cardBackground) {
-        listOf(
-            cardBackground.copy(alpha = 0.9f),
-            cardBackground.copy(alpha = 0.4f),
-            cardBackground.copy(alpha = 0.9f)
-        )
-    }
-
-    val transition = rememberInfiniteTransition(label = "shimmer")
-    val translateAnim by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1000f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1200, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "shimmer_translate"
-    )
-
-    val brush = remember(translateAnim) {
-        Brush.linearGradient(
-            colors = shimmerColors,
-            start = Offset(translateAnim - 500f, 0f),
-            end = Offset(translateAnim, 0f)
-        )
-    }
-
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(AppTheme.ScreenBackground)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(
+                horizontal = JyotishTokens.ScreenPadding,
+                vertical = JyotishTokens.SpaceSM
+            ),
+        verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceSM)
     ) {
-        ShimmerCard(brush, 180.dp)
-        ShimmerCard(brush, 140.dp)
-        ShimmerCard(brush, 100.dp)
-        ShimmerCard(brush, 48.dp)
-        ShimmerCard(brush, 200.dp)
-        ShimmerCard(brush, 120.dp)
+        JyotishCardSkeleton(lines = 4)
+        JyotishCardSkeleton(lines = 3)
+        JyotishCardSkeleton(lines = 2)
     }
 }
 
-@Composable
-private fun ShimmerCard(brush: Brush, height: Dp) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(height)
-            .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius))
-            .background(brush)
-    )
-}
-
+/**
+ * Today / Tomorrow / Weekly.
+ *
+ * Three separate outlined boxes became one tonal track with the selection
+ * riding inside it. Three boxes are three decisions; a track with a thumb is
+ * one control, and it says what the old version never did — that these are
+ * mutually exclusive views of the same thing. The selected face is paper on a
+ * tonal groove, which is how Material 3 Expressive draws a segmented button,
+ * and it morphs to the pill as it takes the selection.
+ */
 @Composable
 private fun PeriodSelector(
     selectedPeriod: HoroscopePeriod,
@@ -616,17 +623,20 @@ private fun PeriodSelector(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(
+                horizontal = JyotishTokens.ScreenPadding,
+                vertical = JyotishTokens.SpaceXS
+            )
+            .clip(RoundedCornerShape(JyotishTokens.PillCornerRadius))
+            .background(AppTheme.ChipBackground)
+            .padding(JyotishTokens.SpaceXXS),
+        horizontalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceXXS)
     ) {
         HoroscopePeriod.entries.forEach { period ->
-            val isAvailable = availability[period] ?: true
-            val isSelected = period == selectedPeriod
-
             PeriodSelectorItem(
                 period = period,
-                isSelected = isSelected,
-                isAvailable = isAvailable,
+                isSelected = period == selectedPeriod,
+                isAvailable = availability[period] ?: true,
                 onSelect = { onPeriodSelected(period) },
                 modifier = Modifier.weight(1f)
             )
@@ -643,51 +653,38 @@ private fun PeriodSelectorItem(
     modifier: Modifier = Modifier
 ) {
     val language = LocalLanguage.current
-    val borderColor by animateColorAsState(
-        targetValue = when {
-            isSelected && isAvailable -> AppTheme.AccentPrimary
-            isSelected && !isAvailable -> AppTheme.AccentPrimary.copy(alpha = 0.5f)
-            else -> AppTheme.BorderColor
-        },
-        animationSpec = tween(250),
-        label = "period_border_${period.name}"
-    )
 
     val backgroundColor by animateColorAsState(
-        targetValue = when {
-            isSelected && isAvailable -> AppTheme.AccentPrimary.copy(alpha = 0.1f)
-            else -> Color.Transparent
-        },
-        animationSpec = tween(250),
+        targetValue = if (isSelected) AppTheme.CardBackground else Color.Transparent,
+        animationSpec = JyotishMotion.colorSpec,
         label = "period_bg_${period.name}"
     )
 
     val textColor by animateColorAsState(
         targetValue = when {
-            isSelected -> AppTheme.AccentPrimary
+            isSelected -> AppTheme.TextPrimary
             !isAvailable -> AppTheme.TextMuted.copy(alpha = 0.5f)
             else -> AppTheme.TextSecondary
         },
-        animationSpec = tween(250),
+        animationSpec = JyotishMotion.colorSpec,
         label = "period_text_${period.name}"
     )
 
+    // The unselected radius is the smaller one, so taking the selection is a
+    // shape change as well as a colour change. On a track this narrow the
+    // colour alone is easy to miss.
+    val shape = rememberSelectionShape(isSelected)
     val interactionSource = remember { MutableInteractionSource() }
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius))
-            .border(
-                width = com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth,
-                color = borderColor,
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius)
-            )
+            .clip(shape)
             .background(backgroundColor)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null
             ) { onSelect() }
-            .padding(vertical = 12.dp),
+            .padding(vertical = JyotishTokens.SpaceSM - 2.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(
@@ -695,17 +692,14 @@ private fun PeriodSelectorItem(
             horizontalArrangement = Arrangement.Center
         ) {
             Text(
-                text = period.getLocalizedTitle(language).uppercase(),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                text = displayCaps(period.getLocalizedTitle(language)),
+                style = JyotishTypeScale.ChipLabel.caps(),
                 color = textColor,
-                letterSpacing = 1.5.sp,
                 maxLines = 1,
                 softWrap = false
             )
             if (!isAvailable) {
-                Spacer(modifier = Modifier.width(4.dp))
+                Spacer(modifier = Modifier.width(JyotishTokens.SpaceXXS))
                 Icon(
                     imageVector = Icons.Outlined.CloudOff,
                     contentDescription = stringResource(StringKeyMatch.MISC_UNAVAILABLE),
@@ -728,113 +722,66 @@ private fun DailyHoroscopeHeader(
     }
     val themeDescription = stringResource(horoscope.themeDescriptionKey)
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
+    InsightsCard {
+        Column(modifier = Modifier.padding(JyotishTokens.SpaceXL)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 val dateText = remember(formattedDate, language) {
-                    if (language == Language.NEPALI) com.jyotish.sakha.core.common.BikramSambatConverter.toNepaliNumerals(formattedDate)
+                    if (language == Language.NEPALI) BikramSambatConverter.toNepaliNumerals(formattedDate)
                     else formattedDate
                 }
                 Text(
                     text = displayCaps(dateText),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                    fontWeight = FontWeight.Medium,
+                    style = JyotishTypeScale.Eyebrow.caps(),
                     color = AppTheme.TextMuted,
-                    letterSpacing = 1.5.sp,
                     maxLines = 1,
                     softWrap = false
                 )
                 if (isTomorrow) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ChipCornerRadius))
-                            .border(
-                                width = com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth,
-                                color = AppTheme.AccentPrimary.copy(alpha = 0.4f),
-                                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius)
-                            )
-                            .background(AppTheme.AccentPrimary.copy(alpha = 0.08f))
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            text = displayCaps(stringResource(StringKey.BTN_PREVIEW)),
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                            fontWeight = FontWeight.Medium,
-                            color = AppTheme.AccentPrimary,
-                            letterSpacing = 1.5.sp,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                    }
+                    JyotishStatusPill(
+                        text = stringResource(StringKey.BTN_PREVIEW),
+                        textColor = AppTheme.AccentPrimary,
+                        containerColor = AppTheme.AccentPrimary.copy(alpha = 0.10f)
+                    )
                 }
             }
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(JyotishTokens.SpaceSM))
 
             // Theme title in Cinzel Decorative
             Text(
                 text = stringResource(horoscope.themeKey),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S19,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary,
-                lineHeight = 28.sp
+                style = JyotishTypeScale.SectionTitle,
+                color = AppTheme.TextPrimary
             )
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(JyotishTokens.SpaceLG))
 
-            // "The Oracle" drop cap effect: first letter large Cinzel, rest Cormorant Garamond
+            // This paragraph used to be split into a 40sp gold first character
+            // and a smaller remainder. Two things were wrong with it. In
+            // Devanagari `first()` takes a single UTF-16 unit, which on a
+            // conjunct or a vowel sign orphans the mark from its consonant and
+            // renders as a dotted circle at 40sp — the loudest glyph on the
+            // screen, and a broken one. And a drop cap needs the following
+            // lines to wrap around it, which Compose text does not do, so the
+            // effect read as one oversized letter rather than as a drop cap.
+            // The serif voice carries the same editorial register honestly.
             if (themeDescription.isNotEmpty()) {
-                val firstLetter = themeDescription.first().toString()
-                val restOfText = themeDescription.drop(1)
-
                 Text(
-                    text = buildAnnotatedString {
-                        withStyle(
-                            SpanStyle(
-                                fontFamily = SpaceGroteskFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S40,
-                                fontWeight = FontWeight.SemiBold,
-                                color = AppTheme.AccentGold
-                            )
-                        ) {
-                            append(firstLetter)
-                        }
-                        withStyle(
-                            SpanStyle(
-                                fontFamily = PoppinsFontFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S17,
-                                fontWeight = FontWeight.Normal,
-                                color = AppTheme.TextSecondary
-                            )
-                        ) {
-                            append(restOfText)
-                        }
-                    },
-                    lineHeight = 28.sp
+                    text = themeDescription,
+                    style = JyotishTypeScale.SerifBody,
+                    color = AppTheme.TextSecondary
                 )
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(JyotishTokens.SpaceLG))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceSM)
             ) {
                 InfoChip(
                     icon = Icons.Outlined.NightlightRound,
@@ -857,35 +804,32 @@ private fun InfoChip(
     label: String,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ChipCornerRadius))
-            .border(
-                width = com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth,
-                color = AppTheme.BorderColor,
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius)
-            )
-            .background(AppTheme.ChipBackground)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+    InsightsChip(
+        modifier = modifier,
+        shape = RoundedCornerShape(JyotishTokens.PillCornerRadius)
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = AppTheme.AccentPrimary,
-            modifier = Modifier.size(16.dp)
-        )
-        Spacer(modifier = Modifier.width(6.dp))
-        Text(
-            text = label,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-            fontWeight = FontWeight.Medium,
-            color = AppTheme.TextSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            letterSpacing = 0.5.sp
-        )
+        Row(
+            modifier = Modifier.padding(
+                horizontal = JyotishTokens.SpaceSM,
+                vertical = JyotishTokens.SpaceXS
+            ),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = AppTheme.AccentPrimary,
+                modifier = Modifier.size(16.dp)
+            )
+            Spacer(modifier = Modifier.width(JyotishTokens.SpaceXXS + 2.dp))
+            Text(
+                text = label,
+                style = JyotishTypeScale.ChipLabel,
+                color = AppTheme.TextSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
@@ -894,7 +838,7 @@ private fun EnergyCard(overallEnergy: Int) {
     val language = LocalLanguage.current
     val animatedEnergy by animateIntAsState(
         targetValue = overallEnergy,
-        animationSpec = tween(700, easing = FastOutSlowInEasing),
+        animationSpec = JyotishMotion.data(),
         label = "energy_anim"
     )
 
@@ -903,71 +847,59 @@ private fun EnergyCard(overallEnergy: Int) {
 
     val localizedScore = stringResource(StringKeyUIExtra.ENERGY_SCORE_FMT, overallEnergy)
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Text(
-                text = displayCaps(stringResource(StringKey.INSIGHTS_OVERALL_ENERGY)),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary,
-                letterSpacing = 2.sp,
-                maxLines = 1,
-                softWrap = false
-            )
+    InsightsCard {
+        Column(modifier = Modifier.padding(JyotishTokens.SpaceXL)) {
+            CardLabel(text = stringResource(StringKey.INSIGHTS_OVERALL_ENERGY))
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceLG))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceXXS),
                     modifier = Modifier.weight(1f)
                 ) {
                     repeat(10) { index ->
                         EnergyDot(
                             index = index,
-                            isActive = index < animatedEnergy
+                            isActive = index < animatedEnergy,
+                            modifier = Modifier.weight(1f)
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
 
                 Text(
                     text = localizedScore,
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S21,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.DataValueEmphasized,
                     color = energyColor
                 )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
 
             Text(
                 text = energyDescription,
-                style = MaterialTheme.typography.bodySmall,
-                fontFamily = PoppinsFontFamily,
+                style = JyotishTypeScale.BodyCompact,
                 color = AppTheme.TextMuted
             )
         }
     }
 }
 
+/**
+ * One tenth of the energy gauge.
+ *
+ * These were 20dp squares carrying the card radius, which at that size is a
+ * circle — ten circles in a row read as decoration, not as a scale. As pills
+ * filling the row they read as a segmented gauge, which is what the number
+ * beside them actually is.
+ */
 @Composable
-private fun EnergyDot(index: Int, isActive: Boolean) {
+private fun EnergyDot(index: Int, isActive: Boolean, modifier: Modifier = Modifier) {
     val dotColor by animateColorAsState(
         targetValue = if (isActive) {
             when {
@@ -978,15 +910,14 @@ private fun EnergyDot(index: Int, isActive: Boolean) {
         } else {
             AppTheme.ChipBackground
         },
-        animationSpec = tween(300, delayMillis = index * 50),
+        animationSpec = JyotishMotion.colorSpec,
         label = "dot_$index"
     )
 
-    // Square indicators for the Neo-Vedic grid feel
     Box(
-        modifier = Modifier
-            .size(20.dp)
-            .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius))
+        modifier = modifier
+            .height(JyotishTokens.MeterHeight)
+            .clip(RoundedCornerShape(JyotishTokens.PillCornerRadius))
             .background(dotColor)
     )
 }
@@ -1012,24 +943,18 @@ private fun getEnergyDescription(energy: Int, language: Language): String = when
 
 @Composable
 private fun LifeAreasSection(lifeAreas: List<HoroscopeCalculator.LifeAreaPrediction>) {
-    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Text(
-            text = displayCaps(stringResource(StringKey.INSIGHTS_LIFE_AREAS)),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-            fontWeight = FontWeight.SemiBold,
-            color = AppTheme.TextPrimary,
-            letterSpacing = 2.sp,
-            modifier = Modifier.padding(bottom = 12.dp),
-            maxLines = 1,
-            softWrap = false
+    Column(modifier = Modifier.padding(InsightsCardInset)) {
+        SectionLabel(
+            title = stringResource(StringKey.INSIGHTS_LIFE_AREAS),
+            count = lifeAreas.size
         )
+        Spacer(modifier = Modifier.height(JyotishTokens.SpaceXS))
 
         lifeAreas.forEachIndexed { index, prediction ->
             key(prediction.area.name) {
                 LifeAreaCard(prediction)
                 if (index < lifeAreas.lastIndex) {
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(JyotishTokens.SpaceXS))
                 }
             }
         }
@@ -1040,58 +965,32 @@ private fun LifeAreasSection(lifeAreas: List<HoroscopeCalculator.LifeAreaPredict
 private fun LifeAreaCard(prediction: HoroscopeCalculator.LifeAreaPrediction) {
     var expanded by remember { mutableStateOf(false) }
     val areaConfig = getLifeAreaConfig(prediction.area)
-    val interactionSource = remember { MutableInteractionSource() }
 
     // Get localized area name
     val localizedAreaName = stringResource(prediction.area.displayNameKey)
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .animateContentSize(
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessMedium
-                )
-            )
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null
-            ) { expanded = !expanded },
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
+    InsightsCard(
+        modifier = Modifier.animateContentSize(animationSpec = JyotishMotion.sizeSpec),
+        onClick = { expanded = !expanded },
+        inset = false
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(JyotishTokens.SpaceLG)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius))
-                        .background(areaConfig.color.copy(alpha = 0.15f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = areaConfig.icon,
-                        contentDescription = null,
-                        tint = areaConfig.color,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
+                KitIconBadge(
+                    icon = areaConfig.icon,
+                    color = areaConfig.color,
+                    size = 42.dp
+                )
 
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = localizedAreaName,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S17,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.CardTitle,
                         color = AppTheme.TextPrimary
                     )
                     StarRating(rating = prediction.rating, color = areaConfig.color)
@@ -1102,31 +1001,24 @@ private fun LifeAreaCard(prediction: HoroscopeCalculator.LifeAreaPrediction) {
 
             AnimatedVisibility(
                 visible = expanded,
-                enter = fadeIn(tween(200)) + expandVertically(tween(300)),
-                exit = fadeOut(tween(150)) + shrinkVertically(tween(200))
+                enter = fadeIn(JyotishMotion.effects()) + expandVertically(JyotishMotion.enter()),
+                exit = fadeOut(JyotishMotion.fastEffects()) + shrinkVertically(JyotishMotion.exit())
             ) {
                 Column(modifier = Modifier.padding(top = 12.dp)) {
                     Text(
                         text = prediction.prediction,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 24.sp
+                        style = JyotishTypeScale.Body,
+                        color = AppTheme.TextSecondary
                     )
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
 
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius))
-                            .border(
-                                width = com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth,
-                                color = areaConfig.color.copy(alpha = 0.2f),
-                                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius)
-                            )
-                            .background(areaConfig.color.copy(alpha = 0.06f))
-                            .padding(12.dp),
+                            .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
+                            .background(areaConfig.color.copy(alpha = 0.08f))
+                            .padding(JyotishTokens.SpaceSM),
                         verticalAlignment = Alignment.Top
                     ) {
                         Icon(
@@ -1135,13 +1027,11 @@ private fun LifeAreaCard(prediction: HoroscopeCalculator.LifeAreaPrediction) {
                             tint = areaConfig.color,
                             modifier = Modifier.size(16.dp)
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
                         Text(
                             text = prediction.advice,
-                            fontFamily = PoppinsFontFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                            color = AppTheme.TextSecondary,
-                            lineHeight = 20.sp
+                            style = JyotishTypeScale.BodyCompact,
+                            color = AppTheme.TextSecondary
                         )
                     }
                 }
@@ -1168,7 +1058,7 @@ private fun StarRating(rating: Int, color: Color) {
 private fun ExpandIcon(expanded: Boolean) {
     val rotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
-        animationSpec = tween(300),
+        animationSpec = JyotishMotion.standard(),
         label = "expand_rotation"
     )
 
@@ -1202,41 +1092,23 @@ private fun LuckyElementsCard(lucky: HoroscopeCalculator.LuckyElements) {
     val language = LocalLanguage.current
     val colorValue = remember(lucky.color) { lucky.color.split(",").first().trim() }
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Text(
-                text = displayCaps(stringResource(StringKey.INSIGHTS_LUCKY_ELEMENTS)),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary,
-                letterSpacing = 2.sp,
-                maxLines = 1,
-                softWrap = false
-            )
+    InsightsCard {
+        Column(modifier = Modifier.padding(JyotishTokens.SpaceXL)) {
+            CardLabel(text = stringResource(StringKey.INSIGHTS_LUCKY_ELEMENTS))
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceLG))
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceSM)
             ) {
                 LuckyElement(
                     Icons.Outlined.Numbers,
                     stringResource(StringKey.LUCKY_NUMBER),
                     lucky.number.toString().let {
-                        if (language == Language.NEPALI) com.jyotish.sakha.core.common.BikramSambatConverter.toNepaliNumerals(it) else it
+                        if (language == Language.NEPALI) BikramSambatConverter.toNepaliNumerals(it) else it
                     }
                 )
                 LuckyElement(Icons.Outlined.Palette, stringResource(StringKey.LUCKY_COLOR), lucky.color)
@@ -1249,44 +1121,36 @@ private fun LuckyElementsCard(lucky: HoroscopeCalculator.LuckyElements) {
 
 @Composable
 private fun LuckyElement(icon: ImageVector, label: String, value: String) {
-    Column(
-        modifier = Modifier
-            .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius))
-            .border(
-                width = com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth,
-                color = AppTheme.BorderColor,
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius)
+    InsightsChip {
+        Column(
+            modifier = Modifier.padding(
+                horizontal = JyotishTokens.SpaceLG,
+                vertical = JyotishTokens.SpaceSM
+            ),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = AppTheme.AccentGold,
+                modifier = Modifier.size(24.dp)
             )
-            .background(AppTheme.ChipBackground)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = AppTheme.AccentGold,
-            modifier = Modifier.size(24.dp)
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = displayCaps(label),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-            fontWeight = FontWeight.Medium,
-            color = AppTheme.TextMuted,
-            letterSpacing = 1.5.sp,
-            maxLines = 1,
-            softWrap = false
-        )
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = value,
-            fontFamily = PoppinsFontFamily,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-            fontWeight = FontWeight.SemiBold,
-            color = AppTheme.TextPrimary,
-            maxLines = 1
-        )
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceXS))
+            Text(
+                text = displayCaps(label),
+                style = JyotishTypeScale.ChipLabel.caps(),
+                color = AppTheme.TextMuted,
+                maxLines = 1,
+                softWrap = false
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = value,
+                style = JyotishTypeScale.DataValue,
+                color = AppTheme.TextPrimary,
+                maxLines = 1
+            )
+        }
     }
 }
 
@@ -1294,29 +1158,12 @@ private fun LuckyElement(icon: ImageVector, label: String, value: String) {
 private fun RecommendationsCard(recommendations: List<StringKey>, cautions: List<StringKey>) {
     if (recommendations.isEmpty() && cautions.isEmpty()) return
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
+    InsightsCard {
+        Column(modifier = Modifier.padding(JyotishTokens.SpaceXL)) {
             if (recommendations.isNotEmpty()) {
-                Text(
-                    text = displayCaps(stringResource(StringKey.INSIGHTS_RECOMMENDATIONS)),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.SuccessColor,
-                    letterSpacing = 2.sp,
-                    maxLines = 1,
-                    softWrap = false
-                )
-                Spacer(modifier = Modifier.height(12.dp))
+                CardLabel(text = stringResource(StringKey.INSIGHTS_RECOMMENDATIONS),
+                    color = AppTheme.SuccessColor)
+                Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
                 recommendations.forEach { recKey ->
                     key(recKey.name) {
                         BulletItem(
@@ -1330,19 +1177,11 @@ private fun RecommendationsCard(recommendations: List<StringKey>, cautions: List
 
             if (cautions.isNotEmpty()) {
                 if (recommendations.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(JyotishTokens.SpaceLG))
                 }
-                Text(
-                    text = displayCaps(stringResource(StringKey.INSIGHTS_CAUTIONS)),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.WarningColor,
-                    letterSpacing = 2.sp,
-                    maxLines = 1,
-                    softWrap = false
-                )
-                Spacer(modifier = Modifier.height(12.dp))
+                CardLabel(text = stringResource(StringKey.INSIGHTS_CAUTIONS),
+                    color = AppTheme.WarningColor)
+                Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
                 cautions.forEach { cautionKey ->
                     key(cautionKey.name) {
                         BulletItem(
@@ -1373,75 +1212,54 @@ private fun BulletItem(
             tint = iconTint,
             modifier = Modifier.size(18.dp)
         )
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
         Text(
             text = stringResource(textKey),
-            fontFamily = PoppinsFontFamily,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-            color = AppTheme.TextSecondary,
-            lineHeight = 24.sp
+            style = JyotishTypeScale.Body,
+            color = AppTheme.TextSecondary
         )
     }
 }
 
+/**
+ * The day's affirmation.
+ *
+ * Was a 3dp gold rule down the left edge of a white card. The app has one line
+ * weight — the hairline — and a rule three times that heavy reads as a bug
+ * rather than as an accent. The whole card is tinted instead, which says
+ * "different register" without adding a second line weight, and the sentence
+ * sets in the serif voice used for every other spoken line in the app.
+ */
 @Composable
 private fun AffirmationCard(affirmationKey: StringKey) {
-    // Pull-quote style: left gold border accent, centered italic Cormorant Garamond
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
+    InsightsCard(
+        background = AppTheme.AccentGold.copy(alpha = 0.07f),
+        borderColor = AppTheme.AccentGold.copy(alpha = 0.28f)
     ) {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            // Left Vedic Gold accent border line
-            Box(
-                modifier = Modifier
-                    .width(3.dp)
-                    .fillMaxHeight()
-                    .defaultMinSize(minHeight = 80.dp)
-                    .background(AppTheme.AccentGold)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(JyotishTokens.SpaceXL),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.FormatQuote,
+                contentDescription = null,
+                tint = AppTheme.AccentGold,
+                modifier = Modifier.size(28.dp)
             )
-
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.FormatQuote,
-                    contentDescription = null,
-                    tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(28.dp)
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = stringResource(affirmationKey),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S19,
-                    fontWeight = FontWeight.Medium,
-                    fontStyle = FontStyle.Italic,
-                    color = AppTheme.TextPrimary,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 28.sp
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = displayCaps(stringResource(StringKey.INSIGHTS_TODAYS_AFFIRMATION)),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                    fontWeight = FontWeight.Medium,
-                    color = AppTheme.AccentGold,
-                    letterSpacing = 2.sp,
-                    maxLines = 1,
-                    softWrap = false
-                )
-            }
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
+            Text(
+                text = stringResource(affirmationKey),
+                style = JyotishTypeScale.Voice,
+                color = AppTheme.TextPrimary,
+                textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
+            CardLabel(
+                text = stringResource(StringKey.INSIGHTS_TODAYS_AFFIRMATION),
+                color = AppTheme.AccentGold
+            )
         }
     }
 }
@@ -1452,47 +1270,30 @@ private fun WeeklyOverviewHeader(weekly: HoroscopeCalculator.WeeklyHoroscope) {
     val dateRange = remember(weekly.startDate, weekly.endDate, language) {
         val format = InsightsFormatters.getMonthDay(language)
         val range = "${weekly.startDate.format(format)} - ${weekly.endDate.format(format)}"
-        if (language == Language.NEPALI) com.jyotish.sakha.core.common.BikramSambatConverter.toNepaliNumerals(range)
+        if (language == Language.NEPALI) BikramSambatConverter.toNepaliNumerals(range)
         else range
     }
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
+    InsightsCard {
+        Column(modifier = Modifier.padding(JyotishTokens.SpaceXL)) {
             Text(
                 text = displayCaps(dateRange),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                fontWeight = FontWeight.Medium,
+                style = JyotishTypeScale.Eyebrow.caps(),
                 color = AppTheme.TextMuted,
-                letterSpacing = 1.5.sp,
                 maxLines = 1,
                 softWrap = false
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceXS))
             Text(
                 text = stringResource(weekly.weeklyThemeKey),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S19,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary,
-                lineHeight = 28.sp
+                style = JyotishTypeScale.SectionTitle,
+                color = AppTheme.TextPrimary
             )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
             Text(
                 text = weekly.weeklyOverview,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                color = AppTheme.TextSecondary,
-                lineHeight = 24.sp
+                style = JyotishTypeScale.Body,
+                color = AppTheme.TextSecondary
             )
         }
     }
@@ -1500,29 +1301,11 @@ private fun WeeklyOverviewHeader(weekly: HoroscopeCalculator.WeeklyHoroscope) {
 
 @Composable
 private fun WeeklyEnergyChart(dailyHighlights: List<HoroscopeCalculator.DailyHighlight>) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Text(
-                text = displayCaps(stringResource(StringKey.INSIGHTS_WEEKLY_ENERGY)),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary,
-                letterSpacing = 2.sp,
-                maxLines = 1,
-                softWrap = false
-            )
+    InsightsCard {
+        Column(modifier = Modifier.padding(JyotishTokens.SpaceXL)) {
+            CardLabel(text = stringResource(StringKey.INSIGHTS_WEEKLY_ENERGY))
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceLG))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1543,7 +1326,7 @@ private fun DailyEnergyBar(highlight: HoroscopeCalculator.DailyHighlight) {
     val language = LocalLanguage.current
     val animatedHeight by animateFloatAsState(
         targetValue = highlight.energy / 10f,
-        animationSpec = tween(600, easing = FastOutSlowInEasing),
+        animationSpec = JyotishMotion.standard(),
         label = "energy_bar_${highlight.dayOfWeek.name}"
     )
 
@@ -1555,28 +1338,27 @@ private fun DailyEnergyBar(highlight: HoroscopeCalculator.DailyHighlight) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
-                .width(32.dp)
-                .height(80.dp)
-                .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius))
+                .width(28.dp)
+                .height(84.dp)
+                .clip(RoundedCornerShape(JyotishTokens.PillCornerRadius))
                 .background(AppTheme.ChipBackground),
             contentAlignment = Alignment.BottomCenter
         ) {
+            // A floor on the fill, so a rest day still reads as a measured
+            // low rather than as a column that failed to draw.
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .fillMaxHeight(animatedHeight)
-                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius))
+                    .fillMaxHeight(animatedHeight.coerceAtLeast(0.08f))
+                    .clip(RoundedCornerShape(JyotishTokens.PillCornerRadius))
                     .background(barColor)
             )
         }
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(JyotishTokens.SpaceXS))
         Text(
             text = displayCaps(dayAbbrev),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-            fontWeight = FontWeight.Medium,
+            style = JyotishTypeScale.ChipLabel.caps(),
             color = AppTheme.TextMuted,
-            letterSpacing = 1.sp,
             maxLines = 1,
             softWrap = false
         )
@@ -1587,24 +1369,18 @@ private fun DailyEnergyBar(highlight: HoroscopeCalculator.DailyHighlight) {
 private fun KeyDatesSection(keyDates: List<HoroscopeCalculator.KeyDate>) {
     if (keyDates.isEmpty()) return
 
-    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Text(
-            text = displayCaps(stringResource(StringKey.INSIGHTS_KEY_DATES)),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-            fontWeight = FontWeight.SemiBold,
-            color = AppTheme.TextPrimary,
-            letterSpacing = 2.sp,
-            modifier = Modifier.padding(bottom = 12.dp),
-            maxLines = 1,
-            softWrap = false
+    Column(modifier = Modifier.padding(InsightsCardInset)) {
+        SectionLabel(
+            title = stringResource(StringKey.INSIGHTS_KEY_DATES),
+            count = keyDates.size
         )
+        Spacer(modifier = Modifier.height(JyotishTokens.SpaceXS))
 
         keyDates.forEachIndexed { index, keyDate ->
             key("${keyDate.date}_${keyDate.event}") {
                 KeyDateCard(keyDate)
                 if (index < keyDates.lastIndex) {
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(JyotishTokens.SpaceXS))
                 }
             }
         }
@@ -1617,54 +1393,33 @@ private fun KeyDateCard(keyDate: HoroscopeCalculator.KeyDate) {
     val indicatorColor = if (keyDate.isPositive) AppTheme.SuccessColor else AppTheme.WarningColor
     val dayOfMonth = remember(keyDate.date, language) {
         val day = keyDate.date.dayOfMonth.toString()
-        if (language == Language.NEPALI) com.jyotish.sakha.core.common.BikramSambatConverter.toNepaliNumerals(day)
+        if (language == Language.NEPALI) BikramSambatConverter.toNepaliNumerals(day)
         else day
     }
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
-    ) {
+    InsightsCard(inset = false) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(JyotishTokens.SpaceLG),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius))
-                    .background(indicatorColor.copy(alpha = 0.15f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = dayOfMonth,
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                    fontWeight = FontWeight.SemiBold,
-                    color = indicatorColor
-                )
-            }
+            KitBadge(
+                text = dayOfMonth,
+                color = indicatorColor,
+                size = 42.dp
+            )
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = keyDate.event,
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.CardTitle,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = keyDate.significance,
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                    color = AppTheme.TextMuted,
-                    lineHeight = 18.sp
+                    style = JyotishTypeScale.BodyCompact,
+                    color = AppTheme.TextMuted
                 )
             }
 
@@ -1682,18 +1437,12 @@ private fun KeyDateCard(keyDate: HoroscopeCalculator.KeyDate) {
 private fun WeeklyPredictionsSection(predictions: Map<HoroscopeCalculator.LifeArea, String>) {
     if (predictions.isEmpty()) return
 
-    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Text(
-            text = displayCaps(stringResource(StringKey.INSIGHTS_WEEKLY_OVERVIEW)),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S11,
-            fontWeight = FontWeight.SemiBold,
-            color = AppTheme.TextPrimary,
-            letterSpacing = 2.sp,
-            modifier = Modifier.padding(bottom = 12.dp),
-            maxLines = 1,
-            softWrap = false
+    Column(modifier = Modifier.padding(InsightsCardInset)) {
+        SectionLabel(
+            title = stringResource(StringKey.INSIGHTS_WEEKLY_OVERVIEW),
+            count = predictions.size
         )
+        Spacer(modifier = Modifier.height(JyotishTokens.SpaceXS))
 
         val entries = remember(predictions) { predictions.entries.toList() }
 
@@ -1701,7 +1450,7 @@ private fun WeeklyPredictionsSection(predictions: Map<HoroscopeCalculator.LifeAr
             key(area.name) {
                 WeeklyAreaCard(area, prediction)
                 if (index < entries.size - 1) {
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(JyotishTokens.SpaceXS))
                 }
             }
         }
@@ -1712,57 +1461,31 @@ private fun WeeklyPredictionsSection(predictions: Map<HoroscopeCalculator.LifeAr
 private fun WeeklyAreaCard(area: HoroscopeCalculator.LifeArea, prediction: String) {
     var expanded by remember { mutableStateOf(false) }
     val areaConfig = getLifeAreaConfig(area)
-    val interactionSource = remember { MutableInteractionSource() }
 
     // Get localized area name
     val localizedAreaName = stringResource(area.displayNameKey)
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .animateContentSize(
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessMedium
-                )
-            )
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null
-            ) { expanded = !expanded },
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
+    InsightsCard(
+        modifier = Modifier.animateContentSize(animationSpec = JyotishMotion.sizeSpec),
+        onClick = { expanded = !expanded },
+        inset = false
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(JyotishTokens.SpaceLG)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius))
-                        .background(areaConfig.color.copy(alpha = 0.15f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = areaConfig.icon,
-                        contentDescription = null,
-                        tint = areaConfig.color,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
+                KitIconBadge(
+                    icon = areaConfig.icon,
+                    color = areaConfig.color,
+                    size = 34.dp
+                )
 
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
 
                 Text(
                     text = localizedAreaName,
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S17,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.CardTitle,
                     color = AppTheme.TextPrimary,
                     modifier = Modifier.weight(1f)
                 )
@@ -1772,74 +1495,47 @@ private fun WeeklyAreaCard(area: HoroscopeCalculator.LifeArea, prediction: Strin
 
             AnimatedVisibility(
                 visible = expanded,
-                enter = fadeIn(tween(200)) + expandVertically(tween(300)),
-                exit = fadeOut(tween(150)) + shrinkVertically(tween(200))
+                enter = fadeIn(JyotishMotion.effects()) + expandVertically(JyotishMotion.enter()),
+                exit = fadeOut(JyotishMotion.fastEffects()) + shrinkVertically(JyotishMotion.exit())
             ) {
                 Text(
                     text = prediction,
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
+                    style = JyotishTypeScale.Body,
                     color = AppTheme.TextSecondary,
-                    lineHeight = 24.sp,
-                    modifier = Modifier.padding(top = 12.dp)
+                    modifier = Modifier.padding(top = JyotishTokens.SpaceSM)
                 )
             }
         }
     }
 }
 
+/** The week's advice. Tinted like [AffirmationCard], for the same reason. */
 @Composable
 private fun WeeklyAdviceCard(advice: String) {
-    // Pull-quote style with left gold border
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
+    InsightsCard(
+        background = AppTheme.AccentPrimary.copy(alpha = 0.06f),
+        borderColor = AppTheme.AccentPrimary.copy(alpha = 0.26f)
     ) {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            // Left accent border line
-            Box(
-                modifier = Modifier
-                    .width(3.dp)
-                    .fillMaxHeight()
-                    .defaultMinSize(minHeight = 60.dp)
-                    .background(AppTheme.AccentPrimary)
-            )
-
-            Column(modifier = Modifier.padding(20.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Outlined.Lightbulb,
-                        contentDescription = null,
-                        tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = displayCaps(stringResource(StringKey.INSIGHTS_WEEKLY_ADVICE)),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.AccentPrimary,
-                        letterSpacing = 2.sp,
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = advice,
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                    color = AppTheme.TextPrimary,
-                    lineHeight = 24.sp
+        Column(modifier = Modifier.padding(JyotishTokens.SpaceXL)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Outlined.Lightbulb,
+                    contentDescription = null,
+                    tint = AppTheme.AccentPrimary,
+                    modifier = Modifier.size(22.dp)
+                )
+                Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
+                CardLabel(
+                    text = stringResource(StringKey.INSIGHTS_WEEKLY_ADVICE),
+                    color = AppTheme.AccentPrimary
                 )
             }
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
+            Text(
+                text = advice,
+                style = JyotishTypeScale.Body,
+                color = AppTheme.TextPrimary
+            )
         }
     }
 }
@@ -1857,59 +1553,26 @@ private fun CurrentDashaCard(
         calculateProgress(currentMahadasha.startDate.toLocalDate(), currentMahadasha.endDate.toLocalDate(), todayDate)
     }
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
+    InsightsCard {
+        Column(modifier = Modifier.padding(JyotishTokens.SpaceXL)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    modifier = Modifier.weight(1f, fill = false),
-                    text = displayCaps(stringResource(StringKey.DASHA_CURRENT_PERIOD)),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.TextPrimary,
-                    letterSpacing = 2.sp,
-                    maxLines = 1,
-                    softWrap = false
+                CardLabel(
+                    text = stringResource(StringKey.DASHA_CURRENT_PERIOD),
+                    modifier = Modifier.weight(1f, fill = false)
                 )
 
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius))
-                        .border(
-                            width = com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth,
-                            color = AppTheme.SuccessColor.copy(alpha = 0.4f),
-                            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius)
-                        )
-                        .background(AppTheme.SuccessColor.copy(alpha = 0.08f))
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        text = displayCaps(stringResource(StringKey.DASHA_ACTIVE)),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                        fontWeight = FontWeight.Medium,
-                        color = AppTheme.SuccessColor,
-                        letterSpacing = 1.5.sp,
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
+                JyotishStatusPill(
+                    text = stringResource(StringKey.DASHA_ACTIVE),
+                    textColor = AppTheme.SuccessColor,
+                    containerColor = AppTheme.SuccessColor.copy(alpha = 0.10f)
+                )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceLG))
 
             DashaPeriodRow(
                 labelKey = StringKey.DASHA_MAHADASHA,
@@ -1920,7 +1583,7 @@ private fun CurrentDashaCard(
                 isPrimary = true
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
 
             DashaProgressBar(
                 progress = mahadashaProgress,
@@ -1932,9 +1595,9 @@ private fun CurrentDashaCard(
                     calculateProgress(antardasha.startDate.toLocalDate(), antardasha.endDate.toLocalDate(), todayDate)
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(JyotishTokens.SpaceLG))
                 HorizontalDivider(color = AppTheme.DividerColor)
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(JyotishTokens.SpaceLG))
 
                 DashaPeriodRow(
                     labelKey = StringKey.DASHA_ANTARDASHA,
@@ -1945,7 +1608,7 @@ private fun CurrentDashaCard(
                     isPrimary = false
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(JyotishTokens.SpaceXS))
 
                 DashaProgressBar(
                     progress = antardashaProgress,
@@ -1954,7 +1617,7 @@ private fun CurrentDashaCard(
                 )
 
                 timeline.currentPratyantardasha?.let { pratyantardasha ->
-    Spacer(modifier = Modifier.height(12.dp))
+    Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
     PratyantardashaRow(pratyantardasha)
 }
             }
@@ -1973,36 +1636,21 @@ private fun PratyantardashaRow(pratyantardasha: DashaCalculator.Pratyantardasha)
     ) {
         Text(
             text = displayCaps(stringResource(StringKey.DASHA_PRATYANTARDASHA)),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-            fontWeight = FontWeight.Medium,
+            style = JyotishTypeScale.ChipLabel.caps(),
             color = AppTheme.TextMuted,
-            letterSpacing = 1.5.sp,
             maxLines = 1,
             softWrap = false
         )
-        Spacer(modifier = Modifier.width(8.dp))
-        Box(
-            modifier = Modifier
-                .size(20.dp)
-                .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius))
-                .background(planetColor.copy(alpha = 0.15f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = pratyantardasha.planet.symbol,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S8,
-                fontWeight = FontWeight.Bold,
-                color = planetColor
-            )
-        }
-        Spacer(modifier = Modifier.width(6.dp))
+        Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
+        KitBadge(
+            text = pratyantardasha.planet.symbol,
+            color = planetColor,
+            size = 26.dp
+        )
+        Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
         Text(
             text = pratyantardasha.planet.getLocalizedName(language),
-            fontFamily = PoppinsFontFamily,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-            fontWeight = FontWeight.SemiBold,
+            style = JyotishTypeScale.StatusLabel,
             color = planetColor
         )
     }
@@ -2024,7 +1672,7 @@ private fun DashaPeriodRow(
     val dateRange = remember(startDate, endDate, language) {
         val format = InsightsFormatters.getMonthYear(language)
         val range = "${startDate.format(format)} - ${endDate.format(format)}"
-        if (language == Language.NEPALI) com.jyotish.sakha.core.common.BikramSambatConverter.toNepaliNumerals(range)
+        if (language == Language.NEPALI) BikramSambatConverter.toNepaliNumerals(range)
         else range
     }
 
@@ -2040,39 +1688,28 @@ private fun DashaPeriodRow(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(if (isPrimary) 44.dp else 36.dp)
-                .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius))
-                .background(planetColor.copy(alpha = 0.15f))
-                .border(width = com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, color = planetColor, shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = planet.symbol,
-                style = if (isPrimary) MaterialTheme.typography.titleMedium
-                else MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = planetColor
-            )
-        }
+        // The mahadasha is the one badge this card leads with, so it gets
+        // the cookie; the antardasha under it stays a plain container. Giving
+        // both the cookie would make neither of them the headline.
+        KitBadge(
+            text = planet.symbol,
+            color = planetColor,
+            size = if (isPrimary) 46.dp else 36.dp,
+            emphasized = isPrimary
+        )
 
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(StringKey.DASHA_PERIOD_NAME, label, planet.getLocalizedName(language)),
-                fontFamily = PoppinsFontFamily,
-                fontSize = if (isPrimary) 16.sp else 15.sp,
-                fontWeight = FontWeight.SemiBold,
+                style = if (isPrimary) JyotishTypeScale.CardTitle else JyotishTypeScale.DataValue,
                 color = AppTheme.TextPrimary
             )
             Text(
                 text = dateRange,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                color = AppTheme.TextMuted,
-                letterSpacing = 0.5.sp
+                style = JyotishTypeScale.DataLabel,
+                color = AppTheme.TextMuted
             )
         }
 
@@ -2080,18 +1717,13 @@ private fun DashaPeriodRow(
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = formattedDuration,
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                    fontWeight = FontWeight.Medium,
+                    style = JyotishTypeScale.DataValue,
                     color = AppTheme.AccentPrimary
                 )
                 Text(
                     text = displayCaps(stringResource(StringKey.DASHA_REMAINING)),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                    fontWeight = FontWeight.Medium,
+                    style = JyotishTypeScale.ChipLabel.caps(),
                     color = AppTheme.TextMuted,
-                    letterSpacing = 1.sp,
                     maxLines = 1,
                     softWrap = false
                 )
@@ -2100,33 +1732,25 @@ private fun DashaPeriodRow(
     }
 }
 
+/**
+ * Dasha progress.
+ *
+ * Two nested Boxes with the card radius on an 8dp bar became the kit's meter:
+ * filled indicator, a gap, the remaining track, a stop dot at the maximum.
+ * The gap is the reason — a single two-tone bar makes the eye hunt for the
+ * boundary, and a period that is 3% elapsed has no visible boundary at all.
+ */
 @Composable
 private fun DashaProgressBar(
     progress: Float,
     color: Color,
     height: Int = 8
 ) {
-    val animatedProgress by animateFloatAsState(
-        targetValue = progress,
-        animationSpec = tween(800, easing = FastOutSlowInEasing),
-        label = "dasha_progress"
+    KitMeter(
+        fraction = progress,
+        color = color,
+        height = height.dp
     )
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(height.dp)
-            .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius))
-            .background(AppTheme.ChipBackground)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(animatedProgress)
-                .fillMaxHeight()
-                .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius))
-                .background(color)
-        )
-    }
 }
 
 @Composable
@@ -2142,42 +1766,19 @@ private fun DashaTimelinePreview(
         currentMahadasha.antardashas.drop(currentIndex + 1).take(3)
     }
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Text(
-                text = displayCaps(stringResource(StringKey.DASHA_UPCOMING)),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                fontWeight = FontWeight.SemiBold,
-                color = AppTheme.TextPrimary,
-                letterSpacing = 2.sp,
-                maxLines = 1,
-                softWrap = false
-            )
+    InsightsCard {
+        Column(modifier = Modifier.padding(JyotishTokens.SpaceXL)) {
+            CardLabel(text = stringResource(StringKey.DASHA_UPCOMING))
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceLG))
 
             if (upcomingAntardashas.isEmpty()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius))
-                        .border(
-                            width = com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth,
-                            color = AppTheme.BorderColor,
-                            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius)
-                        )
+                        .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
                         .background(AppTheme.ChipBackground)
-                        .padding(12.dp),
+                        .padding(JyotishTokens.SpaceSM),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
@@ -2186,11 +1787,10 @@ private fun DashaTimelinePreview(
                         tint = AppTheme.AccentPrimary,
                         modifier = Modifier.size(18.dp)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
                     Text(
                         text = stringResource(StringKey.DASHA_LAST_IN_MAHADASHA),
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -2205,7 +1805,7 @@ private fun DashaTimelinePreview(
                             isFirst = index == 0
                         )
                         if (index < upcomingAntardashas.lastIndex) {
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(JyotishTokens.SpaceXS))
                         }
                     }
                 }
@@ -2238,63 +1838,39 @@ private fun UpcomingPeriodItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius))
+            .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
             .then(
-                if (isFirst) Modifier
-                    .border(
-                        width = com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth,
-                        color = AppTheme.BorderColor,
-                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius)
-                    )
-                    .background(AppTheme.ChipBackground)
-                else Modifier
+                if (isFirst) Modifier.background(AppTheme.ChipBackground) else Modifier
             )
-            .padding(12.dp),
+            .padding(JyotishTokens.SpaceSM),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(32.dp)
-                .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius))
-                .background(planetColor.copy(alpha = 0.15f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = planet.symbol,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                fontWeight = FontWeight.Bold,
-                color = planetColor
-            )
-        }
+        KitBadge(
+            text = planet.symbol,
+            color = planetColor,
+            size = 34.dp
+        )
 
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(StringKey.DASHA_COMBINED_NAME, mahadashaPlanet.getLocalizedName(language), planet.getLocalizedName(language)),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.CardTitle,
                 color = AppTheme.TextPrimary
             )
             Text(
                 text = stringResource(StringKey.DASHA_STARTS, formattedDate),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                color = AppTheme.TextMuted,
-                letterSpacing = 0.5.sp
+                style = JyotishTypeScale.DataLabel,
+                color = AppTheme.TextMuted
             )
         }
 
         if (daysUntil > 0) {
             Text(
                 text = stringResource(StringKeyMatch.TIME_IN, durationText),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                fontWeight = FontWeight.Medium,
-                color = if (isFirst) AppTheme.AccentPrimary else AppTheme.TextMuted,
-                letterSpacing = 0.5.sp
+                style = JyotishTypeScale.ChipLabel,
+                color = if (isFirst) AppTheme.AccentPrimary else AppTheme.TextMuted
             )
         }
     }
@@ -2304,20 +1880,14 @@ private fun UpcomingPeriodItem(
 private fun PlanetaryTransitsSection(influences: List<HoroscopeCalculator.PlanetaryInfluence>) {
     val displayedInfluences = remember(influences) { influences.take(6) }
 
-    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Text(
-            text = displayCaps(stringResource(StringKey.TRANSITS_CURRENT)),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-            fontWeight = FontWeight.SemiBold,
-            color = AppTheme.TextPrimary,
-            letterSpacing = 2.sp,
-            modifier = Modifier.padding(bottom = 12.dp),
-            maxLines = 1,
-            softWrap = false
+    Column(modifier = Modifier.padding(InsightsCardInset)) {
+        SectionLabel(
+            title = stringResource(StringKey.TRANSITS_CURRENT),
+            count = displayedInfluences.size
         )
+        Spacer(modifier = Modifier.height(JyotishTokens.SpaceXS))
 
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceSM)) {
             items(
                 items = displayedInfluences,
                 key = { it.planet.name }
@@ -2335,35 +1905,18 @@ private fun TransitCard(influence: HoroscopeCalculator.PlanetaryInfluence) {
     val trendColor = if (influence.isPositive) AppTheme.SuccessColor else AppTheme.WarningColor
     val strengthDots = remember(influence.strength) { (influence.strength / 2).coerceIn(0, 5) }
 
-    Surface(
-        modifier = Modifier.width(160.dp),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+    InsightsCard(modifier = Modifier.width(172.dp), inset = false) {
+        Column(modifier = Modifier.padding(JyotishTokens.SpaceLG)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier.weight(1f, fill = false)
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius))
-                        .background(planetColor.copy(alpha = 0.15f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = influence.planet.symbol,
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                        fontWeight = FontWeight.Bold,
-                        color = planetColor
-                    )
-                }
+                KitBadge(
+                    text = influence.planet.symbol,
+                    color = planetColor,
+                    size = 38.dp
+                )
 
                 Icon(
                     imageVector = if (influence.isPositive) Icons.Filled.TrendingUp
@@ -2374,29 +1927,25 @@ private fun TransitCard(influence: HoroscopeCalculator.PlanetaryInfluence) {
                 )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
 
             Text(
                 text = influence.planet.getLocalizedName(language),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.CardTitle,
                 color = AppTheme.TextPrimary
             )
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXS))
 
             Text(
                 text = influence.influence,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                style = JyotishTypeScale.BodyCompact,
                 color = AppTheme.TextMuted,
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                lineHeight = 18.sp
+                overflow = TextOverflow.Ellipsis
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceXS))
 
             // Square indicators for the grid feel
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -2404,7 +1953,7 @@ private fun TransitCard(influence: HoroscopeCalculator.PlanetaryInfluence) {
                     Box(
                         modifier = Modifier
                             .size(6.dp)
-                            .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius))
+                            .clip(CircleShape)
                             .background(
                                 if (index < strengthDots) trendColor else AppTheme.ChipBackground
                             )
@@ -2420,104 +1969,35 @@ private fun TransitCard(influence: HoroscopeCalculator.PlanetaryInfluence) {
  * Minimal Empty State UI for Insights Screen
  * Neo-Vedic "The Oracle" design with Cinzel header, Cormorant body, outlined gold button
  */
+/**
+ * No chart yet.
+ *
+ * The same empty state the rest of the app uses, rather than a fourth hand-set
+ * version of it. The button was an OutlinedButton with four zeroed elevations
+ * and a gold hairline; it is now the kit's, so it morphs on press like every
+ * other action the reader has already met.
+ */
 @Composable
 private fun EmptyInsightsState(
     onCreateChart: () -> Unit = {}
 ) {
-    val colors = AppTheme.current
-
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.ScreenBackground)
-            .padding(32.dp),
-        contentAlignment = Alignment.Center
+            .background(AppTheme.ScreenBackground)
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            // Square icon container with border for Neo-Vedic grid feel
-            Box(
-                modifier = Modifier
-                    .size(80.dp)
-                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius))
-                    .border(
-                        width = com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth,
-                        color = colors.BorderColor,
-                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius)
-                    )
-                    .background(colors.ChipBackground),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Insights,
-                    contentDescription = null,
-                    tint = colors.TextMuted,
-                    modifier = Modifier.size(36.dp)
+        JyotishEmptyState(
+            title = stringResource(StringKey.SETTINGS_NO_PROFILE),
+            subtitle = stringResource(StringKey.SETTINGS_TAP_TO_SELECT),
+            icon = Icons.Outlined.Insights,
+            action = {
+                JyotishOutlinedButton(
+                    text = stringResource(StringKey.BTN_CREATE_CHART),
+                    onClick = onCreateChart,
+                    icon = Icons.Outlined.Add
                 )
             }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Text(
-                text = stringResource(StringKey.SETTINGS_NO_PROFILE),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S19,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.TextPrimary,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = stringResource(StringKey.SETTINGS_TAP_TO_SELECT),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                color = colors.TextMuted,
-                textAlign = TextAlign.Center,
-                lineHeight = 24.sp
-            )
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            // Neo-Vedic outlined button with sharp 2dp corners and gold accent
-            OutlinedButton(
-                onClick = onCreateChart,
-                modifier = Modifier
-                    .height(52.dp)
-                    .widthIn(min = 200.dp),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-                border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, colors.AccentGold),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = colors.AccentGold
-                ),
-                elevation = ButtonDefaults.buttonElevation(
-                    defaultElevation = 0.dp,
-                    pressedElevation = 0.dp,
-                    hoveredElevation = 0.dp,
-                    focusedElevation = 0.dp
-                )
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Add,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = displayCaps(stringResource(StringKey.BTN_CREATE_CHART)),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 1.5.sp,
-                    maxLines = 1,
-                    softWrap = false
-                )
-            }
-        }
+        )
     }
 }
 
@@ -2536,7 +2016,7 @@ private fun formatDuration(days: Long, language: Language): String {
     if (days <= 0) {
         val zero = "0"
         val d = StringResources.get(StringKey.DAYS_SHORT, language)
-        return if (language == Language.NEPALI) com.jyotish.sakha.core.common.BikramSambatConverter.toNepaliNumerals(zero) + d else zero + d
+        return if (language == Language.NEPALI) BikramSambatConverter.toNepaliNumerals(zero) + d else zero + d
     }
 
     val d = StringResources.get(StringKey.DAYS_SHORT, language)
@@ -2544,7 +2024,7 @@ private fun formatDuration(days: Long, language: Language): String {
     val m = StringResources.get(StringKey.MONTHS_SHORT, language)
     val y = StringResources.get(StringKey.YEARS_SHORT, language)
 
-    fun num(n: Long): String = if (language == Language.NEPALI) com.jyotish.sakha.core.common.BikramSambatConverter.toNepaliNumerals(n.toString()) else n.toString()
+    fun num(n: Long): String = if (language == Language.NEPALI) BikramSambatConverter.toNepaliNumerals(n.toString()) else n.toString()
 
     return when {
         days < 7 -> "${num(days)}$d"
@@ -2591,7 +2071,4 @@ private fun getPlanetColor(planet: Planet): Color {
         else -> AppTheme.AccentPrimary
     }
 }
-
-
-
 

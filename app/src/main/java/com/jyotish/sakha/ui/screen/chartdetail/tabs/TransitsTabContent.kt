@@ -52,9 +52,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAnalysis
@@ -67,6 +65,8 @@ import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailColors
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailUtils
 import com.jyotish.sakha.di.CoreEntryPoint
 import dagger.hilt.android.EntryPointAccessors
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.components.common.KitCard
 
 /**
  * Transits tab content displaying current planetary transits and their effects.
@@ -155,10 +155,9 @@ private fun TransitOverviewCard(analysis: TransitAnalyzer.TransitAnalysis) {
         it.effect == TransitAnalyzer.TransitEffect.DIFFICULT
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        color = ChartDetailColors.CardBackground
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -174,8 +173,7 @@ private fun TransitOverviewCard(analysis: TransitAnalyzer.TransitAnalysis) {
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = stringResource(StringKeyAnalysis.TRANSIT_OVERVIEW),
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
-                    fontWeight = FontWeight.Bold,
+                    style = JyotishTypeScale.SectionTitle,
                     color = ChartDetailColors.TextPrimary
                 )
             }
@@ -222,15 +220,14 @@ private fun OverviewBadge(count: Int, label: String, color: Color) {
         ) {
             Text(
                 text = count.toString(),
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.SectionTitle,
                 color = color
             )
         }
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+            style = JyotishTypeScale.Meta,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -255,13 +252,12 @@ private fun OverallTransitAssessment(analysis: TransitAnalyzer.TransitAnalysis) 
             Text(
                 modifier = Modifier.weight(1f, fill = false),
                 text = stringResource(StringKeyAnalysis.TRANSIT_OVERALL_SCORE),
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                style = JyotishTypeScale.Meta,
                 color = ChartDetailColors.TextSecondary
             )
             Text(
                 text = "${String.format("%.1f", overallScore)}%",
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.StatusLabel,
                 color = scoreColor
             )
         }
@@ -279,25 +275,22 @@ private fun OverallTransitAssessment(analysis: TransitAnalyzer.TransitAnalysis) 
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = analysis.overallAssessment.summary,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-            color = ChartDetailColors.TextMuted,
-            lineHeight = 18.sp
+            style = JyotishTypeScale.Meta,
+            color = ChartDetailColors.TextMuted
         )
     }
 }
 
 @Composable
 private fun CurrentTransitsCard(analysis: TransitAnalyzer.TransitAnalysis) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        color = ChartDetailColors.CardBackground
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = stringResource(StringKeyAnalysis.TRANSIT_CURRENT_POSITIONS),
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 color = ChartDetailColors.TextSecondary,
                 modifier = Modifier.padding(bottom = 12.dp)
             )
@@ -320,8 +313,7 @@ private fun CurrentTransitsCard(analysis: TransitAnalyzer.TransitAnalysis) {
                         ) {
                             Text(
                                 text = position.planet.symbol,
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                                fontWeight = FontWeight.Bold,
+                                style = JyotishTypeScale.StatusLabel,
                                 color = Color.White
                             )
                         }
@@ -329,15 +321,14 @@ private fun CurrentTransitsCard(analysis: TransitAnalyzer.TransitAnalysis) {
                         Column {
                             Text(
                                 text = position.planet.displayName,
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                                fontWeight = FontWeight.Medium,
+                                style = JyotishTypeScale.Meta,
                                 color = ChartDetailColors.TextPrimary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 text = "${position.sign.displayName} ${ChartDetailUtils.formatDegreeInSign(position.longitude)}",
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                                style = JyotishTypeScale.Meta,
                                 color = ChartDetailColors.TextMuted,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
@@ -352,8 +343,7 @@ private fun CurrentTransitsCard(analysis: TransitAnalyzer.TransitAnalysis) {
                         ) {
                             Text(
                                 text = "R",
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                                fontWeight = FontWeight.Bold,
+                                style = JyotishTypeScale.StatusLabel,
                                 color = ChartDetailColors.WarningColor,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                 maxLines = 1,
@@ -378,12 +368,11 @@ private fun GocharaResultsCard(
         label = "rotation"
     )
 
-    Surface(
+    KitCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onToggleExpand(!isExpanded) },
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        color = ChartDetailColors.CardBackground
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -405,8 +394,7 @@ private fun GocharaResultsCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(StringKeyAnalysis.TRANSIT_GOCHARA_ANALYSIS),
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = ChartDetailColors.TextPrimary
                     )
                 }
@@ -460,8 +448,7 @@ private fun GocharaResultRow(result: TransitAnalyzer.GocharaResult) {
             ) {
                 Text(
                     text = result.planet.symbol,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S10,
-                    fontWeight = FontWeight.Bold,
+                    style = JyotishTypeScale.StatusLabel,
                     color = Color.White
                 )
             }
@@ -470,20 +457,19 @@ private fun GocharaResultRow(result: TransitAnalyzer.GocharaResult) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = result.planet.displayName,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                        fontWeight = FontWeight.Medium,
+                        style = JyotishTypeScale.Meta,
                         color = ChartDetailColors.TextPrimary
                     )
                     Text(
                         text = " \u2022 ${stringResource(StringKeyAnalysis.TRANSIT_HOUSE_FROM_MOON, result.houseFromMoon)}",
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                        style = JyotishTypeScale.Meta,
                         color = ChartDetailColors.TextMuted
                     )
                 }
                 if (result.isVedhaAffected) {
                     Text(
                         text = stringResource(StringKeyAnalysis.TRANSIT_VEDHA_FROM, result.vedhaSource?.displayName ?: stringResource(StringKeyMatch.MISC_UNKNOWN)),
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.Meta,
                         color = ChartDetailColors.WarningColor
                     )
                 }
@@ -502,7 +488,7 @@ private fun GocharaResultRow(result: TransitAnalyzer.GocharaResult) {
             Spacer(modifier = Modifier.width(4.dp))
             Text(
                 text = stringResource(result.effect.key),
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                style = JyotishTypeScale.Meta,
                 color = effectColor
             )
         }
@@ -521,12 +507,11 @@ private fun TransitAspectsCard(
         label = "rotation"
     )
 
-    Surface(
+    KitCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onToggleExpand(!isExpanded) },
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        color = ChartDetailColors.CardBackground
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -548,8 +533,7 @@ private fun TransitAspectsCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(StringKeyAnalysis.TRANSIT_ASPECTS_TO_NATAL),
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = ChartDetailColors.TextPrimary
                     )
                 }
@@ -598,14 +582,13 @@ private fun TransitAspectRow(aspect: TransitAnalyzer.TransitAspect) {
             ) {
                 Text(
                     text = aspect.transitingPlanet.symbol,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S9,
-                    fontWeight = FontWeight.Bold,
+                    style = JyotishTypeScale.StatusLabel,
                     color = Color.White
                 )
             }
             Text(
                 text = " ${stringResource(aspect.aspectKey)} ",
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                style = JyotishTypeScale.Meta,
                 color = ChartDetailColors.TextSecondary
             )
             Box(
@@ -616,8 +599,7 @@ private fun TransitAspectRow(aspect: TransitAnalyzer.TransitAspect) {
             ) {
                 Text(
                     text = aspect.natalPlanet.symbol,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S9,
-                    fontWeight = FontWeight.Bold,
+                    style = JyotishTypeScale.StatusLabel,
                     color = Color.White
                 )
             }
@@ -626,12 +608,12 @@ private fun TransitAspectRow(aspect: TransitAnalyzer.TransitAspect) {
         Column(horizontalAlignment = Alignment.End) {
             Text(
                 text = stringResource(StringKeyAnalysis.TRANSIT_ORB, String.format("%.1f", aspect.orb)),
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                style = JyotishTypeScale.Meta,
                 color = ChartDetailColors.TextMuted
             )
             Text(
                 text = applyingText,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                style = JyotishTypeScale.Meta,
                 color = if (aspect.isApplying) ChartDetailColors.AccentTeal else ChartDetailColors.TextMuted
             )
         }
@@ -640,10 +622,9 @@ private fun TransitAspectRow(aspect: TransitAnalyzer.TransitAspect) {
 
 @Composable
 private fun SignificantPeriodsCard(analysis: TransitAnalyzer.TransitAnalysis) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        color = ChartDetailColors.CardBackground
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -659,8 +640,7 @@ private fun SignificantPeriodsCard(analysis: TransitAnalyzer.TransitAnalysis) {
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = stringResource(StringKeyAnalysis.TRANSIT_SIGNIFICANT_PERIODS),
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = ChartDetailColors.TextPrimary
                 )
             }
@@ -693,8 +673,7 @@ private fun SignificantPeriodRow(period: TransitAnalyzer.SignificantPeriod) {
         ) {
             Text(
                 text = period.description,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                fontWeight = FontWeight.Medium,
+                style = JyotishTypeScale.Meta,
                 color = ChartDetailColors.TextPrimary,
                 modifier = Modifier.weight(1f)
             )
@@ -704,7 +683,7 @@ private fun SignificantPeriodRow(period: TransitAnalyzer.SignificantPeriod) {
             ) {
                 Text(
                     text = stringResource(StringKeyAnalysis.TRANSIT_INTENSITY, period.intensity),
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.Meta,
                     color = intensityColor,
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                     maxLines = 1,
@@ -725,8 +704,7 @@ private fun SignificantPeriodRow(period: TransitAnalyzer.SignificantPeriod) {
                 ) {
                     Text(
                         text = planet.symbol,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S8,
-                        fontWeight = FontWeight.Bold,
+                        style = JyotishTypeScale.StatusLabel,
                         color = Color.White
                     )
                 }

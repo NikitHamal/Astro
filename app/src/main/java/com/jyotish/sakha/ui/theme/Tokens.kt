@@ -7,17 +7,22 @@ import androidx.compose.ui.unit.dp
 /**
  * JyotishSakha geometry and spacing.
  *
- * Three rules hold the whole system together:
+ * Four rules hold the whole system together:
  *
  *  1. **One line weight.** Every border and divider in the app is [HairlineWidth].
  *     There is no second stroke, no "emphasis" border, and no shadow — depth is
  *     expressed by surface colour alone.
- *  2. **Soft, consistent radii.** Cards at [CardCornerRadius], controls at
- *     [ElementCornerRadius], chips at [ChipCornerRadius], primary actions at
- *     [PillCornerRadius]. Nothing in the app picks a radius of its own.
+ *  2. **A rounded, expressive shape family.** Material 3 Expressive reads
+ *     rounder than the system it replaces, and the radii below are set to its
+ *     scale: containers at [CardCornerRadius], groups at [GroupCornerRadius],
+ *     controls at [ElementCornerRadius], anything you tap at [PillCornerRadius],
+ *     which is full-round. Nothing in the app picks a radius of its own.
  *  3. **A 4dp spacing grid.** Every gap is a multiple of four, drawn from the
  *     Space* scale, so vertical rhythm survives translation into Nepali (which
  *     runs ~1.3x longer) without anything collapsing.
+ *  4. **Targets are 48dp.** Expressive components are larger than their
+ *     predecessors; the control heights here match the M3 Expressive sizes so a
+ *     JyotishSakha button and a Material button can stand in the same row.
  *
  * Changing a value here restyles every screen at once; that is the point.
  */
@@ -34,21 +39,33 @@ object JyotishTokens {
     val ScreenPadding = 16.dp
     val SectionSpacing = 28.dp
     val CardSpacing = 12.dp
-    val CardPadding = 18.dp
+    /** Interior padding of a card. On the grid, and generous enough for the
+     *  expressive radii not to crowd the first line of text. */
+    val CardPadding = 20.dp
+    /** Interior padding of a *row* inside a grouped container. */
+    val RowPadding = 16.dp
     val PillGap = 8.dp
     val PillHorizontalPadding = 4.dp
-    val PillVerticalPadding = 8.dp
+    val PillVerticalPadding = 10.dp
 
     // --- Shape -------------------------------------------------------------
-    /** The app card. Soft enough to feel current, tight enough to stack densely. */
-    val CardCornerRadius = 18.dp
-    val CardCornerRadiusLarge = 22.dp
-    val SheetCornerRadius = 24.dp
+    /** The app card. Round enough to read as expressive, tight enough to stack. */
+    val CardCornerRadius = 22.dp
+    val CardCornerRadiusLarge = 28.dp
+    /**
+     * A group of rows sharing one container. Larger than a card because it
+     * holds more, and because the difference is what tells the eye "this is one
+     * thing with parts" rather than "these are several things".
+     */
+    val GroupCornerRadius = 26.dp
+    val SheetCornerRadius = 28.dp
     /** Buttons, fields, tiles — anything the finger lands on. */
-    val ElementCornerRadius = 12.dp
-    val ChipCornerRadius = 10.dp
-    /** Primary calls to action; resolved against the control height at use. */
-    val PillCornerRadius = 26.dp
+    val ElementCornerRadius = 16.dp
+    /** A control nested inside an already-rounded container. */
+    val NestedCornerRadius = 12.dp
+    val ChipCornerRadius = 12.dp
+    /** Primary calls to action and selected tabs: fully round. */
+    val PillCornerRadius = 100.dp
     val SharpRadius = 0.dp
 
     // --- Stroke ------------------------------------------------------------
@@ -72,18 +89,21 @@ object JyotishTokens {
     val DropdownElevation = 8.dp
 
     // --- Controls ----------------------------------------------------------
-    val PrimaryButtonHeight = 54.dp
+    /** M3 Expressive's large button height. The one full-width action. */
+    val PrimaryButtonHeight = 56.dp
     val ButtonHeight = 48.dp
-    val FieldHeight = 52.dp
-    val TabHeight = 38.dp
-    val ListItemMinHeight = 52.dp
-    val TouchTarget = 44.dp
+    val FieldHeight = 56.dp
+    val TabHeight = 40.dp
+    val ListItemMinHeight = 56.dp
+    /** The minimum an adult thumb reliably hits. Nothing tappable is smaller. */
+    val TouchTarget = 48.dp
 
     // --- Top bar -----------------------------------------------------------
     val TopBarHeight = 56.dp
-    val TopBarHorizontalPadding = 16.dp
+    val TopBarHorizontalPadding = 12.dp
     val TopBarVerticalPadding = 8.dp
-    val TopBarIconSize = 40.dp
+    /** The circular back/action affordance. A full 44dp disc, 48dp of slop. */
+    val TopBarIconSize = 44.dp
 
     // --- Content -----------------------------------------------------------
     val SectionHorizontalPadding = 16.dp
@@ -95,7 +115,9 @@ object JyotishTokens {
     val DataRowVerticalPadding = 10.dp
     val DataRowHorizontalPadding = 12.dp
     val TimelineConnectorHeight = 56.dp
-    val MeterHeight = 6.dp
+    /** Wavy progress needs amplitude to be legible; flat meters share the height. */
+    val MeterHeight = 8.dp
+    val MeterHeightCompact = 6.dp
 
     // --- Measures ----------------------------------------------------------
     val AnalysisColumnWidth = 360.dp
@@ -103,11 +125,17 @@ object JyotishTokens {
     val GridUnit = 32.dp
 }
 
-/** Material's shape slots, bound to the tokens above. */
+/**
+ * Material's shape slots, bound to the tokens above.
+ *
+ * Note that `extraLarge` and the card radius are deliberately different: the
+ * sheet is the largest thing on screen and gets the largest corner, so a sheet
+ * sliding over a card never looks like the same object resized.
+ */
 val JyotishShapes = Shapes(
-    extraSmall = RoundedCornerShape(JyotishTokens.ChipCornerRadius),
-    small = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
-    medium = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-    large = RoundedCornerShape(JyotishTokens.CardCornerRadiusLarge),
+    extraSmall = RoundedCornerShape(JyotishTokens.NestedCornerRadius),
+    small = RoundedCornerShape(JyotishTokens.ChipCornerRadius),
+    medium = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
+    large = RoundedCornerShape(JyotishTokens.CardCornerRadius),
     extraLarge = RoundedCornerShape(JyotishTokens.SheetCornerRadius)
 )

@@ -18,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
@@ -59,9 +58,7 @@ import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.screenContentPadding
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.components.common.JyotishEmptyState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -70,6 +67,8 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.jyotish.sakha.ui.theme.JyotishMotion
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 enum class PredictionsTab(val stringKey: StringKey) {
     OVERVIEW(StringKey.PREDICTIONS_TAB_OVERVIEW),
@@ -182,8 +181,8 @@ fun PredictionsScreen(
                                 } else {
                                     AnimatedContentTransitionScope.SlideDirection.Right
                                 }
-                                slideIntoContainer(direction, tween(300)) togetherWith
-                                        slideOutOfContainer(direction, tween(300))
+                                slideIntoContainer(direction, JyotishMotion.enter()) togetherWith
+                                        slideOutOfContainer(direction, JyotishMotion.exit())
                             },
                             label = "TabContent"
                         ) { tab ->
@@ -499,11 +498,11 @@ private fun KarmicPatternRow(pattern: KarmicPatternView) {
     val language = currentLanguage()
     val intensity = pattern.intensity.coerceIn(1, 5)
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.AccentGold.copy(alpha = 0.07f),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.AccentGold.copy(alpha = 0.22f)),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        background = AppTheme.AccentGold.copy(alpha = 0.07f),
+        border = AppTheme.AccentGold.copy(alpha = 0.22f),
+        padding = 0.dp
     ) {
         Row(
             modifier = Modifier.padding(14.dp),
@@ -521,18 +520,13 @@ private fun KarmicPatternRow(pattern: KarmicPatternView) {
             ) {
                 Text(
                     text = pattern.name,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S15,
-                    lineHeight = JyotishFontSizes.S21,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = StringResources.get(StringKeyPrediction.PRED_LABEL_INTENSITY, language) +
                         stringResource(StringKeyUICommon.COLON) + " " + intensity.localized(),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S13,
-                    lineHeight = JyotishFontSizes.S19,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted
                 )
                 KitBody(text = pattern.description)
@@ -580,10 +574,7 @@ private fun CurrentPeriodCard(period: CurrentPeriodAnalysis) {
                 )
                 Text(
                     text = period.overallEnergy.localized() + "/" + 10.localized(),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = JyotishFontSizes.S14,
-                    lineHeight = JyotishFontSizes.S20,
+                    style = JyotishTypeScale.RowTitle,
                     color = energyColor
                 )
             }
@@ -619,11 +610,11 @@ private fun TransitHighlightRow(transit: TransitHighlight) {
     val planetColor = getPlanetColor(transit.planet)
     val trendColor = if (transit.isPositive) AppTheme.SuccessColor else AppTheme.WarningColor
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = planetColor.copy(alpha = 0.07f),
-        border = BorderStroke(JyotishTokens.HairlineWidth, planetColor.copy(alpha = 0.22f)),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        background = planetColor.copy(alpha = 0.07f),
+        border = planetColor.copy(alpha = 0.22f),
+        padding = 0.dp
     ) {
         Row(
             modifier = Modifier.padding(14.dp),
@@ -641,10 +632,7 @@ private fun TransitHighlightRow(transit: TransitHighlight) {
             ) {
                 Text(
                     text = transit.planet.getLocalizedName(language),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S15,
-                    lineHeight = JyotishFontSizes.S21,
+                    style = JyotishTypeScale.RowTitle,
                     color = planetColor
                 )
                 KitBody(text = transit.description)
@@ -680,11 +668,11 @@ private fun ActiveYogasSummaryCard(yogas: List<ActiveYoga>) {
 private fun YogaItem(yoga: ActiveYoga) {
     val language = currentLanguage()
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.AccentGold.copy(alpha = 0.07f),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.AccentGold.copy(alpha = 0.22f)),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        background = AppTheme.AccentGold.copy(alpha = 0.07f),
+        border = AppTheme.AccentGold.copy(alpha = 0.22f),
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -698,10 +686,7 @@ private fun YogaItem(yoga: ActiveYoga) {
                 Text(
                     text = yoga.name,
                     modifier = Modifier.weight(1f),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S15,
-                    lineHeight = JyotishFontSizes.S21,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
                 Row(
@@ -721,9 +706,7 @@ private fun YogaItem(yoga: ActiveYoga) {
 
             Text(
                 text = yoga.description,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S19,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted
             )
 
@@ -756,10 +739,7 @@ private fun PredictionTag(text: String, color: Color) {
         Text(
             text = text,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
+            style = JyotishTypeScale.Meta,
             color = color
         )
     }
@@ -809,11 +789,11 @@ private fun OutlookItem(
     detailLabel: String,
     detail: String
 ) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = color.copy(alpha = 0.08f),
-        border = BorderStroke(JyotishTokens.HairlineWidth, color.copy(alpha = 0.22f)),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        background = color.copy(alpha = 0.08f),
+        border = color.copy(alpha = 0.22f),
+        padding = 0.dp
     ) {
         Row(
             modifier = Modifier.padding(14.dp),
@@ -834,10 +814,7 @@ private fun OutlookItem(
             ) {
                 Text(
                     text = area,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S15,
-                    lineHeight = JyotishFontSizes.S21,
+                    style = JyotishTypeScale.RowTitle,
                     color = color
                 )
                 KitBody(text = description)
@@ -927,9 +904,7 @@ private fun QuickLifeAreaRow(area: LifeAreaPrediction) {
         Text(
             text = area.area.getLocalizedName(language),
             modifier = Modifier.weight(1f),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S14,
-            lineHeight = JyotishFontSizes.S20,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextPrimary
         )
         RatingStars(rating = area.rating, color = areaColor, size = 14.dp)
@@ -960,7 +935,7 @@ private fun LifeAreaDetailCard(area: LifeAreaPrediction) {
     val areaColor = area.area.color
     val rotationAngle by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
-        animationSpec = tween(300),
+        animationSpec = JyotishMotion.standard(),
         label = "area_rotation"
     )
 
@@ -1110,11 +1085,11 @@ private fun PeriodBlock(
     items: List<String>,
     color: Color
 ) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = color.copy(alpha = 0.08f),
-        border = BorderStroke(JyotishTokens.HairlineWidth, color.copy(alpha = 0.22f)),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        background = color.copy(alpha = 0.08f),
+        border = color.copy(alpha = 0.22f),
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -1122,10 +1097,7 @@ private fun PeriodBlock(
         ) {
             Text(
                 text = range,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.RowTitle,
                 color = color
             )
             KitBody(text = reason)
@@ -1180,17 +1152,12 @@ private fun KeyDatesCard(dates: List<KeyDate>) {
                 ) {
                     Text(
                         text = keyDate.date.format(dateFormatter),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = JyotishFontSizes.S13,
-                        lineHeight = JyotishFontSizes.S19,
+                        style = JyotishTypeScale.Meta,
                         color = AppTheme.TextMuted
                     )
                     Text(
                         text = keyDate.event,
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = JyotishFontSizes.S15,
-                        lineHeight = JyotishFontSizes.S21,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                     KitBody(text = keyDate.significance)
@@ -1285,19 +1252,14 @@ private fun ErrorState(
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = StringResources.get(StringKey.PREDICTIONS_ERROR_LOADING, language),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S24,
-            lineHeight = JyotishFontSizes.S30,
+            style = JyotishTypeScale.DisplayTitle,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
         Text(
             text = message,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S15,
-            lineHeight = JyotishFontSizes.S22,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )
@@ -1316,9 +1278,7 @@ private fun ErrorState(
             Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
             Text(
                 text = StringResources.get(StringKey.BTN_RETRY, language),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.ButtonText
             )
         }

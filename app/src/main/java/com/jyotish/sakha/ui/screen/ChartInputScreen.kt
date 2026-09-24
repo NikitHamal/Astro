@@ -1,6 +1,8 @@
 ﻿package com.jyotish.sakha.ui.screen
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -23,12 +25,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jyotish.sakha.ui.theme.displayCaps
 import kotlinx.coroutines.launch
@@ -56,17 +56,19 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import com.jyotish.sakha.ui.theme.LocalAppThemeColors
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.JyotishTextField
 import com.jyotish.sakha.ui.components.common.JyotishButton
-import com.jyotish.sakha.ui.components.common.AppCard
+import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.SectionLabel
+import com.jyotish.sakha.ui.components.common.rememberPressShape
+import com.jyotish.sakha.ui.components.common.rememberSelectionShape
 import com.jyotish.sakha.ui.components.common.EyebrowLabel
 import com.jyotish.sakha.ui.components.common.SentenceField
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.JyotishMotion
+import com.jyotish.sakha.ui.theme.caps
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
@@ -75,6 +77,7 @@ import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDefaults
+import com.jyotish.sakha.ui.theme.emphasized
 
 private val chartInputDateFormatter: DateTimeFormatter = DateTimeFormatter.ISO_LOCAL_DATE
 private val chartInputTimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
@@ -218,159 +221,167 @@ fun ChartInputScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState)
-                .padding(horizontal = 24.dp)
-                .padding(top = 16.dp, bottom = 32.dp)
         ) {
+            // The header carries its own margins and its own hairline, so the
+            // form is padded inside it rather than around it — otherwise the
+            // back button sits 40dp from the edge and the rule stops short.
             JyotishPageHeader(
                 title = if (isEditMode) stringResource(StringKey.INPUT_EDIT_CHART) else stringResource(StringKey.INPUT_NEW_CHART),
                 onBack = onNavigateBack
             )
 
-            Spacer(modifier = Modifier.height(28.dp))
+            Column(
+                modifier = Modifier.padding(
+                    start = JyotishTokens.ScreenPadding,
+                    end = JyotishTokens.ScreenPadding,
+                    top = JyotishTokens.SpaceXL,
+                    bottom = 40.dp
+                )
+            ) {
+                SentenceSummary(
+                    name = name,
+                    location = locationLabel,
+                    dateText = selectedDate.format(chartInputDateFormatter),
+                    timeText = selectedTime.format(chartInputTimeFormatter)
+                )
 
-            SentenceSummary(
-                name = name,
-                location = locationLabel,
-                dateText = selectedDate.format(chartInputDateFormatter),
-                timeText = selectedTime.format(chartInputTimeFormatter)
-            )
+                Spacer(modifier = Modifier.height(24.dp))
 
-            Spacer(modifier = Modifier.height(24.dp))
+                IdentitySection(
+                    name = name,
+                    onNameChange = { name = it },
+                    selectedGender = selectedGender,
+                    onGenderChange = { selectedGender = it },
+                    onFocusNext = { focusManager.clearFocus() }
+                )
 
-            IdentitySection(
-                name = name,
-                onNameChange = { name = it },
-                selectedGender = selectedGender,
-                onGenderChange = { selectedGender = it },
-                onFocusNext = { focusManager.clearFocus() }
-            )
+                Spacer(modifier = Modifier.height(16.dp))
 
-            Spacer(modifier = Modifier.height(16.dp))
+                LocationSearchField(
+                    value = locationLabel,
+                    onValueChange = { locationLabel = it },
+                    onLocationSelected = { location, lat, lon ->
+                        locationLabel = location
+                        latitude = String.format(java.util.Locale.US, "%.6f", lat)
+                        longitude = String.format(java.util.Locale.US, "%.6f", lon)
+                        // Auto-resolve timezone like the web app, user can still override below.
+                        scope.launch {
+                            val resolved = viewModel.resolveTimezone(lat, lon)
+                            selectedTimezone = normalizeTimezoneForStorage(resolved)
+                        }
+                    },
+                    onSearch = viewModel::searchLocation,
+                    label = stringResource(StringKey.INPUT_LOCATION),
+                    placeholder = stringResource(StringKey.INPUT_SEARCH_LOCATION)
+                )
 
-            LocationSearchField(
-                value = locationLabel,
-                onValueChange = { locationLabel = it },
-                onLocationSelected = { location, lat, lon ->
-                    locationLabel = location
-                    latitude = String.format(java.util.Locale.US, "%.6f", lat)
-                    longitude = String.format(java.util.Locale.US, "%.6f", lon)
-                    // Auto-resolve timezone like the web app, user can still override below.
-                    scope.launch {
-                        val resolved = viewModel.resolveTimezone(lat, lon)
-                        selectedTimezone = normalizeTimezoneForStorage(resolved)
-                    }
-                },
-                onSearch = viewModel::searchLocation,
-                label = stringResource(StringKey.INPUT_LOCATION),
-                placeholder = stringResource(StringKey.INPUT_SEARCH_LOCATION)
-            )
+                Spacer(modifier = Modifier.height(28.dp))
 
-            Spacer(modifier = Modifier.height(28.dp))
+                DateTimeSection(
+                    selectedDate = selectedDate,
+                    selectedTime = selectedTime,
+                    selectedTimezone = selectedTimezone,
+                    useBSPicker = useBSPicker,
+                    language = language,
+                    onShowDatePicker = {
+                        if (useBSPicker) {
+                            showBSDatePicker = true
+                        } else {
+                            showDatePicker = true
+                        }
+                    },
+                    onShowTimePicker = { showTimePicker = true },
+                    onTimezoneSelected = { selectedTimezone = it },
+                    onToggleDateSystem = { useBSPicker = !useBSPicker }
+                )
 
-            DateTimeSection(
-                selectedDate = selectedDate,
-                selectedTime = selectedTime,
-                selectedTimezone = selectedTimezone,
-                useBSPicker = useBSPicker,
-                language = language,
-                onShowDatePicker = {
-                    if (useBSPicker) {
-                        showBSDatePicker = true
-                    } else {
-                        showDatePicker = true
-                    }
-                },
-                onShowTimePicker = { showTimePicker = true },
-                onTimezoneSelected = { selectedTimezone = it },
-                onToggleDateSystem = { useBSPicker = !useBSPicker }
-            )
+                Spacer(modifier = Modifier.height(28.dp))
 
-            Spacer(modifier = Modifier.height(28.dp))
+                CoordinatesSection(
+                    latitude = latitude,
+                    longitude = longitude,
+                    onLatitudeChange = { latitude = it },
+                    onLongitudeChange = { longitude = it },
+                    latitudeFocusRequester = latitudeFocusRequester,
+                    longitudeFocusRequester = longitudeFocusRequester,
+                    onDone = { focusManager.clearFocus() }
+                )
 
-            CoordinatesSection(
-                latitude = latitude,
-                longitude = longitude,
-                onLatitudeChange = { latitude = it },
-                onLongitudeChange = { longitude = it },
-                latitudeFocusRequester = latitudeFocusRequester,
-                longitudeFocusRequester = longitudeFocusRequester,
-                onDone = { focusManager.clearFocus() }
-            )
+                Spacer(modifier = Modifier.height(40.dp))
 
-            Spacer(modifier = Modifier.height(40.dp))
+                // Extract localized string outside the lambda (stringResource is @Composable)
+                val unknownText = stringResource(StringKeyMatch.MISC_UNKNOWN)
 
-            // Extract localized string outside the lambda (stringResource is @Composable)
-            val unknownText = stringResource(StringKeyMatch.MISC_UNKNOWN)
+                JyotishButton(
+                    text = if (isEditMode) stringResource(StringKey.BTN_UPDATE_SAVE) else stringResource(StringKey.BTN_GENERATE_SAVE),
+                    isLoading = isCalculating,
+                    enabled = !isCalculating,
+                    icon = Icons.Outlined.PlayArrow,
+                    onClick = {
+                        val normalizedTimezone = normalizeTimezoneForStorage(selectedTimezone)
 
-            JyotishButton(
-                text = if (isEditMode) stringResource(StringKey.BTN_UPDATE_SAVE) else stringResource(StringKey.BTN_GENERATE_SAVE),
-                isLoading = isCalculating,
-                enabled = !isCalculating,
-                icon = Icons.Outlined.PlayArrow,
-                onClick = {
-                    val normalizedTimezone = normalizeTimezoneForStorage(selectedTimezone)
+                        if (isEditMode && chartToEdit != null) {
+                            val currentLat = parseCoordinate(latitude)
+                            val currentLon = parseCoordinate(longitude)
+                            val candidateBirthData = BirthData(
+                                name = name.ifBlank { unknownText },
+                                dateTime = LocalDateTime.of(selectedDate, selectedTime),
+                                latitude = currentLat ?: chartToEdit.latitude,
+                                longitude = currentLon ?: chartToEdit.longitude,
+                                timezone = normalizedTimezone,
+                                location = locationLabel.ifBlank { unknownText },
+                                gender = selectedGender
+                            )
 
-                    if (isEditMode && chartToEdit != null) {
-                        val currentLat = parseCoordinate(latitude)
-                        val currentLon = parseCoordinate(longitude)
-                        val candidateBirthData = BirthData(
+                            if (isSameAsExistingChartInput(candidateBirthData, chartToEdit)) {
+                                chartCalculationInitiated = false
+                                chartSaveRequested = false
+                                onChartCalculated()
+                                return@JyotishButton
+                            }
+                        }
+
+                        // Use comprehensive validation for all birth data fields
+                        val validationKey = validateBirthDataInput(
+                            name = name,
+                            latitude = latitude,
+                            longitude = longitude,
+                            selectedDate = selectedDate,
+                            locationLabel = locationLabel,
+                            timezone = normalizedTimezone
+                        )
+                        if (validationKey != null) {
+                            errorKey = validationKey
+                            showErrorDialog = true
+                            return@JyotishButton
+                        }
+
+                        // Use parseCoordinate to handle degree symbols and other formats
+                        val lat = parseCoordinate(latitude) ?: return@JyotishButton
+                        val lon = parseCoordinate(longitude) ?: return@JyotishButton
+                        val dateTime = LocalDateTime.of(selectedDate, selectedTime)
+
+                        val birthData = BirthData(
                             name = name.ifBlank { unknownText },
-                            dateTime = LocalDateTime.of(selectedDate, selectedTime),
-                            latitude = currentLat ?: chartToEdit.latitude,
-                            longitude = currentLon ?: chartToEdit.longitude,
+                            dateTime = dateTime,
+                            latitude = lat,
+                            longitude = lon,
                             timezone = normalizedTimezone,
                             location = locationLabel.ifBlank { unknownText },
                             gender = selectedGender
                         )
 
-                        if (isSameAsExistingChartInput(candidateBirthData, chartToEdit)) {
-                            chartCalculationInitiated = false
-                            chartSaveRequested = false
-                            onChartCalculated()
-                            return@JyotishButton
+                        chartCalculationInitiated = true
+                        if (isEditMode && editChartId != null) {
+                            // Update existing chart
+                            viewModel.calculateChartForUpdate(birthData, editChartId)
+                        } else {
+                            // Create new chart
+                            viewModel.calculateChart(birthData)
                         }
                     }
-
-                    // Use comprehensive validation for all birth data fields
-                    val validationKey = validateBirthDataInput(
-                        name = name,
-                        latitude = latitude,
-                        longitude = longitude,
-                        selectedDate = selectedDate,
-                        locationLabel = locationLabel,
-                        timezone = normalizedTimezone
-                    )
-                    if (validationKey != null) {
-                        errorKey = validationKey
-                        showErrorDialog = true
-                        return@JyotishButton
-                    }
-
-                    // Use parseCoordinate to handle degree symbols and other formats
-                    val lat = parseCoordinate(latitude) ?: return@JyotishButton
-                    val lon = parseCoordinate(longitude) ?: return@JyotishButton
-                    val dateTime = LocalDateTime.of(selectedDate, selectedTime)
-
-                    val birthData = BirthData(
-                        name = name.ifBlank { unknownText },
-                        dateTime = dateTime,
-                        latitude = lat,
-                        longitude = lon,
-                        timezone = normalizedTimezone,
-                        location = locationLabel.ifBlank { unknownText },
-                        gender = selectedGender
-                    )
-
-                    chartCalculationInitiated = true
-                    if (isEditMode && editChartId != null) {
-                        // Update existing chart
-                        viewModel.calculateChartForUpdate(birthData, editChartId)
-                    } else {
-                        // Create new chart
-                        viewModel.calculateChart(birthData)
-                    }
-                }
-            )
+                )
+            }
         }
     }
 
@@ -430,7 +441,7 @@ fun ChartInputScreen(
                 Text(
                     stringResource(StringKey.ERROR_INPUT),
                     color = colors.TextPrimary,
-                    fontWeight = FontWeight.SemiBold
+                    style = JyotishTypeScale.RowTitle
                 )
             },
             text = {
@@ -451,8 +462,7 @@ fun ChartInputScreen(
                     Text(
                         text = stringResource(StringKey.BTN_OK),
                         color = colors.AccentPrimary,
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.Bold
+                        style = JyotishTypeScale.RowTitle
                     )
                 }
             },
@@ -552,9 +562,12 @@ private fun SentenceSummary(
     timeText: String
 ) {
     val colors = LocalAppThemeColors.current
-    AppCard {
-        EyebrowLabel(text = "YOUR SENTENCE")
-        Spacer(modifier = Modifier.height(8.dp))
+    // The whole form, read back as one sentence. It is the only place on the
+    // screen allowed a headline, and it updates as the fields below are filled
+    // — which is what makes a long form feel like it is going somewhere.
+    KitCard {
+        EyebrowLabel(text = stringResource(StringKey.INPUT_YOUR_SENTENCE))
+        Spacer(modifier = Modifier.height(JyotishTokens.SpaceXS))
         Text(
             text = buildString {
                 append(if (name.isBlank()) "I" else name)
@@ -566,7 +579,7 @@ private fun SentenceSummary(
                 append(timeText)
                 append(".")
             },
-            style = MaterialTheme.typography.headlineSmall,
+            style = JyotishTypeScale.CardTitle,
             color = colors.TextPrimary
         )
     }
@@ -583,7 +596,7 @@ private fun IdentitySection(
     val colors = LocalAppThemeColors.current
     val language = LocalLanguage.current
     Column {
-        SectionTitle(stringResource(StringKey.INPUT_IDENTITY))
+        SectionLabel(title = stringResource(StringKey.INPUT_IDENTITY))
         Spacer(modifier = Modifier.height(12.dp))
 
         EyebrowLabel(text = stringResource(StringKey.INPUT_FULL_NAME))
@@ -599,12 +612,8 @@ private fun IdentitySection(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text(
-            text = stringResource(StringKey.INPUT_GENDER),
-            fontSize = JyotishFontSizes.S14,
-            color = colors.TextSecondary,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
+        EyebrowLabel(text = stringResource(StringKey.INPUT_GENDER))
+        Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXS))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -653,7 +662,7 @@ private fun DateTimeSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            SectionTitle(stringResource(StringKey.INPUT_DATE_TIME))
+            SectionLabel(title = stringResource(StringKey.INPUT_DATE_TIME), modifier = Modifier.weight(1f))
 
             // Date System Toggle (AD / BS)
             DateSystemToggle(
@@ -694,7 +703,12 @@ private fun DateTimeSection(
 }
 
 /**
- * Toggle component for switching between AD and BS date input
+ * AD / BS segmented switch.
+ *
+ * Two labels in one pill, with the selected half filled. It used to be two
+ * nested 16dp rectangles inside a third, which at this size read as three
+ * separate controls; a single track with one moving fill reads as one control
+ * with two states, which is what it is.
  */
 @Composable
 private fun DateSystemToggle(
@@ -708,50 +722,45 @@ private fun DateSystemToggle(
 
     Surface(
         onClick = onToggle,
-        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
-        color = Color.Transparent,
+        shape = RoundedCornerShape(JyotishTokens.PillCornerRadius),
+        color = colors.ChipBackground,
         border = BorderStroke(JyotishTokens.HairlineWidth, colors.BorderColor)
     ) {
         Row(
-            modifier = Modifier.padding(2.dp),
+            modifier = Modifier.padding(3.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // AD option
-            Surface(
-                shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
-                color = if (!useBSPicker) colors.AccentPrimary else Color.Transparent,
-                modifier = Modifier.padding(1.dp)
-            ) {
-                Text(
-                    text = adLabel,
-                    fontSize = JyotishFontSizes.S12,
-                    fontWeight = if (!useBSPicker) FontWeight.SemiBold else FontWeight.Normal,
-                    fontFamily = SpaceGroteskFamily,
-                    color = if (!useBSPicker) colors.ButtonText else colors.TextSecondary,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                    maxLines = 1,
-                    softWrap = false
-                )
-            }
-
-            // BS option
-            Surface(
-                shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
-                color = if (useBSPicker) colors.AccentPrimary else Color.Transparent,
-                modifier = Modifier.padding(1.dp)
-            ) {
-                Text(
-                    text = bsLabel,
-                    fontSize = JyotishFontSizes.S12,
-                    fontWeight = if (useBSPicker) FontWeight.SemiBold else FontWeight.Normal,
-                    fontFamily = SpaceGroteskFamily,
-                    color = if (useBSPicker) colors.ButtonText else colors.TextSecondary,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                    maxLines = 1,
-                    softWrap = false
-                )
-            }
+            DateSystemOption(label = adLabel, selected = !useBSPicker)
+            DateSystemOption(label = bsLabel, selected = useBSPicker)
         }
+    }
+}
+
+@Composable
+private fun DateSystemOption(label: String, selected: Boolean) {
+    val colors = LocalAppThemeColors.current
+    val background by animateColorAsState(
+        targetValue = if (selected) colors.AccentPrimary else Color.Transparent,
+        animationSpec = JyotishMotion.colorSpec,
+        label = "datesystem-bg"
+    )
+    val content by animateColorAsState(
+        targetValue = if (selected) colors.ButtonText else colors.TextMuted,
+        animationSpec = JyotishMotion.colorSpec,
+        label = "datesystem-fg"
+    )
+    Box(
+        modifier = Modifier
+            .background(background, RoundedCornerShape(JyotishTokens.PillCornerRadius))
+            .padding(horizontal = JyotishTokens.SpaceSM, vertical = 5.dp)
+    ) {
+        Text(
+            text = label,
+            style = if (selected) JyotishTypeScale.Meta.emphasized() else JyotishTypeScale.Meta,
+            color = content,
+            maxLines = 1,
+            softWrap = false
+        )
     }
 }
 
@@ -766,7 +775,7 @@ private fun CoordinatesSection(
     onDone: () -> Unit
 ) {
     Column {
-        SectionTitle(stringResource(StringKey.INPUT_COORDINATES))
+        SectionLabel(title = stringResource(StringKey.INPUT_COORDINATES))
         Spacer(modifier = Modifier.height(12.dp))
 
         Row(
@@ -829,8 +838,7 @@ private fun ChartDatePickerDialog(
                 Text(
                     stringResource(StringKey.BTN_OK),
                     color = colors.AccentPrimary,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.Bold
+                    style = JyotishTypeScale.RowTitle
                 )
             }
         },
@@ -839,6 +847,8 @@ private fun ChartDatePickerDialog(
                 Text(stringResource(StringKey.BTN_CANCEL), color = colors.TextSecondary)
             }
         },
+        shape = RoundedCornerShape(JyotishTokens.SheetCornerRadius),
+        tonalElevation = JyotishTokens.SurfaceElevation,
         colors = DatePickerDefaults.colors(containerColor = colors.CardBackground)
     ) {
         DatePicker(
@@ -880,10 +890,13 @@ private fun ChartTimePickerDialog(
     )
 
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        // No elevation: the app separates planes with a hairline, and a dialog
+        // is not an exception to that just because Material's default is.
         Surface(
-            shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
+            shape = RoundedCornerShape(JyotishTokens.SheetCornerRadius),
             color = colors.CardBackground,
-            tonalElevation = 6.dp
+            border = BorderStroke(JyotishTokens.HairlineWidth, colors.BorderColor),
+            tonalElevation = JyotishTokens.SurfaceElevation
         ) {
             Column(
                 modifier = Modifier.padding(24.dp),
@@ -892,7 +905,7 @@ private fun ChartTimePickerDialog(
                 Text(
                     text = stringResource(StringKey.INPUT_SELECT_TIME),
                     color = colors.TextPrimary,
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = JyotishTypeScale.CardTitle,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 20.dp)
@@ -928,7 +941,7 @@ private fun ChartTimePickerDialog(
                         Text(
                             stringResource(StringKey.BTN_CANCEL),
                             color = colors.TextSecondary,
-                            fontFamily = SpaceGroteskFamily
+                            style = JyotishTypeScale.DataValue
                         )
                     }
                     Spacer(modifier = Modifier.width(8.dp))
@@ -938,23 +951,13 @@ private fun ChartTimePickerDialog(
                         Text(
                             stringResource(StringKey.BTN_OK),
                             color = colors.AccentPrimary,
-                            fontFamily = SpaceGroteskFamily,
-                            fontWeight = FontWeight.Bold
+                            style = JyotishTypeScale.RowTitle
                         )
                     }
                 }
             }
         }
     }
-}
-
-@Composable
-private fun SectionTitle(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.headlineSmall,
-        color = LocalAppThemeColors.current.TextPrimary
-    )
 }
 
 @Composable
@@ -965,18 +968,28 @@ private fun DateTimeChip(
     contentDescription: String? = null
 ) {
     val colors = LocalAppThemeColors.current
+    val interactionSource = remember { MutableInteractionSource() }
+    // A picker is a field that happens to open something, so it takes the field
+    // height — and it deforms on press, which is how everything tappable in
+    // this app says it noticed.
+    val shape = rememberPressShape(
+        interactionSource = interactionSource,
+        rest = JyotishTokens.ElementCornerRadius,
+        pressed = JyotishTokens.NestedCornerRadius
+    )
     Surface(
         onClick = onClick,
         modifier = modifier
-            .height(52.dp)
+            .height(JyotishTokens.FieldHeight)
             .then(
                 if (contentDescription != null) {
                     Modifier.semantics { this.contentDescription = contentDescription }
                 } else Modifier
             ),
-        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
+        shape = shape,
         color = colors.ChipBackground,
-        border = BorderStroke(JyotishTokens.HairlineWidth, colors.BorderColor)
+        border = BorderStroke(JyotishTokens.HairlineWidth, colors.BorderColor),
+        interactionSource = interactionSource
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -985,8 +998,8 @@ private fun DateTimeChip(
             Text(
                 text = text,
                 color = colors.TextPrimary,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Medium
+                style = JyotishTypeScale.DataValue,
+                maxLines = 1
             )
         }
     }
@@ -1000,12 +1013,25 @@ private fun GenderChip(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalAppThemeColors.current
+    // Selected is a pill, unselected is a chip: the shape carries the state, so
+    // the row still reads correctly with colour taken away.
+    val shape = rememberSelectionShape(isSelected)
+    val background by animateColorAsState(
+        targetValue = if (isSelected) colors.AccentPrimary else Color.Transparent,
+        animationSpec = JyotishMotion.colorSpec,
+        label = "gender-bg"
+    )
+    val outline by animateColorAsState(
+        targetValue = if (isSelected) colors.AccentPrimary else colors.BorderColor,
+        animationSpec = JyotishMotion.colorSpec,
+        label = "gender-outline"
+    )
     Surface(
         onClick = onClick,
-        modifier = modifier.height(40.dp),
-        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
-        color = if (isSelected) colors.AccentPrimary else Color.Transparent,
-        border = BorderStroke(JyotishTokens.HairlineWidth, if (isSelected) colors.AccentPrimary else colors.BorderColor)
+        modifier = modifier.height(JyotishTokens.TabHeight + JyotishTokens.SpaceXXS),
+        shape = shape,
+        color = background,
+        border = BorderStroke(JyotishTokens.HairlineWidth, outline)
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -1014,8 +1040,11 @@ private fun GenderChip(
             Text(
                 text = displayCaps(text),
                 color = if (isSelected) colors.ButtonText else colors.TextPrimary,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                style = if (isSelected) {
+                    JyotishTypeScale.ChipLabel.caps().emphasized()
+                } else {
+                    JyotishTypeScale.ChipLabel.caps()
+                },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

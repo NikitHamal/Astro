@@ -18,17 +18,17 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import java.time.LocalDate
 import java.time.Month
 import java.time.format.TextStyle as JavaTextStyle
 import java.util.Locale
 import kotlin.math.abs
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
+import com.jyotish.sakha.ui.theme.JyotishTokens
 
 /**
  * High-fidelity Cosmic Wheel Picker Column
@@ -92,7 +92,7 @@ fun <T> CosmicWheelPickerColumn(
     Box(
         modifier = modifier
             .height(totalHeight)
-            .clip(RoundedCornerShape(12.dp)),
+            .clip(RoundedCornerShape(JyotishTokens.NestedCornerRadius)),
         contentAlignment = Alignment.Center
     ) {
         // Selection slot background highlight
@@ -102,7 +102,7 @@ fun <T> CosmicWheelPickerColumn(
                 .height(itemHeight)
                 .background(
                     color = highlightColor,
-                    shape = RoundedCornerShape(10.dp)
+                    shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
                 )
         )
 
@@ -147,11 +147,18 @@ fun <T> CosmicWheelPickerColumn(
                         },
                     contentAlignment = Alignment.Center
                 ) {
+                    // The selected row used to be set two points larger as
+                    // well as heavier. The cylinder already scales every row by
+                    // its distance from centre, so the size change was applied
+                    // twice and made the type jump as the wheel settled. One
+                    // step, one emphasized cut.
                     Text(
                         text = labelProvider(items[index]),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = if (isSelected) 20.sp else 18.sp,
-                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                        style = if (isSelected) {
+                            JyotishTypeScale.Subheading.emphasized()
+                        } else {
+                            JyotishTypeScale.Subheading
+                        },
                         color = if (isSelected) textColor else textColor.copy(alpha = 0.45f),
                         textAlign = TextAlign.Center
                     )
@@ -454,9 +461,7 @@ fun CosmicTimePicker(
             // Colon separator
             Text(
                 text = ":",
-                fontFamily = SpaceGroteskFamily,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.DisplayTitle,
                 color = textColor.copy(alpha = 0.8f)
             )
 

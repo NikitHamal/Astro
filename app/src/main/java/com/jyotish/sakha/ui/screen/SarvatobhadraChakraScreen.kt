@@ -49,7 +49,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -71,7 +70,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAnalysis
@@ -83,15 +81,14 @@ import com.jyotish.sakha.ephemeris.SarvatobhadraChakraCalculator
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.JyotishEmptyState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.BorderStroke
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.components.common.KitCard
 
 /**
  * Sarvatobhadra Chakra Screen
@@ -235,11 +232,11 @@ private fun SarvatobhadraOverviewSection(analysis: SarvatobhadraChakraCalculator
 
 @Composable
 private fun BirthNakshatraCard(analysis: SarvatobhadraChakraCalculator.SarvatobhadraAnalysis) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.AccentPrimary.copy(alpha = 0.1f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.ThinBorderWidth, AppTheme.AccentPrimary.copy(alpha = 0.2f))
+        background = AppTheme.AccentPrimary.copy(alpha = 0.1f),
+        border = AppTheme.AccentPrimary.copy(alpha = 0.2f),
+        padding = 0.dp
     ) {
         Row(
             modifier = Modifier
@@ -265,20 +262,17 @@ private fun BirthNakshatraCard(analysis: SarvatobhadraChakraCalculator.Sarvatobh
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(StringKeyShadbala.SARVATOBHADRA_BIRTH_NAKSHATRA),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = JyotishTypeScale.ChipLabel,
                     color = AppTheme.TextMuted
                 )
                 Text(
                     text = analysis.birthNakshatra.displayName,
-                    fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
-                    fontWeight = FontWeight.Bold,
+                    style = JyotishTypeScale.SectionTitle,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = "Pada ${analysis.birthPada} \u2022 ${analysis.birthNakshatra.ruler.displayName}",
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextSecondary
                 )
             }
@@ -295,11 +289,9 @@ private fun TransitScoreCard(analysis: SarvatobhadraChakraCalculator.Sarvatobhad
         else -> AppTheme.ErrorColor
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -309,22 +301,20 @@ private fun TransitScoreCard(analysis: SarvatobhadraChakraCalculator.Sarvatobhad
         ) {
             Text(
                 text = stringResource(StringKeyShadbala.SARVATOBHADRA_TRANSIT_SCORE),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "${analysis.overallTransitScore}",
-                fontFamily = SpaceGroteskFamily,
-                fontSize = 32.sp, // S32 fixed
+                style = JyotishTypeScale.PageTitle,
+                // S32 fixed
                 fontWeight = FontWeight.Bold,
                 color = scoreColor
             )
             Text(
                 text = "/100",
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                style = JyotishTypeScale.BodyCompact,
                 color = AppTheme.TextMuted
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -390,15 +380,12 @@ private fun QuickStatCard(
         ) {
             Text(
                 text = value,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.SectionTitle,
                 color = color
             )
             Text(
                 text = title,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                style = JyotishTypeScale.BodyCompact,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
@@ -410,11 +397,9 @@ private fun QuickStatCard(
 
 @Composable
 private fun KeyInsightsCard(analysis: SarvatobhadraChakraCalculator.SarvatobhadraAnalysis) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -429,9 +414,7 @@ private fun KeyInsightsCard(analysis: SarvatobhadraChakraCalculator.Sarvatobhadr
                 )
                 Text(
                     text = stringResource(StringKeyAnalysis.UI_KEY_INSIGHTS),
-                    fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
             }
@@ -444,12 +427,11 @@ private fun KeyInsightsCard(analysis: SarvatobhadraChakraCalculator.Sarvatobhadr
                     Text(
                         text = "\u2022",
                         color = AppTheme.AccentGold,
-                        fontWeight = FontWeight.Bold
+                        style = JyotishTypeScale.RowTitle
                     )
                     Text(
                         text = insight,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -466,11 +448,9 @@ private fun SarvatobhadraChakraGridSection(analysis: SarvatobhadraChakraCalculat
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Surface(
+        KitCard(
             modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-            border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+            padding = 0.dp
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -485,9 +465,7 @@ private fun SarvatobhadraChakraGridSection(analysis: SarvatobhadraChakraCalculat
                     )
                     Text(
                         text = "9×9 Chakra Grid",
-                        fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                 }
@@ -548,9 +526,7 @@ private fun ChakraGridCell(
     ) {
         Text(
             text = cell.displayLabel,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S10,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
+            style = JyotishTypeScale.Meta,
             color = textColor,
             textAlign = TextAlign.Center,
             maxLines = 1
@@ -594,8 +570,7 @@ private fun LegendItem(label: String, color: Color) {
         )
         Text(
             text = label,
-            fontFamily = PoppinsFontFamily,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S10,
+            style = JyotishTypeScale.BodyCompact,
             color = AppTheme.TextMuted
         )
     }
@@ -612,11 +587,9 @@ private fun SarvatobhadraDailySection(analysis: SarvatobhadraChakraCalculator.Sa
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Today's Overview
-        Surface(
+        KitCard(
             modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-            border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+            padding = 0.dp
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -631,9 +604,7 @@ private fun SarvatobhadraDailySection(analysis: SarvatobhadraChakraCalculator.Sa
                     )
                     Text(
                         text = stringResource(StringKeyShadbala.SARVATOBHADRA_TODAY),
-                        fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                 }
@@ -652,8 +623,7 @@ private fun SarvatobhadraDailySection(analysis: SarvatobhadraChakraCalculator.Sa
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = daily.interpretation,
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextSecondary
                 )
             }
@@ -684,15 +654,12 @@ private fun DailyInfoItem(value: String, label: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = value,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-            fontWeight = FontWeight.Bold,
+            style = JyotishTypeScale.RowTitle,
             color = AppTheme.TextPrimary
         )
         Text(
             text = label,
-            fontFamily = PoppinsFontFamily,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+            style = JyotishTypeScale.BodyCompact,
             color = AppTheme.TextMuted
         )
     }
@@ -709,9 +676,7 @@ private fun ActivitiesCard(title: String, activities: List<String>, color: Color
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
                 text = title,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.StatusLabel,
                 color = color
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -726,8 +691,7 @@ private fun ActivitiesCard(title: String, activities: List<String>, color: Color
                     ) {
                         Text(
                             text = activity,
-                            fontFamily = PoppinsFontFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.BodyCompact,
                             color = color,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             maxLines = 1,
@@ -749,15 +713,15 @@ private fun SarvatobhadraVedhaSection(analysis: SarvatobhadraChakraCalculator.Sa
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (analysis.currentTransitVedhas.isEmpty()) {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.SuccessColor.copy(alpha = 0.1f),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius)
+                background = AppTheme.SuccessColor.copy(alpha = 0.1f),
+                border = AppTheme.SuccessColor.copy(alpha = 0.30f),
+                padding = 0.dp
             ) {
                 Text(
                     text = stringResource(StringKeyShadbala.SARVATOBHADRA_NO_VEDHA),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                    style = JyotishTypeScale.Body,
                     color = AppTheme.SuccessColor,
                     modifier = Modifier.padding(16.dp),
                     textAlign = TextAlign.Center
@@ -810,24 +774,21 @@ private fun VedhaCard(vedha: SarvatobhadraChakraCalculator.NakshatraVedha) {
                     ) {
                         Text(
                             text = vedha.transitingPlanet.symbol,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
+                            style = JyotishTypeScale.BodyLarge,
                             color = effectColor
                         )
                     }
                     Column {
                         Text(
                             text = "${vedha.transitingPlanet.displayName} in ${vedha.nakshatra.displayName}",
-                            fontFamily = PoppinsFontFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                            fontWeight = FontWeight.Medium,
+                            style = JyotishTypeScale.DataValue,
                             color = AppTheme.TextPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = "${vedha.vedhaType.displayName} \u2022 ${vedha.effect.displayName}",
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.Meta,
                             color = effectColor,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -851,8 +812,7 @@ private fun VedhaCard(vedha: SarvatobhadraChakraCalculator.NakshatraVedha) {
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = vedha.interpretation,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -872,11 +832,9 @@ private fun SarvatobhadraNameSection(analysis: SarvatobhadraChakraCalculator.Sar
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Surface(
+        KitCard(
             modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-            border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+            padding = 0.dp
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -891,17 +849,14 @@ private fun SarvatobhadraNameSection(analysis: SarvatobhadraChakraCalculator.Sar
                     )
                     Text(
                         text = stringResource(StringKeyShadbala.SARVATOBHADRA_NAME_ANALYSIS),
-                        fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                 }
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = stringResource(StringKeyShadbala.SARVATOBHADRA_FIRST_LETTER),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -936,11 +891,9 @@ private fun SarvatobhadraNameSection(analysis: SarvatobhadraChakraCalculator.Sar
 
         // Name Analysis Result
         nameAnalysis?.let { na ->
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.CardBackground,
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-                border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+                padding = 0.dp
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     if (na.associatedSwara != null) {
@@ -951,15 +904,12 @@ private fun SarvatobhadraNameSection(analysis: SarvatobhadraChakraCalculator.Sar
                             Column {
                                 Text(
                                     text = stringResource(StringKeyShadbala.SARVATOBHADRA_ASSOCIATED_VOWEL),
-                                    fontFamily = SpaceGroteskFamily,
-                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                    style = JyotishTypeScale.Meta,
                                     color = AppTheme.TextMuted
                                 )
                                 Text(
                                     text = "${na.associatedSwara.sanskrit} (${na.associatedSwara.english})",
-                                    fontFamily = CinzelDecorativeFamily,
-                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
-                                    fontWeight = FontWeight.Bold,
+                                    style = JyotishTypeScale.SectionTitle,
                                     color = AppTheme.AccentGold
                                 )
                             }
@@ -967,15 +917,14 @@ private fun SarvatobhadraNameSection(analysis: SarvatobhadraChakraCalculator.Sar
                                 Column(horizontalAlignment = Alignment.End) {
                                     Text(
                                         text = stringResource(StringKeyShadbala.SARVATOBHADRA_PLANETARY_INFLUENCE),
-                                        fontFamily = SpaceGroteskFamily,
-                                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                        style = JyotishTypeScale.Meta,
                                         color = AppTheme.TextMuted
                                     )
                                     Row {
                                         na.planetaryInfluence.forEach { planet ->
                                             Text(
                                                 text = planet.symbol,
-                                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
+                                                style = JyotishTypeScale.BodyLarge,
                                                 color = AppTheme.AccentPrimary
                                             )
                                         }
@@ -987,8 +936,7 @@ private fun SarvatobhadraNameSection(analysis: SarvatobhadraChakraCalculator.Sar
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = na.interpretation,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -1026,9 +974,7 @@ private fun SarvatobhadraEmptyContent(modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = stringResource(StringKeyShadbala.SARVATOBHADRA_UNABLE),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary
             )
         }
@@ -1042,27 +988,22 @@ private fun SarvatobhadraInfoDialog(onDismiss: () -> Unit) {
         title = {
             Text(
                 text = stringResource(StringKeyShadbala.SARVATOBHADRA_INFO_TITLE),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.SectionTitle,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Ellipsis
             )
         },
         text = {
             Column {
                 Text(
                     text = stringResource(StringKeyShadbala.SARVATOBHADRA_INFO_DESC),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                    color = AppTheme.TextSecondary,
-                    lineHeight = 22.sp
+                    style = JyotishTypeScale.Body,
+                    color = AppTheme.TextSecondary
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = stringResource(StringKeyShadbala.SARVATOBHADRA_VEDIC_REF),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted,
                     fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
                 )
@@ -1070,7 +1011,7 @@ private fun SarvatobhadraInfoDialog(onDismiss: () -> Unit) {
         },
         confirmButton = {
             androidx.compose.material3.TextButton(onClick = onDismiss) {
-                Text(stringResource(StringKeyShadbala.COMMON_GOT_IT), color = AppTheme.AccentPrimary, fontFamily = SpaceGroteskFamily)
+                Text(stringResource(StringKeyShadbala.COMMON_GOT_IT), color = AppTheme.AccentPrimary, style = JyotishTypeScale.DataValue)
             }
         },
         containerColor = AppTheme.CardBackground

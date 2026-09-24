@@ -16,9 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
@@ -29,6 +27,7 @@ import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ui.theme.JyotishSakhaTheme
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 class DebugActivity : ComponentActivity() {
 
@@ -83,8 +82,7 @@ fun DebugScreen(
         ) {
             Text(
                 text = stringResource(StringKeyAnalysis.DEBUG_ERROR_OCCURRED),
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.SectionTitle,
                 color = AppTheme.TextPrimary
             )
             if (hasStackTrace) {
@@ -102,8 +100,7 @@ fun DebugScreen(
                     Text(
                         text = stackTrace!!,
                         color = AppTheme.TextSecondary,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.Meta,
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())

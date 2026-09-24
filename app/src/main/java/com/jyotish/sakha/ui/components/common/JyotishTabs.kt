@@ -29,7 +29,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableChipColors
 import androidx.compose.material3.SelectableChipElevation
 import androidx.compose.material3.Surface
@@ -54,6 +53,7 @@ import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.caps
 import com.jyotish.sakha.ui.theme.displayCaps
 
 // ============================================================================
@@ -67,7 +67,34 @@ import com.jyotish.sakha.ui.theme.displayCaps
 //
 // The fixed-width variants share one sliding indicator so the selection reads
 // as a thing that *moved* rather than two things that blinked.
+//
+// Under Material 3 Expressive, selection is carried by *shape* as well as by
+// fill. A selected tab is a full pill; an unselected one is a rounded
+// rectangle, and the corner travels between the two on the same spring as
+// everything else. This matters for the same reason a colour-blind-safe chart
+// does: colour alone was the only signal, and colour alone is the weakest
+// signal a control can have.
 // ============================================================================
+
+/**
+ * The corner radius that means "selected".
+ *
+ * Animated, not switched: the tab you tap visibly rounds out, so the selection
+ * has a direction and the eye follows it to the tab that now owns the state.
+ */
+@Composable
+fun rememberSelectionShape(
+    selected: Boolean,
+    selectedRadius: Dp = JyotishTokens.PillCornerRadius,
+    unselectedRadius: Dp = JyotishTokens.ChipCornerRadius
+): Shape {
+    val radius by animateDpAsState(
+        targetValue = if (selected) selectedRadius else unselectedRadius,
+        animationSpec = JyotishMotion.short(),
+        label = "selection-shape"
+    )
+    return RoundedCornerShape(radius)
+}
 
 /** Tab descriptor. [accentColor] tints the selected fill when a tab owns a hue. */
 data class TabItem(
@@ -161,10 +188,25 @@ private fun JyotishTab(
         label = "tab-fg"
     )
 
+    val shape = rememberSelectionShape(selected)
+
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(JyotishTokens.PillCornerRadius))
+            .clip(shape)
             .background(background)
+            .then(
+                // An unselected tab still has to look like a target. A hairline
+                // gives it an edge without giving it a fill, which would make
+                // the row read as five selected tabs.
+                if (selected) {
+                    Modifier
+                } else {
+                    Modifier.border(
+                        BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor),
+                        shape
+                    )
+                }
+            )
             .pressableCard(onClick = onClick)
             .padding(
                 horizontal = JyotishTokens.SpaceLG,
@@ -185,7 +227,7 @@ private fun JyotishTab(
             // Nepali is never uppercased — Devanagari has no case, and the
             // transform only ever risks mangling a conjunct.
             text = displayCaps(tab.title),
-            style = JyotishTypeScale.Eyebrow,
+            style = JyotishTypeScale.Eyebrow.caps(),
             color = content,
             maxLines = 1,
             softWrap = false
@@ -193,13 +235,13 @@ private fun JyotishTab(
         if (!tab.badge.isNullOrBlank()) {
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(JyotishTokens.ChipCornerRadius))
+                    .clip(RoundedCornerShape(JyotishTokens.PillCornerRadius))
                     .background(content.copy(alpha = 0.16f))
                     .padding(horizontal = 6.dp, vertical = 1.dp)
             ) {
                 Text(
                     text = tab.badge,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = JyotishTypeScale.ChipLabel,
                     color = content,
                     maxLines = 1
                 )
@@ -274,8 +316,12 @@ fun JyotishSegmentedTabs(
         accentColor = accentColor,
         trackColor = AppTheme.ChipBackground,
         trackBorder = null,
-        indicatorShape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
-        trackShape = RoundedCornerShape(JyotishTokens.ElementCornerRadius + 4.dp)
+        // The indicator is a pill inside a slightly-less-round track. Matching
+        // the two makes the indicator look like a hole cut in the track; a
+        // rounder indicator looks like an object sitting in a groove, which is
+        // what a segmented control is meant to be.
+        indicatorShape = RoundedCornerShape(JyotishTokens.PillCornerRadius),
+        trackShape = RoundedCornerShape(JyotishTokens.PillCornerRadius)
     )
 }
 
@@ -355,7 +401,7 @@ private fun SlidingTabs(
                     ) {
                         Text(
                             text = displayCaps(title),
-                            style = JyotishTypeScale.Eyebrow,
+                            style = JyotishTypeScale.Eyebrow.caps(),
                             color = textColor,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -397,7 +443,7 @@ fun JyotishChoicePill(
     enabled: Boolean = true,
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
-    shape: Shape = RoundedCornerShape(JyotishTokens.PillCornerRadius),
+    shape: Shape = rememberSelectionShape(selected),
     colors: SelectableChipColors = FilterChipDefaults.filterChipColors(
         containerColor = Color.Transparent,
         labelColor = AppTheme.TextSecondary,

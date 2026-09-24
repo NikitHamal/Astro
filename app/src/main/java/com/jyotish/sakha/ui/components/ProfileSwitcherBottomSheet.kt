@@ -2,9 +2,8 @@ package com.jyotish.sakha.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -42,18 +41,17 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.ripple
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -71,7 +69,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -79,12 +76,19 @@ import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.data.repository.SavedChart
+import com.jyotish.sakha.ui.components.common.SectionLabel
+import com.jyotish.sakha.ui.components.common.rememberPressShape
+import com.jyotish.sakha.ui.components.common.rememberSelectionShape
+import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import java.time.format.DateTimeFormatter
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
+import com.jyotish.sakha.ui.components.common.badgeShape
 
-private val SpringSpec = spring<Color>(stiffness = Spring.StiffnessMedium)
-private val SpringSpecDp = spring<Dp>(stiffness = Spring.StiffnessMedium)
+private val SpringSpec = JyotishMotion.colorSpec
+private val SpringSpecDp: FiniteAnimationSpec<Dp> = JyotishMotion.indicatorSpec
 
 /**
  * Profile Switcher Bottom Sheet
@@ -125,8 +129,8 @@ fun ProfileSwitcherBottomSheet(
         containerColor = colors.BottomSheetBackground,
         contentColor = colors.TextPrimary,
         shape = RoundedCornerShape(
-            topStart = JyotishTokens.CardCornerRadius,
-            topEnd = JyotishTokens.CardCornerRadius
+            topStart = JyotishTokens.SheetCornerRadius,
+            topEnd = JyotishTokens.SheetCornerRadius
         ),
         dragHandle = { ProfileSwitcherDragHandle() }
     ) {
@@ -136,12 +140,7 @@ fun ProfileSwitcherBottomSheet(
                 .navigationBarsPadding()
                 .padding(bottom = JyotishTokens.SpaceXS)
         ) {
-            ProfileSwitcherHeader()
-
-            HorizontalDivider(
-                color = colors.DividerColor,
-                thickness = JyotishTokens.ThinBorderWidth
-            )
+            ProfileSwitcherHeader(count = uniqueCharts.size)
 
             if (uniqueCharts.isEmpty()) {
                 ProfileSwitcherEmptyState()
@@ -163,11 +162,6 @@ fun ProfileSwitcherBottomSheet(
                     }
                 )
             }
-
-            HorizontalDivider(
-                color = colors.DividerColor,
-                thickness = JyotishTokens.ThinBorderWidth
-            )
 
             AddNewChartButton(
                 onClick = {
@@ -213,7 +207,7 @@ private fun DeleteChartConfirmationDialog(
             Text(
                 text = stringResource(StringKey.PROFILE_DELETE_TITLE),
                 color = colors.TextPrimary,
-                fontWeight = FontWeight.SemiBold
+                style = JyotishTypeScale.RowTitle
             )
         },
         text = {
@@ -227,7 +221,7 @@ private fun DeleteChartConfirmationDialog(
                 Text(
                     text = stringResource(StringKey.BTN_DELETE),
                     color = colors.ErrorColor,
-                    fontWeight = FontWeight.SemiBold
+                    style = JyotishTypeScale.RowTitle
                 )
             }
         },
@@ -246,27 +240,27 @@ private fun DeleteChartConfirmationDialog(
 private fun ProfileSwitcherDragHandle() {
     Box(
         modifier = Modifier
-            .padding(vertical = JyotishTokens.SpaceMD)
-            .width(36.dp)
+            .padding(top = JyotishTokens.SpaceSM, bottom = JyotishTokens.SpaceXS)
+            .width(32.dp)
             .height(4.dp)
-            .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
+            .clip(RoundedCornerShape(JyotishTokens.PillCornerRadius))
             .background(AppTheme.BottomSheetHandle.copy(alpha = 0.4f))
     )
 }
 
 @Composable
-private fun ProfileSwitcherHeader() {
-    Text(
-        text = stringResource(StringKey.PROFILE_SWITCH),
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
-        color = AppTheme.TextPrimary,
+private fun ProfileSwitcherHeader(count: Int) {
+    // The sheet's own title, with the number of profiles beside it rather than
+    // under it — a count is a fact about the list, not a subtitle.
+    SectionLabel(
+        title = stringResource(StringKey.PROFILE_SWITCH),
+        count = if (count > 0) count else null,
         modifier = Modifier.padding(
-            horizontal = JyotishTokens.SectionHorizontalPadding,
-            vertical = JyotishTokens.ScreenPadding
-        ),
-        maxLines = 1,
-        softWrap = false
+            start = JyotishTokens.SectionHorizontalPadding,
+            end = JyotishTokens.SectionHorizontalPadding,
+            top = JyotishTokens.SpaceXS,
+            bottom = JyotishTokens.SpaceSM
+        )
     )
 }
 
@@ -282,31 +276,32 @@ private fun ProfileSwitcherEmptyState() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceSM)
         ) {
+            // The same twelve-sided cookie the full-screen empty states use.
+            // A dead end should look the same wherever the reader hits it.
             Box(
                 modifier = Modifier
                     .size(80.dp)
-                    .clip(CircleShape)
-                    .background(AppTheme.CardBackground),
+                    .clip(MaterialShapes.Cookie12Sided.toShape())
+                    .background(AppTheme.ChipBackground),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.Person,
                     contentDescription = null,
-                    tint = AppTheme.TextMuted.copy(alpha = 0.5f),
-                    modifier = Modifier.size(40.dp)
+                    tint = AppTheme.TextMuted,
+                    modifier = Modifier.size(34.dp)
                 )
             }
 
             Text(
                 text = stringResource(StringKey.PROFILE_NO_SAVED_CHARTS),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextMuted
             )
 
             Text(
                 text = stringResource(StringKey.PROFILE_ADD_FIRST_CHART),
-                style = MaterialTheme.typography.bodyMedium,
+                style = JyotishTypeScale.Body,
                 color = AppTheme.TextSubtle
             )
         }
@@ -325,7 +320,8 @@ private fun ProfileChartsList(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(max = 380.dp),
-        contentPadding = PaddingValues(vertical = JyotishTokens.SpaceXS)
+        contentPadding = PaddingValues(horizontal = JyotishTokens.SpaceSM),
+        verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceXXS)
     ) {
         items(
             items = charts,
@@ -350,6 +346,10 @@ private fun ProfileItem(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
+    // Selection is a container, not a tint on the text. The row grows a wash
+    // behind it and the wash is a rounded rectangle inset from the sheet edge —
+    // the same move the grouped rows make elsewhere, so a chosen profile reads
+    // as an object rather than as a highlighted line of a list.
     val backgroundColor by animateColorAsState(
         targetValue = if (isSelected) {
             AppTheme.AccentPrimary.copy(alpha = 0.08f)
@@ -358,6 +358,11 @@ private fun ProfileItem(
         },
         animationSpec = SpringSpec,
         label = "profile_item_bg"
+    )
+    val containerShape = rememberSelectionShape(
+        selected = isSelected,
+        selectedRadius = JyotishTokens.GroupCornerRadius,
+        unselectedRadius = JyotishTokens.ElementCornerRadius
     )
 
     val birthChartFallback = stringResource(StringKey.PROFILE_BIRTH_CHART)
@@ -375,12 +380,10 @@ private fun ProfileItem(
         if (isSelected) append(", $selectedText")
     }
 
-    // State for showing action menu
-    var showActionMenu by remember { mutableStateOf(false) }
-
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(containerShape)
             .background(backgroundColor)
             .clickable(
                 interactionSource = interactionSource,
@@ -394,20 +397,20 @@ private fun ProfileItem(
                 role = Role.Button
             }
             .padding(
-                start = JyotishTokens.SectionHorizontalPadding,
-                end = JyotishTokens.SpaceXS,
-                top = JyotishTokens.SpaceSM,
-                bottom = JyotishTokens.SpaceSM
+                start = JyotishTokens.SpaceSM,
+                end = JyotishTokens.SpaceXXS,
+                top = JyotishTokens.SpaceXS,
+                bottom = JyotishTokens.SpaceXS
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         ProfileAvatar(
             name = chart.name,
             isSelected = isSelected,
-            size = 48.dp
+            size = 44.dp
         )
 
-        Spacer(modifier = Modifier.width(JyotishTokens.ScreenPadding))
+        Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
 
         Column(
             modifier = Modifier.weight(1f),
@@ -415,8 +418,7 @@ private fun ProfileItem(
         ) {
             Text(
                 text = chart.name,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                style = if (isSelected) JyotishTypeScale.BodyLarge.emphasized() else JyotishTypeScale.BodyLarge,
                 color = if (isSelected) AppTheme.TextPrimary else AppTheme.TextSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -424,7 +426,7 @@ private fun ProfileItem(
 
             Text(
                 text = formattedDetails,
-                style = MaterialTheme.typography.bodySmall,
+                style = JyotishTypeScale.BodyCompact,
                 color = AppTheme.TextMuted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -434,15 +436,15 @@ private fun ProfileItem(
         // Selected checkmark
         AnimatedVisibility(
             visible = isSelected,
-            enter = fadeIn(spring(stiffness = Spring.StiffnessMedium)) +
-                    scaleIn(spring(stiffness = Spring.StiffnessMedium), initialScale = 0.8f),
-            exit = fadeOut(spring(stiffness = Spring.StiffnessMedium)) +
-                    scaleOut(spring(stiffness = Spring.StiffnessMedium), targetScale = 0.8f)
+            enter = fadeIn(JyotishMotion.effects()) +
+                    scaleIn(JyotishMotion.standard(), initialScale = 0.7f),
+            exit = fadeOut(JyotishMotion.fastEffects()) +
+                    scaleOut(JyotishMotion.exit(), targetScale = 0.7f)
         ) {
             Box(
                 modifier = Modifier
                     .size(24.dp)
-                    .clip(CircleShape)
+                    .clip(badgeShape(24.dp))
                     .background(AppTheme.AccentPrimary),
                 contentAlignment = Alignment.Center
             ) {
@@ -535,12 +537,12 @@ fun ProfileAvatar(
             ),
         contentAlignment = Alignment.Center
     ) {
+        // The one place a proportional size is right: the avatar is drawn at
+        // three different diameters and the initials have to track it.
         Text(
             text = initials,
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = textColor,
-            fontSize = (size.value / 2.4f).sp
+            style = JyotishTypeScale.BadgeLabel.copy(fontSize = (size.value / 2.4f).sp),
+            color = textColor
         )
     }
 }
@@ -550,52 +552,59 @@ private fun AddNewChartButton(onClick: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
     val addNewChartDesc = stringResource(StringKey.PROFILE_ADD_NEW_CHART)
 
-    Row(
+    // This used to be a full-bleed row divided off from the list, which made
+    // adding a profile look like one more profile. As an inset pill it reads as
+    // the sheet's action, and it deforms under the finger like every other one.
+    val shape = rememberPressShape(
+        interactionSource = interactionSource,
+        rest = JyotishTokens.PillCornerRadius,
+        pressed = JyotishTokens.ElementCornerRadius
+    )
+
+    Surface(
+        onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(
-                interactionSource = interactionSource,
-                indication = ripple(color = AppTheme.AccentPrimary.copy(alpha = 0.12f)),
-                onClick = onClick,
-                role = Role.Button
-            )
-            .semantics {
-                contentDescription = addNewChartDesc
-            }
             .padding(
-                horizontal = JyotishTokens.SectionHorizontalPadding,
-                vertical = JyotishTokens.ScreenPadding
-            ),
-        verticalAlignment = Alignment.CenterVertically
+                start = JyotishTokens.SectionHorizontalPadding,
+                end = JyotishTokens.SectionHorizontalPadding,
+                top = JyotishTokens.SpaceSM
+            )
+            .semantics { contentDescription = addNewChartDesc },
+        shape = shape,
+        color = AppTheme.AccentPrimary.copy(alpha = 0.08f),
+        interactionSource = interactionSource
     ) {
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .background(AppTheme.AccentPrimary.copy(alpha = 0.08f))
-                .border(
-                    width = JyotishTokens.BorderWidth,
-                    color = AppTheme.AccentPrimary.copy(alpha = 0.4f),
-                    shape = CircleShape
-                ),
-            contentAlignment = Alignment.Center
+        Row(
+            modifier = Modifier.padding(
+                horizontal = JyotishTokens.SpaceSM,
+                vertical = JyotishTokens.SpaceSM
+            ),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = Icons.Default.Add,
-                contentDescription = null,
-                tint = AppTheme.AccentPrimary,
-                modifier = Modifier.size(22.dp)
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(badgeShape(36.dp))
+                    .background(AppTheme.AccentPrimary),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = null,
+                    tint = AppTheme.ButtonText,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
+
+            Text(
+                text = addNewChartDesc,
+                style = JyotishTypeScale.RowTitle,
+                color = AppTheme.TextPrimary
             )
         }
-
-        Spacer(modifier = Modifier.width(JyotishTokens.ScreenPadding))
-
-        Text(
-            text = addNewChartDesc,
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium,
-            color = AppTheme.AccentPrimary
-        )
     }
 }
 
@@ -616,83 +625,89 @@ fun ProfileHeaderRow(
         )
     } ?: stringResource(StringKey.PROFILE_NO_SELECTED_A11Y)
 
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
-            .clickable(
-                interactionSource = interactionSource,
-                indication = ripple(
-                    bounded = true,
-                    color = AppTheme.AccentPrimary.copy(alpha = 0.1f)
-                ),
-                onClick = {
-                    hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onProfileClick()
-                },
-                role = Role.DropdownList
-            )
-            .semantics {
-                contentDescription = accessibilityDesc
-            }
-            .padding(
-                horizontal = JyotishTokens.SpaceSM,
-                vertical = JyotishTokens.SpaceXS
-            ),
-        verticalAlignment = Alignment.CenterVertically
+    // A tonal pill rather than a bare row. The switcher is a control, and in a
+    // bar with no elevation the only way to say so is to give it a container —
+    // it also lets the chevron sit inside something instead of floating beside
+    // a name. Pressed, the pill deforms to a squircle, like every other
+    // affordance in the app.
+    val shape = rememberPressShape(
+        interactionSource = interactionSource,
+        rest = JyotishTokens.PillCornerRadius,
+        pressed = JyotishTokens.ElementCornerRadius
+    )
+
+    Surface(
+        onClick = {
+            hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+            onProfileClick()
+        },
+        modifier = modifier.semantics { contentDescription = accessibilityDesc },
+        shape = shape,
+        color = AppTheme.ChipBackground,
+        interactionSource = interactionSource
     ) {
-        if (currentChart != null) {
-            ProfileAvatar(
-                name = currentChart.name,
-                isSelected = true,
-                size = 32.dp
-            )
+        Row(
+            modifier = Modifier.padding(
+                start = JyotishTokens.SpaceXXS + 2.dp,
+                end = JyotishTokens.SpaceXS,
+                top = JyotishTokens.SpaceXXS + 2.dp,
+                bottom = JyotishTokens.SpaceXXS + 2.dp
+            ),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (currentChart != null) {
+                ProfileAvatar(
+                    name = currentChart.name,
+                    isSelected = true,
+                    size = 28.dp
+                )
 
-            Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
+                Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
 
-            Text(
-                text = currentChart.name,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                color = AppTheme.TextPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 140.dp)
-            )
-        } else {
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(AppTheme.CardBackground)
-                    .border(1.dp, AppTheme.BorderColor, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Person,
-                    contentDescription = null,
-                    tint = AppTheme.TextMuted,
-                    modifier = Modifier.size(18.dp)
+                Text(
+                    text = currentChart.name,
+                    style = JyotishTypeScale.DataValue,
+                    color = AppTheme.TextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.widthIn(max = 116.dp)
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(CircleShape)
+                        .background(AppTheme.CardBackground)
+                        .border(JyotishTokens.HairlineWidth, AppTheme.BorderColor, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = null,
+                        tint = AppTheme.TextMuted,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
+
+                Text(
+                    text = selectProfileText,
+                    style = JyotishTypeScale.DataValue,
+                    color = AppTheme.TextMuted,
+                    maxLines = 1
                 )
             }
 
-            Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
+            Spacer(modifier = Modifier.width(2.dp))
 
-            Text(
-                text = selectProfileText,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                color = AppTheme.TextMuted
+            Icon(
+                imageVector = Icons.Default.KeyboardArrowDown,
+                contentDescription = null,
+                tint = AppTheme.TextMuted,
+                modifier = Modifier.size(18.dp)
             )
         }
-
-        Spacer(modifier = Modifier.width(4.dp))
-
-        Icon(
-            imageVector = Icons.Default.KeyboardArrowDown,
-            contentDescription = null,
-            tint = AppTheme.TextMuted,
-            modifier = Modifier.size(20.dp)
-        )
     }
 }
 
