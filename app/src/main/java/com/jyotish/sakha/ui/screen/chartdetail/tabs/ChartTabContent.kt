@@ -61,7 +61,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
@@ -86,6 +85,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.FitText
+import com.jyotish.sakha.ui.theme.JyotishTokens
 
 private fun chartTabLocale(language: Language): Locale =
     if (language == Language.NEPALI) Locale.forLanguageTag("ne-NP") else Locale.ENGLISH
@@ -427,24 +428,35 @@ private fun MainChartCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
             ChartLegend()
-
-            Text(
-                text = stringResource(StringKeyAnalysis.CHART_TAP_FULLSCREEN),
-                style = JyotishTypeScale.Meta,
-                color = ChartDetailColors.TextMuted,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp)
-            )
         }
     }
 }
 
+/**
+ * Seven marks the chart uses, in a fixed three-column grid.
+ *
+ * They were two `SpaceEvenly` rows of three and four. `SpaceEvenly` gives each
+ * item the width it asks for and spreads the slack between them, so the
+ * four-item row had no slack left and "Mool Tri." broke across two lines while
+ * its neighbours sat on one — the box ended up a different height on its right
+ * than its left. A grid of equal cells cannot do that: every label gets the
+ * same width, and [FitText] takes the one long label down half a point rather
+ * than folding it.
+ */
 @Composable
 private fun ChartLegend() {
+    val entries: List<@Composable () -> Unit> = listOf(
+        { TextLegendItem(symbol = "*", label = stringResource(StringKeyAnalysis.CHART_LEGEND_RETRO), color = ChartDetailColors.AccentGold) },
+        { TextLegendItem(symbol = "^", label = stringResource(StringKeyAnalysis.CHART_LEGEND_COMBUST), color = ChartDetailColors.AccentGold) },
+        { TextLegendItem(symbol = "\u00A4", label = stringResource(StringKeyAnalysis.CHART_LEGEND_VARGOTTAMA), color = ChartDetailColors.AccentGold) },
+        { ArrowLegendItem(isExalted = true, label = stringResource(StringKeyAnalysis.CHART_LEGEND_EXALTED)) },
+        { ArrowLegendItem(isExalted = false, label = stringResource(StringKeyAnalysis.CHART_LEGEND_DEBILITATED)) },
+        { ShapeLegendItem(isOwnSign = true, label = stringResource(StringKeyAnalysis.CHART_LEGEND_OWN_SIGN)) },
+        { ShapeLegendItem(isOwnSign = false, label = stringResource(StringKeyAnalysis.CHART_LEGEND_MOOL_TRI)) }
+    )
+
     KitCard(
         modifier = Modifier.fillMaxWidth(),
         background = ChartDetailColors.ChartBackground,
@@ -452,29 +464,30 @@ private fun ChartLegend() {
         padding = 0.dp
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.padding(
+                horizontal = JyotishTokens.SpaceSM,
+                vertical = JyotishTokens.SpaceXS
+            ),
+            verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceXS)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                TextLegendItem(symbol = "*", label = stringResource(StringKeyAnalysis.CHART_LEGEND_RETRO), color = ChartDetailColors.AccentGold)
-                TextLegendItem(symbol = "^", label = stringResource(StringKeyAnalysis.CHART_LEGEND_COMBUST), color = ChartDetailColors.AccentGold)
-                TextLegendItem(symbol = "\u00A4", label = stringResource(StringKeyAnalysis.CHART_LEGEND_VARGOTTAMA), color = ChartDetailColors.AccentGold)
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                ArrowLegendItem(isExalted = true, label = stringResource(StringKeyAnalysis.CHART_LEGEND_EXALTED))
-                ArrowLegendItem(isExalted = false, label = stringResource(StringKeyAnalysis.CHART_LEGEND_DEBILITATED))
-                ShapeLegendItem(isOwnSign = true, label = stringResource(StringKeyAnalysis.CHART_LEGEND_OWN_SIGN))
-                ShapeLegendItem(isOwnSign = false, label = stringResource(StringKeyAnalysis.CHART_LEGEND_MOOL_TRI))
+            entries.chunked(LegendColumns).forEach { row ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceXS)
+                ) {
+                    row.forEach { entry ->
+                        Box(modifier = Modifier.weight(1f)) { entry() }
+                    }
+                    repeat(LegendColumns - row.size) {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+                }
             }
         }
     }
 }
+
+private const val LegendColumns = 3
 
 @Composable
 private fun TextLegendItem(
@@ -491,10 +504,11 @@ private fun TextLegendItem(
             style = JyotishTypeScale.StatusLabel,
             color = color
         )
-        Text(
+        FitText(
             text = label,
             style = JyotishTypeScale.Meta,
-            color = ChartDetailColors.TextMuted
+            color = ChartDetailColors.TextMuted,
+            maxLines = 1
         )
     }
 }
@@ -685,10 +699,11 @@ private fun ArrowLegendItem(
             }
             drawPath(path = path, color = color)
         }
-        Text(
+        FitText(
             text = label,
             style = JyotishTypeScale.Meta,
-            color = ChartDetailColors.TextMuted
+            color = ChartDetailColors.TextMuted,
+            maxLines = 1
         )
     }
 }
@@ -727,10 +742,11 @@ private fun ShapeLegendItem(
             }
             drawPath(path = path, color = color)
         }
-        Text(
+        FitText(
             text = label,
             style = JyotishTypeScale.Meta,
-            color = ChartDetailColors.TextMuted
+            color = ChartDetailColors.TextMuted,
+            maxLines = 1
         )
     }
 }

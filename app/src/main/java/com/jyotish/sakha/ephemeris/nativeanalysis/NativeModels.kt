@@ -229,13 +229,19 @@ data class RemedyMechanismPlan(
     val recommendations: List<String>
 )
 
+/**
+ * The overview's closing card. It summarises; it does not re-print.
+ *
+ * `recurringObstacles` and `stopRepeating` were dropped: the first was never
+ * read, and the second was the What-not-to-force list concatenated with every
+ * contradiction's growth path — both of which the same screen already prints
+ * in full a card or two above.
+ */
 data class LifeRoadmap(
     val corePattern: String = "",
-    val recurringObstacles: List<String> = emptyList(),
     val growthMechanism: String = "",
     val currentTiming: String = "",
     val leanInto: List<String> = emptyList(),
-    val stopRepeating: List<String> = emptyList(),
     val ripeningNext: List<String> = emptyList()
 )
 

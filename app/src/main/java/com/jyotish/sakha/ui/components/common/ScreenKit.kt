@@ -462,20 +462,27 @@ fun KitBody(
 
 /**
  * Label on the left, value on the right. The label is allowed to wrap onto a
- * second line and the value keeps its intrinsic width, so neither is ever
- * chopped; when both are long the value drops its own ellipsis rather than
- * crushing the label.
+ * second line and the value takes the rest, so neither is ever chopped.
+ *
+ * The value column *fills* its weight. With `fill = false` the value was sized
+ * to its content and then placed at the start of the column, so `TextAlign.End`
+ * had nothing to align against: a short value sat flush left and a long one
+ * that wrapped filled the column and sat flush right. One card was showing
+ * "Seti Zonal Hospital, …" hard right over three lines and "Aries" hard left
+ * three rows below it, both from this composable. The column now has an edge.
  *
  * The value sets in tabular figures — see [JyotishTypeScale.DataValue] — so a
  * column of degrees, percentages and durations lines up on the decimal instead
- * of jittering row to row.
+ * of jittering row to row. Prose values — a birthplace, a note — read better
+ * ranged left; pass [valueAlign] for those, and they still share the column.
  */
 @Composable
 fun KitDataRow(
     label: String,
     value: String,
     modifier: Modifier = Modifier,
-    valueColor: Color = AppTheme.TextPrimary
+    valueColor: Color = AppTheme.TextPrimary,
+    valueAlign: TextAlign = TextAlign.End
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -492,8 +499,8 @@ fun KitDataRow(
             text = value,
             style = JyotishTypeScale.DataValue,
             color = valueColor,
-            modifier = Modifier.weight(1.2f, fill = false),
-            textAlign = TextAlign.End
+            modifier = Modifier.weight(1.4f),
+            textAlign = valueAlign
         )
     }
 }

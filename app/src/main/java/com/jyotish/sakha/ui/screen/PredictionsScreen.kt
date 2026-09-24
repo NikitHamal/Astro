@@ -1318,7 +1318,7 @@ private fun calculatePredictions(context: Context, chart: VedicChart, language: 
             shortTerm = narrative.shortTerm,
             mediumTerm = narrative.mediumTerm,
             longTerm = narrative.longTerm,
-            keyFactors = (listOf(narrative.headline) + narrative.keyFactors).distinct().take(6),
+            keyFactors = narrative.keyFactors,
             advice = narrative.advice
         )
     }

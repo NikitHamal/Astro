@@ -155,6 +155,83 @@ Four items, all applied and verified by `:app:assembleDebug`.
    56→52, tab 40→36, list item min 56→48, meters 8→6 and 6→4. `TouchTarget`
    stays at 48 and the radii are untouched.
 
+## Issue #206, commit 1 — the nine screenshots:
+
+The issue sequences the work explicitly: one commit for the flaws in the
+attached screens, a *second* for the unified dashboard, so the second can be
+reverted on its own. This is the first.
+
+1. **A sentence in a tab pill.** `NityaYogaScreen` used
+   `PANCHANGA_BIRTH_INSIGHT` — the explanatory body paragraph — as a tab
+   caption. New key `UI_TAB_BIRTH_INSIGHT`. A repo-wide scan of
+   `StringKey*` values over 45 characters against tab/label/`SegmentItem`
+   call sites found no other genuine case.
+
+2. **Chips wrapping two per row.** See `design.md` §4: Material reserves a
+   48dp touch target around a 32dp chip. `JyotishChoicePill` opts out and
+   takes `ChipHeight` 36 instead, which is the target rather than a box
+   around it. Muhurta's activity chips also dropped to `Meta` at one line.
+
+3. **A two-line header title.** `DIVISIONAL_CHARTS_TITLE` was "Divisional
+   Charts Analysis" — the screen is already inside an analysis section, so
+   the last word only cost a line.
+
+4. **Settings rows wrapping while their values truncated.** The value had a
+   weight, which split the row down the middle so both halves lost. It is
+   content-sized under a `ValueMaxWidth` cap now and the title is one line.
+   `SettingsOption` gained `shortLabel` for the collapsed row ("Classical",
+   not "Classical only (de…"); the option list keeps the full wording.
+   Export moved into the profile-actions group — it was a section label and
+   a card for a single row.
+
+5. **Two alignment systems in one card.** `KitDataRow`'s value column had
+   `weight(fill = false)`, so it was placed at the start of its slot and
+   `TextAlign.End` did nothing; short values sat left, long wrapped ones
+   right. The column fills now, and Place passes
+   `valueAlign = TextAlign.Start` because a place name is a sentence.
+
+6. **"Shodashvarg / a".** New `FitText` primitive (design.md §7) for
+   single-word labels in fixed cells. Separately, 29 `InsightFeature`
+   entries shared glyphs three and four ways — Birth Chart, Divisional
+   Charts and Shodashvarga were all the same grid icon. Every feature now
+   has its own; verified zero duplicates.
+
+7. **A headline that began mid-sentence and repeated itself.**
+   `OverviewJudgment.lifeTheme` was three or four sentences assembled from
+   the long gloss phrases, and `LifePathCard` renders it as the card title:
+   display type opening with "responsiveness, care, and pattern sensitivity
+   is central." It is a title now — `planetThemeTitle` through
+   `signThemeTitle` — and the evidence node keeps the long form as
+   `themeSummary`. The body below it said the same things again:
+   `overallPath` named the lagna lord's mode and house meaning and then
+   repeated both with the planet attached (the same nine-word house gloss
+   twice in a row), and closed by restating the first karmic pattern, which
+   the Karmic Patterns card prints in full. Three sentences now, one fact
+   each, using new short forms (`planetModeShort`, `houseMeaningShort`,
+   `signStyleShort`). `keyFactors` per life area was six bullets of which
+   four were the paragraphs above them; it is the divisional-chart evidence
+   only.
+
+8. **Ragged stat tiles and a duplicated percentage.** The Yogas stat row is
+   `IntrinsicSize.Min` with three equal-height tiles; the third was "55%
+   Strength" directly above the strength bar and is the challenging-yoga
+   count instead. `YOGA_TOTAL` is "Total", not "Total Yogas".
+
+9. **A legend that folded.** `SpaceEvenly` had no slack left in a four-item
+   row, so "Mool Tri." broke. Fixed three-column grid, labels in `FitText`.
+   The "Tap chart to view fullscreen" hint went with it — there are two
+   fullscreen affordances on the screen already.
+
+**Native Analysis, Nepali in an English app.** `Yoga.sanskritName` is stored
+in Devanagari and `JyotishYogasCard` printed it raw as the row title; the
+Yogas screen goes through `YogaLocalization` for exactly this reason. Name
+and effects both do now. The overview also printed itself three times: the
+roadmap's "Stop repeating" was the What-not-to-force list concatenated with
+every contradiction's growth path, both of which are separate cards on the
+same screen, and "Ripening next" fell back to the Temporal patterns card
+verbatim. `LifeRoadmap` lost `stopRepeating` and the never-read
+`recurringObstacles`; `ripeningNext` has no fallback.
+
 ## State:
 - Done:
   - Cloned `NikitHamal/Astro`; matched NEB's Material 3 Expressive version
@@ -170,9 +247,17 @@ Four items, all applied and verified by `:app:assembleDebug`.
     reworked by hand.
   - `design.md` rewritten for the current tokens, roles and card rule.
   - Correction round above: all ten items, compiling clean.
+  - Crash-and-scale round: marker deletion, the two crashes, the type and
+    icon scale.
+  - Issue #206 commit 1 above: all nine screenshots plus the Predictions and
+    Native Analysis clutter, compiling clean.
 - Now:
-  - Push the crash-and-scale round to `design/expressive-revamp`.
+  - Push issue #206 commit 1 to `design/expressive-revamp`.
 - Next:
+  - Issue #206 commit 2, and it must be its own commit: one place to see the
+    curation results, which are currently scattered across ~29 feature
+    screens with no index. "Without ruining or breaking anything" — add the
+    hub, do not remove the screens.
   - Visual pass on a device for the spacing residue, which is the one thing
     this environment cannot check.
 

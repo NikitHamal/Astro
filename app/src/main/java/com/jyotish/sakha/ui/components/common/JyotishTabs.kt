@@ -24,8 +24,10 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.SelectableChipColors
@@ -34,6 +36,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -525,6 +528,12 @@ fun JyotishFeatureTabs(
 /**
  * Filter chip wrapper. Defaults now resolve to the JyotishSakha palette
  * instead of Material's, so a bare call site looks right without arguments.
+ *
+ * The pill also opts out of Material's 48dp minimum-interactive reservation
+ * and takes [JyotishTokens.ChipHeight] as its own height. The reservation is
+ * invisible padding: a chip drawn 32dp tall still occupies 48, so a wrapped
+ * row of them sits 16dp apart vertically and one fewer fits per line. The
+ * chip is now the target rather than a box around the target.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -558,11 +567,12 @@ fun JyotishChoicePill(
     // the press state mid-gesture and leaks the ripple.
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() }
 ) {
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
     FilterChip(
         selected = selected,
         onClick = onClick,
         label = label,
-        modifier = modifier,
+        modifier = modifier.defaultMinSize(minHeight = JyotishTokens.ChipHeight),
         enabled = enabled,
         leadingIcon = leadingIcon,
         trailingIcon = trailingIcon,
@@ -572,6 +582,7 @@ fun JyotishChoicePill(
         border = border,
         interactionSource = interactionSource
     )
+    }
 }
 
 @Composable

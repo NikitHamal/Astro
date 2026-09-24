@@ -2005,7 +2005,7 @@ enum class StringKeyDosha(override val en: String, override val ne: String) : St
     LAL_KITAB_DEBT_SELF("Swayam Rin (Self)", "स्वयं ऋण (स्वयं)"),
 
     // Divisional Charts Screen specific
-    DIVISIONAL_CHARTS_TITLE("Divisional Charts Analysis", "विभागीय कुण्डली विश्लेषण"),
+    DIVISIONAL_CHARTS_TITLE("Divisional Charts", "विभागीय कुण्डली"),
     DIVISIONAL_CHARTS_SUBTITLE("Detailed Varga Analysis", "विस्तृत वर्ग विश्लेषण"),
     DIVISIONAL_CHARTS_ABOUT("About Divisional Charts", "विभागीय कुण्डलीको बारेमा"),
     DIVISIONAL_CHARTS_ABOUT_DESC("Divisional charts (Vargas) provide deeper insights into specific life areas. D-2 for wealth, D-3 for siblings, D-9 for marriage, D-10 for career, D-12 for parents.", "विभागीय कुण्डलीहरूले विशेष जीवन क्षेत्रहरूमा गहिरो अन्तर्दृष्टि प्रदान गर्दछन्। D-2 धनको लागि, D-3 भाइबहिनीको लागि, D-9 विवाहको लागि, D-10 क्यारियरको लागि, D-12 अभिभावकको लागि।"),

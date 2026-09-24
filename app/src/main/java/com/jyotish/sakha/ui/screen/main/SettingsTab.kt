@@ -132,50 +132,41 @@ fun SettingsTab(
             }
         }
 
+        // Everything that acts on the selected profile, including export,
+        // sits in this one group. Export had a section heading and a card of
+        // its own for a single row — a title, a rule and a container to say
+        // one word — and it is a profile action like the rest of them.
         item(key = "profile-actions") {
             KitGroup {
-                if (currentChart != null && selectedChartId != null) {
+                val hasChart = currentChart != null && selectedChartId != null
+                if (hasChart) {
                     SettingsNavRow(
                         first = true,
                         icon = Icons.Outlined.Edit,
                         title = stringResource(StringKey.SETTINGS_EDIT_PROFILE),
-                        onClick = { onEditProfile(selectedChartId) }
-                    )
-                } else {
-                    SettingsNavRow(
-                        first = true,
-                        icon = Icons.Outlined.PersonAdd,
-                        title = stringResource(StringKey.SETTINGS_MANAGE_PROFILES),
-                        onClick = onManageProfiles
+                        onClick = { onEditProfile(selectedChartId!!) }
                     )
                 }
-
+                SettingsNavRow(
+                    first = !hasChart,
+                    icon = Icons.Outlined.People,
+                    title = stringResource(StringKey.SETTINGS_MANAGE_PROFILES),
+                    onClick = onManageProfiles
+                )
+                if (currentChart != null) {
+                    ExportSetting(onExportChart = onExportChart)
+                }
                 if (selectedSaved != null) {
-                    SettingsNavRow(
-                        icon = Icons.Outlined.People,
-                        title = stringResource(StringKey.SETTINGS_MANAGE_PROFILES),
-                        onClick = onManageProfiles
-                    )
-
                     // Previously unreachable: the confirmation dialog existed
-                    // but had no way to be raised.
+                    // but had no way to be raised. Last in the group, because
+                    // the one row you cannot undo should not sit above the
+                    // ones you reach for daily.
                     SettingsNavRow(
                         icon = Icons.Outlined.Delete,
                         title = stringResource(StringKeyUIExtra.SET_DELETE_PROFILE),
                         tint = AppTheme.ErrorColor,
                         onClick = { pendingDelete = selectedSaved }
                     )
-                }
-            }
-        }
-
-        if (currentChart != null) {
-            item(key = "label-export") {
-                SectionLabel(title = stringResource(StringKey.SETTINGS_EXPORT))
-            }
-            item(key = "export") {
-                KitGroup {
-                    ExportSetting(onExportChart = onExportChart)
                 }
             }
         }
@@ -268,13 +259,15 @@ fun SettingsTab(
 }
 
 private object SettingsTokens {
-    val IconGlyph = 20.dp
+    val IconGlyph = JyotishTokens.IconRow
     val IconGap = JyotishTokens.SpaceMD
     val RowPadding = JyotishTokens.SpaceLG
     val RowPaddingVertical = JyotishTokens.SpaceSM + 2.dp
     val OptionPaddingVertical = JyotishTokens.SpaceXS + 1.dp
-    val Chevron = 20.dp
-    val Check = 18.dp
+    val Chevron = JyotishTokens.IconRow
+    val Check = JyotishTokens.IconCard
+    /** The most a current value may take before the title starts to suffer. */
+    val ValueMaxWidth = 150.dp
     val BottomInset = 100.dp
     const val VersionName = "1.0.0"
 }
@@ -410,12 +403,18 @@ private fun SettingsDisclosureRow(
                 modifier = Modifier.weight(1f),
                 text = title,
                 style = JyotishTypeScale.RowTitle,
-                color = AppTheme.TextPrimary
+                color = AppTheme.TextPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             if (valueLabel != null) {
                 Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
+                // No weight. A weighted value splits the row down the middle
+                // and both halves then lose: the title wraps to two lines *and*
+                // the value still ellipsizes. Unweighted, the value asks for
+                // exactly what it needs and the title keeps the rest.
                 Text(
-                    modifier = Modifier.weight(1f, fill = false),
+                    modifier = Modifier.widthIn(max = SettingsTokens.ValueMaxWidth),
                     text = valueLabel,
                     style = JyotishTypeScale.Meta,
                     color = AppTheme.AccentPrimary,
@@ -457,7 +456,15 @@ private data class SettingsOption<T>(
     val value: T,
     val label: String,
     val detail: String? = null,
-    val icon: ImageVector? = null
+    val icon: ImageVector? = null,
+    /**
+     * What the collapsed row shows. An option list can afford "Classical only
+     * (default)" because it has the full width of the card; the row cannot,
+     * and it was ellipsizing to "Classical only (de…" while pushing "Outer
+     * Planet Policy" onto two lines. Where a short form exists the row uses
+     * it and the list keeps the descriptive one.
+     */
+    val shortLabel: String? = null
 )
 
 /**
@@ -541,7 +548,7 @@ private fun <T> SettingsChoiceRow(
         icon = icon,
         title = title,
         description = description,
-        valueLabel = options.firstOrNull { it.value == selected }?.label,
+        valueLabel = options.firstOrNull { it.value == selected }?.let { it.shortLabel ?: it.label },
         expanded = expanded,
         onToggle = { expanded = !expanded },
         first = first
@@ -617,7 +624,10 @@ private fun CurrentProfileCard(chart: VedicChart) {
         )
         KitDataRow(
             label = stringResource(StringKeyUIExtra.SET_PLACE),
-            value = chart.birthData.location.ifBlank { dash }
+            value = chart.birthData.location.ifBlank { dash },
+            // A place name is a sentence, not a figure. Ranged right it sets
+            // ragged-left over three lines and reads as a mistake.
+            valueAlign = TextAlign.Start
         )
         KitInnerDivider()
         KitDataRow(
@@ -837,16 +847,20 @@ private fun DashaYearBasisSetting() {
     val astroSettings = remember { AstrologySettingsManager.getInstance(context) }
     val currentBasis by astroSettings.dashaYearBasis.collectAsState()
     val offered = listOf(
-        DashaYearBasis.SAVANA_360 to StringKey.SETTINGS_DASHA_YEAR_SAVANA,
-        DashaYearBasis.TROPICAL_365_24219 to StringKey.SETTINGS_DASHA_YEAR_TROPICAL
+        Triple(DashaYearBasis.SAVANA_360, StringKey.SETTINGS_DASHA_YEAR_SAVANA, StringKey.SETTINGS_SHORT_SAVANA),
+        Triple(DashaYearBasis.TROPICAL_365_24219, StringKey.SETTINGS_DASHA_YEAR_TROPICAL, StringKey.SETTINGS_SHORT_TROPICAL)
     )
 
     SettingsChoiceRow(
         icon = Icons.Outlined.Schedule,
         title = stringResource(StringKey.SETTINGS_DASHA_YEAR_BASIS),
         description = stringResource(StringKeyUIExtra.SET_DASHA_YEAR_DESC),
-        options = offered.map { (basis, key) ->
-            SettingsOption(value = basis, label = stringResource(key))
+        options = offered.map { (basis, key, short) ->
+            SettingsOption(
+                value = basis,
+                label = stringResource(key),
+                shortLabel = stringResource(short)
+            )
         },
         selected = currentBasis,
         onSelect = { astroSettings.setDashaYearBasis(it) }
@@ -859,16 +873,20 @@ private fun AshtamangalaModeSetting() {
     val astroSettings = remember { AstrologySettingsManager.getInstance(context) }
     val currentMode by astroSettings.ashtamangalaMode.collectAsState()
     val offered = listOf(
-        AshtamangalaMode.DETERMINISTIC_DAILY to StringKey.SETTINGS_ASHTAMANGALA_DETERMINISTIC,
-        AshtamangalaMode.CLASSIC_RANDOM to StringKey.SETTINGS_ASHTAMANGALA_CLASSIC_RANDOM
+        Triple(AshtamangalaMode.DETERMINISTIC_DAILY, StringKey.SETTINGS_ASHTAMANGALA_DETERMINISTIC, StringKey.SETTINGS_SHORT_DETERMINISTIC),
+        Triple(AshtamangalaMode.CLASSIC_RANDOM, StringKey.SETTINGS_ASHTAMANGALA_CLASSIC_RANDOM, StringKey.SETTINGS_SHORT_CLASSIC_RANDOM)
     )
 
     SettingsChoiceRow(
         icon = Icons.Outlined.Animation,
         title = stringResource(StringKey.SETTINGS_ASHTAMANGALA_MODE),
         description = stringResource(StringKeyUIExtra.SET_ASHTAMANGALA_DESC),
-        options = offered.map { (mode, key) ->
-            SettingsOption(value = mode, label = stringResource(key))
+        options = offered.map { (mode, key, short) ->
+            SettingsOption(
+                value = mode,
+                label = stringResource(key),
+                shortLabel = stringResource(short)
+            )
         },
         selected = currentMode,
         onSelect = { astroSettings.setAshtamangalaMode(it) }
@@ -881,16 +899,20 @@ private fun OuterPlanetModeSetting() {
     val astroSettings = remember { AstrologySettingsManager.getInstance(context) }
     val currentMode by astroSettings.outerPlanetMode.collectAsState()
     val offered = listOf(
-        OuterPlanetMode.CLASSICAL_ONLY to StringKey.SETTINGS_OUTER_PLANET_CLASSICAL,
-        OuterPlanetMode.INCLUDE_IN_EXTENDED to StringKey.SETTINGS_OUTER_PLANET_EXTENDED
+        Triple(OuterPlanetMode.CLASSICAL_ONLY, StringKey.SETTINGS_OUTER_PLANET_CLASSICAL, StringKey.SETTINGS_SHORT_CLASSICAL_ONLY),
+        Triple(OuterPlanetMode.INCLUDE_IN_EXTENDED, StringKey.SETTINGS_OUTER_PLANET_EXTENDED, StringKey.SETTINGS_SHORT_EXTENDED)
     )
 
     SettingsChoiceRow(
         icon = Icons.Outlined.Public,
         title = stringResource(StringKey.SETTINGS_OUTER_PLANET_MODE),
         description = stringResource(StringKeyUIExtra.SET_OUTER_PLANET_DESC),
-        options = offered.map { (mode, key) ->
-            SettingsOption(value = mode, label = stringResource(key))
+        options = offered.map { (mode, key, short) ->
+            SettingsOption(
+                value = mode,
+                label = stringResource(key),
+                shortLabel = stringResource(short)
+            )
         },
         selected = currentMode,
         onSelect = { astroSettings.setOuterPlanetMode(it) }

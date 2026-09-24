@@ -107,7 +107,7 @@ fun NityaYogaScreen(
     var showInfoDialog by remember { mutableStateOf(false) }
 
     val tabs = listOf(
-        stringResource(StringKeyAnalysis.PANCHANGA_BIRTH_INSIGHT),
+        stringResource(StringKeyAnalysis.UI_TAB_BIRTH_INSIGHT),
         stringResource(StringKeyAnalysis.PANCHANGA_FAVORABLE_ACTIVITIES),
         stringResource(StringKeyAnalysis.UI_TIMING_GUIDANCE),
         stringResource(StringKeyAnalysis.ANALYSIS_TAB_YOGAS)

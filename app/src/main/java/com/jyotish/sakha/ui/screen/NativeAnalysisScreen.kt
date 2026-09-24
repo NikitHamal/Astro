@@ -70,6 +70,7 @@ import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.ephemeris.nativeanalysis.*
+import com.jyotish.sakha.ephemeris.yoga.YogaLocalization
 import com.jyotish.sakha.ephemeris.nativeanalysis.NativeAnalysisCalculator
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
@@ -677,11 +678,6 @@ private fun RoadmapCard(roadmap: LifeRoadmap, language: Language) {
             label = if (language == Language.NEPALI) "यसतर्फ झुक्नु" else "Lean into",
             items = roadmap.leanInto,
             tone = AppTheme.SuccessColor
-        )
-        RoadmapList(
-            label = if (language == Language.NEPALI) "दोहोऱ्याउन छोड्नु" else "Stop repeating",
-            items = roadmap.stopRepeating,
-            tone = AppTheme.ErrorColor
         )
         RoadmapList(
             label = if (language == Language.NEPALI) "अर्को पक्दै गरेको" else "Ripening next",
@@ -2034,14 +2030,19 @@ private fun JyotishYogasCard(
             if (index > 0) KitInnerDivider()
             val tone = if (yoga.isAuspicious) AppTheme.SuccessColor else AppTheme.WarningColor
             Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
+                // `sanskritName` is stored in Devanagari, so printing it raw put
+                // Nepali script in front of an English reader. The Yogas screen
+                // goes through YogaLocalization for exactly this reason; the
+                // effects paragraph carries a key too and was being read
+                // straight off the model in English.
                 Text(
-                    text = yoga.sanskritName,
+                    text = YogaLocalization.getLocalizedYogaName(yoga, language),
                     style = JyotishTypeScale.RowTitle,
                     color = tone
                 )
                 // The effects paragraph used to be indented 12dp under a bullet
                 // and set at S12; it is the substance of the card.
-                KitBody(yoga.effects)
+                KitBody(YogaLocalization.getLocalizedYogaEffects(yoga, language))
             }
         }
     }

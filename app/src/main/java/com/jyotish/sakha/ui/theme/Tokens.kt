@@ -98,6 +98,14 @@ object JyotishTokens {
     val FieldHeight = 52.dp
     val TabHeight = 36.dp
     val ListItemMinHeight = 48.dp
+    /**
+     * A chip in a flow of chips. Material reserves a 48dp touch target around
+     * every chip while drawing it at 32dp, so a wrapped row of them carries
+     * 16dp of invisible padding on each side and reads as a loose grid rather
+     * than a cloud of tags. Chips opt out of that reservation and take this
+     * height instead, which is the target itself rather than a box around it.
+     */
+    val ChipHeight = 36.dp
     /** The minimum an adult thumb reliably hits. Nothing tappable is smaller. */
     val TouchTarget = 48.dp
 

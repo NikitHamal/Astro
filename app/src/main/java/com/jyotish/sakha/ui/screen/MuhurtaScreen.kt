@@ -1267,8 +1267,7 @@ private fun ActivitySelectorCard(
             badge = {
                 KitIconBadge(
                     icon = Icons.Outlined.Star,
-                    color = AppTheme.AccentPrimary,
-                    size = 32.dp
+                    color = AppTheme.AccentPrimary
                 )
             }
         )
@@ -1282,14 +1281,15 @@ private fun ActivitySelectorCard(
                     label = {
                         Text(
                             text = activity.getLocalizedName(language),
-                            style = JyotishTypeScale.DataValue
+                            style = JyotishTypeScale.Meta,
+                            maxLines = 1
                         )
                     },
                     leadingIcon = {
                         Icon(
                             imageVector = getActivityIcon(activity),
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(JyotishTokens.IconSmall)
                         )
                     },
                     colors = pillColors,
@@ -1316,8 +1316,7 @@ private fun ActivityInfoCard(selectedActivity: ActivityType) {
             badge = {
                 KitIconBadge(
                     icon = icon,
-                    color = AppTheme.AccentPrimary,
-                    size = 34.dp
+                    color = AppTheme.AccentPrimary
                 )
             }
         )

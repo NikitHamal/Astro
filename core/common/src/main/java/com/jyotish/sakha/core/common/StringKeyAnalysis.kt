@@ -101,6 +101,10 @@ enum class StringKeyAnalysis(override val en: String, override val ne: String) :
 
     // Common UI Labels
     UI_KEY_INSIGHTS("Key Insights", "मुख्य अन्तर्दृष्टि"),
+    // A tab label, not the paragraph. PANCHANGA_BIRTH_INSIGHT is the
+    // explanatory body text and was being used as the tab caption, which put a
+    // full sentence inside a pill.
+    UI_TAB_BIRTH_INSIGHT("Birth Insight", "जन्म अन्तर्दृष्टि"),
     UI_OVERVIEW("Overview", "सिंहावलोकन"),
     UI_DETAILS("Details", "विवरण"),
     UI_ANALYSIS_ERROR("Analysis Error", "विश्लेषण त्रुटि"),

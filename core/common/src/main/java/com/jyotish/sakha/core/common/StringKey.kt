@@ -640,6 +640,15 @@ enum class StringKey(override val en: String, override val ne: String) : StringK
     SETTINGS_OUTER_PLANET_MODE("Outer Planet Policy", "बाह्य ग्रह नीति"),
     SETTINGS_OUTER_PLANET_CLASSICAL("Classical only (default)", "केवल शास्त्रीय (पूर्वनिर्धारित)"),
     SETTINGS_OUTER_PLANET_EXTENDED("Include in extended analysis", "विस्तारित विश्लेषणमा समावेश"),
+    // Short forms for the collapsed settings row. The keys above are the
+    // option list's wording and stay as they are; a row that has to fit a
+    // title and a value on one line cannot carry a parenthetical.
+    SETTINGS_SHORT_SAVANA("Savana", "सावन"),
+    SETTINGS_SHORT_TROPICAL("Tropical", "ट्रपिकल"),
+    SETTINGS_SHORT_DETERMINISTIC("Deterministic", "नियत"),
+    SETTINGS_SHORT_CLASSIC_RANDOM("Classic throw", "परम्परागत फाल"),
+    SETTINGS_SHORT_CLASSICAL_ONLY("Classical", "शास्त्रीय"),
+    SETTINGS_SHORT_EXTENDED("Extended", "विस्तारित"),
 
     // Theme options
     THEME_LIGHT("Light", "उज्यालो"),
@@ -834,7 +843,7 @@ enum class StringKey(override val en: String, override val ne: String) : StringK
     // ============================================
     YOGA_ANALYSIS_SUMMARY("Yoga Analysis Summary", "योग विश्लेषण सारांश"),
     YOGA_OVERALL_STRENGTH("Overall Yoga Strength", "समग्र योग बल"),
-    YOGA_TOTAL("Total Yogas", "कुल योगहरू"),
+    YOGA_TOTAL("Total", "कुल"),
     YOGA_AUSPICIOUS("Auspicious", "शुभ"),
     YOGA_CHALLENGING("Challenging", "चुनौतीपूर्ण"),
     YOGA_ALL("All", "सबै"),

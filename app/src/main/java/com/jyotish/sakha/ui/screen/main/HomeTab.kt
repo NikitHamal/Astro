@@ -56,6 +56,7 @@ import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.components.common.FitText
 import com.jyotish.sakha.ui.components.common.BigThreeLine
 import com.jyotish.sakha.ui.components.common.JyotishOutlinedButton
 import com.jyotish.sakha.ui.components.common.KitBadge
@@ -959,25 +960,30 @@ private fun CompactFeatureCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 60.dp)
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+                .heightIn(min = JyotishTokens.ListItemMinHeight)
+                .padding(horizontal = JyotishTokens.SpaceSM, vertical = JyotishTokens.SpaceXS),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 imageVector = feature.icon,
                 contentDescription = null,
                 tint = colors.TextPrimary,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(JyotishTokens.IconSmall)
             )
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
 
-            // "Ishta & Kashta Phala" needs three lines in Nepali. Let it have
-            // them; the row is intrinsically measured so the tile follows.
-            Text(
+            // FitText, not Text: "Shodashvarga" is one word wider than half a
+            // tile, and Compose's fallback for a word it cannot fit is to break
+            // inside it — the grid was reading "Shodashvarg / a". Shrinking the
+            // label half a point is the cheaper compromise. "Ishta & Kashta
+            // Phala" still gets its two lines in Nepali; the row is
+            // intrinsically measured so the tile follows.
+            FitText(
                 text = feature.getLocalizedTitle(language),
                 style = JyotishTypeScale.DataValue,
-                color = colors.TextPrimary
+                color = colors.TextPrimary,
+                maxLines = 2
             )
         }
     }
@@ -1291,126 +1297,126 @@ enum class InsightFeature(
     SHODASHVARGA(
         titleKey = StringKey.FEATURE_SHODASHVARGA,
         descriptionKey = StringKey.FEATURE_SHODASHVARGA_DESC,
-        icon = Icons.Outlined.GridView,
+        icon = Icons.Outlined.Apps,
         colorToken = FeatureColorToken.AccentGold,
         isImplemented = true
     ),
     YOGINI_DASHA(
         titleKey = StringKey.FEATURE_YOGINI_DASHA,
         descriptionKey = StringKey.FEATURE_YOGINI_DASHA_DESC,
-        icon = Icons.Outlined.Timeline,
+        icon = Icons.Outlined.Waves,
         colorToken = FeatureColorToken.LifeAreaLove,
         isImplemented = true
     ),
     ARGALA(
         titleKey = StringKey.FEATURE_ARGALA,
         descriptionKey = StringKey.FEATURE_ARGALA_DESC,
-        icon = Icons.Outlined.CompareArrows,
+        icon = Icons.Outlined.Lock,
         colorToken = FeatureColorToken.AccentTeal,
         isImplemented = true
     ),
     CHARA_DASHA(
         titleKey = StringKey.FEATURE_CHARA_DASHA,
         descriptionKey = StringKey.FEATURE_CHARA_DASHA_DESC,
-        icon = Icons.Outlined.Sync,
+        icon = Icons.Outlined.Loop,
         colorToken = FeatureColorToken.LifeAreaSpiritual,
         isImplemented = true
     ),
     BHRIGU_BINDU(
         titleKey = StringKey.FEATURE_BHRIGU_BINDU,
         descriptionKey = StringKey.FEATURE_BHRIGU_BINDU_DESC,
-        icon = Icons.Outlined.Stars,
+        icon = Icons.Outlined.MyLocation,
         colorToken = FeatureColorToken.WarningColor,
         isImplemented = true
     ),
     PREDICTIONS(
         titleKey = StringKey.FEATURE_PREDICTIONS,
         descriptionKey = StringKey.FEATURE_PREDICTIONS_DESC,
-        icon = Icons.Outlined.AutoAwesome,
+        icon = Icons.Outlined.TipsAndUpdates,
         colorToken = FeatureColorToken.AccentPrimary,
         isImplemented = true
     ),
     ASHTOTTARI_DASHA(
         titleKey = StringKey.FEATURE_ASHTOTTARI_DASHA,
         descriptionKey = StringKey.FEATURE_ASHTOTTARI_DASHA_DESC,
-        icon = Icons.Outlined.Timeline,
+        icon = Icons.Outlined.Schedule,
         colorToken = FeatureColorToken.AccentGold,
         isImplemented = true
     ),
     SUDARSHANA_CHAKRA(
         titleKey = StringKey.FEATURE_SUDARSHANA_CHAKRA,
         descriptionKey = StringKey.FEATURE_SUDARSHANA_CHAKRA_DESC,
-        icon = Icons.Outlined.Sync,
+        icon = Icons.Outlined.Adjust,
         colorToken = FeatureColorToken.LifeAreaSpiritual,
         isImplemented = true
     ),
     MRITYU_BHAGA(
         titleKey = StringKey.FEATURE_MRITYU_BHAGA,
         descriptionKey = StringKey.FEATURE_MRITYU_BHAGA_DESC,
-        icon = Icons.Outlined.BarChart,
+        icon = Icons.Outlined.ReportProblem,
         colorToken = FeatureColorToken.WarningColor,
         isImplemented = true
     ),
     LAL_KITAB(
         titleKey = StringKey.FEATURE_LAL_KITAB,
         descriptionKey = StringKey.FEATURE_LAL_KITAB_DESC,
-        icon = Icons.Outlined.Spa,
+        icon = Icons.Outlined.MenuBook,
         colorToken = FeatureColorToken.LifeAreaHealth,
         isImplemented = true
     ),
     DIVISIONAL_CHARTS(
         titleKey = StringKey.FEATURE_DIVISIONAL_CHARTS,
         descriptionKey = StringKey.FEATURE_DIVISIONAL_CHARTS_DESC,
-        icon = Icons.Outlined.GridView,
+        icon = Icons.Outlined.Dashboard,
         colorToken = FeatureColorToken.AccentTeal,
         isImplemented = true
     ),
     UPACHAYA_TRANSIT(
         titleKey = StringKey.FEATURE_UPACHAYA_TRANSIT,
         descriptionKey = StringKey.FEATURE_UPACHAYA_TRANSIT_DESC,
-        icon = Icons.Outlined.Stars,
+        icon = Icons.Outlined.TrendingUp,
         colorToken = FeatureColorToken.SuccessColor,
         isImplemented = true
     ),
     KALACHAKRA_DASHA(
         titleKey = StringKey.FEATURE_KALACHAKRA_DASHA,
         descriptionKey = StringKey.FEATURE_KALACHAKRA_DASHA_DESC,
-        icon = Icons.Outlined.HealthAndSafety,
+        icon = Icons.Outlined.Explore,
         colorToken = FeatureColorToken.LifeAreaSpiritual,
         isImplemented = true
     ),
     NARAYANA_DASHA(
         titleKey = StringKey.FEATURE_NARAYANA_DASHA,
         descriptionKey = StringKey.FEATURE_NARAYANA_DASHA_DESC,
-        icon = Icons.Outlined.Timeline,
+        icon = Icons.Outlined.Route,
         colorToken = FeatureColorToken.AccentGold,
         isImplemented = true
     ),
     TARABALA(
         titleKey = StringKey.FEATURE_TARABALA,
         descriptionKey = StringKey.FEATURE_TARABALA_DESC,
-        icon = Icons.Outlined.Stars,
+        icon = Icons.Outlined.AutoGraph,
         colorToken = FeatureColorToken.PlanetMoon,
         isImplemented = true
     ),
     ARUDHA_PADA(
         titleKey = StringKey.FEATURE_ARUDHA_PADA,
         descriptionKey = StringKey.FEATURE_ARUDHA_PADA_DESC,
-        icon = Icons.Outlined.Spa,
+        icon = Icons.Outlined.Theaters,
         colorToken = FeatureColorToken.LifeAreaSpiritual,
         isImplemented = true
     ),
     GRAHA_YUDDHA(
         titleKey = StringKey.FEATURE_GRAHA_YUDDHA,
         descriptionKey = StringKey.FEATURE_GRAHA_YUDDHA_DESC,
-        icon = Icons.Outlined.CompareArrows,
+        icon = Icons.Outlined.FlashOn,
         colorToken = FeatureColorToken.WarningColor,
         isImplemented = true
     ),
     DASHA_SANDHI(
         titleKey = StringKey.FEATURE_DASHA_SANDHI,
         descriptionKey = StringKey.FEATURE_DASHA_SANDHI_DESC,
-        icon = Icons.Outlined.Timeline,
+        icon = Icons.Outlined.CallSplit,
         colorToken = FeatureColorToken.LifeAreaSpiritual,
         isImplemented = true
     ),
@@ -1431,14 +1437,14 @@ enum class InsightFeature(
     PANCH_MAHAPURUSHA(
         titleKey = StringKey.FEATURE_PANCH_MAHAPURUSHA,
         descriptionKey = StringKey.FEATURE_PANCH_MAHAPURUSHA_DESC,
-        icon = Icons.Outlined.Stars,
+        icon = Icons.Outlined.NightsStay,
         colorToken = FeatureColorToken.AccentGold,
         isImplemented = true
     ),
     NITYA_YOGA(
         titleKey = StringKey.FEATURE_NITYA_YOGA,
         descriptionKey = StringKey.FEATURE_NITYA_YOGA_DESC,
-        icon = Icons.Outlined.CalendarMonth,
+        icon = Icons.Outlined.Link,
         colorToken = FeatureColorToken.AccentTeal,
         isImplemented = true
     ),
@@ -1452,21 +1458,21 @@ enum class InsightFeature(
     MARAKA(
         titleKey = StringKey.FEATURE_MARAKA,
         descriptionKey = StringKey.FEATURE_MARAKA_DESC,
-        icon = Icons.Outlined.Warning,
+        icon = Icons.Outlined.Dangerous,
         colorToken = FeatureColorToken.ErrorColor,
         isImplemented = true
     ),
     BADHAKA(
         titleKey = StringKey.FEATURE_BADHAKA,
         descriptionKey = StringKey.FEATURE_BADHAKA_DESC,
-        icon = Icons.Outlined.Block,
+        icon = Icons.Outlined.DoNotDisturbOn,
         colorToken = FeatureColorToken.WarningColor,
         isImplemented = true
     ),
     VIPAREETA_RAJA_YOGA(
         titleKey = StringKey.FEATURE_VIPAREETA_RAJA_YOGA,
         descriptionKey = StringKey.FEATURE_VIPAREETA_RAJA_YOGA_DESC,
-        icon = Icons.Outlined.Stars,
+        icon = Icons.Outlined.Bolt,
         colorToken = FeatureColorToken.LifeAreaSpiritual,
         isImplemented = true
     ),
@@ -1480,21 +1486,21 @@ enum class InsightFeature(
     SHOOLA_DASHA(
         titleKey = StringKey.FEATURE_SHOOLA_DASHA,
         descriptionKey = StringKey.FEATURE_SHOOLA_DASHA_DESC,
-        icon = Icons.Outlined.HealthAndSafety,
+        icon = Icons.Outlined.Warning,
         colorToken = FeatureColorToken.WarningColor,
         isImplemented = true
     ),
     ASHTAVARGA_TRANSIT(
         titleKey = StringKey.FEATURE_ASHTAVARGA_TRANSIT,
         descriptionKey = StringKey.FEATURE_ASHTAVARGA_TRANSIT_DESC,
-        icon = Icons.Outlined.BarChart,
+        icon = Icons.Outlined.StackedLineChart,
         colorToken = FeatureColorToken.AccentTeal,
         isImplemented = true
     ),
     KAKSHYA_TRANSIT(
         titleKey = StringKey.FEATURE_KAKSHYA_TRANSIT,
         descriptionKey = StringKey.FEATURE_KAKSHYA_TRANSIT_DESC,
-        icon = Icons.Outlined.Speed,
+        icon = Icons.Outlined.Layers,
         colorToken = FeatureColorToken.AccentPrimary,
         isImplemented = true
     ),
@@ -1550,14 +1556,14 @@ enum class InsightFeature(
     JAIMINI_KARAKA(
         titleKey = StringKey.FEATURE_JAIMINI_KARAKA,
         descriptionKey = StringKey.FEATURE_JAIMINI_KARAKA_DESC,
-        icon = Icons.Outlined.Stars,
+        icon = Icons.Outlined.Groups,
         colorToken = FeatureColorToken.LifeAreaSpiritual,
         isImplemented = true
     ),
     DRIG_DASHA(
         titleKey = StringKey.FEATURE_DRIG_DASHA,
         descriptionKey = StringKey.FEATURE_DRIG_DASHA_DESC,
-        icon = Icons.Outlined.HealthAndSafety,
+        icon = Icons.Outlined.RemoveRedEye,
         colorToken = FeatureColorToken.WarningColor,
         isImplemented = true
     ),
@@ -1571,7 +1577,7 @@ enum class InsightFeature(
     AI_CHAT(
         titleKey = StringKey.FEATURE_AI_CHAT,
         descriptionKey = StringKey.FEATURE_AI_CHAT_DESC,
-        icon = Icons.Outlined.AutoAwesome,
+        icon = Icons.Outlined.Forum,
         colorToken = FeatureColorToken.AccentGold,
         isImplemented = true
     );

@@ -67,10 +67,7 @@ object NativeAnalysisCalculator {
             marriage = marriage,
             wealth = wealth,
             spiritual = spiritual,
-            temporalPatterns = temporalPatterns,
-            contradictions = contradictions,
-            inferenceReport = inferenceReport,
-            whatNotToForceNow = whatNotToForceNow
+            inferenceReport = inferenceReport
         )
 
         val keyStrengths = identifyKeyStrengths(chart, character, career, wealth, spiritual)
@@ -811,15 +808,11 @@ object NativeAnalysisCalculator {
         marriage: MarriageAnalysis,
         wealth: WealthAnalysis,
         spiritual: SpiritualAnalysis,
-        temporalPatterns: List<TemporalPattern>,
-        contradictions: List<ContradictionInsight>,
-        inferenceReport: CanonicalInferenceReport?,
-        whatNotToForceNow: List<String>
+        inferenceReport: CanonicalInferenceReport?
     ): LifeRoadmap {
         return LifeRoadmap(
             corePattern = inferenceReport?.judgments?.overview?.lifeTheme
                 ?: "The core pattern is ${styleProfile.toneLabel.lowercase(Locale.US)} growth through ${character.temperamentProfile.integratedExpression.lowercase(Locale.US)}.",
-            recurringObstacles = contradictions.map { it.tension }.take(4),
             growthMechanism = character.temperamentProfile.integratedExpression,
             currentTiming = inferenceReport?.judgments?.currentPeriod?.summary
                 ?: "Current timing depends on whether the active dasha is energizing promise or exposing backlog.",
@@ -828,9 +821,11 @@ object NativeAnalysisCalculator {
                 marriage.subdomains.firstOrNull { it.nameEn == "Emotional safety" }?.takeIf { it.score >= 55 }?.let { "Lean into steadier emotional safety instead of just intensity." },
                 wealth.subdomains.firstOrNull()?.let { "Lean into durable value through ${it.nameEn.lowercase(Locale.US)}." }
             ).take(4),
-            stopRepeating = (whatNotToForceNow + contradictions.map { it.growthPath }).distinct().take(4),
-            ripeningNext = (inferenceReport?.judgments?.timing?.favorableWindows?.take(3)?.map { it.summary }
-                ?: temporalPatterns.take(3).map { it.summary })
+            // No fallback to the temporal patterns: when there is no inference
+            // report this list used to echo the Temporal patterns card above it
+            // sentence for sentence. An empty list hides the row instead.
+            ripeningNext = inferenceReport?.judgments?.timing?.favorableWindows?.take(3)?.map { it.summary }
+                ?: emptyList()
         )
     }
 

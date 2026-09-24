@@ -20,9 +20,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -64,6 +66,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import com.jyotish.sakha.ui.components.common.FitText
 import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -297,32 +300,41 @@ private fun YogasSummaryCard(
                 }
             }
 
-            // Stats Row
+            // Three counts, equal height. The tiles used to size themselves
+            // independently, so "Total Yogas" wrapping to a second line left
+            // its neighbours short and the row ended ragged along the bottom.
+            // IntrinsicSize.Min measures the tallest and the others follow.
+            //
+            // The third tile used to repeat the strength percentage that the
+            // bar directly below already states. It counts the challenging
+            // yogas instead, which is the one number the card was missing.
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceXS)
             ) {
                 YogaStatItem(
                     value = analysis.allYogas.size.toString(),
                     label = stringResource(StringKey.YOGA_TOTAL),
                     color = AppTheme.AccentPrimary,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).fillMaxHeight()
                 )
                 YogaStatItem(
                     value = analysis.allYogas.count { it.isAuspicious }.toString(),
                     label = stringResource(StringKey.YOGA_AUSPICIOUS),
                     color = AppTheme.SuccessColor,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).fillMaxHeight()
                 )
                 YogaStatItem(
-                    value = "${analysis.overallYogaStrength.toInt()}%",
-                    label = stringResource(StringKey.YOGA_STRENGTH),
-                    color = AppTheme.AccentGold,
-                    modifier = Modifier.weight(1f)
+                    value = analysis.allYogas.count { !it.isAuspicious }.toString(),
+                    label = stringResource(StringKey.YOGA_CHALLENGING),
+                    color = AppTheme.WarningColor,
+                    modifier = Modifier.weight(1f).fillMaxHeight()
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceMD))
 
             // Overall strength bar
             KitCard(
@@ -403,12 +415,13 @@ private fun YogaStatItem(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius),
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
         color = color.copy(alpha = 0.1f)
     ) {
         Column(
-            modifier = Modifier.padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier = Modifier.padding(JyotishTokens.SpaceSM),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
             Text(
                 text = value,
@@ -416,10 +429,12 @@ private fun YogaStatItem(
                 color = color
             )
             Spacer(modifier = Modifier.height(2.dp))
-            Text(
+            FitText(
                 text = label,
                 style = JyotishTypeScale.Meta,
-                color = AppTheme.TextMuted
+                color = AppTheme.TextMuted,
+                maxLines = 1,
+                textAlign = TextAlign.Center
             )
         }
     }

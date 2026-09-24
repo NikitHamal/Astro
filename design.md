@@ -194,10 +194,18 @@ A bar, a track, a progress meter and a drag handle are capsules —
 capsule drawn the long way round and drifts as soon as the height changes.
 
 **Controls.** Primary button 52 · button 44 · field 52 · tab 36 ·
-list item min 48 · touch target 48. The heights sit a step under M3
-Expressive's, which are drawn for a 16sp button face; under a 14sp one they
-read as slabs. `TouchTarget` does not move — a control may be shorter than
-48dp but its slop never is.
+chip 36 · list item min 48 · touch target 48. The heights sit a step under
+M3 Expressive's, which are drawn for a 16sp button face; under a 14sp one
+they read as slabs. `TouchTarget` does not move — a control may be shorter
+than 48dp but its slop never is.
+
+`ChipHeight` is the one control that *is* its own touch target. Material
+draws a chip at 32dp and then reserves 48dp around it through
+`minimumInteractiveComponentSize()`, so a wrapped row of chips carries 16dp
+of invisible padding on every side: the cloud of tags reads as a loose grid
+with holes in it, and it wraps two-per-row where four would fit.
+`JyotishChoicePill` opts out with `LocalMinimumInteractiveComponentSize
+provides Dp.Unspecified` and takes 36dp of real height instead.
 
 **Icons.** Five sizes and no sixth: `IconTiny` 12 · `IconSmall` 14 ·
 `IconRow` 16 · `IconCard` 18 · `IconHero` 22. An inline glyph is set one
@@ -273,11 +281,19 @@ Screens compose these; they do not re-lay them out.
 **`JyotishPrimitives.kt`** — `JyotishPageHeader` (every screen: circular
 back affordance, eyebrow *above* the title so a long Nepali section name
 lengthens the column instead of stealing title width, closing hairline),
-`JyotishHairline`, `JyotishIconAction`, `JyotishCard`,
+`FitText`, `JyotishHairline`, `JyotishIconAction`, `JyotishCard`,
 `JyotishSectionHeading`, `JyotishStatusPill`, `JyotishStrengthIndicator`,
 `JyotishMeter`, `JyotishGlyphBadge`, `JyotishButton`,
 `JyotishOutlinedButton`, `JyotishTextField`, `JyotishEmptyState`,
 timeline and ephemeris rows.
+
+**A label in a fixed cell shrinks; it does not break.** When a single word
+is wider than the line it is given, Compose's fallback is to break *inside*
+the word — a feature tile was reading "Shodashvarg / a". `FitText` wraps
+`TextAutoSize.StepBased`, stepping the size down in half-points until the
+label fits and ellipsizing only below `minFontSize`. Use it for the
+single-word Sanskrit labels that fill this app's tiles, chips and legends;
+use plain `Text` for prose, which has spaces to break at.
 
 **`JyotishTabs.kt`** — `JyotishTabRow` (scrolling ink-fill pills that
 centre the selection), `JyotishChipTabs`, `JyotishSegmentedTabs` and
@@ -324,6 +340,14 @@ call sites across the analysis screens, each one a chance for a radius or a
 border weight to drift, and none of the hand-built ones morphed on press.
 Ten of them rolled their own `clip().clickable(ripple)` instead, two
 clipping to a *smaller* radius than the border they washed over.
+
+`KitDataRow` is label-left, value-right, and its value column *fills* its
+weight. With `fill = false` the value was sized to its content and then
+placed at the start of the column, so `TextAlign.End` had nothing to align
+against: a short value sat flush left and a long wrapped one sat flush
+right, in the same card. Pass `valueAlign = TextAlign.Start` when the value
+is a sentence — a place name is not a figure and should not be ranged
+right over three ragged lines.
 
 Pass a `background`/`border` pair for a tonal card; pass `padding = 0.dp`
 when the body already sets its own insets. `KitGroup` is the same chrome at

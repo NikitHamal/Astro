@@ -19,30 +19,35 @@ internal object AstrologicalNarrativeRenderer {
         val lagnaLord = VedicAstrologyUtils.getHouseLord(context.chart, 1)
         val lagnaLordPos = context.positionsByPlanet[lagnaLord]
 
+        val lagnaHouse = lagnaLordPos?.house ?: 1
+
+        // One fact per sentence, each fact said once. The first two sentences
+        // used to name the lagna lord's mode and its house meaning and then
+        // repeat both — the same nine-word house gloss twice in a row — and a
+        // fourth sentence restated the first karmic pattern, which the Karmic
+        // Patterns card immediately below prints in full. The ascendant
+        // sentence moved here from the card's headline, which is a title now.
         val overallPath = buildString {
-            append("The chart's core direction is carried by ${planetModePhrase(lagnaLord)} through ${houseMeaning(lagnaLordPos?.house ?: 1).lowercase()}. ")
-            append("${lagnaLord.getLocalizedName(context.language)} as lagna lord sits in ${lagnaLordPos?.sign?.getLocalizedName(context.language) ?: ascendant.getLocalizedName(context.language)} in house ${lagnaLordPos?.house ?: 1}, so self-development matures through ${houseMeaning(lagnaLordPos?.house ?: 1).lowercase()} rather than through detached talent alone. ")
+            append("${lagnaLord.getLocalizedName(context.language)} as lagna lord sits in ${lagnaLordPos?.sign?.getLocalizedName(context.language) ?: ascendant.getLocalizedName(context.language)} house $lagnaHouse, so the chart's direction is ${planetModeShort(lagnaLord)} worked out through ${houseMeaningShort(lagnaHouse)}. ")
+            append("${ascendant.getLocalizedName(context.language)} rising channels that through ${signStyleShort(ascendant)}. ")
             moon?.let {
-                append("The Moon in ${it.sign.getLocalizedName(context.language)} adds ${signStylePhrase(it.sign)} to emotional processing and decision-making. ")
-            }
-            if (karmicPatterns.isNotEmpty()) {
-                append("Repeated chart signatures also show ${karmicPatterns.first().summary.lowercase()}. ")
+                append("The Moon in ${it.sign.getLocalizedName(context.language)} adds ${signStyleShort(it.sign)} to how decisions are reached. ")
             }
         }.trim()
 
         val keyStrengths = overview.dominantPlanets.map { planet ->
-            "${planet.getLocalizedName(context.language)} contributes ${planetModePhrase(planet).lowercase()} when consciously aligned."
+            "${planet.getLocalizedName(context.language)} contributes ${planetModeShort(planet)} when consciously aligned."
         }.distinct()
 
         val spiritualPath = buildString {
             val ninthLord = VedicAstrologyUtils.getHouseLord(context.chart, 9)
             val ninthPos = context.positionsByPlanet[ninthLord]
-            append("Spiritual growth matures through ${planetModePhrase(ninthLord).lowercase()} and the lessons of ${houseMeaning(ninthPos?.house ?: 9).lowercase()}. ")
+            append("Spiritual growth matures through ${planetModeShort(ninthLord)} and the lessons of ${houseMeaningShort(ninthPos?.house ?: 9)}. ")
             context.vargas[DivisionalChartType.D20_VIMSAMSA]?.let { d20 ->
                 val d20NinthLord = divisionalHouseLord(d20.ascendantSign, 9)
                 val d20Pos = d20.planetPositions.find { it.planet == d20NinthLord }
                 if (d20Pos != null) {
-                    append("D20 reinforces this through ${d20NinthLord.getLocalizedName(context.language)} in house ${d20Pos.house}, showing practice deepens through ${houseMeaning(d20Pos.house).lowercase()}.")
+                    append("D20 reinforces this through ${d20NinthLord.getLocalizedName(context.language)} in house ${d20Pos.house}, showing practice deepens through ${houseMeaningShort(d20Pos.house)}.")
                 }
             }
         }
@@ -157,12 +162,16 @@ internal object AstrologicalNarrativeRenderer {
             }
         }.trim()
 
-        val keyFactors = buildList {
-            strongestAgenda?.let { add(it.summary) }
-            hardestAgenda?.takeIf { it.resistanceScore > 0.5 }?.let { add(it.summary) }
-            judgment.vargaAssessments.sortedByDescending { abs(it.score) }.take(3).forEach { add(it.summary) }
-            addAll(judgment.houseLordAgendas.sortedByDescending { abs(it.supportScore - it.resistanceScore) }.take(3).map { it.summary })
-        }.distinct().take(6)
+        // Six bullets, of which four restated the paragraphs directly above
+        // them: the strongest and hardest lord agendas are what short-term and
+        // medium-term narrate, and the remaining agendas are the same sentence
+        // pattern again. The divisional-chart readings are the one piece of
+        // evidence the prose does not carry, so they are what stays.
+        val keyFactors = judgment.vargaAssessments
+            .sortedByDescending { abs(it.score) }
+            .take(3)
+            .map { it.summary }
+            .distinct()
 
         return AreaNarrative(
             area = judgment.area,
@@ -239,6 +248,57 @@ internal object AstrologicalNarrativeRenderer {
         Planet.RAHU -> "amplification, foreignness, innovation, and appetite"
         Planet.KETU -> "detachment, compression, interiorization, and severance"
         else -> planet.name.lowercase()
+    }
+
+    /**
+     * Two or three words where [planetModePhrase] gives four nouns. A sentence
+     * that already names the planet, its sign and its house cannot also carry
+     * a glossary entry without turning into a list.
+     */
+    private fun planetModeShort(planet: Planet): String = when (planet) {
+        Planet.SUN -> "authority and purpose"
+        Planet.MOON -> "care and responsiveness"
+        Planet.MARS -> "decisive action"
+        Planet.MERCURY -> "analysis and communication"
+        Planet.JUPITER -> "meaning and guidance"
+        Planet.VENUS -> "harmony and value"
+        Planet.SATURN -> "discipline and structure"
+        Planet.RAHU -> "amplification and appetite"
+        Planet.KETU -> "detachment and release"
+        else -> planet.name.lowercase()
+    }
+
+    /** The in-sentence form of [houseMeaning]: the two significations that matter. */
+    private fun houseMeaningShort(house: Int): String = when (house) {
+        1 -> "identity and self-direction"
+        2 -> "resources and family continuity"
+        3 -> "effort and repeated skill"
+        4 -> "home and inner settlement"
+        5 -> "intelligence and creativity"
+        6 -> "service and repair work"
+        7 -> "partnership and exchange"
+        8 -> "hidden process and transformation"
+        9 -> "dharma, mentors, and long-range meaning"
+        10 -> "profession and public karma"
+        11 -> "gains and networks"
+        12 -> "release and retreat"
+        else -> "life themes"
+    }
+
+    /** The in-sentence form of [signStylePhrase]. */
+    private fun signStyleShort(sign: ZodiacSign): String = when (sign) {
+        ZodiacSign.ARIES -> "initiative and directness"
+        ZodiacSign.TAURUS -> "stability and consolidation"
+        ZodiacSign.GEMINI -> "curiosity and agile pattern linking"
+        ZodiacSign.CANCER -> "protection and memory"
+        ZodiacSign.LEO -> "self-expression and dignity"
+        ZodiacSign.VIRGO -> "refinement and discernment"
+        ZodiacSign.LIBRA -> "negotiation and calibration"
+        ZodiacSign.SCORPIO -> "depth and endurance"
+        ZodiacSign.SAGITTARIUS -> "meaning-seeking and movement"
+        ZodiacSign.CAPRICORN -> "strategy and long-range construction"
+        ZodiacSign.AQUARIUS -> "systems-thinking and collectives"
+        ZodiacSign.PISCES -> "sensitivity and surrender"
     }
 
     private fun planetShadowPhrase(planet: Planet): String = when (planet) {

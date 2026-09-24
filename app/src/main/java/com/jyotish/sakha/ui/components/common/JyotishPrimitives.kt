@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -48,12 +49,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishMotion
+import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.theme.caps
@@ -194,6 +199,43 @@ fun JyotishPageHeader(
             modifier = Modifier.padding(horizontal = JyotishTokens.ScreenPadding)
         )
     }
+}
+
+/**
+ * A label that shrinks rather than breaks.
+ *
+ * Compose falls back to breaking *inside* a word when the word alone is wider
+ * than the line, which is how a tile ended up reading "Shodashvarg / a". A
+ * proper noun split across two lines is worse than a proper noun set a point
+ * smaller, and the app is full of single-word Sanskrit labels in fixed-width
+ * tiles and chips. This steps the size down until the label fits and stops at
+ * [minFontSize]; below that it ellipsizes, which at least breaks at a
+ * character boundary the reader can see.
+ */
+@Composable
+fun FitText(
+    text: String,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+    color: Color = AppTheme.TextPrimary,
+    maxLines: Int = 2,
+    textAlign: TextAlign? = null,
+    minFontSize: TextUnit = JyotishFontSizes.S10
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        style = style,
+        color = color,
+        maxLines = maxLines,
+        textAlign = textAlign,
+        overflow = TextOverflow.Ellipsis,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = minFontSize,
+            maxFontSize = style.fontSize,
+            stepSize = 0.5.sp
+        )
+    )
 }
 
 /** The app's one hairline. Every divider in the system routes through here. */

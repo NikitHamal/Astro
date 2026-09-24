@@ -609,9 +609,23 @@ object CanonicalInferenceEngine {
         val opposingIds = areaJudgments.flatMap { it.opposingEvidenceIds }.distinct().take(10)
         val overallScore = areaJudgments.map { it.netScore }.average().coerceIn(-6.0, 6.0)
 
-        val lifeTheme = buildString {
+        val ascendantSign = ZodiacSign.fromLongitude(context.chart.ascendant)
+
+        // A title, not a paragraph. This used to be three or four sentences
+        // built from the long gloss phrases, and the screen renders it as the
+        // overview card's headline: the card opened with a wall of display
+        // type that began mid-thought ("responsiveness, care, and pattern
+        // sensitivity is central.") and then repeated the karmic summaries
+        // that the Karmic Patterns card prints a few hundred pixels below.
+        // The sentences it carried now live in the narrative body, which is
+        // where prose belongs; the evidence node keeps the long form.
+        val lifeTheme = dominantPlanets.firstOrNull()
+            ?.let { "${planetThemeTitle(it)} through ${signThemeTitle(ascendantSign)}" }
+            ?: "Self-definition through ${signThemeTitle(ascendantSign)}"
+
+        val themeSummary = buildString {
             append("${dominantPlanets.firstOrNull()?.let { planetModePhrase(it) } ?: "Self-definition"} is central. ")
-            append("${ZodiacSign.fromLongitude(context.chart.ascendant).getLocalizedName(context.language)} rising channels life through ${signStylePhrase(ZodiacSign.fromLongitude(context.chart.ascendant))}. ")
+            append("${ascendantSign.getLocalizedName(context.language)} rising channels life through ${signStylePhrase(ascendantSign)}. ")
             karmicPatterns.take(2).forEach { append("${it.summary} ") }
         }.trim()
 
@@ -620,7 +634,7 @@ object CanonicalInferenceEngine {
             kind = EvidenceKind.SUMMARY,
             polarity = polarityFromScore(overallScore),
             score = overallScore,
-            summary = lifeTheme,
+            summary = themeSummary,
             planets = dominantPlanets,
             chartTags = listOf("D1", "Dasha", "Varga")
         )
@@ -1364,6 +1378,40 @@ object CanonicalInferenceEngine {
         Planet.RAHU -> "amplification, foreignness, innovation, and appetite"
         Planet.KETU -> "detachment, compression, interiorization, and severance"
         else -> planet.name.lowercase()
+    }
+
+    /**
+     * The headline form of [planetModePhrase]. The long form is a glossary
+     * entry — four nouns, lowercase, made to sit inside a sentence — and it
+     * was being used as a card title, where it read as a fragment.
+     */
+    private fun planetThemeTitle(planet: Planet): String = when (planet) {
+        Planet.SUN -> "Authority and purpose"
+        Planet.MOON -> "Care and responsiveness"
+        Planet.MARS -> "Decisive action"
+        Planet.MERCURY -> "Analysis and communication"
+        Planet.JUPITER -> "Meaning and guidance"
+        Planet.VENUS -> "Harmony and value"
+        Planet.SATURN -> "Discipline and structure"
+        Planet.RAHU -> "Amplification and appetite"
+        Planet.KETU -> "Detachment and release"
+        else -> "Self-definition"
+    }
+
+    /** The headline form of [signStylePhrase]. One word, not a clause. */
+    private fun signThemeTitle(sign: ZodiacSign): String = when (sign) {
+        ZodiacSign.ARIES -> "initiative"
+        ZodiacSign.TAURUS -> "steadiness"
+        ZodiacSign.GEMINI -> "curiosity"
+        ZodiacSign.CANCER -> "protection"
+        ZodiacSign.LEO -> "self-expression"
+        ZodiacSign.VIRGO -> "refinement"
+        ZodiacSign.SCORPIO -> "depth"
+        ZodiacSign.LIBRA -> "negotiation"
+        ZodiacSign.SAGITTARIUS -> "meaning-seeking"
+        ZodiacSign.CAPRICORN -> "strategy"
+        ZodiacSign.AQUARIUS -> "systems-thinking"
+        ZodiacSign.PISCES -> "sensitivity"
     }
 
     private fun planetShadowPhrase(planet: Planet): String = when (planet) {
