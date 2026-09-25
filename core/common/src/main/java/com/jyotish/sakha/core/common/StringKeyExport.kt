@@ -83,5 +83,7 @@ enum class StringKeyExport(override val en: String, override val ne: String) : S
     EXPORT_PITRA_OK("No significant Pitra Dosha indicators found in the chart.", "कुण्डलीमा कुनै महत्त्वपूर्ण पितृ दोष सूचकहरू फेला परेनन्।"),
     EXPORT_SADE_SATI_OK("Saturn is not currently transiting near your Moon sign.", "शनि हाल तपाईंको चन्द्र राशि नजिक गोचर गरिरहेको छैन।"),
     EXPORT_PHASE("Phase", "चरण"),
-    EXPORT_AREA("Area", "क्षेत्र")
+    EXPORT_AREA("Area", "क्षेत्र"),
+    EXPORT_ASPECT("Aspect", "दृष्टि"),
+    EXPORT_ORB("Orb", "कोणान्तर")
 }

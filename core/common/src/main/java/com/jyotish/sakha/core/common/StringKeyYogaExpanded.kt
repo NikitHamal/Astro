@@ -26,23 +26,23 @@ enum class StringKeyYogaExpanded(override val en: String, override val ne: Strin
     LORD_12("12th Lord", "द्वादशेश"),
 
     // Generic Effects (Fallbacks)
-    EFFECT_GENERIC_GOOD("Favorable placement bringing positive results related to {0} and {1}.", "{0} र {1} सँग सम्बन्धित सकारात्मक परिणाम ल्याउने अनुकूल स्थिति।"),
-    EFFECT_GENERIC_BAD("Challenging placement causing difficulties related to {0} and {1}.", "{0} र {1} सँग सम्बन्धित कठिनाइहरू निम्त्याउने चुनौतीपूर्ण स्थिति।"),
-    EFFECT_GENERIC_MIXED("Mixed results giving both success and challenges in {0}.", "{0} मा सफलता र चुनौती दुवै दिने मिश्रित परिणाम।"),
+    EFFECT_GENERIC_GOOD("Favorable placement bringing positive results related to {0} and {1}.", "{0} र {1} दुवै क्षेत्रलाई सघाउने अनुकूल स्थिति — यहाँ गरेको मेहनतले प्रतिफल दिन्छ।"),
+    EFFECT_GENERIC_BAD("Challenging placement causing difficulties related to {0} and {1}.", "{0} र {1} सँग जोडिएका कुरामा अवरोध आउने स्थिति — नतिजा आउन समय र थप प्रयास लाग्छ।"),
+    EFFECT_GENERIC_MIXED("Mixed results giving both success and challenges in {0}.", "{0} मा सफलता र अवरोध दुवै आउँछन्; एउटै प्रयासले सधैँ एउटै नतिजा दिँदैन।"),
 
     // Specific Bhava Yoga Effects (Sample - mainly 1st Lord)
-    EFFECT_LORD_1_IN_1("Strong health, vitality, leadership ability, self-made success.", "बलियो स्वास्थ्य, जीवनशक्ति, नेतृत्व क्षमता, स्व-निर्मित सफलता।"),
-    EFFECT_LORD_1_IN_2("Wealthy, good speaker, family-oriented, foresight.", "धनी, राम्रो वक्ता, परिवार-उन्मुख, दूरदर्शिता।"),
-    EFFECT_LORD_1_IN_3("Courageous, wealthy, honorable, intelligent, happy with siblings.", "साहसी, धनी, सम्माननीय, बुद्धिमान, दाजुभाइसँग खुसी।"),
-    EFFECT_LORD_1_IN_4("Parental happiness, many vehicles, landed property, domestic peace.", "आमाबुबाको सुख, धेरै सवारी साधन, जग्गा जमिन, घरेलु शान्ति।"),
-    EFFECT_LORD_1_IN_5("Intelligent, famous, happiness from children, authority.", "बुद्धिमान, प्रसिद्ध, सन्तानसुख, अधिकार।"),
-    EFFECT_LORD_1_IN_6("Debts, enemies, health issues, struggle for success.", "ऋण, शत्रु, स्वास्थ्य समस्या, सफलताको लागि संघर्ष।"),
-    EFFECT_LORD_1_IN_7("Traveler, success in partnership/business, maybe somewhat wandering nature.", "यात्री, साझेदारी/व्यापारमा सफलता, केही हदसम्म घुमन्ते स्वभाव।"),
-    EFFECT_LORD_1_IN_8("Sudden changes, obstacles, occult interests, health fluctuations.", "अचानक परिवर्तन, अवरोध, गुप्त रुचि, स्वास्थ्य उतार-चढाव।"),
-    EFFECT_LORD_1_IN_9("Fortunate, popular, religious, patrimony, good character.", "भाग्यशाली, लोकप्रिय, धार्मिक, पैतृक सम्पत्ति, राम्रो चरित्र।"),
-    EFFECT_LORD_1_IN_10("Career success, professional honor, recognition, paternal happiness.", "करियर सफलता, व्यावसायिक सम्मान, मान्यता, पैतृक सुख।"),
-    EFFECT_LORD_1_IN_11("Gains, profits, elder sibling happiness, fulfillment of desires.", "लाभ, नाफा, दाजुभाइको सुख, इच्छाहरूको पूर्ति।"),
-    EFFECT_LORD_1_IN_12("Expenses, foreign travel, spiritual inclination, maybe losses.", "खर्च, विदेश यात्रा, आध्यात्मिक झुकाव, सायद नोक्सान।"),
+    EFFECT_LORD_1_IN_1("Strong health, vitality, leadership ability, self-made success.", "शरीरमा बल र मनमा आत्मविश्वास रहन्छ; नेतृत्व तपाईंलाई सुहाउँछ र सफलता आफ्नै बलमा बन्छ।"),
+    EFFECT_LORD_1_IN_2("Wealthy, good speaker, family-oriented, foresight.", "कमाइ र बोली दुवै बलियो हुन्छ; परिवारप्रति जिम्मेवारी महसुस गर्नुहुन्छ र खर्च गर्नुअघि सोच्नुहुन्छ।"),
+    EFFECT_LORD_1_IN_3("Courageous, wealthy, honorable, intelligent, happy with siblings.", "साहस र पहलकदमीले बाटो खोल्छ; दाजुभाइसँगको सम्बन्धले साथ दिन्छ र प्रयासले प्रतिष्ठा कमाउँछ।"),
+    EFFECT_LORD_1_IN_4("Parental happiness, many vehicles, landed property, domestic peace.", "घर, जमिन र सवारीको सुख जोडिन्छ; आमाबुबासँगको सम्बन्ध राम्रो रहन्छ र घरभित्रको शान्ति तपाईंको आधार बन्छ।"),
+    EFFECT_LORD_1_IN_5("Intelligent, famous, happiness from children, authority.", "बुद्धि र नाम दुवै बढ्छ; सन्तानबाट खुसी मिल्छ र मानिसहरू तपाईंको निर्णय मान्छन्।"),
+    EFFECT_LORD_1_IN_6("Debts, enemies, health issues, struggle for success.", "ऋण, विरोधी र स्वास्थ्यका झमेला बारम्बार आउँछन्; सफलता मिल्छ तर सङ्घर्ष गरेपछि मात्र।"),
+    EFFECT_LORD_1_IN_7("Traveler, success in partnership/business, maybe somewhat wandering nature.", "साझेदारी र व्यापारबाट प्रगति हुन्छ, र यात्रा बारम्बार पर्छ। एकै ठाउँमा अडिन मन नमाने पनि सम्बन्धले तपाईंलाई अगाडि बढाउँछ।"),
+    EFFECT_LORD_1_IN_8("Sudden changes, obstacles, occult interests, health fluctuations.", "अचानक परिवर्तन र अवरोध आउँछन्, र स्वास्थ्य घटबढ हुन्छ। गुह्य विषय तथा गहिरो खोजमा तपाईंको रुचि जाग्छ।"),
+    EFFECT_LORD_1_IN_9("Fortunate, popular, religious, patrimony, good character.", "भाग्यले साथ दिन्छ, धर्म र सिद्धान्तप्रति झुकाव रहन्छ, र पैतृक सम्पत्ति तथा आशीर्वाद दुवै पाइन्छ।"),
+    EFFECT_LORD_1_IN_10("Career success, professional honor, recognition, paternal happiness.", "पेशामा सफलता र सार्वजनिक सम्मान मिल्छ; बुबाको साथ तथा संस्थागत मान्यता दुवै जोडिन्छन्।"),
+    EFFECT_LORD_1_IN_11("Gains, profits, elder sibling happiness, fulfillment of desires.", "आय बढ्छ, चाहेका कुरा पूरा हुन्छन्, र जेठा दाजुदिदीबाट सहयोग मिल्छ।"),
+    EFFECT_LORD_1_IN_12("Expenses, foreign travel, spiritual inclination, maybe losses.", "खर्च बढ्छ र विदेश बसाइको सम्भावना रहन्छ; भौतिक कुरामा भन्दा भित्री खोजमा मन बढी जान्छ।"),
 
     // ============================================
     // CONJUNCTION YOGAS
@@ -53,259 +53,259 @@ enum class StringKeyYogaExpanded(override val en: String, override val ne: Strin
     YOGA_CONJUNCTION_4_PLANETS("Conjunction of {0}, {1}, {2} and {3}", "{0}, {1}, {2} र {3} को युति"),
 
     // Specific Conjunction Effects
-    EFFECT_SUN_MOON("Skillful in work, wealthy but fluctuating fortune.", "काममा दक्ष, धनी तर उतार-चढावपूर्ण भाग्य।"),
-    EFFECT_SUN_MARS("Energetic, brave, aggressive, maybe health issues.", "ऊर्जावान, बहादुर, आक्रामक, स्वास्थ्य समस्या हुन सक्छ।"),
-    EFFECT_SUN_MERCURY("Budhaditya Yoga: Intelligent, learned, famous, good speaker.", "बुधादित्य योग: बुद्धिमान, विद्वान, प्रसिद्ध, राम्रो वक्ता।"),
-    EFFECT_SUN_JUPITER("Spiritual, wealthy, respected, advisor, teacher.", "आध्यात्मिक, धनी, सम्मानित, सल्लाहकार, शिक्षक।"),
-    EFFECT_SUN_VENUS("Artistic, comfort-loving, maybe eye trouble.", "कलात्मक, सुख-प्रेमी, आँखाको समस्या हुन सक्छ।"),
-    EFFECT_SUN_SATURN("Hardworking, struggles with authority, disciplined.", "मेहेनती, अधिकारसँग संघर्ष, अनुशासित।"),
+    EFFECT_SUN_MOON("Skillful in work, wealthy but fluctuating fortune.", "काममा सीप देखिन्छ र कमाइ राम्रो हुन्छ, तर आर्थिक अवस्था एकनासले रहँदैन।"),
+    EFFECT_SUN_MARS("Energetic, brave, aggressive, maybe health issues.", "ऊर्जा र साहस प्रचुर हुन्छ; तर रिस र हतारले स्वास्थ्य तथा सम्बन्ध दुवैमा असर पार्न सक्छ।"),
+    EFFECT_SUN_MERCURY("Budhaditya Yoga: Intelligent, learned, famous, good speaker.", "बुधादित्य योग: बुद्धि तीखो हुन्छ, र पढाइ तथा बोलीबाट नाम चल्छ।"),
+    EFFECT_SUN_JUPITER("Spiritual, wealthy, respected, advisor, teacher.", "सिद्धान्त बलियो रहन्छ; सल्लाह दिने, सिकाउने र मार्गदर्शन गर्ने भूमिकामा तपाईं सम्मानित हुनुहुन्छ।"),
+    EFFECT_SUN_VENUS("Artistic, comfort-loving, maybe eye trouble.", "कला र सुविधामा मन बस्छ; आँखाको स्वास्थ्यमा भने ध्यान दिनु राम्रो।"),
+    EFFECT_SUN_SATURN("Hardworking, struggles with authority, disciplined.", "परिश्रम धेरै गर्नुपर्छ र अनुशासन बस्छ, तर माथिका अधिकारीसँग टक्कर बारम्बार पर्छ।"),
     
-    EFFECT_MOON_MARS("Chandra-Mangala Yoga: Wealthy, enterprising, maybe mother's health issues.", "चन्द्र-मंगल योग: धनी, उद्यमशील, आमाको स्वास्थ्य समस्या हुन सक्छ।"),
-    EFFECT_MOON_MERCURY("Learned, pleasant speech, clever, artistic.", "विद्वान, सुखद बोली, चलाख, कलात्मक।"),
-    EFFECT_MOON_JUPITER("Gajakesari Yoga: Famous, virtuous, wealthy, leader.", "गजकेसरी योग: प्रसिद्ध, सद्गुणी, धनी, नेता।"),
-    EFFECT_MOON_VENUS("Soft nature, artistic, beautiful, wealthy.", "कोमल स्वभाव, कलात्मक, सुन्दर, धनी।"),
-    EFFECT_MOON_SATURN("Serious, detached, hardworking, maybe depressive.", "गम्भीर, विरक्त, मेहेनती, उदास हुन सक्छ।"),
+    EFFECT_MOON_MARS("Chandra-Mangala Yoga: Wealthy, enterprising, maybe mother's health issues.", "चन्द्र-मंगल योग: कमाउने क्षमता र उद्यमशीलता बलियो हुन्छ; आमाको स्वास्थ्यमा भने ध्यान चाहिन्छ।"),
+    EFFECT_MOON_MERCURY("Learned, pleasant speech, clever, artistic.", "बोली मिठो र बुद्धि चलाख हुन्छ; सिक्ने तथा सिकाउने काममा मन रमाउँछ।"),
+    EFFECT_MOON_JUPITER("Gajakesari Yoga: Famous, virtuous, wealthy, leader.", "गजकेसरी योग: नाम, चरित्र र सम्पत्ति तीनै बन्छन्, र मानिसहरू तपाईंलाई अगुवा मान्छन्।"),
+    EFFECT_MOON_VENUS("Soft nature, artistic, beautiful, wealthy.", "स्वभाव कोमल हुन्छ, कलामा रुचि रहन्छ, र सुविधा सहजै जुट्छ।"),
+    EFFECT_MOON_SATURN("Serious, detached, hardworking, maybe depressive.", "गम्भीर र विरक्त स्वभाव बन्छ; मेहनत धेरै गर्नुहुन्छ तर मन उदास हुने बेला पनि आउँछ।"),
 
-    EFFECT_MARS_MERCURY("Technical skill, quick wit, maybe argumentative.", "प्राविधिक कौशल, छिटो बुद्धि, तर्क वितर्क गर्ने।"),
-    EFFECT_MARS_JUPITER("Guru-Mangala Yoga: Leader, energetic, righteous, wealthy.", "गुरु-मंगल योग: नेता, ऊर्जावान, धार्मिक, धनी।"),
-    EFFECT_MARS_VENUS("Passionate, artistic, charming, relationship focused.", "भावुक, कलात्मक, आकर्षक, सम्बन्ध केन्द्रित।"),
-    EFFECT_MARS_SATURN("Disciplined energy, technical ability, struggles.", "अनुशासित ऊर्जा, प्राविधिक क्षमता, संघर्ष।"),
+    EFFECT_MARS_MERCURY("Technical skill, quick wit, maybe argumentative.", "प्राविधिक सीप र छिटो निर्णय क्षमता हुन्छ; बोलीमा धार बढी भएर विवाद निम्तिन सक्छ।"),
+    EFFECT_MARS_JUPITER("Guru-Mangala Yoga: Leader, energetic, righteous, wealthy.", "गुरु-मंगल योग: नेतृत्व, जोश र न्यायप्रियता सँगै आउँछन्, र त्यसैबाट सम्पत्ति बन्छ।"),
+    EFFECT_MARS_VENUS("Passionate, artistic, charming, relationship focused.", "आकर्षण र तीव्रता दुवै बलियो हुन्छ; कला तथा सम्बन्ध तपाईंको जीवनको केन्द्र बन्छन्।"),
+    EFFECT_MARS_SATURN("Disciplined energy, technical ability, struggles.", "जोशमा अनुशासन थपिन्छ र प्राविधिक काममा हात बस्छ, तर बाटो सजिलो हुँदैन।"),
 
-    EFFECT_MERCURY_JUPITER("Learned, eloquent, writer, advisor.", "विद्वान, वाक्पटु, लेखक, सल्लाहकार।"),
-    EFFECT_MERCURY_VENUS("Raja Yoga related to arts/commerce, jovial, eloquent.", "कला/वाणिज्यसँग सम्बन्धित राज योग, हँसिलो, वाक्पटु।"),
-    EFFECT_MERCURY_SATURN("Analytical, profound thinker, steady progress.", "विश्लेषणात्मक, गहिरो चिन्तक, स्थिर प्रगति।"),
+    EFFECT_MERCURY_JUPITER("Learned, eloquent, writer, advisor.", "ज्ञान र अभिव्यक्ति मिल्छन्; लेखन, अध्यापन र सल्लाहको काम सुहाउँछ।"),
+    EFFECT_MERCURY_VENUS("Raja Yoga related to arts/commerce, jovial, eloquent.", "कला र व्यापार दुवैमा राजयोगसमान बल मिल्छ; बोली रसिलो र स्वभाव हँसिलो रहन्छ।"),
+    EFFECT_MERCURY_SATURN("Analytical, profound thinker, steady progress.", "विश्लेषण गहिरो हुन्छ र सोच परिपक्व रहन्छ; प्रगति ढिलो भए पनि पछि हट्दैन।"),
 
-    EFFECT_JUPITER_VENUS("Generous, wealthy, learned, maybe conflicts in philosophy.", "उदार, धनी, विद्वान, दर्शनमा द्वन्द्व हुन सक्छ।"),
-    EFFECT_JUPITER_SATURN("Dharma-Karma Adhipati (potentially), responsible, philosophical.", "धर्म-कर्माधिपति (सम्भावित), जिम्मेवार, दार्शनिक।"),
-    EFFECT_VENUS_SATURN("Artist, loyal, steady wealth, maybe late marriage.", "कलाकार, वफादार, स्थिर धन, ढिलो विवाह हुन सक्छ।"),
+    EFFECT_JUPITER_VENUS("Generous, wealthy, learned, maybe conflicts in philosophy.", "उदारता, सम्पत्ति र ज्ञान सँगै आउँछन्; तर आदर्श र भोगबीचको खिचाव भित्रभित्रै चल्छ।"),
+    EFFECT_JUPITER_SATURN("Dharma-Karma Adhipati (potentially), responsible, philosophical.", "जिम्मेवारी र दर्शन दुवै बलियो हुन्छ; कर्म र धर्म एकै ठाउँमा जोडिने सम्भावना रहन्छ।"),
+    EFFECT_VENUS_SATURN("Artist, loyal, steady wealth, maybe late marriage.", "कलामा निष्ठा र सम्बन्धमा वफादारी रहन्छ; सम्पत्ति स्थिर बन्छ, विवाह भने ढिलो हुन सक्छ।"),
 
     // ============================================
     // NEW RAJA YOGAS
     // ============================================
     YOGA_BHERI("Bheri Yoga", "भेरी योग"),
-    EFFECT_BHERI("Wealthy, good health, happy family, religious.", "धनी, राम्रो स्वास्थ्य, सुखी परिवार, धार्मिक।"),
+    EFFECT_BHERI("Wealthy, good health, happy family, religious.", "सम्पत्ति, स्वास्थ्य र पारिवारिक सुख सँगै आउँछन्; धर्मकर्ममा पनि मन लाग्छ।"),
     
     YOGA_MRIDANGA("Mridanga Yoga", "मृदंग योग"),
-    EFFECT_MRIDANGA("Respected, famous, attractive, influential.", "सम्मानित, प्रसिद्ध, आकर्षक, प्रभावशाली।"),
+    EFFECT_MRIDANGA("Respected, famous, attractive, influential.", "प्रभाव र लोकप्रियता बढ्छ; व्यक्तित्व आकर्षक रहन्छ र मानिसहरू तपाईंको कुरा सुन्छन्।"),
     
     YOGA_SREENATHA("Sreenatha Yoga", "श्रीनाथ योग"),
-    EFFECT_SREENATHA("Wealthy, lordly, religious, eloquent.", "धनी, प्रभुत्वशाली, धार्मिक, वाक्पटु।"),
+    EFFECT_SREENATHA("Wealthy, lordly, religious, eloquent.", "ऐश्वर्य र प्रतिष्ठा दुवै जुट्छन्; बोली प्रभावकारी र स्वभाव धार्मिक रहन्छ।"),
     
     YOGA_MATSYA("Matsya Yoga", "मत्स्य योग"),
-    EFFECT_MATSYA("Kind, religious, learned, strong character.", "दयालु, धार्मिक, विद्वान, बलियो चरित्र।"),
+    EFFECT_MATSYA("Kind, religious, learned, strong character.", "दयालु स्वभाव, धर्मप्रति आस्था र पढाइमा रुचि रहन्छ; चरित्र बलियो हुन्छ।"),
     
     YOGA_KURMA("Kurma Yoga", "कूर्म योग"),
-    EFFECT_KURMA("Stable wealth, happy, grateful, helpful.", "स्थिर धन, खुसी, कृतज्ञ, सहयोगी।"),
+    EFFECT_KURMA("Stable wealth, happy, grateful, helpful.", "सम्पत्ति स्थिर रहन्छ, मन सन्तुष्ट हुन्छ, र पाएको सहयोग तपाईं बिर्सनुहुन्न।"),
     
     YOGA_KHADGA("Khadga Yoga", "खड्ग योग"),
-    EFFECT_KHADGA("Learned, skilled, wealthy, successful.", "विद्वान, दक्ष, धनी, सफल।"),
+    EFFECT_KHADGA("Learned, skilled, wealthy, successful.", "सीप र ज्ञानले बाटो खोल्छ; कमाइ तथा सफलता दुवै आफ्नै क्षमताबाट आउँछन्।"),
     
     YOGA_KUSUMA_EXP("Kusuma Yoga", "कुसुम योग"),
-    EFFECT_KUSUMA_EXP("Charitable, protector, head of town/group.", "दानशील, रक्षक, गाउँ/समूहको प्रमुख।"),
+    EFFECT_KUSUMA_EXP("Charitable, protector, head of town/group.", "दिने स्वभाव र रक्षा गर्ने भूमिका रहन्छ; समूह वा ठाउँको अगुवाई तपाईंसम्म आउँछ।"),
     
     YOGA_KALANIDHI("Kalanidhi Yoga", "कलानिधि योग"),
-    EFFECT_KALANIDHI("Respected, healthy, wealthy, learned.", "सम्मानित, स्वस्थ, धनी, विद्वान।"),
+    EFFECT_KALANIDHI("Respected, healthy, wealthy, learned.", "सम्मान, स्वास्थ्य, सम्पत्ति र विद्या — चारै कुरा एकै ठाउँमा जोडिन्छन्।"),
     
     YOGA_TRIMURTI("Trimurti Yoga", "त्रिमूर्ति योग"),
-    EFFECT_TRIMURTI("Happy, wealthy, long life, famous.", "खुसी, धनी, दीर्घायु, प्रसिद्ध।"),
+    EFFECT_TRIMURTI("Happy, wealthy, long life, famous.", "जीवन लामो र सुखी हुन्छ; सम्पत्ति तथा नाम दुवै टिक्छन्।"),
     
     YOGA_HARIHARA_BRAHMA("Harihara Brahma Yoga", "हरिहर ब्रह्म योग"),
-    EFFECT_HARIHARA_BRAHMA("Scholar, truthful, happy, helpful.", "विद्वान, सत्यवादी, खुसी, सहयोगी।"),
+    EFFECT_HARIHARA_BRAHMA("Scholar, truthful, happy, helpful.", "विद्वत्ता र सत्यनिष्ठा रहन्छ; अरूलाई सघाउँदै तपाईं आफ्नो शान्ति पाउनुहुन्छ।"),
 
     YOGA_GOURI("Gouri Yoga", "गौरी योग"),
-    EFFECT_GOURI("Beautiful, religious, wealthy, famous, blessed with a good family.", "सुन्दर, धार्मिक, धनी, प्रसिद्ध, राम्रो परिवारको साथ आशिष्।"),
+    EFFECT_GOURI("Beautiful, religious, wealthy, famous, blessed with a good family.", "सुन्दरता, आस्था र सम्पत्ति सँगै आउँछन्; असल परिवारको साथ तपाईंको बल बन्छ।"),
     
     YOGA_BHARATHI("Bharathi Yoga", "भारती योग"),
-    EFFECT_BHARATHI("Exceptional intelligence, scholarship, fame, wealth, religious nature.", "असाधारण बुद्धि, विद्वता, प्रसिद्धि, धन, धार्मिक स्वभाव।"),
+    EFFECT_BHARATHI("Exceptional intelligence, scholarship, fame, wealth, religious nature.", "असाधारण बुद्धि र विद्वत्ता मिल्छ; नाम, सम्पत्ति र धर्मनिष्ठा त्यसैबाट जोडिन्छन्।"),
 
     // ============================================
     // EXTENDED RAJA YOGAS
     // ============================================
     YOGA_SIMHASANA("Simhasana Yoga", "सिंहासन योग"),
-    EFFECT_SIMHASANA("Royal authority, leadership, sits on a throne-like position.", "राजकीय अधिकार, नेतृत्व, सिंहासन जस्तो स्थानमा बस्ने।"),
+    EFFECT_SIMHASANA("Royal authority, leadership, sits on a throne-like position.", "अधिकारको आसनमा बस्ने अवसर आउँछ; नेतृत्व औपचारिक रूपमै तपाईंको हातमा आउँछ।"),
 
     YOGA_CHATUSSAGARA("Chatussagara Yoga", "चतुःसागर योग"),
-    EFFECT_CHATUSSAGARA("Fame spreading to four directions, international recognition.", "चारैतिर प्रसिद्धि फैलिने, अन्तर्राष्ट्रिय मान्यता।"),
+    EFFECT_CHATUSSAGARA("Fame spreading to four directions, international recognition.", "नाम चारै दिशा फैलिन्छ; आफ्नो ठाउँबाहिर, अन्तरदेशीय स्तरसम्म पहिचान बन्छ।"),
 
     YOGA_AKHANDA_SAMRAJYA_EXP("Akhanda Samrajya Yoga", "अखण्ड साम्राज्य योग"),
-    EFFECT_AKHANDA_SAMRAJYA_EXP("Unbroken empire, sustained authority throughout life.", "अखण्डित साम्राज्य, जीवनभर निरन्तर अधिकार।"),
+    EFFECT_AKHANDA_SAMRAJYA_EXP("Unbroken empire, sustained authority throughout life.", "अधिकार बीचमा टुट्दैन; जीवनभर एकनासको प्रभाव कायम रहन्छ।"),
 
     YOGA_DIGBALA_RAJA("Digbala Raja Yoga", "दिक्बल राज योग"),
-    EFFECT_DIGBALA_RAJA("Directional strength giving kingly results.", "दिशाको बलले राजकीय परिणाम दिने।"),
+    EFFECT_DIGBALA_RAJA("Directional strength giving kingly results.", "ग्रह आफ्नो दिशाबलमा रहेकाले राजसमान फल दिन्छ — जे गर्नुहुन्छ त्यसमा वजन आउँछ।"),
 
     // ============================================
     // EXTENDED DHANA (WEALTH) YOGAS
     // ============================================
     YOGA_MAHALAKSHMI("Mahalakshmi Yoga", "महालक्ष्मी योग"),
-    EFFECT_MAHALAKSHMI("Great wealth, luxuries, blessed by goddess Lakshmi.", "महान धन, विलासिता, देवी लक्ष्मीको कृपा।"),
+    EFFECT_MAHALAKSHMI("Great wealth, luxuries, blessed by goddess Lakshmi.", "ठूलो सम्पत्ति र सुविधा जुट्छ; लक्ष्मीको कृपा दैनिक जीवनको सहजतामै देखिन्छ।"),
 
     YOGA_KUBERA_EXP("Kubera Yoga", "कुबेर योग"),
-    EFFECT_KUBERA_EXP("Treasurer of the gods, immense wealth accumulation.", "देवताहरूको कोषाध्यक्ष, अपार धन संचय।"),
+    EFFECT_KUBERA_EXP("Treasurer of the gods, immense wealth accumulation.", "सम्पत्ति जम्मा गर्ने क्षमता असाधारण हुन्छ; कोषको रेखदेख तपाईंको हातमा आउँछ।"),
 
     YOGA_DHANA_KARAKA("Dhana Karaka Yoga", "धन कारक योग"),
-    EFFECT_DHANA_KARAKA("Natural significator of wealth giving prosperity.", "धनको प्राकृतिक कारकले समृद्धि दिने।"),
+    EFFECT_DHANA_KARAKA("Natural significator of wealth giving prosperity.", "धनको स्वाभाविक कारक बलियो भएकाले आय नियमित र भरपर्दो रहन्छ।"),
 
     YOGA_INDU_LAGNA_EXP("Indu Lagna Dhana Yoga", "इन्दु लग्न धन योग"),
-    EFFECT_INDU_LAGNA_EXP("Wealth through Moon ascendant calculations.", "चन्द्र लग्न गणनाद्वारा धन।"),
+    EFFECT_INDU_LAGNA_EXP("Wealth through Moon ascendant calculations.", "चन्द्रमाबाट गणना हुने इन्दु लग्नले तपाईंको कमाइ कुन बाटो खुल्छ भन्ने देखाउँछ।"),
 
     YOGA_BUSINESS("Business Yoga", "व्यापार योग"),
-    EFFECT_BUSINESS("Success in commercial ventures and trade.", "व्यापारिक उद्यम र व्यापारमा सफलता।"),
+    EFFECT_BUSINESS("Success in commercial ventures and trade.", "व्यापार र लेनदेनमा तपाईंको हात चल्छ; जोखिम लिने क्षमताले प्रतिफल दिन्छ।"),
 
     YOGA_PROPERTY("Property Yoga", "सम्पत्ति योग"),
-    EFFECT_PROPERTY("Gains through land, buildings, and real estate.", "जग्गा, भवन र अचल सम्पत्तिबाट लाभ।"),
+    EFFECT_PROPERTY("Gains through land, buildings, and real estate.", "जग्गा, घर र भवनबाट लाभ हुन्छ; अचल सम्पत्ति तपाईंको सुरक्षा बन्छ।"),
 
     YOGA_INHERITANCE("Inheritance Yoga", "उत्तराधिकार योग"),
-    EFFECT_INHERITANCE("Wealth through inheritance, hidden treasures.", "उत्तराधिकार, गुप्त धनबाट सम्पत्ति।"),
+    EFFECT_INHERITANCE("Wealth through inheritance, hidden treasures.", "उत्तराधिकार, लुकेको स्रोत वा अरूको माध्यमबाट सम्पत्ति आउँछ।"),
 
     // ============================================
     // ARISHTA (NEGATIVE) YOGAS
     // ============================================
     YOGA_DARIDRA_EXP("Daridra Yoga", "दरिद्र योग"),
-    EFFECT_DARIDRA_EXP("Poverty, financial struggles, difficulties in accumulating wealth.", "गरिबी, आर्थिक संघर्ष, धन संचयमा कठिनाई।"),
+    EFFECT_DARIDRA_EXP("Poverty, financial struggles, difficulties in accumulating wealth.", "पैसा जम्मा गर्न कठिन हुन्छ र आर्थिक चाप लामो समय रहन्छ; खर्चको अनुशासन यहाँको पहिलो उपाय हो।"),
 
     YOGA_BALARISHTA("Balarishta Yoga", "बालारिष्ट योग"),
-    EFFECT_BALARISHTA("Early childhood health concerns, requires remedies.", "बाल्यकालमा स्वास्थ्य चिन्ता, उपचार आवश्यक।"),
+    EFFECT_BALARISHTA("Early childhood health concerns, requires remedies.", "बाल्यकालको स्वास्थ्यमा जोखिम देखिन्छ; रेखदेख र उपायले यो अवधि सुरक्षित पार हुन्छ।"),
 
     YOGA_ROGAISHTA("Rogaishta Yoga", "रोगेष्ट योग"),
-    EFFECT_ROGAISHTA("Health afflictions, chronic diseases possible.", "स्वास्थ्य समस्या, दीर्घकालीन रोग सम्भव।"),
+    EFFECT_ROGAISHTA("Health afflictions, chronic diseases possible.", "स्वास्थ्यमा दीर्घकालीन समस्या आउन सक्छ; नियमित जाँच र दिनचर्याले धेरै फरक पार्छ।"),
 
     YOGA_BANDHANA("Bandhana Yoga", "बन्धन योग"),
-    EFFECT_BANDHANA("Confinement, imprisonment, or restrictions.", "कैद, बन्धन, वा प्रतिबन्ध।"),
+    EFFECT_BANDHANA("Confinement, imprisonment, or restrictions.", "स्वतन्त्रतामा बन्देज आउने स्थिति — नियम, अवरोध वा कानुनी झमेलाको रूपमा देखिन सक्छ।"),
 
     YOGA_DURYOGA("Duryoga", "दुर्योग"),
-    EFFECT_DURYOGA("General misfortune, obstacles in progress.", "सामान्य दुर्भाग्य, प्रगतिमा बाधा।"),
+    EFFECT_DURYOGA("General misfortune, obstacles in progress.", "प्रयासको तुलनामा फल कम आउँछ र बाटोमा अवरोध बस्छ; कारण सधैँ बाहिर देखिँदैन।"),
 
     YOGA_COMBUSTION("Combustion Yoga", "अस्त योग"),
-    EFFECT_COMBUSTION("Planet too close to Sun, diminished significations.", "ग्रह सूर्यको धेरै नजिक, कमजोर महत्व।"),
+    EFFECT_COMBUSTION("Planet too close to Sun, diminished significations.", "ग्रह सूर्यको अति नजिक परेकाले त्यसले दिने फल कमजोर हुन्छ — क्षमता छ, अभिव्यक्ति दबिन्छ।"),
 
     // ============================================
     // SANNYASA & MOKSHA YOGAS
     // ============================================
     YOGA_SANNYASA("Sannyasa Yoga", "सन्यास योग"),
-    EFFECT_SANNYASA("Renunciation, detachment from material world.", "त्याग, भौतिक संसारबाट विरक्ति।"),
+    EFFECT_SANNYASA("Renunciation, detachment from material world.", "भौतिक कुराबाट मन उठ्छ र भित्री बाटो खोज्ने इच्छा बलियो हुन्छ।"),
 
     YOGA_MOKSHA("Moksha Yoga", "मोक्ष योग"),
-    EFFECT_MOKSHA("Liberation, spiritual enlightenment potential.", "मुक्ति, आध्यात्मिक ज्ञानको सम्भावना।"),
+    EFFECT_MOKSHA("Liberation, spiritual enlightenment potential.", "आध्यात्मिक परिपक्वताको सम्भावना बलियो छ; भित्री शान्ति तपाईंको मुख्य खोज बन्छ।"),
 
     YOGA_PRAVRAJYA("Pravrajya Yoga", "प्रव्रज्या योग"),
-    EFFECT_PRAVRAJYA("Ascetic life, monastic tendencies.", "तपस्वी जीवन, सन्यासी प्रवृत्ति।"),
+    EFFECT_PRAVRAJYA("Ascetic life, monastic tendencies.", "सादा र त्यागमय जीवनतर्फ झुकाव रहन्छ; भीडबाट टाढा तपाईं सहज महसुस गर्नुहुन्छ।"),
 
     YOGA_KETU_MOKSHA("Ketu Moksha Yoga", "केतु मोक्ष योग"),
-    EFFECT_KETU_MOKSHA("Spiritual liberation through Ketu's grace.", "केतुको कृपाद्वारा आध्यात्मिक मुक्ति।"),
+    EFFECT_KETU_MOKSHA("Spiritual liberation through Ketu's grace.", "केतुको प्रभावले आसक्ति घटाउँछ र छोड्न सिकाउँछ — मुक्तिको बाटो त्यहीँबाट खुल्छ।"),
 
     YOGA_MOKSHA_TRIKONA("Moksha Trikona Yoga", "मोक्ष त्रिकोण योग"),
-    EFFECT_MOKSHA_TRIKONA("Spiritual advancement through 4th, 8th, 12th connection.", "४, ८, १२ सम्बन्धद्वारा आध्यात्मिक प्रगति।"),
+    EFFECT_MOKSHA_TRIKONA("Spiritual advancement through 4th, 8th, 12th connection.", "चौथो, आठौं र बाह्रौं भावको जोडले भित्री खोजलाई बल दिन्छ; एकान्त तपाईंका लागि बोझ हुँदैन।"),
 
     // ============================================
     // LAGNA (ASCENDANT) YOGAS
     // ============================================
     YOGA_LAGNESH_STRENGTH("Lagnesh Strength Yoga", "लग्नेश बल योग"),
-    EFFECT_LAGNESH_STRENGTH("Strong ascendant lord giving vitality and success.", "बलियो लग्नेशले जीवनशक्ति र सफलता दिने।"),
+    EFFECT_LAGNESH_STRENGTH("Strong ascendant lord giving vitality and success.", "लग्नेश बलियो भएकाले शरीरमा ओज र काममा निरन्तरता रहन्छ।"),
 
     YOGA_LAGNA_ADHI("Lagna Adhi Yoga", "लग्न अधि योग"),
-    EFFECT_LAGNA_ADHI("Benefics in 6th, 7th, 8th from Lagna giving protection.", "६, ७, ८मा शुभ ग्रहले सुरक्षा दिने।"),
+    EFFECT_LAGNA_ADHI("Benefics in 6th, 7th, 8th from Lagna giving protection.", "लग्नबाट छैटौं, सातौं र आठौंमा शुभग्रह रहेकाले संकटका बेला सुरक्षा मिल्छ।"),
 
     YOGA_SUBHAKARTARI_LAGNA("Subhakartari Lagna Yoga", "शुभकर्तरी लग्न योग"),
-    EFFECT_SUBHAKARTARI_LAGNA("Benefics hemming the ascendant, overall protection.", "लग्नलाई शुभ ग्रहले घेरेको, समग्र सुरक्षा।"),
+    EFFECT_SUBHAKARTARI_LAGNA("Benefics hemming the ascendant, overall protection.", "लग्नको दुईतिर शुभग्रह रहेकाले जीवनभर एक किसिमको आड मिल्छ।"),
 
     YOGA_PAPAKARTARI_LAGNA("Papakartari Lagna Yoga", "पापकर्तरी लग्न योग"),
-    EFFECT_PAPAKARTARI_LAGNA("Malefics hemming the ascendant, challenges in life.", "लग्नलाई पाप ग्रहले घेरेको, जीवनमा चुनौती।"),
+    EFFECT_PAPAKARTARI_LAGNA("Malefics hemming the ascendant, challenges in life.", "लग्नको दुईतिर पापग्रह परेकाले सुरुमा बाटो साँघुरो लाग्छ; खोल्न थप प्रयास चाहिन्छ।"),
 
     YOGA_VARGOTTAMA_LAGNA("Vargottama Lagna Yoga", "वर्गोत्तम लग्न योग"),
-    EFFECT_VARGOTTAMA_LAGNA("Same sign in Rashi and Navamsha, strengthened ascendant.", "राशि र नवांशमा एउटै राशि, बलियो लग्न।"),
+    EFFECT_VARGOTTAMA_LAGNA("Same sign in Rashi and Navamsha, strengthened ascendant.", "राशि र नवांश दुवैमा उही राशि परेकाले लग्नको बल दोब्बर हुन्छ।"),
 
     // ============================================
     // PARIVARTTANA (EXCHANGE) YOGAS
     // ============================================
     YOGA_MAHA_PARIVARTTANA("Maha Parivarttana Yoga", "महा परिवर्तन योग"),
-    EFFECT_MAHA_PARIVARTTANA("Powerful exchange between benefic house lords.", "शुभ भाव अधिपतिहरू बीच शक्तिशाली आदानप्रदान।"),
+    EFFECT_MAHA_PARIVARTTANA("Powerful exchange between benefic house lords.", "शुभ भावका स्वामीबीच ठाउँ साटासाट भएकाले दुवै क्षेत्रको फल बलियो हुन्छ।"),
 
     YOGA_KHALA_PARIVARTTANA("Khala Parivarttana Yoga", "खल परिवर्तन योग"),
-    EFFECT_KHALA_PARIVARTTANA("Exchange involving 3rd lord, mixed results.", "तृतीयेश समावेश आदानप्रदान, मिश्रित परिणाम।"),
+    EFFECT_KHALA_PARIVARTTANA("Exchange involving 3rd lord, mixed results.", "तृतीयेश संलग्न साटासाट भएकाले फल मिश्रित हुन्छ — प्रयासले खुल्छ, आफैँ खुल्दैन।"),
 
     YOGA_DAINYA_PARIVARTTANA("Dainya Parivarttana Yoga", "दैन्य परिवर्तन योग"),
-    EFFECT_DAINYA_PARIVARTTANA("Exchange involving 6th/8th/12th, challenging but transformative.", "६/८/१२ समावेश आदानप्रदान, चुनौतीपूर्ण तर रूपान्तरणकारी।"),
+    EFFECT_DAINYA_PARIVARTTANA("Exchange involving 6th/8th/12th, challenging but transformative.", "छैटौं, आठौं वा बाह्रौं भाव संलग्न साटासाट कठिन हुन्छ, तर यसैले मान्छे भित्रबाट बदलिन्छ।"),
 
     // ============================================
     // PLANETARY YOGAS
     // ============================================
     YOGA_SURYA_DIGNITY("Surya Dignity Yoga", "सूर्य गरिमा योग"),
-    EFFECT_SURYA_DIGNITY("Sun in strong position giving authority.", "बलियो स्थानमा सूर्यले अधिकार दिने।"),
+    EFFECT_SURYA_DIGNITY("Sun in strong position giving authority.", "सूर्य बलियो स्थानमा रहेकाले अधिकार र आत्मविश्वास दुवै दिन्छ।"),
 
     YOGA_CHANDRA_DIGNITY("Chandra Dignity Yoga", "चन्द्र गरिमा योग"),
-    EFFECT_CHANDRA_DIGNITY("Moon in favorable position giving mental peace.", "अनुकूल स्थानमा चन्द्रले मानसिक शान्ति दिने।"),
+    EFFECT_CHANDRA_DIGNITY("Moon in favorable position giving mental peace.", "चन्द्रमा अनुकूल स्थानमा रहेकाले मन शान्त र स्थिर रहन्छ।"),
 
     YOGA_MANGAL_DIGNITY("Mangala Dignity Yoga", "मंगल गरिमा योग"),
-    EFFECT_MANGAL_DIGNITY("Mars in powerful position giving courage.", "शक्तिशाली स्थानमा मंगलले साहस दिने।"),
+    EFFECT_MANGAL_DIGNITY("Mars in powerful position giving courage.", "मंगल बलियो स्थानमा रहेकाले साहस र पहलकदमी बढाउँछ।"),
 
     YOGA_BUDHA_DIGNITY("Budha Dignity Yoga", "बुध गरिमा योग"),
-    EFFECT_BUDHA_DIGNITY("Mercury well-placed giving intelligence.", "राम्रो स्थानमा बुधले बुद्धि दिने।"),
+    EFFECT_BUDHA_DIGNITY("Mercury well-placed giving intelligence.", "बुध राम्रो स्थानमा रहेकाले बुद्धि र अभिव्यक्ति तीखो बनाउँछ।"),
 
     YOGA_GURU_DIGNITY("Guru Dignity Yoga", "गुरु गरिमा योग"),
-    EFFECT_GURU_DIGNITY("Jupiter strong giving wisdom and prosperity.", "बलियो गुरुले ज्ञान र समृद्धि दिने।"),
+    EFFECT_GURU_DIGNITY("Jupiter strong giving wisdom and prosperity.", "गुरु बलियो रहेकाले विवेक र समृद्धि दुवै दिन्छ।"),
 
     YOGA_SHUKRA_DIGNITY("Shukra Dignity Yoga", "शुक्र गरिमा योग"),
-    EFFECT_SHUKRA_DIGNITY("Venus well-placed giving comforts and beauty.", "राम्रो स्थानमा शुक्रले सुख र सौन्दर्य दिने।"),
+    EFFECT_SHUKRA_DIGNITY("Venus well-placed giving comforts and beauty.", "शुक्र राम्रो स्थानमा रहेकाले सुख, कला र सम्बन्धमा सहजता आउँछ।"),
 
     YOGA_SHANI_DIGNITY("Shani Dignity Yoga", "शनि गरिमा योग"),
-    EFFECT_SHANI_DIGNITY("Saturn in good position giving discipline and longevity.", "राम्रो स्थानमा शनिले अनुशासन र दीर्घायु दिने।"),
+    EFFECT_SHANI_DIGNITY("Saturn in good position giving discipline and longevity.", "शनि अनुकूल स्थानमा रहेकाले अनुशासन र दीर्घायु दिन्छ।"),
 
     // ============================================
     // NAKSHATRA YOGAS
     // ============================================
     YOGA_PUSHYA_NAKSHATRA("Pushya Nakshatra Yoga", "पुष्य नक्षत्र योग"),
-    EFFECT_PUSHYA_NAKSHATRA("Auspicious star of nourishment and growth.", "पोषण र वृद्धिको शुभ तारा।"),
+    EFFECT_PUSHYA_NAKSHATRA("Auspicious star of nourishment and growth.", "पोषण र वृद्धिको नक्षत्र — यहाँ सुरु गरेको काम जरा गाड्छ।"),
 
     YOGA_GANDANTA("Gandanta Yoga", "गण्डान्त योग"),
-    EFFECT_GANDANTA("Junction point between water and fire signs, karmic knot.", "जल र अग्नि राशि बीचको जंक्शन, कार्मिक गाँठो।"),
+    EFFECT_GANDANTA("Junction point between water and fire signs, karmic knot.", "जल र अग्नि राशिको सन्धिबिन्दु — यहाँ पुरानो कर्मको गाँठो फुकाउनुपर्ने हुन्छ।"),
 
     YOGA_NAKSHATRA_DEVA("Deva Nakshatra Yoga", "देव नक्षत्र योग"),
-    EFFECT_NAKSHATRA_DEVA("Divine temperament nakshatra placement.", "दैवी स्वभाव नक्षत्र स्थान।"),
+    EFFECT_NAKSHATRA_DEVA("Divine temperament nakshatra placement.", "देव गणको नक्षत्र — स्वभावमा सौम्यता र नियम मान्ने प्रवृत्ति रहन्छ।"),
 
     YOGA_NAKSHATRA_MANUSHYA("Manushya Nakshatra Yoga", "मनुष्य नक्षत्र योग"),
-    EFFECT_NAKSHATRA_MANUSHYA("Human temperament nakshatra, balanced nature.", "मानव स्वभाव नक्षत्र, सन्तुलित प्रकृति।"),
+    EFFECT_NAKSHATRA_MANUSHYA("Human temperament nakshatra, balanced nature.", "मनुष्य गणको नक्षत्र — व्यवहार सन्तुलित र व्यावहारिक रहन्छ।"),
 
     YOGA_NAKSHATRA_RAKSHASA("Rakshasa Nakshatra Yoga", "राक्षस नक्षत्र योग"),
-    EFFECT_NAKSHATRA_RAKSHASA("Fierce temperament nakshatra, powerful but challenging.", "उग्र स्वभाव नक्षत्र, शक्तिशाली तर चुनौतीपूर्ण।"),
+    EFFECT_NAKSHATRA_RAKSHASA("Fierce temperament nakshatra, powerful but challenging.", "राक्षस गणको नक्षत्र — इच्छाशक्ति प्रबल हुन्छ, तर संयम नराखे त्यही आफैँलाई महँगो पर्छ।"),
 
     // ============================================
     // CLASSICAL NABHASA YOGAS
     // ============================================
     YOGA_RAJJU_EXP("Rajju Yoga", "रज्जु योग"),
-    EFFECT_RAJJU_EXP("Planets in movable signs, constant movement and travel.", "चर राशिमा ग्रह, निरन्तर चाल र यात्रा।"),
+    EFFECT_RAJJU_EXP("Planets in movable signs, constant movement and travel.", "सबै ग्रह चर राशिमा परेकाले हिँडडुल र परिवर्तन जीवनको स्वभाव बन्छ।"),
 
     YOGA_MUSALA_EXP("Musala Yoga", "मुसल योग"),
-    EFFECT_MUSALA_EXP("Planets in fixed signs, stability and persistence.", "स्थिर राशिमा ग्रह, स्थिरता र दृढता।"),
+    EFFECT_MUSALA_EXP("Planets in fixed signs, stability and persistence.", "सबै ग्रह स्थिर राशिमा परेकाले अडिने क्षमता बलियो हुन्छ; तर बाटो फेर्न गाह्रो पर्छ।"),
 
     YOGA_NALA_EXP("Nala Yoga", "नल योग"),
-    EFFECT_NALA_EXP("Planets in dual signs, adaptability and versatility.", "द्विस्वभाव राशिमा ग्रह, अनुकूलता र बहुमुखी प्रतिभा।"),
+    EFFECT_NALA_EXP("Planets in dual signs, adaptability and versatility.", "सबै ग्रह द्विस्वभाव राशिमा परेकाले परिस्थितिअनुसार ढल्ने क्षमता बढ्छ; एउटै कुरामा टिक्न भने कठिन।"),
 
     YOGA_KAMALA("Kamala Yoga", "कमल योग"),
-    EFFECT_KAMALA("Lotus yoga, planets in kendras, wealth and fame.", "कमल योग, केन्द्रमा ग्रह, धन र प्रसिद्धि।"),
+    EFFECT_KAMALA("Lotus yoga, planets in kendras, wealth and fame.", "कमल योग — चारै केन्द्रमा ग्रह परेकाले सम्पत्ति र नाम दुवै फैलिन्छन्।"),
 
     YOGA_VAPI("Vapi Yoga", "वापी योग"),
-    EFFECT_VAPI("Well yoga, planets in panaparas, steady gains.", "कुवा योग, पनपारमा ग्रह, स्थिर लाभ।"),
+    EFFECT_VAPI("Well yoga, planets in panaparas, steady gains.", "वापी योग — पणफर भावमा ग्रह रहेकाले सञ्चय बिस्तारै तर निरन्तर बढ्छ।"),
 
     YOGA_YUPA("Yupa Yoga", "यूप योग"),
-    EFFECT_YUPA("Sacrificial post yoga, religious and charitable.", "यज्ञस्तम्भ योग, धार्मिक र दानशील।"),
+    EFFECT_YUPA("Sacrificial post yoga, religious and charitable.", "यूप योग — दान, धर्म र अनुष्ठानमा मन जान्छ र त्यसैबाट प्रतिष्ठा आउँछ।"),
 
     YOGA_SHARA("Shara Yoga", "शर योग"),
-    EFFECT_SHARA("Arrow yoga, focused and goal-oriented.", "तीर योग, केन्द्रित र लक्ष्योन्मुख।"),
+    EFFECT_SHARA("Arrow yoga, focused and goal-oriented.", "शर योग — काँडजस्तै एकै लक्ष्यमा ध्यान केन्द्रित हुन्छ।"),
 
     YOGA_SHAKTI("Shakti Yoga", "शक्ति योग"),
-    EFFECT_SHAKTI("Spear yoga, powerful and commanding.", "भाला योग, शक्तिशाली र आदेशात्मक।"),
+    EFFECT_SHAKTI("Spear yoga, powerful and commanding.", "शक्ति योग — आदेश दिने क्षमता बलियो हुन्छ, र मानिसहरू पछ्याउँछन्।"),
 
     YOGA_DANDA("Danda Yoga", "दण्ड योग"),
-    EFFECT_DANDA("Staff yoga, authority and punishment capacity.", "दण्ड योग, अधिकार र दण्ड क्षमता।"),
+    EFFECT_DANDA("Staff yoga, authority and punishment capacity.", "दण्ड योग — अधिकार र सजाय दिने हैसियत आउँछ; न्याय र कठोरताबीचको रेखा पातलो रहन्छ।"),
 
     YOGA_NAUKA("Nauka Yoga", "नौका योग"),
-    EFFECT_NAUKA("Boat yoga, success through overseas connections.", "नाव योग, विदेशी सम्बन्धद्वारा सफलता।"),
+    EFFECT_NAUKA("Boat yoga, success through overseas connections.", "नौका योग — समुद्रपारि वा बाहिरी सम्बन्धबाट सफलता आउँछ।"),
 
     YOGA_KUTA("Kuta Yoga", "कूट योग"),
-    EFFECT_KUTA("Peak yoga, rise to high positions.", "शिखर योग, उच्च पदमा उदय।"),
+    EFFECT_KUTA("Peak yoga, rise to high positions.", "कूट योग — उच्च पदसम्म उक्लिने सम्भावना बलियो छ।"),
 
     YOGA_VAJRA("Vajra Yoga", "वज्र योग"),
-    EFFECT_VAJRA("Thunderbolt yoga, strong beginning and end of life.", "वज्र योग, जीवनको सुरु र अन्त बलियो।"),
+    EFFECT_VAJRA("Thunderbolt yoga, strong beginning and end of life.", "वज्र योग — जीवनको सुरु र अन्त दुवै बलियो हुन्छ; बीचको खण्ड भने सङ्घर्षमय रहन्छ।"),
 
     // Categories
     YOGA_CAT_BHAVA("Bhava Yoga", "भाव योग"),

@@ -619,9 +619,15 @@ object CanonicalInferenceEngine {
         // that the Karmic Patterns card prints a few hundred pixels below.
         // The sentences it carried now live in the narrative body, which is
         // where prose belongs; the evidence node keeps the long form.
-        val lifeTheme = dominantPlanets.firstOrNull()
-            ?.let { "${planetThemeTitle(it)} through ${signThemeTitle(ascendantSign)}" }
-            ?: "Self-definition through ${signThemeTitle(ascendantSign)}"
+        val lifeTheme = if (context.language == Language.NEPALI) {
+            dominantPlanets.firstOrNull()
+                ?.let { "${signThemeTitleNe(ascendantSign)}बाट ${planetThemeTitleNe(it)}" }
+                ?: "${signThemeTitleNe(ascendantSign)}बाट आफ्नो परिचय"
+        } else {
+            dominantPlanets.firstOrNull()
+                ?.let { "${planetThemeTitle(it)} through ${signThemeTitle(ascendantSign)}" }
+                ?: "Self-definition through ${signThemeTitle(ascendantSign)}"
+        }
 
         val themeSummary = buildString {
             append("${dominantPlanets.firstOrNull()?.let { planetModePhrase(it) } ?: "Self-definition"} is central. ")
@@ -804,7 +810,10 @@ object CanonicalInferenceEngine {
             TimingKeyDate(
                 date = sandhi.transitionDate.toLocalDate(),
                 event = "${sandhi.fromPlanet.getLocalizedName(context.language)} → ${sandhi.toPlanet.getLocalizedName(context.language)} ${sandhi.level.name.lowercase()}",
-                significance = "The incoming lord changes emphasis toward ${planetModePhrase(sandhi.toPlanet).lowercase()} and the houses it owns/occupies.",
+                significance = if (context.language == Language.NEPALI)
+                    "आउने स्वामीले जोड ${planetModePhraseNe(sandhi.toPlanet)}तिर र आफूले स्वामित्व लिएका तथा बसेका भावहरूतिर सार्छ।"
+                else
+                    "The incoming lord changes emphasis toward ${planetModePhrase(sandhi.toPlanet).lowercase()} and the houses it owns/occupies.",
                 isPositive = toScore >= 0,
                 evidenceIds = listOf(evidenceId)
             )
@@ -833,7 +842,13 @@ object CanonicalInferenceEngine {
             .filter { it.second > 0.0 }
             .map { it.first }
         val score = (lordSignal + focusAreas.size * 0.35).coerceIn(-4.0, 4.0)
-        val summary = buildString {
+        val summary = if (context.language == Language.NEPALI) buildString {
+            append("${lord.getLocalizedName(context.language)} अन्तर्दशाले ${planetModePhraseNe(lord)} अगाडि ल्याउँछ। ")
+            if (focusAreas.isNotEmpty()) {
+                append("सबैभन्दा देखिने असर ${focusAreas.joinToString { it.getLocalizedName(context.language) }}मा आउनुपर्छ। ")
+            }
+            append("जन्मकुण्डलीमा यो स्वामी ${signalPhraseNe(lordSignal)}, त्यसैले यो अवधि ${if (score >= 0) "सचेत भएर चलाउँदा निर्माणकारी" else "माग गर्ने र सच्याउने खालको"} लाग्नुपर्छ।")
+        } else buildString {
             append("${lord.getLocalizedName(context.language)} antardasha will foreground ${planetModePhrase(lord).lowercase()}. ")
             if (focusAreas.isNotEmpty()) {
                 append("Most visible effects should show in ${focusAreas.joinToString { it.getLocalizedName(context.language) }}. ")
@@ -882,12 +897,19 @@ object CanonicalInferenceEngine {
             // average, so its live effect is mixed." What a reader needs is
             // which part of their life it is currently sitting in, and whether
             // it is helping.
-            val arena = AstrologicalNarrativeRenderer.houseArena(houseFromAsc)
+            val arena = AstrologicalNarrativeRenderer.houseArena(houseFromAsc, context.language)
             val planetName = planet.getLocalizedName(context.language)
+            val nepali = context.language == Language.NEPALI
             val summary = when {
-                totalScore >= 1.0 -> "$planetName is moving through $arena right now, and it is opening things up there."
-                totalScore > -0.75 -> "$planetName is moving through $arena right now, and what comes of it depends on what you do with it."
-                else -> "$planetName is moving through $arena right now, and it is asking more of you there than it gives back."
+                totalScore >= 1.0 ->
+                    if (nepali) "$planetName अहिले ${arena}बाट गुज्रिरहेको छ, र त्यहाँ कुरा खुलिरहेको छ।"
+                    else "$planetName is moving through $arena right now, and it is opening things up there."
+                totalScore > -0.75 ->
+                    if (nepali) "$planetName अहिले ${arena}बाट गुज्रिरहेको छ, र त्यसबाट के निस्कन्छ भन्ने कुरा तपाईंले त्यसलाई कसरी चलाउनुहुन्छ भन्नेमा भर पर्छ।"
+                    else "$planetName is moving through $arena right now, and what comes of it depends on what you do with it."
+                else ->
+                    if (nepali) "$planetName अहिले ${arena}बाट गुज्रिरहेको छ, र त्यहाँ यसले दिनेभन्दा बढी माग्दै छ।"
+                    else "$planetName is moving through $arena right now, and it is asking more of you there than it gives back."
             }
             val evidenceId = graph.addNode(
                 title = "Transit ${planet.name}",
@@ -980,7 +1002,9 @@ object CanonicalInferenceEngine {
         val patterns = mutableListOf<KarmicPatternJudgment>()
         val dusthanaPlanets = context.chart.planetPositions.filter { it.house in listOf(6, 8, 12) && it.planet in Planet.MAIN_PLANETS }
         if (dusthanaPlanets.size >= 3) {
-            val summary = "Most of what you get, you get by going through something first. Progress for you tends to follow a repair, a loss, or a stretch of work nobody else sees — which is slower than it is for other people, and holds better once it arrives."
+            val summary = if (context.language == Language.NEPALI)
+                "तपाईंले पाउने धेरैजसो कुरा केही खेपेपछि मात्र आउँछ। तपाईंको प्रगति प्रायः कुनै मर्मत, कुनै क्षति, वा कसैले नदेख्ने मेहनतको खण्डपछि आउँछ — अरूलाई भन्दा ढिलो, तर आइसकेपछि बढी टिक्ने।"
+                else "Most of what you get, you get by going through something first. Progress for you tends to follow a repair, a loss, or a stretch of work nobody else sees — which is slower than it is for other people, and holds better once it arrives."
             val evidenceId = graph.addNode(
                 title = "Dusthana activation",
                 kind = EvidenceKind.PATTERN,
@@ -992,7 +1016,7 @@ object CanonicalInferenceEngine {
                 chartTags = listOf("D1")
             )
             graph.addEdge(evidenceId, overviewAnchor, "pattern")
-            patterns += KarmicPatternJudgment("Things arrive the hard way", dusthanaPlanets.size.toDouble(), EvidencePolarity.OBSTRUCT, summary, listOf(evidenceId))
+            patterns += KarmicPatternJudgment(if (context.language == Language.NEPALI) "कुरा गाह्रो बाटो भएर आउँछ" else "Things arrive the hard way", dusthanaPlanets.size.toDouble(), EvidencePolarity.OBSTRUCT, summary, listOf(evidenceId))
         }
 
         val lagnaLord = VedicAstrologyUtils.getHouseLord(context.chart, 1)
@@ -1004,7 +1028,9 @@ object CanonicalInferenceEngine {
             }.map { other -> node.planet to other.planet }
         }
         if (nodeConjunctions.isNotEmpty()) {
-            val summary = "Your life does not run in a straight line, and the turns tend to be sharp rather than gradual. Who you are at forty is unlikely to be a tidy extension of who you were at twenty, and the things that change you usually arrive from outside the plan."
+            val summary = if (context.language == Language.NEPALI)
+                "तपाईंको जीवन सिधा रेखामा चल्दैन, र मोडहरू बिस्तारै होइन, तीखो गरी आउँछन्। चालीसको तपाईं बीसको तपाईंको सफा निरन्तरता हुने सम्भावना कम छ, र तपाईंलाई बदल्ने कुराहरू प्रायः योजनाबाहिरबाट आइपुग्छन्।"
+                else "Your life does not run in a straight line, and the turns tend to be sharp rather than gradual. Who you are at forty is unlikely to be a tidy extension of who you were at twenty, and the things that change you usually arrive from outside the plan."
             val evidenceId = graph.addNode(
                 title = "Nodal imprint",
                 kind = EvidenceKind.PATTERN,
@@ -1015,13 +1041,15 @@ object CanonicalInferenceEngine {
                 chartTags = listOf("D1")
             )
             graph.addEdge(evidenceId, overviewAnchor, "pattern")
-            patterns += KarmicPatternJudgment("Your life keeps turning", nodeConjunctions.size.toDouble(), EvidencePolarity.NEUTRAL, summary, listOf(evidenceId))
+            patterns += KarmicPatternJudgment(if (context.language == Language.NEPALI) "तपाईंको जीवन मोडिइरहन्छ" else "Your life keeps turning", nodeConjunctions.size.toDouble(), EvidencePolarity.NEUTRAL, summary, listOf(evidenceId))
         }
 
         val afflictedLords = (1..12).map { house -> evaluateHouseLordAgenda(context.chart, house, context, graph, overviewAnchor) }
             .filter { it.resistanceScore > it.supportScore && it.delivery in listOf(JudgmentLevel.STRAINED, JudgmentLevel.OBSTRUCTED, JudgmentLevel.MIXED) }
         if (afflictedLords.size >= 3) {
-            val summary = "You get handed the responsibility before the authority, and you are asked to prove things other people are simply given. It is a slow way to live and a durable one: what you build this way does not come apart easily."
+            val summary = if (context.language == Language.NEPALI)
+                "तपाईंलाई अधिकारभन्दा पहिले जिम्मेवारी थमाइन्छ, र अरूलाई सित्तैमा दिइने कुरा तपाईंले प्रमाणित गर्नुपर्छ। यो बाँच्ने ढिलो तरिका हो, र टिकाउ पनि: यसरी बनाएको कुरा सजिलै भत्किँदैन।"
+                else "You get handed the responsibility before the authority, and you are asked to prove things other people are simply given. It is a slow way to live and a durable one: what you build this way does not come apart easily."
             val evidenceId = graph.addNode(
                 title = "Afflicted lords",
                 kind = EvidenceKind.PATTERN,
@@ -1033,14 +1061,16 @@ object CanonicalInferenceEngine {
                 chartTags = listOf("D1")
             )
             graph.addEdge(evidenceId, overviewAnchor, "pattern")
-            patterns += KarmicPatternJudgment("You earn it before you get it", afflictedLords.size.toDouble(), EvidencePolarity.OBSTRUCT, summary, listOf(evidenceId))
+            patterns += KarmicPatternJudgment(if (context.language == Language.NEPALI) "पाउनुअघि कमाउनुपर्छ" else "You earn it before you get it", afflictedLords.size.toDouble(), EvidencePolarity.OBSTRUCT, summary, listOf(evidenceId))
         }
 
         val repeatedSupportAreas = areaJudgments.filter { judgment ->
             judgment.vargaAssessments.count { it.corroborates } >= 2 && judgment.promiseLevel in listOf(JudgmentLevel.STRONG, JudgmentLevel.VERY_STRONG)
         }
         repeatedSupportAreas.take(2).forEach { area ->
-            val summary = "${area.area.getLocalizedName(context.language)} keeps reappearing wherever the chart is read from, which makes it one of your actual life themes rather than a passing interest. It is worth building around rather than fitting in at the edges."
+            val summary = if (context.language == Language.NEPALI)
+                "कुण्डली जहाँबाट पढे पनि ${area.area.getLocalizedName(context.language)} फेरि फेरि देखिन्छ, जसले यसलाई क्षणिक रुचि होइन, तपाईंको साँच्चैको जीवन-विषय बनाउँछ। यसलाई किनारामा अटाउनुभन्दा यसकै वरिपरि बनाउनु उचित हुन्छ।"
+                else "${area.area.getLocalizedName(context.language)} keeps reappearing wherever the chart is read from, which makes it one of your actual life themes rather than a passing interest. It is worth building around rather than fitting in at the edges."
             val evidenceId = graph.addNode(
                 title = "${area.area.name} repeats across vargas",
                 kind = EvidenceKind.PATTERN,
@@ -1050,7 +1080,7 @@ object CanonicalInferenceEngine {
                 chartTags = area.vargaAssessments.map { it.chartType.shortName }
             )
             graph.addEdge(evidenceId, overviewAnchor, "pattern")
-            patterns += KarmicPatternJudgment("${area.area.getLocalizedName(context.language)} keeps coming back", area.vargaAssessments.count { it.corroborates }.toDouble(), EvidencePolarity.SUPPORT, summary, listOf(evidenceId))
+            patterns += KarmicPatternJudgment(if (context.language == Language.NEPALI) "${area.area.getLocalizedName(context.language)} फर्केर आइरहन्छ" else "${area.area.getLocalizedName(context.language)} keeps coming back", area.vargaAssessments.count { it.corroborates }.toDouble(), EvidencePolarity.SUPPORT, summary, listOf(evidenceId))
         }
 
         return patterns.sortedByDescending { it.intensity }.take(5)
@@ -1378,6 +1408,29 @@ object CanonicalInferenceEngine {
         else -> planetModePhrase(planet)
     }
 
+    /** [planetModePhrase] in Nepali. Reads as the object of "अगाडि ल्याउँछ". */
+    private fun planetModePhraseNe(planet: Planet): String = when (planet) {
+        Planet.SUN -> "अधिकार, दृश्यता र स्पष्ट उद्देश्य"
+        Planet.MOON -> "संवेदनशीलता, हेरचाह र बनोट छुट्याउने क्षमता"
+        Planet.MARS -> "निर्णायक कदम, प्राविधिक दक्षता र जोर"
+        Planet.MERCURY -> "विश्लेषण, सञ्चार र परिस्थिति अनुसार चल्ने बुद्धि"
+        Planet.JUPITER -> "अर्थ, मार्गदर्शन, भरोसा र विस्तार"
+        Planet.VENUS -> "सामञ्जस्य, आकर्षण, सजावट र मूल्यको जतन"
+        Planet.SATURN -> "अनुशासन, संरचना, धैर्य र संस्था निर्माण"
+        Planet.RAHU -> "विस्तार, परदेश, नवीनता र भोक"
+        Planet.KETU -> "विरक्ति, सङ्कुचन, अन्तर्मुखता र विच्छेद"
+        else -> planet.getLocalizedName(Language.NEPALI)
+    }
+
+    /** [signalPhrase] in Nepali. Reads after "यो स्वामी जन्मकुण्डलीमा …". */
+    private fun signalPhraseNe(score: Double): String = when {
+        score >= 2.5 -> "निकै बलियो छ"
+        score >= 1.0 -> "साथ दिने खालको छ"
+        score > -0.75 -> "मिश्रित छ"
+        score > -2.0 -> "दबाबमा छ"
+        else -> "निकै अवरुद्ध छ"
+    }
+
     private fun planetModePhrase(planet: Planet): String = when (planet) {
         Planet.SUN -> "authority, visibility, and coherent purpose"
         Planet.MOON -> "responsiveness, care, and pattern sensitivity"
@@ -1407,6 +1460,36 @@ object CanonicalInferenceEngine {
         Planet.RAHU -> "Amplification and appetite"
         Planet.KETU -> "Detachment and release"
         else -> "Self-definition"
+    }
+
+    /** [planetThemeTitle] in Nepali. Reads after "…बाट". */
+    private fun planetThemeTitleNe(planet: Planet): String = when (planet) {
+        Planet.SUN -> "अधिकार र उद्देश्य"
+        Planet.MOON -> "हेरचाह र संवेदनशीलता"
+        Planet.MARS -> "निर्णायक कदम"
+        Planet.MERCURY -> "विश्लेषण र सञ्चार"
+        Planet.JUPITER -> "अर्थ र मार्गदर्शन"
+        Planet.VENUS -> "सामञ्जस्य र मूल्य"
+        Planet.SATURN -> "अनुशासन र संरचना"
+        Planet.RAHU -> "विस्तार र भोक"
+        Planet.KETU -> "विरक्ति र त्याग"
+        else -> "आफ्नो परिचय"
+    }
+
+    /** [signThemeTitle] in Nepali. One word, and it takes "बाट". */
+    private fun signThemeTitleNe(sign: ZodiacSign): String = when (sign) {
+        ZodiacSign.ARIES -> "अग्रसरता"
+        ZodiacSign.TAURUS -> "स्थिरता"
+        ZodiacSign.GEMINI -> "जिज्ञासा"
+        ZodiacSign.CANCER -> "संरक्षण"
+        ZodiacSign.LEO -> "आत्म-अभिव्यक्ति"
+        ZodiacSign.VIRGO -> "परिष्कार"
+        ZodiacSign.SCORPIO -> "गहिराइ"
+        ZodiacSign.LIBRA -> "मिलापत्र"
+        ZodiacSign.SAGITTARIUS -> "अर्थको खोज"
+        ZodiacSign.CAPRICORN -> "रणनीति"
+        ZodiacSign.AQUARIUS -> "प्रणालीगत सोच"
+        ZodiacSign.PISCES -> "संवेदनशीलता"
     }
 
     /** The headline form of [signStylePhrase]. One word, not a clause. */

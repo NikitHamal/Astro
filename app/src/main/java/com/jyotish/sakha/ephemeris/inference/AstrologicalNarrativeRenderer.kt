@@ -1,5 +1,6 @@
 package com.jyotish.sakha.ephemeris.inference
 
+import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.model.LifeArea
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.ZodiacSign
@@ -38,9 +39,11 @@ import kotlin.math.roundToInt
  * that same capacity. Each is written to slot into one known position in a
  * sentence, so they compose without the seams showing.
  *
- * These strings are English only, as they were before this rewrite: the engine
- * composes sentences rather than looking up keys, so making it bilingual is a
- * separate piece of work from making it readable.
+ * The strings here are English. The engine composes sentences rather than
+ * looking up keys, so the Nepali side could not be a key table either: it is
+ * [NepaliNarrativeRenderer], a parallel set of phrase tables written for the
+ * Nepali sentence. Each entry point below hands off to it when the reader has
+ * chosen Nepali, so no caller has to know which voice it is getting.
  */
 internal object AstrologicalNarrativeRenderer {
 
@@ -49,6 +52,9 @@ internal object AstrologicalNarrativeRenderer {
         overview: OverviewJudgment,
         karmicPatterns: List<KarmicPatternJudgment>
     ): OverviewNarrative {
+        if (context.language == Language.NEPALI) {
+            return NepaliNarrativeRenderer.buildOverviewNarrative(context, overview, karmicPatterns)
+        }
         val ascendant = ZodiacSign.fromLongitude(context.chart.ascendant)
         val moon = context.positionsByPlanet[Planet.MOON]
         val lagnaLord = VedicAstrologyUtils.getHouseLord(context.chart, 1)
@@ -94,6 +100,9 @@ internal object AstrologicalNarrativeRenderer {
         context: AnalysisContext,
         judgment: CurrentPeriodJudgment
     ): CurrentPeriodNarrative {
+        if (context.language == Language.NEPALI) {
+            return NepaliNarrativeRenderer.buildCurrentPeriodNarrative(context, judgment)
+        }
         val currentMahadasha = context.dashaTimeline.currentMahadasha
         val currentAntardasha = context.dashaTimeline.currentAntardasha
 
@@ -137,6 +146,9 @@ internal object AstrologicalNarrativeRenderer {
     }
 
     fun buildAreaNarrative(judgment: AreaJudgment, context: AnalysisContext): AreaNarrative {
+        if (context.language == Language.NEPALI) {
+            return NepaliNarrativeRenderer.buildAreaNarrative(judgment, context)
+        }
         val strongestAgenda = judgment.houseLordAgendas.maxByOrNull { it.supportScore - it.resistanceScore }
         val hardestAgenda = judgment.houseLordAgendas.maxByOrNull { it.resistanceScore }
         val activeLord = context.dashaTimeline.getActiveDashaLords(context.dashaTimeline.nowInTimelineZone())
@@ -338,6 +350,10 @@ internal object AstrologicalNarrativeRenderer {
     // -----------------------------------------------------------------------
     // Houses: what they are, and what they ask
     // -----------------------------------------------------------------------
+
+    /** The same phrase in whichever voice the reader chose. */
+    internal fun houseArena(house: Int, language: Language): String =
+        if (language == Language.NEPALI) NepaliNarrativeRenderer.houseArena(house) else houseArena(house)
 
     /** What a house *is* to the person living in it. Reads after "through …". */
     internal fun houseArena(house: Int): String = when (house) {

@@ -34,6 +34,7 @@ import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.VedicChart
 import android.content.Context
 import com.jyotish.sakha.ephemeris.inference.CanonicalInferenceEngine
+import com.jyotish.sakha.ephemeris.yoga.YogaLocalization
 import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.illustration.CalculatingState
@@ -1267,12 +1268,15 @@ private fun calculatePredictions(context: Context, chart: VedicChart, language: 
         )
     }
 
+    // These went straight to the screen unlocalized, so the Predictions tab
+    // printed English yoga names and effects even in Nepali. The Yogas screen
+    // has always gone through this helper; this one now does too.
     val activeYogas = report.activeYogas.map { yoga ->
         ActiveYoga(
-            name = yoga.name,
-            description = yoga.description,
+            name = YogaLocalization.getLocalizedYogaName(yoga, language),
+            description = YogaLocalization.getLocalizedYogaDescription(yoga, language),
             strength = ((yoga.strengthPercentage / 20.0).roundToInt()).coerceIn(1, 5),
-            effects = yoga.effects,
+            effects = YogaLocalization.getLocalizedYogaEffects(yoga, language),
             planets = yoga.planets
         )
     }
