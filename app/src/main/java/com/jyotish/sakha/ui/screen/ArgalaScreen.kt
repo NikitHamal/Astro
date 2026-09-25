@@ -82,6 +82,9 @@ import com.jyotish.sakha.ephemeris.ArgalaCalculator.SignificantArgala
 import com.jyotish.sakha.ephemeris.ArgalaCalculator.SourceType
 import com.jyotish.sakha.ephemeris.ArgalaCalculator.VirodhaArgala
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.FilterOption
+import com.jyotish.sakha.ui.components.common.JyotishFilterBar
+import com.jyotish.sakha.ui.components.common.JyotishFilterSheet
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
 import com.jyotish.sakha.ui.components.common.KitBullet
@@ -1210,15 +1213,34 @@ private fun LazyListScope.argPlanetsTab(
     argSection("arg_planet_label", StringKeyDosha.ARGALA_PLANET_CAUSES, count = planets.size)
 
     item(key = "arg_planet_picker") {
-        ChipFlowRow {
-            planets.forEach { planet ->
-                ArgPlanetSelectChip(
-                    planet = planet,
-                    selected = planet == active,
-                    onClick = { onSelectPlanet(planet) },
-                    language = language
-                )
-            }
+        // Nine planets wrapped to three lines of pills before any argala was
+        // visible. One button, and the choice lives in a sheet.
+        var sheetOpen by remember { mutableStateOf(false) }
+
+        JyotishFilterBar(
+            summary = active.getLocalizedName(language),
+            active = true,
+            onOpenFilters = { sheetOpen = true }
+        )
+
+        if (sheetOpen) {
+            JyotishFilterSheet(
+                title = stringResource(StringKeyUIExtra.SHO_SELECT_PLANET),
+                options = planets.map { planet ->
+                    FilterOption(
+                        value = planet,
+                        label = planet.getLocalizedName(language),
+                        tint = AppTheme.getPlanetColor(planet)
+                    )
+                },
+                selected = active,
+                onSelect = { planet ->
+                    planet?.let(onSelectPlanet)
+                    sheetOpen = false
+                },
+                onDismiss = { sheetOpen = false },
+                allowAll = false
+            )
         }
     }
 
@@ -1277,36 +1299,6 @@ private fun LazyListScope.argPlanetsTab(
  * could find and printed mojibake beside the name. A drawn dot in the planet's
  * own colour says the same thing and always renders.
  */
-@Composable
-private fun ArgPlanetSelectChip(
-    planet: Planet,
-    selected: Boolean,
-    onClick: () -> Unit,
-    language: Language
-) {
-    val tint = AppTheme.getPlanetColor(planet)
-    Surface(
-        onClick = onClick,
-        color = if (selected) tint.copy(alpha = 0.16f) else AppTheme.ChipBackground,
-        border = BorderStroke(
-            if (selected) JyotishTokens.BorderWidth else JyotishTokens.HairlineWidth,
-            if (selected) tint else AppTheme.BorderColor
-        ),
-        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = planet.getLocalizedName(language),
-                style = if (selected) JyotishTypeScale.DataValue.emphasized() else JyotishTypeScale.DataValue,
-                color = if (selected) tint else AppTheme.TextSecondary
-            )
-        }
-    }
-}
-
 @Composable
 private fun ArgPlanetHeaderCard(
     planet: Planet,

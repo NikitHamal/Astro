@@ -1,996 +1,640 @@
-﻿package com.jyotish.sakha.ui.screen.yogas
+package com.jyotish.sakha.ui.screen.yogas
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Diamond
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.JoinInner
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.MilitaryTech
 import androidx.compose.material.icons.outlined.NightsStay
 import androidx.compose.material.icons.outlined.Psychology
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.StarOutline
-import androidx.compose.material.icons.outlined.TipsAndUpdates
 import androidx.compose.material.icons.outlined.WorkspacePremium
-import androidx.compose.material3.ripple
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import com.jyotish.sakha.ui.components.common.FitText
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.core.common.StringKey
+import com.jyotish.sakha.core.common.StringKeyAnalysis
+import com.jyotish.sakha.core.common.StringKeyYogaExpanded
+import com.jyotish.sakha.core.common.StringKeyYogasUi
+import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.core.common.getLocalizedName
-import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.core.model.VedicChart
+import com.jyotish.sakha.data.localization.currentLanguage
+import com.jyotish.sakha.data.localization.stringResource
+import com.jyotish.sakha.ephemeris.KemadrumaYogaCalculator
+import com.jyotish.sakha.ephemeris.PanchMahapurushaYogaCalculator
+import com.jyotish.sakha.ephemeris.VipareetaRajaYogaCalculator
 import com.jyotish.sakha.ephemeris.YogaCalculator
 import com.jyotish.sakha.ephemeris.yoga.Yoga
 import com.jyotish.sakha.ephemeris.yoga.YogaAnalysis
 import com.jyotish.sakha.ephemeris.yoga.YogaCategory
-import com.jyotish.sakha.ephemeris.yoga.YogaStrength
-import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailColors
-import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishMotion
-import com.jyotish.sakha.ui.theme.JyotishTypeScale
-import com.jyotish.sakha.ui.theme.emphasized
+import com.jyotish.sakha.ephemeris.yoga.YogaLocalization
+import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.FilterOption
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishFilterBar
+import com.jyotish.sakha.ui.components.common.JyotishFilterSheet
+import com.jyotish.sakha.ui.components.common.JyotishFilteredEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.KitBadge
+import com.jyotish.sakha.ui.components.common.KitBody
+import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.KitCardHeader
+import com.jyotish.sakha.ui.components.common.KitDataRow
+import com.jyotish.sakha.ui.components.common.KitDisclosureCard
+import com.jyotish.sakha.ui.components.common.KitFieldLabel
+import com.jyotish.sakha.ui.components.common.KitGlyphChip
+import com.jyotish.sakha.ui.components.common.KitGroup
+import com.jyotish.sakha.ui.components.common.KitGroupRow
+import com.jyotish.sakha.ui.components.common.KitIconBadge
+import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitMetricRow
+import com.jyotish.sakha.ui.components.common.KitStat
+import com.jyotish.sakha.ui.components.common.KitStatStrip
+import com.jyotish.sakha.ui.components.common.ScreenSpacing
+import com.jyotish.sakha.ui.components.common.SectionLabel
+import com.jyotish.sakha.ui.components.common.StatusLine
+import com.jyotish.sakha.ui.components.common.screenContentPadding
+import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
- * Redesigned Yogas Screen
+ * The Yogas screen.
  *
- * A modern, clean, and professional UI for displaying Vedic yogas with:
- * - Summary statistics card
- * - Category filter chips
- * - Expandable yoga cards with full details
- * - Visual strength indicators
- * - Smooth animations throughout
+ * What was here before was a screen assembled out of one-off parts: a gradient
+ * circle nobody else in the app had, three tinted tiles held to a common
+ * height by `IntrinsicSize.Min`, two `LinearProgressIndicator`s where every
+ * other screen draws a [KitMeter], four nested `Surface`s per expanded card,
+ * and a horizontally scrolling row of category pills whose later entries could
+ * only be reached by a drag that fought the vertical scroll.
+ *
+ * It is now the same three parts every analysis screen in this app is made of
+ * — a page header, a summary card, and a list of [KitDisclosureCard]s — so
+ * changing how a finding looks is one edit in `CardKit`, not one edit here and
+ * another in Doshas and another in Remedies.
+ *
+ * Two content decisions carried over from the redesign brief:
+ *
+ * - The card leads with what the yoga *means* and hides the apparatus. The
+ *   strength percentage, the houses and the cancellation factors are all still
+ *   there; they are simply below the sentence that tells you why you care.
+ * - The Devanagari `sanskritName` is gone from the subtitle. It was printed
+ *   verbatim under an English title, so an English reader got a line of script
+ *   they could not read and a Nepali reader got the title twice. The Roman
+ *   classical name now appears inside the expansion, and only when it differs
+ *   from the title being shown.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun YogasScreenRedesigned(
     chart: VedicChart?,
     onBack: () -> Unit,
     onNavigateToDetailedYoga: (Yoga) -> Unit = {}
 ) {
-    val language = LocalLanguage.current
-    var selectedCategory by rememberSaveable { mutableStateOf<YogaCategory?>(null) }
-    var expandedYogaKeys by rememberSaveable { mutableStateOf(setOf<String>()) }
+    var showInfo by remember { mutableStateOf(false) }
 
-    // Calculate yogas
-    val yogaAnalysis = remember(chart) {
-        chart?.let {
-            try {
-                YogaCalculator.calculateYogas(it)
-            } catch (e: Exception) {
-                null
-            }
-        }
-    }
-
-    val filteredYogas = remember(yogaAnalysis, selectedCategory) {
-        if (yogaAnalysis == null) return@remember emptyList()
-        if (selectedCategory == null) {
-            yogaAnalysis.allYogas.sortedByDescending { it.strengthPercentage }
-        } else {
-            yogaAnalysis.allYogas
-                .filter { it.category == selectedCategory }
-                .sortedByDescending { it.strengthPercentage }
-        }
-    }
-
-    val categoryStats = remember(yogaAnalysis) {
-        if (yogaAnalysis == null) return@remember emptyMap()
-        yogaAnalysis.allYogas.groupBy { it.category }.mapValues { it.value.size }
+    if (showInfo) {
+        YogasInfoDialog(onDismiss = { showInfo = false })
     }
 
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
         topBar = {
-            YogasTopBar(
-                chartName = chart?.birthData?.name ?: "",
-                totalYogas = yogaAnalysis?.allYogas?.size ?: 0,
-                onBack = onBack
-            )
-        }
-    ) { paddingValues ->
-        if (chart == null || yogaAnalysis == null) {
-            EmptyYogasContent(modifier = Modifier.padding(paddingValues))
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .background(AppTheme.ScreenBackground),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                // Summary Card
-                item(key = "summary") {
-                    YogasSummaryCard(analysis = yogaAnalysis)
-                }
-
-                // Category Filter
-                item(key = "category_filter") {
-                    YogaCategoryFilter(
-                        selectedCategory = selectedCategory,
-                        onCategorySelected = { selectedCategory = it },
-                        categoryStats = categoryStats
-                    )
-                }
-
-                // Category header when filtered
-                if (selectedCategory != null) {
-                    item(key = "category_header") {
-                        CategoryHeader(
-                            category = selectedCategory!!,
-                            count = filteredYogas.size
+            JyotishPageHeader(
+                title = stringResource(StringKey.FEATURE_YOGAS),
+                subtitle = chart?.birthData?.name.orEmpty(),
+                onBack = onBack,
+                actions = {
+                    IconButton(onClick = { showInfo = true }) {
+                        Icon(
+                            imageVector = Icons.Outlined.Info,
+                            contentDescription = stringResource(StringKey.YOGA_ABOUT_TITLE),
+                            tint = AppTheme.TextPrimary
                         )
                     }
                 }
+            )
+        }
+    ) { padding ->
+        YogasContent(
+            chart = chart,
+            modifier = Modifier.padding(padding),
+            onNavigateToDetailedYoga = onNavigateToDetailedYoga
+        )
+    }
+}
 
-                // Yoga cards
-                itemsIndexed(
-                    items = filteredYogas,
-                    key = { index, yoga -> "yoga_${index}_${yoga.name}_${yoga.category}" }
-                ) { index, yoga ->
-                    val yogaKey = "${index}_${yoga.name}_${yoga.category}"
-                    val isExpanded = yogaKey in expandedYogaKeys
+/**
+ * The yogas themselves, without a scaffold around them.
+ *
+ * This exists because there were two of these screens. `YogasTabContent` in
+ * the chart-detail tabs was an 810-line copy of this file with its own summary
+ * card, its own filter chips, its own strength badge and its own idea of what
+ * a yoga card looks like — so a fix here landed in one of the two places a
+ * reader could see a yoga and not the other. The tab is now a call to this.
+ */
+@Composable
+fun YogasContent(
+    chart: VedicChart?,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = screenContentPadding(top = ScreenSpacing.ScreenTop),
+    onNavigateToDetailedYoga: (Yoga) -> Unit = {}
+) {
+    val language = currentLanguage()
+    var selectedCategory by rememberSaveable { mutableStateOf<YogaCategory?>(null) }
+    var expandedYogaKeys by rememberSaveable { mutableStateOf(setOf<String>()) }
+    var filterOpen by remember { mutableStateOf(false) }
 
-                    YogaCard(
-                        yoga = yoga,
-                        isExpanded = isExpanded,
-                        onToggleExpand = { expanded ->
-                            val key = yogaKey
-                            expandedYogaKeys = if (expanded) {
-                                expandedYogaKeys + key
-                            } else {
-                                expandedYogaKeys - key
-                            }
-                        },
-                        onViewDeepAnalysis = { onNavigateToDetailedYoga(yoga) }
-                    )
-                }
+    val yogaAnalysis = remember(chart) {
+        chart?.let { runCatching { YogaCalculator.calculateYogas(it) }.getOrNull() }
+    }
 
-                // Bottom spacer
-                item { Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXL)) }
+    val categoryStats = remember(yogaAnalysis) {
+        yogaAnalysis?.allYogas?.groupingBy { it.category }?.eachCount().orEmpty()
+    }
+
+    val filteredYogas = remember(yogaAnalysis, selectedCategory) {
+        val all = yogaAnalysis?.allYogas.orEmpty()
+        val scoped = selectedCategory?.let { category -> all.filter { it.category == category } } ?: all
+        scoped.sortedByDescending { it.strengthPercentage }
+    }
+
+    if (chart == null || yogaAnalysis == null || yogaAnalysis.allYogas.isEmpty()) {
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .background(AppTheme.ScreenBackground),
+            contentAlignment = Alignment.Center
+        ) {
+            JyotishEmptyState(
+                title = stringResource(StringKey.YOGA_NO_YOGAS_FOUND),
+                subtitle = stringResource(StringKey.YOGA_NO_CHART_MESSAGE),
+                icon = Icons.Outlined.AutoAwesome
+            )
+        }
+        return
+    }
+
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .background(AppTheme.ScreenBackground),
+        contentPadding = contentPadding,
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
+    ) {
+        item(key = "summary") {
+            YogaSummaryCard(analysis = yogaAnalysis)
+        }
+
+        item(key = "filter") {
+            // Ten categories used to sit here as pills on a rail. The bar
+            // states the current scope in words and hands the choice to a
+            // sheet, which is also the only place a Nepali category name and
+            // its count both fit on one line.
+            SectionLabel(
+                title = stringResource(StringKey.YOGA_FILTER_BY_CATEGORY),
+                count = filteredYogas.size
+            )
+            JyotishFilterBar(
+                summary = selectedCategory?.getLocalizedName(language)
+                    ?: stringResource(StringKeyYogasUi.YOGAS_SORTED_BY_STRENGTH),
+                active = selectedCategory != null,
+                onOpenFilters = { filterOpen = true }
+            )
+        }
+
+        if (filteredYogas.isEmpty()) {
+            item(key = "filtered_empty") { JyotishFilteredEmptyState() }
+        }
+
+        items(
+            count = filteredYogas.size,
+            key = { index ->
+                val yoga = filteredYogas[index]
+                "yoga_${index}_${yoga.name}_${yoga.category}"
             }
+        ) { index ->
+            val yoga = filteredYogas[index]
+            val yogaKey = "${index}_${yoga.name}_${yoga.category}"
+
+            YogaCard(
+                yoga = yoga,
+                expanded = yogaKey in expandedYogaKeys,
+                onToggle = {
+                    expandedYogaKeys = if (yogaKey in expandedYogaKeys) {
+                        expandedYogaKeys - yogaKey
+                    } else {
+                        expandedYogaKeys + yogaKey
+                    }
+                },
+                onViewDeepAnalysis = { onNavigateToDetailedYoga(yoga) }
+            )
+        }
+    }
+
+    if (filterOpen) {
+        JyotishFilterSheet(
+            title = stringResource(StringKeyYogasUi.YOGAS_CATEGORY),
+            options = YogaCategory.entries
+                .filter { categoryStats.containsKey(it) }
+                .map { category ->
+                    FilterOption(
+                        value = category,
+                        label = category.getLocalizedName(language),
+                        count = categoryStats[category],
+                        icon = getCategoryIcon(category),
+                        tint = getCategoryColor(category)
+                    )
+                },
+            selected = selectedCategory,
+            onSelect = {
+                selectedCategory = it
+                filterOpen = false
+            },
+            onDismiss = { filterOpen = false },
+            allCount = yogaAnalysis.allYogas.size
+        )
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Summary
+// ---------------------------------------------------------------------------
+
+/**
+ * Four facts about the chart's yogas, in one card the height of a thumb.
+ *
+ * The old card was three tinted tiles, a nested card holding a progress bar,
+ * and a pill — four containers deep inside a container, for three numbers and
+ * a percentage.
+ */
+@Composable
+private fun YogaSummaryCard(analysis: YogaAnalysis) {
+    val language = currentLanguage()
+    val strengthColor = getStrengthColor(analysis.overallYogaStrength)
+
+    KitCard {
+        KitCardHeader(
+            title = stringResource(StringKey.YOGA_ANALYSIS_SUMMARY),
+            meta = stringResource(StringKey.YOGA_SUBTITLE),
+            badge = {
+                KitIconBadge(
+                    icon = Icons.Outlined.AutoAwesome,
+                    color = AppTheme.AccentGold,
+                    emphasized = true
+                )
+            }
+        )
+
+        KitStatStrip(
+            stats = listOf(
+                KitStat(
+                    value = analysis.allYogas.size.toString(),
+                    label = stringResource(StringKey.YOGA_TOTAL),
+                    color = AppTheme.AccentPrimary
+                ),
+                KitStat(
+                    value = analysis.allYogas.count { it.isAuspicious }.toString(),
+                    label = stringResource(StringKey.YOGA_AUSPICIOUS),
+                    color = AppTheme.SuccessColor
+                ),
+                KitStat(
+                    value = analysis.allYogas.count { !it.isAuspicious }.toString(),
+                    label = stringResource(StringKey.YOGA_CHALLENGING),
+                    color = AppTheme.WarningColor
+                )
+            )
+        )
+
+        KitInnerDivider()
+
+        KitMetricRow(
+            label = stringResource(StringKey.YOGA_OVERALL_STRENGTH),
+            value = "${analysis.overallYogaStrength.toInt()}%",
+            fraction = (analysis.overallYogaStrength / 100.0).toFloat(),
+            color = strengthColor
+        )
+
+        KitDataRow(
+            label = stringResource(StringKey.YOGA_DOMINANT_CATEGORY),
+            value = analysis.dominantYogaCategory.getLocalizedName(language),
+            valueColor = getCategoryColor(analysis.dominantYogaCategory)
+        )
+    }
+}
+
+// ---------------------------------------------------------------------------
+// One yoga
+// ---------------------------------------------------------------------------
+
+@Composable
+private fun YogaCard(
+    yoga: Yoga,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    onViewDeepAnalysis: () -> Unit
+) {
+    val language = currentLanguage()
+    val categoryColor = getCategoryColor(yoga.category)
+    val strengthColor = getStrengthColor(yoga.strengthPercentage)
+    val title = YogaLocalization.getLocalizedYogaName(yoga, language)
+    val effects = YogaLocalization.getLocalizedYogaEffects(yoga, language)
+    val description = YogaLocalization.getLocalizedYogaDescription(yoga, language)
+
+    KitDisclosureCard(
+        title = title,
+        expanded = expanded,
+        onToggle = onToggle,
+        meta = yoga.category.getLocalizedName(language),
+        badge = {
+            KitIconBadge(icon = getCategoryIcon(yoga.category), color = categoryColor)
+        },
+        status = {
+            StatusLine(
+                label = yoga.strength.getLocalizedName(language),
+                color = strengthColor,
+                detail = "${yoga.strengthPercentage.toInt()}%"
+            )
+        },
+        summary = {
+            // The one line you get without tapping says what the combination
+            // does to a life, not which lords aspect which house.
+            Text(
+                text = description.ifBlank { effects },
+                style = JyotishTypeScale.Body,
+                color = AppTheme.TextSecondary,
+                maxLines = if (expanded) Int.MAX_VALUE else 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    ) {
+        if (effects.isNotBlank() && effects != description) {
+            KitBody(text = effects, color = AppTheme.TextPrimary)
+        }
+
+        if (yoga.planets.isNotEmpty()) {
+            YogaDetailSection(label = stringResource(StringKey.YOGA_PLANETS_INVOLVED)) {
+                ChipFlowRow {
+                    yoga.planets.forEach { planet ->
+                        KitGlyphChip(
+                            glyph = planet.symbol,
+                            label = planet.getLocalizedName(language),
+                            color = AppTheme.getPlanetColor(planet)
+                        )
+                    }
+                }
+            }
+        }
+
+        if (yoga.houses.isNotEmpty()) {
+            // Houses used to print as "2H, 11H", which tells a reader who
+            // already knows what the 2nd house is exactly what they already
+            // knew. Each house now carries what it governs.
+            YogaDetailSection(label = stringResource(StringKeyYogasUi.YOGAS_HOUSES)) {
+                KitGroup(background = AppTheme.CardBackgroundElevated) {
+                    yoga.houses.forEachIndexed { index, house ->
+                        KitGroupRow(first = index == 0) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                KitBadge(
+                                    text = house.toString(),
+                                    color = categoryColor,
+                                    size = HouseBadgeSize
+                                )
+                                Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
+                                Text(
+                                    text = YogaLocalization.getLocalizedHouseSignifications(house, language),
+                                    style = JyotishTypeScale.Meta,
+                                    color = AppTheme.TextSecondary,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        KitMetricRow(
+            label = stringResource(StringKey.YOGA_STRENGTH_LABEL),
+            value = yoga.strength.getLocalizedName(language),
+            fraction = (yoga.strengthPercentage / 100.0).toFloat(),
+            color = strengthColor
+        )
+
+        if (yoga.activationPeriod.isNotBlank()) {
+            KitDataRow(
+                label = stringResource(StringKeyYogasUi.YOGAS_ACTIVATION),
+                value = yoga.activationPeriod
+            )
+        }
+
+        // In English the localized title is already the Roman name, so this
+        // row would only repeat it; in Nepali the title is Devanagari and the
+        // classical name is the useful extra.
+        if (yoga.name.isNotBlank() && !yoga.name.equals(title, ignoreCase = true)) {
+            KitDataRow(
+                label = stringResource(StringKeyYogasUi.YOGAS_CLASSICAL_NAME),
+                value = yoga.name
+            )
+        }
+
+        if (yoga.cancellationFactors.isNotEmpty()) {
+            YogaDetailSection(
+                label = stringResource(StringKey.YOGA_CANCELLATION_FACTORS),
+                labelColor = AppTheme.WarningColor
+            ) {
+                KitGroup(background = AppTheme.CardBackgroundElevated) {
+                    yoga.cancellationFactors.forEachIndexed { index, factor ->
+                        KitGroupRow(first = index == 0) {
+                            Text(
+                                text = factor,
+                                style = JyotishTypeScale.Meta,
+                                color = AppTheme.TextSecondary
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        yoga.detailedResult?.let { result ->
+            DeepAnalysisRow(result = result, onOpen = onViewDeepAnalysis)
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+private val HouseBadgeSize = 28.dp
+
+/** A labelled block inside an expanded card. */
 @Composable
-private fun YogasTopBar(
-    chartName: String,
-    totalYogas: Int,
-    onBack: () -> Unit
+private fun YogaDetailSection(
+    label: String,
+    labelColor: Color = AppTheme.TextMuted,
+    content: @Composable ColumnScope.() -> Unit
 ) {
-    Surface(
-        color = AppTheme.ScreenBackground,
-        shadowElevation = JyotishTokens.SurfaceElevation
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
     ) {
-        JyotishPageHeader(
-                title = stringResource(StringKey.FEATURE_YOGAS),
-                subtitle = String.format(stringResource(com.jyotish.sakha.core.common.StringKeyAnalysis.UI_YOGAS_FOUND_FMT), totalYogas, chartName),
-                onBack = onBack
-            )
+        KitFieldLabel(text = label, color = labelColor)
+        content()
     }
 }
 
+/**
+ * The link into the per-yoga deep analysis.
+ *
+ * It used to be a bordered surface holding a header row with its own tappable
+ * "View More" text, inside a card that was already tappable — two targets a
+ * thumb apart doing different things. It is one row now, and the whole row is
+ * the target.
+ */
 @Composable
-private fun YogasSummaryCard(
-    analysis: YogaAnalysis
-) {
-    val language = LocalLanguage.current
+private fun DeepAnalysisRow(result: Any, onOpen: () -> Unit) {
+    val language = currentLanguage()
+    val summary = when (result) {
+        is KemadrumaYogaCalculator.KemadrumaAnalysis ->
+            stringResource(StringKeyAnalysis.YOGA_STATUS_FMT, result.effectiveStatus.getLocalizedName(language))
 
-    KitCard(
-        modifier = Modifier
-            .fillMaxWidth(),
-        padding = 0.dp
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            // Header
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(bottom = 16.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .background(
-                            brush = Brush.linearGradient(
-                                colors = listOf(
-                                    AppTheme.AccentGold.copy(alpha = 0.2f),
-                                    AppTheme.AccentGold.copy(alpha = 0.1f)
-                                )
-                            ),
-                            shape = CircleShape
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Outlined.AutoAwesome,
-                        contentDescription = null,
-                        tint = AppTheme.AccentGold,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(14.dp))
-                Column {
+        is PanchMahapurushaYogaCalculator.MahapurushaYoga ->
+            stringResource(
+                StringKeyAnalysis.YOGA_STATUS_FMT,
+                stringResource(
+                    if (result.isExalted) StringKeyAnalysis.YOGA_DIGNITY_EXALTED
+                    else StringKeyAnalysis.YOGA_DIGNITY_OWN_SIGN
+                )
+            )
+
+        is VipareetaRajaYogaCalculator.VipareetaYoga ->
+            stringResource(
+                StringKeyAnalysis.YOGA_STATUS_FMT,
+                StringResources.get(result.activationStatus.key, language)
+            )
+
+        else -> stringResource(StringKeyYogaExpanded.EFFECT_GENERIC_GOOD)
+    }
+
+    KitGroup(background = AppTheme.CardBackgroundElevated) {
+        KitGroupRow(first = true, onClick = onOpen) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Outlined.AutoAwesome,
+                    contentDescription = null,
+                    tint = AppTheme.AccentGold,
+                    modifier = Modifier.size(JyotishTokens.IconRow)
+                )
+                Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(StringKey.YOGA_ANALYSIS_SUMMARY),
+                        text = stringResource(StringKeyAnalysis.YOGA_DEEP_ANALYSIS),
                         style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                     Text(
-                        text = stringResource(StringKey.YOGA_SUBTITLE),
+                        text = summary,
                         style = JyotishTypeScale.Meta,
-                        color = AppTheme.TextMuted
-                    )
-                }
-            }
-
-            // Three counts, equal height. The tiles used to size themselves
-            // independently, so "Total Yogas" wrapping to a second line left
-            // its neighbours short and the row ended ragged along the bottom.
-            // IntrinsicSize.Min measures the tallest and the others follow.
-            //
-            // The third tile used to repeat the strength percentage that the
-            // bar directly below already states. It counts the challenging
-            // yogas instead, which is the one number the card was missing.
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceXS)
-            ) {
-                YogaStatItem(
-                    value = analysis.allYogas.size.toString(),
-                    label = stringResource(StringKey.YOGA_TOTAL),
-                    color = AppTheme.AccentPrimary,
-                    modifier = Modifier.weight(1f).fillMaxHeight()
-                )
-                YogaStatItem(
-                    value = analysis.allYogas.count { it.isAuspicious }.toString(),
-                    label = stringResource(StringKey.YOGA_AUSPICIOUS),
-                    color = AppTheme.SuccessColor,
-                    modifier = Modifier.weight(1f).fillMaxHeight()
-                )
-                YogaStatItem(
-                    value = analysis.allYogas.count { !it.isAuspicious }.toString(),
-                    label = stringResource(StringKey.YOGA_CHALLENGING),
-                    color = AppTheme.WarningColor,
-                    modifier = Modifier.weight(1f).fillMaxHeight()
-                )
-            }
-
-            Spacer(modifier = Modifier.height(JyotishTokens.SpaceMD))
-
-            // Overall strength bar
-            KitCard(
-                modifier = Modifier.fillMaxWidth(),
-                background = AppTheme.CardBackgroundElevated,
-                border = AppTheme.BorderColor,
-                padding = 0.dp
-            ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            modifier = Modifier.weight(1f, fill = false),
-                            text = stringResource(StringKey.YOGA_OVERALL_STRENGTH),
-                            style = JyotishTypeScale.Meta,
-                            color = AppTheme.TextMuted
-                        )
-                        Text(
-                            text = "${analysis.overallYogaStrength.toInt()}%",
-                            style = JyotishTypeScale.RowTitle,
-                            color = getStrengthColor(analysis.overallYogaStrength)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    LinearProgressIndicator(
-                        progress = { (analysis.overallYogaStrength / 100.0).coerceIn(0.0, 1.0).toFloat() },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(8.dp)
-                            .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)),
-                        color = getStrengthColor(analysis.overallYogaStrength),
-                        trackColor = AppTheme.DividerColor
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Dominant category
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    modifier = Modifier.weight(1f, fill = false),
-                    text = stringResource(StringKey.YOGA_DOMINANT_CATEGORY),
-                    style = JyotishTypeScale.Meta,
-                    color = AppTheme.TextMuted
-                )
-                Surface(
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius),
-                    color = getCategoryColor(analysis.dominantYogaCategory).copy(alpha = 0.15f)
-                ) {
-                    Text(
-                        text = analysis.dominantYogaCategory.getLocalizedName(language),
-                        style = JyotishTypeScale.StatusLabel,
-                        color = getCategoryColor(analysis.dominantYogaCategory),
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        color = AppTheme.TextMuted,
                         maxLines = 1,
-                        softWrap = false
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun YogaStatItem(
-    value: String,
-    label: String,
-    color: Color,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
-        color = color.copy(alpha = 0.1f)
-    ) {
-        Column(
-            modifier = Modifier.padding(JyotishTokens.SpaceSM),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text(
-                text = value,
-                style = JyotishTypeScale.SectionTitle,
-                color = color
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            FitText(
-                text = label,
-                style = JyotishTypeScale.Meta,
-                color = AppTheme.TextMuted,
-                maxLines = 1,
-                textAlign = TextAlign.Center
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun YogaCategoryFilter(
-    selectedCategory: YogaCategory?,
-    onCategorySelected: (YogaCategory?) -> Unit,
-    categoryStats: Map<YogaCategory, Int>
-) {
-    val language = LocalLanguage.current
-
-    Column {
-        Text(
-            text = stringResource(StringKey.YOGA_FILTER_BY_CATEGORY),
-            style = JyotishTypeScale.RowTitle,
-            color = AppTheme.TextSecondary,
-            modifier = Modifier.padding(bottom = 10.dp)
-        )
-
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            // All filter
-            item {
-                val isSelected = selectedCategory == null
-                val chipColor by animateColorAsState(
-                    targetValue = if (isSelected) AppTheme.AccentPrimary else Color.Transparent,
-                    animationSpec = JyotishMotion.colorSpec,
-                    label = "allChipColor"
-                )
-
-                Surface(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius))
-                        .clickable { onCategorySelected(null) },
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius),
-                    color = if (isSelected) AppTheme.AccentPrimary.copy(alpha = 0.15f) else AppTheme.CardBackground,
-                    border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
-                ) {
-                    Text(
-                        text = String.format(stringResource(com.jyotish.sakha.core.common.StringKeyAnalysis.UI_ALL_COUNT_FMT), categoryStats.values.sum()),
-                        style = if (isSelected) JyotishTypeScale.Meta.emphasized() else JyotishTypeScale.Meta,
-                        color = if (isSelected) AppTheme.AccentPrimary else AppTheme.TextSecondary,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-            }
-
-            // Category filters
-            items(YogaCategory.entries.filter { categoryStats.containsKey(it) }) { category ->
-                val isSelected = selectedCategory == category
-                val categoryColor = getCategoryColor(category)
-                val count = categoryStats[category] ?: 0
-
-                Surface(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius))
-                        .clickable { onCategorySelected(if (isSelected) null else category) },
-                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius),
-                    color = if (isSelected) categoryColor.copy(alpha = 0.15f) else AppTheme.CardBackground,
-                    border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
-                ) {
-                    Text(
-                        text = "${category.getLocalizedName(language)} ($count)",
-                        style = if (isSelected) JyotishTypeScale.Meta.emphasized() else JyotishTypeScale.Meta,
-                        color = if (isSelected) categoryColor else AppTheme.TextSecondary,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CategoryHeader(
-    category: YogaCategory,
-    count: Int
-) {
-    val language = LocalLanguage.current
-    val categoryColor = getCategoryColor(category)
-    val yogasSuffix = stringResource(StringKey.YOGA_COUNT_SUFFIX)
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = category.getLocalizedName(language),
-            style = JyotishTypeScale.RowTitle,
-            color = categoryColor
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Surface(
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius),
-            color = AppTheme.CardBackgroundElevated
-        ) {
-            Text(
-                text = "$count $yogasSuffix",
-                style = JyotishTypeScale.Meta,
-                color = AppTheme.TextMuted,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                maxLines = 1,
-                softWrap = false
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun YogaCard(
-    yoga: Yoga,
-    isExpanded: Boolean,
-    onToggleExpand: (Boolean) -> Unit,
-    onViewDeepAnalysis: () -> Unit
-) {
-    val rotation by animateFloatAsState(
-        targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = JyotishMotion.standard(),
-        label = "yogaRotation"
-    )
-
-    val language = LocalLanguage.current
-    val categoryColor = getCategoryColor(yoga.category)
-    val strengthColor = getStrengthColor(yoga.strengthPercentage)
-
-    KitCard(
-        onClick = { onToggleExpand(!isExpanded) },
-        modifier = Modifier.fillMaxWidth(),
-        padding = 0.dp
-    ) {
-        Column(
-            modifier = Modifier
-                .padding(16.dp)
-                .animateContentSize(animationSpec = JyotishMotion.sizeSpec)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                Row(
-                    verticalAlignment = Alignment.Top,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    // Yoga icon with auspicious indicator
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .background(categoryColor.copy(alpha = 0.15f), RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius))
-                            .border(
-                                width = if (yoga.isAuspicious) 1.5.dp else 0.dp,
-                                color = if (yoga.isAuspicious) AppTheme.SuccessColor.copy(alpha = 0.5f) else Color.Transparent,
-                                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = getCategoryIcon(yoga.category),
-                            contentDescription = null,
-                            tint = categoryColor,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = com.jyotish.sakha.ephemeris.yoga.YogaLocalization.getLocalizedYogaName(yoga, language),
-                                style = JyotishTypeScale.RowTitle,
-                                color = AppTheme.TextPrimary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            if (yoga.isAuspicious) {
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Icon(
-                                    imageVector = Icons.Outlined.Star,
-                                    contentDescription = stringResource(StringKey.YOGA_AUSPICIOUS),
-                                    tint = AppTheme.SuccessColor,
-                                    modifier = Modifier.size(12.dp)
-                                )
-                            }
-                        }
-                        Text(
-                            text = yoga.sanskritName,
-                            style = JyotishTypeScale.Meta,
-                            color = AppTheme.TextMuted
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Surface(
-                                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius),
-                                color = categoryColor.copy(alpha = 0.12f)
-                            ) {
-                                Text(
-                                    text = yoga.category.getLocalizedName(language),
-                                    style = JyotishTypeScale.Meta,
-                                    color = categoryColor,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Surface(
-                                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius),
-                                color = strengthColor.copy(alpha = 0.12f)
-                            ) {
-                                Text(
-                                    text = "${yoga.strengthPercentage.toInt()}%",
-                                    style = JyotishTypeScale.StatusLabel,
-                                    color = strengthColor,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
-                    }
-                }
-
+                Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
                 Icon(
-                    Icons.Default.ExpandMore,
-                    contentDescription = if (isExpanded) "Collapse" else "Expand",
-                    tint = AppTheme.TextMuted,
-                    modifier = Modifier
-                        .size(18.dp)
-                        .rotate(rotation)
-                )
-            }
-
-            AnimatedVisibility(
-                visible = isExpanded,
-                enter = expandVertically(JyotishMotion.enter()) + fadeIn(JyotishMotion.effects()),
-                exit = shrinkVertically(JyotishMotion.exit()) + fadeOut(JyotishMotion.fastEffects())
-            ) {
-                Column(modifier = Modifier.padding(top = 14.dp)) {
-                    HorizontalDivider(color = AppTheme.DividerColor, modifier = Modifier.padding(bottom = 14.dp))
-
-                    // Planets involved
-                    if (yoga.planets.isNotEmpty()) {
-                        Text(
-                            text = stringResource(StringKey.YOGA_PLANETS_INVOLVED),
-                            style = JyotishTypeScale.StatusLabel,
-                            color = AppTheme.TextSecondary,
-                            modifier = Modifier.padding(bottom = 8.dp)
-                        )
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            yoga.planets.forEach { planet ->
-                                val planetColor = ChartDetailColors.getPlanetColor(planet)
-                                Surface(
-                                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius),
-                                    color = planetColor.copy(alpha = 0.15f)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(20.dp)
-                                                .background(planetColor, CircleShape),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Text(
-                                                text = planet.symbol,
-                                                style = JyotishTypeScale.StatusLabel,
-                                                color = Color.White
-                                            )
-                                        }
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Text(
-                                            text = planet.getLocalizedName(language),
-                                            style = JyotishTypeScale.Meta,
-                                            color = planetColor
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(14.dp))
-                    }
-
-                    // Houses
-                    if (yoga.houses.isNotEmpty()) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(bottom = 10.dp)
-                        ) {
-                            Text(
-                                text = stringResource(StringKey.YOGA_HOUSES_LABEL),
-                                style = JyotishTypeScale.Meta,
-                                color = AppTheme.TextMuted
-                            )
-                            Text(
-                                text = yoga.houses.joinToString(", ") { "${it}H" },
-                                style = JyotishTypeScale.StatusLabel,
-                                color = AppTheme.TextPrimary
-                            )
-                        }
-                    }
-
-                    // Integrated Detailed Analysis Summary
-                    if (yoga.detailedResult != null) {
-                        DetailedAnalysisSummary(yoga.detailedResult, onViewDeepAnalysis)
-                        Spacer(modifier = Modifier.height(12.dp))
-                    }
-
-                    // Strength indicator
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius),
-                        color = AppTheme.CardBackgroundElevated
-                    ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    modifier = Modifier.weight(1f, fill = false),
-                                    text = stringResource(StringKey.YOGA_STRENGTH_LABEL),
-                                    style = JyotishTypeScale.Meta,
-                                    color = AppTheme.TextMuted
-                                )
-                                Text(
-                                    text = yoga.strength.getLocalizedName(language),
-                                    style = JyotishTypeScale.StatusLabel,
-                                    color = strengthColor
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(6.dp))
-                            LinearProgressIndicator(
-                                progress = { (yoga.strengthPercentage / 100.0).coerceIn(0.0, 1.0).toFloat() },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(6.dp)
-                                    .clip(RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)),
-                                color = strengthColor,
-                                trackColor = AppTheme.DividerColor
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    // Effects
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius),
-                        color = AppTheme.CardBackgroundElevated
-                    ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    Icons.Outlined.TipsAndUpdates,
-                                    contentDescription = null,
-                                    tint = categoryColor,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = stringResource(StringKey.YOGA_EFFECTS),
-                                    style = JyotishTypeScale.StatusLabel,
-                                    color = categoryColor
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = com.jyotish.sakha.ephemeris.yoga.YogaLocalization.getLocalizedYogaEffects(yoga, language),
-                                style = JyotishTypeScale.BodyCompact,
-                                color = AppTheme.TextPrimary
-                            )
-                        }
-                    }
-
-                    // Activation period
-                    if (yoga.activationPeriod.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Row(
-                            verticalAlignment = Alignment.Top
-                        ) {
-                            Text(
-                                text = stringResource(StringKey.YOGA_ACTIVATION_LABEL),
-                                style = JyotishTypeScale.Meta,
-                                color = AppTheme.TextMuted
-                            )
-                            Text(
-                                text = yoga.activationPeriod,
-                                style = JyotishTypeScale.Meta,
-                                color = AppTheme.TextPrimary
-                            )
-                        }
-                    }
-
-                    // Cancellation factors
-                    if (yoga.cancellationFactors.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Text(
-                            text = stringResource(StringKey.YOGA_CANCELLATION_FACTORS),
-                            style = JyotishTypeScale.StatusLabel,
-                            color = AppTheme.WarningColor,
-                            modifier = Modifier.padding(bottom = 4.dp)
-                        )
-                        yoga.cancellationFactors.forEach { factor ->
-                            Row(
-                                modifier = Modifier.padding(vertical = 2.dp),
-                                verticalAlignment = Alignment.Top
-                            ) {
-                                Text(
-                                    text = "\u2022",
-                                    style = JyotishTypeScale.Meta,
-                                    color = AppTheme.WarningColor
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = factor,
-                                    style = JyotishTypeScale.Meta,
-                                    color = AppTheme.TextMuted
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun EmptyYogasContent(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        com.jyotish.sakha.ui.components.common.JyotishEmptyState(
-            title = stringResource(StringKey.YOGA_NO_YOGAS_FOUND),
-            subtitle = stringResource(StringKey.YOGA_NO_CHART_MESSAGE),
-            icon = Icons.Outlined.AutoAwesome
-        )
-    }
-}
-
-@Composable
-private fun DetailedAnalysisSummary(result: Any, onViewDeepAnalysis: () -> Unit) {
-    val language = LocalLanguage.current
-    val theme = AppTheme.current
-
-    Spacer(modifier = Modifier.height(12.dp))
-
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius),
-        color = theme.CardBackgroundElevated,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, theme.AccentGold.copy(alpha = 0.15f))
-    ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(
-                    Icons.Outlined.AutoAwesome,
+                    imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
                     contentDescription = null,
-                    tint = theme.AccentGold,
-                    modifier = Modifier.size(14.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(com.jyotish.sakha.core.common.StringKeyAnalysis.YOGA_DEEP_ANALYSIS),
-                    style = JyotishTypeScale.StatusLabel,
-                    color = theme.TextPrimary,
-                    modifier = Modifier.weight(1f)
-                )
-
-                Text(
-                    text = stringResource(com.jyotish.sakha.core.common.StringKeyAnalysis.YOGA_VIEW_MORE),
-                    style = JyotishTypeScale.StatusLabel,
-                    color = theme.AccentGold,
-                    modifier = Modifier
-                        .clickable { onViewDeepAnalysis() }
-                        .padding(4.dp)
+                    tint = AppTheme.TextMuted,
+                    modifier = Modifier.size(JyotishTokens.IconRow)
                 )
             }
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            val summaryText = when (result) {
-                is com.jyotish.sakha.ephemeris.KemadrumaYogaCalculator.KemadrumaAnalysis -> {
-                    String.format(
-                        stringResource(com.jyotish.sakha.core.common.StringKeyAnalysis.YOGA_STATUS_FMT),
-                        result.effectiveStatus.getLocalizedName(language)
-                    ) + ". " + String.format(
-                        stringResource(com.jyotish.sakha.core.common.StringKeyAnalysis.YOGA_CANCELLATION_FMT),
-                        result.totalCancellationScore
-                    )
-                }
-                is com.jyotish.sakha.ephemeris.PanchMahapurushaYogaCalculator.MahapurushaYoga -> {
-                    String.format(
-                        stringResource(com.jyotish.sakha.core.common.StringKeyAnalysis.YOGA_STRENGTH_FMT),
-                        result.strength
-                    ) + ". " + String.format(
-                        stringResource(com.jyotish.sakha.core.common.StringKeyAnalysis.YOGA_STATUS_FMT),
-                        if (result.isExalted) stringResource(com.jyotish.sakha.core.common.StringKeyAnalysis.YOGA_DIGNITY_EXALTED)
-                        else stringResource(com.jyotish.sakha.core.common.StringKeyAnalysis.YOGA_DIGNITY_OWN_SIGN)
-                    )
-                }
-                is com.jyotish.sakha.ephemeris.VipareetaRajaYogaCalculator.VipareetaYoga -> {
-                    String.format(
-                        stringResource(com.jyotish.sakha.core.common.StringKeyAnalysis.YOGA_STATUS_FMT),
-                        DetailedYogaStatus(result.activationStatus)
-                    ) + ". " + String.format(
-                        stringResource(com.jyotish.sakha.core.common.StringKeyAnalysis.YOGA_STRENGTH_LEVEL_FMT),
-                        DetailedYogaStrengthValue(result.strength)
-                    )
-                }
-                else -> stringResource(com.jyotish.sakha.core.common.StringKeyYogaExpanded.EFFECT_GENERIC_GOOD) // Generic fallback
-            }
-
-            Text(
-                text = summaryText,
-                style = JyotishTypeScale.Meta,
-                color = theme.TextSecondary
-            )
         }
     }
 }
 
-// Helper functions for mapping status/strength to values for formatting
-@Composable
-private fun DetailedYogaStatus(status: com.jyotish.sakha.ephemeris.VipareetaRajaYogaCalculator.ActivationStatus): String {
-    return com.jyotish.sakha.core.common.StringResources.get(status.key, LocalLanguage.current)
-}
+// ---------------------------------------------------------------------------
+// About
+// ---------------------------------------------------------------------------
 
 @Composable
-private fun DetailedYogaStrengthValue(strength: com.jyotish.sakha.ephemeris.VipareetaRajaYogaCalculator.YogaStrength): String {
-    return com.jyotish.sakha.core.common.StringResources.get(strength.key, LocalLanguage.current)
+private fun YogasInfoDialog(onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = AppTheme.CardBackground,
+        title = {
+            Text(
+                text = stringResource(StringKey.YOGA_ABOUT_TITLE),
+                style = JyotishTypeScale.SectionTitle,
+                color = AppTheme.TextPrimary
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 420.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
+            ) {
+                KitBody(text = stringResource(StringKey.YOGA_ABOUT_DESCRIPTION))
+                KitFieldLabel(text = stringResource(StringKey.YOGA_CATEGORIES_TITLE))
+                KitBullet(text = stringResource(StringKey.YOGA_CATEGORY_RAJA_DESC))
+                KitBullet(text = stringResource(StringKey.YOGA_CATEGORY_DHANA_DESC))
+                KitBullet(text = stringResource(StringKey.YOGA_CATEGORY_MAHAPURUSHA_DESC))
+                KitBullet(text = stringResource(StringKey.YOGA_CATEGORY_NEGATIVE_DESC))
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(
+                    text = stringResource(StringKey.YOGA_GOT_IT),
+                    style = JyotishTypeScale.RowTitle,
+                    color = AppTheme.AccentGold
+                )
+            }
+        }
+    )
 }
 
+// ---------------------------------------------------------------------------
+// Category and strength vocabulary
+// ---------------------------------------------------------------------------
+
 @Composable
-private fun getCategoryColor(category: YogaCategory): Color {
+internal fun getCategoryColor(category: YogaCategory): Color {
     val theme = AppTheme.current
     return when (category) {
         YogaCategory.RAJA_YOGA -> theme.AccentGold
@@ -1006,23 +650,21 @@ private fun getCategoryColor(category: YogaCategory): Color {
     }
 }
 
-private fun getCategoryIcon(category: YogaCategory): ImageVector {
-    return when (category) {
-        YogaCategory.RAJA_YOGA -> Icons.Outlined.WorkspacePremium
-        YogaCategory.DHANA_YOGA -> Icons.Outlined.Diamond
-        YogaCategory.MAHAPURUSHA_YOGA -> Icons.Outlined.Psychology
-        YogaCategory.NABHASA_YOGA -> Icons.Outlined.AutoAwesome
-        YogaCategory.CHANDRA_YOGA -> Icons.Outlined.NightsStay
-        YogaCategory.SOLAR_YOGA -> Icons.Outlined.LightMode
-        YogaCategory.NEGATIVE_YOGA -> Icons.Outlined.Info
-        YogaCategory.SPECIAL_YOGA -> Icons.Outlined.MilitaryTech
-        YogaCategory.BHAVA_YOGA -> Icons.Outlined.Home
-        YogaCategory.CONJUNCTION_YOGA -> Icons.Outlined.Hub
-    }
+internal fun getCategoryIcon(category: YogaCategory): ImageVector = when (category) {
+    YogaCategory.RAJA_YOGA -> Icons.Outlined.WorkspacePremium
+    YogaCategory.DHANA_YOGA -> Icons.Outlined.Diamond
+    YogaCategory.MAHAPURUSHA_YOGA -> Icons.Outlined.Psychology
+    YogaCategory.NABHASA_YOGA -> Icons.Outlined.AutoAwesome
+    YogaCategory.CHANDRA_YOGA -> Icons.Outlined.NightsStay
+    YogaCategory.SOLAR_YOGA -> Icons.Outlined.LightMode
+    YogaCategory.NEGATIVE_YOGA -> Icons.Outlined.Info
+    YogaCategory.SPECIAL_YOGA -> Icons.Outlined.MilitaryTech
+    YogaCategory.BHAVA_YOGA -> Icons.Outlined.Home
+    YogaCategory.CONJUNCTION_YOGA -> Icons.Outlined.Hub
 }
 
 @Composable
-private fun getStrengthColor(strength: Double): Color {
+internal fun getStrengthColor(strength: Double): Color {
     val theme = AppTheme.current
     return when {
         strength >= 80 -> theme.SuccessColor
@@ -1032,9 +674,3 @@ private fun getStrengthColor(strength: Double): Color {
         else -> theme.ErrorColor
     }
 }
-
-
-
-
-
-

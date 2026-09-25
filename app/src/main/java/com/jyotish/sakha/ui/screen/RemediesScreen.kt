@@ -24,6 +24,9 @@ import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitNote
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.FilterOption
+import com.jyotish.sakha.ui.components.common.JyotishFilterBar
+import com.jyotish.sakha.ui.components.common.JyotishFilterSheet
 import com.jyotish.sakha.ui.components.common.KitBody
 import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
@@ -49,6 +52,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.StringKey
+import com.jyotish.sakha.core.common.StringKeyFilterUi
 import com.jyotish.sakha.core.common.StringKeyMatch
 import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringKeyRemedy
@@ -833,7 +837,8 @@ private fun RemediesTab(
             CategoryFilter(
                 selectedCategory = selectedCategory,
                 onCategoryChange = onCategoryChange,
-                categoryCounts = categoryCounts
+                categoryCounts = categoryCounts,
+                shownCount = filteredRemedies.size
             )
         }
 
@@ -885,64 +890,51 @@ private fun NoResultsState(searchQuery: String) {
 }
 
 /**
- * Category pills.
+ * The category filter, as one button.
  *
- * This was a LazyRow, so ten categories lived on a horizontal rail the user
- * had to discover by dragging, and each count sat in a `softWrap = false`
- * bubble that pushed the label out of its own pill. The counts are now part
- * of the label string, and the pills wrap into rows you can see all at once.
+ * It was ten wrapping pills. On a phone that is four rows of chrome above the
+ * first remedy, and the counts had to be folded into the label text to fit.
+ * The rows in the sheet have room for both.
  */
 @Composable
 private fun CategoryFilter(
     selectedCategory: RemedyCategory?,
     onCategoryChange: (RemedyCategory?) -> Unit,
-    categoryCounts: Map<RemedyCategory, Int>
+    categoryCounts: Map<RemedyCategory, Int>,
+    shownCount: Int
 ) {
     val language = LocalLanguage.current
-    val pillColors = FilterChipDefaults.filterChipColors(
-        selectedContainerColor = AppTheme.AccentPrimary.copy(alpha = 0.16f),
-        selectedLabelColor = AppTheme.AccentPrimary,
-        selectedLeadingIconColor = AppTheme.AccentPrimary,
-        containerColor = AppTheme.ChipBackground,
-        labelColor = AppTheme.TextSecondary
+    var sheetOpen by remember { mutableStateOf(false) }
+
+    val allLabel = stringResource(StringKeyMatch.REMEDIES_FILTER_ALL)
+    val summary = selectedCategory?.getLocalizedName(language) ?: allLabel
+
+    JyotishFilterBar(
+        summary = "$summary  ·  $shownCount",
+        active = selectedCategory != null,
+        onOpenFilters = { sheetOpen = true }
     )
 
-    ChipFlowRow {
-        com.jyotish.sakha.ui.components.common.JyotishChoicePill(
-            selected = selectedCategory == null,
-            onClick = { onCategoryChange(null) },
-            label = {
-                Text(
-                    text = stringResource(StringKeyMatch.REMEDIES_FILTER_ALL),
-                    style = JyotishTypeScale.DataValue
+    if (sheetOpen) {
+        JyotishFilterSheet(
+            title = stringResource(StringKeyFilterUi.FILTER_TITLE),
+            options = RemedyCategory.entries.map { category ->
+                FilterOption(
+                    value = category,
+                    label = category.getLocalizedName(language),
+                    count = categoryCounts[category] ?: 0,
+                    icon = getCategoryIcon(category)
                 )
             },
-            colors = pillColors
+            selected = selectedCategory,
+            onSelect = {
+                onCategoryChange(it)
+                sheetOpen = false
+            },
+            onDismiss = { sheetOpen = false },
+            allLabel = allLabel,
+            allCount = categoryCounts.values.sum()
         )
-
-        RemedyCategory.entries.forEach { category ->
-            val count = categoryCounts[category] ?: 0
-            val label = category.getLocalizedName(language) +
-                    if (count > 0) "  $count" else ""
-            com.jyotish.sakha.ui.components.common.JyotishChoicePill(
-                selected = selectedCategory == category,
-                onClick = { onCategoryChange(category) },
-                label = {
-                    Text(
-                        text = label,
-                        style = JyotishTypeScale.DataValue
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = getCategoryIcon(category),
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp)
-                    )
-                },
-                colors = pillColors
-            )
-        }
     }
 }
 

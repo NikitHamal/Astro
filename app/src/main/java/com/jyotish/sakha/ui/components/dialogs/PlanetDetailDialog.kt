@@ -56,6 +56,7 @@ import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.data.localization.localized
 import com.jyotish.sakha.data.localization.localizedAbbr
 import com.jyotish.sakha.core.model.Planet
+import com.jyotish.sakha.core.common.getPlacementMeaning
 import com.jyotish.sakha.core.model.PlanetPosition
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.core.model.ZodiacSign
@@ -581,7 +582,9 @@ private fun getHousePlacementInterpretation(planet: Planet, house: Int): HousePl
 
     val houseName = houseNameKeys.getOrNull(house)?.let { stringResource(it) } ?: "${stringResource(StringKeyAnalysis.HOUSE)} $house"
     val houseSignification = houseSigKeys.getOrNull(house)?.let { stringResource(it) } ?: ""
-    val interpretation = "${planet.getLocalizedName(LocalLanguage.current)} ${stringResource(StringKeyAnalysis.DIALOG_HOUSE)} $house"
+    // This was "${planet name} House ${house}" — the card's own title,
+    // repeated under a divider where the reading should be.
+    val interpretation = getPlacementMeaning(planet, house, LocalLanguage.current)
 
     return HousePlacementInterpretation(
         houseName = houseName,

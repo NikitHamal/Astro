@@ -77,6 +77,9 @@ import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import androidx.compose.foundation.layout.heightIn
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.FilterOption
+import com.jyotish.sakha.ui.components.common.JyotishFilterBar
+import com.jyotish.sakha.ui.components.common.JyotishFilterSheet
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
 import com.jyotish.sakha.ui.components.common.KitBullet
@@ -1239,11 +1242,11 @@ private fun FindMuhurtaTabContent(
 }
 
 /**
- * Every activity, visible at once.
+ * Which activity to time, as one button.
  *
- * Eleven pills sat in a `LazyRow`, which meant the list began mid-word at the
- * right edge and nothing on screen said there were more. A wrapping flow puts
- * all of them in view; the card grows by two rows and nothing is hidden.
+ * Eleven pills: first a `LazyRow` that began mid-word at the right edge with
+ * nothing saying there was more, then a wrapping flow that cost three rows.
+ * A sheet costs one.
  */
 @Composable
 private fun ActivitySelectorCard(
@@ -1252,14 +1255,7 @@ private fun ActivitySelectorCard(
 ) {
     val language = currentLanguage()
     val activities = remember { ActivityType.entries.toList() }
-    val pillColors = FilterChipDefaults.filterChipColors(
-        selectedContainerColor = AppTheme.AccentPrimary.copy(alpha = 0.16f),
-        selectedLabelColor = AppTheme.AccentPrimary,
-        selectedLeadingIconColor = AppTheme.AccentPrimary,
-        containerColor = AppTheme.ChipBackground,
-        labelColor = AppTheme.TextSecondary,
-        iconColor = AppTheme.TextMuted
-    )
+    var sheetOpen by remember { mutableStateOf(false) }
 
     KitCard {
         KitCardHeader(
@@ -1272,36 +1268,31 @@ private fun ActivitySelectorCard(
             }
         )
 
-        ChipFlowRow {
-            activities.forEach { activity ->
-                val isSelected = activity == selectedActivity
-                com.jyotish.sakha.ui.components.common.JyotishChoicePill(
-                    selected = isSelected,
-                    onClick = { onActivityChange(activity) },
-                    label = {
-                        Text(
-                            text = activity.getLocalizedName(language),
-                            style = JyotishTypeScale.Meta,
-                            maxLines = 1
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = getActivityIcon(activity),
-                            contentDescription = null,
-                            modifier = Modifier.size(JyotishTokens.IconSmall)
-                        )
-                    },
-                    colors = pillColors,
-                    border = FilterChipDefaults.filterChipBorder(
-                        enabled = true,
-                        selected = isSelected,
-                        borderColor = Color.Transparent,
-                        selectedBorderColor = AppTheme.AccentPrimary.copy(alpha = 0.5f)
-                    )
+        JyotishFilterBar(
+            summary = selectedActivity.getLocalizedName(language),
+            active = true,
+            onOpenFilters = { sheetOpen = true }
+        )
+    }
+
+    if (sheetOpen) {
+        JyotishFilterSheet(
+            title = stringResource(StringKeyMatch.MUHURTA_SELECT_ACTIVITY),
+            options = activities.map { activity ->
+                FilterOption(
+                    value = activity,
+                    label = activity.getLocalizedName(language),
+                    icon = getActivityIcon(activity)
                 )
-            }
-        }
+            },
+            selected = selectedActivity,
+            onSelect = { activity ->
+                activity?.let(onActivityChange)
+                sheetOpen = false
+            },
+            onDismiss = { sheetOpen = false },
+            allowAll = false
+        )
     }
 }
 

@@ -354,6 +354,46 @@ when the body already sets its own insets. `KitGroup` is the same chrome at
 group radius with no padding, for rows that should read as one list.
 A card never draws a second border inside itself — a tonal wash instead.
 
+**`CardKit.kt`** — the *arrangements* the Kit did not cover, because every
+analysis screen was drawing them by hand and no two agreed.
+
+`KitStatStrip` is two to four counts across a card, separated by hairlines
+of a fixed height. The version it replaces was three tinted tiles held level
+by `Modifier.height(IntrinsicSize.Min)` — and intrinsics cannot be measured
+inside a `SubcomposeLayout`, so that pattern crashed wherever it met a lazy
+list. Nothing in the strip needs to know how tall anything else is.
+
+`KitMetricRow` is a label, its figure in the bar's own colour, and the bar.
+`KitGlyphChip` is a glyph and a name in the chip background — not a white
+glyph on a saturated disc, which turned a row of six planets into a row of
+traffic lights.
+
+`KitDisclosureCard` is the shape every list of findings in this app already
+had: badge, title, state, a line you can read without tapping, and a body
+you only see if you ask. `summary` is what the reader gets for free and must
+say what the finding *means*; `detail` is the apparatus. The whole card is
+the tap target, because a chevron is 18dp and a card is a screen wide.
+
+**`FilterKit.kt`** — narrowing a list costs one row, not four.
+
+A filter used to be a wrapping row of pills: ten categories at three or four
+to a line, so the control took a third of the screen before a single result
+appeared. `JyotishFilterBar` is one line of state plus `JyotishFilterButton`,
+and the options live in `JyotishFilterSheet` as full-width rows — the only
+layout in which a long Nepali category name and its count can both be read.
+
+The button carries the state as **shape**: `MaterialShapes.Cookie4Sided` at
+rest, `MaterialShapes.Sunny` in the accent when something is selected. A
+scalloped edge reads as "on" from across the screen at any font scale, which
+a word would not. `MaterialShapes.X.toShape()` is `@Composable`, so it
+cannot be hoisted into a `remember`.
+
+Pass `allowAll = false` for a picker whose answer is required (which planet,
+which activity) — it has no "All" row and nothing to clear. Pass `icon` when
+the control orders a list rather than narrowing it; a funnel over a sort is
+a lie. `JyotishFilteredEmptyState` is for a list the *reader* emptied, which
+is a different message from a chart that has none of the thing.
+
 ---
 
 ## 8. Charts — `ui/chart/ChartRenderer.kt`
@@ -408,6 +448,46 @@ name on the first line and the feature's own `descriptionKey` on the second. A
 full-width row needs no `FitText`, and a tool with a sentence attached is a tool
 a reader can choose. Above the categories, the finder filters on title,
 description and enum name; empty query means the screen is unchanged.
+
+---
+
+## 10b. Interpretations — `ephemeris/inference/`, `StringKeyPlacement`
+
+The reader came for an answer, not for the working.
+
+**Second person, about them.** Not "the chart's direction is discipline and
+structure" but "you would rather build slowly and have it hold". The subject
+of the sentence is a person, not a diagram.
+
+**Meaning first; mechanism last, short, and optional.** A placement gets one
+subordinate clause at the end of a thought — "…that is Saturn, ruler of your
+rising sign, sitting in your first house" — and never a sentence of its own.
+"Saturn House 1" is not a reading; it is the question restated.
+
+**No lists pretending to be prose.** A house is two things a life actually
+contains, not five nouns separated by commas. "This activates intelligence,
+creativity, authorship, and children" is a glossary entry wearing a verb.
+
+**No labelled sub-sections where the prose can carry the structure.** A life
+area used to expand into Short term / Medium term / Long term / Key factors /
+Advice, each paragraph opening by restating its own label. The timeframe
+belongs inside the sentence — "Right now…", "Over the next few years…",
+"Over a lifetime…" — which is where a reader looks for it.
+
+**No number the reader has no scale for.** An intensity of 3 out of an
+unstated range, printed twice, counts planets in dusthanas and means nothing
+outside the engine.
+
+`AstrologicalNarrativeRenderer` composes from small tables written to slot
+into one known sentence position each: `houseArena` (what a house *is*),
+`houseWork` (what it asks), `planetDrive` (a motive), `planetGift` (a
+capacity), `planetShadow` (that capacity failing). Add a sentence by adding a
+table, not by concatenating adjectives.
+
+That renderer is English-only, because it composes rather than looks up.
+Where a reading has to be bilingual, do what `StringKeyPlacement` does:
+keep the fragments in the string table with their Nepali postpositions, and
+let each language's `{0}`/`{1}` template decide the word order.
 
 ---
 

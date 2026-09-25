@@ -67,7 +67,9 @@ import com.jyotish.sakha.ephemeris.ShodashvargaCalculator.StrengthGrade
 import com.jyotish.sakha.ephemeris.ShodashvargaCalculator.VargaDignity
 import com.jyotish.sakha.ephemeris.ShodashvargaCalculator.VargaType
 import com.jyotish.sakha.ephemeris.ShodashvargaCalculator.VargottamaInfo
-import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.FilterOption
+import com.jyotish.sakha.ui.components.common.JyotishFilterBar
+import com.jyotish.sakha.ui.components.common.JyotishFilterSheet
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
 import com.jyotish.sakha.ui.components.common.KitBullet
@@ -80,7 +82,6 @@ import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
 import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishChoicePill
 import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
@@ -671,15 +672,13 @@ private fun LazyListScope.shoOverviewTab(
 // ---------------------------------------------------------------------------
 
 /**
- * The planet picker.
+ * Which planet to read, as one button.
  *
- * It used to be a `LazyRow` nested inside the vertical `LazyColumn`. A lazy row
- * inside a lazy column measures with unbounded width, which meant the row
- * silently kept all nine chips composed and the last two sat off-screen with no
- * indication they existed. A `ChipFlowRow` wraps instead, so every planet is
- * visible without horizontal scrolling.
+ * Nine wrapping pills was two or three rows of chrome above the first varga —
+ * and before that a `LazyRow` nested in a `LazyColumn`, which measures with
+ * unbounded width and left the last two planets composed but off-screen with no
+ * indication they existed. The sheet has room for nine rows and no such trap.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ShoPlanetChips(
     planets: List<Planet>,
@@ -687,29 +686,36 @@ private fun ShoPlanetChips(
     onSelect: (Planet) -> Unit,
     language: Language
 ) {
+    var sheetOpen by remember { mutableStateOf(false) }
+    val current = selected ?: planets.firstOrNull()
+
     Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
         KitFieldLabel(text = stringResource(StringKeyUIExtra.SHO_SELECT_PLANET))
-        ChipFlowRow {
-            planets.forEach { planet ->
-                val tone = AppTheme.getPlanetColor(planet)
-                JyotishChoicePill(
-                    selected = selected == planet,
-                    onClick = { onSelect(planet) },
-                    label = {
-                        Text(
-                            text = planet.getLocalizedName(language),
-                            style = JyotishTypeScale.Meta
-                        )
-                    },
-                    colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = tone.copy(alpha = 0.16f),
-                        selectedLabelColor = tone,
-                        containerColor = AppTheme.ChipBackground,
-                        labelColor = AppTheme.TextSecondary
-                    )
+        JyotishFilterBar(
+            summary = current?.getLocalizedName(language).orEmpty(),
+            active = current != null,
+            onOpenFilters = { sheetOpen = true }
+        )
+    }
+
+    if (sheetOpen) {
+        JyotishFilterSheet(
+            title = stringResource(StringKeyUIExtra.SHO_SELECT_PLANET),
+            options = planets.map { planet ->
+                FilterOption(
+                    value = planet,
+                    label = planet.getLocalizedName(language),
+                    tint = AppTheme.getPlanetColor(planet)
                 )
-            }
-        }
+            },
+            selected = current,
+            onSelect = { planet ->
+                planet?.let(onSelect)
+                sheetOpen = false
+            },
+            onDismiss = { sheetOpen = false },
+            allowAll = false
+        )
     }
 }
 

@@ -100,6 +100,9 @@ import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.prashna.*
 import com.jyotish.sakha.ephemeris.prashna.PrashnaCalculator
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.FilterOption
+import com.jyotish.sakha.ui.components.common.JyotishFilterBar
+import com.jyotish.sakha.ui.components.common.JyotishFilterSheet
 import com.jyotish.sakha.ui.components.common.KitBody
 import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
@@ -407,6 +410,7 @@ private fun CategorySelectorCard(
 ) {
     val categories = remember { PrashnaCategory.entries.toList() }
     val language = currentLanguage()
+    var sheetOpen by remember { mutableStateOf(false) }
 
     KitCard {
         KitFieldLabel(
@@ -414,52 +418,40 @@ private fun CategorySelectorCard(
             color = AppTheme.AccentPrimary
         )
 
-        // Fifteen categories in a LazyRow meant the user had to scroll a strip
-        // blind to find one. They wrap now, so the whole set is visible at once.
-        ChipFlowRow {
-            categories.forEach { category ->
-                JyotishChoicePill(
-                    selected = category == selectedCategory,
-                    onClick = { onCategoryChange(category) },
-                    label = {
-                        Text(
-                            text = category.getLocalizedName(language),
-                            style = JyotishTypeScale.DataValue
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            getCategoryIcon(category),
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = AppTheme.AccentTeal.copy(alpha = 0.2f),
-                        selectedLabelColor = AppTheme.AccentTeal,
-                        selectedLeadingIconColor = AppTheme.AccentTeal,
-                        containerColor = AppTheme.ChipBackground,
-                        labelColor = AppTheme.TextSecondary,
-                        iconColor = AppTheme.TextMuted
-                    ),
-                    border = FilterChipDefaults.filterChipBorder(
-                        enabled = true,
-                        selected = category == selectedCategory,
-                        borderColor = Color.Transparent,
-                        selectedBorderColor = AppTheme.AccentTeal.copy(alpha = 0.5f)
-                    )
-                )
-            }
-        }
+        // Fifteen categories: a LazyRow meant scrolling a strip blind to find
+        // one, and wrapping them meant four rows of pills above the question.
+        JyotishFilterBar(
+            summary = selectedCategory.getLocalizedName(language),
+            active = true,
+            onOpenFilters = { sheetOpen = true }
+        )
 
         KitInnerDivider()
 
-        Text(
-            text = selectedCategory.getLocalizedName(language),
-            style = JyotishTypeScale.RowTitle,
-            color = AppTheme.AccentTeal
-        )
+        // The name used to be repeated here under the pills. The bar above
+        // states it; this line only has to say what it means.
         KitBody(text = selectedCategory.getLocalizedDescription(language))
+    }
+
+    if (sheetOpen) {
+        JyotishFilterSheet(
+            title = stringResource(StringKeyAnalysis.PRASHNA_CATEGORY),
+            options = categories.map { category ->
+                FilterOption(
+                    value = category,
+                    label = category.getLocalizedName(language),
+                    icon = getCategoryIcon(category),
+                    tint = AppTheme.AccentTeal
+                )
+            },
+            selected = selectedCategory,
+            onSelect = { category ->
+                category?.let(onCategoryChange)
+                sheetOpen = false
+            },
+            onDismiss = { sheetOpen = false },
+            allowAll = false
+        )
     }
 }
 

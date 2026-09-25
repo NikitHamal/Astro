@@ -38,8 +38,6 @@ import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.unit.Dp
 import com.jyotish.sakha.data.localization.localized
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
@@ -48,7 +46,7 @@ import com.jyotish.sakha.ui.components.common.KitBody
 import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
-import com.jyotish.sakha.ui.components.common.KitExpandable
+import com.jyotish.sakha.ui.components.common.KitDisclosureCard
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
@@ -215,8 +213,7 @@ data class PredictionData(
 
 data class KarmicPatternView(
     val name: String,
-    val description: String,
-    val intensity: Int
+    val description: String
 )
 
 data class LifeOverview(
@@ -244,10 +241,10 @@ data class TransitHighlight(
 data class LifeAreaPrediction(
     val area: com.jyotish.sakha.core.model.LifeArea,
     val rating: Int,
+    val headline: String,
     val shortTerm: String,
     val mediumTerm: String,
     val longTerm: String,
-    val keyFactors: List<String>,
     val advice: String
 )
 
@@ -482,55 +479,35 @@ private fun KarmicPatternsCard(patterns: List<KarmicPatternView>) {
             }
         )
 
-        patterns.forEach { pattern ->
+        patterns.forEachIndexed { index, pattern ->
+            if (index > 0) KitInnerDivider()
             KarmicPatternRow(pattern)
         }
     }
 }
 
 /**
- * The intensity used to sit in a pill with `softWrap = false` beside a title
- * that had no weight, so a long pattern name pushed the pill off the card.
+ * One pattern: what it is called, and what it is like to live with.
+ *
+ * This used to be a tinted card inside the card, carrying a gold badge with
+ * the number 3 in it and then the line "Intensity: 3" directly underneath —
+ * the same number twice, on a scale the reader was never shown, counting
+ * something (planets in dusthanas) that means nothing outside the engine.
+ * Both are gone, and so is the nested container: patterns are a short list in
+ * the card they belong to, separated by a hairline.
  */
 @Composable
 private fun KarmicPatternRow(pattern: KarmicPatternView) {
-    val language = currentLanguage()
-    val intensity = pattern.intensity.coerceIn(1, 5)
-
-    KitCard(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        background = AppTheme.AccentGold.copy(alpha = 0.07f),
-        border = AppTheme.AccentGold.copy(alpha = 0.22f),
-        padding = 0.dp
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
     ) {
-        Row(
-            modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.Top
-        ) {
-            KitBadge(
-                text = intensity.localized(),
-                color = AppTheme.AccentGold,
-                size = 34.dp
-            )
-            Spacer(modifier = Modifier.width(14.dp))
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
-            ) {
-                Text(
-                    text = pattern.name,
-                    style = JyotishTypeScale.RowTitle,
-                    color = AppTheme.TextPrimary
-                )
-                Text(
-                    text = StringResources.get(StringKeyPrediction.PRED_LABEL_INTENSITY, language) +
-                        stringResource(StringKeyUICommon.COLON) + " " + intensity.localized(),
-                    style = JyotishTypeScale.Meta,
-                    color = AppTheme.TextMuted
-                )
-                KitBody(text = pattern.description)
-            }
-        }
+        Text(
+            text = pattern.name,
+            style = JyotishTypeScale.RowTitle,
+            color = AppTheme.TextPrimary
+        )
+        KitBody(text = pattern.description)
     }
 }
 
@@ -927,70 +904,45 @@ private fun RatingStars(rating: Int, color: Color, size: Dp) {
     }
 }
 
+/**
+ * One life area, closed to a sentence and open to four paragraphs.
+ *
+ * The expanded card used to be five labelled sub-sections — Short term, Medium
+ * term, Long term, Key factors, Advice — with the first three each holding a
+ * paragraph that opened by restating its own label. The labels are gone: the
+ * timeframe is carried inside the prose now ("Right now…", "Over the next few
+ * years…", "Over a lifetime…"), which is where a reader expects it. Key
+ * factors is gone too; it was the divisional-chart readings, which is the most
+ * technical thing the engine produces and the least like an answer.
+ *
+ * What is left is the headline the reader sees without tapping, three
+ * paragraphs, and the one line of advice.
+ */
 @Composable
 private fun LifeAreaDetailCard(area: LifeAreaPrediction) {
     val language = currentLanguage()
     var expanded by remember { mutableStateOf(false) }
     val areaColor = area.area.color
-    val rotationAngle by animateFloatAsState(
-        targetValue = if (expanded) 180f else 0f,
-        animationSpec = JyotishMotion.standard(),
-        label = "area_rotation"
-    )
 
-    KitCard(onClick = { expanded = !expanded }) {
-        KitCardHeader(
-            title = area.area.getLocalizedName(language),
-            badge = {
-                KitIconBadge(
-                    icon = area.area.icon,
-                    color = areaColor,
-                    size = 46.dp
-                )
-            },
-            status = { RatingStars(rating = area.rating, color = areaColor, size = 13.dp) },
-            trailing = {
-                Icon(
-                    Icons.Filled.ExpandMore,
-                    contentDescription = null,
-                    tint = AppTheme.TextMuted,
-                    modifier = Modifier
-                        .size(18.dp)
-                        .rotate(rotationAngle)
-                )
-            }
-        )
-
-        KitExpandable(expanded = expanded) {
-            KitInnerDivider()
-
-            PredictionTimeframe(
-                StringResources.get(StringKey.PREDICTIONS_SHORT_TERM, language),
-                area.shortTerm,
-                areaColor
+    KitDisclosureCard(
+        title = area.area.getLocalizedName(language),
+        expanded = expanded,
+        onToggle = { expanded = !expanded },
+        badge = {
+            KitIconBadge(
+                icon = area.area.icon,
+                color = areaColor,
+                size = 46.dp
             )
-            PredictionTimeframe(
-                StringResources.get(StringKey.PREDICTIONS_MEDIUM_TERM, language),
-                area.mediumTerm,
-                areaColor
-            )
-            PredictionTimeframe(
-                StringResources.get(StringKey.PREDICTIONS_LONG_TERM, language),
-                area.longTerm,
-                areaColor
-            )
-
-            if (area.keyFactors.isNotEmpty()) {
-                KitInnerDivider()
-                KitFieldLabel(
-                    text = StringResources.get(StringKeyPrediction.PRED_LABEL_KEY_FACTORS, language),
-                    color = areaColor
-                )
-                area.keyFactors.forEach { factor ->
-                    KitBullet(text = factor, markerColor = areaColor)
-                }
-            }
-
+        },
+        status = { RatingStars(rating = area.rating, color = areaColor, size = 13.dp) },
+        summary = {
+            if (area.headline.isNotBlank()) KitBody(text = area.headline)
+        },
+        detail = {
+            if (area.shortTerm.isNotBlank()) KitBody(text = area.shortTerm)
+            if (area.mediumTerm.isNotBlank()) KitBody(text = area.mediumTerm)
+            if (area.longTerm.isNotBlank()) KitBody(text = area.longTerm)
             if (area.advice.isNotBlank()) {
                 KitNote(
                     text = area.advice,
@@ -999,15 +951,7 @@ private fun LifeAreaDetailCard(area: LifeAreaPrediction) {
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun PredictionTimeframe(title: String, prediction: String, color: Color) {
-    Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
-        KitFieldLabel(text = title, color = color)
-        KitBody(text = prediction)
-    }
+    )
 }
 
 @Composable
@@ -1315,10 +1259,10 @@ private fun calculatePredictions(context: Context, chart: VedicChart, language: 
         LifeAreaPrediction(
             area = narrative.area,
             rating = (((judgment.netScore + 10.0) / 4.0).roundToInt()).coerceIn(1, 5),
+            headline = narrative.headline,
             shortTerm = narrative.shortTerm,
             mediumTerm = narrative.mediumTerm,
             longTerm = narrative.longTerm,
-            keyFactors = narrative.keyFactors,
             advice = narrative.advice
         )
     }
@@ -1336,8 +1280,7 @@ private fun calculatePredictions(context: Context, chart: VedicChart, language: 
     val karmicPatterns = report.judgments.karmicPatterns.map { pattern ->
         KarmicPatternView(
             name = pattern.name,
-            description = pattern.summary,
-            intensity = pattern.intensity.roundToInt().coerceIn(1, 5)
+            description = pattern.summary
         )
     }
 

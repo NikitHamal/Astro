@@ -308,10 +308,37 @@ de-cluttering change is one file to read and one file to drop.
   - Issue #206 commit 1 pushed as `56fe2aa` on `design/expressive-revamp`.
   - Issue #206 commit 2 above: the Dashboard tab, the feature finder, and the
     feature descriptions the enum had always carried, compiling clean.
+  - Issue #206 commit 2 pushed as `5d90ccb` on `design/expressive-revamp`.
+  - Issue #206 comment (2026-09-25) commit 3, four workstreams:
+    - Filters: `FilterKit` (`JyotishFilterButton` / `JyotishFilterBar` /
+      `JyotishFilterSheet` / `JyotishFilteredEmptyState`) replaces the
+      wrapping pill rows in Remedies, Shodashvarga, Muhurta, Prashna, Argala,
+      Ashtavarga Transit and Yogas. The button is a M3E shape and morphs from
+      `Cookie4Sided` to `Sunny` when a filter is on. Required pickers pass
+      `allowAll = false`; the transit sort passes a sort glyph.
+    - Yogas: `YogasScreenRedesigned` rewritten around `KitDisclosureCard`;
+      `YogasTabContent` went from 810 lines to 38 by calling the same
+      `YogasContent`, so there is one yogas design instead of two forks.
+    - Components: `CardKit` (`KitStatStrip`, `KitMetricRow`, `KitGlyphChip`,
+      `KitDisclosureCard`) holds the arrangements every analysis screen was
+      drawing by hand. `KitStatStrip` avoids `IntrinsicSize` on purpose.
+    - Interpretations: `AstrologicalNarrativeRenderer` rewritten to second
+      person, meaning first, mechanism as a trailing clause; the raw-double
+      period label is now "3 years and 7 months left in this period"; the
+      karmic-pattern and transit strings in `CanonicalInferenceEngine` say
+      what they mean; `PredictionsScreen` lost the doubled intensity, the
+      nested pattern cards, and the five labelled sub-sections per life area;
+      `StringKeyPlacement` + `getPlacementMeaning` replace the planet dialog's
+      `"Saturn House 1"` non-reading, bilingually.
 - Now:
-  - Push issue #206 commit 2 as its own commit on top of `56fe2aa`, so the
-    reporter can revert it alone.
+  - Push issue #206 commit 3 as its own commit on top of `5d90ccb`.
 - Next:
+  - The selector rail: ~30 screens still draw their own `LazyRow` of planet
+    or varga pills. That is the last big duplication after the yogas fork.
+  - The classical text corpus (`GrahaYuddhaCalculator`,
+    `RetrogradeCombustionCalculator`, `HoroscopeCalculator`'s gochara tables
+    and a dozen others) is still written in significations-and-obstruction
+    language. The generative engine is fixed; these fixed strings are not.
   - Visual pass on a device for the spacing residue, and for whether four
     bottom-nav labels fit at large font scales — the two things this
     environment cannot check.

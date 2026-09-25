@@ -877,7 +877,18 @@ object CanonicalInferenceEngine {
             val houseScore = transitHouseWeight(planet, houseFromAsc)
             val qualityScore = quality.score / 2.0
             val totalScore = (houseScore + qualityScore + if (planet in activePlanets) 0.35 else 0.0).coerceIn(-3.0, 3.0)
-            val summary = "${planet.getLocalizedName(context.language)} is transiting ${transitPos.sign.getLocalizedName(context.language)} (house $houseFromAsc from lagna). Ashtakavarga grades it as ${quality.displayName.lowercase()}, so its live effect is ${signalPhrase(totalScore)}."
+            // The old line was three facts and no meaning: "Jupiter is
+            // transiting Gemini (house 7 from lagna). Ashtakavarga grades it as
+            // average, so its live effect is mixed." What a reader needs is
+            // which part of their life it is currently sitting in, and whether
+            // it is helping.
+            val arena = AstrologicalNarrativeRenderer.houseArena(houseFromAsc)
+            val planetName = planet.getLocalizedName(context.language)
+            val summary = when {
+                totalScore >= 1.0 -> "$planetName is moving through $arena right now, and it is opening things up there."
+                totalScore > -0.75 -> "$planetName is moving through $arena right now, and what comes of it depends on what you do with it."
+                else -> "$planetName is moving through $arena right now, and it is asking more of you there than it gives back."
+            }
             val evidenceId = graph.addNode(
                 title = "Transit ${planet.name}",
                 kind = EvidenceKind.TRANSIT,
@@ -969,7 +980,7 @@ object CanonicalInferenceEngine {
         val patterns = mutableListOf<KarmicPatternJudgment>()
         val dusthanaPlanets = context.chart.planetPositions.filter { it.house in listOf(6, 8, 12) && it.planet in Planet.MAIN_PLANETS }
         if (dusthanaPlanets.size >= 3) {
-            val summary = "Repeated dusthana activation shows karma ripening through pressure, repair work, hidden process, and forced inner maturity rather than through smooth linear growth."
+            val summary = "Most of what you get, you get by going through something first. Progress for you tends to follow a repair, a loss, or a stretch of work nobody else sees — which is slower than it is for other people, and holds better once it arrives."
             val evidenceId = graph.addNode(
                 title = "Dusthana activation",
                 kind = EvidenceKind.PATTERN,
@@ -981,7 +992,7 @@ object CanonicalInferenceEngine {
                 chartTags = listOf("D1")
             )
             graph.addEdge(evidenceId, overviewAnchor, "pattern")
-            patterns += KarmicPatternJudgment("Dusthana pressure", dusthanaPlanets.size.toDouble(), EvidencePolarity.OBSTRUCT, summary, listOf(evidenceId))
+            patterns += KarmicPatternJudgment("Things arrive the hard way", dusthanaPlanets.size.toDouble(), EvidencePolarity.OBSTRUCT, summary, listOf(evidenceId))
         }
 
         val lagnaLord = VedicAstrologyUtils.getHouseLord(context.chart, 1)
@@ -993,7 +1004,7 @@ object CanonicalInferenceEngine {
             }.map { other -> node.planet to other.planet }
         }
         if (nodeConjunctions.isNotEmpty()) {
-            val summary = "Node contact with luminaries or lagna lord marks a life pattern of karmic acceleration, identity pivots, and experiences that do not stay conventional for long."
+            val summary = "Your life does not run in a straight line, and the turns tend to be sharp rather than gradual. Who you are at forty is unlikely to be a tidy extension of who you were at twenty, and the things that change you usually arrive from outside the plan."
             val evidenceId = graph.addNode(
                 title = "Nodal imprint",
                 kind = EvidenceKind.PATTERN,
@@ -1004,13 +1015,13 @@ object CanonicalInferenceEngine {
                 chartTags = listOf("D1")
             )
             graph.addEdge(evidenceId, overviewAnchor, "pattern")
-            patterns += KarmicPatternJudgment("Nodal imprint", nodeConjunctions.size.toDouble(), EvidencePolarity.NEUTRAL, summary, listOf(evidenceId))
+            patterns += KarmicPatternJudgment("Your life keeps turning", nodeConjunctions.size.toDouble(), EvidencePolarity.NEUTRAL, summary, listOf(evidenceId))
         }
 
         val afflictedLords = (1..12).map { house -> evaluateHouseLordAgenda(context.chart, house, context, graph, overviewAnchor) }
             .filter { it.resistanceScore > it.supportScore && it.delivery in listOf(JudgmentLevel.STRAINED, JudgmentLevel.OBSTRUCTED, JudgmentLevel.MIXED) }
         if (afflictedLords.size >= 3) {
-            val summary = "Multiple house lords are delivering promise with friction, which repeats themes of delay, reversal, responsibility, and the need to earn clarity through lived consequence."
+            val summary = "You get handed the responsibility before the authority, and you are asked to prove things other people are simply given. It is a slow way to live and a durable one: what you build this way does not come apart easily."
             val evidenceId = graph.addNode(
                 title = "Afflicted lords",
                 kind = EvidenceKind.PATTERN,
@@ -1022,14 +1033,14 @@ object CanonicalInferenceEngine {
                 chartTags = listOf("D1")
             )
             graph.addEdge(evidenceId, overviewAnchor, "pattern")
-            patterns += KarmicPatternJudgment("Afflicted agenda", afflictedLords.size.toDouble(), EvidencePolarity.OBSTRUCT, summary, listOf(evidenceId))
+            patterns += KarmicPatternJudgment("You earn it before you get it", afflictedLords.size.toDouble(), EvidencePolarity.OBSTRUCT, summary, listOf(evidenceId))
         }
 
         val repeatedSupportAreas = areaJudgments.filter { judgment ->
             judgment.vargaAssessments.count { it.corroborates } >= 2 && judgment.promiseLevel in listOf(JudgmentLevel.STRONG, JudgmentLevel.VERY_STRONG)
         }
         repeatedSupportAreas.take(2).forEach { area ->
-            val summary = "${area.area.getLocalizedName(context.language)} shows repeated confirmation across vargas, so it is a real life theme rather than a surface indication."
+            val summary = "${area.area.getLocalizedName(context.language)} keeps reappearing wherever the chart is read from, which makes it one of your actual life themes rather than a passing interest. It is worth building around rather than fitting in at the edges."
             val evidenceId = graph.addNode(
                 title = "${area.area.name} repeats across vargas",
                 kind = EvidenceKind.PATTERN,
@@ -1039,7 +1050,7 @@ object CanonicalInferenceEngine {
                 chartTags = area.vargaAssessments.map { it.chartType.shortName }
             )
             graph.addEdge(evidenceId, overviewAnchor, "pattern")
-            patterns += KarmicPatternJudgment("${area.area.getLocalizedName(context.language)} repetition", area.vargaAssessments.count { it.corroborates }.toDouble(), EvidencePolarity.SUPPORT, summary, listOf(evidenceId))
+            patterns += KarmicPatternJudgment("${area.area.getLocalizedName(context.language)} keeps coming back", area.vargaAssessments.count { it.corroborates }.toDouble(), EvidencePolarity.SUPPORT, summary, listOf(evidenceId))
         }
 
         return patterns.sortedByDescending { it.intensity }.take(5)

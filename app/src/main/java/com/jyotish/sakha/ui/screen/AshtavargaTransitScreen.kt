@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Sort
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Refresh
@@ -82,6 +83,9 @@ import com.jyotish.sakha.ephemeris.AshtavargaTransitCalculator.TransitStrength
 import com.jyotish.sakha.ephemeris.AshtavargaTransitCalculator.UnfavorableSign
 import com.jyotish.sakha.ephemeris.AshtavargaTransitCalculator.UpcomingTransit
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.FilterOption
+import com.jyotish.sakha.ui.components.common.JyotishFilterBar
+import com.jyotish.sakha.ui.components.common.JyotishFilterSheet
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
 import com.jyotish.sakha.ui.components.common.KitBullet
@@ -731,21 +735,34 @@ private fun LazyListScope.avtCurrentTab(
     onSort: (TransitSortCriteria) -> Unit,
     language: Language
 ) {
-    item(key = "cur-sort-label") {
-        SectionLabel(title = stringResource(StringKeyAnalysis.UI_SORT_BY))
-    }
-
     item(key = "cur-sort") {
-        // The old sort row offered four of the six criteria the view model
-        // implements; sorting by planet and weakest-first were unreachable.
-        ChipFlowRow {
-            AvtSortOptions().forEach { (criteria, label) ->
-                AvtSortPill(
-                    label = label,
-                    selected = criteria == sortCriteria,
-                    onClick = { onSort(criteria) }
-                )
-            }
+        // Six criteria as pills filled two lines above the first transit. The
+        // funnel would be wrong here — this orders the list, it does not narrow
+        // it — so the button carries a sort glyph instead.
+        val options = AvtSortOptions()
+        var sheetOpen by remember { mutableStateOf(false) }
+
+        JyotishFilterBar(
+            summary = options.firstOrNull { it.first == sortCriteria }?.second.orEmpty(),
+            active = true,
+            icon = Icons.AutoMirrored.Outlined.Sort,
+            onOpenFilters = { sheetOpen = true }
+        )
+
+        if (sheetOpen) {
+            JyotishFilterSheet(
+                title = stringResource(StringKeyAnalysis.UI_SORT_BY),
+                options = options.map { (criteria, label) ->
+                    FilterOption(value = criteria, label = label)
+                },
+                selected = sortCriteria,
+                onSelect = { criteria ->
+                    criteria?.let(onSort)
+                    sheetOpen = false
+                },
+                onDismiss = { sheetOpen = false },
+                allowAll = false
+            )
         }
     }
 
