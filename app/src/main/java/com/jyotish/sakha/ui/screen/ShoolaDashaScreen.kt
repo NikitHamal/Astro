@@ -1,6 +1,5 @@
 ﻿package com.jyotish.sakha.ui.screen
 
-import com.jyotish.sakha.ui.components.common.KitTag
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -81,8 +80,9 @@ import com.jyotish.sakha.ephemeris.shoola.ShoolaRemedy
 import com.jyotish.sakha.ephemeris.shoola.ShoolaRuleApplication
 import com.jyotish.sakha.ephemeris.shoola.TriMurtiAnalysis
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
@@ -90,29 +90,29 @@ import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.KitTag
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.theme.WarningDark
 import com.jyotish.sakha.ui.viewmodel.ShoolaDashaUiState
 import com.jyotish.sakha.ui.viewmodel.ShoolaDashaViewModel
 import com.jyotish.sakha.util.TimezoneSanitizer
-import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
-import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import kotlinx.coroutines.delay
 
 private fun shoolaLocale(language: Language): Locale =
     if (language == Language.NEPALI) Locale.forLanguageTag("ne-NP") else Locale.ENGLISH
@@ -165,7 +165,7 @@ private fun resolveZoneId(timezone: String?): ZoneId =
  *    characters with no coverage in Poppins, Cinzel or Space Grotesk, so
  *    Android fell back per glyph. The direction now reads as words.
  *  * **`"✓"` and `"⚠"` bullets** in the longevity factor lists had the same
- *    problem. Replaced with `KitBullet` and real vector icons.
+ *    problem. Replaced with `KitLine` and real vector icons.
  *  * **Truncation as layout.** `startingSign.displayName.take(3)` and
  *    `period.sign.displayName.take(2)` cut sign names to fit a stat card and a
  *    44dp disc; on a Devanagari name `.take(2)` splits a consonant from its
@@ -849,7 +849,7 @@ private fun ShoolaPeriodCard(
             if (concerns.isNotEmpty()) {
                 KitFieldLabel(stringResource(StringKeyAdvanced.SHOOLA_HEALTH_CONCERNS))
                 concerns.forEach { concern ->
-                    KitBullet(text = concern, markerColor = severityColor(period.healthSeverity))
+                    KitLine(text = concern)
                 }
             }
         }
@@ -920,7 +920,7 @@ private fun HealthConcernsCard(period: ShoolaDashaPeriod, language: Language) {
         if (concerns.isNotEmpty()) {
             KitInnerDivider()
             concerns.forEach { concern ->
-                KitBullet(text = concern, markerColor = tone)
+                KitLine(text = concern)
             }
         }
         if (precautions.isNotEmpty()) {
@@ -929,11 +929,7 @@ private fun HealthConcernsCard(period: ShoolaDashaPeriod, language: Language) {
             precautions.forEach { precaution ->
                 // Was a bare "✓" Text — a glyph none of the three app families
                 // cover, so it rendered from whatever fallback font was found.
-                KitBullet(
-                    text = precaution,
-                    icon = Icons.Outlined.CheckCircle,
-                    markerColor = AppTheme.AccentTeal
-                )
+                KitLine(text = precaution)
             }
         }
     }
@@ -1016,18 +1012,14 @@ private fun VulnerabilityCard(
                 KitInnerDivider()
                 KitFieldLabel(stringResource(StringKeyAdvanced.SHOOLA_CONCERNS))
                 concerns.forEach { concern ->
-                    KitBullet(text = concern, markerColor = tone)
+                    KitLine(text = concern)
                 }
             }
             if (recommendations.isNotEmpty()) {
                 KitInnerDivider()
                 KitFieldLabel(stringResource(StringKeyAdvanced.SHOOLA_RECOMMENDATIONS))
                 recommendations.forEach { recommendation ->
-                    KitBullet(
-                        text = recommendation,
-                        icon = Icons.Outlined.CheckCircle,
-                        markerColor = AppTheme.AccentTeal
-                    )
+                    KitLine(text = recommendation)
                 }
             }
         }
@@ -1056,22 +1048,14 @@ private fun LongevityFactorsCard(longevity: LongevityAssessment, language: Langu
             KitInnerDivider()
             KitFieldLabel(stringResource(StringKeyAdvanced.SHOOLA_SUPPORTING_FACTORS))
             supporting.forEach { factor ->
-                KitBullet(
-                    text = factor,
-                    icon = Icons.Outlined.CheckCircle,
-                    markerColor = AppTheme.SuccessColor
-                )
+                KitLine(text = factor)
             }
         }
         if (challenging.isNotEmpty()) {
             KitInnerDivider()
             KitFieldLabel(stringResource(StringKeyAdvanced.SHOOLA_CHALLENGING_FACTORS))
             challenging.forEach { factor ->
-                KitBullet(
-                    text = factor,
-                    icon = Icons.Default.Warning,
-                    markerColor = AppTheme.WarningColor
-                )
+                KitLine(text = factor)
             }
         }
     }

@@ -1,6 +1,5 @@
 package com.jyotish.sakha.ui.screen
 
-import com.jyotish.sakha.ui.components.common.KitTag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -81,19 +80,20 @@ import com.jyotish.sakha.ui.components.common.ChipFlowRow
 import com.jyotish.sakha.ui.components.common.FilterOption
 import com.jyotish.sakha.ui.components.common.JyotishFilterBar
 import com.jyotish.sakha.ui.components.common.JyotishFilterSheet
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.KitTag
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -101,10 +101,10 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.theme.emphasized
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Argala — the Jaimini "intervention" system.
@@ -640,7 +640,7 @@ private fun LazyListScope.argOverviewTab(
         item(key = "arg_karma") {
             KitCard {
                 assessment.karmaPatterns.forEach { pattern ->
-                    KitBullet(text = pattern, markerColor = AppTheme.LifeAreaSpiritual)
+                    KitLine(text = pattern)
                 }
             }
         }
@@ -668,7 +668,7 @@ private fun LazyListScope.argOverviewTab(
         item(key = "arg_rec") {
             KitCard {
                 assessment.generalRecommendations.forEach { recommendation ->
-                    KitBullet(text = recommendation, icon = Icons.Outlined.Lightbulb)
+                    KitLine(text = recommendation)
                 }
             }
         }
@@ -1335,12 +1335,12 @@ private fun ArgalaInfoDialog(onDismiss: () -> Unit) {
             ) {
                 KitBody(text = stringResource(StringKeyDosha.ARGALA_ABOUT_DESC))
                 KitFieldLabel(text = stringResource(StringKeyUIExtra.ARGALA_KEY_CONCEPTS))
-                KitBullet(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_1))
-                KitBullet(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_2))
-                KitBullet(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_3))
-                KitBullet(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_4))
-                KitBullet(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_5))
-                KitBullet(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_6))
+                KitLine(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_1))
+                KitLine(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_2))
+                KitLine(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_3))
+                KitLine(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_4))
+                KitLine(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_5))
+                KitLine(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_6))
                 KitNote(
                     text = stringResource(StringKeyUIExtra.ARGALA_REFERENCE),
                     icon = Icons.Outlined.MenuBook

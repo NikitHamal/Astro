@@ -1,7 +1,6 @@
 package com.jyotish.sakha.ui.screen.ashtakavarga
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -56,30 +55,30 @@ import com.jyotish.sakha.data.localization.localized
 import com.jyotish.sakha.data.localization.localizedAbbr
 import com.jyotish.sakha.ephemeris.AshtakavargaCalculator
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
 import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishEmptyState
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishTokens
-import kotlin.math.roundToInt
 import com.jyotish.sakha.ui.theme.JyotishMotion
+import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import kotlin.math.roundToInt
 
 /**
  * Ashtakavarga — the bindu strength of every house and every planet.
@@ -505,22 +504,10 @@ private fun ReadingCard() {
         KitBody(text = StringResources.get(StringKeyDosha.ASHTAKAVARGA_ABOUT_DESC, language))
         KitInnerDivider()
         KitFieldLabel(text = StringResources.get(StringKeyDosha.ASHTAKAVARGA_INTERPRETATION, language))
-        KitBullet(
-            text = StringResources.get(StringKeyUIExtra.ASK_BAND_STRONG, language),
-            markerColor = AppTheme.SuccessColor
-        )
-        KitBullet(
-            text = StringResources.get(StringKeyUIExtra.ASK_BAND_GOOD, language),
-            markerColor = AppTheme.AccentTeal
-        )
-        KitBullet(
-            text = StringResources.get(StringKeyUIExtra.ASK_BAND_AVERAGE, language),
-            markerColor = AppTheme.WarningColor
-        )
-        KitBullet(
-            text = StringResources.get(StringKeyUIExtra.ASK_BAND_WEAK, language),
-            markerColor = AppTheme.ErrorColor
-        )
+        KitLine(text = StringResources.get(StringKeyUIExtra.ASK_BAND_STRONG, language))
+        KitLine(text = StringResources.get(StringKeyUIExtra.ASK_BAND_GOOD, language))
+        KitLine(text = StringResources.get(StringKeyUIExtra.ASK_BAND_AVERAGE, language))
+        KitLine(text = StringResources.get(StringKeyUIExtra.ASK_BAND_WEAK, language))
         KitNote(text = StringResources.get(StringKeyUIExtra.ASK_CONSTANT_NOTE, language))
     }
 }
@@ -572,7 +559,7 @@ private fun HouseCard(
     KitCard {
         KitCardHeader(
             title = houseLabel(house),
-            meta = if (signification.isBlank()) signName else signName + "  ·  " + signification,
+            meta = if (signification.isBlank()) signName else signName + "   " + signification,
             badge = { KitBadge(text = bindus.localized(), color = tone) },
             status = { StatusLine(label = binduLabel(bindus, language), color = tone) }
         )
@@ -714,13 +701,13 @@ private fun PlanetCard(
         if (best != null) {
             KitDataRow(
                 label = StringResources.get(StringKeyUIExtra.ASK_BEST_SIGN, language),
-                value = signHouseLabel(best.sign, best.house) + "  ·  " + outOf(best.bindus, 8)
+                value = signHouseLabel(best.sign, best.house) + "   " + outOf(best.bindus, 8)
             )
         }
         if (worst != null) {
             KitDataRow(
                 label = StringResources.get(StringKeyUIExtra.ASK_WEAKEST_SIGN, language),
-                value = signHouseLabel(worst.sign, worst.house) + "  ·  " + outOf(worst.bindus, 8)
+                value = signHouseLabel(worst.sign, worst.house) + "   " + outOf(worst.bindus, 8)
             )
         }
 

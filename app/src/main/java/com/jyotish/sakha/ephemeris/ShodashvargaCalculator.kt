@@ -713,7 +713,7 @@ object ShodashvargaCalculator {
             appendLine(StringResources.get(StringKeyAnalysis.UI_KEY_INSIGHTS, language).uppercase())
             appendLine("────────────")
             analysis.overallAssessment.keyInsights.forEach { insight ->
-                appendLine("• $insight")
+                appendLine("$insight")
             }
         }
     }

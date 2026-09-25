@@ -16,12 +16,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
@@ -383,51 +381,25 @@ fun KitIconBadge(
 }
 
 /**
- * Bulleted prose. The marker is a fixed-width column so every line of body
- * text starts at the same x, and the text itself takes the remaining width
- * with no line clamp.
+ * One line of a list of sentences. There is no marker in front of it -- not a
+ * dot, not a dash, not a short rule. The lines are told apart by the space
+ * between them, and by a KitInnerDivider where they are long enough to run
+ * together.
  */
 @Composable
-fun KitBullet(
+fun KitLine(
     text: String,
     modifier: Modifier = Modifier,
-    marker: String = "•",
-    markerColor: Color = AppTheme.TextMuted,
-    textColor: Color = AppTheme.TextSecondary,
-    icon: ImageVector? = null
+    color: Color = AppTheme.TextSecondary
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top
-    ) {
-        Box(
-            modifier = Modifier.width(18.dp),
-            contentAlignment = Alignment.TopStart
-        ) {
-            if (icon != null) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = markerColor,
-                    modifier = Modifier
-                        .padding(top = 3.dp)
-                        .size(12.dp)
-                )
-            } else {
-                Text(
-                    text = marker,
-                    style = JyotishTypeScale.Body,
-                    color = markerColor
-                )
-            }
-        }
-        Text(
-            text = text,
-            style = JyotishTypeScale.Body,
-            color = textColor,
-            modifier = Modifier.weight(1f)
-        )
-    }
+    Text(
+        text = text,
+        style = JyotishTypeScale.Body,
+        color = color,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp)
+    )
 }
 
 /** Small caps label used above a block of bullets or a value. */

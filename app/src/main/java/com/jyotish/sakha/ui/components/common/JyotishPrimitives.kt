@@ -878,7 +878,7 @@ fun JyotishPlanetCard(
                     )
                     if (!secondaryLabel.isNullOrBlank() && !secondaryValue.isNullOrBlank()) {
                         Text(
-                            text = "$secondaryLabel · $secondaryValue",
+                            text = "$secondaryLabel   $secondaryValue",
                             style = JyotishTypeScale.DataLabel,
                             color = AppTheme.TextMuted
                         )

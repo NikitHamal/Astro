@@ -456,7 +456,7 @@ private fun LimbCard(facts: LimbFacts) {
     KitCard {
         KitCardHeader(
             title = facts.value,
-            meta = facts.name + "  ·  " + facts.subtitle,
+            meta = facts.name + "   " + facts.subtitle,
             badge = { KitBadge(text = facts.order.localized(), color = facts.tone) }
         )
         KitInnerDivider()
@@ -574,7 +574,7 @@ private fun PanchangaTodayTab(
     val limbs = panchangaLimbs(panchanga, language)
     val heroDate = today.formatLocalized(DateFormat.FULL_WITH_WEEKDAY)
     val heroMeta = panchanga.vara.getLocalizedName(language) +
-        "  ·  " + panchanga.paksha.getLocalizedName(language)
+        "   " + panchanga.paksha.getLocalizedName(language)
     val glance = listOf(
         stringResource(StringKeyDosha.PANCHANGA_TITHI_LABEL) to panchanga.tithi.tithi.getLocalizedName(language),
         stringResource(StringKeyDosha.PANCHANGA_NAKSHATRA_LABEL) to panchanga.nakshatra.nakshatra.getLocalizedName(language),

@@ -2,7 +2,6 @@ package com.jyotish.sakha.ui.screen
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -27,14 +26,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Timeline
-import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -57,8 +54,8 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jyotish.sakha.core.common.BikramSambatConverter
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
@@ -75,9 +72,11 @@ import com.jyotish.sakha.data.localization.formatLocalized
 import com.jyotish.sakha.data.localization.localizedAbbr
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.YoginiDashaCalculator
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
@@ -85,27 +84,25 @@ import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishEmptyState
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
+import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
 import com.jyotish.sakha.ui.viewmodel.YoginiDashaUiState
 import com.jyotish.sakha.ui.viewmodel.YoginiDashaViewModel
-import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
-import com.jyotish.sakha.ui.theme.JyotishMotion
-import com.jyotish.sakha.ui.theme.JyotishTypeScale
-import com.jyotish.sakha.ui.theme.emphasized
+import kotlinx.coroutines.delay
 
 private data class YoginiActivePeriod(
     val mahadasha: YoginiDashaCalculator.YoginiMahadasha?,
@@ -577,11 +574,7 @@ private fun GuidanceCard(interpretation: YoginiDashaCalculator.YoginiInterpretat
         )
 
         recommendations.forEach { recommendation ->
-            KitBullet(
-                text = recommendation,
-                icon = Icons.Outlined.CheckCircle,
-                markerColor = AppTheme.SuccessColor
-            )
+            KitLine(text = recommendation)
         }
 
         if (cautions.isNotEmpty()) {
@@ -590,11 +583,7 @@ private fun GuidanceCard(interpretation: YoginiDashaCalculator.YoginiInterpretat
                 KitFieldLabel(text = cautionsLabel, color = AppTheme.WarningColor)
             }
             cautions.forEach { caution ->
-                KitBullet(
-                    text = caution,
-                    icon = Icons.Outlined.Warning,
-                    markerColor = AppTheme.WarningColor
-                )
+                KitLine(text = caution)
             }
         }
     }
@@ -699,7 +688,7 @@ private fun ApplicabilityCard(
         if (applicability.reasons.isNotEmpty()) {
             KitInnerDivider()
             applicability.reasons.forEach { reason ->
-                KitBullet(text = reason)
+                KitLine(text = reason)
             }
         }
     }
@@ -944,7 +933,7 @@ private fun YoginiMahadashaCard(
     ) {
         KitCardHeader(
             title = mahadasha.yogini.getLocalizedName(language),
-            meta = "${mahadasha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} – ${mahadasha.endDate.formatLocalized(DateFormat.MONTH_YEAR)} · ${formatYearsLocalized(mahadasha.durationYears, language)}",
+            meta = "${mahadasha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} – ${mahadasha.endDate.formatLocalized(DateFormat.MONTH_YEAR)}   ${formatYearsLocalized(mahadasha.durationYears, language)}",
             badge = {
                 KitBadge(
                     text = mahadasha.yogini.planet.localizedAbbr(),
@@ -1047,7 +1036,7 @@ private fun YoginiAntardashaRow(
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "${antardasha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} – ${antardasha.endDate.formatLocalized(DateFormat.MONTH_YEAR)} · ${formatMonthsLocalized(antardasha.durationMonths, language)}",
+                text = "${antardasha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} – ${antardasha.endDate.formatLocalized(DateFormat.MONTH_YEAR)}   ${formatMonthsLocalized(antardasha.durationMonths, language)}",
                 style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted
             )
@@ -1135,7 +1124,7 @@ private fun YoginiDetailCard(
     ) {
         KitCardHeader(
             title = yogini.getLocalizedName(language),
-            meta = formatYearsLocalized(yogini.years, language) + " · " + yogini.planet.getLocalizedName(language),
+            meta = formatYearsLocalized(yogini.years, language) + "   " + yogini.planet.getLocalizedName(language),
             badge = {
                 KitBadge(
                     text = yogini.planet.localizedAbbr(),

@@ -73,7 +73,6 @@ import com.jyotish.sakha.ui.components.common.JyotishFilteredEmptyState
 import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
@@ -84,6 +83,7 @@ import com.jyotish.sakha.ui.components.common.KitGroup
 import com.jyotish.sakha.ui.components.common.KitGroupRow
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMetricRow
 import com.jyotish.sakha.ui.components.common.KitStat
 import com.jyotish.sakha.ui.components.common.KitStatStrip
@@ -611,10 +611,10 @@ private fun YogasInfoDialog(onDismiss: () -> Unit) {
             ) {
                 KitBody(text = stringResource(StringKey.YOGA_ABOUT_DESCRIPTION))
                 KitFieldLabel(text = stringResource(StringKey.YOGA_CATEGORIES_TITLE))
-                KitBullet(text = stringResource(StringKey.YOGA_CATEGORY_RAJA_DESC))
-                KitBullet(text = stringResource(StringKey.YOGA_CATEGORY_DHANA_DESC))
-                KitBullet(text = stringResource(StringKey.YOGA_CATEGORY_MAHAPURUSHA_DESC))
-                KitBullet(text = stringResource(StringKey.YOGA_CATEGORY_NEGATIVE_DESC))
+                KitLine(text = stringResource(StringKey.YOGA_CATEGORY_RAJA_DESC))
+                KitLine(text = stringResource(StringKey.YOGA_CATEGORY_DHANA_DESC))
+                KitLine(text = stringResource(StringKey.YOGA_CATEGORY_MAHAPURUSHA_DESC))
+                KitLine(text = stringResource(StringKey.YOGA_CATEGORY_NEGATIVE_DESC))
             }
         },
         confirmButton = {

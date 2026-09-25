@@ -14,14 +14,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ChildCare
 import androidx.compose.material.icons.outlined.Favorite
-import androidx.compose.material.icons.outlined.HealthAndSafety
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.TipsAndUpdates
 import androidx.compose.material.icons.outlined.Warning
-import androidx.compose.material.icons.outlined.Work
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -66,20 +63,20 @@ import com.jyotish.sakha.ephemeris.varga.SaptamsaAnalyzer.FifthHouseAnalysis
 import com.jyotish.sakha.ephemeris.varga.SaptamsaAnalyzer.JupiterAnalysis
 import com.jyotish.sakha.ephemeris.varga.SaptamsaAnalyzer.SanthanaYoga
 import com.jyotish.sakha.ephemeris.varga.SaptamsaAnalyzer.SaptamsaAnalysis
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishEmptyState
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -88,10 +85,10 @@ import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * Saptamsa (D7) — children and progeny.
@@ -288,7 +285,7 @@ private fun BulletCard(
         )
         KitInnerDivider()
         lines.forEach { line ->
-            KitBullet(text = line, markerColor = tone)
+            KitLine(text = line)
         }
     }
 }
@@ -404,7 +401,7 @@ private fun ChildCountCard(estimate: ChildCountFactors, overallScore: Double) {
             color = toneForFraction(overallFraction)
         )
         estimate.modifyingFactors.forEach { factor ->
-            KitBullet(text = stringOf(factor, language), markerColor = AppTheme.TextMuted)
+            KitLine(text = stringOf(factor, language))
         }
         KitNote(text = stringOf(StringKeyUIExtra.SAP_ESTIMATE_NOTE, language), icon = Icons.Outlined.Info)
     }
@@ -640,36 +637,28 @@ private fun ChildCard(indication: ChildIndication, fallbackOrder: Int) {
             KitInnerDivider()
             KitFieldLabel(text = stringOf(StringKeyUICommon.CHARACTERISTICS, language))
             indication.characteristics.forEach { trait ->
-                KitBullet(text = stringOf(trait, language), markerColor = tone)
+                KitLine(text = stringOf(trait, language))
             }
         }
         if (indication.timingIndicators.isNotEmpty()) {
             KitInnerDivider()
             KitFieldLabel(text = stringOf(StringKeySaptamsa.TIMING_INDICATORS, language))
             indication.timingIndicators.forEach { timing ->
-                KitBullet(text = timing, icon = Icons.Outlined.Schedule, markerColor = AppTheme.TextMuted)
+                KitLine(text = timing)
             }
         }
         if (indication.careerIndications.isNotEmpty()) {
             KitInnerDivider()
             KitFieldLabel(text = stringOf(StringKeySaptamsa.CAREER_INDICATIONS, language))
             indication.careerIndications.forEach { career ->
-                KitBullet(
-                    text = stringOf(career, language),
-                    icon = Icons.Outlined.Work,
-                    markerColor = AppTheme.AccentTeal
-                )
+                KitLine(text = stringOf(career, language))
             }
         }
         if (indication.healthIndications.isNotEmpty()) {
             KitInnerDivider()
             KitFieldLabel(text = stringOf(StringKeySaptamsa.HEALTH_INDICATIONS, language))
             indication.healthIndications.forEach { health ->
-                KitBullet(
-                    text = stringOf(health, language),
-                    icon = Icons.Outlined.HealthAndSafety,
-                    markerColor = AppTheme.AccentGold
-                )
+                KitLine(text = stringOf(health, language))
             }
         }
     }
@@ -858,11 +847,7 @@ private fun LazyListScope.yogaItems(
                 KitBody(text = stringOf(StringKeySaptamsa.CHALLENGING_YOGAS_SUBTITLE, language))
                 KitInnerDivider()
                 challenges.forEach { challenge ->
-                    KitBullet(
-                        text = stringOf(challenge, language),
-                        icon = Icons.Outlined.Warning,
-                        markerColor = AppTheme.WarningColor
-                    )
+                    KitLine(text = stringOf(challenge, language))
                 }
             }
         }

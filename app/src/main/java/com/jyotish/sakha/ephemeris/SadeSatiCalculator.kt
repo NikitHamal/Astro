@@ -532,27 +532,27 @@ object SadeSatiCalculator {
                 when (phase) {
                     SadeSatiPhase.RISING -> {
                         appendLine("RISING PHASE CHARACTERISTICS:")
-                        appendLine("• Beginning of Sade Sati period")
-                        appendLine("• Focus on expenses and losses (12th house)")
-                        appendLine("• Sleep disturbances possible")
-                        appendLine("• Hidden enemies may become active")
-                        appendLine("• Spiritual growth opportunities")
+                        appendLine("Beginning of Sade Sati period")
+                        appendLine("Focus on expenses and losses (12th house)")
+                        appendLine("Sleep disturbances possible")
+                        appendLine("Hidden enemies may become active")
+                        appendLine("Spiritual growth opportunities")
                     }
                     SadeSatiPhase.PEAK -> {
                         appendLine("PEAK PHASE CHARACTERISTICS:")
-                        appendLine("• Most intense phase of Sade Sati")
-                        appendLine("• Direct impact on mind and emotions")
-                        appendLine("• Health may need attention")
-                        appendLine("• Self-image transformation")
-                        appendLine("• Major life restructuring possible")
+                        appendLine("Most intense phase of Sade Sati")
+                        appendLine("Direct impact on mind and emotions")
+                        appendLine("Health may need attention")
+                        appendLine("Self-image transformation")
+                        appendLine("Major life restructuring possible")
                     }
                     SadeSatiPhase.SETTING -> {
                         appendLine("SETTING PHASE CHARACTERISTICS:")
-                        appendLine("• Final phase of Sade Sati")
-                        appendLine("• Focus on finances and family (2nd house)")
-                        appendLine("• Speech and communication impacted")
-                        appendLine("• Accumulated wealth may fluctuate")
-                        appendLine("• Integration of lessons learned")
+                        appendLine("Final phase of Sade Sati")
+                        appendLine("Focus on finances and family (2nd house)")
+                        appendLine("Speech and communication impacted")
+                        appendLine("Accumulated wealth may fluctuate")
+                        appendLine("Integration of lessons learned")
                     }
                 }
 
@@ -564,18 +564,18 @@ object SadeSatiCalculator {
                 when (smallPanoti) {
                     SmallPanotiPhase.FOURTH_FROM_MOON -> {
                         appendLine("Saturn is transiting the 4th house from your Moon.")
-                        appendLine("• Domestic peace may be disturbed")
-                        appendLine("• Mother's health may need attention")
-                        appendLine("• Property matters require caution")
-                        appendLine("• Mental peace may fluctuate")
+                        appendLine("Domestic peace may be disturbed")
+                        appendLine("Mother's health may need attention")
+                        appendLine("Property matters require caution")
+                        appendLine("Mental peace may fluctuate")
                     }
                     SmallPanotiPhase.EIGHTH_FROM_MOON -> {
                         appendLine("ASHTAMA SHANI - Saturn in 8th from Moon")
                         appendLine("This is considered one of the most challenging Saturn transits.")
-                        appendLine("• Sudden changes and transformations")
-                        appendLine("• Health requires vigilance")
-                        appendLine("• Obstacles in ventures")
-                        appendLine("• Deep psychological transformation")
+                        appendLine("Sudden changes and transformations")
+                        appendLine("Health requires vigilance")
+                        appendLine("Obstacles in ventures")
+                        appendLine("Deep psychological transformation")
                     }
                 }
             } else {

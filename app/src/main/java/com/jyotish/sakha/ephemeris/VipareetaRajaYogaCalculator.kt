@@ -951,7 +951,7 @@ object VipareetaRajaYogaCalculator {
         if (exchanges.isNotEmpty()) {
             sb.appendLine("DUSTHANA LORD EXCHANGES (Parivartana):")
             exchanges.forEach { exchange ->
-                sb.appendLine("• ${exchange.planet1.displayName} ↔ ${exchange.planet2.displayName}: ${exchange.effect}")
+                sb.appendLine("${exchange.planet1.displayName} ↔ ${exchange.planet2.displayName}: ${exchange.effect}")
             }
             sb.appendLine()
         }

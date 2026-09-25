@@ -1026,8 +1026,8 @@ private fun getQualityColor(quality: Quality): Color {
 private fun getGanaColor(gana: String): Color {
     return when (gana.lowercase()) {
         "deva", "à¤¦à¥‡à¤µ" -> ChartDetailColors.AccentGold
-        "manushya", "à¤®à¤¨à¥à¤·à¥à¤¯" -> ChartDetailColors.AccentTeal
-        "rakshasa", "à¤°à¤¾à¤•à¥à¤·à¤¸" -> ChartDetailColors.AccentOrange
+        "manushya", "à¤®à¤¨à¥à¤   à¥à¤¯" -> ChartDetailColors.AccentTeal
+        "rakshasa", "à¤°à¤¾à¤, à¥à¤, à¤¸" -> ChartDetailColors.AccentOrange
         else -> ChartDetailColors.TextSecondary
     }
 }

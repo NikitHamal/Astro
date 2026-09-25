@@ -1,17 +1,16 @@
 ﻿package com.jyotish.sakha.ui.screen
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
@@ -51,19 +50,19 @@ import com.jyotish.sakha.ephemeris.AshtamangalaPrashnaCalculator.SpecialReadings
 import com.jyotish.sakha.ephemeris.AshtamangalaPrashnaCalculator.TimingCategory
 import com.jyotish.sakha.ephemeris.AshtamangalaPrashnaCalculator.YesNoProbability
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -71,16 +70,16 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.enumLabel
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.MarsRed
+import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.MarsRed
 import com.jyotish.sakha.ui.theme.PlanetVenus
 import com.jyotish.sakha.ui.theme.SuccessDark
-import kotlinx.coroutines.delay
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
-import com.jyotish.sakha.ui.theme.JyotishMotion
-import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import kotlinx.coroutines.delay
 
 /**
  * Ashtamangala Prashna — Kerala's eight-fold cowrie divination.
@@ -959,11 +958,7 @@ private fun PrimaryIndicationCard(reading: AshtamangalaReading) {
                 color = AppTheme.SuccessColor
             )
             reading.interpretation.positiveFactors.forEach { factor ->
-                KitBullet(
-                    text = factor,
-                    icon = Icons.Outlined.CheckCircle,
-                    markerColor = AppTheme.SuccessColor
-                )
+                KitLine(text = factor)
             }
         }
 
@@ -974,11 +969,7 @@ private fun PrimaryIndicationCard(reading: AshtamangalaReading) {
                 color = AppTheme.WarningColor
             )
             reading.interpretation.negativeFactors.forEach { factor ->
-                KitBullet(
-                    text = factor,
-                    icon = Icons.Outlined.Warning,
-                    markerColor = AppTheme.WarningColor
-                )
+                KitLine(text = factor)
             }
         }
     }
@@ -1087,7 +1078,7 @@ private fun AnalysisTab(reading: AshtamangalaReading) {
                         color = AppTheme.AccentPrimary
                     )
                     reading.secondaryInfluences.forEach { influence ->
-                        KitBullet(text = influence, markerColor = AppTheme.AccentPrimary)
+                        KitLine(text = influence)
                     }
                 }
             }
@@ -1114,7 +1105,7 @@ private fun AnalysisTab(reading: AshtamangalaReading) {
                         }
                     )
                     reading.interpretation.cautions.forEach { caution ->
-                        KitBullet(text = caution, markerColor = AppTheme.WarningColor)
+                        KitLine(text = caution)
                     }
                 }
             }
@@ -1174,11 +1165,7 @@ private fun ChartValidationCard(validation: ChartValidation) {
                 color = AppTheme.WarningColor
             )
             validation.conflictAreas.forEach { conflict ->
-                KitBullet(
-                    text = conflict,
-                    icon = Icons.Outlined.Warning,
-                    markerColor = AppTheme.WarningColor
-                )
+                KitLine(text = conflict)
             }
         }
     }

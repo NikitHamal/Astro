@@ -924,7 +924,7 @@ class GocharaVedhaCalculator @Inject constructor(
             appendLine(StringResources.get(StringKeyAnalysis.UI_KEY_INSIGHTS, language).uppercase())
             appendLine("─────────────────────────────────────────────────────────")
             analysis.keyInsights.forEach { insight ->
-                appendLine("• $insight")
+                appendLine("$insight")
             }
 
             appendLine()
@@ -932,7 +932,7 @@ class GocharaVedhaCalculator @Inject constructor(
             appendLine("RECOMMENDATIONS")
             appendLine("─────────────────────────────────────────────────────────")
             analysis.recommendations.forEach { rec ->
-                appendLine("• $rec")
+                appendLine("$rec")
             }
         }
     }

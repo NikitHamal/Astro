@@ -734,7 +734,7 @@ private fun formatChartDetails(chart: SavedChart, fallback: String): String {
     val location = chart.location.trim().takeIf { it.isNotBlank() }
 
     return when {
-        formattedDate != null && location != null -> "$formattedDate • $location"
+        formattedDate != null && location != null -> "$formattedDate   $location"
         formattedDate != null -> formattedDate
         location != null -> location
         else -> fallback

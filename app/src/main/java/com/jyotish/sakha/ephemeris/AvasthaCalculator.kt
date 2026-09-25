@@ -502,7 +502,7 @@ object AvasthaCalculator {
             append(StringResources.get(StringKeyAnalysis.AVASTHA_PLANET_ANALYSIS, language, planet.getLocalizedName(language)))
             append(":\n\n")
 
-            append("• ")
+            append("")
             append(StringResources.get(StringKeyAnalysis.AVASTHA_AGE_STATE, language))
             append(": ")
             append(baladi.getLocalizedName(language))
@@ -510,7 +510,7 @@ object AvasthaCalculator {
             append(baladi.getLocalizedDescription(language))
             append("\n\n")
 
-            append("• ")
+            append("")
             append(StringResources.get(StringKeyAnalysis.AVASTHA_ALERTNESS, language))
             append(": ")
             append(jagradadi.getLocalizedName(language))
@@ -518,7 +518,7 @@ object AvasthaCalculator {
             append(jagradadi.getLocalizedDescription(language))
             append("\n\n")
 
-            append("• ")
+            append("")
             append(StringResources.get(StringKeyAnalysis.AVASTHA_DIGNITY, language))
             append(": ")
             append(deeptadi.getLocalizedName(language))
@@ -526,7 +526,7 @@ object AvasthaCalculator {
             append(deeptadi.getLocalizedDescription(language))
             append("\n\n")
 
-            append("• ")
+            append("")
             append(StringResources.get(StringKeyAnalysis.AVASTHA_EMOTIONAL, language))
             append(": ")
             append(lajjitadi.getLocalizedName(language))

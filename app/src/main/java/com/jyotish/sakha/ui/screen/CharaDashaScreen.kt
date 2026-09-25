@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -74,9 +73,10 @@ import com.jyotish.sakha.ephemeris.CharaDashaCalculator.CharaMahadasha
 import com.jyotish.sakha.ephemeris.CharaDashaCalculator.CountDirection
 import com.jyotish.sakha.ephemeris.CharaDashaCalculator.KarakaInfo
 import com.jyotish.sakha.ephemeris.CharaDashaCalculator.KarakaType
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
@@ -84,10 +84,9 @@ import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -97,12 +96,12 @@ import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import java.time.LocalDate
-import java.time.ZoneId
-import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * Chara Dasha — Jaimini's sign-based timing system.
@@ -395,7 +394,7 @@ private fun ChaBullets(label: String, items: List<String>) {
     Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
         KitFieldLabel(text = label)
         items.forEach { item ->
-            KitBullet(text = item)
+            KitLine(text = item)
         }
     }
 }
@@ -558,7 +557,7 @@ private fun ChaAntardashaBlock(
                     color = if (isCurrent) accent else AppTheme.TextSecondary
                 )
                 Text(
-                    text = antardasha.signLord.getLocalizedName(language) + " · " +
+                    text = antardasha.signLord.getLocalizedName(language) + "   " +
                             formatDateRange(antardasha.startDate, antardasha.endDate),
                     style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted
@@ -710,7 +709,7 @@ private fun LazyListScope.chaNowTab(
                 tint = AppTheme.AccentTeal
             ) {
                 result.interpretation.generalGuidance.forEach { line ->
-                    KitBullet(text = line)
+                    KitLine(text = line)
                 }
             }
         }
@@ -983,7 +982,7 @@ private fun ChaMahadashaCard(
     ) {
         KitCardHeader(
             title = mahadasha.sign.getLocalizedName(language),
-            meta = mahadasha.signLord.getLocalizedName(language) + " · " +
+            meta = mahadasha.signLord.getLocalizedName(language) + "   " +
                     chaYearsText(mahadasha.durationYears),
             badge = { KitBadge(text = ordinal.localized(), color = accent) },
             status = status

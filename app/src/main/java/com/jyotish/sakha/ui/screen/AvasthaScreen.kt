@@ -440,7 +440,7 @@ private fun AvPlanetHeader(
         // `planet.displayName` and `sign.displayName` were English enum
         // labels; the separator was a hardcoded English "at".
         title = avastha.planet.getLocalizedName(language),
-        meta = avastha.sign.getLocalizedName(language) + "  ·  " +
+        meta = avastha.sign.getLocalizedName(language) + "   " +
             avastha.degree.localized(1) + "°",
         badge = {
             KitBadge(

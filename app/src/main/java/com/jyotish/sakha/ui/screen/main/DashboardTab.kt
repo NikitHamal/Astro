@@ -243,12 +243,12 @@ private fun DashboardContent(
                     )
                     KitDataRow(
                         label = stringResource(StringKeyDashboard.DASH_AV_BEST),
-                        value = "${bindus.bestSign.getLocalizedName(language)} · " +
+                        value = "${bindus.bestSign.getLocalizedName(language)}   " +
                             stringResource(StringKeyDashboard.DASH_AV_BINDUS, bindus.bestBindus)
                     )
                     KitDataRow(
                         label = stringResource(StringKeyDashboard.DASH_AV_WEAKEST),
-                        value = "${bindus.weakestSign.getLocalizedName(language)} · " +
+                        value = "${bindus.weakestSign.getLocalizedName(language)}   " +
                             stringResource(StringKeyDashboard.DASH_AV_BINDUS, bindus.weakestBindus)
                     )
                 }
@@ -307,21 +307,21 @@ private fun PeriodCard(
         val formatter = remember(language) { dashboardMonthYearFormatter(language) }
         KitDataRow(
             label = stringResource(StringKeyDashboard.DASH_NOW_MAHA),
-            value = "${period.mahadasha.getLocalizedName(language)} · " +
+            value = "${period.mahadasha.getLocalizedName(language)}   " +
                 "${period.mahadashaStart.format(formatter)} – ${period.mahadashaEnd.format(formatter)}"
         )
         period.antardasha?.let { planet ->
             KitDataRow(
                 label = stringResource(StringKeyDashboard.DASH_NOW_ANTAR),
                 value = planet.getLocalizedName(language) +
-                    (period.antardashaEnd?.let { " · ${it.format(formatter)}" } ?: "")
+                    (period.antardashaEnd?.let { "   ${it.format(formatter)}" } ?: "")
             )
         }
         period.pratyantardasha?.let { planet ->
             KitDataRow(
                 label = stringResource(StringKeyDashboard.DASH_NOW_PRATYANTAR),
                 value = planet.getLocalizedName(language) +
-                    (period.pratyantardashaEnd?.let { " · ${it.format(formatter)}" } ?: "")
+                    (period.pratyantardashaEnd?.let { "   ${it.format(formatter)}" } ?: "")
             )
         }
         KitDataRow(
@@ -354,7 +354,7 @@ private fun SignatureGroup(
             KitGroupRow(onClick = { onFeatureClick(InsightFeature.NAKSHATRA_ANALYSIS) }) {
                 KitDataRow(
                     label = stringResource(StringKeyDashboard.DASH_SIG_MOON),
-                    value = "${moon.nakshatra.getLocalizedName(language)} · " +
+                    value = "${moon.nakshatra.getLocalizedName(language)}   " +
                         stringResource(StringKeyDashboard.DASH_SIG_PADA, moon.nakshatraPada)
                 )
             }

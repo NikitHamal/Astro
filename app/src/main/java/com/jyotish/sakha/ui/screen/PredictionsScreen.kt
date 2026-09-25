@@ -1,5 +1,6 @@
 package com.jyotish.sakha.ui.screen
 
+import android.content.Context
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.border
@@ -12,61 +13,60 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.Language
-import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.core.common.StringKey
+import com.jyotish.sakha.core.common.StringKeyPrediction
 import com.jyotish.sakha.core.common.StringKeyUICommon
 import com.jyotish.sakha.core.common.StringResources
-import com.jyotish.sakha.core.common.StringKeyPrediction
-import com.jyotish.sakha.data.localization.currentLanguage
 import com.jyotish.sakha.core.common.getLocalizedName
 import com.jyotish.sakha.core.model.LifeArea
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.VedicChart
-import android.content.Context
+import com.jyotish.sakha.data.localization.currentLanguage
+import com.jyotish.sakha.data.localization.localized
+import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.inference.CanonicalInferenceEngine
 import com.jyotish.sakha.ephemeris.yoga.YogaLocalization
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.TabItem
-import com.jyotish.sakha.ui.illustration.CalculatingState
-import com.jyotish.sakha.ui.theme.AppTheme
-import androidx.compose.ui.unit.Dp
-import com.jyotish.sakha.data.localization.localized
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDisclosureCard
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
+import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
+import com.jyotish.sakha.ui.illustration.CalculatingState
+import com.jyotish.sakha.ui.theme.AppTheme
+import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.components.common.JyotishEmptyState
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
-import com.jyotish.sakha.ui.theme.JyotishMotion
-import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 enum class PredictionsTab(val stringKey: StringKey) {
     OVERVIEW(StringKey.PREDICTIONS_TAB_OVERVIEW),
@@ -445,11 +445,7 @@ private fun LifePathCard(overview: LifeOverview) {
                 color = AppTheme.SuccessColor
             )
             overview.keyStrengths.forEach { strength ->
-                KitBullet(
-                    text = strength,
-                    icon = Icons.Filled.CheckCircle,
-                    markerColor = AppTheme.SuccessColor
-                )
+                KitLine(text = strength)
             }
         }
 
@@ -1013,7 +1009,7 @@ private fun PeriodBlock(
             if (items.isNotEmpty()) {
                 KitFieldLabel(text = listLabel, color = color)
                 items.forEach { item ->
-                    KitBullet(text = item, markerColor = color)
+                    KitLine(text = item)
                 }
             }
         }
@@ -1098,11 +1094,7 @@ private fun RemedialSuggestionsCard(remedies: List<String>, currentPeriod: Strin
         )
 
         remedies.forEachIndexed { index, remedy ->
-            KitBullet(
-                text = remedy,
-                marker = (index + 1).localized() + stringResource(StringKeyUICommon.DOT),
-                markerColor = AppTheme.AccentPrimary
-            )
+            KitLine(text = remedy)
         }
     }
 }

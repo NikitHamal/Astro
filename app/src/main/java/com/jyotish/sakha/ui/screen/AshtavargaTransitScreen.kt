@@ -1,6 +1,5 @@
 package com.jyotish.sakha.ui.screen
 
-import com.jyotish.sakha.ui.components.common.KitTag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,9 +23,7 @@ import androidx.compose.material.icons.automirrored.outlined.Sort
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Public
@@ -87,9 +84,10 @@ import com.jyotish.sakha.ui.components.common.ChipFlowRow
 import com.jyotish.sakha.ui.components.common.FilterOption
 import com.jyotish.sakha.ui.components.common.JyotishFilterBar
 import com.jyotish.sakha.ui.components.common.JyotishFilterSheet
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
@@ -97,10 +95,10 @@ import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.KitTag
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -109,6 +107,7 @@ import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.viewmodel.AshtavargaTransitViewModel
 import com.jyotish.sakha.ui.viewmodel.AshtavargaTransitViewModel.AshtavargaTransitUiState
 import com.jyotish.sakha.ui.viewmodel.AshtavargaTransitViewModel.PlanetTransitDetails
@@ -116,7 +115,6 @@ import com.jyotish.sakha.ui.viewmodel.AshtavargaTransitViewModel.TransitSortCrit
 import com.jyotish.sakha.ui.viewmodel.AshtavargaTransitViewModel.TransitSummary
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
-import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * Ashtavarga transit predictions.
@@ -656,7 +654,7 @@ private fun LazyListScope.avtOverviewTab(
         item(key = "ov-rec") {
             KitCard {
                 recommendations.forEach { line ->
-                    KitBullet(text = line, icon = Icons.Outlined.AutoAwesome)
+                    KitLine(text = line)
                 }
             }
         }
@@ -1197,10 +1195,8 @@ private fun AvtPlanetCard(
                     )
                 )
                 details.upcomingTransits.forEach { upcoming ->
-                    KitBullet(
-                        text = upcoming.toSign.getLocalizedName(language) +
-                            "  ·  " + upcoming.transitDate.formatLocalized(DateFormat.DAY_MONTH),
-                        icon = Icons.Outlined.CalendarMonth
+                    KitLine(
+                        text = upcoming.toSign.getLocalizedName(language) + "   " + upcoming.transitDate.formatLocalized(DateFormat.DAY_MONTH)
                     )
                 }
             }
@@ -1325,15 +1321,11 @@ private fun AvtSignsCard(
         KitExpandable(expanded = expanded) {
             KitInnerDivider()
             favorable.forEach { sign ->
-                KitBullet(
-                    text = if (language == Language.NEPALI) sign.reasonNe else sign.reason,
-                    icon = Icons.Outlined.CheckCircle
-                )
+                KitLine(text = if (language == Language.NEPALI) sign.reasonNe else sign.reason)
             }
             unfavorable.forEach { sign ->
-                KitBullet(
-                    text = if (language == Language.NEPALI) sign.cautionNe else sign.caution,
-                    icon = Icons.Outlined.Warning
+                KitLine(
+                    text = if (language == Language.NEPALI) sign.cautionNe else sign.caution
                 )
             }
         }

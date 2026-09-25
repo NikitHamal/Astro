@@ -1,6 +1,5 @@
 package com.jyotish.sakha.ui.screen
 
-import com.jyotish.sakha.ui.components.common.KitTag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,10 +24,7 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.TrendingDown
-import androidx.compose.material.icons.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.Warning
-import androidx.compose.material.icons.outlined.Work
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -67,9 +63,11 @@ import com.jyotish.sakha.data.localization.localized
 import com.jyotish.sakha.data.localization.localizedAbbr
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
@@ -77,11 +75,10 @@ import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishEmptyState
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.KitTag
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -993,7 +990,7 @@ private fun LazyListScope.nakOverviewTab(details: NakshatraDetails, language: La
         item(key = "nak-qual") {
             KitCard {
                 details.qualities.forEach { quality ->
-                    KitBullet(text = quality)
+                    KitLine(text = quality)
                 }
             }
         }
@@ -1009,11 +1006,7 @@ private fun LazyListScope.nakOverviewTab(details: NakshatraDetails, language: La
         item(key = "nak-str") {
             KitCard {
                 details.strengths.forEach { strength ->
-                    KitBullet(
-                        text = strength,
-                        icon = Icons.Outlined.TrendingUp,
-                        markerColor = AppTheme.SuccessColor
-                    )
+                    KitLine(text = strength)
                 }
             }
         }
@@ -1029,11 +1022,7 @@ private fun LazyListScope.nakOverviewTab(details: NakshatraDetails, language: La
         item(key = "nak-weak") {
             KitCard {
                 details.weaknesses.forEach { weakness ->
-                    KitBullet(
-                        text = weakness,
-                        icon = Icons.Outlined.TrendingDown,
-                        markerColor = AppTheme.WarningColor
-                    )
+                    KitLine(text = weakness)
                 }
             }
         }
@@ -1129,11 +1118,7 @@ private fun LazyListScope.nakDetailsTab(details: NakshatraDetails, language: Lan
         item(key = "nak-career") {
             KitCard {
                 details.careerAptitudes.forEach { career ->
-                    KitBullet(
-                        text = career,
-                        icon = Icons.Outlined.Work,
-                        markerColor = AppTheme.AccentTeal
-                    )
+                    KitLine(text = career)
                 }
             }
         }

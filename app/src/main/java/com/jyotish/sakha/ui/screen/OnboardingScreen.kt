@@ -1468,7 +1468,7 @@ private fun RevealSkyStepContent(
 
         // Big Three Cards
         SkyBigThreeCard(
-            eyebrow = "RISING · LAGNA",
+            eyebrow = "RISING   LAGNA",
             signName = risingSign.displayName,
             degree = "$risingDeg°",
             symbol = risingSign.symbol,
@@ -1478,7 +1478,7 @@ private fun RevealSkyStepContent(
         Spacer(modifier = Modifier.height(12.dp))
 
         SkyBigThreeCard(
-            eyebrow = "SUN · SURYA",
+            eyebrow = "SUN   SURYA",
             signName = sunSign.displayName,
             degree = "$sunDeg°",
             symbol = sunSign.symbol,
@@ -1488,7 +1488,7 @@ private fun RevealSkyStepContent(
         Spacer(modifier = Modifier.height(12.dp))
 
         SkyBigThreeCard(
-            eyebrow = "MOON · CHANDRA",
+            eyebrow = "MOON   CHANDRA",
             signName = moonSign.displayName,
             degree = "$moonDeg°",
             symbol = moonSign.symbol,

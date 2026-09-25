@@ -70,19 +70,19 @@ import com.jyotish.sakha.ephemeris.ShodashvargaCalculator.VargottamaInfo
 import com.jyotish.sakha.ui.components.common.FilterOption
 import com.jyotish.sakha.ui.components.common.JyotishFilterBar
 import com.jyotish.sakha.ui.components.common.JyotishFilterSheet
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -91,9 +91,9 @@ import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * Shodashvarga strength — hand-redesigned.
@@ -626,7 +626,7 @@ private fun LazyListScope.shoOverviewTab(
                 tint = AppTheme.AccentGold
             ) {
                 assessment.keyInsights.forEach { insight ->
-                    KitBullet(text = insight)
+                    KitLine(text = insight)
                 }
             }
         }
@@ -642,7 +642,7 @@ private fun LazyListScope.shoOverviewTab(
                 tint = AppTheme.AccentTeal
             ) {
                 assessment.recommendations.forEach { line ->
-                    KitBullet(text = line)
+                    KitLine(text = line)
                 }
             }
         }

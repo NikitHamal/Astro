@@ -1,6 +1,5 @@
 package com.jyotish.sakha.ui.screen
 
-import com.jyotish.sakha.ui.components.common.JyotishLabelTabs
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,7 +38,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -58,38 +56,40 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.jyotish.sakha.core.common.Language
-import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAnalysis
+import com.jyotish.sakha.core.common.StringKeyDeepHealth
 import com.jyotish.sakha.core.common.StringKeyNative
 import com.jyotish.sakha.core.common.getLocalizedName
-import com.jyotish.sakha.core.common.StringKeyDeepHealth
-import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.VedicChart
+import com.jyotish.sakha.data.localization.LocalLanguage
+import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.nativeanalysis.*
 import com.jyotish.sakha.ephemeris.yoga.YogaLocalization
-import com.jyotish.sakha.ui.illustration.CalculatingState
-import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
-import com.jyotish.sakha.ui.components.common.enumLabel
+import com.jyotish.sakha.ui.components.common.JyotishLabelTabs
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.KitBadge
+import com.jyotish.sakha.ui.components.common.KitBody
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
-import com.jyotish.sakha.ui.components.common.KitIconBadge
-import com.jyotish.sakha.ui.components.common.KitBadge
-import com.jyotish.sakha.ui.components.common.KitBullet
-import com.jyotish.sakha.ui.components.common.KitFieldLabel
-import com.jyotish.sakha.ui.components.common.KitBody
 import com.jyotish.sakha.ui.components.common.KitDataRow
-import com.jyotish.sakha.ui.components.common.KitMeter
+import com.jyotish.sakha.ui.components.common.KitFieldLabel
+import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
+import com.jyotish.sakha.ui.components.common.KitMeter
+import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.StatusLine
+import com.jyotish.sakha.ui.components.common.enumLabel
+import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
+import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.viewmodel.NativeAnalysisUiState
 import com.jyotish.sakha.ui.viewmodel.NativeAnalysisViewModel
 import com.jyotish.sakha.ui.viewmodel.NativeSection
-import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * Native Analysis Screen - Comprehensive personality and life profile
@@ -588,7 +588,7 @@ private fun NarrativeStyleCard(
         KitInnerDivider()
         KitDataRow(
             label = if (language == Language.NEPALI) "कर्मिक ऋण सूचकांक" else "Karmic debt index",
-            value = karmicDebt.index.toString()
+            value = NativeVoice.digits(karmicDebt.index, language)
         )
         KitBody(karmicDebt.summary, color = AppTheme.TextMuted)
     }
@@ -664,7 +664,7 @@ private fun RoadmapList(label: String, items: List<String>, tone: Color) {
     if (items.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
         KitFieldLabel(label, color = tone)
-        items.forEach { KitBullet(text = it, markerColor = tone) }
+        items.forEach { KitLine(text = it) }
     }
 }
 
@@ -674,7 +674,7 @@ private fun WhatNotToForceCard(items: List<String>, language: Language) {
         KitCardHeader(
             title = if (language == Language.NEPALI) "अहिले जबरजस्ती नगर्नु" else "What not to force now"
         )
-        items.forEach { KitBullet(text = it, markerColor = AppTheme.ErrorColor) }
+        items.forEach { KitLine(text = it) }
     }
 }
 
@@ -689,7 +689,7 @@ private fun PlanetRegulationCard(items: List<PlanetRegulation>, language: Langua
             Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
                 KitFieldLabel(item.planet.getLocalizedName(language), color = AppTheme.AccentPrimary)
                 KitBody(item.risk, color = AppTheme.TextPrimary)
-                KitBullet(text = item.corrective, markerColor = AppTheme.SuccessColor)
+                KitLine(text = item.corrective)
             }
         }
     }
@@ -772,10 +772,59 @@ private fun NativeCharacterSection(
             color = AppTheme.AccentGold
         )
 
+        TemperamentCard(character.temperamentProfile, language)
+
         SummaryCard(
             summary = if (language == Language.NEPALI) character.summaryNe else character.summaryEn,
             color = AppTheme.AccentPrimary
         )
+    }
+}
+
+/**
+ * How the chart actually behaves: thinking, feeling, duty, attachment,
+ * ambition, and where it goes wrong.
+ *
+ * The calculator has been working this out for every chart and then throwing
+ * it away -- six of the eight fields reached no screen at all, and the other
+ * two only leaked into a summary sentence. It is the most concrete writing the
+ * engine produces, so it gets a card.
+ */
+@Composable
+private fun TemperamentCard(profile: TemperamentProfile, language: Language) {
+    val rows = listOf(
+        (if (language == Language.NEPALI) "सोच्ने तरिका" else "How you think") to profile.cognitiveStyle,
+        (if (language == Language.NEPALI) "भावनाको नियमन" else "How feeling settles") to profile.emotionalRegulation,
+        (if (language == Language.NEPALI) "कर्तव्य र चाहना" else "Duty and desire") to profile.dutyVsDesireConflict,
+        (if (language == Language.NEPALI) "जोडिने ढाँचा" else "How you attach") to profile.relationalAttachmentPattern,
+        (if (language == Language.NEPALI) "महत्त्वाकांक्षा" else "Ambition") to profile.ambitionStyle,
+        (if (language == Language.NEPALI) "आध्यात्मिक दिशा" else "Spiritual direction") to profile.spiritualOrientation
+    ).filter { it.second.isNotBlank() }
+    if (rows.isEmpty()) return
+
+    KitCard {
+        KitCardHeader(title = if (language == Language.NEPALI) "स्वभाव" else "Temperament")
+        rows.forEachIndexed { index, (label, body) ->
+            if (index > 0) KitInnerDivider()
+            KitFieldLabel(label)
+            KitBody(body)
+        }
+        if (profile.shadowExpression.isNotBlank()) {
+            KitInnerDivider()
+            KitFieldLabel(
+                if (language == Language.NEPALI) "छायाँ" else "Shadow",
+                color = AppTheme.AccentGold
+            )
+            KitBody(profile.shadowExpression)
+        }
+        if (profile.integratedExpression.isNotBlank()) {
+            KitInnerDivider()
+            KitFieldLabel(
+                if (language == Language.NEPALI) "उत्कृष्ट रूप" else "At its best",
+                color = AppTheme.AccentTeal
+            )
+            KitBody(profile.integratedExpression)
+        }
     }
 }
 
@@ -1564,7 +1613,7 @@ private fun NativeListCard(
             KitCardHeader(title = title)
         }
         Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
-            items.forEach { KitBullet(text = it, markerColor = tone) }
+            items.forEach { KitLine(text = it) }
         }
     }
 }

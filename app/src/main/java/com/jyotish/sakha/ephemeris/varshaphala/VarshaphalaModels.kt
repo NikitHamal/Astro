@@ -283,7 +283,7 @@ data class VarshaphalaResult(
         appendLine("─────────────────────────────────────────────────────────")
         appendLine("                    $themesSection")
         appendLine("─────────────────────────────────────────────────────────")
-        majorThemes.forEach { appendLine("• $it") }
+        majorThemes.forEach { appendLine("$it") }
         appendLine()
         appendLine("─────────────────────────────────────────────────────────")
         appendLine("                   $muddaDashaSection")

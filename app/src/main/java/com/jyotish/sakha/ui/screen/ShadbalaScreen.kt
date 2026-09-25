@@ -37,20 +37,20 @@ import com.jyotish.sakha.ephemeris.PlanetaryShadbala
 import com.jyotish.sakha.ephemeris.ShadbalaAnalysis
 import com.jyotish.sakha.ephemeris.ShadbalaCalculator
 import com.jyotish.sakha.ephemeris.StrengthRating
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
 import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishEmptyState
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -59,9 +59,9 @@ import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlin.math.abs
 
 /**
  * Shadbala - the six-fold strength of the seven classical planets.
@@ -80,7 +80,8 @@ import kotlin.math.abs
 /** Top of the rating scale; the same ceiling every strength meter is drawn against. */
 private val RATING_CEILING = StrengthRating.EXTREMELY_STRONG.minPercentage
 
-private const val DOT_SEPARATOR = "  ·  "
+/** The gap that tells two facts apart on a meta line. There is no glyph in it. */
+private const val META_GAP = "   "
 
 /** The six sources of strength, in the order Parasara lists them. */
 private enum class BalaSource { STHANA, DIG, KALA, CHESTA, NAISARGIKA, DRIK }
@@ -364,7 +365,7 @@ private fun AboutCard() {
         KitBody(text = stringResource(StringKeyDosha.SHADBALA_INFO_DESC))
         KitFieldLabel(text = stringResource(StringKeyDosha.SHADBALA_INFO_INTRO))
         BALA_SOURCES.forEach { source ->
-            KitBullet(text = sourceName(source) + DOT_SEPARATOR + sourceDescription(source))
+            KitLine(text = sourceName(source) + META_GAP + sourceDescription(source))
         }
         KitNote(text = stringResource(StringKeyUIExtra.SHB_VIRUPA_NOTE))
     }
@@ -476,7 +477,7 @@ private fun PlanetDetailCard(
             BALA_SOURCES.forEachIndexed { index, source ->
                 val value = sourceValues[index]
                 MeterRow(
-                    label = sourceName(source) + DOT_SEPARATOR + sourceDescription(source),
+                    label = sourceName(source) + META_GAP + sourceDescription(source),
                     value = virupaLabel(value),
                     fraction = if (sourceMax > 0.0) (value / sourceMax).toFloat() else 0f,
                     color = AppTheme.AccentPrimary

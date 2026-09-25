@@ -1,6 +1,5 @@
 package com.jyotish.sakha.ui.screen
 
-import com.jyotish.sakha.ui.components.common.KitTag
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
@@ -17,32 +16,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import com.jyotish.sakha.ui.components.common.KitBadge
-import com.jyotish.sakha.ui.components.common.KitExpandable
-import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.StatusLine
-import com.jyotish.sakha.ui.components.common.ChipFlowRow
-import com.jyotish.sakha.ui.components.common.FilterOption
-import com.jyotish.sakha.ui.components.common.JyotishFilterBar
-import com.jyotish.sakha.ui.components.common.JyotishFilterSheet
-import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
-import com.jyotish.sakha.ui.components.common.KitCard
-import com.jyotish.sakha.ui.components.common.KitCardHeader
-import com.jyotish.sakha.ui.components.common.KitFieldLabel
-import com.jyotish.sakha.ui.components.common.KitIconBadge
-import com.jyotish.sakha.ui.components.common.KitInnerDivider
-import com.jyotish.sakha.ui.components.common.KitMeter
-import com.jyotish.sakha.ui.components.common.ScreenSpacing
-import com.jyotish.sakha.ui.components.common.screenContentPadding
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -52,22 +32,42 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
+import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringKeyFilterUi
 import com.jyotish.sakha.core.common.StringKeyMatch
-import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringKeyRemedy
 import com.jyotish.sakha.core.common.StringKeyUIExtra
 import com.jyotish.sakha.core.common.StringResources
-import com.jyotish.sakha.data.localization.stringResource
+import com.jyotish.sakha.core.model.LifeArea
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.VedicChart
-import com.jyotish.sakha.core.model.LifeArea
+import com.jyotish.sakha.data.localization.LocalLanguage
+import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.remedy.*
 import com.jyotish.sakha.ephemeris.remedy.RemediesCalculator
+import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.FilterOption
+import com.jyotish.sakha.ui.components.common.JyotishFilterBar
+import com.jyotish.sakha.ui.components.common.JyotishFilterSheet
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.KitBadge
+import com.jyotish.sakha.ui.components.common.KitBody
+import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.KitCardHeader
+import com.jyotish.sakha.ui.components.common.KitExpandable
+import com.jyotish.sakha.ui.components.common.KitFieldLabel
+import com.jyotish.sakha.ui.components.common.KitIconBadge
+import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
+import com.jyotish.sakha.ui.components.common.KitMeter
+import com.jyotish.sakha.ui.components.common.KitNote
+import com.jyotish.sakha.ui.components.common.KitTag
+import com.jyotish.sakha.ui.components.common.ScreenSpacing
+import com.jyotish.sakha.ui.components.common.StatusLine
+import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.data.localization.LocalLanguage
-import com.jyotish.sakha.core.common.Language
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -591,7 +591,7 @@ private fun EssentialRemedyRow(remedy: Remedy, language: Language) {
     val meta = listOfNotNull(
         remedy.category.getLocalizedName(language),
         remedy.planet?.getLocalizedName(language)
-    ).joinToString(" · ")
+    ).joinToString("   ")
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -778,7 +778,7 @@ private fun GeneralRecommendationsCard(recommendations: List<String>) {
         )
 
         recommendations.forEach { rec ->
-            KitBullet(text = rec, markerColor = AppTheme.InfoColor)
+            KitLine(text = rec)
         }
     }
 }
@@ -900,7 +900,7 @@ private fun CategoryFilter(
     val summary = selectedCategory?.getLocalizedName(language) ?: allLabel
 
     JyotishFilterBar(
-        summary = "$summary  ·  $shownCount",
+        summary = "$summary   $shownCount",
         active = selectedCategory != null,
         onOpenFilters = { sheetOpen = true }
     )
@@ -955,7 +955,7 @@ private fun RemedyCard(
     val meta = listOfNotNull(
         remedy.category.getLocalizedName(language),
         remedy.planet?.getLocalizedName(language)
-    ).joinToString(" · ")
+    ).joinToString("   ")
 
     // The caller already fires haptics in onExpandChange; firing again here
     // would double-buzz every tap.
@@ -1066,11 +1066,7 @@ private fun BenefitsList(benefits: List<String>) {
             color = AppTheme.TextSecondary
         )
         benefits.forEach { benefit ->
-            KitBullet(
-                text = benefit,
-                icon = Icons.Filled.Check,
-                markerColor = AppTheme.SuccessColor
-            )
+            KitLine(text = benefit)
         }
     }
 }
@@ -1092,11 +1088,7 @@ private fun CautionsList(cautions: List<String>) {
                 color = AppTheme.WarningColor
             )
             cautions.forEach { caution ->
-                KitBullet(
-                    text = caution,
-                    icon = Icons.Filled.Warning,
-                    markerColor = AppTheme.WarningColor
-                )
+                KitLine(text = caution)
             }
         }
     }
@@ -1186,7 +1178,7 @@ private fun PlanetAnalysisCard(analysis: PlanetaryAnalysis) {
         analysis.sign.getLocalizedName(language),
         stringResource(StringKeyAnalysis.DIALOG_HOUSE) + " ${analysis.housePosition}",
         analysis.nakshatra.getLocalizedName(language)
-    ).joinToString(" · ")
+    ).joinToString("   ")
 
     KitCard {
         KitCardHeader(
@@ -1268,20 +1260,12 @@ private fun StrengthIndicator(
 
 @Composable
 private fun IssueRow(text: String) {
-    KitBullet(
-        text = text,
-        icon = Icons.Filled.Warning,
-        markerColor = AppTheme.WarningColor
-    )
+    KitLine(text = text)
 }
 
 @Composable
 private fun PositiveRow(text: String) {
-    KitBullet(
-        text = text,
-        icon = Icons.Filled.Check,
-        markerColor = AppTheme.SuccessColor
-    )
+    KitLine(text = text)
 }
 
 @Composable

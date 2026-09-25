@@ -218,7 +218,7 @@ object DrigDashaCalculator {
 
             appendLine("Supporting Factors:")
             factors.forEach { factor ->
-                appendLine("• ${factor.name}: ${factor.conclusion}")
+                appendLine("${factor.name}: ${factor.conclusion}")
             }
         }
     }

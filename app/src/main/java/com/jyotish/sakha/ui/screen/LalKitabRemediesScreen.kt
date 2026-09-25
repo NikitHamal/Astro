@@ -1,5 +1,4 @@
 package com.jyotish.sakha.ui.screen
-import com.jyotish.sakha.ui.components.common.KitTag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChildCare
 import androidx.compose.material.icons.filled.Elderly
 import androidx.compose.material.icons.filled.Face
@@ -68,9 +66,10 @@ import com.jyotish.sakha.ephemeris.LalKitabRemediesCalculator
 import com.jyotish.sakha.ephemeris.LalKitabRemedy
 import com.jyotish.sakha.ephemeris.PlanetaryAffliction
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
@@ -78,10 +77,10 @@ import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.KitTag
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -89,9 +88,9 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import com.jyotish.sakha.ui.theme.JyotishTypeScale
 /**
  * Lal Kitab Remedies.
  *
@@ -311,7 +310,7 @@ private fun LalKitabOverview(analysis: LalKitabAnalysis, language: Language) {
         item(key = "general_body") {
             KitCard {
                 analysis.generalRecommendations.forEach { line ->
-                    KitBullet(text = line, markerColor = AppTheme.AccentGold)
+                    KitLine(text = line)
                 }
             }
         }
@@ -356,7 +355,7 @@ private fun AfflictionCard(affliction: PlanetaryAffliction, language: Language) 
     KitCard(onClick = { expanded = !expanded }) {
         KitCardHeader(
             title = affliction.planet.getLocalizedName(language),
-            meta = "$houseLabel ${affliction.house} · $afflictionTypeName",
+            meta = "$houseLabel ${affliction.house}   $afflictionTypeName",
             badge = {
                 KitBadge(
                     text = affliction.planet.getLocalizedName(language).take(2),
@@ -382,7 +381,7 @@ private fun AfflictionCard(affliction: PlanetaryAffliction, language: Language) 
                     color = AppTheme.WarningColor
                 )
                 affliction.effects.forEach { effect ->
-                    KitBullet(text = effect, markerColor = AppTheme.WarningColor)
+                    KitLine(text = effect)
                 }
             }
             if (affliction.remedies.isNotEmpty()) {
@@ -391,11 +390,7 @@ private fun AfflictionCard(affliction: PlanetaryAffliction, language: Language) 
                     color = AppTheme.SuccessColor
                 )
                 affliction.remedies.forEach { remedy ->
-                    KitBullet(
-                        text = remedy,
-                        icon = Icons.Filled.Check,
-                        markerColor = AppTheme.SuccessColor
-                    )
+                    KitLine(text = remedy)
                 }
             }
         }
@@ -552,11 +547,7 @@ private fun KarmicDebtCard(debt: KarmicDebt) {
             if (debt.indicators.isNotEmpty()) {
                 KitFieldLabel(text = stringResource(StringKeyDosha.LAL_KITAB_INDICATORS))
                 debt.indicators.forEach { indicator ->
-                    KitBullet(
-                        text = indicator,
-                        icon = Icons.Outlined.Info,
-                        markerColor = AppTheme.InfoColor
-                    )
+                    KitLine(text = indicator)
                 }
             }
             if (debt.effects.isNotEmpty()) {
@@ -565,7 +556,7 @@ private fun KarmicDebtCard(debt: KarmicDebt) {
                     color = AppTheme.WarningColor
                 )
                 debt.effects.forEach { effect ->
-                    KitBullet(text = effect, markerColor = AppTheme.WarningColor)
+                    KitLine(text = effect)
                 }
             }
             if (debt.remedies.isNotEmpty()) {
@@ -574,11 +565,7 @@ private fun KarmicDebtCard(debt: KarmicDebt) {
                     color = AppTheme.SuccessColor
                 )
                 debt.remedies.forEach { remedy ->
-                    KitBullet(
-                        text = remedy,
-                        icon = Icons.Filled.Check,
-                        markerColor = AppTheme.SuccessColor
-                    )
+                    KitLine(text = remedy)
                 }
             }
         }
@@ -679,7 +666,7 @@ private fun DailyRemedyCard(entry: AnnualRemedyEntry, language: Language) {
             KitInnerDivider()
             Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
                 entry.remedies.forEach { remedy ->
-                    KitBullet(text = remedy, markerColor = planetColor)
+                    KitLine(text = remedy)
                 }
             }
         }

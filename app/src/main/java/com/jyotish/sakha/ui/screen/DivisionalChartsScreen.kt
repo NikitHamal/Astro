@@ -1,6 +1,5 @@
 ﻿package com.jyotish.sakha.ui.screen
 
-import com.jyotish.sakha.ui.components.common.KitTag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -35,7 +34,6 @@ import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.TipsAndUpdates
 import androidx.compose.material.icons.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material.icons.outlined.Work
@@ -92,17 +90,18 @@ import com.jyotish.sakha.ephemeris.varga.WealthType
 import com.jyotish.sakha.ui.chart.ChartRenderer
 import com.jyotish.sakha.ui.components.FullScreenChartDialog
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBody
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.KitBullet
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.KitTag
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -111,9 +110,9 @@ import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * Divisional charts, D-1 through D-144.
@@ -385,9 +384,9 @@ private fun DvPlanetRow(label: String, position: PlanetPosition?, language: Lang
 @Composable
 private fun positionText(position: PlanetPosition, language: Language): String {
     val house = stringResource(StringKeyDosha.DV_HOUSE_NUMBER_FMT, position.house.localized())
-    val base = position.sign.getLocalizedName(language) + " · " + house
+    val base = position.sign.getLocalizedName(language) + "   " + house
     return if (position.isRetrograde) {
-        base + " · " + stringResource(StringKeyMatch.PLANETARY_STATUS_RETROGRADE)
+        base + "   " + stringResource(StringKeyMatch.PLANETARY_STATUS_RETROGRADE)
     } else {
         base
     }
@@ -407,7 +406,7 @@ private fun degreeText(value: Double): String {
 @Composable
 private fun planetNames(planets: List<Planet>, language: Language): String =
     if (planets.isEmpty()) stringResource(StringKeyAnalysis.DIVISIONAL_HOUSE_EMPTY)
-    else planets.joinToString(" · ") { it.getLocalizedName(language) }
+    else planets.joinToString("   ") { it.getLocalizedName(language) }
 
 @Composable
 private fun strengthTone(strength: Double): Color = when {
@@ -429,7 +428,7 @@ private fun LazyListScope.dvRecommendations(items: List<String>) {
     }
     item(key = "rec-card") {
         KitCard {
-            items.forEach { KitBullet(text = it, icon = Icons.Outlined.TipsAndUpdates) }
+            items.forEach { KitLine(text = it) }
         }
     }
 }
@@ -453,7 +452,7 @@ private fun LazyListScope.dvBulletCard(
     if (items.isEmpty()) return
     item(key = key) {
         DvCard(title = stringResource(titleKey), icon = icon, tint = AppTheme.TextMuted) {
-            items.forEach { KitBullet(text = it) }
+            items.forEach { KitLine(text = it) }
         }
     }
 }
@@ -711,7 +710,7 @@ private fun LazyListScope.dvDrekkanaTab(analysis: DrekkanaAnalysis, language: La
                 items = siblings.elderSiblingPlanets.map { it.getLocalizedName(language) },
                 tint = AppTheme.AccentTeal
             )
-            siblings.siblingWelfareIndicators.forEach { KitBullet(text = it) }
+            siblings.siblingWelfareIndicators.forEach { KitLine(text = it) }
         }
     }
 
@@ -913,13 +912,13 @@ private fun LazyListScope.dvNavamsaTab(analysis: NavamsaMarriageAnalysis, langua
             if (multiple.riskFactors.isNotEmpty()) {
                 KitFieldLabel(text = stringResource(StringKeyDosha.NAVAMSA_AREAS_ATTENTION))
                 multiple.riskFactors.forEach {
-                    KitBullet(text = it, markerColor = tone, textColor = AppTheme.TextSecondary)
+                    KitLine(text = it, color = AppTheme.TextSecondary)
                 }
             }
             if (multiple.mitigatingFactors.isNotEmpty()) {
                 KitFieldLabel(text = stringResource(StringKeyDosha.NAVAMSA_PROTECTIVE_FACTORS))
                 multiple.mitigatingFactors.forEach {
-                    KitBullet(text = it, markerColor = AppTheme.SuccessColor, textColor = AppTheme.TextSecondary)
+                    KitLine(text = it, color = AppTheme.TextSecondary)
                 }
             }
             if (multiple.riskFactors.isEmpty() && multiple.mitigatingFactors.isEmpty()) {
@@ -1056,7 +1055,7 @@ private fun LazyListScope.dvDashamsaTab(analysis: DashamsaAnalysis, language: La
             meta = stringResource(StringKeyDosha.DASHAMSA_POTENTIAL),
             status = { StatusLine(label = govt.potential, color = AppTheme.AccentPrimary) }
         ) {
-            govt.favorableFactors.forEach { KitBullet(text = it) }
+            govt.favorableFactors.forEach { KitLine(text = it) }
             DvChipField(
                 label = stringResource(StringKeyDosha.DASHAMSA_RECOMMENDED_AREAS),
                 items = govt.recommendedDepartments,
@@ -1204,7 +1203,7 @@ private fun LazyListScope.dvDwadasamsaTab(analysis: DwadasamsaAnalysis, language
                 value = longevity.motherLongevity
             )
             longevity.healthConcerns.forEach {
-                KitBullet(text = it, markerColor = AppTheme.WarningColor)
+                KitLine(text = it)
             }
         }
     }

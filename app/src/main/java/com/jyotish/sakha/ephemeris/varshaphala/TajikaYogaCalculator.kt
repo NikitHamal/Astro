@@ -1200,7 +1200,7 @@ object TajikaYogaCalculator {
             appendLine()
             appendLine("Key Insights:")
             analysis.keyInsights.take(3).forEach { insight ->
-                appendLine("  • $insight")
+                appendLine("   $insight")
             }
         }
     }

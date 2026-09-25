@@ -1,6 +1,5 @@
 ﻿package com.jyotish.sakha.ui.screen
 
-import com.jyotish.sakha.ui.components.common.KitTag
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,8 +59,9 @@ import com.jyotish.sakha.data.localization.localized
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.KemadrumaYogaCalculator
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
@@ -69,10 +69,10 @@ import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.KitTag
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -81,10 +81,10 @@ import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.theme.WarningDark
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * Kemadruma Yoga — the Moon standing alone.
@@ -383,7 +383,7 @@ private fun FormationCard(formation: KemadrumaYogaCalculator.KemadrumaFormation)
             KitInnerDivider()
             KitFieldLabel(stringResource(StringKeyDosha.KEMA_WHY_FORMED))
             reasons.forEach { reason ->
-                KitBullet(text = reason, markerColor = AppTheme.WarningColor)
+                KitLine(text = reason)
             }
         }
         KitInnerDivider()
@@ -808,7 +808,7 @@ private fun ImpactCard(
             KitInnerDivider()
             KitFieldLabel(stringResource(StringKeyDosha.KEMA_RECOMMENDATIONS))
             recommendations.forEach { recommendation ->
-                KitBullet(text = recommendation, markerColor = accent)
+                KitLine(text = recommendation)
             }
         }
     }
@@ -900,7 +900,7 @@ private fun RemedyCategoryCard(
     KitCard(onClick = { expanded = !expanded }) {
         KitCardHeader(
             title = stringResource(category.key),
-            meta = stringResource(StringKey.FEATURE_REMEDIES) + " · " + remedies.size.localized(),
+            meta = stringResource(StringKey.FEATURE_REMEDIES) + "   " + remedies.size.localized(),
             badge = { KitIconBadge(icon = Icons.Outlined.Healing, color = AppTheme.AccentPrimary) },
             trailing = { ExpandChevron(rotation) }
         )

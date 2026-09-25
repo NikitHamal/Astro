@@ -524,7 +524,7 @@ private fun PlanetDialogHeader(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "${planetPosition.sign.getLocalizedName(language)} • ${stringResource(StringKeyAnalysis.HOUSE)} ${planetPosition.house}",
+                        text = "${planetPosition.sign.getLocalizedName(language)}   ${stringResource(StringKeyAnalysis.HOUSE)} ${planetPosition.house}",
                         style = JyotishTypeScale.Body,
                         color = AppTheme.TextSecondary,
                         maxLines = 2,
@@ -930,7 +930,7 @@ fun NakshatraDetailDialog(
                                 color = AppTheme.TextPrimary
                             )
                             Text(
-                                text = "${stringResource(StringKeyAnalysis.PANCHANGA_PADA)} $pada • ${nakshatra.ruler.getLocalizedName(language)}",
+                                text = "${stringResource(StringKeyAnalysis.PANCHANGA_PADA)} $pada   ${nakshatra.ruler.getLocalizedName(language)}",
                                 style = JyotishTypeScale.Body,
                                 color = AppTheme.TextSecondary
                             )

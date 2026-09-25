@@ -154,7 +154,7 @@ private fun PlanetDialogHeader(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "${planetPosition.sign.getLocalizedName(LocalLanguage.current)} • ${stringResource(StringKeyAnalysis.HOUSE)} ${planetPosition.house}",
+                        text = "${planetPosition.sign.getLocalizedName(LocalLanguage.current)}   ${stringResource(StringKeyAnalysis.HOUSE)} ${planetPosition.house}",
                         style = JyotishTypeScale.Body,
                         color = DialogColors.TextSecondary,
                         maxLines = 2,

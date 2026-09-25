@@ -19,13 +19,11 @@ data class NativeAnalysisResult(
     val keyChallenges: List<TraitInfo>,
     val overallScore: Double,
     val temporalPatterns: List<TemporalPattern> = emptyList(),
-    val evidenceHighlights: List<String> = emptyList(),
     val contradictions: List<ContradictionInsight> = emptyList(),
     val styleProfile: NarrativeStyleProfile = NarrativeStyleProfile(),
     val karmicDebt: KarmicDebtProfile = KarmicDebtProfile(),
     val planetRegulation: List<PlanetRegulation> = emptyList(),
     val roadmap: LifeRoadmap = LifeRoadmap(),
-    val remedyPlan: List<RemedyMechanismPlan> = emptyList(),
     val whatNotToForceNow: List<String> = emptyList()
 )
 
@@ -213,22 +211,6 @@ data class PlanetRegulation(
     val isOverexpressed: Boolean,
     val risk: String,
     val corrective: String
-)
-
-enum class RemedyIntent(val displayName: String, val displayNameNe: String) {
-    PACIFY_AFFLICTION("Pacify affliction", "पीडा शान्त पार्नु"),
-    STRENGTHEN_WEAK_BENEFIC("Strengthen weak benefic", "कमजोर शुभ ग्रह बलियो बनाउनु"),
-    REGULATE_ELEMENTAL_EXCESS("Regulate elemental excess", "तत्त्व असन्तुलन मिलाउनु"),
-    STABILIZE_MIND("Stabilize mind", "मन स्थिर बनाउनु"),
-    IMPROVE_DISCIPLINE("Improve discipline", "अनुशासन बढाउनु"),
-    INCREASE_SATTVA("Increase sattva", "सत्त्व बढाउनु")
-}
-
-data class RemedyMechanismPlan(
-    val intent: RemedyIntent,
-    val target: String,
-    val reason: String,
-    val recommendations: List<String>
 )
 
 /**

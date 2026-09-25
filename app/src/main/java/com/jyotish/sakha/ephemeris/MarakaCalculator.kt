@@ -1244,7 +1244,7 @@ object MarakaCalculator {
         // Primary Marakas
         sb.appendLine("PRIMARY MARAKA PLANETS:")
         primaryMarakas.forEach { maraka ->
-            sb.appendLine("• ${maraka.planet.displayName}: ${maraka.interpretation}")
+            sb.appendLine("${maraka.planet.displayName}: ${maraka.interpretation}")
         }
         sb.appendLine()
 
@@ -1252,7 +1252,7 @@ object MarakaCalculator {
         if (secondaryMarakas.isNotEmpty()) {
             sb.appendLine("SECONDARY MARAKA PLANETS:")
             secondaryMarakas.forEach { maraka ->
-                sb.appendLine("• ${maraka.planet.displayName}: ${maraka.interpretation}")
+                sb.appendLine("${maraka.planet.displayName}: ${maraka.interpretation}")
             }
             sb.appendLine()
         }

@@ -2,7 +2,6 @@
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -24,9 +23,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
@@ -59,7 +56,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -103,8 +99,8 @@ import com.jyotish.sakha.ui.components.common.ChipFlowRow
 import com.jyotish.sakha.ui.components.common.FilterOption
 import com.jyotish.sakha.ui.components.common.JyotishFilterBar
 import com.jyotish.sakha.ui.components.common.JyotishFilterSheet
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
@@ -112,22 +108,21 @@ import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishChoicePill
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
+import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.ZoneId
-import com.jyotish.sakha.ui.theme.JyotishMotion
-import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * UI State for Prashna Screen
@@ -554,11 +549,7 @@ private fun PrashnaInstructionsCard() {
         KitExpandable(expanded = isExpanded) {
             KitInnerDivider()
             instructions.forEachIndexed { index, instruction ->
-                KitBullet(
-                    text = instruction,
-                    marker = "${(index + 1).localized()}.",
-                    markerColor = AppTheme.InfoColor
-                )
+                KitLine(text = instruction)
             }
         }
     }
@@ -1147,11 +1138,7 @@ private fun FactorsCard(judgment: PrashnaJudgment) {
             )
             // These were capped at five with no way to see the rest.
             judgment.supportingFactors.forEach { factor ->
-                KitBullet(
-                    text = factor,
-                    icon = Icons.Filled.Check,
-                    markerColor = AppTheme.SuccessColor
-                )
+                KitLine(text = factor)
             }
         }
 
@@ -1164,11 +1151,7 @@ private fun FactorsCard(judgment: PrashnaJudgment) {
                 color = AppTheme.ErrorColor
             )
             judgment.opposingFactors.forEach { factor ->
-                KitBullet(
-                    text = factor,
-                    icon = Icons.Filled.Close,
-                    markerColor = AppTheme.ErrorColor
-                )
+                KitLine(text = factor)
             }
         }
     }
@@ -1191,11 +1174,7 @@ private fun RecommendationsCard(recommendations: List<String>) {
             }
         )
         recommendations.forEachIndexed { index, rec ->
-            KitBullet(
-                text = rec,
-                marker = "${(index + 1).localized()}.",
-                markerColor = AppTheme.InfoColor
-            )
+            KitLine(text = rec)
         }
     }
 }

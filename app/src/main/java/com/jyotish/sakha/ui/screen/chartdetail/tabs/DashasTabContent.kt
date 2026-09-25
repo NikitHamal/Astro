@@ -1132,7 +1132,7 @@ private fun getDashaLevelName(level: DashaCalculator.DashaLevel, language: Langu
         }
         DashaCalculator.DashaLevel.SOOKSHMADASHA -> when (language) {
             Language.ENGLISH -> "Sookshmadasha"
-            Language.NEPALI -> "à¤¸à¥‚à¤•à¥à¤·à¥à¤®à¤¦à¤¶à¤¾"
+            Language.NEPALI -> "à¤¸à¥‚à¤, à¥à¤, à¥à¤®à¤¦à¤¶à¤¾"
         }
         DashaCalculator.DashaLevel.PRANADASHA -> when (language) {
             Language.ENGLISH -> "Pranadasha"
@@ -1161,9 +1161,9 @@ private fun formatRemainingYearsLocalized(years: Double, language: Language): St
             else -> ""
         }
         Language.NEPALI -> when {
-            wholeYears > 0 && remainingMonths > 0 -> "${BikramSambatConverter.toNepaliNumerals(wholeYears)} à¤µà¤°à¥à¤· ${BikramSambatConverter.toNepaliNumerals(remainingMonths)} à¤®à¤¹à¤¿à¤¨à¤¾ à¤¬à¤¾à¤à¤•à¥€"
-            wholeYears > 0 -> "${BikramSambatConverter.toNepaliNumerals(wholeYears)} à¤µà¤°à¥à¤· à¤¬à¤¾à¤à¤•à¥€"
-            remainingMonths > 0 -> "${BikramSambatConverter.toNepaliNumerals(remainingMonths)} à¤®à¤¹à¤¿à¤¨à¤¾ à¤¬à¤¾à¤à¤•à¥€"
+            wholeYears > 0 && remainingMonths > 0 -> "${BikramSambatConverter.toNepaliNumerals(wholeYears)} à¤µà¤°à¥à¤, ${BikramSambatConverter.toNepaliNumerals(remainingMonths)} à¤®à¤¹à¤¿à¤¨à¤¾ à¤¬à¤¾à¤à¤, à¥€"
+            wholeYears > 0 -> "${BikramSambatConverter.toNepaliNumerals(wholeYears)} à¤µà¤°à¥à¤, à¤¬à¤¾à¤à¤, à¥€"
+            remainingMonths > 0 -> "${BikramSambatConverter.toNepaliNumerals(remainingMonths)} à¤®à¤¹à¤¿à¤¨à¤¾ à¤¬à¤¾à¤à¤   à¥€"
             else -> ""
         }
     }
@@ -1184,9 +1184,9 @@ private fun formatRemainingDaysLocalized(days: Long, language: Language): String
             else -> "${remainingDays}d remaining"
         }
         Language.NEPALI -> when {
-            months > 0 && remainingDays > 0 -> "${BikramSambatConverter.toNepaliNumerals(months.toInt())} à¤®à¤¹à¤¿à¤¨à¤¾ ${BikramSambatConverter.toNepaliNumerals(remainingDays.toInt())} à¤¦à¤¿à¤¨ à¤¬à¤¾à¤à¤•à¥€"
-            months > 0 -> "${BikramSambatConverter.toNepaliNumerals(months.toInt())} à¤®à¤¹à¤¿à¤¨à¤¾ à¤¬à¤¾à¤à¤•à¥€"
-            else -> "${BikramSambatConverter.toNepaliNumerals(remainingDays.toInt())} à¤¦à¤¿à¤¨ à¤¬à¤¾à¤à¤•à¥€"
+            months > 0 && remainingDays > 0 -> "${BikramSambatConverter.toNepaliNumerals(months.toInt())} à¤®à¤¹à¤¿à¤¨à¤¾ ${BikramSambatConverter.toNepaliNumerals(remainingDays.toInt())} à¤¦à¤¿à¤¨ à¤¬à¤¾à¤à¤   à¥€"
+            months > 0 -> "${BikramSambatConverter.toNepaliNumerals(months.toInt())} à¤®à¤¹à¤¿à¤¨à¤¾ à¤¬à¤¾à¤à¤   à¥€"
+            else -> "${BikramSambatConverter.toNepaliNumerals(remainingDays.toInt())} à¤¦à¤¿à¤¨ à¤¬à¤¾à¤à¤   à¥€"
         }
     }
 }
@@ -1209,9 +1209,9 @@ private fun formatRemainingTimeLocalized(today: LocalDate, endDate: LocalDate, l
             else -> "${days}d remaining"
         }
         Language.NEPALI -> when {
-            years > 0 -> "${BikramSambatConverter.toNepaliNumerals(years.toInt())} à¤µà¤°à¥à¤· ${BikramSambatConverter.toNepaliNumerals(months.toInt())} à¤®à¤¹à¤¿à¤¨à¤¾ à¤¬à¤¾à¤à¤•à¥€"
-            months > 0 -> "${BikramSambatConverter.toNepaliNumerals(months.toInt())} à¤®à¤¹à¤¿à¤¨à¤¾ ${BikramSambatConverter.toNepaliNumerals(days.toInt())} à¤¦à¤¿à¤¨ à¤¬à¤¾à¤à¤•à¥€"
-            else -> "${BikramSambatConverter.toNepaliNumerals(days.toInt())} à¤¦à¤¿à¤¨ à¤¬à¤¾à¤à¤•à¥€"
+            years > 0 -> "${BikramSambatConverter.toNepaliNumerals(years.toInt())} à¤µà¤°à¥à¤, ${BikramSambatConverter.toNepaliNumerals(months.toInt())} à¤®à¤¹à¤¿à¤¨à¤¾ à¤¬à¤¾à¤à¤, à¥€"
+            months > 0 -> "${BikramSambatConverter.toNepaliNumerals(months.toInt())} à¤®à¤¹à¤¿à¤¨à¤¾ ${BikramSambatConverter.toNepaliNumerals(days.toInt())} à¤¦à¤¿à¤¨ à¤¬à¤¾à¤à¤   à¥€"
+            else -> "${BikramSambatConverter.toNepaliNumerals(days.toInt())} à¤¦à¤¿à¤¨ à¤¬à¤¾à¤à¤   à¥€"
         }
     }
 }
@@ -1229,8 +1229,8 @@ private fun formatDurationYearsLocalized(years: Double, language: Language): Str
             else -> "$wholeYears yrs"
         }
         Language.NEPALI -> when {
-            months > 0 -> "${BikramSambatConverter.toNepaliNumerals(wholeYears)} à¤µà¤°à¥à¤· ${BikramSambatConverter.toNepaliNumerals(months)} à¤®à¤¹à¤¿à¤¨à¤¾"
-            else -> "${BikramSambatConverter.toNepaliNumerals(wholeYears)} à¤µà¤°à¥à¤·"
+            months > 0 -> "${BikramSambatConverter.toNepaliNumerals(wholeYears)} à¤µà¤°à¥à¤   ${BikramSambatConverter.toNepaliNumerals(months)} à¤®à¤¹à¤¿à¤¨à¤¾"
+            else -> "${BikramSambatConverter.toNepaliNumerals(wholeYears)} à¤µà¤°à¥à¤   "
         }
     }
 }

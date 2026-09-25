@@ -28,7 +28,6 @@ import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -60,8 +59,8 @@ import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyDosha
-import com.jyotish.sakha.core.common.StringKeyMatch
 import com.jyotish.sakha.core.common.StringKeyInterface
+import com.jyotish.sakha.core.common.StringKeyMatch
 import com.jyotish.sakha.core.common.StringKeyUIExtra
 import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.core.model.VedicChart
@@ -78,19 +77,19 @@ import com.jyotish.sakha.ephemeris.synastry.HouseOverlay
 import com.jyotish.sakha.ephemeris.synastry.SynastryAnalysisResult
 import com.jyotish.sakha.ephemeris.synastry.SynastryAspect
 import com.jyotish.sakha.ephemeris.synastry.SynastryCalculator
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
 import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -99,10 +98,10 @@ import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.viewmodel.ChartViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * Synastry — comparing two charts.
@@ -466,7 +465,7 @@ private fun SynPickerRow(
             if (chart != null) {
                 Text(
                     text = ZodiacSign.fromLongitude(chart.ascendant).getLocalizedName(language) +
-                        "  ·  " + chart.birthData.dateTime.formatLocalized(DateFormat.FULL),
+                        "   " + chart.birthData.dateTime.formatLocalized(DateFormat.FULL),
                     style = JyotishTypeScale.Meta,
                     color = AppTheme.TextSecondary
                 )
@@ -797,7 +796,7 @@ private fun LazyListScope.synOverviewTab(
         item(key = "ov-findings") {
             KitCard {
                 result.keyFindings.forEach { finding ->
-                    KitBullet(text = finding, icon = Icons.Outlined.Star)
+                    KitLine(text = finding)
                 }
             }
         }
@@ -856,7 +855,7 @@ private fun SynAspectCard(aspect: SynastryAspect, language: Language) {
             // "Sun B Moon" is what the old title produced: `aspectType.symbol`
             // is a bare initial, not a glyph. The two planets are joined by a
             // middle dot and the aspect is named underneath instead.
-            title = aspect.planet1.getLocalizedName(language) + "  ·  " +
+            title = aspect.planet1.getLocalizedName(language) + "   " +
                 aspect.planet2.getLocalizedName(language),
             meta = aspect.aspectType.getLocalizedName(language),
             badge = { KitIconBadge(icon = Icons.Outlined.Balance, color = tone) },
@@ -1232,7 +1231,7 @@ private fun SynSheetRow(
             Text(
                 // The sheet showed only the place, so two charts for the same
                 // city were indistinguishable.
-                text = chart.dateTime.formatLocalized(DateFormat.FULL) + "  ·  " + chart.location,
+                text = chart.dateTime.formatLocalized(DateFormat.FULL) + "   " + chart.location,
                 style = JyotishTypeScale.Meta,
                 color = AppTheme.TextSecondary
             )
