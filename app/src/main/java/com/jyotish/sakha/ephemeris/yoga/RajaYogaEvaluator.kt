@@ -93,7 +93,7 @@ class RajaYogaEvaluator : YogaEvaluator {
                     strength = YogaHelpers.strengthFromPercentage(basePct),
                     strengthPercentage = basePct,
                     isAuspicious = true,
-                    activationPeriod = detailedYoga.dusthanaLord.displayName + " periods",
+                    activationPeriod = YogaVoice.window(detailedYoga.dusthanaLord, "the reversal actually pays"),
                     cancellationFactors = detailedYoga.weaknessFactors,
                     detailedResult = detailedYoga,
                     
@@ -146,12 +146,18 @@ class RajaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.RAJA_YOGA,
                 planets = listOf(Planet.JUPITER, Planet.MOON),
                 houses = wealthPositions.map { it.house },
-                description = "Fixed sign Lagna with wealth house lords in Kendra from Moon",
-                effects = "Undisputed leadership, wide-ranging influence, vast wealth and authority",
+                description = "Your chart has the fixed-sign structure the classical texts assign to " +
+                    "undisputed authority.",
+                effects = "A fixed ascendant with the wealth lords in angles from the Moon means " +
+                    "stability and reach at once, which produces people whose influence outlasts " +
+                    "the position that gave it to them; authority is held rather than chased. The " +
+                    "cost is immobility, because whatever makes the position durable also makes " +
+                    "it hard to leave, and you can hold something long after it stops being worth " +
+                    "holding.",
                 strength = YogaStrength.EXTREMELY_STRONG,
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Jupiter or Moon periods",
+                activationPeriod = "Jupiter and Moon periods are when the reach extends.",
                 cancellationFactors = emptyList()
             )
         }
@@ -192,13 +198,22 @@ class RajaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.RAJA_YOGA,
                 planets = listOf(Planet.SUN, Planet.MOON),
                 houses = listOf(sunPos.house, moonPos.house, 1),
-                description = if (isMale) "Male born during day with Sun, Moon, and Ascendant in odd signs" 
-                             else "Female born during night with Sun, Moon, and Ascendant in even signs",
-                effects = "Exceptional fortune, leadership, magnetic personality, success from birth",
+                description = if (isMale)
+                    "You were born by day with Sun, Moon and ascendant all in odd signs, which the " +
+                        "texts count as great fortune."
+                else
+                    "You were born by night with Sun, Moon and ascendant all in even signs, which " +
+                        "the texts count as great fortune.",
+                effects = "Maha Bhagya is a birth-circumstance yoga rather than a placement one, and " +
+                    "what it describes is someone things go well for from the beginning: presence " +
+                    "that people notice without being able to name, authority that arrives before " +
+                    "the credentials do, and a run of luck long enough to be mistaken for " +
+                    "character. The cost is exactly that mistake, since you will credit yourself " +
+                    "for the tailwind and be genuinely confused the first time it drops.",
                 strength = YogaStrength.EXTREMELY_STRONG,
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Sun or Moon periods",
+                activationPeriod = "Sun and Moon periods are when the fortune is most visible.",
                 cancellationFactors = emptyList()
             )
         }
@@ -236,12 +251,17 @@ class RajaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.RAJA_YOGA,
                 planets = listOf(Planet.MOON, lagnaLord, moonDispositor),
                 houses = listOf(moonPos.house, dispositorPos.house),
-                description = "Lagna lord conjunct Moon in Kendra, Moon's dispositor in Kendra and strong",
-                effects = "Wealthy, honored by rulers, famous, eloquent, good conduct",
+                description = "Your ascendant lord sits with the Moon in an angle, and the Moon's own ruler " +
+                    "is strong.",
+                effects = "Personality, mind and support all lined up: you are articulate, people in " +
+                    "authority take to you, and standing arrives a little earlier than the work " +
+                    "strictly justifies. Conduct is genuinely part of this, and that is what " +
+                    "makes it last. The cost is dependence on being well thought of, which " +
+                    "quietly rules out anything that would cost you the good opinion.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Moon or Lagna lord periods",
+                activationPeriod = "Moon periods and the periods of your ascendant lord.",
                 cancellationFactors = emptyList()
             )
         }
@@ -334,12 +354,18 @@ class RajaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.RAJA_YOGA,
                         planets = listOf(Planet.JUPITER, Planet.VENUS, Planet.MOON),
                         houses = listOf(jupiterPos.house, venusPos.house),
-                        description = "Jupiter and Venus in Kendra from Moon",
-                        effects = "Exceptional fortune, royal status, widespread fame, great wealth and power",
+                        description = "Jupiter and Venus both hold angles from your Moon, the largest of " +
+                            "the classical fortune patterns.",
+                        effects = "Both benefics in structural positions from the Moon give the two " +
+                            "kinds of good fortune at once: the expansive kind that opens doors, " +
+                            "and the pleasant kind that makes the room worth walking into. " +
+                            "Recognition tends to be wide rather than local. The cost is that so " +
+                            "much arrives without resistance that you may never develop the part " +
+                            "of yourself that handles refusal.",
                         strength = YogaHelpers.strengthFromPercentage(strength),
                         strengthPercentage = strength,
                         isAuspicious = true,
-                        activationPeriod = "Jupiter and Venus Dashas",
+                        activationPeriod = "Jupiter and Venus periods are when the scale of it becomes obvious.",
                         cancellationFactors = emptyList()
                     )
                 )
@@ -371,13 +397,20 @@ class RajaYogaEvaluator : YogaEvaluator {
             category = YogaCategory.RAJA_YOGA,
             planets = listOf(kendraLord, trikonaLord),
             houses = listOfNotNull(kendraPos?.house, trikonaPos?.house),
-            description = "${kendraLord.displayName} (Kendra lord) and ${trikonaLord.displayName} (Trikona lord) in $type",
-            effects = "Rise to power and authority, leadership position, recognition from government",
+            description = "Structure and fortune work together in your chart instead of pulling against " +
+                "each other.",
+            effects = "An angle gives the platform and a trine gives the luck, and when their lords " +
+                "combine the two stop being separate: position arrives with the means to hold it, " +
+                "and promotion follows something you actually did. This is the most dependable " +
+                "rise in the classical repertoire. The cost is that it is legible to other " +
+                "people, so sponsorship and resentment tend to arrive in the same stretch.",
             strength = YogaHelpers.strengthFromPercentage(adjustedStrength),
             strengthPercentage = adjustedStrength,
             isAuspicious = true,
-            activationPeriod = "${kendraLord.displayName}-${trikonaLord.displayName} Dasha/Antardasha",
-            cancellationFactors = cancellationReasons.ifEmpty { listOf("None - yoga is unafflicted") }
+            activationPeriod = YogaVoice.window(kendraLord, trikonaLord, "the rise is most likely to be handed to you"),
+            cancellationFactors = cancellationReasons.ifEmpty {
+                listOf("Nothing in this chart is currently obstructing it.")
+            }
         )
     }
 
@@ -400,13 +433,20 @@ class RajaYogaEvaluator : YogaEvaluator {
             category = YogaCategory.RAJA_YOGA,
             planets = listOf(planet1, planet2),
             houses = listOfNotNull(pos1?.house, pos2?.house),
-            description = "Exchange between ${planet1.displayName} and ${planet2.displayName}",
-            effects = "Strong Raja Yoga through mutual exchange, stable rise to power, lasting authority",
+            description = "Two of your planets have swapped signs, so the areas they rule now run each " +
+                "other.",
+            effects = "An exchange binds two parts of the chart permanently, each planet working in the " +
+                "other's territory, which makes the rise structural rather than lucky — and " +
+                "authority gained this way is rarely lost outright. The cost is that the two " +
+                "areas can no longer be separated, so trouble in one is trouble in both, every " +
+                "time.",
             strength = YogaHelpers.strengthFromPercentage(adjustedStrength),
             strengthPercentage = adjustedStrength,
             isAuspicious = true,
-            activationPeriod = "${planet1.displayName} and ${planet2.displayName} Dashas",
-            cancellationFactors = cancellationReasons.ifEmpty { listOf("None - yoga is unafflicted") }
+            activationPeriod = YogaVoice.window(planet1, planet2, "the exchange delivers"),
+            cancellationFactors = cancellationReasons.ifEmpty {
+                listOf("Nothing in this chart is currently obstructing it.")
+            }
         )
     }
 
@@ -466,13 +506,20 @@ class RajaYogaEvaluator : YogaEvaluator {
             category = YogaCategory.RAJA_YOGA,
             planets = listOf(planet),
             houses = listOfNotNull(pos?.house),
-            description = "${planet.displayName} debilitated but with cancellation",
-            effects = "Rise from humble beginnings, success after initial struggles, respected leader",
+            description = "A debilitated planet in your chart has had its weakness cancelled, which makes " +
+                "this a rise rather than a flaw.",
+            effects = "The planet starts at its worst and does not stay there. What this describes is " +
+                "someone who begins without advantages and ends with standing, where the early " +
+                "difficulty is precisely what built the capability, and recognition arrives late " +
+                "and usually deserved. The cost is that the first half is real: the struggle is " +
+                "not skipped, only redeemed.",
             strength = YogaHelpers.strengthFromPercentage(adjustedStrength.coerceIn(10.0, 100.0)),
             strengthPercentage = adjustedStrength.coerceIn(10.0, 100.0),
             isAuspicious = true,
-            activationPeriod = "${planet.displayName} Dasha",
-            cancellationFactors = cancellationReasons.ifEmpty { listOf("Clean Neecha Bhanga - yoga operates fully") }
+            activationPeriod = YogaVoice.window(planet, "the reversal happens"),
+            cancellationFactors = cancellationReasons.ifEmpty {
+                listOf("The cancellation is clean and the yoga operates in full.")
+            }
         )
     }
 }

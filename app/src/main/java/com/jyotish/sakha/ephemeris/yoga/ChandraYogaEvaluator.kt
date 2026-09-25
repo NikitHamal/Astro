@@ -65,14 +65,27 @@ class ChandraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.CHANDRA_YOGA,
                 planets = listOf(Planet.MOON),
                 houses = listOf(moonPos.house),
-                description = "No planets in 2nd or 12th from Moon. " +
-                             if (isFullyCancelled) "Fully cancelled by beneficial factors." else "Status: ${kemadrumaAnalysis.effectiveStatus.displayName}",
-                effects = if (isFullyCancelled) "Resilience and overcoming obstacles after struggle."
-                         else "Emotional sensitivity, feelings of isolation, financial instability.",
+                description = if (isFullyCancelled)
+                    "The Moon stands alone in your chart, but the chart itself answers it."
+                else
+                    "The Moon stands alone in your chart, with nothing on either side of it.",
+                effects = if (isFullyCancelled)
+                    "Kemadruma would have left you unsupported at exactly the moments support " +
+                        "matters, and other factors in your chart cancel it. What remains is a " +
+                        "self-sufficiency you earned rather than inherited, which makes you harder " +
+                        "to knock over than people who have always had somebody. The residue is a " +
+                        "reluctance to ask, long after asking became easy."
+                else
+                    "With no planet on either side of the Moon you face things without a buffer: " +
+                        "help arrives late, money is unsteady early on, and there is a loneliness " +
+                        "here that does not depend on how many people are around. It makes you " +
+                        "independent because nothing else was on offer. The cost is that you stop " +
+                        "expecting support and then stop noticing it when it is offered.",
                 strength = YogaHelpers.strengthFromPercentage(severity.coerceIn(10.0, 100.0)),
                 strengthPercentage = severity.coerceIn(10.0, 100.0),
                 isAuspicious = isFullyCancelled,
-                activationPeriod = "Moon periods",
+                activationPeriod = "Moon periods are when the isolation, or the strength that came out of it, is " +
+                    "most pronounced.",
                 cancellationFactors = kemadrumaAnalysis.cancellations.map { it.description },
                 detailedResult = kemadrumaAnalysis,
                 
@@ -132,12 +145,18 @@ class ChandraYogaEvaluator : YogaEvaluator {
             category = YogaCategory.CHANDRA_YOGA,
             planets = planets,
             houses = planetsIn2nd.map { it.house },
-            description = "${planets.joinToString { it.displayName }} in 2nd from Moon",
-            effects = "Self-made wealth and status through $effectDetail, independent success",
+            description = "${YogaVoice.names(planets)} sit just after your Moon, so what you build, you " +
+                "build yourself.",
+            effects = "Support from your own side of the ledger. This is the classical marker of " +
+                "self-made standing, where the money and the position come through $effectDetail " +
+                "rather than through family or patronage, and people take you seriously without " +
+                "being told to. The cost is that you never learn to accept help, so you will do " +
+                "the hard version of a task because the easy version required asking.",
             strength = YogaHelpers.strengthFromPercentage(strength),
             strengthPercentage = strength,
             isAuspicious = true,
-            activationPeriod = "Moon and ${planets.first().displayName} periods",
+            activationPeriod = "Moon periods, and the periods of ${YogaVoice.names(planets)}, are when the " +
+                "self-made part pays.",
             cancellationFactors = emptyList(),
             nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_SUNAFA,
             effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_SUNAFA
@@ -167,12 +186,18 @@ class ChandraYogaEvaluator : YogaEvaluator {
             category = YogaCategory.CHANDRA_YOGA,
             planets = planets,
             houses = planetsIn12th.map { it.house },
-            description = "${planets.joinToString { it.displayName }} in 12th from Moon",
-            effects = "Good reputation through $effectDetail, respected in society",
+            description = "${YogaVoice.names(planets)} sit just before your Moon, which quietly protects " +
+                "your name.",
+            effects = "This is the gentler of the two lunar supports: health holds, the mind stays " +
+                "reasonably steady, and a good reputation builds through $effectDetail without " +
+                "you working at it, because people describe you well when you are not in the " +
+                "room. The cost is a certain passivity, since the protection arrives unasked and " +
+                "you can end up trusting it to keep arriving.",
             strength = YogaHelpers.strengthFromPercentage(strength),
             strengthPercentage = strength,
             isAuspicious = true,
-            activationPeriod = "Moon and ${planets.first().displayName} periods",
+            activationPeriod = "Moon periods, and the periods of ${YogaVoice.names(planets)}, are when the good " +
+                "name does the work.",
             cancellationFactors = emptyList(),
             nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_ANAFA,
             effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_ANAFA
@@ -194,12 +219,16 @@ class ChandraYogaEvaluator : YogaEvaluator {
             category = YogaCategory.CHANDRA_YOGA,
             planets = allPlanets,
             houses = (planetsIn2nd + planetsIn12th).map { it.house }.distinct(),
-            description = "Moon flanked by planets in 2nd and 12th houses",
-            effects = "Wealth, fame, and comforts from multiple sources, well-protected life, royalty-like status",
+            description = "Your Moon has support on both sides, which is as protected as the mind gets.",
+            effects = "Planets flanking the Moon mean help from more than one direction: income from " +
+                "several sources, comfort that holds, and people who actually turn up. The " +
+                "classical texts put this close to royalty and they are not far wrong about the " +
+                "ease of it. The cost is the ease itself, because very little here forces you to " +
+                "develop, and a life this cushioned can stay small without ever feeling small.",
             strength = YogaHelpers.strengthFromPercentage(strength.coerceAtMost(100.0)),
             strengthPercentage = strength.coerceAtMost(100.0),
             isAuspicious = true,
-            activationPeriod = "Moon periods especially",
+            activationPeriod = "Moon periods especially, and the periods of either flanking planet.",
             cancellationFactors = emptyList(),
             nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_DURUDHARA,
             effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_DURUDHARA
@@ -231,13 +260,21 @@ class ChandraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.CHANDRA_YOGA,
                 planets = listOf(Planet.JUPITER, Planet.MOON),
                 houses = listOf(jupiterPos.house, moonPos.house),
-                description = "Jupiter in Kendra (${YogaHelpers.getHouseFrom(jupiterPos.sign, moonPos.sign)}) from Moon",
-                effects = "Fame, wealth, and wisdom, respected leader, royal associations, lasting reputation",
+                description = "Jupiter stands in an angle from your Moon, which is the classical signature " +
+                    "of a good name.",
+                effects = "Wisdom attached to feeling: you judge situations well, people trust you with " +
+                    "more than they intended to, and your reputation outlasts any individual " +
+                    "success. It works slowly and it does not fail suddenly. The cost is that it " +
+                    "rewards being respectable, so you can choose the well-regarded option over " +
+                    "the interesting one for thirty years without noticing you did.",
                 strength = YogaHelpers.strengthFromPercentage(adjustedStrength.coerceIn(10.0, 100.0)),
                 strengthPercentage = adjustedStrength.coerceIn(10.0, 100.0),
                 isAuspicious = true,
-                activationPeriod = "Jupiter and Moon periods",
-                cancellationFactors = cancellationReasons.ifEmpty { listOf("None - yoga is unafflicted") },
+                activationPeriod = "Jupiter and Moon periods are when the reputation converts into something " +
+                    "concrete.",
+                cancellationFactors = cancellationReasons.ifEmpty {
+                    listOf("Nothing in this chart is currently cutting into it.")
+                },
                 nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_GAJA_KESARI,
                 effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_GAJA_KESARI
             )
@@ -269,12 +306,19 @@ class ChandraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.CHANDRA_YOGA,
                 planets = beneficsInAdhiHouses.map { it.planet },
                 houses = beneficsInAdhiHouses.map { it.house },
-                description = "${beneficsInAdhiHouses.size} benefics in 6th, 7th, 8th from Moon",
-                effects = "Commander of armies, minister-like status, authority over others, respected leader",
+                description = "Benefics fill the houses that handle trouble for your Moon, so difficulty is " +
+                    "absorbed before it reaches you.",
+                effects = "Adhi Yoga puts helpful planets in the three houses from your Moon that " +
+                    "problems normally come through, which is why the classical texts assign it " +
+                    "ministers and commanders: you end up in charge because you stay level when " +
+                    "other people do not, and opposition tends to underperform against you. The " +
+                    "cost is that authority arrives whether or not you asked for it, and " +
+                    "declining it gets read as weakness.",
                 strength = YogaHelpers.strengthFromPercentage(strength.coerceAtMost(100.0)),
                 strengthPercentage = strength.coerceAtMost(100.0),
                 isAuspicious = true,
-                activationPeriod = "Moon and benefic periods",
+                activationPeriod = "Moon periods, and the periods of the benefics involved, are when the " +
+                    "authority is handed over.",
                 cancellationFactors = emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_ADHI,
                 effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_ADHI

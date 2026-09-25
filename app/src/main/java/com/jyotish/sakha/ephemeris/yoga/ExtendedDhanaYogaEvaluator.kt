@@ -112,13 +112,21 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.DHANA_YOGA,
                     planets = listOfNotNull(lord2, lord11).distinct(),
                     houses = listOf(lord2Pos.house, lord11Pos.house).distinct(),
-                    description = "2nd lord ${lord2!!.displayName} ${if (isConjunct) "conjunct" else "connected with"} 11th lord ${lord11!!.displayName}",
-                    effects = "Wealth through gains, steady income flow, speech brings profit, family and network support finances, accumulated wealth, multiple income sources",
+                    description = "Your savings lord and your income lord are working together: what comes " +
+                        "in stays in.",
+                    effects = "Money reaches you through more than one channel and family or network is " +
+                        "usually part of at least one of them — and unusually, what arrives also " +
+                        "gets kept. Your speech earns here, literally: the conversations are " +
+                        "where the deals happen. This is one of the more reliable wealth " +
+                        "patterns, and its only weakness is that it rewards you for staying where " +
+                        "the network already is.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "2nd and 11th lord dashas for wealth accumulation",
-                    cancellationFactors = listOf("Direct wealth houses connected", "Very reliable wealth yoga")
+                    activationPeriod = YogaVoice.window(lord2!!, lord11!!, "the earning and the keeping line up"),
+                    cancellationFactors = listOf(
+                        "Both wealth houses are directly linked, which is why this one holds up so consistently."
+                    )
                 ))
             }
         }
@@ -139,13 +147,21 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.DHANA_YOGA,
                     planets = listOfNotNull(lord5, lord9).distinct(),
                     houses = listOf(lord5Pos.house, lord9Pos.house).distinct(),
-                    description = "5th lord ${lord5!!.displayName} ${if (isConjunct) "conjunct" else "connected with"} 9th lord ${lord9!!.displayName}",
-                    effects = "Purva punya wealth, fortunate investments, children bring wealth, speculative gains, creative income, father's wealth, inherited fortune",
+                    description = "Your fifth and ninth lords are linked: money arrives as though you had " +
+                        "already paid for it.",
+                    effects = "This is the classical merit pattern — the investments work, the creative " +
+                        "bet pays, the father's side contributes, and none of it feels " +
+                        "particularly earned in the moment. Children often figure in the money " +
+                        "story. What it discourages is caution, because the hunches keep being " +
+                        "right until the one that is not.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "5th and 9th lord dashas for fortunate wealth",
-                    cancellationFactors = listOf("Trikona lords always beneficial", "Wealth through dharma")
+                    activationPeriod = YogaVoice.window(lord5!!, lord9!!, "the fortunate money arrives"),
+                    cancellationFactors = listOf(
+                        "The fortune houses are the most reliable in the chart — little offsets this.",
+                        "The money here follows doing the right thing, and dries up when it stops."
+                    )
                 ))
             }
         }
@@ -164,13 +180,20 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.DHANA_YOGA,
                     planets = listOfNotNull(lord1, lord2).distinct(),
                     houses = listOf(lord1Pos.house, lord2Pos.house).distinct(),
-                    description = "1st lord ${lord1!!.displayName} connected with 2nd lord ${lord2!!.displayName}",
-                    effects = "Self-earned wealth, personal efforts bring money, identity tied to wealth, good speech for earning, family supports self",
+                    description = "Your ascendant lord and your money lord are connected: you are the " +
+                        "source of your own income.",
+                    effects = "Nothing here arrives without you — your effort, your voice, your name is " +
+                        "what generates the money, and your family backs it rather than funds it. " +
+                        "It ties identity to income, which works while the income works. The cost " +
+                        "is that you cannot step back from earning without feeling like you have " +
+                        "stopped being yourself.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "Lagna lord dasha for self-made wealth",
-                    cancellationFactors = listOf("Self and wealth houses connected", "Personal efforts matter")
+                    activationPeriod = YogaVoice.window(lord1!!, "the self-made earning accelerates"),
+                    cancellationFactors = listOf(
+                        "Self and wealth are directly linked, so the returns track your own effort closely."
+                    )
                 ))
             }
         }
@@ -199,13 +222,21 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = dhanaLordConnections.flatMap { listOf(it.first, it.second) }.distinct(),
                 houses = emptyList(),
-                description = "${dhanaLordConnections.size} wealth-producing lord connections in chart",
-                effects = "Multiple wealth yogas create exceptional prosperity, diversified income, wealth from multiple sources, financially blessed life, growing fortune",
+                description = "${dhanaLordConnections.size} separate wealth connections run through your " +
+                    "chart at once.",
+                effects = "Several wealth patterns stacking is different in kind from one strong one: " +
+                    "income comes from directions that are not correlated, so a bad year in one " +
+                    "does not become a bad year overall. This is what financial security actually " +
+                    "looks like in a chart. The risk is diversifying past the point where any " +
+                    "single line gets enough attention to grow.",
                 strength = YogaStrength.VERY_STRONG,
                 strengthPercentage = 90.0,
                 isAuspicious = true,
-                activationPeriod = "Multiple wealth-lord dashas all bring prosperity",
-                cancellationFactors = listOf("Multiple dhana yogas multiply results", "Very fortunate financially")
+                activationPeriod = "Each of the wealth lords involved brings its own kind of money in its own " +
+                    "period.",
+                cancellationFactors = listOf(
+                    "Several wealth patterns in one chart compound rather than merely add."
+                )
             ))
         }
 
@@ -241,13 +272,21 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.DHANA_YOGA,
                     planets = listOfNotNull(lord9, lord1).distinct(),
                     houses = listOf(lord9Pos.house, lord1Pos.house).distinct(),
-                    description = "9th lord ${lord9!!.displayName} dignified in kendra/trikona with strong lagna lord",
-                    effects = "Goddess Lakshmi's full blessings, exceptional wealth, high status, luxury lifestyle, generous nature, wealth for dharmic purposes, lasting prosperity",
+                    description = "Your ninth lord is dignified and well-placed with a strong ascendant " +
+                        "lord — the Lakshmi pattern.",
+                    effects = "This is the classical abundance signature: money, standing and a " +
+                        "lifestyle that shows it, arriving through good fortune rather than " +
+                        "grind. You give a great deal of it away, and that is part of why it " +
+                        "keeps coming. The one thing it will not survive is being used purely for " +
+                        "itself — this pattern is conditional on what the money is for.",
                     strength = YogaStrength.EXTREMELY_STRONG,
                     strengthPercentage = 95.0,
                     isAuspicious = true,
-                    activationPeriod = "9th lord dasha brings abundant wealth",
-                    cancellationFactors = listOf("Classical Lakshmi Yoga", "One of the most auspicious wealth yogas")
+                    activationPeriod = YogaVoice.window(lord9!!, "the abundance actually arrives"),
+                    cancellationFactors = listOf(
+                        "One of the strongest wealth patterns in the classical list.",
+                        "It is conditional on generosity — the classics are unusually consistent on that point."
+                    )
                 ))
             }
         }
@@ -264,13 +303,21 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.DHANA_YOGA,
                     planets = listOf(Planet.VENUS),
                     houses = listOf(venusPos.house),
-                    description = "Venus dignified in kendra/trikona (house ${venusPos.house})",
-                    effects = "Venus as Lakshmi karaka brings luxury, wealth through arts/beauty/relationships, comfortable lifestyle, beautiful possessions, spouse brings wealth",
+                    description = "Venus is dignified in a strong house: beautiful things come to you and " +
+                        "pay for themselves.",
+                    effects = "Venus is the planet the wealth goddess is read through, so this gives " +
+                        "comfort, taste and possessions that appreciate — and often a partner who " +
+                        "improves your financial position. The earning is genuinely pleasant " +
+                        "here. What it will not do is push: nothing in this pattern makes you " +
+                        "want more than you already have.",
                     strength = YogaStrength.VERY_STRONG,
                     strengthPercentage = 85.0,
                     isAuspicious = true,
-                    activationPeriod = "Venus dasha for luxury and wealth",
-                    cancellationFactors = listOf("Venus is natural significator of Lakshmi", "Attracts wealth naturally")
+                    activationPeriod = YogaVoice.window(Planet.VENUS, "comfort and the money for it both arrive"),
+                    cancellationFactors = listOf(
+                        "Venus is the natural significator of wealth here, so this works without help.",
+                        "It attracts money rather than pursuing it — the difference matters for timing."
+                    )
                 ))
             }
         }
@@ -289,13 +336,20 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = listOf(Planet.MOON, Planet.MARS),
                 houses = listOf(moonPos.house),
-                description = "Moon and Mars conjunct in house ${moonPos.house}",
-                effects = "Wealth through action and emotion combined, business acumen, property dealings, inherited wealth, mother's support in finances, entrepreneurial mind",
+                description = "Moon and Mars sit together: you can feel a deal before you can explain it.",
+                effects = "This is the classical business-sense combination — instinct and nerve in the " +
+                    "same place, which is exactly what buying and selling needs. Property recurs, " +
+                    "and so does money through your mother's side. The failure mode is committing " +
+                    "on the feeling and skipping the check, because the feeling is right often " +
+                    "enough to be dangerous.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = inGoodHouse,
-                activationPeriod = "Moon-Mars or Mars-Moon periods bring financial opportunities",
-                cancellationFactors = listOf("Classical wealth yoga", "Better in wealth houses")
+                activationPeriod = YogaVoice.window(Planet.MOON, Planet.MARS, "the financial openings appear and want acting on quickly"),
+                cancellationFactors = listOf(
+                    "In the wealth houses this is considerably stronger than elsewhere.",
+                    "The instinct is real and unverified — check the numbers anyway."
+                )
             ))
         }
 
@@ -326,13 +380,20 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = beneficsIn2.map { it.planet },
                 houses = listOf(2),
-                description = "${beneficsIn2.size} benefic(s) in 2nd house: ${beneficsIn2.joinToString { it.planet.displayName }}",
-                effects = "Accumulated wealth, sweet speech, good family relations, food abundance, savings grow, collections/valuables, beautiful voice${if (jupiterPresent) ", Jupiter's wisdom in finances" else ""}",
+                description = "${beneficsIn2.size} benefic${if (beneficsIn2.size > 1) "s" else ""} sit in " +
+                    "your money house, so savings accumulate quietly.",
+                effects = "What accumulates here is not just money — it is food, valuables, things " +
+                    "worth keeping, and a way of speaking that people want to listen to. Family " +
+                    "relations are generally warm. ${if (jupiterPresent) "Jupiter among them adds judgement about spending, which is rarer than the earning itself." else "The one thing missing is urgency: comfortable savings do not produce ambition."}",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Benefic planet dashas for wealth growth",
-                cancellationFactors = listOf("Benefics in wealth house are excellent", "Jupiter gives wisdom in spending")
+                activationPeriod = "The periods of the benefics in your second house are when the savings " +
+                    "visibly grow.",
+                cancellationFactors = listOf(
+                    "Benefics in the money house is among the most dependable wealth placements.",
+                    "Jupiter here specifically governs how the money gets spent, not how much arrives."
+                )
             ))
         }
 
@@ -344,13 +405,20 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = listOf(lord2!!),
                 houses = listOf(lord2Pos.house),
-                description = "2nd lord ${lord2.displayName} in ${if (YogaHelpers.isExalted(lord2Pos)) "exaltation" else "own sign"}",
-                effects = "Strong wealth accumulation, self-made fortune, excellent speech for earning, family prosperity, valuable assets, financial wisdom",
+                description = "Your money lord is in its own sign or exalted: earning is something you are " +
+                    "good at, not lucky in.",
+                effects = "A dignified wealth lord means the money is self-made and durable — assets " +
+                    "that hold their value, a family position that improves, and a genuine head " +
+                    "for what things are worth. Your voice is part of the earning. The limit is " +
+                    "scale rather than security: this builds soundly and rarely spectacularly.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = 80.0,
                 isAuspicious = true,
-                activationPeriod = "2nd lord dasha for wealth building",
-                cancellationFactors = listOf("Dignified wealth lord is powerful", "Speech and family also benefit")
+                activationPeriod = YogaVoice.window(lord2, "the wealth-building does its real work"),
+                cancellationFactors = listOf(
+                    "A dignified wealth lord is strong on its own terms — little needs to support it.",
+                    "Speech and family standing improve alongside the money here."
+                )
             ))
         }
 
@@ -365,13 +433,20 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = listOfNotNull(lord2, lord11).distinct(),
                 houses = listOf(2, 11),
-                description = "${if (lord2Pos?.house == 11) "2nd lord in 11th" else "11th lord in 2nd"}",
-                effects = "Savings grow into gains, income supports family, network helps wealth, steady financial growth, multiple income channels",
+                description = "Your savings and income houses have traded lords, so one feeds the other " +
+                    "directly.",
+                effects = "Income turns into savings and savings turn into more income — a loop rather " +
+                    "than a flow, which is why the growth here is steady instead of dramatic. " +
+                    "Your network does real financial work for you. What it does not produce is a " +
+                    "windfall; everything arrives on schedule.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = 80.0,
                 isAuspicious = true,
-                activationPeriod = "2nd and 11th lord periods for financial growth",
-                cancellationFactors = listOf("Wealth houses supporting each other", "Financial stability yoga")
+                activationPeriod = "The periods of your second and eleventh lords are when the loop turns " +
+                    "fastest.",
+                cancellationFactors = listOf(
+                    "The two wealth houses support each other here, which is what makes it stable rather than large."
+                )
             ))
         }
 
@@ -401,13 +476,22 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = planetsIn11.map { it.planet },
                 houses = listOf(11),
-                description = "${planetsIn11.size} planets in 11th house of gains",
-                effects = "Multiple sources of income, fulfilled desires, supportive network, elder siblings help, gains from many directions, aspirations achieved",
+                description = "${planetsIn11.size} planets sit in your house of gains: things you want tend " +
+                    "to arrive.",
+                effects = "Income comes from several directions here and desires get met more often " +
+                    "than not — the eleventh house is one of the few that improves steadily with " +
+                    "age rather than peaking. Elder siblings and friends are part of the " +
+                    "mechanism. The catch is appetite: this house grows what you want as fast as " +
+                    "what you get.",
                 strength = YogaHelpers.strengthFromPercentage(strength.coerceAtMost(95.0)),
                 strengthPercentage = strength.coerceAtMost(95.0),
                 isAuspicious = beneficCount >= planetsIn11.size / 2,
-                activationPeriod = "11th house planets' dashas all bring gains",
-                cancellationFactors = listOf("11th is upachaya - results improve over time", "More planets = more income sources")
+                activationPeriod = "The periods of the planets in your eleventh house all bring gains of some " +
+                    "kind.",
+                cancellationFactors = listOf(
+                    "The eleventh house improves with time, so this reads better at fifty than at twenty.",
+                    "More planets here means more income sources, not necessarily more money."
+                )
             ))
         }
 
@@ -420,13 +504,20 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = listOf(Planet.JUPITER),
                 houses = listOf(11),
-                description = "Jupiter in 11th house of gains",
-                effects = "Gains through wisdom and teaching, wealthy elder siblings, learned friends, righteous income, spiritual gains, children's friends helpful, optimistic about gains",
+                description = "Jupiter sits in your house of gains: you earn by knowing things and saying " +
+                    "them.",
+                effects = "Money arrives through teaching, advising and being trusted, and the people " +
+                    "around you are noticeably more capable than average. The income is clean — " +
+                    "this placement does not do shortcuts and does not need to. The limit is " +
+                    "pace: Jupiter expands what is there rather than starting anything.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = 80.0,
                 isAuspicious = true,
-                activationPeriod = "Jupiter dasha for ethical wealth gains",
-                cancellationFactors = listOf("Jupiter expands gains", "Income through knowledge/teaching")
+                activationPeriod = YogaVoice.window(Planet.JUPITER, "the earning through knowledge picks up"),
+                cancellationFactors = listOf(
+                    "Jupiter expands whatever the eleventh house already provides.",
+                    "The income here runs through knowledge and reputation, so both need maintaining."
+                )
             ))
         }
 
@@ -441,13 +532,19 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = listOf(lord11!!),
                 houses = listOf(lord11Pos.house),
-                description = "11th lord ${lord11.displayName} well-placed${if (isDignified) " and dignified" else ""}",
-                effects = "Strong fulfillment of desires, reliable income flow, supportive network, elder siblings prosper, gains increase over time, aspirations achieved",
+                description = "Your eleventh lord is well-placed, so what you aim for tends to land.",
+                effects = "Income is reliable rather than spiky here, your network actually returns " +
+                    "favours, and the things you wanted at thirty mostly exist by forty-five. " +
+                    "Elder siblings do well. It is a slow-building pattern — the eleventh house " +
+                    "rewards time more than effort.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "11th lord dasha for maximum gains",
-                cancellationFactors = listOf("Strong 11th lord supports all gains", "Network and aspirations flourish")
+                activationPeriod = YogaVoice.window(lord11, "the gains are at their strongest"),
+                cancellationFactors = listOf(
+                    "A strong eleventh lord underwrites every other gain in the chart.",
+                    "The returns here accumulate rather than arrive."
+                )
             ))
         }
 
@@ -475,13 +572,20 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.DHANA_YOGA,
                     planets = listOf(Planet.MERCURY),
                     houses = listOf(mercuryPos.house),
-                    description = "Mercury dignified in wealth house ${mercuryPos.house}",
-                    effects = "Wealth through intellect, business success, trading profits, writing/communication income, accounting skills, multiple businesses, clever investments",
+                    description = "Mercury is dignified in a money house: you earn by being quicker than " +
+                        "the other side.",
+                    effects = "Trade, writing, negotiation and numbers are where the money is for you, " +
+                        "and often several of them at once. You spot the margin before other " +
+                        "people finish reading the page. The exposure is cleverness for its own " +
+                        "sake — the structures get complicated because you enjoy them, not " +
+                        "because they earn more.",
                     strength = YogaStrength.STRONG,
                     strengthPercentage = 80.0,
                     isAuspicious = true,
-                    activationPeriod = "Mercury dasha for business success",
-                    cancellationFactors = listOf("Mercury signifies trade and intellect", "Business acumen enhanced")
+                    activationPeriod = YogaVoice.window(Planet.MERCURY, "the trading and the deal-making pay"),
+                    cancellationFactors = listOf(
+                        "Mercury governs trade and calculation, so this works directly rather than through anything else."
+                    )
                 ))
             }
         }
@@ -500,13 +604,20 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.DHANA_YOGA,
                     planets = listOf(Planet.SUN),
                     houses = listOf(sunPos.house),
-                    description = "Sun${if (isSunLord10) " as 10th lord" else ""} in position for authority-based income",
-                    effects = "Wealth through government/authority, father's wealth, leadership income, gold/precious items, self-employment success, medicine/healing income",
+                    description = "Your Sun is placed to earn through position rather than through trade.",
+                    effects = "Money here comes attached to standing — government, institutions, being " +
+                        "the person who signs. Your father's position often opens the first door, " +
+                        "and gold and precious things recur literally. Working for yourself suits " +
+                        "you. What it will not tolerate is a boss you do not respect, and that " +
+                        "limits the field.",
                     strength = YogaStrength.STRONG,
                     strengthPercentage = 75.0,
                     isAuspicious = true,
-                    activationPeriod = "Sun dasha for government/authority income",
-                    cancellationFactors = listOf("Sun signifies authority and gold", "Father may be wealthy")
+                    activationPeriod = YogaVoice.window(Planet.SUN, "the position that pays becomes available"),
+                    cancellationFactors = listOf(
+                        "The Sun governs authority and gold, which is why the income tracks position here.",
+                        "Your father's standing is often the first rung of this."
+                    )
                 ))
             }
         }
@@ -524,13 +635,20 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.DHANA_YOGA,
                     planets = listOf(Planet.SATURN),
                     houses = listOf(saturnPos.house),
-                    description = "Saturn ${if (saturnIn11) "in 11th house" else "dignified in house ${saturnPos.house}"}",
-                    effects = "Slow but steady wealth accumulation, real estate gains, oil/mining industry, service industry income, elderly clients, lasting wealth, old items valuable",
+                    description = "Saturn is placed to build wealth the slow way: late, solid, and yours.",
+                    effects = "Property, land, industry, service — this is money that arrives by " +
+                        "accumulation, over decades, and does not evaporate. Older clients and " +
+                        "old assets both figure. The hard part is the waiting: almost nothing in " +
+                        "this pattern pays before your mid-thirties, and knowing that in advance " +
+                        "is most of what makes it bearable.",
                     strength = YogaStrength.STRONG,
                     strengthPercentage = 75.0,
                     isAuspicious = true,
-                    activationPeriod = "Saturn dasha (especially after 36) for accumulated wealth",
-                    cancellationFactors = listOf("Saturn gives lasting results", "Patience brings wealth")
+                    activationPeriod = YogaVoice.window(Planet.SATURN, "the accumulated wealth finally shows, mostly after thirty-six"),
+                    cancellationFactors = listOf(
+                        "What Saturn builds, it keeps — the trade is entirely about timing.",
+                        "Patience is the mechanism here, not the advice."
+                    )
                 ))
             }
         }
@@ -560,13 +678,20 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = listOf(lord8!!),
                 houses = listOf(lord8Pos.house),
-                description = "8th lord ${lord8.displayName} well-placed in house ${lord8Pos.house}",
-                effects = "Inheritance likely, hidden wealth surfaces, insurance benefits, spouse's family wealth, sudden gains, research/occult income, transformative financial events",
+                description = "Your eighth lord is well-placed: money arrives from directions you did not " +
+                    "plan for.",
+                effects = "Inheritance, insurance, your partner's family, a windfall out of nowhere — " +
+                    "the eighth house pays without warning and usually in lumps. Research and " +
+                    "anything hidden also earn here. The thing to manage is the gap between " +
+                    "lumps, because this pattern does not produce a monthly income.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "8th lord dasha for unexpected wealth",
-                cancellationFactors = listOf("8th house rules inheritance", "Sudden wealth possible")
+                activationPeriod = YogaVoice.window(lord8, "the unexpected money is most likely to arrive"),
+                cancellationFactors = listOf(
+                    "The eighth house governs inheritance, so paperwork is worth keeping in order.",
+                    "The money here is sudden rather than steady — plan around the gaps."
+                )
             ))
         }
 
@@ -584,13 +709,21 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.DHANA_YOGA,
                     planets = listOf(planetIn8.planet, Planet.JUPITER),
                     houses = listOf(8, jupiterPos?.house ?: 0).filter { it > 0 },
-                    description = "${planetIn8.planet.displayName} in 8th aspected by Jupiter",
-                    effects = "Hidden wealth protected, inheritance likely, research brings income, occult knowledge profitable, insurance/legacy benefits, transformation of finances",
+                    description = "A planet in your eighth house has Jupiter watching it, so hidden money " +
+                        "surfaces safely.",
+                    effects = "Jupiter's protection over the eighth house is what turns inheritance, " +
+                        "insurance and legacy matters from disputes into transfers — they resolve " +
+                        "in your favour more often than they should. Research and specialist " +
+                        "knowledge also pay here. It is quiet money that arrives once, properly, " +
+                        "rather than steadily.",
                     strength = YogaStrength.MODERATE,
                     strengthPercentage = 70.0,
                     isAuspicious = true,
-                    activationPeriod = "${planetIn8.planet.displayName}-Jupiter or Jupiter-${planetIn8.planet.displayName} periods",
-                    cancellationFactors = listOf("Jupiter protects 8th house matters", "Hidden assets reveal positively")
+                    activationPeriod = YogaVoice.window(planetIn8.planet, Planet.JUPITER, "the hidden money surfaces"),
+                    cancellationFactors = listOf(
+                        "Jupiter protects eighth-house matters, which is why these resolve rather than drag.",
+                        "Hidden assets reveal themselves favourably here — the paperwork still has to exist."
+                    )
                 ))
             }
         }
@@ -607,15 +740,19 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = listOfNotNull(Planet.RAHU, if (jupiterAspect) Planet.JUPITER else null),
                 houses = listOf(rahuPos.house),
-                description = "Rahu in ${if (rahuPos.house == 2) "2nd" else "11th"} house${if (jupiterAspect) " with Jupiter's aspect" else ""}",
-                effects = "Wealth through unconventional means, foreign income, technology profits, sudden gains, speculation success, gambling luck (if aspected well), networking wealth",
+                description = "Rahu sits in one of your money houses${if (jupiterAspect) " with Jupiter watching it" else ""}: " +
+                    "the income is unorthodox.",
+                effects = "Money here comes from directions other people have not got to yet — " +
+                    "technology, foreign markets, speculation, anything where being early is the " +
+                    "whole advantage. It arrives suddenly and it can leave the same way. ${if (jupiterAspect) "Jupiter watching it supplies the judgement this needs, which is the difference between a fortune and a story." else "Without Jupiter involved, the appetite outruns the judgement — that is the one thing to fix."}",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = jupiterAspect,
-                activationPeriod = "Rahu dasha for unusual wealth channels",
+                activationPeriod = YogaVoice.window(Planet.RAHU, "the unconventional money is available"),
                 cancellationFactors = listOf(
-                    if (jupiterAspect) "Jupiter sanctifies Rahu" else "Jupiter aspect would stabilize",
-                    "Foreign/technology income likely"
+                    if (jupiterAspect) "Jupiter watching Rahu is what keeps the ambition from becoming the problem."
+                    else "Jupiter's aspect is what this is missing — without it, size the bets so a wrong one does not end you.",
+                    "Foreign and technology income is the usual shape this takes."
                 )
             ))
         }
@@ -651,13 +788,19 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.DHANA_YOGA,
                     planets = listOfNotNull(lord3, lord10).distinct(),
                     houses = listOf(lord3Pos.house, lord10Pos.house).distinct(),
-                    description = "3rd lord ${lord3!!.displayName} connected with 10th lord ${lord10!!.displayName}",
-                    effects = "Entrepreneurial success, courage in business, self-made career, communication-based income, media/writing profession, siblings in business together",
+                    description = "Your third and tenth lords are linked: you built the career yourself, " +
+                        "out of nerve.",
+                    effects = "This is the self-employment pattern — the work exists because you " +
+                        "started it, and communication, media or writing is usually how. Siblings " +
+                        "and near-peers often end up in it with you. What it does not give is the " +
+                        "security of someone else's payroll, and you will not take it anyway.",
                     strength = YogaStrength.STRONG,
                     strengthPercentage = 75.0,
                     isAuspicious = true,
-                    activationPeriod = "3rd and 10th lord periods for business success",
-                    cancellationFactors = listOf("Courage supports career", "Self-employment favored")
+                    activationPeriod = YogaVoice.window(lord3!!, lord10!!, "the venture you started starts paying"),
+                    cancellationFactors = listOf(
+                        "Courage feeds the career directly here, which is why working for yourself suits it."
+                    )
                 ))
             }
         }
@@ -670,13 +813,19 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = listOf(lord7!!),
                 houses = listOf(lord7Pos.house),
-                description = "7th lord ${lord7.displayName} in auspicious house ${lord7Pos.house}",
-                effects = "Business partnerships profitable, spouse supports business, public dealings succeed, trade and commerce, legal contracts favorable, customer relations strong",
+                description = "Your seventh lord is well-placed: the money comes through other people.",
+                effects = "Partnerships, clients, contracts and trade are the mechanism — you are good " +
+                    "in the room and the agreements hold. Your spouse often supports the business " +
+                    "directly. The exposure is dependency: almost nothing in this pattern earns " +
+                    "without a counterparty.",
                 strength = YogaStrength.MODERATE,
                 strengthPercentage = 70.0,
                 isAuspicious = true,
-                activationPeriod = "7th lord dasha for partnership success",
-                cancellationFactors = listOf("7th rules partnerships and trade", "Public dealings favored")
+                activationPeriod = YogaVoice.window(lord7, "the partnerships and contracts pay off"),
+                cancellationFactors = listOf(
+                    "The seventh house governs partnership and trade, so public dealings genuinely favour you.",
+                    "This earns through other people, which is both the strength and the risk."
+                )
             ))
         }
 
@@ -694,13 +843,21 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = listOf(Planet.MERCURY, Planet.SATURN),
                 houses = listOf(mercuryPos.house),
-                description = "Mercury conjunct Saturn in house ${mercuryPos.house}",
-                effects = "Business discipline, accounting skills, systematic approach to money, long-term planning, service business, detailed contracts, patience in commerce",
+                description = "Mercury sits with Saturn: you are the one who reads the contract before " +
+                    "signing it.",
+                effects = "Systems, accounts, long-term planning and detail are where you are " +
+                    "strongest, and businesses built this way survive longer than faster ones. " +
+                    "Service work suits you. The cost is speed — you will be thorough past the " +
+                    "point where thoroughness was the deciding factor, and lose the deal to " +
+                    "someone less careful.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = inGoodHouse,
-                activationPeriod = "Mercury-Saturn or Saturn-Mercury periods for business establishment",
-                cancellationFactors = listOf("Intellect + discipline = business success", "May be slow but thorough")
+                activationPeriod = YogaVoice.window(Planet.MERCURY, Planet.SATURN, "the structure you built starts carrying weight"),
+                cancellationFactors = listOf(
+                    "Intellect plus discipline is a genuinely durable commercial combination.",
+                    "Slow and thorough — the risk is being outrun rather than being wrong."
+                )
             ))
         }
 
@@ -730,13 +887,19 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = listOf(lord4!!),
                 houses = listOf(lord4Pos.house),
-                description = "4th lord ${lord4.displayName} well-placed${if (isDignified) " and dignified" else ""}",
-                effects = "Property ownership, land gains, real estate success, comfortable home, vehicles, mother's wealth, agricultural income, mining interests",
+                description = "Your fourth lord is well-placed, so land and a home you own are part of the " +
+                    "plan.",
+                effects = "Property is where your money settles here — houses, land, vehicles, " +
+                    "sometimes agriculture or what is under the ground. Your mother's side often " +
+                    "contributes. The home itself is genuinely comfortable. What this pattern " +
+                    "does not do is liquidity: the wealth is real and slow to convert.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "4th lord dasha for property acquisition",
-                cancellationFactors = listOf("4th rules property and land", "Real estate success indicated")
+                activationPeriod = YogaVoice.window(lord4, "the property actually gets bought"),
+                cancellationFactors = listOf(
+                    "The fourth house governs property and land, so this reads literally more often than not."
+                )
             ))
         }
 
@@ -751,13 +914,20 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = listOf(Planet.MARS),
                 houses = listOf(4),
-                description = "Mars in 4th house${if (isDignified) " in dignity" else ""}",
-                effects = "Property through courage and action, land through competition, real estate battles won, construction industry, agricultural machinery, military housing",
+                description = "Mars sits in your house of home: you get the property by taking it.",
+                effects = "Land comes to you through competition rather than inheritance — an auction " +
+                    "won, a dispute settled your way, something built rather than bought. " +
+                    "Construction and machinery recur. There will be arguments over property in " +
+                    "this life, and you tend to win them; the question is what they cost while " +
+                    "they run.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = isDignified,
-                activationPeriod = "Mars dasha for property dealings",
-                cancellationFactors = listOf("Mars gives property through effort", "May have disputes but wins them")
+                activationPeriod = YogaVoice.window(Planet.MARS, "the property fight happens, and usually goes your way"),
+                cancellationFactors = listOf(
+                    "Mars gives property through effort rather than gift.",
+                    "Expect disputes and expect to win them — budget for the interim."
+                )
             ))
         }
 
@@ -776,13 +946,22 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.DHANA_YOGA,
                     planets = listOfNotNull(lord4, lord10).distinct(),
                     houses = listOf(4, 10),
-                    description = "4th and 10th lords ${if (exchange) "in exchange" else "conjunct"}",
-                    effects = "Career in real estate, work from home, property through profession, office ownership, vehicles for work, family business, commercial property",
+                    description = "Your home and career lords are joined: where you live and what you do " +
+                        "are the same question.",
+                    effects = "This is the pattern behind working from home, family businesses, owning " +
+                        "your premises, and careers in property itself. It removes the wall " +
+                        "between the two, which is efficient right up until one goes badly and " +
+                        "takes the other with it. Keeping a genuine boundary is the one piece of " +
+                        "maintenance this needs.",
                     strength = YogaStrength.STRONG,
                     strengthPercentage = 80.0,
                     isAuspicious = true,
-                    activationPeriod = "4th and 10th lord periods for property through career",
-                    cancellationFactors = listOf("Home and career linked", "Real estate profession possible")
+                    activationPeriod = "The periods of your fourth and tenth lords are when home and career move " +
+                        "together.",
+                    cancellationFactors = listOf(
+                        "Home and career are structurally linked here — a real estate profession is a common form.",
+                        "No separation between the two means no firebreak either."
+                    )
                 ))
             }
         }
@@ -814,13 +993,19 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = planetsInIncomeHouses.map { it.planet },
                 houses = incomeHouses,
-                description = "${planetsInIncomeHouses.size} planets in income houses (2, 6, 10, 11)",
-                effects = "Multiple income streams, diversified wealth, service and business income, consistent earnings, financial stability through variety, protected from single-source dependency",
+                description = "${planetsInIncomeHouses.size} planets sit in your earning houses: income " +
+                    "comes from several places at once.",
+                effects = "Service, business and gains all active at the same time means the money is " +
+                    "diversified without you having planned it — no single loss takes out the " +
+                    "whole picture. That is the definition of financial security in a chart. The " +
+                    "cost is focus: several earning lines each get a fraction of your attention.",
                 strength = YogaHelpers.strengthFromPercentage(strength.coerceAtMost(95.0)),
                 strengthPercentage = strength.coerceAtMost(95.0),
                 isAuspicious = true,
-                activationPeriod = "Throughout life with varying intensity",
-                cancellationFactors = listOf("Multiple income houses activated", "Financial security through diversity")
+                activationPeriod = YogaVoice.alwaysOn("several earning houses stay active throughout, varying in which one leads"),
+                cancellationFactors = listOf(
+                    "Security here comes from spread rather than from size."
+                )
             ))
         }
 
@@ -845,13 +1030,19 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = listOfNotNull(lord2, lord9, lord11).distinct(),
                 houses = listOf(lord2Pos!!.house, lord9Pos!!.house, lord11Pos!!.house).distinct(),
-                description = "2nd, 9th, and 11th lords all well-placed",
-                effects = "Three-fold wealth: accumulated (2nd), fortunate (9th), and gains (11th) all strong, financially blessed life, wealth from past merit, desires fulfilled",
+                description = "Your savings, fortune and income lords are all well-placed — three kinds of " +
+                    "money at once.",
+                effects = "What you keep, what comes to you, and what you gain are all independently " +
+                    "supported, which is rarer than any one of them being strong. Money arrives " +
+                    "as accumulation, as fortune, and as fulfilled ambition in different decades. " +
+                    "The only real risk is assuming it was always going to be this way.",
                 strength = YogaStrength.VERY_STRONG,
                 strengthPercentage = 85.0,
                 isAuspicious = true,
-                activationPeriod = "All three lords' dashas bring different types of wealth",
-                cancellationFactors = listOf("Three wealth indicators strong", "Comprehensive financial blessing")
+                activationPeriod = "Each of the three lords brings a different kind of money in its own period.",
+                cancellationFactors = listOf(
+                    "Three separate wealth indicators strong at once is a comprehensive rather than a narrow blessing."
+                )
             ))
         }
 
@@ -882,13 +1073,20 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.DHANA_YOGA,
                     planets = listOf(Planet.VENUS, Planet.JUPITER),
                     houses = listOf(venusPos.house, jupiterPos.house),
-                    description = "Venus dignified with Jupiter's aspect",
-                    effects = "Goddess Mahalakshmi's blessings, immense wealth, luxury lifestyle, beautiful possessions, spouse brings fortune, artistic income, lasting prosperity",
+                    description = "Venus is dignified with Jupiter watching it — the strongest wealth " +
+                        "pairing in the classical list.",
+                    effects = "Taste and judgement in the same place is what produces large, lasting " +
+                        "money: beautiful things that hold value, a partner who improves your " +
+                        "position, and a creative or aesthetic line that pays properly. It is " +
+                        "rare. What it asks is that the money keeps being spent on something " +
+                        "other than itself.",
                     strength = YogaStrength.EXTREMELY_STRONG,
                     strengthPercentage = 95.0,
                     isAuspicious = true,
-                    activationPeriod = "Venus dasha with Jupiter antardasha for peak wealth",
-                    cancellationFactors = listOf("Venus as Lakshmi + Jupiter's blessings", "Rare and powerful wealth yoga")
+                    activationPeriod = YogaVoice.window(Planet.VENUS, Planet.JUPITER, "the wealth reaches its peak"),
+                    cancellationFactors = listOf(
+                        "Venus dignified plus Jupiter's blessing is a rare and powerful combination — little offsets it."
+                    )
                 ))
             }
         }
@@ -902,13 +1100,20 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = listOf(Planet.MOON),
                 houses = listOf(10),
-                description = "Moon exalted in 10th house",
-                effects = "Goddess Chandika's blessings, public wealth, emotional connection to career, nurturing profession brings wealth, mass appeal, food/hospitality income",
+                description = "Your Moon is exalted at the top of your chart: the public actually likes " +
+                    "you.",
+                effects = "This is mass appeal as a financial asset — people respond to you, and the " +
+                    "work that pays is the work where being cared for matters. Food, hospitality, " +
+                    "health and anything nurturing recur literally. The exposure is that " +
+                    "everything you feel is visible, so a bad stretch is a public one.",
                 strength = YogaStrength.VERY_STRONG,
                 strengthPercentage = 90.0,
                 isAuspicious = true,
-                activationPeriod = "Moon dasha for public recognition and wealth",
-                cancellationFactors = listOf("Exalted Moon in career house", "Public loves the native")
+                activationPeriod = YogaVoice.window(Planet.MOON, "the public recognition and the income from it arrive"),
+                cancellationFactors = listOf(
+                    "An exalted Moon at the top of the chart is as strong as public appeal gets.",
+                    "It is also entirely public — there is no private version of this."
+                )
             ))
         }
 
@@ -927,13 +1132,20 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = listOf(Planet.MERCURY, Planet.JUPITER, Planet.VENUS),
                 houses = listOfNotNull(mercuryPos?.house, jupiterPos?.house, venusPos?.house).distinct(),
-                description = "Mercury, Jupiter, and Venus all in kendras",
-                effects = "Kubera (God of Wealth) blessings, treasurer-like wealth, business and wisdom combined, luxury through intelligence, artistic commerce, massive wealth potential",
+                description = "Mercury, Jupiter and Venus all hold corners of your chart — the treasurer's " +
+                    "configuration.",
+                effects = "Calculation, judgement and taste each holding a structural house is an " +
+                    "unusual amount of the right kind of intelligence: this is the chart of " +
+                    "someone who ends up looking after money, their own or other people's. " +
+                    "Commerce and beauty combine here rather than competing. It is genuinely " +
+                    "rare, and it rewards being aimed at something specific.",
                 strength = YogaStrength.EXTREMELY_STRONG,
                 strengthPercentage = 95.0,
                 isAuspicious = true,
-                activationPeriod = "All three planets' dashas bring wealth",
-                cancellationFactors = listOf("Three benefics in angular houses", "Very rare and powerful")
+                activationPeriod = "All three of these planets' periods bring money, each in its own way.",
+                cancellationFactors = listOf(
+                    "Three benefics holding the corners is rare and powerful — check each for dignity to read the strength."
+                )
             ))
         }
 
@@ -951,13 +1163,21 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.DHANA_YOGA,
                     planets = listOf(Planet.MOON, lordOfNinthFromMoon),
                     houses = listOf(moonPos.house, lordPos.house),
-                    description = "9th lord from Moon (${lordOfNinthFromMoon.displayName}) is dignified",
-                    effects = "Indu Lagna (wealth ascendant) strong, inherited/family wealth, emotional connection to prosperity, mother's family wealthy, intuitive wealth decisions",
+                    description = "The ninth lord counted from your Moon is dignified — the wealth " +
+                        "ascendant is strong.",
+                    effects = "Indu Lagna is the point classical texts read family and inherited wealth " +
+                        "from, and a strong one means money that predates you: your mother's " +
+                        "side, an intuition about prosperity, and a tendency to be right about " +
+                        "money without being able to explain why. It is the least effortful of " +
+                        "the wealth patterns and the least controllable.",
                     strength = YogaStrength.STRONG,
                     strengthPercentage = 80.0,
                     isAuspicious = true,
-                    activationPeriod = "Moon dasha and 9th lord from Moon periods",
-                    cancellationFactors = listOf("Indu Lagna is special wealth indicator", "Family wealth likely")
+                    activationPeriod = YogaVoice.window(Planet.MOON, lordOfNinthFromMoon, "the family money and the good instincts both come forward"),
+                    cancellationFactors = listOf(
+                        "Indu Lagna is a specialised wealth indicator — read it alongside the ordinary money houses, not instead of them.",
+                        "Family wealth is the usual shape this takes."
+                    )
                 ))
             }
         }

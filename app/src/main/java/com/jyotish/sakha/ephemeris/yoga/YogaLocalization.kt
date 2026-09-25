@@ -76,6 +76,7 @@ object YogaLocalization {
      * Get localized yoga description
      */
     fun getLocalizedYogaDescription(yoga: Yoga, language: Language): String {
+        if (usesSourceEnglish(language) && yoga.description.isNotBlank()) return yoga.description
         yoga.descriptionKey?.let { return StringResources.get(it, language) }
         return yoga.description // Fallback to original English
     }
@@ -84,6 +85,7 @@ object YogaLocalization {
      * Get localized yoga effects
      */
     fun getLocalizedYogaEffects(yoga: Yoga, language: Language): String {
+        if (usesSourceEnglish(language) && yoga.effects.isNotBlank()) return yoga.effects
         yoga.effectsKey?.let { key ->
             if (yoga.category == YogaCategory.BHAVA_YOGA && yoga.houses.isNotEmpty()) {
                 val lordHouse = "House ${getHouseFromLord(yoga.planets.firstOrNull(), yoga.name)}"
@@ -94,6 +96,16 @@ object YogaLocalization {
         }
         return getLocalizedYogaEffects(yoga.name, language).ifEmpty { yoga.effects }
     }
+
+    /**
+     * The evaluators write the English interpretation themselves, at the point where
+     * they know the chart: which planets, which houses, whether the yoga is cancelled.
+     * The string keys below are a translation table, and a lossy one — they were written
+     * as keyword lists and they cannot see the chart at all. So for English we read what
+     * the evaluator wrote and leave the table to do the job it is actually for.
+     */
+    private fun usesSourceEnglish(language: Language): Boolean =
+        language == Language.ENGLISH
 
     private fun getLordKey(planet: Planet?): com.jyotish.sakha.core.common.StringKeyInterface {
         return when (planet) {

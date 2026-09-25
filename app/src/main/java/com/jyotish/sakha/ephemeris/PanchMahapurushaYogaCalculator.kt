@@ -283,10 +283,10 @@ object PanchMahapurushaYogaCalculator {
             relationshipImpact = relationships,
             houseSpecificEffect = houseSpecificEffect,
             manifestationStrength = when {
-                strengthMultiplier >= 0.8 -> "Results manifest prominently throughout life"
-                strengthMultiplier >= 0.6 -> "Results manifest notably, especially during dasha periods"
-                strengthMultiplier >= 0.4 -> "Results manifest moderately with conscious effort"
-                else -> "Results manifest subtly, may need activation"
+                strengthMultiplier >= 0.8 -> "This runs at full strength and shows in ordinary life, not only in its own periods."
+                strengthMultiplier >= 0.6 -> "This is clearly present, and it comes forward most during its own planetary periods."
+                strengthMultiplier >= 0.4 -> "This is present but partial: it shows up when you work with it deliberately."
+                else -> "This is faint. It is real, but you will have to go looking for it before it does much."
             }
         )
     }
@@ -649,9 +649,8 @@ object PanchMahapurushaYogaCalculator {
         RUCHAKA(
             displayName = "Ruchaka Yoga",
             planet = Planet.MARS,
-            description = "Ruchaka Yoga is formed when Mars is in Kendra in its own sign (Aries/Scorpio) or exaltation (Capricorn). " +
-                    "It bestows courage, leadership abilities, physical strength, and success in competitive fields. " +
-                    "The native has a commanding presence and excels where bravery and initiative are required.",
+            description = "Mars is at full strength in a structural house, so force and nerve are " +
+                    "the organising fact of this life.",
             shortDescription = "Courage, leadership, physical prowess",
             primaryBlessings = listOf("Courage", "Leadership", "Physical strength", "Victory over enemies", "Land/property"),
             deity = "Lord Hanuman or Lord Kartikeya",
@@ -671,9 +670,8 @@ object PanchMahapurushaYogaCalculator {
         BHADRA(
             displayName = "Bhadra Yoga",
             planet = Planet.MERCURY,
-            description = "Bhadra Yoga is formed when Mercury is in Kendra in its own sign (Gemini/Virgo) or exaltation (Virgo). " +
-                    "It bestows exceptional intelligence, communication skills, business acumen, and scholarly abilities. " +
-                    "The native excels in intellectual pursuits and has a youthful, adaptable nature.",
+            description = "Mercury is at full strength in a structural house, so the mind is what " +
+                    "people deal with first.",
             shortDescription = "Intelligence, communication, commerce",
             primaryBlessings = listOf("Intelligence", "Eloquence", "Business success", "Learning ability", "Youthfulness"),
             deity = "Lord Vishnu or Lord Ganesha",
@@ -693,9 +691,8 @@ object PanchMahapurushaYogaCalculator {
         HAMSA(
             displayName = "Hamsa Yoga",
             planet = Planet.JUPITER,
-            description = "Hamsa Yoga is formed when Jupiter is in Kendra in its own sign (Sagittarius/Pisces) or exaltation (Cancer). " +
-                    "It bestows wisdom, righteousness, fortune, and spiritual inclination. " +
-                    "The native is noble-minded, generous, and respected in society as a wise counselor.",
+            description = "Jupiter is at full strength in a structural house, so people come here " +
+                    "for judgement.",
             shortDescription = "Wisdom, spirituality, fortune",
             primaryBlessings = listOf("Wisdom", "Fortune", "Spiritual growth", "Good character", "Respected status"),
             deity = "Lord Brihaspati or Lord Shiva",
@@ -715,9 +712,8 @@ object PanchMahapurushaYogaCalculator {
         MALAVYA(
             displayName = "Malavya Yoga",
             planet = Planet.VENUS,
-            description = "Malavya Yoga is formed when Venus is in Kendra in its own sign (Taurus/Libra) or exaltation (Pisces). " +
-                    "It bestows beauty, luxury, artistic talents, and harmonious relationships. " +
-                    "The native has refined tastes, attracts comfort and enjoys sensual pleasures in a balanced way.",
+            description = "Venus is at full strength in a structural house, so comfort and beauty " +
+                    "are structural rather than incidental.",
             shortDescription = "Beauty, luxury, artistic talents",
             primaryBlessings = listOf("Beauty", "Luxury", "Artistic ability", "Happy marriage", "Vehicles"),
             deity = "Goddess Lakshmi or Goddess Saraswati",
@@ -737,9 +733,8 @@ object PanchMahapurushaYogaCalculator {
         SASHA(
             displayName = "Sasha Yoga",
             planet = Planet.SATURN,
-            description = "Sasha Yoga is formed when Saturn is in Kendra in its own sign (Capricorn/Aquarius) or exaltation (Libra). " +
-                    "It bestows discipline, longevity, authority, and success through persistent effort. " +
-                    "The native rises to positions of power through hard work and has command over subordinates.",
+            description = "Saturn is at full strength in a structural house, so what is here was " +
+                    "built and kept rather than given.",
             shortDescription = "Discipline, authority, longevity",
             primaryBlessings = listOf("Longevity", "Authority", "Discipline", "Servants", "Success through perseverance"),
             deity = "Lord Shani or Lord Hanuman",

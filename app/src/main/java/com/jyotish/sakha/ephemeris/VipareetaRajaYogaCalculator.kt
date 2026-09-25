@@ -33,7 +33,7 @@ object VipareetaRajaYogaCalculator {
             "Harsha Yoga",
             "हर्ष योग",
             6,
-            "6th lord in dusthana - Victory over enemies, good health, happiness from overcoming obstacles",
+            "Your sixth lord has fallen into a difficult house, and opposition tends to defeat itself.",
             com.jyotish.sakha.core.common.StringKeyMatch.YOGA_VIPARITA, // Shared or specific
             com.jyotish.sakha.core.common.StringKeyYogaExpanded.VIP_DESC_HARSHA
         ),
@@ -41,7 +41,7 @@ object VipareetaRajaYogaCalculator {
             "Sarala Yoga",
             "सरल योग",
             8,
-            "8th lord in dusthana - Fearlessness, longevity, gains through inheritance, occult knowledge",
+            "Your eighth lord has fallen into a difficult house, and what should frighten you does not.",
             com.jyotish.sakha.core.common.StringKeyMatch.YOGA_VIPARITA,
             com.jyotish.sakha.core.common.StringKeyYogaExpanded.VIP_DESC_SARALA
         ),
@@ -49,7 +49,7 @@ object VipareetaRajaYogaCalculator {
             "Vimala Yoga",
             "विमल योग",
             12,
-            "12th lord in dusthana - Reduced losses, spiritual advancement, liberation, fame after death",
+            "Your twelfth lord has fallen into a difficult house, and the leak in your life closes.",
             com.jyotish.sakha.core.common.StringKeyMatch.YOGA_VIPARITA,
             com.jyotish.sakha.core.common.StringKeyYogaExpanded.VIP_DESC_VIMALA
         )
@@ -825,42 +825,50 @@ object VipareetaRajaYogaCalculator {
         strengthFactors: List<String>,
         weaknessFactors: List<String>
     ): String {
-        val sb = StringBuilder()
-
         if (!isFormed) {
-            sb.append("${yogaType.displayName} is NOT formed. ")
-            sb.append("The ${yogaType.houseLord}th lord ${position.planet.displayName} is in ${houseFromLagna}th sign, ")
-            sb.append("not in a dusthana house (6th, 8th, or 12th).")
-            return sb.toString()
+            return "This one does not apply to you. The ${yogaType.houseLord}th lord sits in the " +
+                "${houseFromLagna}th house rather than in one of the difficult ones, so there is " +
+                "no reversal here to collect on."
         }
 
-        sb.append("${yogaType.displayName} (${yogaType.sanskritName}) is FORMED. ")
-        sb.append("${position.planet.displayName}, lord of the ${yogaType.houseLord}th house, ")
-        sb.append("is placed in the ${houseFromLagna}th house/sign in ${position.sign.displayName}. ")
-
-        sb.append("Yoga strength: ${strength.displayName}. ")
+        val sb = StringBuilder()
 
         when (yogaType) {
-            VipareetaYogaType.HARSHA -> {
-                sb.append("This yoga grants victory over enemies, good health despite odds, ")
-                sb.append("and success in overcoming obstacles. ")
-            }
-            VipareetaYogaType.SARALA -> {
-                sb.append("This yoga bestows fearlessness, longevity, ")
-                sb.append("gains through inheritance, and success in occult studies. ")
-            }
-            VipareetaYogaType.VIMALA -> {
-                sb.append("This yoga brings reduced losses, spiritual advancement, ")
-                sb.append("success in foreign lands, and ultimate liberation. ")
-            }
+            VipareetaYogaType.HARSHA -> sb.append(
+                "Two difficult houses cancelling each other: your sixth lord has fallen somewhere " +
+                    "as awkward as the house it rules, and the classical reading of that is " +
+                    "reversal. Opposition tends to take itself out before it reaches you, health " +
+                    "holds under conditions that should have broken it, and you outlast people " +
+                    "who started ahead. The cost is that it needs an opponent to work — without " +
+                    "one, the same energy turns inward and looks for something to fight."
+            )
+            VipareetaYogaType.SARALA -> sb.append(
+                "Your eighth lord has fallen into another difficult house, which takes most of the " +
+                    "fear out of this chart. Crisis does not paralyse you, you do well with what " +
+                    "other people avoid — research, other people's money, anything ending — and " +
+                    "inheritance and settlements tend to arrive rather than evaporate. The cost " +
+                    "is that fearlessness is not the same as judgement: you walk into things " +
+                    "calmly that a more anxious person would have declined."
+            )
+            VipareetaYogaType.VIMALA -> sb.append(
+                "Your twelfth lord has fallen into another difficult house, and the effect is that " +
+                    "the leak closes. Expenses stay proportionate, losses reverse more often than " +
+                    "they should, and there is real capacity for solitude, foreign work and the " +
+                    "inner life. The cost is that the same detachment that stops the leak can " +
+                    "stop the spending that would have been worth it."
+            )
         }
 
         if (strengthFactors.isNotEmpty()) {
-            sb.append("Enhancing factors: ${strengthFactors.joinToString("; ")}. ")
+            sb.append(" It is working at full effect here: ")
+            sb.append(strengthFactors.joinToString("; ").replaceFirstChar { it.lowercase() })
+            sb.append(".")
         }
 
         if (weaknessFactors.isNotEmpty()) {
-            sb.append("Limiting factors: ${weaknessFactors.joinToString("; ")}. ")
+            sb.append(" Working against it: ")
+            sb.append(weaknessFactors.joinToString("; ").replaceFirstChar { it.lowercase() })
+            sb.append(".")
         }
 
         return sb.toString()

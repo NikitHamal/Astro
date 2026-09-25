@@ -1233,146 +1233,146 @@ class HoroscopeCalculator @Inject constructor(
 
         private val FAVORABLE_GOCHARA_EFFECTS_DETAILED = mapOf(
             Planet.SUN to mapOf(
-                3 to ("Courage and valor increase. Victory over rivals." to 8),
-                6 to ("Destruction of enemies. Health improves. Debts decrease." to 8),
-                10 to ("Professional success and recognition. Authority increases." to 9),
-                11 to ("Gains of wealth. Fulfillment of desires. Success in endeavors." to 9)
+                3 to ("Your nerve is up. A good day to go at something that has been intimidating you." to 8),
+                6 to ("Opposition loses its grip. Health, debts and rivals all ease off a little." to 8),
+                10 to ("You are visible and it works in your favour. Ask for the thing at work." to 9),
+                11 to ("Money and requests both land. What you have been waiting on comes through." to 9)
             ),
             Planet.MOON to mapOf(
-                1 to ("Mental peace and satisfaction. Good health and comforts." to 8),
-                3 to ("Courage increases. Success in short journeys. Good relations with siblings." to 7),
-                6 to ("Victory over enemies. Relief from debts and diseases." to 8),
-                7 to ("Pleasure through spouse. Partnership gains. Social happiness." to 8),
-                10 to ("Success in profession. Recognition from superiors." to 8),
-                11 to ("Financial gains. Fulfillment of desires. Social success." to 9)
+                1 to ("You are settled in yourself: comfortable, well, and easy to be around." to 8),
+                3 to ("Confidence and movement. Short trips go well and siblings are easy." to 7),
+                6 to ("Relief. Whatever has been nagging at your health or your debts loosens." to 8),
+                7 to ("Good with your partner and good with people generally. Warmth is available." to 8),
+                10 to ("Work notices you, and the people above you respond well." to 8),
+                11 to ("Money and company both arrive. A sociable, profitable stretch." to 9)
             ),
             Planet.MARS to mapOf(
-                3 to ("Courage and determination. Victory in competitions. Energy for initiatives." to 8),
-                6 to ("Defeat of enemies. Success through effort. Good for legal matters." to 8),
-                11 to ("Financial gains through effort. Achievement of goals. Success in ventures." to 8)
+                3 to ("Real drive. Competitions and anything needing a first move go your way." to 8),
+                6 to ("You out-work the obstacle. Good for disputes and for grinding problems." to 8),
+                11 to ("Effort converts into money now, and goals that stalled start moving." to 8)
             ),
             Planet.MERCURY to mapOf(
-                2 to ("Gains through speech and intellect. Family harmony. Financial gains." to 8),
-                4 to ("Domestic happiness. Property matters favorable. Mental peace." to 7),
-                6 to ("Victory over competitors. Success in studies. Sharp intellect." to 8),
-                8 to ("Gains through research. Understanding occult matters." to 7),
-                10 to ("Professional success. Recognition for intelligence. Business growth." to 8),
-                11 to ("Financial gains through communication. Network expansion." to 8)
+                2 to ("You earn through talking. Deals and family conversation both go smoothly." to 8),
+                4 to ("Home is calm and property matters move. A clear, quiet head." to 7),
+                6 to ("Sharp. You out-think the competition, and study goes fast." to 8),
+                8 to ("Good for digging: research, hidden detail, anything pieced together from fragments." to 7),
+                10 to ("You are recognised for being quick. Professional conversations pay." to 8),
+                11 to ("Contacts convert. Money comes through what you write, say or broker." to 8)
             ),
             Planet.JUPITER to mapOf(
-                2 to ("Wealth increases. Family harmony. Sweet speech. Good food." to 9),
-                5 to ("Intelligence flourishes. Good for children. Romance. Creativity." to 9),
-                7 to ("Partnership success. Marriage prospects. Business partnerships." to 8),
-                9 to ("Spiritual growth. Luck and fortune. Father's blessings. Pilgrimage." to 10),
-                11 to ("Major gains. Fulfillment of desires. Eldest sibling's success." to 9)
+                2 to ("Money grows and the family is at ease. More than you had, and it is pleasant." to 9),
+                5 to ("Creativity, romance and children all go well. Your judgement is good." to 9),
+                7 to ("Partnerships prosper, in marriage and in business. A good time to commit." to 8),
+                9 to ("The best of the transits: luck, teachers, travel, and a clear sense of why any of it matters." to 10),
+                11 to ("Major gains, and the things you have been wanting actually arrive." to 9)
             ),
             Planet.VENUS to mapOf(
-                1 to ("Personal charm increases. Attraction and luxury. Good health." to 8),
-                2 to ("Wealth and family happiness. Good food and comforts." to 8),
-                3 to ("Artistic talents shine. Harmonious relations with siblings." to 7),
-                4 to ("Domestic bliss. Vehicle and property gains. Mother's blessings." to 8),
-                5 to ("Romance and creativity. Pleasure through children. Entertainment." to 9),
-                8 to ("Unexpected gains. Inheritance matters favorable." to 7),
-                9 to ("Fortune through relationships. Spiritual partnerships." to 8),
-                11 to ("Major gains through arts/finance. Social success." to 9),
-                12 to ("Pleasures of bed. Foreign connections favorable." to 7)
+                1 to ("You look and feel good, and people respond. Comfort comes easily." to 8),
+                2 to ("Money and pleasure together. The house feels well supplied." to 8),
+                3 to ("Artistic work goes well and the people around you are easy to be with." to 7),
+                4 to ("Home, vehicles and property all favour you. The domestic mood is soft." to 8),
+                5 to ("Romance, creativity and enjoyment for its own sake. Say yes to the invitation." to 9),
+                8 to ("Money arrives from somewhere unplanned: a settlement, an inheritance, someone else's account." to 7),
+                9 to ("Fortune through people. A relationship opens a door you could not have opened." to 8),
+                11 to ("Art or money pays well, and socially you are in demand." to 9),
+                12 to ("Private pleasure, rest, and anything foreign working in your favour." to 7)
             ),
             Planet.SATURN to mapOf(
-                3 to ("Perseverance pays off. Courage through discipline. Victory through patience." to 7),
-                6 to ("Victory over enemies through persistence. Health through discipline." to 8),
-                11 to ("Long-term gains materialize. Slow but steady prosperity." to 8)
+                3 to ("Patience pays here. The slow thing you have kept at finally gives." to 7),
+                6 to ("You outlast the problem. Discipline does more for your health than intensity would." to 8),
+                11 to ("The long build starts paying. Slow, real, and it stays." to 8)
             ),
             Planet.RAHU to mapOf(
-                3 to ("Courage for unconventional paths. Success through innovation." to 7),
-                6 to ("Victory over hidden enemies. Overcoming obstacles." to 7),
-                10 to ("Sudden rise in career. Foreign opportunities." to 8),
-                11 to ("Unexpected gains. Fulfillment of unusual desires." to 8)
+                3 to ("Nerve for the unconventional route. It works where the orthodox move would not." to 7),
+                6 to ("Hidden opposition loses. Obstacles that were never named clear anyway." to 7),
+                10 to ("A sudden lift at work, often from an unexpected or foreign direction." to 8),
+                11 to ("Unexpected gain, including things you wanted but would not have admitted to wanting." to 8)
             ),
             Planet.KETU to mapOf(
-                3 to ("Spiritual courage. Success in research." to 7),
-                6 to ("Healing abilities increase. Victory through spiritual means." to 7),
-                9 to ("Spiritual insights. Pilgrimage. Blessings from teachers." to 8),
-                11 to ("Gains through spiritual pursuits. Liberation from desires." to 7)
+                3 to ("Quiet courage. Good for research and for work nobody is watching." to 7),
+                6 to ("Healing. Whatever was wrong improves, often without an obvious intervention." to 7),
+                9 to ("Insight, teachers, and travel that turns out to matter." to 8),
+                11 to ("Gains through what you let go of rather than through what you chased." to 7)
             )
         )
 
         private val UNFAVORABLE_GOCHARA_EFFECTS_DETAILED = mapOf(
             Planet.SUN to mapOf(
-                1 to ("Health issues. Ego challenges. Conflicts with authority." to 4),
-                2 to ("Financial difficulties. Family disputes. Speech issues." to 4),
-                4 to ("Domestic unrest. Mental worry. Vehicle problems." to 4),
-                5 to ("Obstacles to children. Poor decisions. Speculation loss." to 4),
-                7 to ("Relationship strain. Partnership challenges." to 4),
-                8 to ("Health concerns. Unexpected problems. Hidden enemies." to 3),
-                9 to ("Obstacles in luck. Difficulties with father/teacher." to 4),
-                12 to ("Expenses increase. Sleep disturbances. Hidden losses." to 4)
+                1 to ("Ego is close to the surface and your health is not at its best. Expect friction with whoever is in charge." to 4),
+                2 to ("Money tightens, family turns prickly, and what you say lands worse than you meant it." to 4),
+                4 to ("Unsettled at home, restless in your head, and vehicles pick today to break." to 4),
+                5 to ("Judgement is off. Not a day for speculation, or for pushing your children." to 4),
+                7 to ("Strain with your partner. The ego is doing the talking where it should not." to 4),
+                8 to ("Health and hidden problems both surface. Something you did not see coming needs handling." to 3),
+                9 to ("Luck is blocked, and things with your father or a teacher are difficult." to 4),
+                12 to ("Expenses climb, sleep suffers, and the losses are the kind you notice later." to 4)
             ),
             Planet.MOON to mapOf(
-                2 to ("Financial fluctuations. Emotional eating issues." to 4),
-                4 to ("Mental restlessness. Domestic worries." to 4),
-                5 to ("Emotional challenges with children. Poor speculation." to 4),
-                8 to ("Emotional turmoil. Hidden anxieties. Health vulnerabilities." to 3),
-                9 to ("Spiritual doubts. Emotional distance from teachers." to 4),
-                12 to ("Sleep issues. Expenses. Emotional withdrawal." to 4)
+                2 to ("Money swings, and the comfort you reach for is food or spending." to 4),
+                4 to ("Restless at home and restless in your head. Nothing settles." to 4),
+                5 to ("Feelings complicate things with children, and with anything you gambled on." to 4),
+                8 to ("Emotionally churned up. Old anxiety surfaces and the body feels it." to 3),
+                9 to ("Doubt: about the belief, about the teacher, about whether any of it holds." to 4),
+                12 to ("Poor sleep, rising costs, and a pull to withdraw from everyone." to 4)
             ),
             Planet.MARS to mapOf(
-                1 to ("Impulsive actions. Accidents. Health issues. Anger." to 4),
-                2 to ("Financial losses through haste. Family arguments." to 4),
-                4 to ("Domestic conflicts. Property disputes. Mother's health." to 4),
-                5 to ("Children's issues. Poor decisions. Speculation loss." to 4),
-                7 to ("Relationship conflicts. Partnership disputes." to 3),
-                8 to ("Accidents. Surgeries. Hidden enemies active." to 3),
-                9 to ("Conflicts with teachers. Father's health." to 4),
-                10 to ("Professional conflicts. Authority issues." to 4),
-                12 to ("Hidden enemies. Expenses. Hospitalization risk." to 3)
+                1 to ("You are running hot. Watch for accidents, injuries, and words you cannot take back." to 4),
+                2 to ("Haste costs money here, and the argument at home is about that." to 4),
+                4 to ("Conflict at home: property, your mother, or simply the temperature in the house." to 4),
+                5 to ("Impulse makes bad decisions now, with children and with anything speculative." to 4),
+                7 to ("Open conflict with a partner. The fight is real; pick when to have it." to 3),
+                8 to ("Accident-prone, surgery-adjacent, and opposition you cannot see is active." to 3),
+                9 to ("Clashes with teachers and authority, and concern about your father." to 4),
+                10 to ("Friction at work, usually with whoever is above you." to 4),
+                12 to ("Hidden opposition, unplanned costs, and a real risk of a hospital bed." to 3)
             ),
             Planet.MERCURY to mapOf(
-                1 to ("Nervous tension. Skin issues. Restless mind." to 4),
-                3 to ("Communication problems. Sibling issues. Short trips troubled." to 4),
-                5 to ("Poor decisions. Learning difficulties." to 4),
-                7 to ("Partnership misunderstandings. Contract issues." to 4),
-                9 to ("Educational obstacles. Communication with father strained." to 4),
-                12 to ("Mental anxieties. Hidden worries. Poor sleep." to 4)
+                1 to ("Nervy and over-thought, and it shows on your skin. Slow the input down." to 4),
+                3 to ("Messages go wrong, siblings misread you, and short trips are troubled." to 4),
+                5 to ("Not a day to decide anything. Learning is slow and the analysis is off." to 4),
+                7 to ("Misunderstandings with a partner, and trouble in contracts. Read it twice." to 4),
+                9 to ("Study stalls, and talking to your father or your teacher goes badly." to 4),
+                12 to ("The worrying is private and constant, and it is costing you sleep." to 4)
             ),
             Planet.JUPITER to mapOf(
-                1 to ("Weight gain. Overconfidence. Health issues." to 4),
-                3 to ("Reduced courage. Sibling issues." to 5),
-                4 to ("Domestic expansion issues. Property disputes." to 4),
-                6 to ("Debts may increase. Enemy problems." to 4),
-                8 to ("Unexpected expenses. Health vulnerabilities." to 4),
-                10 to ("Professional setbacks. Reputation challenges." to 4),
-                12 to ("Expenses. Foreign troubles. Spiritual doubts." to 4)
+                1 to ("Over-confident and over-fed. The excess shows up in the body first." to 4),
+                3 to ("Less nerve than usual, and something unresolved with a sibling." to 5),
+                4 to ("The expansion at home overreaches: property, space, or simply spending on the house." to 4),
+                6 to ("Debts grow, and opposition has room to grow with them." to 4),
+                8 to ("Unplanned expense, and health that needs more attention than you want to give." to 4),
+                10 to ("A professional setback, and your reputation takes some of it." to 4),
+                12 to ("Costs abroad or out of sight, and faith is harder to hold than usual." to 4)
             ),
             Planet.SATURN to mapOf(
-                1 to ("Health issues. Depression. Physical weakness." to 3),
-                2 to ("Financial constraints. Family separation. Speech issues." to 4),
-                4 to ("Domestic stress. Mother's health. Property issues." to 3),
-                5 to ("Children's problems. Poor decisions. Mental worry." to 4),
-                7 to ("Relationship strain. Partnership challenges. Delays in marriage." to 3),
-                8 to ("Chronic health issues. Hidden problems. Accidents." to 2),
-                9 to ("Father's troubles. Spiritual obstacles. Bad luck phase." to 3),
-                10 to ("Career setbacks. Authority conflicts. Reputation damage." to 4),
-                12 to ("Isolation. Expenses. Sleep issues. Foreign troubles." to 3)
+                1 to ("Heavy. Low energy, low mood, and a body asking for less." to 3),
+                2 to ("Money is constrained and the family feels further away. Speech turns clipped." to 4),
+                4 to ("Pressure at home, concern for your mother, and property that will not resolve." to 3),
+                5 to ("Worry about children, and decisions made under a weight that distorts them." to 4),
+                7 to ("The relationship feels like duty, and there is delay where you wanted commitment." to 3),
+                8 to ("Chronic rather than acute. This is where long-standing problems announce themselves." to 2),
+                9 to ("Your father struggles, faith feels thin, and luck is simply not there." to 3),
+                10 to ("Career slows or reverses, and the conflict is with the people who decide." to 4),
+                12 to ("Isolation, expense and broken sleep. Distance from everything familiar." to 3)
             ),
             Planet.RAHU to mapOf(
-                1 to ("Confusion. Wrong decisions. Health anxieties." to 4),
-                2 to ("Financial deception. Family disharmony." to 4),
-                4 to ("Mental confusion. Domestic issues." to 4),
-                5 to ("Children's concerns. Poor speculation." to 4),
-                7 to ("Relationship deceptions. Partnership frauds." to 3),
-                8 to ("Sudden problems. Hidden enemies. Health scares." to 3),
-                9 to ("Spiritual confusion. Issues with teachers." to 4),
-                12 to ("Hidden enemies. Expenses. Foreign troubles." to 3)
+                1 to ("Confused about what you actually want, and anxious about your health." to 4),
+                2 to ("Money that is not what it looks like, and a family that is not being straight." to 4),
+                4 to ("Fog at home. Nothing there is quite what it seems, including your own mood." to 4),
+                5 to ("Children worry you, and speculation runs away from you." to 4),
+                7 to ("Someone is not telling you the truth, in love or in a partnership." to 3),
+                8 to ("Sudden trouble from a direction you were not watching. Health scares included." to 3),
+                9 to ("The teaching stops making sense, and the teacher may be part of the problem." to 4),
+                12 to ("Costs, foreign complications, and opposition you cannot name." to 3)
             ),
             Planet.KETU to mapOf(
-                1 to ("Health vulnerabilities. Lack of direction." to 4),
-                2 to ("Financial losses. Family separation." to 4),
-                4 to ("Domestic detachment. Property losses." to 4),
-                5 to ("Children's issues. Poor decisions." to 4),
-                7 to ("Relationship detachment. Partnership dissolution." to 3),
-                8 to ("Sudden health issues. Accidents. Hidden problems." to 3),
-                10 to ("Career confusion. Direction loss." to 4),
-                12 to ("Expenses. Spiritual confusion. Isolation." to 4)
+                1 to ("Low vitality and no clear direction. You are not sure why you are doing any of it." to 4),
+                2 to ("Money leaks, and the family pulls apart a little." to 4),
+                4 to ("You feel detached from home, and property slips out of your hands." to 4),
+                5 to ("Distance from your children, and decisions made with half your attention." to 4),
+                7 to ("The relationship goes cold. Not a fight, a withdrawal." to 3),
+                8 to ("Sudden health trouble and accidents. Old hidden problems break the surface." to 3),
+                10 to ("You lose the thread at work and stop knowing what you are aiming at." to 4),
+                12 to ("Expenses, isolation, and a confusion about meaning that is hard to put into words." to 4)
             )
         )
 

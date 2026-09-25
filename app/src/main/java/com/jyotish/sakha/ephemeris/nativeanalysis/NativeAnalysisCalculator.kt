@@ -142,14 +142,14 @@ object NativeAnalysisCalculator {
         val summaryEn = dedupeNarrative(
             buildString {
                 append(styleOpening(styleProfile))
-                append("Identity is filtered through ${asc.displayName.lowercase(Locale.US)} lagna, so life is approached through ${signApproachPhrase(asc)}. ")
+                append("You meet the world through ${asc.displayName} rising: ${signApproachPhrase(asc)}. ")
                 moon?.let {
-                    append("Emotionally, the Moon in ${it.sign.displayName} shows ${temperamentProfile.emotionalRegulation.lowercase(Locale.US)}. ")
+                    append("With the Moon in ${it.sign.displayName}: ${temperamentProfile.emotionalRegulation.replaceFirstChar { c -> c.lowercase(Locale.US) }} ")
                 }
                 lagnaLordPos?.let {
-                    append("The lagna lord ${lagnaLord.displayName} in house ${it.house} makes self-development depend on ${houseTheme(it.house).lowercase(Locale.US)}. ")
+                    append("You grow by way of ${houseTheme(it.house)}, which is where your ascendant lord ${lagnaLord.displayName} sits. ")
                 }
-                append("The deeper pattern is ${lifeTheme.lowercase(Locale.US)}")
+                append("Underneath all of it: ${lifeTheme.lowercase(Locale.US)}")
             }
         )
         val summaryNe = "लग्न, चन्द्र र सूर्यको संयोजनले तपाईंको व्यक्तित्वलाई स्पष्ट बनाउँछ। जीवनको मुख्य ढाँचा: $lifeTheme"
@@ -195,25 +195,25 @@ object NativeAnalysisCalculator {
             .take(8)
 
         val subdomains = listOf(
-            scoreCareerSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Institutional ladder", "संस्थागत उन्नति", listOf(10, 6), listOf(Planet.SATURN, Planet.SUN, tenthLord), "Stable ascent through hierarchy, compliance, and credibility."),
-            scoreCareerSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Entrepreneurship", "उद्यमशीलता", listOf(7, 3, 11), listOf(Planet.MARS, Planet.MERCURY, Planet.RAHU), "Independent momentum grows when initiative, risk appetite, and market responsiveness align."),
-            scoreCareerSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Technical systems", "प्राविधिक प्रणाली", listOf(6, 10), listOf(Planet.MERCURY, Planet.SATURN, Planet.RAHU), "Precision, debugging, engineering, data, and systems stewardship stand out."),
-            scoreCareerSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Teaching / advisory", "शिक्षण / परामर्श", listOf(5, 9, 10), listOf(Planet.JUPITER, Planet.MERCURY, Planet.SUN), "Knowledge transmission, mentoring, strategy, and interpretation are activated."),
-            scoreCareerSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Creative public work", "रचनात्मक सार्वजनिक कार्य", listOf(5, 10, 11), listOf(Planet.VENUS, Planet.MOON, Planet.SUN), "Visibility increases through aesthetics, storytelling, and audience resonance."),
-            scoreCareerSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Leadership", "नेतृत्व", listOf(10, 1, 9), listOf(Planet.SUN, Planet.MARS, Planet.JUPITER), "Authority grows when direction, conviction, and example-setting are owned cleanly."),
-            scoreCareerSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Invisible back-end work", "पर्दापछाडिको काम", listOf(6, 8, 12), listOf(Planet.SATURN, Planet.KETU, Planet.MERCURY), "Back-end execution, repair work, operational depth, and quiet mastery are strong themes.")
+            scoreCareerSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Institutional ladder", "संस्थागत उन्नति", listOf(10, 6), listOf(Planet.SATURN, Planet.SUN, tenthLord), "You rise by staying inside a structure long enough to be trusted with it."),
+            scoreCareerSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Entrepreneurship", "उद्यमशीलता", listOf(7, 3, 11), listOf(Planet.MARS, Planet.MERCURY, Planet.RAHU), "Working for yourself pays when nerve, timing and a real market line up at once."),
+            scoreCareerSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Technical systems", "प्राविधिक प्रणाली", listOf(6, 10), listOf(Planet.MERCURY, Planet.SATURN, Planet.RAHU), "You are built for exact work: engineering, data, debugging, anything with a system to keep running."),
+            scoreCareerSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Teaching / advisory", "शिक्षण / परामर्श", listOf(5, 9, 10), listOf(Planet.JUPITER, Planet.MERCURY, Planet.SUN), "Teaching and explaining are live here, and you are better at it than you think."),
+            scoreCareerSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Creative public work", "रचनात्मक सार्वजनिक कार्य", listOf(5, 10, 11), listOf(Planet.VENUS, Planet.MOON, Planet.SUN), "You get seen through taste and storytelling, when there is an audience to feel it."),
+            scoreCareerSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Leadership", "नेतृत्व", listOf(10, 1, 9), listOf(Planet.SUN, Planet.MARS, Planet.JUPITER), "You lead when you are willing to say where you are going and then go there first."),
+            scoreCareerSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Invisible back-end work", "पर्दापछाडिको काम", listOf(6, 8, 12), listOf(Planet.SATURN, Planet.KETU, Planet.MERCURY), "The work that suits you happens out of sight: repair, operations, mastery nobody applauds.")
         ).sortedByDescending { it.score }
 
         val favorableFields = subdomains.take(4).map { it.nameEn }
         val favorableFieldsNe = subdomains.take(4).map { it.nameNe }
         val indicators = buildCareerIndicators(subdomains)
-        val currentTiming = inferenceReport?.narratives?.currentPeriod?.dashaEffect ?: "Career results depend on whether 10th-house significators are active, blocked, or waiting for maturity."
+        val currentTiming = inferenceReport?.narratives?.currentPeriod?.dashaEffect ?: "Whether your career moves now depends on whether the tenth-house planets are actually running."
         val summaryEn = dedupeNarrative(
             buildString {
                 append(styleOpening(styleProfile))
-                append("Career delivery depends on ${tenthLord.displayName} in house ${tenthLordPos?.house ?: 10}. ")
-                append("The strongest lanes are ${subdomains.take(3).joinToString { it.nameEn.lowercase(Locale.US) }}. ")
-                append("D10 reinforces ${d10.ascendantSign.displayName.lowercase(Locale.US)} themes, so work expression is not generic. ")
+                append("Your work follows ${tenthLord.displayName}, which sits in house ${tenthLordPos?.house ?: 10}. ")
+                append("The lines that actually open are ${subdomains.take(3).joinToString { it.nameEn.lowercase(Locale.US) }}. ")
+                append("The career chart backs that with ${d10.ascendantSign.displayName} themes, so this is specific to you and not a generic reading. ")
                 append(currentTiming)
             }
         )
@@ -255,12 +255,12 @@ object NativeAnalysisCalculator {
         val d9 = DivisionalChartCalculator.calculateNavamsa(chart)
         val seventhHouseBindus = sav[VedicAstrologyUtils.getHouseSign(chart, 7)] ?: 0
         val subdomains = listOf(
-            scoreRelationshipSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Attraction style", "आकर्षण शैली", listOf(5, 7), listOf(Planet.VENUS, Planet.MARS), "Attraction forms through chemistry, magnetism, and visible relational signals."),
-            scoreRelationshipSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Pair-bonding style", "जोडी-बन्धन शैली", listOf(7, 2), listOf(seventhLord, Planet.MOON, Planet.VENUS), "Bonding quality depends on consistency, emotional attunement, and partnership duty."),
-            scoreRelationshipSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Conflict style", "द्वन्द्व शैली", listOf(6, 7), listOf(Planet.MARS, Planet.SATURN, Planet.RAHU), "Conflict pattern shows how heat, delay, and provocation enter relationships."),
-            scoreRelationshipSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Emotional safety", "भावनात्मक सुरक्षा", listOf(4, 7), listOf(Planet.MOON, Planet.VENUS), "Safety grows from responsiveness, containment, and emotional reliability."),
-            scoreRelationshipSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Karmic pull", "कर्मिक तान", listOf(7, 8, 12), listOf(Planet.RAHU, Planet.KETU, Planet.SATURN), "Karmic pull measures compulsion, unfinished bonds, and transformative intensity."),
-            scoreRelationshipSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Long-term viability", "दीर्घकालीन सम्भाव्यता", listOf(7, 2, 11), listOf(seventhLord, Planet.VENUS, Planet.JUPITER), "Viability depends on durability, values, and whether the chart can keep maturing love stable.")
+            scoreRelationshipSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Attraction style", "आकर्षण शैली", listOf(5, 7), listOf(Planet.VENUS, Planet.MARS), "What pulls you in is chemistry: you know within minutes, and you are usually right about the pull and wrong about the fit."),
+            scoreRelationshipSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Pair-bonding style", "जोडी-बन्धन शैली", listOf(7, 2), listOf(seventhLord, Planet.MOON, Planet.VENUS), "What makes a bond hold for you is being read accurately, repeatedly, by someone who stays."),
+            scoreRelationshipSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Conflict style", "द्वन्द्व शैली", listOf(6, 7), listOf(Planet.MARS, Planet.SATURN, Planet.RAHU), "This is how a fight goes here: how fast it heats, how long it is left sitting, and who provokes."),
+            scoreRelationshipSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Emotional safety", "भावनात्मक सुरक्षा", listOf(4, 7), listOf(Planet.MOON, Planet.VENUS), "You feel safe when someone answers, keeps their shape, and does not make you guess."),
+            scoreRelationshipSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Karmic pull", "कर्मिक तान", listOf(7, 8, 12), listOf(Planet.RAHU, Planet.KETU, Planet.SATURN), "This is the part that feels fated: compulsion, unfinished business, and intensity that changes you."),
+            scoreRelationshipSubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Long-term viability", "दीर्घकालीन सम्भाव्यता", listOf(7, 2, 11), listOf(seventhLord, Planet.VENUS, Planet.JUPITER), "Whether it lasts comes down to shared values and whether the love is allowed to grow up.")
         ).sortedByDescending { it.score }
         val marriageYogas = yogas
             .filter { it.category in setOf(YogaCategory.CHANDRA_YOGA, YogaCategory.SPECIAL_YOGA, YogaCategory.RAJA_YOGA) }
@@ -272,9 +272,9 @@ object NativeAnalysisCalculator {
         val summaryEn = dedupeNarrative(
             buildString {
                 append(styleOpening(styleProfile))
-                append("Relationship promise is not read in isolation: ${subdomains.first().summaryEn} ")
-                append("The main tension axis is ${subdomains.firstOrNull { it.nameEn == "Conflict style" }?.summaryEn ?: "how heat and delay are managed"}. ")
-                append("D9 shows whether attraction matures into dharmic partnership, and current timing ${if (areaScore >= 60) "supports ripening" else "asks for cleaner pacing"}. ")
+                append("Start with what is strongest. ${subdomains.first().summaryEn} ")
+                append("Where it strains: ${subdomains.firstOrNull { it.nameEn == "Conflict style" }?.summaryEn ?: "how heat and delay get handled"} ")
+                append("Whether attraction turns into something that holds shows in the navamsha, and the timing right now ${if (areaScore >= 60) "supports it ripening" else "asks you to slow the pace"}. ")
             }
         )
         val summaryNe = "सम्बन्धको अर्थ ७औं भाव, शुक्र, नवांश, र सक्रिय दशाबाट बदलिन्छ। अहिले सम्बन्धलाई समय, धैर्य र स्पष्टता चाहिन्छ।"
@@ -321,9 +321,9 @@ object NativeAnalysisCalculator {
         val summaryEn = dedupeNarrative(
             buildString {
                 append(styleOpening(styleProfile))
-                append("Health resilience follows the lagna lord and the pressure on the 6th and 8th houses. ")
-                append("The main body management theme is ${concerns.firstOrNull() ?: "regular regulation"}. ")
-                append("This chart does better with rhythm, preventive discipline, and early correction than with pushing through strain.")
+                append("Your constitution follows your ascendant lord, and what wears it down shows in the sixth and eighth houses. ")
+                append("The thing to actually watch is ${concerns.firstOrNull() ?: "keeping a regular rhythm"}. ")
+                append("You do better with rhythm and early correction than with pushing through strain — pushing costs you more than it costs other people.")
             }
         )
         val summaryNe = "स्वास्थ्यको आधार लग्न, षष्ठ, अष्टम, र लग्नेशको अवस्था हो। नियमित दिनचर्या, निवारक हेरचाह, र शरीरको संकेत समयमै बुझ्नु आवश्यक छ।"
@@ -369,20 +369,20 @@ object NativeAnalysisCalculator {
         val eleventhHouseBindus = sav[VedicAstrologyUtils.getHouseSign(chart, 11)] ?: 0
         val wealthYogas = yogas.filter { it.category == YogaCategory.DHANA_YOGA }.sortedByDescending { it.strengthPercentage }.take(8)
         val subdomains = listOf(
-            scoreMoneySubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Income generation", "आय सृजन", listOf(2, 11, 10), listOf(secondLord, eleventhLord, Planet.MERCURY), "Income depends on whether value creation and gains channels are active at the same time."),
-            scoreMoneySubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Accumulation", "सञ्चय", listOf(2, 4, 11), listOf(Planet.JUPITER, Planet.SATURN, secondLord), "Accumulation reflects how much of what is earned can actually be retained."),
-            scoreMoneySubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Liquidity", "तरलता", listOf(2, 3, 11), listOf(Planet.MOON, Planet.MERCURY), "Liquidity shows how quickly money can move and stabilize under pressure."),
-            scoreMoneySubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Assets", "सम्पत्ति", listOf(4, 11), listOf(Planet.VENUS, Planet.MARS, Planet.JUPITER), "Assets grow through property, durable holdings, and value-preserving structures."),
-            scoreMoneySubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Leverage / debt", "ऋण / लीभरेज", listOf(6, 8, 12), listOf(Planet.RAHU, Planet.SATURN, Planet.MARS), "Debt pressure is measured by how much force is being used to accelerate gain."),
-            scoreMoneySubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Speculation", "सट्टा", listOf(5, 8, 11), listOf(Planet.MERCURY, Planet.RAHU, Planet.JUPITER), "Speculation requires timing precision and clean risk discipline, not appetite alone."),
-            scoreMoneySubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Family-resource karma", "पारिवारिक स्रोत कर्म", listOf(2, 4, 8), listOf(Planet.MOON, secondLord, Planet.SATURN), "Inherited resource pattern shows whether wealth is supported, burdened, or redistributed through family lines.")
+            scoreMoneySubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Income generation", "आय सृजन", listOf(2, 11, 10), listOf(secondLord, eleventhLord, Planet.MERCURY), "You earn when what you make and where the money comes from are live at the same time."),
+            scoreMoneySubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Accumulation", "सञ्चय", listOf(2, 4, 11), listOf(Planet.JUPITER, Planet.SATURN, secondLord), "This is how much of what you earn you actually keep."),
+            scoreMoneySubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Liquidity", "तरलता", listOf(2, 3, 11), listOf(Planet.MOON, Planet.MERCURY), "This is how fast you can reach money when something goes wrong."),
+            scoreMoneySubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Assets", "सम्पत्ति", listOf(4, 11), listOf(Planet.VENUS, Planet.MARS, Planet.JUPITER), "What you own grows through property and things that hold value, rather than through income."),
+            scoreMoneySubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Leverage / debt", "ऋण / लीभरेज", listOf(6, 8, 12), listOf(Planet.RAHU, Planet.SATURN, Planet.MARS), "This is how much of your growth is borrowed, and what that costs when the pace drops."),
+            scoreMoneySubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Speculation", "सट्टा", listOf(5, 8, 11), listOf(Planet.MERCURY, Planet.RAHU, Planet.JUPITER), "Speculation needs timing and a rule you keep. The appetite you already have."),
+            scoreMoneySubdomain(chart, avasthaByPlanet, inferenceReport, dashaTimeline, "Family-resource karma", "पारिवारिक स्रोत कर्म", listOf(2, 4, 8), listOf(Planet.MOON, secondLord, Planet.SATURN), "This is what family does to your money: funds it, drains it, or moves it around you.")
         ).sortedByDescending { it.score }
-        val currentTiming = inferenceReport?.judgments?.currentPeriod?.summary ?: "Wealth delivery is conditioned by dasha activation and transit triggers."
+        val currentTiming = inferenceReport?.judgments?.currentPeriod?.summary ?: "Money arrives when the dasha and the transits agree. The promise on its own does not pay."
         val summaryEn = dedupeNarrative(
             buildString {
                 append(styleOpening(styleProfile))
-                append("Wealth is split here into earnings, retention, liquidity, assets, and debt pressure rather than flattened into one promise. ")
-                append("The strongest channels are ${subdomains.take(3).joinToString { it.nameEn.lowercase(Locale.US) }}. ")
+                append("Money is not one number here. Earning it, keeping it, reaching it, owning things and carrying debt are separate questions, and your chart answers them differently. ")
+                append("The strongest of them are ${subdomains.take(3).joinToString { it.nameEn.lowercase(Locale.US) }}. ")
                 append(currentTiming)
             }
         )
@@ -425,9 +425,9 @@ object NativeAnalysisCalculator {
         val summaryEn = dedupeNarrative(
             buildString {
                 append(styleOpening(styleProfile))
-                append("Learning style depends on Mercury, the 4th and 5th lords, and D24 confirmation. ")
-                append("This chart learns best through ${educationMode(chart)} rather than passive intake. ")
-                append("When Mercury is active, knowledge becomes more usable and transmissible.")
+                append("How you learn follows Mercury and the fourth and fifth lords. ")
+                append("You learn through ${educationMode(chart)} — not by sitting still and taking it in. ")
+                append("In Mercury's periods what you know turns usable, and you can hand it to someone else.")
             }
         )
         val summaryNe = "शिक्षाको शक्ति बुध, ४औं/५औं भाव, र D24 बाट पुष्ट हुन्छ। यो कुण्डलीले सक्रिय अभ्यास, संरचित अध्ययन, र प्रयोगात्मक सिकाइबाट धेरै लाभ लिन्छ।"
@@ -465,8 +465,8 @@ object NativeAnalysisCalculator {
         val summaryEn = dedupeNarrative(
             buildString {
                 append(styleOpening(styleProfile))
-                append("Spirituality here is not escapist by default; it grows through ${houseTheme(chart.planetPositions.firstOrNull { it.planet == ninthLord }?.house ?: 9).lowercase(Locale.US)}. ")
-                append("The stronger movement is toward ${if (jupiterScore >= 60) "meaning, guidance, and refinement" else "inner honesty, simplification, and karmic clearing"}. ")
+                append("This is not escapism. It grows through ${houseTheme(chart.planetPositions.firstOrNull { it.planet == ninthLord }?.house ?: 9)}. ")
+                append("The stronger pull is toward ${if (jupiterScore >= 60) "meaning, teachers and refinement" else "plain honesty, cutting back, and finishing what was left unfinished"}. ")
                 inferenceReport?.narratives?.overview?.spiritualPath?.let { append(it) }
             }
         )
@@ -497,12 +497,12 @@ object NativeAnalysisCalculator {
             }
         val dominant = weighted.maxByOrNull { it.value }?.key
         val (label, description) = when (dominant) {
-            Planet.SATURN -> "Saturnine" to "Interpretation should sound sober, earned, precise, and consequence-aware."
-            Planet.VENUS -> "Venusian" to "Interpretation should sound relational, aesthetic, value-aware, and emotionally resonant."
-            Planet.MERCURY -> "Mercurial" to "Interpretation should sound analytical, adaptive, articulate, and pattern-seeking."
-            Planet.JUPITER -> "Jovian" to "Interpretation should sound meaning-rich, integrative, principled, and guidance-oriented."
-            Planet.MARS -> "Martian" to "Interpretation should sound direct, force-aware, candid, and action-oriented."
-            Planet.MOON -> "Lunar" to "Interpretation should sound reflective, personal, emotionally tuned, and cyclical."
+            Planet.SATURN -> "Saturnine" to "Read this soberly: it is about what gets earned and what it costs."
+            Planet.VENUS -> "Venusian" to "Read this through relationship and value: what is worth having, and to whom."
+            Planet.MERCURY -> "Mercurial" to "Read this analytically: the distinctions matter more than the sweeping statements."
+            Planet.JUPITER -> "Jovian" to "Read this for meaning: the separate parts matter less than what they add up to."
+            Planet.MARS -> "Martian" to "Read this directly: force, risk, and what you are prepared to do about it."
+            Planet.MOON -> "Lunar" to "Read this personally: feeling, memory, and what keeps coming round again."
             else -> ("Balanced" to (inferenceReport?.narratives?.overview?.overallPath ?: "Interpretation stays practical and evidence-linked."))
         }
         return NarrativeStyleProfile(dominantPlanet = dominant, toneLabel = label, toneDescription = description)
@@ -522,40 +522,40 @@ object NativeAnalysisCalculator {
 
         return TemperamentProfile(
             cognitiveStyle = when {
-                mercury == null -> "Meaning is formed more through lived pattern than analysis."
-                mercury.sign in listOf(ZodiacSign.GEMINI, ZodiacSign.VIRGO, ZodiacSign.AQUARIUS) -> "Cognitive style is analytical, comparative, and systems-oriented."
-                mercury.sign in listOf(ZodiacSign.CANCER, ZodiacSign.SCORPIO, ZodiacSign.PISCES) -> "Cognitive style is intuitive, layered, and emotionally contextual."
-                else -> "Cognitive style blends practical reasoning with symbolic pattern recognition."
+                mercury == null -> "You work things out by living them rather than by analysing them first."
+                mercury.sign in listOf(ZodiacSign.GEMINI, ZodiacSign.VIRGO, ZodiacSign.AQUARIUS) -> "You think in comparisons and systems: you want the mechanism, not the summary."
+                mercury.sign in listOf(ZodiacSign.CANCER, ZodiacSign.SCORPIO, ZodiacSign.PISCES) -> "You think in layers and atmospheres — you know the answer before you can justify it."
+                else -> "You reason practically but notice patterns other people would dismiss as coincidence."
             },
             emotionalRegulation = when {
-                moon == null -> "Emotional regulation is chart-dependent and situational."
-                moon.sign in listOf(ZodiacSign.CANCER, ZodiacSign.TAURUS, ZodiacSign.PISCES) -> "Emotional regulation improves through softness, continuity, and trusted bonds."
-                saturn != null && VedicAstrologyUtils.aspectsHouse(saturn.planet, saturn.house, moon.house) -> "Emotion is often held back, processed slowly, and released only after inner control is regained."
-                mars != null && VedicAstrologyUtils.aspectsHouse(mars.planet, mars.house, moon.house) -> "Emotion tends to heat quickly and needs movement, naming, and decompression."
-                else -> "Emotion is best regulated through rhythm, pacing, and clean boundaries."
+                moon == null -> "Emotion here is situational: it follows what is happening rather than a fixed setting."
+                moon.sign in listOf(ZodiacSign.CANCER, ZodiacSign.TAURUS, ZodiacSign.PISCES) -> "Emotion settles when things are soft and continuous and held by people you trust."
+                saturn != null && VedicAstrologyUtils.aspectsHouse(saturn.planet, saturn.house, moon.house) -> "Emotion gets held back and processed slowly, and is let out only once you have control again."
+                mars != null && VedicAstrologyUtils.aspectsHouse(mars.planet, mars.house, moon.house) -> "Emotion heats fast and needs movement, a name, and somewhere to go."
+                else -> "Emotion regulates through rhythm and pacing — routine does more for you here than insight does."
             },
             dutyVsDesireConflict = when {
-                saturn != null && venus != null && VedicAstrologyUtils.areNaturalEnemies(saturn.planet, venus.planet) -> "Duty and desire repeatedly negotiate with each other; pleasure cannot stay healthy without structure."
-                saturn != null && mars != null -> "There is tension between urgency and obligation, so forced acceleration often creates fatigue or backlash."
-                else -> "Duty and desire can cooperate when values are clarified before commitment."
+                saturn != null && venus != null && VedicAstrologyUtils.areNaturalEnemies(saturn.planet, venus.planet) -> "Duty and desire negotiate constantly here, and pleasure does not stay healthy without some structure around it."
+                saturn != null && mars != null -> "Urgency and obligation pull against each other, so forcing the pace tends to be paid for later in fatigue or backlash."
+                else -> "Duty and desire can work together, provided you are clear about what you value before you commit."
             },
             relationalAttachmentPattern = when {
-                moon?.sign in listOf(ZodiacSign.CANCER, ZodiacSign.PISCES) -> "Attachment seeks merging, reassurance, and emotional continuity."
-                venus?.sign in listOf(ZodiacSign.LIBRA, ZodiacSign.TAURUS) -> "Attachment seeks steadiness, shared values, and reliable affection."
-                saturn != null -> "Attachment matures slowly and tests trust through time, consistency, and responsibility."
-                else -> "Attachment needs both autonomy and dependable emotional return."
+                moon?.sign in listOf(ZodiacSign.CANCER, ZodiacSign.PISCES) -> "You attach by merging: you want reassurance and continuity more than space."
+                venus?.sign in listOf(ZodiacSign.LIBRA, ZodiacSign.TAURUS) -> "You attach through steadiness and shared values, and through affection that shows up reliably."
+                saturn != null -> "You attach slowly and test trust with time — people have to still be there later."
+                else -> "You need both room to move and someone who reliably comes back."
             },
             ambitionStyle = when (styleProfile.dominantPlanet) {
-                Planet.SATURN -> "Ambition is long-range, sober, and willing to build patiently through friction."
-                Planet.VENUS -> "Ambition seeks beauty, quality, social ease, and human resonance."
-                Planet.MERCURY -> "Ambition seeks relevance, agility, and intelligent positioning."
-                Planet.MARS -> "Ambition seeks challenge, measurable progress, and direct conquest of obstacles."
-                else -> "Ambition rises when work feels aligned with meaning and identity."
+                Planet.SATURN -> "Your ambition is long-range and sober, and willing to build through friction."
+                Planet.VENUS -> "Your ambition is for beauty, quality, and ease among people."
+                Planet.MERCURY -> "Your ambition is for relevance: being current, quick, and well placed."
+                Planet.MARS -> "Your ambition wants a measurable obstacle to go straight through."
+                else -> "Your ambition only rises when the work means something to you."
             },
             spiritualOrientation = when {
-                jupiter != null && jupiter.house in listOf(9, 12) -> "Spiritual orientation is meaning-centered and grows through teachers, philosophy, and ethical expansion."
-                chart.planetPositions.any { it.planet == Planet.KETU && it.house in listOf(8, 12) } -> "Spiritual orientation grows through detachment, karmic release, and inner simplification."
-                else -> "Spiritual orientation grows through lived reflection rather than doctrine alone."
+                jupiter != null && jupiter.house in listOf(9, 12) -> "Your spiritual life runs through meaning: teachers, philosophy, and an ethics you can keep widening."
+                chart.planetPositions.any { it.planet == Planet.KETU && it.house in listOf(8, 12) } -> "Your spiritual life runs through letting go: detachment, clearing, and cutting back."
+                else -> "Your spiritual life runs through reflecting on what actually happened, not doctrine."
             },
             shadowExpression = shadowByStyle(styleProfile.dominantPlanet),
             integratedExpression = integratedByStyle(styleProfile.dominantPlanet)
@@ -587,7 +587,7 @@ object NativeAnalysisCalculator {
                     motif = motif,
                     supportingWindows = windows.distinct(),
                     strength = (windows.size * 22).coerceAtMost(95),
-                    summary = "$motif repeats across ${windows.distinct().joinToString()} and is therefore not a one-off symbolic note."
+                    summary = "$motif repeats across ${windows.distinct().joinToString()}, so it is a real pattern rather than a one-off."
                 )
             }
             .sortedByDescending { it.strength }
@@ -604,28 +604,28 @@ object NativeAnalysisCalculator {
         val items = mutableListOf<ContradictionInsight>()
         if (career.careerStrength.value >= 4 && career.subdomains.any { it.nameEn == "Invisible back-end work" && it.score >= 65 } && career.subdomains.any { it.nameEn == "Leadership" && it.score >= 60 }) {
             items += ContradictionInsight(
-                tension = "Success comes through visibility, but the engine of that success is quiet mastery and back-end burden.",
+                tension = "You succeed visibly, but the engine is quiet mastery and work nobody sees.",
                 growthPath = "Lead from earned substance; do not trade depth for optics.",
                 severity = StrengthLevel.STRONG
             )
         }
         if (marriage.relationshipStrength.value >= 3 && marriage.subdomains.any { it.nameEn == "Karmic pull" && it.score >= 70 } && marriage.subdomains.any { it.nameEn == "Emotional safety" && it.score < 55 }) {
             items += ContradictionInsight(
-                tension = "Attraction may be strong while safety and calm bonding lag behind.",
+                tension = "The attraction can be strong while safety and steady bonding lag behind it.",
                 growthPath = "Do not mistake karmic intensity for long-term suitability.",
                 severity = StrengthLevel.STRONG
             )
         }
         if (wealth.wealthPotential.value >= 3 && wealth.subdomains.any { it.nameEn == "Income generation" && it.score >= 65 } && wealth.subdomains.any { it.nameEn == "Leverage / debt" && it.score >= 60 }) {
             items += ContradictionInsight(
-                tension = "Wealth potential exists, but growth can come with debt pressure or unstable expansion.",
+                tension = "The wealth is real, but growth here tends to arrive with debt pressure or unstable expansion.",
                 growthPath = "Prefer durable gain over forced scale.",
                 severity = StrengthLevel.MODERATE
             )
         }
         if (spiritual.spiritualInclination.value >= 4 && wealth.wealthPotential.value >= 3) {
             items += ContradictionInsight(
-                tension = "Material growth and spiritual deepening both appear, but often through phases of loss, simplification, or revaluation.",
+                tension = "Material growth and spiritual deepening both show up, usually through phases of loss, simplification or revaluation.",
                 growthPath = "Let meaning refine ambition rather than reject it.",
                 severity = StrengthLevel.MODERATE
             )
@@ -635,8 +635,8 @@ object NativeAnalysisCalculator {
             ?.take(3)
             ?.forEach { area ->
                 items += ContradictionInsight(
-                    tension = "${area.area.name.lowercase(Locale.US).replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.US) else it.toString() }} shows both support and resistance in the current synthesis.",
-                    growthPath = "Results improve when the chart's support is used without denying its cost structure.",
+                    tension = "${area.area.name.lowercase(Locale.US).replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.US) else it.toString() }} shows both support and resistance right now.",
+                    growthPath = "It goes better when you use what the chart gives without pretending it is free.",
                     severity = if (area.resistanceScore > area.promiseScore) StrengthLevel.STRONG else StrengthLevel.MODERATE
                 )
             }
@@ -684,11 +684,11 @@ object NativeAnalysisCalculator {
             severity = severity,
             signatures = signatures.distinct().take(8),
             summary = if (index >= 65) {
-                "Repeated 6/8/12, nodal, Saturnian, or afflicted-lord signatures show a strong karmic debt pattern that asks for conscious repair rather than sensational fear."
+                "The same difficult signatures keep repeating here — dusthana houses, the nodes, Saturn, strained lords. That is a real backlog, and it asks for deliberate repair rather than fear."
             } else if (index >= 40) {
-                "There are moderate karmic debt signatures: recurring friction, delay, or cleanup work becomes part of growth."
+                "There is a moderate backlog: recurring friction, delay and cleanup work that end up being part of how you grow."
             } else {
-                "Karmic debt signatures are present but not dominant; lessons are real, though not the whole story of the chart."
+                "The karmic pressure is present but not the main story here. The lessons are real; they are not everything."
             }
         )
     }
@@ -740,7 +740,7 @@ object NativeAnalysisCalculator {
             plans += RemedyMechanismPlan(
                 intent = RemedyIntent.STABILIZE_MIND,
                 target = "Moon / nervous regulation",
-                reason = "The chart needs steadier emotional containment for timing and judgment to work cleanly.",
+                reason = "You need steadier emotional footing before timing and judgement can work properly.",
                 recommendations = listOf(
                     "Use fixed sleep, food, and reflection rhythms before adding stronger ritual layers.",
                     "Favor cooling, repetitive, stabilizing practices over extreme intensity.",
@@ -752,7 +752,7 @@ object NativeAnalysisCalculator {
             plans += RemedyMechanismPlan(
                 intent = RemedyIntent.IMPROVE_DISCIPLINE,
                 target = "Saturn overexpression",
-                reason = "Strong Saturn works best when disciplined structure does not collapse into rigidity or despair.",
+                reason = "A strong Saturn works best when the structure stays a structure and does not harden into rigidity or despair.",
                 recommendations = listOf(
                     "Turn duty into repeatable structure, not self-punishment.",
                     "Choose long-horizon commitments with measurable milestones.",
@@ -764,7 +764,7 @@ object NativeAnalysisCalculator {
             plans += RemedyMechanismPlan(
                 intent = RemedyIntent.REGULATE_ELEMENTAL_EXCESS,
                 target = "Rahu / Mars financial heat",
-                reason = "The wealth pattern shows pressure from escalation, leverage, or over-forcing gain.",
+                reason = "The money pattern shows pressure from escalation, leverage, or forcing the gain too hard.",
                 recommendations = listOf(
                     "Slow down speculation during stressed Rahu, Mars, or 8th-house periods.",
                     "Prefer liquidity buffers and debt clarity over impressive but brittle expansion.",
@@ -775,10 +775,10 @@ object NativeAnalysisCalculator {
         plans += RemedyMechanismPlan(
             intent = RemedyIntent.INCREASE_SATTVA,
             target = "Overall chart coherence",
-            reason = "Higher resonance comes when the chart's best qualities are lived consistently, not just interpreted.",
+            reason = "This lifts when the chart's best qualities are lived consistently rather than merely read.",
             recommendations = listOf(
                 "Use truthfulness, clean routine, and purposeful restraint as baseline remedies.",
-                "Anchor remedies to the actual mechanism: affliction, weakness, excess, mental instability, or ethical drift.",
+                "Anchor any remedy to the actual mechanism — affliction, weakness, excess, an unsettled mind, or drift — not to the name of the problem.",
                 "Review what the active dasha wants matured this period before changing multiple practices at once."
             )
         )
@@ -812,14 +812,14 @@ object NativeAnalysisCalculator {
     ): LifeRoadmap {
         return LifeRoadmap(
             corePattern = inferenceReport?.judgments?.overview?.lifeTheme
-                ?: "The core pattern is ${styleProfile.toneLabel.lowercase(Locale.US)} growth through ${character.temperamentProfile.integratedExpression.lowercase(Locale.US)}.",
+                ?: "The core pattern is ${styleProfile.toneLabel.lowercase(Locale.US)} growth. ${character.temperamentProfile.integratedExpression}",
             growthMechanism = character.temperamentProfile.integratedExpression,
             currentTiming = inferenceReport?.judgments?.currentPeriod?.summary
-                ?: "Current timing depends on whether the active dasha is energizing promise or exposing backlog.",
+                ?: "How this period goes depends on whether the running dasha is opening the promise or exposing the backlog.",
             leanInto = listOfNotNull(
-                career.subdomains.maxByOrNull { it.score }?.let { "Lean into ${it.nameEn.lowercase(Locale.US)} work when timing supports it." },
+                career.subdomains.maxByOrNull { it.score }?.let { "Lean into ${it.nameEn.lowercase(Locale.US)} while the timing supports it." },
                 marriage.subdomains.firstOrNull { it.nameEn == "Emotional safety" }?.takeIf { it.score >= 55 }?.let { "Lean into steadier emotional safety instead of just intensity." },
-                wealth.subdomains.firstOrNull()?.let { "Lean into durable value through ${it.nameEn.lowercase(Locale.US)}." }
+                wealth.subdomains.firstOrNull()?.let { "Build durable value through ${it.nameEn.lowercase(Locale.US)}." }
             ).take(4),
             // No fallback to the temporal patterns: when there is no inference
             // report this list used to echo the Temporal patterns card above it
@@ -914,7 +914,7 @@ object NativeAnalysisCalculator {
             nameEn = nameEn,
             nameNe = nameNe,
             score = net,
-            summaryEn = "$baseSummary Evidence: houses ${houses.joinToString()} and ${planets.joinToString { it.displayName }} contribute ${strengthWord(net)} support.",
+            summaryEn = "$baseSummary The reading rests on houses ${houses.joinToString()} and on ${planets.joinToString { it.displayName }}, which give it ${strengthWord(net)} backing.",
             summaryNe = "$nameNe क्षेत्रमा ${strengthWordNe(net)} संकेत देखिन्छ।"
         )
     }
@@ -941,7 +941,7 @@ object NativeAnalysisCalculator {
             nameEn = nameEn,
             nameNe = nameNe,
             score = net.coerceIn(0, 100),
-            summaryEn = "$baseSummary Evidence: houses ${houses.joinToString()} and ${planets.joinToString { it.displayName }} show ${strengthWord(net)} delivery.",
+            summaryEn = "$baseSummary Houses ${houses.joinToString()} and ${planets.joinToString { it.displayName }} are what has to deliver it, and their support is ${strengthWord(net)}.",
             summaryNe = "$nameNe सम्बन्धी ढाँचा ${strengthWordNe(net)} रूपमा प्रकट हुन्छ।"
         )
     }
@@ -968,7 +968,7 @@ object NativeAnalysisCalculator {
             nameEn = nameEn,
             nameNe = nameNe,
             score = net.coerceIn(0, 100),
-            summaryEn = "$baseSummary Evidence: houses ${houses.joinToString()} and ${planets.joinToString { it.displayName }} indicate ${strengthWord(net)} support.",
+            summaryEn = "$baseSummary Behind it are houses ${houses.joinToString()} and ${planets.joinToString { it.displayName }}, carrying ${strengthWord(net)} support.",
             summaryNe = "$nameNe पक्ष ${strengthWordNe(net)} रूपमा देखिन्छ।"
         )
     }
@@ -1003,19 +1003,19 @@ object NativeAnalysisCalculator {
     private fun buildSpouseNature(chart: VedicChart, seventhLordPos: PlanetPosition?, venusPosition: PlanetPosition?): String {
         val sign = VedicAstrologyUtils.getHouseSign(chart, 7)
         val style = when (sign) {
-            ZodiacSign.ARIES, ZodiacSign.LEO, ZodiacSign.SAGITTARIUS -> "direct, expressive, and ideal-driven"
-            ZodiacSign.TAURUS, ZodiacSign.VIRGO, ZodiacSign.CAPRICORN -> "grounded, practical, and reliability-oriented"
-            ZodiacSign.GEMINI, ZodiacSign.LIBRA, ZodiacSign.AQUARIUS -> "communicative, relational, and mentally engaging"
-            ZodiacSign.CANCER, ZodiacSign.SCORPIO, ZodiacSign.PISCES -> "emotionally perceptive, private, and intensity-aware"
+            ZodiacSign.ARIES, ZodiacSign.LEO, ZodiacSign.SAGITTARIUS -> "direct, expressive and driven by an ideal"
+            ZodiacSign.TAURUS, ZodiacSign.VIRGO, ZodiacSign.CAPRICORN -> "grounded, practical and reliable"
+            ZodiacSign.GEMINI, ZodiacSign.LIBRA, ZodiacSign.AQUARIUS -> "talkative, sociable and mentally engaging"
+            ZodiacSign.CANCER, ZodiacSign.SCORPIO, ZodiacSign.PISCES -> "perceptive, private and comfortable with intensity"
         }
         val modifier = when (seventhLordPos?.house ?: 7) {
-            1, 7, 10 -> "with a strong visible presence"
-            4, 5, 9 -> "with supportive inner values"
-            6, 8, 12 -> "but carrying karmic complexity or private burdens"
-            else -> "with adaptable life circumstances"
+            1, 7, 10 -> "with a presence people notice"
+            4, 5, 9 -> "and supportive in a quiet, values-led way"
+            6, 8, 12 -> "but carrying private burdens or an unfinished history"
+            else -> "and adaptable about how life goes"
         }
-        val venusText = venusPosition?.sign?.displayName?.lowercase(Locale.US)?.let { "Venus further adds $it tonal coloring." } ?: ""
-        return "$style $modifier. $venusText".trim()
+        val venusText = venusPosition?.sign?.displayName?.let { "Venus in $it colours that further." } ?: ""
+        return "Your partner is likely to be $style, $modifier. $venusText".trim()
     }
 
     private fun identifyHealthConcerns(chart: VedicChart, ascSign: ZodiacSign): List<String> {
@@ -1081,8 +1081,8 @@ object NativeAnalysisCalculator {
     }
 
     private fun buildNakshatraInfluence(moon: PlanetPosition?, styleProfile: NarrativeStyleProfile): String {
-        if (moon == null) return "The emotional field is read from broader chart patterns because the Moon data is incomplete."
-        return "Moon in ${moon.nakshatra.displayName} pada ${moon.nakshatraPada} colors perception with ${styleProfile.toneLabel.lowercase(Locale.US)} patterning: the native notices repetition, reacts through that filter, and then builds meaning from it."
+        if (moon == null) return "The emotional reading here is drawn from the wider chart, because the Moon data is incomplete."
+        return "Moon in ${moon.nakshatra.displayName} pada ${moon.nakshatraPada} gives perception a ${styleProfile.toneLabel.lowercase(Locale.US)} cast: you notice the repetition first, react through it, and build the meaning afterwards."
     }
 
     private fun houseCompositeScore(chart: VedicChart, house: Int): Double {
@@ -1141,57 +1141,57 @@ object NativeAnalysisCalculator {
     }
 
     private fun styleOpening(styleProfile: NarrativeStyleProfile): String = when (styleProfile.dominantPlanet) {
-        Planet.SATURN -> "This chart speaks in earned, consequence-aware terms. "
-        Planet.VENUS -> "This chart reads through value, harmony, and resonance. "
-        Planet.MERCURY -> "This chart reads through pattern, distinction, and intelligent adaptation. "
-        Planet.JUPITER -> "This chart reads through meaning, principle, and higher integration. "
-        Planet.MARS -> "This chart reads through force, risk, and direct confrontation with reality. "
-        Planet.MOON -> "This chart reads through feeling, memory, and cyclical patterning. "
-        else -> "This chart is read through evidence, context, and lived pattern. "
+        Planet.SATURN -> "You read best in plain terms, with the consequences left in. "
+        Planet.VENUS -> "You read through taste, harmony and what feels worth having. "
+        Planet.MERCURY -> "You read through pattern and distinction, and you adapt fast. "
+        Planet.JUPITER -> "You read through meaning and principle; the details matter less than what they add up to. "
+        Planet.MARS -> "You read through force and risk, and you would rather meet a thing head on. "
+        Planet.MOON -> "You read through feeling and memory, and you notice things coming round again. "
+        else -> "This is read from evidence and from what has actually repeated in your life. "
     }
 
     private fun signApproachPhrase(sign: ZodiacSign): String = when (sign) {
-        ZodiacSign.ARIES -> "initiative, direct response, and fast ignition"
-        ZodiacSign.TAURUS -> "stability, value retention, and slow consolidation"
-        ZodiacSign.GEMINI -> "comparison, communication, and flexible interpretation"
-        ZodiacSign.CANCER -> "protection, emotional intelligence, and memory"
-        ZodiacSign.LEO -> "self-expression, radiance, and coherent authorship"
-        ZodiacSign.VIRGO -> "refinement, correction, and practical analysis"
-        ZodiacSign.LIBRA -> "balance, mutuality, and negotiation"
-        ZodiacSign.SCORPIO -> "intensity, truth-testing, and deep transformation"
-        ZodiacSign.SAGITTARIUS -> "vision, meaning, and exploratory growth"
-        ZodiacSign.CAPRICORN -> "structure, endurance, and earned authority"
-        ZodiacSign.AQUARIUS -> "systems, detachment, and future-facing perspective"
-        ZodiacSign.PISCES -> "sensitivity, synthesis, and porous meaning-making"
+        ZodiacSign.ARIES -> "you go first and ask afterwards"
+        ZodiacSign.TAURUS -> "you hold still until the ground is solid"
+        ZodiacSign.GEMINI -> "you talk it through and keep your options open"
+        ZodiacSign.CANCER -> "you protect what matters and you forget nothing"
+        ZodiacSign.LEO -> "you put your name on it"
+        ZodiacSign.VIRGO -> "you fix what is nearly right"
+        ZodiacSign.LIBRA -> "you weigh both sides before committing to either"
+        ZodiacSign.SCORPIO -> "you test whether it is actually true"
+        ZodiacSign.SAGITTARIUS -> "you need it to mean something, then you move toward it"
+        ZodiacSign.CAPRICORN -> "you build slowly and expect to earn it"
+        ZodiacSign.AQUARIUS -> "you stand slightly outside and see the whole system"
+        ZodiacSign.PISCES -> "you absorb everything and sort it later"
     }
 
     private fun houseTheme(house: Int): String = when (house) {
-        1 -> "identity and embodied selfhood"
-        2 -> "resources, speech, and value retention"
-        3 -> "effort, skill, and communication initiative"
-        4 -> "foundation, emotional base, and inner security"
-        5 -> "creativity, intelligence, and authorship"
-        6 -> "service, friction, and adaptive problem-solving"
-        7 -> "partnership, mirroring, and negotiation"
-        8 -> "transformation, debt, and hidden pressure"
-        9 -> "meaning, blessing, and higher guidance"
-        10 -> "work, responsibility, and visible output"
-        11 -> "gains, networks, and future aims"
-        12 -> "release, retreat, and invisible expenditure"
-        else -> "life process"
+        1 -> "your own body and presence"
+        2 -> "money, family and what you say"
+        3 -> "your own effort and the people beside you"
+        4 -> "home and the feeling of being settled"
+        5 -> "what you make and what you know"
+        6 -> "work, conflict and the things you repair"
+        7 -> "partnership and the people opposite you"
+        8 -> "crisis, debt and what stays hidden"
+        9 -> "belief, teachers and distance"
+        10 -> "work and public standing"
+        11 -> "income, networks and what you want"
+        12 -> "solitude, expense and what you let go of"
+        else -> "the ordinary business of living"
     }
 
     private fun temporalMotifForPlanet(planet: Planet, house: Int): String {
         val planetPhrase = when (planet) {
-            Planet.SATURN -> "discipline through responsibility"
-            Planet.JUPITER -> "growth through meaning and guidance"
-            Planet.MARS -> "results through pressure and decisive action"
-            Planet.VENUS -> "relating through value and harmony"
-            Planet.MERCURY -> "adaptation through thought and systems"
-            Planet.MOON -> "felt patterning and emotional responsiveness"
-            Planet.SUN -> "identity, visibility, and authority"
-            Planet.RAHU -> "amplification, appetite, and unconventional acceleration"
-            Planet.KETU -> "detachment, karmic release, and simplification"
+            Planet.SATURN -> "discipline arriving as responsibility"
+            Planet.JUPITER -> "growth arriving through meaning and guidance"
+            Planet.MARS -> "results arriving through pressure and decision"
+            Planet.VENUS -> "relating through value and pleasure"
+            Planet.MERCURY -> "adapting by thinking it out"
+            Planet.MOON -> "feeling, and responding to it"
+            Planet.SUN -> "identity, visibility and authority"
+            Planet.RAHU -> "appetite, and acceleration by unconventional routes"
+            Planet.KETU -> "detachment, and cutting things away"
             else -> "symbolic influence"
         }
         return "$planetPhrase focused on ${houseTheme(house)}"
@@ -1222,35 +1222,35 @@ object NativeAnalysisCalculator {
     }
 
     private fun shadowByStyle(planet: Planet?): String = when (planet) {
-        Planet.SATURN -> "Shadow expression is rigidity, self-hardening, delay fixation, or loyalty to burden over growth."
-        Planet.VENUS -> "Shadow expression is comfort-seeking, appeasement, aesthetic bypass, or attachment to harmony over truth."
-        Planet.MERCURY -> "Shadow expression is over-analysis, fragmentation, nervous dispersion, or cleverness without depth."
-        Planet.JUPITER -> "Shadow expression is inflation, over-promising, moral certainty, or guidance without grounded reality."
-        Planet.MARS -> "Shadow expression is over-force, conflict escalation, and acting before meaning settles."
-        Planet.MOON -> "Shadow expression is over-absorption, mood-led judgment, and difficulty separating self from atmosphere."
-        else -> "Shadow expression shows up when insight is not integrated into conduct."
+        Planet.SATURN -> "The shadow is rigidity: hardening yourself, fixating on the delay, staying loyal to a burden past the point where it helps."
+        Planet.VENUS -> "The shadow is comfort-seeking: smoothing it over, choosing the pleasant version, keeping the peace instead of telling the truth."
+        Planet.MERCURY -> "The shadow is over-analysis: breaking it into pieces, scattering, being clever where depth was what was needed."
+        Planet.JUPITER -> "The shadow is inflation: promising more than you can carry, and being certain about things you have not lived."
+        Planet.MARS -> "The shadow is over-force: escalating a fight, and acting before you know what it means."
+        Planet.MOON -> "The shadow is over-absorption: judging by mood, and not being able to tell your feeling from the room's."
+        else -> "The shadow shows up when the insight never reaches your conduct."
     }
 
     private fun integratedByStyle(planet: Planet?): String = when (planet) {
-        Planet.SATURN -> "Integrated expression is mature discipline, steadiness under pressure, and honest long-horizon building."
-        Planet.VENUS -> "Integrated expression is refined relating, beauty with boundaries, and value-led connection."
-        Planet.MERCURY -> "Integrated expression is clear reasoning, useful distinction, and language that actually improves life."
-        Planet.JUPITER -> "Integrated expression is wise expansion, principled growth, and generosity with discernment."
-        Planet.MARS -> "Integrated expression is clean courage, decisive action, and strength without unnecessary violence."
-        Planet.MOON -> "Integrated expression is emotional intelligence, felt presence, and responsive but bounded care."
-        else -> "Integrated expression is using awareness to choose better repetition."
+        Planet.SATURN -> "At its best this is mature discipline: steady under pressure, honest about the long horizon."
+        Planet.VENUS -> "At its best this is refined relating: beauty with boundaries, connection led by what you actually value."
+        Planet.MERCURY -> "At its best this is clear reasoning and language that makes life easier rather than cleverer."
+        Planet.JUPITER -> "At its best this is wise expansion: growth with principle, generosity with discernment."
+        Planet.MARS -> "At its best this is clean courage: decisive, strong, and not violent about it."
+        Planet.MOON -> "At its best this is emotional intelligence: present, responsive, and still bounded."
+        else -> "At its best this is awareness used to choose a better repetition."
     }
 
     private fun overexpressionRisk(planet: Planet): String = when (planet) {
-        Planet.SATURN -> "rigidity, fear-based delay, isolation, or duty becoming self-erasure"
-        Planet.MARS -> "overforce, impatience, conflict, injury, or needless escalation"
-        Planet.RAHU -> "overreach, compulsion, volatility, or chasing growth without containment"
-        Planet.SUN -> "pride, burnout, over-centrality, or identity inflation"
-        Planet.VENUS -> "comfort drift, appeasement, or value dilution"
-        Planet.MERCURY -> "overthinking, nervous scattering, or endless revision"
-        Planet.MOON -> "emotional flooding, subjective distortion, or dependency on atmosphere"
-        Planet.JUPITER -> "overpromising, inflated trust, or excess optimism"
-        Planet.KETU -> "withdrawal beyond usefulness, disconnection, or sterile detachment"
+        Planet.SATURN -> "rigidity, fear dressed up as patience, isolation, and duty that erases you"
+        Planet.MARS -> "overforce, impatience, injury, and escalation nobody needed"
+        Planet.RAHU -> "overreach, compulsion, volatility, and chasing growth with nothing holding it"
+        Planet.SUN -> "pride, burnout, and taking up more room than the situation needs"
+        Planet.VENUS -> "drift into comfort, appeasement, and quietly diluted standards"
+        Planet.MERCURY -> "overthinking, scattering, and endless revision"
+        Planet.MOON -> "emotional flooding, taking your mood for the truth, and depending on the atmosphere"
+        Planet.JUPITER -> "overpromising, trusting too fast, and optimism that costs money"
+        Planet.KETU -> "withdrawal past the point of use, disconnection, and detachment gone cold"
         else -> "unpredictable expression"
     }
 

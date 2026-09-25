@@ -82,12 +82,12 @@ class ArishtaYogaEvaluator : YogaEvaluator {
 
             // Check for mitigating factors
             if (YogaHelpers.isExalted(lord11Pos) || YogaHelpers.isInOwnSign(lord11Pos)) {
-                cancellations.add("${lord11!!.displayName} in own/exalted sign reduces severity")
+                cancellations.add("${lord11!!.displayName} is strong where it sits, so the money is late rather than absent.")
             }
 
             val jupiterPos = chart.planetPositions.find { it.planet == Planet.JUPITER }
             if (jupiterPos != null && YogaHelpers.isAspecting(jupiterPos, lord11Pos)) {
-                cancellations.add("Jupiter aspect provides protection")
+                cancellations.add("Jupiter watches your eleventh lord, which is usually what keeps the shortfall from becoming a crisis.")
             }
 
             val isMitigated = cancellations.isNotEmpty()
@@ -99,16 +99,22 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(lord11!!),
                 houses = listOf(lord11Pos.house),
-                description = "11th lord ${lord11.displayName} in dusthana house ${lord11Pos.house}",
+                description = "Your eleventh lord sits in a difficult house, so income comes harder than it " +
+                    "should.",
                 effects = if (isMitigated)
-                    "Financial challenges that can be overcome, irregular income initially but improves with effort, gains require persistence"
+                    "Money is late rather than missing. Early income is irregular and improves once you " +
+                        "stop expecting other people's networks to carry you — the gains here are the ones " +
+                        "you built a second time after the first attempt failed."
                 else
-                    "Difficulties in accumulating wealth, obstacles in financial growth, income from questionable sources possible, friends may not be supportive",
+                    "Saving is the problem, not earning: the money arrives and then finds a reason to " +
+                        "leave, and the friends you counted on to open doors mostly do not. The way out is " +
+                        "unglamorous — one income you control, and a habit of putting part of it somewhere " +
+                        "you cannot reach.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = false,
-                activationPeriod = "${lord11.displayName} Dasha periods",
-                cancellationFactors = cancellations.ifEmpty { listOf("No significant mitigating factors") }
+                activationPeriod = YogaVoice.window(lord11, "the money question is at its loudest and most fixable"),
+                cancellationFactors = cancellations.ifEmpty { listOf("Nothing else in this chart currently offsets it, so the discipline has to come from you.") }
             ))
         }
 
@@ -124,13 +130,21 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(lord5!!),
                 houses = listOf(lord5Pos.house),
-                description = "5th lord ${lord5.displayName} in house ${lord5Pos.house}",
-                effects = "Losses through speculation, children may cause financial drain, poor judgment in investments, creativity not financially rewarding",
+                description = "Your fifth lord is badly placed, so instinct is a poor guide to money for " +
+                    "you.",
+                effects = "Speculation, punts and clever positions lose you more than they make, " +
+                    "because the confident feeling arrives before the information does. Children " +
+                    "and creative work can both drain money rather than return it. The correction " +
+                    "is narrow and effective: never invest on a hunch, and make the creative work " +
+                    "earn separately from where your heart is in it.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = false,
-                activationPeriod = "${lord5.displayName} Dasha periods",
-                cancellationFactors = listOf("Jupiter influence on 5th house or lord helps", "Avoid speculation during 5th lord periods")
+                activationPeriod = YogaVoice.window(lord5, "the urge to gamble is strongest and worth ignoring"),
+                cancellationFactors = listOf(
+                    "Jupiter's influence on your fifth house or its lord turns most of this into ordinary caution.",
+                    "Keep speculative decisions out of ${lord5.displayName} periods entirely."
+                )
             ))
         }
 
@@ -151,13 +165,22 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = maleficsIn2nd.map { it.planet },
                 houses = listOf(2),
-                description = "Malefics in 2nd house without benefic aspect",
-                effects = "Difficulty saving money, harsh speech affecting income, family wealth dissipation, need for careful financial planning",
+                description = "Malefics sit in your money house with nothing to soften them: what you earn " +
+                    "is hard to hold.",
+                effects = "Savings do not accumulate on their own here, and the way you speak under " +
+                    "pressure costs you income more often than you notice — a sharp sentence in " +
+                    "the wrong room is a real expense. Family money tends to dissipate rather " +
+                    "than transfer. This is one of the placements where structure genuinely fixes " +
+                    "it: automatic saving, and not negotiating while irritated.",
                 strength = YogaHelpers.strengthFromPercentage(strength.coerceIn(10.0, 100.0)),
                 strengthPercentage = strength.coerceIn(10.0, 100.0),
                 isAuspicious = false,
-                activationPeriod = "Periods of malefics in 2nd house",
-                cancellationFactors = listOf("Develop saving habits", "Practice mindful speech", "Mantra for 2nd lord helps")
+                activationPeriod = "The periods of the malefics in your second house are when both the money and " +
+                    "the temper need watching.",
+                cancellationFactors = listOf(
+                    "A benefic aspect on the second house removes most of the sharpness.",
+                    "Money moved out of reach the day it arrives never gets spent — that alone answers much of this."
+                )
             ))
         }
 
@@ -175,13 +198,22 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(lord2!!, lord12!!),
                 houses = listOf(lord2Pos.house),
-                description = "2nd lord conjunct 12th lord",
-                effects = "Wealth tends to dissipate, expenses exceed income, difficulty accumulating savings, may spend on hospitals or foreign travel",
+                description = "Your money lord and your loss lord travel together, so income and outflow " +
+                    "are the same event.",
+                effects = "Whatever comes in has a destination before it arrives — expenses, medical " +
+                    "costs, travel, obligations abroad. It is not carelessness; the two are " +
+                    "structurally linked in your chart. What works is a fixed percentage skimmed " +
+                    "off the top before the money enters your daily accounts, because anything " +
+                    "left visible gets spent.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = false,
-                activationPeriod = "Combined periods of 2nd and 12th lords",
-                cancellationFactors = listOf("Strong Jupiter can help", "Budgeting and financial discipline essential")
+                activationPeriod = "The stretches where your second and twelfth lords both run are when the leak " +
+                    "is widest.",
+                cancellationFactors = listOf(
+                    "A strong Jupiter pays for the outflow rather than stopping it, which is most of the way there.",
+                    "A budget you do not have to think about beats willpower here."
+                )
             ))
         }
 
@@ -215,8 +247,8 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                 val venusProtection = venusPos != null && YogaHelpers.isAspecting(venusPos, moonPos)
 
                 val cancellations = mutableListOf<String>()
-                if (jupiterProtection) cancellations.add("Jupiter provides strong protection")
-                if (venusProtection) cancellations.add("Venus aspect mitigates effects")
+                if (jupiterProtection) cancellations.add("Jupiter is placed where it shields the Moon, and classically that is enough on its own.")
+                if (venusProtection) cancellations.add("Venus aspects the Moon, which softens most of this.")
 
                 val isCancelled = cancellations.size >= 1
                 if (!isCancelled) {
@@ -227,17 +259,21 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.NEGATIVE_YOGA,
                         planets = listOf(Planet.MOON),
                         houses = listOf(moonPos.house),
-                        description = "Weak Moon (${String.format("%.0f", moonStrength * 100)}% illuminated) afflicted by malefics in house ${moonPos.house}",
-                        effects = "Childhood health concerns, need for extra care in early years, mother's health may need attention, emotional sensitivity requires nurturing",
+                        description = "A weak, afflicted Moon at birth: your early years needed more care " +
+                            "than they were easy to get.",
+                        effects = "Classically this is a warning about childhood health, and in a " +
+                            "modern life it usually reads backwards — as a childhood that left " +
+                            "you thinner-skinned than your peers, and a mother whose own health " +
+                            "or availability was part of it. The sensitivity does not go away; it " +
+                            "becomes the thing you are good at once you stop apologising for it.",
                         strength = YogaHelpers.strengthFromPercentage(strength),
                         strengthPercentage = strength,
                         isAuspicious = false,
-                        activationPeriod = "First 8 years of life and Moon periods",
-                        cancellationFactors = listOf(
-                            "Modern healthcare greatly reduces classical risks",
-                            "Jupiter in Kendra from Moon or Lagna cancels",
-                            "Benefic aspect on Moon cancels",
-                            "Moon Shanti puja recommended"
+                        activationPeriod = "The first eight years, and Moon periods after that, are when this " +
+                            "matters most.",
+                        cancellationFactors = cancellations + listOf(
+                            "Modern medicine has removed most of what the classical texts were warning about.",
+                            "A benefic aspect on the Moon cancels this outright."
                         )
                     ))
                 }
@@ -256,13 +292,22 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(lord1!!),
                 houses = listOf(8),
-                description = "Debilitated Lagna lord in 8th house",
-                effects = "Need for attention to health and vitality, transformative life experiences, may face chronic health issues if neglected",
+                description = "Your ascendant lord is weak and in the eighth house: your own body is one of " +
+                    "your life's subjects.",
+                effects = "You are rebuilt by things that happen to you rather than by things you plan, " +
+                    "and the body keeps score — anything neglected here becomes chronic rather " +
+                    "than acute. Handled with ordinary attention, it produces unusual depth and a " +
+                    "high tolerance for crisis. Ignored, it produces a long list of small " +
+                    "complaints that never resolve.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = false,
-                activationPeriod = "Lagna lord Dasha periods",
-                cancellationFactors = listOf("Neecha Bhanga if present cancels", "Jupiter aspect helps significantly", "Regular health checkups recommended")
+                activationPeriod = YogaVoice.window(lord1, "the health and the rebuilding both come due"),
+                cancellationFactors = listOf(
+                    "If Neecha Bhanga applies, this cancels completely — check the sign lord before accepting it.",
+                    "Jupiter's aspect takes a great deal of it off.",
+                    "Regular checkups are the whole remedy: this placement punishes what goes unlooked-at."
+                )
             ))
         }
 
@@ -286,13 +331,21 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(lord6!!),
                 houses = listOf(1),
-                description = "6th lord ${lord6.displayName} in Lagna",
-                effects = "Health consciousness needed, may attract minor ailments, enemies may cause problems, benefits from healthcare profession",
+                description = "Your sixth lord sits in the house of the self, so your problems are personal " +
+                    "rather than external.",
+                effects = "Illness, opposition and debt all arrive close to home here, and you are the " +
+                    "one who deals with them. The same placement makes you genuinely good at that " +
+                    "work — medicine, service, anything where somebody else's crisis is the job. " +
+                    "Watch the habit of finding an enemy in order to have something to beat.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = false,
-                activationPeriod = "6th lord Dasha periods",
-                cancellationFactors = listOf("Good for medical/healing professions", "Regular health routine essential", "If benefic, may overcome enemies")
+                activationPeriod = YogaVoice.window(lord6, "the fights and the health both need attention"),
+                cancellationFactors = listOf(
+                    "In healing and service work this stops being a problem and becomes the qualification.",
+                    "A fixed health routine is worth more here than any single remedy.",
+                    "If ${lord6.displayName} is a natural benefic, you tend to win these fights rather than merely survive them."
+                )
             ))
         }
 
@@ -308,13 +361,22 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(Planet.SATURN, Planet.MARS),
                 houses = listOf(6),
-                description = "Saturn and Mars both in 6th house",
-                effects = "Potential for accidents, surgeries, or chronic conditions, need to manage anger and stress, victory over enemies after struggle",
+                description = "Saturn and Mars together in the house of conflict: you get through things " +
+                    "the hard way.",
+                effects = "This is the classical accident-and-surgery placement, and it is also the " +
+                    "reason you can work in situations other people leave. Anger runs close to " +
+                    "the surface and comes out as injury or stress more often than as argument. " +
+                    "You do win against opposition — after a fight, not instead of one.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = false,
-                activationPeriod = "Saturn-Mars and Mars-Saturn periods",
-                cancellationFactors = listOf("Good for surgeons, military, police", "Exercise and physical discipline help", "Avoid reckless behavior")
+                activationPeriod = "The stretches where Saturn and Mars run together, in either order, are when " +
+                    "the heat and the risk both rise.",
+                cancellationFactors = listOf(
+                    "Surgery, the forces and any high-stakes physical trade turn this into an asset.",
+                    "Hard exercise on a schedule spends the aggression before it picks a target.",
+                    "Most of the risk here is behavioural — slow down and it mostly stops happening."
+                )
             ))
         }
 
@@ -333,13 +395,22 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.NEGATIVE_YOGA,
                     planets = listOf(Planet.KETU),
                     houses = listOf(6),
-                    description = "Afflicted Ketu in 6th house",
-                    effects = "Difficult-to-diagnose ailments, psychosomatic issues, need for holistic healing approach, may benefit from alternative medicine",
+                    description = "An afflicted Ketu in the house of illness: what troubles you is hard to " +
+                        "name.",
+                    effects = "Symptoms here tend to be real and undiagnosable — the tests come back " +
+                        "clean and you do not feel well. Mind and body are hard to separate in " +
+                        "this placement, which is why the answers that work are usually the " +
+                        "whole-person ones. It also makes you unusually sensitive to what is " +
+                        "actually wrong with other people.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = false,
-                    activationPeriod = "Ketu Dasha periods",
-                    cancellationFactors = listOf("Alternative and Ayurvedic medicine may help", "Spiritual practices reduce severity", "Jupiter aspect protects")
+                    activationPeriod = YogaVoice.window(Planet.KETU, "the vague, hard-to-pin complaints surface"),
+                    cancellationFactors = listOf(
+                        "Ayurveda and other whole-system approaches do better with this than tests do.",
+                        "A regular practice — breath, meditation, anything daily — measurably reduces it.",
+                        "Jupiter's aspect protects here."
+                    )
                 ))
             }
         }
@@ -356,13 +427,22 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.NEGATIVE_YOGA,
                     planets = listOf(Planet.SUN, Planet.RAHU),
                     houses = listOf(6),
-                    description = "Sun-Rahu conjunction in 6th house",
-                    effects = "Eye care important, heart health requires attention, father's health may be concern, government/authority problems possible",
+                    description = "Sun and Rahu together in the house of illness: eyes, heart and authority " +
+                        "all want watching.",
+                    effects = "The classical warning is the eyes and the heart, and it is worth taking " +
+                        "literally — book the checks. Alongside that, this placement puts you at " +
+                        "odds with authority, officialdom and often your father, in a way that " +
+                        "feels like principle and usually costs more than it gains. Your standing " +
+                        "improves the moment you stop needing to be right in public.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = false,
-                    activationPeriod = "Sun-Rahu periods",
-                    cancellationFactors = listOf("Regular eye checkups recommended", "Heart-healthy lifestyle important", "Surya Namaskar helps")
+                    activationPeriod = "The stretches where Sun and Rahu run together are when both the health " +
+                        "and the friction with authority peak.",
+                    cancellationFactors = listOf(
+                        "Eye checks and cardiac screening are the remedy here, not a substitute for it.",
+                        "Sunlight, early hours and cardiovascular exercise all directly address this."
+                    )
                 ))
             }
         }
@@ -388,13 +468,24 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(Planet.RAHU, Planet.MARS, Planet.SATURN),
                 houses = listOf(1, 4, 7),
-                description = "Rahu in Lagna, Mars in 7th, Saturn in 4th",
-                effects = "Restriction of freedom possible, may indicate hospitalization, legal troubles, or feeling trapped in situations; requires ethical conduct",
+                description = "Rahu, Mars and Saturn hold three of the four corners: your freedom of " +
+                    "movement is the theme.",
+                effects = "This is the classical confinement combination, and in ordinary lives it " +
+                    "arrives as the milder versions — a long hospital stay, a legal matter that " +
+                    "takes years, a job or marriage you cannot leave when you want to. It rewards " +
+                    "clean conduct more than most placements, because what it punishes is the " +
+                    "shortcut. Where it appears literally, it is almost always through something " +
+                    "that was avoidable.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = false,
-                activationPeriod = "Rahu-Mars-Saturn combined periods",
-                cancellationFactors = listOf("Jupiter aspect on Lagna cancels", "Ethical living prevents manifestation", "May manifest as feeling restricted rather than actual imprisonment")
+                activationPeriod = "The stretches where Rahu, Mars and Saturn run into each other are when this " +
+                    "is live.",
+                cancellationFactors = listOf(
+                    "Jupiter's aspect on the ascendant cancels this.",
+                    "For most people it shows up as feeling trapped rather than as anything literal.",
+                    "Nothing here operates without your consent — the shortcut is the mechanism."
+                )
             ))
         }
 
@@ -414,13 +505,22 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.NEGATIVE_YOGA,
                     planets = listOf(lord12!!) + maleficsWithLord12.map { it.planet },
                     houses = listOf(1),
-                    description = "12th lord in Lagna with malefics",
-                    effects = "Possible confinement, hospitalization, or foreign residence, expenses through self, may feel isolated or restricted",
+                    description = "Your twelfth lord sits in the house of the self with malefics: you spend " +
+                        "yourself.",
+                    effects = "Expenses, isolation and distance all run through you personally rather " +
+                        "than happening to you — you are the one who pays, leaves or withdraws. " +
+                        "It can read as a hospital, a foreign country or a room with the door " +
+                        "shut, and which of those depends largely on what you choose. Turned " +
+                        "outward as service it stops feeling like confinement.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = false,
-                    activationPeriod = "12th lord periods",
-                    cancellationFactors = listOf("May manifest as spiritual retreat", "Hospital work/service is positive outlet", "Jupiter aspect protects")
+                    activationPeriod = "Your twelfth lord's periods are when the pull to withdraw is strongest.",
+                    cancellationFactors = listOf(
+                        "Chosen deliberately, this is a retreat rather than a confinement — the difference is whether you picked it.",
+                        "Work in hospitals, shelters or anywhere people are at their worst converts this entirely.",
+                        "Jupiter's aspect protects here."
+                    )
                 ))
             }
         }
@@ -450,13 +550,22 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.NEGATIVE_YOGA,
                         planets = listOf(Planet.MOON),
                         houses = listOf(moonPos.house),
-                        description = "Weak Moon in dusthana (house ${moonPos.house}) aspected by malefics",
-                        effects = "Mental stress, emotional challenges, mother's health concerns, need for psychological well-being attention",
+                        description = "A weak Moon in a difficult house under malefic aspect: your inner " +
+                            "weather is genuinely harder work.",
+                        effects = "Low periods go lower and stay longer than other people's, and the " +
+                            "reason is structural rather than a failure of attitude — there is " +
+                            "less emotional reserve in the account. Your mother's health or state " +
+                            "is often part of the pattern. What helps is what looks unremarkable: " +
+                            "sleep, routine, and someone you can say the true thing to.",
                         strength = YogaHelpers.strengthFromPercentage(strength),
                         strengthPercentage = strength,
                         isAuspicious = false,
-                        activationPeriod = "Moon Dasha periods",
-                        cancellationFactors = listOf("Jupiter aspect greatly helps", "Chandra Shanti recommended", "Meditation and counseling beneficial")
+                        activationPeriod = YogaVoice.window(Planet.MOON, "the inner weather is heaviest and most worth treating seriously"),
+                        cancellationFactors = listOf(
+                            "Jupiter's aspect on the Moon changes this considerably.",
+                            "This is one of the placements where therapy does more than remedies do.",
+                            "A daily practice you keep up whether or not you feel like it is the load-bearing part."
+                        )
                     ))
                 }
             }
@@ -476,13 +585,22 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(Planet.SUN, Planet.SATURN),
                 houses = listOf(sunPos.house),
-                description = "Sun conjunct Saturn within 10°",
-                effects = "Father-son tensions, may experience delays or obstacles from authority figures, ancestral karma to be resolved, ego-discipline conflicts",
+                description = "Sun and Saturn sit close together: you were measured against your father " +
+                    "before you could compete.",
+                effects = "Authority is complicated for you — you want the approval of the people you " +
+                    "least want to obey, and that tension shows up with your father first and " +
+                    "with every boss after him. Recognition is late here, and when it comes it is " +
+                    "durable. What resolves it is not winning the argument but outlasting the " +
+                    "need to have it.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = false,
-                activationPeriod = "Sun-Saturn periods",
-                cancellationFactors = listOf("Pitru Tarpan (ancestor rituals) recommended", "Respect for father/elders helps", "Career delays but eventual success")
+                activationPeriod = "The stretches where Sun and Saturn run together are when the argument with " +
+                    "authority is loudest.",
+                cancellationFactors = listOf(
+                    "Pitru tarpan is the classical handling, and doing something for your elders in practice works the same way.",
+                    "The delay here is real and so is the eventual standing — it is late, not denied."
+                )
             ))
         }
 
@@ -495,13 +613,23 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(Planet.MOON, Planet.SATURN),
                 houses = listOf(moonPos.house),
-                description = "Moon conjunct Saturn within 10°",
-                effects = "Emotional restriction, mother may be strict or have health issues, depression tendencies, delayed emotional maturity",
+                description = "Moon and Saturn sit close together: you learned early to keep feelings to " +
+                    "yourself.",
+                effects = "Your instincts got disciplined before they got expressed, so you are steady " +
+                    "in a crisis and hard to reach on an ordinary day. Your mother was either " +
+                    "strict, unwell, or unavailable in a way that shaped how much you ask for. " +
+                    "Low moods run long here. The emotional maturity this builds is genuine — it " +
+                    "just arrives about fifteen years after you needed it.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = false,
-                activationPeriod = "Moon-Saturn periods",
-                cancellationFactors = listOf("Care for mother and elderly", "Express emotions constructively", "Therapy/counseling beneficial")
+                activationPeriod = "The stretches where Moon and Saturn run together are when the old " +
+                    "restriction resurfaces.",
+                cancellationFactors = listOf(
+                    "Practical care for your mother or an elder shifts this more than ritual does.",
+                    "The emotional maturity here arrives late and then holds — most people never catch up to it.",
+                    "Counselling works unusually well on this placement."
+                )
             ))
         }
 
@@ -518,13 +646,21 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(Planet.MARS),
                 houses = listOf(marsPos.house),
-                description = "Debilitated Mars in dusthana house ${marsPos.house}",
-                effects = "Difficulties with siblings, lack of courage in difficult times, may lack proper initiative, brothers may face troubles",
+                description = "A weak Mars in a difficult house: your nerve arrives after the moment has " +
+                    "passed.",
+                effects = "You hesitate where you meant to act, then push too hard to make up for it — " +
+                    "and both halves cost you. Brothers and close peers are where it shows, " +
+                    "either as their troubles or as distance from them. Courage here is built " +
+                    "rather than felt: a physical discipline does more for it than any amount of " +
+                    "deciding to be braver.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = false,
-                activationPeriod = "Mars Dasha periods",
-                cancellationFactors = listOf("Hanuman worship helps", "Physical exercise builds courage", "Support siblings proactively")
+                activationPeriod = YogaVoice.window(Planet.MARS, "the nerve is most needed and least available"),
+                cancellationFactors = listOf(
+                    "Hanuman worship is the classical remedy and hard training is the same thing by another route.",
+                    "Backing your siblings before they ask reverses much of this."
+                )
             ))
         }
 
@@ -563,13 +699,13 @@ class ArishtaYogaEvaluator : YogaEvaluator {
 
                 // Get planet-specific effects
                 val effects = when (planet) {
-                    Planet.MOON -> "Emotional distress, mother's health, mental peace disturbed, lack of public support"
-                    Planet.MARS -> "Reduced courage, sibling issues, property problems, rash actions"
-                    Planet.MERCURY -> "Communication difficulties, education issues, nervous system, business problems"
-                    Planet.JUPITER -> "Reduced wisdom, spiritual obstacles, problems with gurus/teachers, children concerns"
-                    Planet.VENUS -> "Relationship troubles, reduced luxuries, vehicle problems, artistic blocks"
-                    Planet.SATURN -> "Career obstacles, chronic health issues, servant problems, delays"
-                    else -> "Planet's significations weakened"
+                    Planet.MOON -> "Your instincts get overruled by what you think you should feel, so peace of mind is harder to hold and public warmth is harder to project. Your mother's health is often part of the same story."
+                    Planet.MARS -> "The nerve is there and the timing is off: you act late, then overcorrect. Property matters and brothers are where it shows first."
+                    Planet.MERCURY -> "You are clearer in your head than you are out loud, so you get read as less capable than you are. Study, paperwork and negotiation all take longer than they should."
+                    Planet.JUPITER -> "Your judgement is sound and quiet — you do not trust it enough to act on it. Teachers disappoint, and belief has to be rebuilt from your own experience rather than inherited."
+                    Planet.VENUS -> "Wanting things is complicated for you: you either overlook what you actually like or choose it too late. Relationships and creative work both need more deliberate attention than they do for most people."
+                    Planet.SATURN -> "Structure works against you rather than for you, so career steps arrive behind schedule and the body registers the waiting. Persistence is not optional here, it is the whole mechanism."
+                    else -> "Whatever this planet governs in your chart runs at a discount."
                 }
 
                 val baseStrength = if (isDeepCombustion) 65.0 else 50.0
@@ -577,14 +713,14 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                 // Check for mitigating factors
                 val cancellations = mutableListOf<String>()
                 if (planetPos.isRetrograde) {
-                    cancellations.add("Retrograde motion reduces combustion effect")
+                    cancellations.add("${planet.displayName} is retrograde, which holds back some of what the Sun would otherwise burn off.")
                 }
                 if (YogaHelpers.isExalted(planetPos)) {
-                    cancellations.add("Exaltation provides some protection")
+                    cancellations.add("${planet.displayName} is exalted, so it keeps more of itself than the closeness suggests.")
                 }
                 val jupiterPos = chart.planetPositions.find { it.planet == Planet.JUPITER }
                 if (jupiterPos != null && YogaHelpers.isAspecting(jupiterPos, planetPos)) {
-                    cancellations.add("Jupiter aspect mitigates")
+                    cancellations.add("Jupiter aspects it, which recovers part of the loss.")
                 }
 
                 yogas.add(Yoga(
@@ -593,13 +729,14 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.NEGATIVE_YOGA,
                     planets = listOf(planet, Planet.SUN),
                     houses = listOf(sunPos.house),
-                    description = "${planet.displayName} combust at ${String.format("%.1f", normalizedDistance)}° from Sun - $severity",
+                    description = "${planet.displayName} is swallowed by the Sun's glare, so what it " +
+                        "governs gets overshadowed by who you are trying to be.",
                     effects = effects,
                     strength = YogaHelpers.strengthFromPercentage(baseStrength),
                     strengthPercentage = baseStrength,
                     isAuspicious = false,
-                    activationPeriod = "${planet.displayName}-Sun or Sun-${planet.displayName} periods",
-                    cancellationFactors = cancellations.ifEmpty { listOf("Planet's significations weakened during its periods") }
+                    activationPeriod = YogaVoice.window(planet, Planet.SUN, "the overshadowing is most obvious"),
+                    cancellationFactors = cancellations.ifEmpty { listOf("Nothing offsets this, so expect ${planet.displayName} to under-deliver during its own periods.") }
                 ))
             }
         }
@@ -626,13 +763,22 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = maleficsIn8th.map { it.planet },
                 houses = listOf(8),
-                description = "${maleficsIn8th.size} malefics in 8th house: ${maleficsIn8th.joinToString { it.planet.displayName }}",
-                effects = "Sudden events, transformative experiences, inheritance issues, need for insurance planning, may face surgeries or accidents",
+                description = "${maleficsIn8th.size} malefics sit in your eighth house, so change arrives " +
+                    "without notice.",
+                effects = "Things end abruptly here rather than winding down — jobs, relationships, " +
+                    "health, money that was supposed to be inherited. The same house gives you an " +
+                    "unusual capacity to work in the aftermath, which is why research, crisis " +
+                    "work and anything hidden suit you. Practically: carry the insurance, and " +
+                    "keep the paperwork clean before you need it.",
                 strength = YogaHelpers.strengthFromPercentage(strength.coerceIn(10.0, 100.0)),
                 strengthPercentage = strength.coerceIn(10.0, 100.0),
                 isAuspicious = false,
-                activationPeriod = "Periods of malefics in 8th house",
-                cancellationFactors = listOf("Life insurance recommended", "Transformative spiritual practices help", "May give research/occult abilities")
+                activationPeriod = "The periods of the malefics in your eighth house are when the sudden turns " +
+                    "cluster.",
+                cancellationFactors = listOf(
+                    "Insurance and clean paperwork answer most of the material side of this.",
+                    "The same placement is where research and occult ability come from — it is not only a cost."
+                )
             ))
         }
 
@@ -642,20 +788,20 @@ class ArishtaYogaEvaluator : YogaEvaluator {
 
         if (lord1Pos != null && lord1Pos.house in listOf(6, 8, 12)) {
             val effectsByHouse = when (lord1Pos.house) {
-                6 -> "Health consciousness needed, may attract enemies, good for service industries"
-                8 -> "Transformative life experiences, insurance/occult interests, longevity questions"
-                12 -> "Expenses, foreign residence, spiritual inclinations, isolation periods"
+                6 -> "You spend a lot of yourself on problems — your health, your opposition, other people's emergencies — and you are unusually good at all three."
+                8 -> "Your life gets rebuilt more than once, and each time it is from the foundations rather than the surface. Research, crisis work and anything hidden suit you."
+                12 -> "Much of your life happens away from where you started — abroad, alone, or inward. Money leaves easily and solitude does not frighten you."
                 else -> ""
             }
 
             // Check if cancelled
             val cancellations = mutableListOf<String>()
             if (YogaHelpers.isExalted(lord1Pos) || YogaHelpers.isInOwnSign(lord1Pos)) {
-                cancellations.add("Strong dignity reduces negative effects")
+                cancellations.add("${lord1!!.displayName} is strong where it sits, so this reads as a demanding life rather than a damaged one.")
             }
             val jupiterPos = chart.planetPositions.find { it.planet == Planet.JUPITER }
             if (jupiterPos != null && YogaHelpers.isAspecting(jupiterPos, lord1Pos)) {
-                cancellations.add("Jupiter aspect provides protection")
+                cancellations.add("Jupiter watches your ascendant lord, and that is the single biggest relief here.")
             }
 
             val isMitigated = cancellations.isNotEmpty()
@@ -667,13 +813,14 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(lord1!!),
                 houses = listOf(lord1Pos.house),
-                description = "Lagna lord ${lord1.displayName} in house ${lord1Pos.house}",
+                description = "Your ascendant lord sits in one of the demanding houses, so your life asks " +
+                    "more of you than most.",
                 effects = effectsByHouse,
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = false,
-                activationPeriod = "Lagna lord Dasha periods",
-                cancellationFactors = cancellations.ifEmpty { listOf("Focus on positive outlets for the house significations") }
+                activationPeriod = YogaVoice.window(lord1, "the demand and the depth both intensify"),
+                cancellationFactors = cancellations.ifEmpty { listOf("Nothing offsets this directly — the way through is to use the house rather than resist it.") }
             ))
         }
 
@@ -692,13 +839,21 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = planetsInDusthanas.map { it.planet },
                 houses = dusthanaHouses,
-                description = "Empty Kendras while ${planetsInDusthanas.size} planets in dusthanas",
-                effects = "Lack of strong foundation, life feels challenging, need to work harder for stability, may feel unsupported",
+                description = "Your four corner houses are empty while ${planetsInDusthanas.size} planets " +
+                    "sit in the difficult ones.",
+                effects = "Nothing was handed to you structurally — the parts of the chart that usually " +
+                    "provide a floor are unoccupied, so stability is something you build rather " +
+                    "than stand on. Early life feels unsupported for exactly this reason. What it " +
+                    "produces, given time, is someone whose foundations are entirely their own " +
+                    "work.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = false,
-                activationPeriod = "Throughout life, especially early years",
-                cancellationFactors = listOf("Build strong support systems", "Kendra lords if well-placed still help", "Service and helping others creates good karma")
+                activationPeriod = YogaVoice.alwaysOn("this is the shape of the chart rather than a phase, and the early decades feel it most"),
+                cancellationFactors = listOf(
+                    "Well-placed corner lords still hold the structure up from a distance — check them before reading this as bleak.",
+                    "Support here has to be built deliberately: this is the chart where chosen family does the work."
+                )
             ))
         }
 
@@ -718,9 +873,9 @@ class ArishtaYogaEvaluator : YogaEvaluator {
         // 7th lord in 6th, 8th, or 12th
         if (lord7Pos != null && lord7Pos.house in listOf(6, 8, 12)) {
             val houseEffects = when (lord7Pos.house) {
-                6 -> "conflicts in marriage, spouse health issues"
-                8 -> "transformative marriage events, inheritance through spouse"
-                12 -> "expenses through spouse, foreign spouse possible"
+                6 -> "arguments become the medium of the relationship, and your partner's health takes up room in it"
+                8 -> "the marriage changes you rather than accompanies you, and money arrives through your partner's side"
+                12 -> "the relationship costs money, and it is often with someone from far away"
                 else -> ""
             }
 
@@ -731,13 +886,20 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(lord7!!),
                 houses = listOf(lord7Pos.house),
-                description = "7th lord in house ${lord7Pos.house}",
-                effects = "Marriage requires effort, $houseEffects, delay or difficulties in finding suitable partner",
+                description = "Your seventh lord is awkwardly placed, so partnership takes deliberate work.",
+                effects = "Marriage does not run itself here — $houseEffects. Finding the right person " +
+                    "takes longer than you want it to, and the ones who arrive early are usually " +
+                    "the wrong fit rather than the right one badly timed. What works is choosing " +
+                    "late and choosing on evidence.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = false,
-                activationPeriod = "7th lord Dasha periods, especially for marriage timing",
-                cancellationFactors = listOf("Venus strong helps", "Jupiter aspect on 7th protects", "Marriage after 28 often better")
+                activationPeriod = "Your seventh lord's periods are the marriage windows, for better and worse.",
+                cancellationFactors = listOf(
+                    "A strong Venus offsets much of this.",
+                    "Jupiter's aspect on the seventh house protects the marriage itself.",
+                    "Marrying after twenty-eight materially changes the outcome here."
+                )
             ))
         }
 
@@ -755,13 +917,21 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.NEGATIVE_YOGA,
                     planets = listOf(Planet.VENUS, Planet.SATURN),
                     houses = listOf(venusPos.house),
-                    description = "Venus conjunct Saturn",
-                    effects = "Delayed marriage, age gap in relationships, difficulties in expressing love, spouse may be older or serious, loyal but reserved partner",
+                    description = "Venus sits with Saturn, so love arrives late and then stays.",
+                    effects = "Affection is hard for you to show and harder to ask for, which reads as " +
+                        "coolness to people who do not know you. Partners tend to be older, more " +
+                        "serious, or simply more durable than the ones your friends chose. The " +
+                        "compensation is real: what you commit to here does not come apart.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = false,
-                    activationPeriod = "Venus-Saturn periods",
-                    cancellationFactors = listOf("Patient approach to relationships", "Mature partner often better match", "Jupiter aspect helps")
+                    activationPeriod = "The stretches where Venus and Saturn run together are when the " +
+                        "relationship questions come due.",
+                    cancellationFactors = listOf(
+                        "Nothing about this responds to hurrying — the delay is the mechanism, not the fault.",
+                        "A more mature partner is not a compromise here, it is the design.",
+                        "Jupiter's aspect warms it considerably."
+                    )
                 ))
             }
 
@@ -774,13 +944,21 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.NEGATIVE_YOGA,
                     planets = listOf(Planet.VENUS, Planet.MARS),
                     houses = listOf(venusPos.house),
-                    description = "Venus conjunct Mars",
-                    effects = "Passionate but volatile relationships, arguments with spouse, excessive desires, need to balance passion with patience",
+                    description = "Venus sits with Mars: you want things intensely and you say so.",
+                    effects = "Relationships here run hot in both directions — the attraction is " +
+                        "immediate and so is the argument, usually about the same intensity that " +
+                        "drew you in. Appetite in general is strong and not self-limiting. " +
+                        "Pointed at work rather than at people, this is one of the better " +
+                        "combinations for performance and art.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = false,
-                    activationPeriod = "Venus-Mars periods",
-                    cancellationFactors = listOf("Can give success in arts and entertainment", "Channel passion constructively", "If in good houses, passion is productive")
+                    activationPeriod = "The stretches where Venus and Mars run together are when both the " +
+                        "appetite and the friction peak.",
+                    cancellationFactors = listOf(
+                        "In creative and performing work this stops being a problem entirely.",
+                        "In good houses the same heat reads as productivity rather than volatility."
+                    )
                 ))
             }
 
@@ -798,13 +976,22 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.NEGATIVE_YOGA,
                         planets = listOf(Planet.VENUS, Planet.SUN),
                         houses = listOf(sunPos.house),
-                        description = "Venus combust within ${String.format("%.1f", normalizedDistance)}° of Sun",
-                        effects = "Difficulty seeing partners clearly, ego in relationships, attraction to unavailable partners, need for realistic expectations",
+                        description = "Venus is lost in the Sun's glare, so you see partners as you need " +
+                            "them to be.",
+                        effects = "The pattern here is misreading people early and finding out late — " +
+                            "you are drawn to what is unavailable, and your own ego gets tangled " +
+                            "in the attraction. It is correctable, but not by trying harder to " +
+                            "trust your instincts, which is the part that is compromised. Time " +
+                            "and outside opinion are the fix.",
                         strength = YogaHelpers.strengthFromPercentage(strength),
                         strengthPercentage = strength,
                         isAuspicious = false,
-                        activationPeriod = "Venus-Sun periods for marriage matters",
-                        cancellationFactors = listOf("Take time before committing", "Seek counsel from elders", "Venus Shanti helps")
+                        activationPeriod = "Venus and Sun periods are when relationship decisions most need a " +
+                            "second opinion.",
+                        cancellationFactors = listOf(
+                            "Waiting a year before committing removes most of this.",
+                            "Someone older whose judgement you trust is worth more here than your own read."
+                        )
                     ))
                 }
             }
@@ -824,13 +1011,21 @@ class ArishtaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOfNotNull(lord5, Planet.JUPITER),
                 houses = listOf(lord5Pos.house),
-                description = "5th lord in dusthana and Jupiter afflicted",
-                effects = "Delays or difficulties regarding children, may need medical assistance, children may live far away, adoption possible",
+                description = "Your fifth lord is badly placed and Jupiter is under pressure: children come " +
+                    "with difficulty.",
+                effects = "Delay is the usual form — the timing does not cooperate, or medical help is " +
+                    "needed, or the children end up living far from you. Adoption appears in this " +
+                    "pattern often enough to be worth naming. None of it is a verdict: it is a " +
+                    "placement that asks for medicine and patience rather than acceptance.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = false,
-                activationPeriod = "5th lord and Jupiter periods",
-                cancellationFactors = listOf("Santana Gopala mantra helps", "Medical advances overcome many issues", "Jupiter aspect on 5th protects")
+                activationPeriod = "The periods of your fifth lord and of Jupiter are when this matters most.",
+                cancellationFactors = listOf(
+                    "Modern fertility medicine has overtaken most of what this classically predicted.",
+                    "Jupiter's aspect on the fifth house protects it.",
+                    "Santana Gopala mantra is the traditional handling."
+                )
             ))
         }
 

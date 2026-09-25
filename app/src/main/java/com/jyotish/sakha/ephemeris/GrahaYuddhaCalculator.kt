@@ -255,24 +255,25 @@ object GrahaYuddhaCalculator {
         house: Int
     ): WinnerEffects {
         val strengthGain = when (winner) {
-            Planet.MARS -> "Mars gains aggressive dominance, increased courage and initiative"
-            Planet.MERCURY -> "Mercury gains intellectual supremacy, sharper communication"
-            Planet.JUPITER -> "Jupiter gains wisdom advantage, expanded influence"
-            Planet.VENUS -> "Venus gains charm and attractiveness, enhanced relationships"
-            Planet.SATURN -> "Saturn gains persistent power, stronger discipline"
-            else -> "Enhanced significations"
+            Planet.MARS -> "Mars takes the ground: more nerve, more force, and less hesitation than you would otherwise have"
+            Planet.MERCURY -> "Mercury takes the ground: you think and speak faster than the people around you"
+            Planet.JUPITER -> "Jupiter takes the ground: your judgement carries further and people defer to it"
+            Planet.VENUS -> "Venus takes the ground: charm works, and relationships open doors"
+            Planet.SATURN -> "Saturn takes the ground: you simply outlast whatever is in the way"
+            else -> "This planet takes the ground and works at full strength"
         }
 
-        val absorbedQualities = "Absorbs some qualities of ${loser.displayName}, but with a competitive edge"
+        val absorbedQualities = "It also picks up something of ${loser.displayName} along the way, but wears it competitively."
 
-        val houseGain = "Strengthened influence over ${getHouseSignifications(house)}"
+        val houseGain = "It runs ${getHouseSignifications(house).lowercase()} in your chart, and runs them strongly."
 
         return WinnerEffects(
             strengthGain = strengthGain,
             absorbedQualities = absorbedQualities,
             houseInfluence = houseGain,
-            overallBenefit = "The victory brings extra power but also responsibility. " +
-                    "${winner.displayName}'s significations are amplified, though with a combative undertone."
+            overallBenefit = "Winning here gives you the extra power and the extra responsibility " +
+                    "together: everything ${winner.displayName} governs is amplified, with a combative " +
+                    "edge that other people notice before you do."
         )
     }
 
@@ -294,33 +295,33 @@ object GrahaYuddhaCalculator {
             else -> listOf("General significations")
         }
 
-        val houseImpact = "Weakened influence over ${getHouseSignifications(house)}, " +
-                "matters may face obstacles or delays"
+        val houseImpact = "Its hold on ${getHouseSignifications(house).lowercase()} is weak, so those " +
+                "matters meet obstacles or simply take longer than they should."
 
-        val manifestationIssues = "Results of ${loser.displayName} manifest with difficulty, " +
-                "distortion, or require extra effort. ${winner.displayName} overshadows its significations."
+        val manifestationIssues = "What ${loser.displayName} promises still arrives, but late, distorted, " +
+                "or only after more effort than it should have taken. ${winner.displayName} is standing in front of it."
 
         return LoserEffects(
             weaknessAreas = weaknessAreas,
             houseImpact = houseImpact,
             manifestationIssues = manifestationIssues,
-            overallDeficit = "${loser.displayName} is diminished in this chart. Its natural " +
-                    "significations face obstruction. Remedial measures are recommended."
+            overallDeficit = "${loser.displayName} is diminished in your chart, and what it governs is " +
+                    "obstructed rather than absent. This is the one place in the chart where a remedy is worth the effort."
         )
     }
 
     private fun generateHouseEffects(house: Int, winner: Planet, loser: Planet): String {
         val houseMeaning = getHouseSignifications(house)
-        return "House $house ($houseMeaning) becomes a battleground. ${winner.displayName} " +
-                "dominates this area while ${loser.displayName}'s contributions are suppressed. " +
-                "Expect competition and conflict in matters of this house."
+        return "House $house is contested ground for you — $houseMeaning. ${winner.displayName} " +
+                "runs it and ${loser.displayName} is shut out, so expect competition and conflict " +
+                "wherever those matters come up."
     }
 
     private fun generateSignEffects(sign: ZodiacSign, winner: Planet, loser: Planet): String {
         val signLord = sign.ruler
-        return "The war in ${sign.displayName} brings ${winner.displayName}'s victory to " +
-                "${signLord.displayName}'s domain. If ${signLord.displayName} is well-placed, " +
-                "it can mitigate some negative effects. If weak, the war's impact intensifies."
+        return "The fight happens on ${signLord.displayName}'s ground, in ${sign.displayName}. " +
+                "How much damage it does depends on ${signLord.displayName}: well placed, it softens " +
+                "the loss; weak, and the whole thing hits harder."
     }
 
     private fun generateWarInterpretation(
@@ -338,13 +339,12 @@ object GrahaYuddhaCalculator {
         }
 
         return buildString {
-            append("A $intensityWord Graha Yuddha occurs between ${winner.displayName} and ")
-            append("${loser.displayName} in ${sign.displayName} (House $house).\n\n")
-            append("${winner.displayName} emerges victorious, gaining strength and dominance. ")
-            append("${loser.displayName} is defeated, its significations weakened and obstructed.\n\n")
-            append("This planetary war affects matters of House $house (${getHouseSignifications(house)}). ")
-            append("During periods ruled by either planet, these themes become especially active. ")
-            append("The loser's dasha/antardasha periods may bring struggles in its natural significations.")
+            append("${winner.displayName} and ${loser.displayName} are close enough in ${sign.displayName} ")
+            append("to be fighting over the same degree, and the fight is $intensityWord.\n\n")
+            append("${winner.displayName} wins and takes the strength of both. ${loser.displayName} loses, ")
+            append("and what it governs comes out weakened and obstructed rather than missing.\n\n")
+            append("This plays out in ${getHouseSignifications(house).lowercase()}. Both planets make it louder ")
+            append("when their periods run, and the loser's periods are where you will feel the cost.")
         }
     }
 
@@ -593,21 +593,21 @@ object GrahaYuddhaCalculator {
         planetaryStates: Map<Planet, PlanetaryWarState>
     ): GrahaYuddhaInterpretation {
         val summary = if (activeWars.isEmpty()) {
-            "No Graha Yuddha (Planetary War) is present in this chart. All planets operate " +
-                    "without the combative influence of close conjunction. This is generally favorable " +
-                    "as each planet can express its significations without direct obstruction from another."
+            "No two planets in your chart are close enough to be fighting over the same degree. " +
+                    "Each of them gets to say its own thing, which is the easier arrangement: nothing here " +
+                    "is being obstructed by something standing too close to it."
         } else {
             buildString {
-                append("This chart contains ${activeWars.size} Graha Yuddha (Planetary War). ")
-                append("Planetary wars significantly affect the involved planets' ability to deliver results. ")
+                append("Your chart has ${activeWars.size} pair of planets sitting close enough to fight over one degree. ")
+                append("That materially changes what both of them can deliver. ")
 
                 val winners = activeWars.map { it.winner }.distinct()
                 val losers = activeWars.map { it.loser }.distinct()
 
                 append("\n\nVictorious planets: ${winners.joinToString { it.displayName }}. ")
                 append("These planets gain extra strength and dominance.\n\n")
-                append("Defeated planets: ${losers.joinToString { it.displayName }}. ")
-                append("These planets struggle to deliver their natural significations and require remedial attention.")
+                append("The ones that lose are ${losers.joinToString { it.displayName }}. ")
+                append("They still work, but against resistance, and they are where a remedy is actually worth doing.")
             }
         }
 
@@ -619,13 +619,13 @@ object GrahaYuddhaCalculator {
 
         val losingPlanets = activeWars.map { it.loser }.distinct()
         val recommendations = if (losingPlanets.isEmpty()) {
-            listOf("No specific war-related remedies needed",
-                "Continue with general planetary strengthening as appropriate")
+            listOf("Nothing here needs a war remedy.",
+                "Carry on with whatever general strengthening you were already doing.")
         } else {
             losingPlanets.flatMap { planet ->
                 listOf(
-                    "Strengthen ${planet.displayName} through its specific remedies",
-                    "Be cautious during ${planet.displayName}'s dasha/antardasha periods"
+                    "Strengthen ${planet.displayName} with its own remedies rather than a general one.",
+                    "Take more care while ${planet.displayName} is running its period."
                 )
             }
         }

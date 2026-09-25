@@ -111,12 +111,17 @@ class SpecialYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(lagnaLord, Planet.VENUS, Planet.JUPITER),
                 houses = listOf(lagnaLordPos.house, venusPos.house, jupiterPos.house),
-                description = "Lagna lord, Venus, Jupiter in mutual Kendras and 9th lord strong",
-                effects = "Wealthy, good health, happy family, religious, long life",
+                description = "Your ascendant lord, Venus and Jupiter all support each other with a strong " +
+                    "fortune lord.",
+                effects = "Three of the chart's most benevolent factors working together produces the " +
+                    "unglamorous good life: money that does not run out, health that holds, a " +
+                    "family that functions, and a genuine interest in what things mean. It is " +
+                    "comfortable rather than dramatic. What it will not do is push you — nothing " +
+                    "in this configuration creates hunger.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Venus, Jupiter, or Lagna lord periods",
+                activationPeriod = YogaVoice.window(listOf(Planet.VENUS, Planet.JUPITER, lagnaLord), "the whole configuration delivers"),
                 cancellationFactors = emptyList()
             )
         }
@@ -150,12 +155,16 @@ class SpecialYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(lord7, lord9, lord10),
                 houses = listOf(10),
-                description = "7th lord exalted in 10th, 9th and 10th lords connected",
-                effects = "Wealthy, lordly, religious, eloquent, favored by Goddess Lakshmi",
+                description = "Your seventh lord is exalted at the top of the chart with fortune and career " +
+                    "lords joined.",
+                effects = "Wealth and standing arrive here through other people and through doing the " +
+                    "right thing at the same time, which is rare — your partner or your public is " +
+                    "usually the vehicle. You speak well and are listened to. The dependency is " +
+                    "the exposure: this pattern needs the relationship or the audience to hold.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Dasha of 7th, 9th, or 10th lord",
+                activationPeriod = YogaVoice.window(listOf(lord7, lord9, lord10), "the standing and the wealth both arrive"),
                 cancellationFactors = emptyList()
             )
         }
@@ -189,12 +198,17 @@ class SpecialYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(lord2, lord9, lagnaLord),
                 houses = listOf(lord2Pos.house, lord9Pos.house),
-                description = "Exchange of 2nd and 9th lords, Lagna lord in Kendra/Trikona",
-                effects = "Learned, skilled, wealthy, successful, influential speaker",
+                description = "Your money and fortune lords have swapped places with a strong ascendant " +
+                    "lord — the sword.",
+                effects = "Learning turns into earning here without much friction: you know things, you " +
+                    "can say them, and people pay for both. Skill accumulates across fields " +
+                    "rather than deepening in one. The name means sword, and what it describes is " +
+                    "competence sharp enough to cut through — which is also its cost, since " +
+                    "sharpness is not the same as patience.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "2nd or 9th lord periods",
+                activationPeriod = YogaVoice.window(lord2, lord9, "the learning turns into earning"),
                 cancellationFactors = emptyList()
             )
         }
@@ -228,12 +242,17 @@ class SpecialYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.JUPITER, Planet.MERCURY, Planet.VENUS),
                 houses = listOf(jupiterPos.house),
-                description = "Jupiter in 2nd/5th in strength, influenced by Mercury and Venus",
-                effects = "Respected, healthy, wealthy, learned, skilled in arts",
+                description = "Jupiter is strong in a house of learning with Mercury and Venus involved — " +
+                    "the treasury of art.",
+                effects = "Judgement, precision and taste all reaching the same place gives real " +
+                    "cultivation: you are respected for what you know and how you present it, and " +
+                    "health and money tend to follow rather than compete. Skill in the arts is " +
+                    "literal here. What it lacks is urgency, because nothing in it is " +
+                    "uncomfortable.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Jupiter period",
+                activationPeriod = YogaVoice.window(Planet.JUPITER, "the learning and the standing both arrive"),
                 cancellationFactors = emptyList()
             )
         }
@@ -267,12 +286,17 @@ class SpecialYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(lagnaLord, dispositor1, dispositor2),
                 houses = listOf(disp1Pos.house, disp2Pos.house),
-                description = "Lagna lord's dispositor and its dispositor in Kendra/Trikona",
-                effects = "Success in middle and later life, steady rise to prominence, respected authority",
+                description = "The planet hosting your ascendant lord is well placed, and so is the one " +
+                    "hosting that.",
+                effects = "Strength that survives being traced back two steps is different from a " +
+                    "single good placement — it means the foundation is real rather than " +
+                    "borrowed, which is why this pattern pays in the second half of life rather " +
+                    "than the first. The rise is steady and the standing holds. Youth in this " +
+                    "chart feels slower than it should.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Dispositor planets periods",
+                activationPeriod = YogaVoice.window(listOf(dispositor1, dispositor2), "the foundation starts paying"),
                 cancellationFactors = emptyList()
             )
         }
@@ -308,12 +332,16 @@ class SpecialYogaEvaluator : YogaEvaluator {
             category = YogaCategory.SPECIAL_YOGA,
             planets = listOf(Planet.VENUS, Planet.SUN, Planet.MOON),
             houses = listOf(venusPos.house, sunPos.house, moonPos.house),
-            description = "Fixed sign Lagna with Venus in Kendra, Sun in 10th and Moon in Trikona",
-            effects = "Kingly status, famous, wealthy, enjoys life's pleasures, born in a good family",
+            description = "A fixed ascendant with Venus on a corner, the Sun at the top and the Moon in a " +
+                "fortune house.",
+            effects = "Four conditions lining up like this is rare, and what it gives is the whole " +
+                "package — position, money, and the ability to actually enjoy them, usually with " +
+                "a family behind you that helped. The classics call it kingly and do not qualify " +
+                "it. The blind spot is how much of it was circumstance rather than merit.",
             strength = YogaHelpers.strengthFromPercentage(strength),
             strengthPercentage = strength,
             isAuspicious = true,
-            activationPeriod = "Venus or Sun periods",
+            activationPeriod = YogaVoice.window(Planet.VENUS, Planet.SUN, "the recognition and the comfort both arrive"),
             cancellationFactors = emptyList()
         )
     }
@@ -348,13 +376,18 @@ class SpecialYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.JUPITER, Planet.VENUS, Planet.MERCURY),
                 houses = listOf(jupiterPos.house, venusPos.house, mercuryPos.house),
-                description = "Jupiter, Venus, Mercury in Kendra/Trikona/2nd houses",
-                effects = "Exceptional learning, artistic talents, eloquence, expertise in multiple fields, fame through knowledge",
+                description = "Jupiter, Venus and Mercury all hold strong houses — the configuration named " +
+                    "for the goddess of learning.",
+                effects = "This is the scholar's pattern: judgement, taste and calculation each in a " +
+                    "position to work, which produces expertise in several fields rather than one " +
+                    "and the eloquence to carry it. Fame here comes through knowing things. The " +
+                    "risk is breadth — three benefics pull in three directions, and nothing " +
+                    "forces a choice.",
                 strength = YogaHelpers.strengthFromPercentage(adjustedStrength.coerceIn(10.0, 100.0)),
                 strengthPercentage = adjustedStrength.coerceIn(10.0, 100.0),
                 isAuspicious = true,
-                activationPeriod = "Jupiter, Venus, or Mercury periods",
-                cancellationFactors = cancellationReasons.ifEmpty { listOf("None - yoga is unafflicted") }
+                activationPeriod = YogaVoice.window(listOf(Planet.JUPITER, Planet.VENUS, Planet.MERCURY), "the learning and the recognition arrive"),
+                cancellationFactors = cancellationReasons.ifEmpty { listOf("Nothing in the chart currently blunts this.") }
             )
         }
 
@@ -378,12 +411,17 @@ class SpecialYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = planetsIn10th.map { it.planet },
                 houses = listOf(10),
-                description = "${planetsIn10th.joinToString { it.planet.displayName }} in 10th house",
-                effects = "Pure reputation, success in career, respected profession, lasting fame",
+                description = "${planetsIn10th.joinToString { it.planet.displayName }} stands alone at the " +
+                    "top of your chart.",
+                effects = "A benefic in the career house with nothing to compromise it gives a " +
+                    "reputation that stays clean — you are known for the work rather than for how " +
+                    "you got it, and that outlasts the job. Amala means spotless and the reading " +
+                    "is literal. What it does not supply is speed; reputations built this way " +
+                    "take decades.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "${planetsIn10th.first().planet.displayName} periods",
+                activationPeriod = YogaVoice.window(planetsIn10th.first().planet, "the reputation does its work"),
                 cancellationFactors = emptyList()
             ))
         }
@@ -404,12 +442,17 @@ class SpecialYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = planetsIn10thFromMoon.map { it.planet },
                     houses = planetsIn10thFromMoon.map { it.house },
-                    description = "${planetsIn10thFromMoon.joinToString { it.planet.displayName }} in 10th from Moon",
-                    effects = "Mental satisfaction through career, public recognition, respected position",
+                    description = "${planetsIn10thFromMoon.joinToString { it.planet.displayName }} stands " +
+                        "at the top of your chart counted from the Moon.",
+                    effects = "Measured from the Moon, this is about whether the work satisfies you " +
+                        "rather than whether it succeeds — and here it does. Public recognition " +
+                        "follows, and the position feels like yours rather than assigned. It is a " +
+                        "quieter version of the same pattern, and the satisfaction is the part " +
+                        "worth noticing.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "${planetsIn10thFromMoon.first().planet.displayName} periods",
+                    activationPeriod = YogaVoice.window(planetsIn10thFromMoon.first().planet, "the work starts satisfying you as well as paying"),
                     cancellationFactors = emptyList()
                 ))
             }
@@ -441,12 +484,16 @@ class SpecialYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = beneficsInKendra.map { it.planet },
                 houses = beneficsInKendra.map { it.house },
-                description = "Benefics in Kendras without malefic interference",
-                effects = "Mountain-like stability, wealth, fame, charitable nature, leadership",
+                description = "Benefics hold the corners of your chart with nothing malefic interfering.",
+                effects = "The name means mountain, and the reading is about stability rather than " +
+                    "height: money, standing and health all resting on something that does not " +
+                    "move. You give away a good deal and it comes back. Leadership here is by " +
+                    "presence. The cost is practice at difficulty, which this configuration does " +
+                    "not provide.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Throughout life, especially benefic periods",
+                activationPeriod = YogaVoice.alwaysOn("the corners hold throughout, and benefic periods make it obvious"),
                 cancellationFactors = emptyList()
             )
         }
@@ -472,12 +519,16 @@ class SpecialYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(lord4, lord9),
                 houses = listOf(lord4Pos.house, lord9Pos.house),
-                description = "4th lord and 9th lord in mutual Kendra",
-                effects = "Bold and courageous, leadership abilities, success in competition, respected authority",
+                description = "Your home and fortune lords support each other from the chart's strong " +
+                    "houses.",
+                effects = "Nerve is the theme here — you go first, you hold your position under " +
+                    "pressure, and competition brings out the better version of you rather than " +
+                    "the worse. Authority follows. What it costs is a tendency to make a contest " +
+                    "out of something that was not one.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "$lord4-$lord9 periods",
+                activationPeriod = YogaVoice.window(lord4, lord9, "the nerve pays off"),
                 cancellationFactors = emptyList()
             )
         }
@@ -501,12 +552,16 @@ class SpecialYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(lagnaLord, Planet.JUPITER),
                 houses = listOf(lagnaLordPos.house),
-                description = "Lagna lord ${lagnaLord.displayName} exalted with Jupiter aspect",
-                effects = "Royal status, command over others, eloquent speaker, long-lasting fame, wisdom",
+                description = "Your ascendant lord is exalted with Jupiter watching it — the royal fan.",
+                effects = "An exalted chart ruler with Jupiter's blessing gives standing that is both " +
+                    "earned and protected: people follow you, you speak well enough to be quoted, " +
+                    "and the reputation lasts longer than the work that built it. The judgement " +
+                    "is genuinely good here. The trap is believing the deference is about you " +
+                    "rather than the position.",
                 strength = YogaHelpers.strengthFromPercentage(strength.coerceIn(10.0, 100.0)),
                 strengthPercentage = strength.coerceIn(10.0, 100.0),
                 isAuspicious = true,
-                activationPeriod = "${lagnaLord.displayName} and Jupiter periods",
+                activationPeriod = YogaVoice.window(lagnaLord, Planet.JUPITER, "the standing and the wisdom arrive together"),
                 cancellationFactors = emptyList()
             )
         }
@@ -537,15 +592,20 @@ class SpecialYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.SPECIAL_YOGA,
                         planets = positions.map { it.planet },
                         houses = listOf(house),
-                        description = "${positions.size} planets including Saturn in house $house",
-                        effects = "Strong inclination towards renunciation, spiritual pursuits, detachment from worldly matters",
+                        description = "${positions.size} planets including Saturn sit in one house: your " +
+                            "life has one demanding subject.",
+                        effects = "Saturn in a crowd concentrates and cools it — the focus is real and " +
+                            "so is the indifference to what other people are chasing. The " +
+                            "classical reading is renunciation, and the common modern form is " +
+                            "work or practice pursued past the point anyone else would. The risk " +
+                            "is austerity for its own sake.",
                         strength = YogaHelpers.strengthFromPercentage(strength),
                         strengthPercentage = strength,
                         isAuspicious = true,
-                        activationPeriod = "Saturn periods especially",
+                        activationPeriod = YogaVoice.window(Planet.SATURN, "the pull toward the austere version of this is strongest"),
                         cancellationFactors = listOf(
-                            "May manifest as philosophical mindset rather than literal renunciation",
-                            "Jupiter involvement adds spiritual wisdom"
+                            "For most people this arrives as a philosophical turn rather than literal renunciation.",
+                            "Jupiter involved adds judgement to the detachment, which is what makes it usable."
                         )
                     )
                 }
@@ -575,12 +635,17 @@ class SpecialYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = allBenefics.map { it.planet },
                 houses = listOf(1, 2, 12),
-                description = "Ascendant flanked by benefics in 2nd and 12th houses",
-                effects = "Protected personality, good health, fortunate life, surrounded by helpful people",
+                description = "Benefics stand on either side of your ascendant: you are defended from both " +
+                    "directions.",
+                effects = "Trouble tends to be intercepted before it reaches you here — health holds, " +
+                    "the people around you turn out to be useful, and the general shape of the " +
+                    "life is fortunate without anything dramatic explaining why. It is quiet " +
+                    "protection. The cost is that you will not know how much of your steadiness " +
+                    "was given.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Throughout life",
+                activationPeriod = YogaVoice.alwaysOn("the protection is structural rather than periodic"),
                 cancellationFactors = emptyList()
             ))
         }
@@ -608,12 +673,17 @@ class SpecialYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = (prevBenefics + nextBenefics).map { it.planet },
                     houses = listOf(prevHouse, moonHouse, nextHouse),
-                    description = "Moon flanked by benefics",
-                    effects = "Mental peace, emotional stability, protected mind, supportive environment",
+                    description = "Benefics stand on either side of your Moon: your peace of mind is " +
+                        "defended.",
+                    effects = "You are hard to unsettle, and the environment around you tends to be " +
+                        "supportive rather than abrasive — partly luck, partly because steady " +
+                        "people attract steady company. Emotional recovery is quicker than it " +
+                        "should be. The caution is complacency: protection this reliable means " +
+                        "you rarely find out what you can take.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "Moon periods especially",
+                    activationPeriod = YogaVoice.window(Planet.MOON, "the steadiness is most obvious"),
                     cancellationFactors = emptyList()
                 ))
             }
@@ -654,13 +724,17 @@ class SpecialYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(lord9, lord10),
                 houses = listOf(lord9Pos.house, lord10Pos.house),
-                description = "9th lord ${lord9.displayName} and 10th lord ${lord10.displayName} in $connectionType",
-                effects = "Success through righteous actions, career aligned with dharma, rise to prominence through merit",
+                description = "Your fortune lord and career lord are connected: the work and the principle " +
+                    "point the same way.",
+                effects = "This is the combination the classics rank at the top, and the reason is that " +
+                    "the position you reach costs you nothing to hold — the career serves " +
+                    "something you actually believe, so the rise is by merit and the standing " +
+                    "does not have to be defended. What undoes it is work you cannot justify.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "${lord9.displayName}-${lord10.displayName} periods",
-                cancellationFactors = cancellationReasons.ifEmpty { listOf("None - yoga is unafflicted") }
+                activationPeriod = YogaVoice.window(lord9, lord10, "the career and the conviction peak together"),
+                cancellationFactors = cancellationReasons.ifEmpty { listOf("Nothing in the chart currently blunts this.") }
             )
         }
 

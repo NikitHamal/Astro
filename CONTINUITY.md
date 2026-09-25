@@ -352,13 +352,47 @@ de-cluttering change is one file to read and one file to drop.
       of `KitTag`; Graha Yuddha's were `SuggestionChip`s with an empty
       `onClick` — a control that invited a tap and did nothing.
     - Dead imports cleaned from the 25 touched screens.
+  - Issue #206 commit 4 pushed as `b394311` on `design/expressive-revamp`.
+  - Issue #206 workstream 4 — the interpretations themselves, rewritten to
+    read like something addressed to a person:
+    - **The shadowing bug first.** `YogaLocalization` was falling through to
+      a loose name-matching table for English as well as Nepali, so every
+      rewrite made at an evaluator was discarded before it reached the
+      screen. `usesSourceEnglish` now returns the evaluator's own text for
+      English and leaves the `StringKey*` tables to translation, which is
+      what they are for. Without this the rest of the workstream is invisible.
+    - ~350 yogas across seventeen evaluators plus `PanchMahapurushaYogaCalculator`:
+      Parivarttana (all 66 house pairs written individually, not templated),
+      Nabhasa, Negative, Chandra, Solar, Dhana, Raja, Conjunction,
+      Mahapurusha, Vipareeta. Each carries a one-sentence `description`, an
+      `effects` body with a named cost, and a `YogaVoice.window(...)`
+      activation instead of `"Saturn Dasha"`.
+    - `BhavaYogaEvaluator`: the 144 lord-in-house readings were two strings —
+      "Favorable placement bringing positive results related to {0} and {1}"
+      and its negative twin. Now composed from three independent tables so
+      that two lords in the same house still read differently.
+    - `ConjunctionYogaEvaluator`: all 21 two-planet pairs written out;
+      the key table kept for Nepali only.
+    - `NativeAnalysisCalculator`: ~180 strings out of consultant register
+      ("Income depends on whether value creation and gains channels are
+      active at the same time") into second person.
+    - `HoroscopeCalculator`: all 105 gochara transit results.
+    - `RetrogradeCombustionCalculator` (30) and `GrahaYuddhaCalculator` (21).
+    - design.md §10b records the rules, the two-field contract, the
+      vary-on-more-than-one-axis rule, and the source-English precedence.
 - Now:
-  - Push issue #206 commit 4 as its own commit on top of `d9edea4`.
+  - Nothing in flight.
 - Next:
-  - The classical text corpus (`GrahaYuddhaCalculator`,
-    `RetrogradeCombustionCalculator`, `HoroscopeCalculator`'s gochara tables
-    and a dozen others) is still written in significations-and-obstruction
-    language. The generative engine is fixed; these fixed strings are not.
+  - Still in the old register: every Nepali (`ne`) string value — the tables
+    are keyword dumps and English no longer reads them, so Nepali readers now
+    get a visibly worse app than English readers; and roughly eighteen
+    smaller calculators (`ShadbalaCalculator`, `IshtaKashtaPhalaCalculator`,
+    `ArgalaCalculator`, `DrigBalaCalculator`, `DashaSandhiAnalyzer`,
+    `ArudhaPadaCalculator`, `NityaYogaCalculator`, `MarakaCalculator`,
+    `BadhakaCalculator`, `CharaDashaCalculator`, `TajikaYogaCalculator`,
+    `DrigDashaCalculator`, `AshtamangalaPrashnaCalculator` and the rest).
+    Most of those are text-report builders rather than Compose surfaces.
+  - `CardKit` still has to reach Doshas, Remedies and transits.
   - Visual pass on a device for the spacing residue, and for whether four
     bottom-nav labels fit at large font scales — the two things this
     environment cannot check.

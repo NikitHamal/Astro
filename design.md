@@ -524,6 +524,44 @@ Where a reading has to be bilingual, do what `StringKeyPlacement` does:
 keep the fragments in the string table with their Nepali postpositions, and
 let each language's `{0}`/`{1}` template decide the word order.
 
+**Always name the cost.** A reading that only flatters is not a reading. Every
+yoga interpretation carries the gift, the shape it takes in an ordinary life,
+and one named failure mode — "the cost is that your self-worth moves with your
+balance, so a thin year reads to you as a verdict on you rather than a season".
+Where the classical verdict is harsher than the evidence supports, say so
+rather than repeating it: "the texts call this cursed, which overstates it".
+
+**Two fields, two jobs.** On a `Yoga`, `description` is one sentence of meaning
+— it is what the collapsed card shows at `maxLines = 2`. `effects` is the
+expanded body: two to four sentences, and the card hides it entirely when it is
+equal to `description`. Writing the same text into both produces a card that
+opens onto nothing.
+
+**Vary on more than one axis.** Where a reading is generated per pair — 144
+house-lord placements, 66 exchanges — composing one sentence from one table
+gives every row the same shape, which is the complaint that started this.
+`BhavaYogaEvaluator` composes three sentences from three independent tables:
+what the lord carries, what the house it landed in does to whatever it is
+given, and the cost read from the placement counted from the lord's own house.
+Two lords sitting in the same house differ in two of the three.
+
+### English comes from the evaluator, not the key table
+
+`YogaLocalization.usesSourceEnglish` returns the evaluator's own
+`description` / `effects` for English and only falls through to the
+`StringKey*` tables for other languages. The tables were written as keyword
+lists — `"Poor, dirty, ignorant, idle"` — and they cannot see the chart, so
+for a long time every rewrite at an evaluator was silently discarded before it
+reached the screen. Write the English where the planets, houses and
+cancellations are known; leave the keys to be a translation table, which is
+the job they are actually for.
+
+`YogaVoice` holds the phrases that would otherwise be retyped at three hundred
+call sites: `names(planets)`, `window(planet, "what is happening")` for an
+activation period, `alwaysOn(...)` for a pattern that never switches off. An
+`activationPeriod` is a sentence about what the reader will notice, not the
+string `"Saturn Dasha"`.
+
 ---
 
 ## 11. Checklist for a new screen
