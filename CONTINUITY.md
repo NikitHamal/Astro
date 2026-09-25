@@ -330,11 +330,31 @@ de-cluttering change is one file to read and one file to drop.
       nested pattern cards, and the five labelled sub-sections per life area;
       `StringKeyPlacement` + `getPlacementMeaning` replace the planet dialog's
       `"Saturn House 1"` non-reading, bilingually.
+  - Issue #206 commit 3 pushed as `d9edea4` on `design/expressive-revamp`.
+  - Issue #206 commit 4 — the rails and the tags:
+    - `JyotishLabelTabs`: the plain-label form of `JyotishTabRow`. Eight
+      screens each had their own `private fun TabSelector`, seven of them
+      byte-identical `LazyRow`s of `JyotishChoicePill`, so the app shipped two
+      different tab controls depending on which screen you stood in.
+    - `JyotishSelectionRail`: the typed pick-one rail, with an optional
+      `deselectable` and scroll-into-view. Kaksha's planets, the chart
+      detail's sixteen vargas, Sarvatobhadra's letters and Native Analysis's
+      eight sections had four different answers to "which one is selected".
+    - `KitTag`: eleven screens declared their own single-word chip
+      (`AvtChip`, `ArgPlanetChip`, `NakChip`, `ThemeChip` twice,
+      `PlanetChip` twice, `BBChip`, `BBPlanetChip`, `ShoolaChip`, `DvChip`,
+      `LifeAreaChip`, `SwatchChip`), drifted apart in padding, type role,
+      border and tint strength. Two keep a three-line wrapper: Nakshatra maps
+      an "applies to you" flag onto the tint, Remedies carries the a11y
+      reason the planet is listed.
+    - Nine more nested `LazyRow` chip strips (Mrityu Bhaga, Upachaya,
+      Tarabala, Arudha Pada twice, Graha Yuddha twice) became `ChipFlowRow`s
+      of `KitTag`; Graha Yuddha's were `SuggestionChip`s with an empty
+      `onClick` — a control that invited a tap and did nothing.
+    - Dead imports cleaned from the 25 touched screens.
 - Now:
-  - Push issue #206 commit 3 as its own commit on top of `5d90ccb`.
+  - Push issue #206 commit 4 as its own commit on top of `d9edea4`.
 - Next:
-  - The selector rail: ~30 screens still draw their own `LazyRow` of planet
-    or varga pills. That is the last big duplication after the yogas fork.
   - The classical text corpus (`GrahaYuddhaCalculator`,
     `RetrogradeCombustionCalculator`, `HoroscopeCalculator`'s gochara tables
     and a dozen others) is still written in significations-and-obstruction

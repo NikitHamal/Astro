@@ -1,17 +1,16 @@
 package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.KitTag
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -20,9 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
@@ -35,7 +32,6 @@ import com.jyotish.sakha.core.common.getLocalizedName
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.VedicChart
-import com.jyotish.sakha.core.model.ZodiacSign
 import com.jyotish.sakha.ephemeris.MrityuBhagaCalculator
 import com.jyotish.sakha.ephemeris.SensitiveDegreesAnalysis
 import com.jyotish.sakha.ephemeris.MrityuBhagaResult
@@ -55,7 +51,6 @@ import com.jyotish.sakha.ui.components.common.JyotishEmptyState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.foundation.BorderStroke
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.theme.emphasized
 import com.jyotish.sakha.ui.components.common.KitCard
@@ -591,21 +586,13 @@ private fun MrityuBhagaPlanetCard(result: MrityuBhagaResult, language: Language)
                             color = AppTheme.TextPrimary
                         )
                         Spacer(modifier = Modifier.height(8.dp))
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(result.vulnerabilityAreas) { area ->
-                                Surface(
-                                    color = AppTheme.ChipBackground,
-                                    shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)
-                                ) {
-                                    Text(
-                                        area,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                                        style = JyotishTypeScale.BodyCompact,
-                                        color = AppTheme.TextSecondary,
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
-                                }
+                        // Was a LazyRow with `softWrap = false` inside a card
+                        // that scrolls vertically: the fourth area onward could
+                        // only be reached by a sideways drag that fought the
+                        // page, and each one was cut mid-word.
+                        ChipFlowRow {
+                            result.vulnerabilityAreas.forEach { area ->
+                                KitTag(text = area)
                             }
                         }
                     }

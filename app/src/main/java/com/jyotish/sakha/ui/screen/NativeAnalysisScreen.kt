@@ -1,5 +1,6 @@
 package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.common.JyotishLabelTabs
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -71,7 +71,6 @@ import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.ephemeris.nativeanalysis.*
 import com.jyotish.sakha.ephemeris.yoga.YogaLocalization
-import com.jyotish.sakha.ephemeris.nativeanalysis.NativeAnalysisCalculator
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
@@ -93,7 +92,6 @@ import com.jyotish.sakha.ui.viewmodel.NativeAnalysisViewModel
 import com.jyotish.sakha.ui.viewmodel.NativeSection
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
-import com.jyotish.sakha.ui.theme.emphasized
 
 /**
  * Native Analysis Screen - Comprehensive personality and life profile
@@ -213,44 +211,17 @@ private fun NativeTabSelector(
     onTabSelected: (Int) -> Unit,
     language: Language
 ) {
-    val listState = rememberLazyListState()
-    // Eight pills do not fit on a phone, and the strip never followed the
-    // selection: tapping a tab off-screen left it off-screen.
-    LaunchedEffect(selectedTab) {
-        listState.animateScrollToItem(selectedTab)
-    }
-
-    LazyRow(
-        state = listState,
-        modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = ScreenSpacing.ScreenHorizontal),
-        horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
-    ) {
-        items(tabs.size, key = { tabs[it].name }) { index ->
-            val section = tabs[index]
-            val selected = selectedTab == index
-            val displayName = if (language == Language.NEPALI) section.displayNameNe else section.displayName
-            KitCard(
-                onClick = { onTabSelected(index) },
-                background = if (selected) AppTheme.TextPrimary else AppTheme.CardBackground,
-                border = if (selected) AppTheme.TextPrimary else AppTheme.BorderColor,
-                padding = 0.dp
-            ) {
-                Text(
-                    text = displayName,
-                    style = if (selected) JyotishTypeScale.Meta.emphasized() else JyotishTypeScale.Meta,
-                    color = if (selected) AppTheme.ScreenBackground else AppTheme.TextSecondary,
-                    maxLines = 1,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
-                )
-            }
-        }
-    }
+    // These were KitCard pills that inverted to TextPrimary when selected, with
+    // their own scroll-into-view effect — the app's tab row already does both,
+    // in the accent every other screen's tabs use.
+    JyotishLabelTabs(
+        tabs = tabs.map { section ->
+            if (language == Language.NEPALI) section.displayNameNe else section.displayName
+        },
+        selectedIndex = selectedTab,
+        onTabSelected = onTabSelected
+    )
 }
-
-// -----------------------------------------------------------------------------
-// OVERVIEW SECTION
-// -----------------------------------------------------------------------------
 
 @Composable
 private fun NativeOverviewSection(result: NativeAnalysisResult, language: Language) {

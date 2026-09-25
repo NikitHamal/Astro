@@ -1,5 +1,6 @@
 package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.common.KitTag
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,7 +37,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -431,7 +431,10 @@ private fun BBConjunctCard(planets: List<Planet>, language: Language) {
         // 8dp Spacer; a flow row fits them on as few lines as they need.
         ChipFlowRow {
             planets.forEach { planet ->
-                BBPlanetChip(planet = planet, language = language)
+                KitTag(
+                    text = planet.getLocalizedName(language),
+                    tone = AppTheme.getPlanetColor(planet)
+                )
             }
         }
     }
@@ -825,7 +828,7 @@ private fun LazyListScope.bbRemediesTab(
                 )
                 ChipFlowRow {
                     interpretation.auspiciousDays.forEach { day ->
-                        BBChip(text = day)
+                        KitTag(text = day)
                     }
                 }
             }
@@ -940,21 +943,6 @@ private fun BBChevron(rotation: Float) {
     )
 }
 
-@Composable
-private fun BBChip(text: String) {
-    Surface(
-        color = AppTheme.ChipBackground,
-        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
-    ) {
-        Text(
-            text = text,
-            style = JyotishTypeScale.Meta,
-            color = AppTheme.TextSecondary,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
-        )
-    }
-}
-
 /** A planet, named — not a fallback glyph. */
 @Composable
 private fun BBPlanetRow(label: String, planet: Planet, language: Language) {
@@ -963,22 +951,6 @@ private fun BBPlanetRow(label: String, planet: Planet, language: Language) {
         value = planet.getLocalizedName(language),
         valueColor = AppTheme.getPlanetColor(planet)
     )
-}
-
-@Composable
-private fun BBPlanetChip(planet: Planet, language: Language) {
-    val tone = AppTheme.getPlanetColor(planet)
-    Surface(
-        color = tone.copy(alpha = 0.10f),
-        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
-    ) {
-        Text(
-            text = planet.getLocalizedName(language),
-            style = JyotishTypeScale.Meta,
-            color = tone,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
-        )
-    }
 }
 
 @Composable

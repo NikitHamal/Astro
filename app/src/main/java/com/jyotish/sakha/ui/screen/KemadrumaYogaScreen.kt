@@ -1,5 +1,6 @@
 ﻿package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.common.KitTag
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,7 +32,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -540,26 +540,10 @@ private fun PlanetGroup(label: String, planets: List<Planet>) {
         } else {
             ChipFlowRow {
                 planets.forEach { planet ->
-                    PlanetChip(name = planet.getLocalizedName(language))
+                    KitTag(text = planet.getLocalizedName(language))
                 }
             }
         }
-    }
-}
-
-/** A name, never an abbreviation and never a symbol — both used to garble. */
-@Composable
-private fun PlanetChip(name: String) {
-    Surface(
-        color = AppTheme.ChipBackground,
-        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
-    ) {
-        Text(
-            text = name,
-            style = JyotishTypeScale.Meta,
-            color = AppTheme.TextSecondary,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
-        )
     }
 }
 

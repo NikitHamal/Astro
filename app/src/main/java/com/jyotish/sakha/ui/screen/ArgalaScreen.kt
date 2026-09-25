@@ -1,6 +1,6 @@
 package com.jyotish.sakha.ui.screen
 
-import androidx.compose.foundation.BorderStroke
+import com.jyotish.sakha.ui.components.common.KitTag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,8 +18,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Balance
@@ -38,7 +36,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -51,7 +48,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
@@ -105,7 +101,6 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishTokens
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
@@ -347,28 +342,6 @@ private fun ArgSignedMeter(label: String, value: Double, scale: Double) {
     )
 }
 
-/** A planet, named in full, with its colour carried by a drawn dot. */
-@Composable
-private fun ArgPlanetChip(planet: Planet, language: Language) {
-    val tint = AppTheme.getPlanetColor(planet)
-    Surface(
-        color = tint.copy(alpha = 0.10f),
-        border = BorderStroke(JyotishTokens.HairlineWidth, tint.copy(alpha = 0.30f)),
-        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = planet.getLocalizedName(language),
-                style = JyotishTypeScale.Meta,
-                color = AppTheme.TextPrimary
-            )
-        }
-    }
-}
-
 /**
  * A wrapping row of planets. The old screen used a `LazyRow` here, nested
  * inside the vertical scroller: the chips past the fold could only be reached
@@ -381,7 +354,10 @@ private fun ArgPlanetChips(label: String, planets: List<Planet>, language: Langu
         KitFieldLabel(text = label)
         ChipFlowRow {
             planets.forEach { planet ->
-                ArgPlanetChip(planet = planet, language = language)
+                KitTag(
+                    text = planet.getLocalizedName(language),
+                    tone = AppTheme.getPlanetColor(planet)
+                )
             }
         }
     }

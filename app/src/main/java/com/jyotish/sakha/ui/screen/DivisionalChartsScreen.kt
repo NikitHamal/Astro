@@ -1,6 +1,6 @@
 ﻿package com.jyotish.sakha.ui.screen
 
-import androidx.compose.foundation.BorderStroke
+import com.jyotish.sakha.ui.components.common.KitTag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -44,7 +44,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -333,26 +332,8 @@ private fun DvChipField(label: String, items: List<String>, tint: Color) {
     Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
         KitFieldLabel(text = label)
         ChipFlowRow {
-            items.forEach { DvChip(text = it, tint = tint) }
+            items.forEach { KitTag(text = it, tone = tint) }
         }
-    }
-}
-
-@Composable
-private fun DvChip(text: String, tint: Color) {
-    Surface(
-        color = tint.copy(alpha = 0.10f),
-        border = BorderStroke(JyotishTokens.HairlineWidth, tint.copy(alpha = 0.30f)),
-        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
-    ) {
-        // No `softWrap = false` and no line clamp: a long industry name wraps
-        // inside its own chip and the chip grows, rather than being cut.
-        Text(
-            text = text,
-            style = JyotishTypeScale.Meta,
-            color = AppTheme.TextPrimary,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
-        )
     }
 }
 
@@ -1307,7 +1288,7 @@ private fun LazyListScope.dvGenericTab(analysis: GenericVargaAnalysis, language:
             ) {
                 ChipFlowRow {
                     analysis.vargottamaPlanets.forEach {
-                        DvChip(text = it.getLocalizedName(language), tint = AppTheme.AccentGold)
+                        KitTag(text = it.getLocalizedName(language), tone = AppTheme.AccentGold)
                     }
                 }
             }

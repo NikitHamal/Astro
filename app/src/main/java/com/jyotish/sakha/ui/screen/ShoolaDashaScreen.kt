@@ -1,5 +1,6 @@
 ﻿package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.common.KitTag
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,7 +32,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -841,7 +841,7 @@ private fun ShoolaPeriodCard(
                 // drag most people never tried.
                 ChipFlowRow {
                     period.significantPlanets.forEach { planet ->
-                        ShoolaChip(text = planet.getLocalizedName(language))
+                        KitTag(text = planet.getLocalizedName(language))
                     }
                 }
             }
@@ -1008,7 +1008,7 @@ private fun VulnerabilityCard(
                 KitFieldLabel(stringResource(StringKeyAdvanced.SHOOLA_BODY_PARTS))
                 ChipFlowRow {
                     bodyParts.forEach { part ->
-                        ShoolaChip(text = part)
+                        KitTag(text = part)
                     }
                 }
             }
@@ -1306,21 +1306,6 @@ private fun ShoolaMeterRow(
             )
         }
         KitMeter(fraction = fraction, color = color, height = 6.dp)
-    }
-}
-
-@Composable
-private fun ShoolaChip(text: String) {
-    Surface(
-        color = AppTheme.ChipBackground,
-        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
-    ) {
-        Text(
-            text = text,
-            style = JyotishTypeScale.Meta,
-            color = AppTheme.TextSecondary,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
-        )
     }
 }
 

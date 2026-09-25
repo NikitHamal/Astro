@@ -1,5 +1,6 @@
 package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.common.KitTag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -361,19 +362,6 @@ private fun MeterRow(
         LabelValueRow(label = label, value = value, valueColor = color)
         KitMeter(fraction = fraction, color = color, modifier = Modifier.fillMaxWidth())
     }
-}
-
-@Composable
-private fun ThemeChip(text: String) {
-    Text(
-        text = text,
-        modifier = Modifier
-            .clip(RoundedCornerShape(JyotishTokens.ChipCornerRadius))
-            .background(AppTheme.ChipBackground)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        style = JyotishTypeScale.BodyCompact,
-        color = AppTheme.TextSecondary
-    )
 }
 
 // --------------------------------------------------------------- about tab
@@ -767,7 +755,7 @@ private fun LazyListScope.interpretationItems(interpretation: AshtottariInterpre
                 KitCardHeader(title = stringResource(StringKeyDosha.KEY_THEMES))
                 ChipFlowRow {
                     interpretation.keyThemes.forEach { theme ->
-                        ThemeChip(text = theme)
+                        KitTag(text = theme)
                     }
                 }
             }

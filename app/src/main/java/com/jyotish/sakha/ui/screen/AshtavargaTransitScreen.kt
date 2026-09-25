@@ -1,5 +1,6 @@
 package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.common.KitTag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -629,7 +630,7 @@ private fun LazyListScope.avtOverviewTab(
                     // suggest they were there.
                     ChipFlowRow {
                         summary.dominantLifeAreas.forEach { area ->
-                            AvtChip(text = area.label(language))
+                            KitTag(text = area.label(language))
                         }
                     }
                 }
@@ -689,38 +690,6 @@ private fun AvtHighlightCard(
         KitDataRow(
             label = stringResource(StringKeyAshtavarga.BAV_LABEL),
             value = transit.bavScore.localized()
-        )
-    }
-}
-
-/**
- * A chip that wraps. Every verdict chip on the old screen carried
- * `maxLines = 1, softWrap = false`, which is precisely how "Below Average"
- * ends up clipped mid-word on a narrow phone. Here the label is allowed to
- * take a second line and the chip grows to hold it.
- */
-@Composable
-private fun AvtChip(
-    text: String,
-    color: Color = AppTheme.TextSecondary
-) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(JyotishTokens.ChipCornerRadius))
-            .background(AppTheme.ChipBackground)
-            .border(
-                width = JyotishTokens.HairlineWidth,
-                color = AppTheme.BorderColor,
-                shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
-            )
-            .heightIn(min = 34.dp)
-            .padding(horizontal = JyotishTokens.PillHorizontalPadding, vertical = 7.dp)
-    ) {
-        Text(
-            text = text,
-            style = JyotishTypeScale.Meta,
-            color = color,
-            modifier = Modifier.align(Alignment.Center)
         )
     }
 }
@@ -1074,7 +1043,7 @@ private fun AvtUpcomingCard(
                 KitFieldLabel(text = stringResource(StringKeyUIExtra.AVT_LIFE_AREAS))
                 ChipFlowRow {
                     transit.lifeAreas.forEach { area ->
-                        AvtChip(text = area.label(language))
+                        KitTag(text = area.label(language))
                     }
                 }
             }

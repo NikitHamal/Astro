@@ -1,6 +1,6 @@
 package com.jyotish.sakha.ui.screen
 
-import androidx.compose.foundation.BorderStroke
+import com.jyotish.sakha.ui.components.common.KitTag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -35,7 +34,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -90,7 +88,6 @@ import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.theme.emphasized
 
@@ -308,21 +305,13 @@ private fun NakChip(
     tone: Color,
     emphasised: Boolean = false
 ) {
-    Surface(
-        color = if (emphasised) tone.copy(alpha = 0.12f) else AppTheme.ChipBackground,
-        border = BorderStroke(
-            JyotishTokens.HairlineWidth,
-            if (emphasised) tone.copy(alpha = 0.45f) else AppTheme.BorderColor
-        ),
-        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
-    ) {
-        Text(
-            text = text,
-            style = if (emphasised) JyotishTypeScale.Meta.emphasized() else JyotishTypeScale.Meta,
-            color = if (emphasised) tone else AppTheme.TextSecondary,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
-        )
-    }
+    // The screen's own rule: a quality is neutral until it is the one that
+    // applies to this reader, and then it takes the nakshatra's colour.
+    KitTag(
+        text = text,
+        tone = if (emphasised) tone else Color.Unspecified,
+        emphasized = emphasised
+    )
 }
 
 /** Expand affordance with a word next to it, not a bare rotating chevron. */

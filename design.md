@@ -296,9 +296,27 @@ single-word Sanskrit labels that fill this app's tiles, chips and legends;
 use plain `Text` for prose, which has spaces to break at.
 
 **`JyotishTabs.kt`** — `JyotishTabRow` (scrolling ink-fill pills that
-centre the selection), `JyotishChipTabs`, `JyotishSegmentedTabs` and
-`JyotishSlidingSegments` (a single indicator sliding on `animateDpAsState`),
-`JyotishChoicePill`, `JyotishNavItem`.
+centre the selection), `JyotishLabelTabs`, `JyotishSelectionRail`,
+`JyotishChipTabs`, `JyotishSegmentedTabs` and `JyotishSlidingSegments` (a
+single indicator sliding on `animateDpAsState`), `JyotishChoicePill`,
+`JyotishNavItem`.
+
+`JyotishLabelTabs` is `JyotishTabRow` for the common case — plain labels, the
+app accent, the screen's standard padding. Reach for it rather than writing a
+`TabSelector`: eight screens had one, seven of them byte-identical, and the
+app shipped two different tab controls depending on which screen you stood
+in. It pads **vertically only**, because `JyotishTabRow` already insets its
+own content by `ScreenPadding`.
+
+`JyotishSelectionRail` is the other kind of horizontal row of pills, and the
+difference is what the selection *means*. A tab switches which page you are
+reading, so it is styled as navigation: eyebrow caps, ink fill, always one
+selected. A rail picks the subject the page then talks about — a planet, a
+divisional chart, a first letter — so it keeps proper names in their own case
+and it can be empty; with `deselectable` set, tapping the selected item is
+how the transit screens get back to the all-planets view. Both keep the
+selection scrolled into view, so a sixteen-varga rail does not open with the
+current chart off screen.
 
 All four draw **one** indicator and move it. A segmented control that
 cross-fades a fill per segment lights two of them for the length of the
@@ -367,6 +385,23 @@ list. Nothing in the strip needs to know how tall anything else is.
 `KitGlyphChip` is a glyph and a name in the chip background — not a white
 glyph on a saturated disc, which turned a row of six planets into a row of
 traffic lights.
+
+`KitTag` is a word in a chip: a quality, a theme, a weekday, an industry, a
+planet's name. Eleven screens had their own, and they had drifted apart in
+every dimension a chip has — 7dp of vertical padding or 8, `Meta` or
+`BodyCompact`, a hairline or none, a tint at 8% or 10%, the tint on the text
+or `TextPrimary` on top of it. Nobody chose those differences. `tone` left
+`Color.Unspecified` gives the neutral chip; give it a colour and the chip
+carries that colour at a tenth of its strength with the word in full. The
+text is allowed to wrap: a chip is as wide as its word, and an industry name
+or a Nepali compound that does not fit should make the chip taller rather
+than lose its ending.
+
+A list of tags goes in a `ChipFlowRow`, never a `LazyRow`. A horizontally
+scrolling strip nested in a vertical scroller hides everything past the third
+chip behind a drag that fights the page — and if it also sets
+`softWrap = false`, each chip it does show is cut mid-word. A `LazyRow` is for
+cards you are meant to page through, not for labels.
 
 `KitDisclosureCard` is the shape every list of findings in this app already
 had: badge, title, state, a line you can read without tapping, and a body

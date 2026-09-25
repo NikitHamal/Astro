@@ -1,23 +1,21 @@
 package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.KitTag
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.material3.IconButton
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.JyotishLabelTabs
 import com.jyotish.sakha.ui.components.common.JyotishPageHeader
-import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.JyotishEmptyState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -28,13 +26,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
-import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringKeyDosha
-import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.data.localization.currentLanguage
 import com.jyotish.sakha.core.common.getLocalizedName
 import com.jyotish.sakha.data.localization.stringResource
-import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.PlanetPosition
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.ephemeris.UpachayaTransitTracker
@@ -55,7 +50,6 @@ import com.jyotish.sakha.ui.theme.JyotishTokens
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.foundation.BorderStroke
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.theme.caps
 import com.jyotish.sakha.ui.components.common.KitCard
@@ -147,7 +141,7 @@ fun UpachayaTransitScreen(
                 ) {
                     // Tab Row
                     item {
-                        TabSelector(
+                        JyotishLabelTabs(
                             tabs = tabs,
                             selectedIndex = selectedTab,
                             onTabSelected = { selectedTab = it }
@@ -249,27 +243,6 @@ private fun ErrorContent(paddingValues: PaddingValues, message: String) {
     }
 }
 
-@Composable
-private fun TabSelector(
-    tabs: List<String>,
-    selectedIndex: Int,
-    onTabSelected: (Int) -> Unit
-) {
-    JyotishTabRow(
-        tabs = tabs.mapIndexed { index, title ->
-            TabItem(
-                title = title,
-                accentColor = if (selectedIndex == index) AppTheme.AccentPrimary else Color.Unspecified
-            )
-        },
-        selectedIndex = selectedIndex,
-        onTabSelected = onTabSelected,
-        modifier = Modifier.padding(
-            horizontal = com.jyotish.sakha.ui.theme.JyotishTokens.ScreenPadding,
-            vertical = com.jyotish.sakha.ui.theme.JyotishTokens.SpaceXS
-        )
-    )
-}
 
 @Composable
 private fun SectionHeader(title: String, icon: ImageVector, tint: Color) {
@@ -869,21 +842,12 @@ private fun HouseAnalysisCard(analysis: HouseTransitAnalysis, language: Language
                     color = AppTheme.TextMuted
                 )
                 Spacer(modifier = Modifier.height(4.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(analysis.transitingPlanets) { planet ->
-                        Surface(
-                            color = AppTheme.getPlanetColor(planet).copy(alpha = 0.2f),
-                            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius)
-                        ) {
-                            Text(
-                                planet.getLocalizedName(language),
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                                style = JyotishTypeScale.Meta,
-                                color = AppTheme.getPlanetColor(planet),
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        }
+                ChipFlowRow {
+                    analysis.transitingPlanets.forEach { planet ->
+                        KitTag(
+                            text = planet.getLocalizedName(language),
+                            tone = AppTheme.getPlanetColor(planet)
+                        )
                     }
                 }
             }

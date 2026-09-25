@@ -2,6 +2,7 @@ package com.jyotish.sakha.ui.components.common
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +25,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
@@ -33,6 +35,7 @@ import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
 
 /**
  * The four card layouts every analysis screen was drawing by hand.
@@ -163,6 +166,57 @@ fun KitMetricRow(
         }
         KitMeter(fraction = fraction, color = color)
     }
+}
+
+// ---------------------------------------------------------------------------
+// Tag
+// ---------------------------------------------------------------------------
+
+/**
+ * A word or short phrase in a chip: a quality, a theme, a weekday, an industry,
+ * a planet's name.
+ *
+ * Eleven screens declared their own version of this — `AvtChip`, `ArgPlanetChip`,
+ * `NakChip`, `ThemeChip` (twice, in two files, with different type styles),
+ * `PlanetChip` (twice), `BBChip`, `BBPlanetChip`, `ShoolaChip`, `DvChip` — and
+ * they had drifted apart in every dimension a chip has: 7dp of vertical padding
+ * or 8, `Meta` or `BodyCompact`, a hairline border or none, a tint at 8% or 10%,
+ * the tint on the text or `TextPrimary` on top of it. Nobody chose those
+ * differences; they are what happens when the same component is written eleven
+ * times.
+ *
+ * [tone] left [Color.Unspecified] gives the neutral chip — chip fill, hairline,
+ * secondary text. Give it a colour and the chip carries that colour at a tenth
+ * of its strength with the word itself in full, which is how the app tints
+ * anything that belongs to a planet.
+ *
+ * The text is allowed to wrap. A chip is as wide as its word, and an industry
+ * name or a Nepali compound that does not fit should make the chip taller
+ * rather than lose its ending.
+ */
+@Composable
+fun KitTag(
+    text: String,
+    modifier: Modifier = Modifier,
+    tone: Color = Color.Unspecified,
+    emphasized: Boolean = false
+) {
+    val toned = tone != Color.Unspecified
+    val shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
+    Text(
+        text = text,
+        style = if (emphasized) JyotishTypeScale.Meta.emphasized() else JyotishTypeScale.Meta,
+        color = if (toned) tone else AppTheme.TextSecondary,
+        modifier = modifier
+            .clip(shape)
+            .background(if (toned) tone.copy(alpha = 0.10f) else AppTheme.ChipBackground)
+            .border(
+                width = JyotishTokens.HairlineWidth,
+                color = if (toned) tone.copy(alpha = 0.30f) else AppTheme.BorderColor,
+                shape = shape
+            )
+            .padding(horizontal = JyotishTokens.SpaceSM, vertical = 7.dp)
+    )
 }
 
 // ---------------------------------------------------------------------------

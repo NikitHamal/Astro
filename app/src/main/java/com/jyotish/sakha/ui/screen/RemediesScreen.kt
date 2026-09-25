@@ -1,5 +1,6 @@
 package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.common.KitTag
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
@@ -537,24 +538,13 @@ private fun PlanetChip(planet: Planet, language: Language) {
     val name = planet.getLocalizedName(language)
     val attentionDesc = stringResource(StringKeyUIExtra.REMEDIES_REQUIRES_ATTENTION, name)
 
-    Surface(
-        color = planetColor.copy(alpha = 0.08f),
-        border = androidx.compose.foundation.BorderStroke(
-            JyotishTokens.HairlineWidth,
-            planetColor.copy(alpha = 0.32f)
-        ),
-        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
-        modifier = Modifier.semantics {
-            contentDescription = attentionDesc
-        }
-    ) {
-        Text(
-            text = name,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
-            style = JyotishTypeScale.DataValue,
-            color = planetColor
-        )
-    }
+    // The chip itself is [KitTag]; what is local to this screen is the reason
+    // the planet is listed at all, which a screen reader has to be told.
+    KitTag(
+        text = name,
+        tone = planetColor,
+        modifier = Modifier.semantics { contentDescription = attentionDesc }
+    )
 }
 
 @Composable

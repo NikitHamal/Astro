@@ -1,5 +1,6 @@
 ﻿package com.jyotish.sakha.ui.screen.chartdetail.tabs
 
+import com.jyotish.sakha.ui.components.common.JyotishSelectionRail
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -23,9 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
@@ -37,8 +36,6 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -57,7 +54,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -74,11 +70,9 @@ import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.core.model.ZodiacSign
 import com.jyotish.sakha.ephemeris.DivisionalChartCalculator
 import com.jyotish.sakha.ephemeris.DivisionalChartData
-import com.jyotish.sakha.ephemeris.DivisionalChartType
 import com.jyotish.sakha.ui.chart.ChartRenderer
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailColors
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailUtils
-import com.jyotish.sakha.ui.theme.AppTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.format.DateTimeFormatter
@@ -313,27 +307,17 @@ private fun ChartTypeSelector(
     selectedType: String,
     onTypeSelected: (String) -> Unit
 ) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(chartTypeChips) { chip ->
-            com.jyotish.sakha.ui.components.common.JyotishChoicePill(
-                selected = selectedType == chip.code,
-                onClick = { onTypeSelected(chip.code) },
-                label = { Text(text = stringResource(chip.stringKey), style = JyotishTypeScale.Meta) },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = ChartDetailColors.AccentGold.copy(alpha = 0.2f),
-                    selectedLabelColor = ChartDetailColors.AccentGold,
-                    containerColor = ChartDetailColors.CardBackground,
-                    labelColor = ChartDetailColors.TextSecondary
-                ),
-                border = FilterChipDefaults.filterChipBorder(
-                    borderColor = ChartDetailColors.DividerColor,
-                    selectedBorderColor = ChartDetailColors.AccentGold,
-                    enabled = true,
-                    selected = selectedType == chip.code
-                )
-            )
-        }
-    }
+    // Sixteen vargas: the rail scrolls the current one into view, which the
+    // hand-rolled version did not, so opening D60 used to show D1 selected
+    // somewhere off the left edge.
+    val labels = chartTypeChips.associateWith { stringResource(it.stringKey) }
+    JyotishSelectionRail(
+        items = chartTypeChips,
+        selected = chartTypeChips.firstOrNull { it.code == selectedType },
+        onSelect = { chip -> chip?.let { onTypeSelected(it.code) } },
+        label = { labels.getValue(it) },
+        accentColor = ChartDetailColors.AccentGold
+    )
 }
 
 @Composable

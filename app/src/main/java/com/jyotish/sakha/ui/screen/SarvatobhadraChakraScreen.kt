@@ -1,5 +1,6 @@
 package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.common.JyotishSelectionRail
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
@@ -16,23 +17,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.GridOn
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lightbulb
@@ -40,11 +36,7 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -71,7 +63,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.data.localization.LocalLanguage
-import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringKeyShadbala
 import com.jyotish.sakha.core.common.StringKeyUICommon
@@ -83,7 +74,6 @@ import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.TabItem
-import com.jyotish.sakha.ui.components.common.JyotishEmptyState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.BorderStroke
@@ -861,31 +851,19 @@ private fun SarvatobhadraNameSection(analysis: SarvatobhadraChakraCalculator.Sar
                 )
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Letter selection chips
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    val letters = listOf('A', 'E', 'I', 'O', 'U', 'K', 'R', 'S', 'M', 'N')
-                    items(letters.size) { index ->
-                        val letter = letters[index]
-                        com.jyotish.sakha.ui.components.common.JyotishChoicePill(
-                            selected = inputLetter == letter.toString(),
-                            onClick = {
-                                inputLetter = letter.toString()
-                                nameAnalysis = SarvatobhadraChakraCalculator.analyzeNameCompatibility(
-                                    letter, analysis.birthNakshatra
-                                )
-                            },
-                            label = { Text(letter.toString()) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = AppTheme.AccentPrimary,
-                                selectedLabelColor = Color.White,
-                                containerColor = AppTheme.CardBackgroundElevated,
-                                labelColor = AppTheme.TextSecondary
+                JyotishSelectionRail(
+                    items = listOf("A", "E", "I", "O", "U", "K", "R", "S", "M", "N"),
+                    selected = inputLetter.takeIf { it.isNotBlank() },
+                    onSelect = { letter ->
+                        letter?.let {
+                            inputLetter = it
+                            nameAnalysis = SarvatobhadraChakraCalculator.analyzeNameCompatibility(
+                                it.first(), analysis.birthNakshatra
                             )
-                        )
-                    }
-                }
+                        }
+                    },
+                    label = { it }
+                )
             }
         }
 

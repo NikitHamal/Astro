@@ -1,16 +1,15 @@
 package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.common.JyotishSelectionRail
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -23,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -31,14 +29,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.core.common.StringKey
-import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringKeyAdvanced
 import com.jyotish.sakha.core.common.StringKeyAshtavarga
-import com.jyotish.sakha.core.common.StringKeyUICommon
-import com.jyotish.sakha.core.common.StringKeyUIExtra
 import com.jyotish.sakha.core.common.getLocalizedName
 import com.jyotish.sakha.data.localization.stringResource
-import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.ephemeris.KakshaTransitCalculator
 import com.jyotish.sakha.ephemeris.KakshaTransitCalculator.KakshaQuality
@@ -438,27 +432,15 @@ private fun PlanetsKakshaTab(
     val selectedPlanet by viewModel.selectedPlanet.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize()) {
-        LazyRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            items(result.currentPositions) { pos ->
-                com.jyotish.sakha.ui.components.common.JyotishChoicePill(
-                    selected = selectedPlanet == pos.planet,
-                    onClick = { viewModel.selectPlanet(if (selectedPlanet == pos.planet) null else pos.planet) },
-                    label = { Text(pos.planet.getLocalizedName(language), style = JyotishTypeScale.DataValue) },
-                    leadingIcon = if (selectedPlanet == pos.planet) {
-                        { Icon(Icons.Default.Check, null, modifier = Modifier.size(14.dp)) }
-                    } else null,
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = AppTheme.AccentPrimary.copy(alpha = 0.2f),
-                        selectedLabelColor = AppTheme.AccentPrimary
-                    )
-                )
-            }
-        }
+        // Tapping the selected planet clears it, which is the screen's way back
+        // to the all-planets view.
+        JyotishSelectionRail(
+            items = result.currentPositions.map { it.planet },
+            selected = selectedPlanet,
+            onSelect = { viewModel.selectPlanet(it) },
+            label = { it.getLocalizedName(language) },
+            deselectable = true
+        )
 
         if (selectedPlanet != null) {
             val planetPos = viewModel.getPositionForPlanet(selectedPlanet!!)

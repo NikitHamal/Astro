@@ -1,6 +1,6 @@
 package com.jyotish.sakha.ui.screen
 
-import androidx.compose.foundation.background
+import com.jyotish.sakha.ui.components.common.KitTag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -385,19 +385,6 @@ private fun MeterRow(
     }
 }
 
-@Composable
-private fun ThemeChip(text: String) {
-    Text(
-        text = text,
-        modifier = Modifier
-            .clip(RoundedCornerShape(JyotishTokens.ChipCornerRadius))
-            .background(AppTheme.ChipBackground)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        style = JyotishTypeScale.BodyCompact,
-        color = AppTheme.TextSecondary
-    )
-}
-
 /** A text-labelled step button. Nothing here depends on an icon to be read. */
 @Composable
 private fun StepButton(
@@ -628,7 +615,7 @@ private fun ChakraCard(
                 KitFieldLabel(text = stringResource(StringKeyUIExtra.SUD_SECONDARY_THEMES))
                 ChipFlowRow {
                     chakra.houseSignificance.secondaryThemes.forEach { theme ->
-                        ThemeChip(text = theme)
+                        KitTag(text = theme)
                     }
                 }
             }
@@ -636,7 +623,7 @@ private fun ChakraCard(
                 KitFieldLabel(text = stringResource(StringKeyUIExtra.SUD_KARAKAS))
                 ChipFlowRow {
                     chakra.houseSignificance.karakas.forEach { karaka ->
-                        ThemeChip(text = stringResource(karaka.stringKey))
+                        KitTag(text = stringResource(karaka.stringKey))
                     }
                 }
             }

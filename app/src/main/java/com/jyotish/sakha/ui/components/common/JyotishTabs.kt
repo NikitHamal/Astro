@@ -620,3 +620,119 @@ fun JyotishTabDivider(modifier: Modifier = Modifier) {
             .background(AppTheme.DividerColor)
     )
 }
+
+/**
+ * [JyotishTabRow] for the common case: plain labels, the app accent, and the
+ * screen's standard padding above the content.
+ *
+ * Ten analysis screens each declared their own `private fun XTabSelector` and
+ * seven of those were byte-identical: a `LazyRow` of `JyotishChoicePill` with
+ * a hand-built `FilterChipDefaults.filterChipColors` block and 16dp/12dp
+ * literals. Three had already moved to [JyotishTabRow], so the app shipped two
+ * different tab controls — one that slides a single indicator and one that
+ * re-tints a pill — depending on which screen you were standing in.
+ *
+ * The overload cannot be called `JyotishTabRow`: `List<String>` and
+ * `List<TabItem>` erase to the same JVM signature.
+ */
+@Composable
+fun JyotishLabelTabs(
+    tabs: List<String>,
+    selectedIndex: Int,
+    onTabSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    accentColor: Color = Color.Unspecified
+) {
+    JyotishTabRow(
+        tabs = tabs.map { title -> TabItem(title = title, accentColor = accentColor) },
+        selectedIndex = selectedIndex,
+        onTabSelected = onTabSelected,
+        // Vertical only: [JyotishTabRow] already insets its own content by
+        // ScreenPadding, and padding the row as well pushed the first tab in
+        // by 32dp — half a pill further than every other screen's first tab.
+        modifier = modifier.padding(vertical = JyotishTokens.SpaceXS)
+    )
+}
+
+/**
+ * A horizontal rail for picking one value out of a set — a planet, a divisional
+ * chart, a first letter.
+ *
+ * This is the sibling of [JyotishTabRow], and the distinction is what the
+ * selection *means*. A tab switches which page you are reading, so it is styled
+ * as navigation: eyebrow caps, ink fill, and no notion of "nothing selected".
+ * A rail picks a subject the page then talks about, so it keeps proper names in
+ * their own case and it can be empty — tapping the selected item clears it when
+ * [deselectable] is set, which is how the transit screens let you go back to
+ * the all-planets view.
+ *
+ * Four screens hand-rolled this rail, and each one wrote its own
+ * `FilterChipDefaults.filterChipColors` block: one filled the selected pill
+ * with 20% accent, one with solid accent and white text, one with
+ * `ChartDetailColors.AccentGold` and its own border spec, and one drew
+ * [KitCard] pills that inverted to `TextPrimary`. Same gesture, four different
+ * answers to "which one is selected". They agree now, and a rail added to a
+ * fifth screen agrees for free.
+ *
+ * Like [JyotishTabRow] the rail keeps the selected item scrolled into view, so
+ * a sixteen-varga rail does not open with the current chart off screen.
+ */
+@Composable
+fun <T> JyotishSelectionRail(
+    items: List<T>,
+    selected: T?,
+    onSelect: (T?) -> Unit,
+    label: (T) -> String,
+    modifier: Modifier = Modifier,
+    accentColor: Color = Color.Unspecified,
+    deselectable: Boolean = false
+) {
+    val listState = rememberLazyListState()
+    val accent = if (accentColor == Color.Unspecified) AppTheme.AccentPrimary else accentColor
+    val selectedIndex = items.indexOf(selected)
+
+    LaunchedEffect(selectedIndex, items.size) {
+        if (selectedIndex >= 0) {
+            val viewport = listState.layoutInfo.viewportSize.width
+            val item = listState.layoutInfo.visibleItemsInfo
+                .firstOrNull { it.index == selectedIndex }
+            val offset = if (viewport > 0 && item != null) -((viewport - item.size) / 2) else 0
+            listState.animateScrollToItem(selectedIndex, offset)
+        }
+    }
+
+    LazyRow(
+        state = listState,
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(JyotishTokens.PillGap),
+        contentPadding = PaddingValues(
+            horizontal = JyotishTokens.ScreenPadding,
+            vertical = JyotishTokens.SpaceXS
+        )
+    ) {
+        itemsIndexed(
+            items = items,
+            key = { index, item -> "${index}_${label(item)}" }
+        ) { _, item ->
+            val isSelected = item == selected
+            JyotishChoicePill(
+                selected = isSelected,
+                onClick = { onSelect(if (isSelected && deselectable) null else item) },
+                label = {
+                    Text(
+                        text = label(item),
+                        style = JyotishTypeScale.ChipLabel,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = Color.Transparent,
+                    labelColor = AppTheme.TextSecondary,
+                    selectedContainerColor = accent,
+                    selectedLabelColor = AppTheme.ButtonText
+                )
+            )
+        }
+    }
+}
