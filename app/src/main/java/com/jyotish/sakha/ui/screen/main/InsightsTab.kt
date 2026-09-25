@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -66,7 +65,6 @@ import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.rememberPressShape
-import com.jyotish.sakha.ui.components.common.rememberSelectionShape
 import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
@@ -401,7 +399,7 @@ private fun InsightsContent(
                             RecommendationsCard(horoscope.recommendations, horoscope.cautions)
                         }
                         item(key = "today_affirmation") {
-                            AffirmationCard(horoscope.affirmationKey)
+                            AffirmationCard(horoscope.affirmation)
                         }
                     } ?: item(key = "today_unavailable") {
                         HoroscopeUnavailableCard(periodKey = StringKey.PERIOD_TODAY, onRetry = onRetryFailed)
@@ -665,7 +663,7 @@ private fun DailyHoroscopeHeader(
     val formattedDate = remember(horoscope.date, language) {
         horoscope.date.format(InsightsFormatters.getDayMonth(language))
     }
-    val themeDescription = stringResource(horoscope.themeDescriptionKey)
+    val themeDescription = horoscope.themeDescription
 
     InsightsCard {
         Column(modifier = Modifier.padding(JyotishTokens.SpaceXL)) {
@@ -848,7 +846,7 @@ private fun EnergyCard(overallEnergy: Int) {
                     modifier = Modifier.weight(1f)
                 ) {
                     repeat(10) { index ->
-                        EnergyDot(
+                        EnergySegment(
                             index = index,
                             isActive = index < animatedEnergy,
                             modifier = Modifier.weight(1f)
@@ -885,8 +883,8 @@ private fun EnergyCard(overallEnergy: Int) {
  * beside them actually is.
  */
 @Composable
-private fun EnergyDot(index: Int, isActive: Boolean, modifier: Modifier = Modifier) {
-    val dotColor by animateColorAsState(
+private fun EnergySegment(index: Int, isActive: Boolean, modifier: Modifier = Modifier) {
+    val segmentColor by animateColorAsState(
         targetValue = if (isActive) {
             when {
                 index < 3 -> AppTheme.ErrorColor
@@ -897,14 +895,14 @@ private fun EnergyDot(index: Int, isActive: Boolean, modifier: Modifier = Modifi
             AppTheme.ChipBackground
         },
         animationSpec = JyotishMotion.colorSpec,
-        label = "dot_$index"
+        label = "segment_$index"
     )
 
     Box(
         modifier = modifier
             .height(JyotishTokens.MeterHeight)
             .clip(RoundedCornerShape(JyotishTokens.PillCornerRadius))
-            .background(dotColor)
+            .background(segmentColor)
     )
 }
 
@@ -985,41 +983,31 @@ private fun LifeAreaCard(prediction: HoroscopeCalculator.LifeAreaPrediction) {
                 ExpandIcon(expanded = expanded)
             }
 
+            // The reading used to be hidden behind the chevron, so a collapsed
+            // card showed an icon, an area name and five stars -- which is what
+            // made this screen feel like it said nothing. The paragraph is the
+            // card now; only the instruction stays behind the tap.
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
+            Text(
+                text = prediction.prediction,
+                style = JyotishTypeScale.Body,
+                color = AppTheme.TextSecondary
+            )
+
             AnimatedVisibility(
                 visible = expanded,
                 enter = fadeIn(JyotishMotion.effects()) + expandVertically(JyotishMotion.enter()),
                 exit = fadeOut(JyotishMotion.fastEffects()) + shrinkVertically(JyotishMotion.exit())
             ) {
-                Column(modifier = Modifier.padding(top = 12.dp)) {
-                    Text(
-                        text = prediction.prediction,
-                        style = JyotishTypeScale.Body,
-                        color = AppTheme.TextSecondary
-                    )
-
+                Column {
                     Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
-                            .background(areaConfig.color.copy(alpha = 0.08f))
-                            .padding(JyotishTokens.SpaceSM),
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Lightbulb,
-                            contentDescription = null,
-                            tint = areaConfig.color,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
-                        Text(
-                            text = prediction.advice,
-                            style = JyotishTypeScale.BodyCompact,
-                            color = AppTheme.TextSecondary
-                        )
-                    }
+                    HorizontalDivider(color = AppTheme.DividerColor)
+                    Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
+                    Text(
+                        text = prediction.advice,
+                        style = JyotishTypeScale.BodyCompact,
+                        color = AppTheme.TextPrimary
+                    )
                 }
             }
         }
@@ -1141,7 +1129,7 @@ private fun LuckyElement(icon: ImageVector, label: String, value: String) {
 }
 
 @Composable
-private fun RecommendationsCard(recommendations: List<StringKey>, cautions: List<StringKey>) {
+private fun RecommendationsCard(recommendations: List<String>, cautions: List<String>) {
     if (recommendations.isEmpty() && cautions.isEmpty()) return
 
     InsightsCard {
@@ -1150,15 +1138,7 @@ private fun RecommendationsCard(recommendations: List<StringKey>, cautions: List
                 CardLabel(text = stringResource(StringKey.INSIGHTS_RECOMMENDATIONS),
                     color = AppTheme.SuccessColor)
                 Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
-                recommendations.forEach { recKey ->
-                    key(recKey.name) {
-                        BulletItem(
-                            icon = Icons.Filled.CheckCircle,
-                            textKey = recKey,
-                            iconTint = AppTheme.SuccessColor
-                        )
-                    }
-                }
+                GuidanceLines(recommendations)
             }
 
             if (cautions.isNotEmpty()) {
@@ -1168,39 +1148,28 @@ private fun RecommendationsCard(recommendations: List<StringKey>, cautions: List
                 CardLabel(text = stringResource(StringKey.INSIGHTS_CAUTIONS),
                     color = AppTheme.WarningColor)
                 Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
-                cautions.forEach { cautionKey ->
-                    key(cautionKey.name) {
-                        BulletItem(
-                            icon = Icons.Filled.Warning,
-                            textKey = cautionKey,
-                            iconTint = AppTheme.WarningColor
-                        )
-                    }
-                }
+                GuidanceLines(cautions)
             }
         }
     }
 }
 
+/**
+ * These used to be short table-lookup phrases carried by a tinted icon each.
+ * They are whole sentences now, and a 16dp check mark in front of a sentence
+ * reads as a bullet -- which this app does not use. A hairline between lines
+ * separates them instead.
+ */
 @Composable
-private fun BulletItem(
-    icon: ImageVector,
-    textKey: StringKey,
-    iconTint: Color
-) {
-    Row(
-        modifier = Modifier.padding(vertical = 4.dp),
-        verticalAlignment = Alignment.Top
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = iconTint,
-            modifier = Modifier.size(16.dp)
-        )
-        Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
+private fun GuidanceLines(lines: List<String>) {
+    lines.forEachIndexed { index, line ->
+        if (index > 0) {
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
+            HorizontalDivider(color = AppTheme.DividerColor)
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
+        }
         Text(
-            text = stringResource(textKey),
+            text = line,
             style = JyotishTypeScale.Body,
             color = AppTheme.TextSecondary
         )
@@ -1217,7 +1186,7 @@ private fun BulletItem(
  * sets in the serif voice used for every other spoken line in the app.
  */
 @Composable
-private fun AffirmationCard(affirmationKey: StringKey) {
+private fun AffirmationCard(affirmation: String) {
     InsightsCard(
         background = AppTheme.AccentGold.copy(alpha = 0.07f),
         borderColor = AppTheme.AccentGold.copy(alpha = 0.28f)
@@ -1236,7 +1205,7 @@ private fun AffirmationCard(affirmationKey: StringKey) {
             )
             Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
             Text(
-                text = stringResource(affirmationKey),
+                text = affirmation,
                 style = JyotishTypeScale.Voice,
                 color = AppTheme.TextPrimary,
                 textAlign = TextAlign.Center

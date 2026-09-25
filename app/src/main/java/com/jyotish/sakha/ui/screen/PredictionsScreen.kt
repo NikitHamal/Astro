@@ -17,7 +17,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
@@ -566,7 +565,8 @@ private fun CurrentPeriodCard(period: CurrentPeriodAnalysis) {
         if (period.transitHighlights.isNotEmpty()) {
             KitInnerDivider()
             KitFieldLabel(text = StringResources.get(StringKey.PREDICTIONS_ACTIVE_TRANSITS, language))
-            period.transitHighlights.forEach { transit ->
+            period.transitHighlights.forEachIndexed { index, transit ->
+                if (index > 0) KitInnerDivider()
                 TransitHighlightRow(transit)
             }
         }
@@ -576,45 +576,27 @@ private fun CurrentPeriodCard(period: CurrentPeriodAnalysis) {
 /**
  * A transit.
  *
- * This was a 140dp-wide chip in a horizontally scrolling row: the planet was
- * drawn as a `planet.symbol` glyph that no bundled font covers, and the
- * description was clamped to two ellipsised lines. Full width, real names,
- * nothing cut off.
+ * This was a 140dp chip in a horizontal scroller, then a nested card washed in
+ * the planet's colour with a green or orange trend arrow on the left. Tinting a
+ * whole block is the one thing the palette is not for -- colour marks a phrase,
+ * not a container -- and the arrow encoded exactly what the sentence already
+ * says. What is left is the planet, named in its own colour, and what it is
+ * doing, separated from its neighbours by the one line weight this app uses.
  */
 @Composable
 private fun TransitHighlightRow(transit: TransitHighlight) {
     val language = currentLanguage()
-    val planetColor = getPlanetColor(transit.planet)
-    val trendColor = if (transit.isPositive) AppTheme.SuccessColor else AppTheme.WarningColor
 
-    KitCard(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        background = planetColor.copy(alpha = 0.07f),
-        border = planetColor.copy(alpha = 0.22f),
-        padding = 0.dp
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
     ) {
-        Row(
-            modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.Top
-        ) {
-            KitIconBadge(
-                icon = if (transit.isPositive) Icons.Filled.TrendingUp else Icons.Filled.TrendingDown,
-                color = trendColor,
-                size = 32.dp
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
-            ) {
-                Text(
-                    text = transit.planet.getLocalizedName(language),
-                    style = JyotishTypeScale.RowTitle,
-                    color = planetColor
-                )
-                KitBody(text = transit.description)
-            }
-        }
+        Text(
+            text = transit.planet.getLocalizedName(language),
+            style = JyotishTypeScale.RowTitle,
+            color = getPlanetColor(transit.planet)
+        )
+        KitBody(text = transit.description)
     }
 }
 
@@ -635,72 +617,73 @@ private fun ActiveYogasSummaryCard(yogas: List<ActiveYoga>) {
         )
 
         // Used to show only the first three with no indication there were more.
-        yogas.forEach { yoga ->
+        yogas.forEachIndexed { index, yoga ->
+            if (index > 0) KitInnerDivider()
             YogaItem(yoga)
         }
     }
 }
 
+/**
+ * One yoga: what it is called, how strong it is, and what it does.
+ *
+ * It used to be a gold-washed card inside a gold-badged card. The wash is gone;
+ * the stars stay, because they carry the strength grading that nothing else on
+ * the row does.
+ */
 @Composable
 private fun YogaItem(yoga: ActiveYoga) {
     val language = currentLanguage()
 
-    KitCard(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        background = AppTheme.AccentGold.copy(alpha = 0.07f),
-        border = AppTheme.AccentGold.copy(alpha = 0.22f),
-        padding = 0.dp
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
         ) {
+            Text(
+                text = yoga.name,
+                modifier = Modifier.weight(1f),
+                style = JyotishTypeScale.RowTitle,
+                color = AppTheme.TextPrimary
+            )
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
+                modifier = Modifier.padding(top = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                Text(
-                    text = yoga.name,
-                    modifier = Modifier.weight(1f),
-                    style = JyotishTypeScale.RowTitle,
-                    color = AppTheme.TextPrimary
-                )
-                Row(
-                    modifier = Modifier.padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    repeat(yoga.strength.coerceIn(0, 5)) {
-                        Icon(
-                            Icons.Filled.Star,
-                            contentDescription = null,
-                            tint = AppTheme.AccentGold,
-                            modifier = Modifier.size(13.dp)
-                        )
-                    }
+                repeat(yoga.strength.coerceIn(0, 5)) {
+                    Icon(
+                        Icons.Filled.Star,
+                        contentDescription = null,
+                        tint = AppTheme.AccentGold,
+                        modifier = Modifier.size(13.dp)
+                    )
                 }
             }
+        }
 
-            Text(
-                text = yoga.description,
-                style = JyotishTypeScale.Meta,
-                color = AppTheme.TextMuted
-            )
+        Text(
+            text = yoga.description,
+            style = JyotishTypeScale.Meta,
+            color = AppTheme.TextMuted
+        )
 
-            if (yoga.effects.isNotBlank()) {
-                KitBody(text = yoga.effects)
-            }
+        if (yoga.effects.isNotBlank()) {
+            KitBody(text = yoga.effects)
+        }
 
-            // The contributing planets were drawn as bare `planet.symbol`
-            // glyphs in a fixed Row; they are named tags that wrap now.
-            if (yoga.planets.isNotEmpty()) {
-                ChipFlowRow(horizontalSpacing = 6.dp, verticalSpacing = 6.dp) {
-                    yoga.planets.forEach { planet ->
-                        PredictionTag(
-                            text = planet.getLocalizedName(language),
-                            color = getPlanetColor(planet)
-                        )
-                    }
+        // The contributing planets were drawn as bare `planet.symbol` glyphs in
+        // a fixed Row; they are named tags that wrap now.
+        if (yoga.planets.isNotEmpty()) {
+            ChipFlowRow(horizontalSpacing = 6.dp, verticalSpacing = 6.dp) {
+                yoga.planets.forEach { planet ->
+                    PredictionTag(
+                        text = planet.getLocalizedName(language),
+                        color = getPlanetColor(planet)
+                    )
                 }
             }
         }
@@ -733,7 +716,8 @@ private fun ChallengesOpportunitiesCard(data: ChallengesOpportunities) {
                 color = AppTheme.SuccessColor
             )
             // Both lists were capped at two with nothing to say so.
-            data.opportunities.forEach { opportunity ->
+            data.opportunities.forEachIndexed { index, opportunity ->
+                if (index > 0) KitInnerDivider()
                 OpportunityItem(opportunity)
             }
         }
@@ -746,7 +730,8 @@ private fun ChallengesOpportunitiesCard(data: ChallengesOpportunities) {
                 text = StringResources.get(StringKey.PREDICTIONS_CURRENT_CHALLENGES, language),
                 color = AppTheme.WarningColor
             )
-            data.currentChallenges.forEach { challenge ->
+            data.currentChallenges.forEachIndexed { index, challenge ->
+                if (index > 0) KitInnerDivider()
                 ChallengeItem(challenge)
             }
         }
@@ -754,53 +739,36 @@ private fun ChallengesOpportunitiesCard(data: ChallengesOpportunities) {
 }
 
 /**
- * The shared body of an opportunity and a challenge: a tinted block whose
- * text column takes the full remaining width and is never clamped.
+ * The shared body of an opportunity and a challenge.
+ *
+ * Both were tinted blocks with a coloured icon: green wash plus a tick, amber
+ * wash plus a warning triangle. The section label directly above already says
+ * which list this is, so the wash and the icon were saying it a third time, in
+ * the two places the palette is least suited to. The area name keeps the colour
+ * -- that is a phrase, which is what colour is for here.
  */
 @Composable
 private fun OutlookItem(
-    icon: ImageVector,
     color: Color,
     area: String,
     description: String,
     detailLabel: String,
     detail: String
 ) {
-    KitCard(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        background = color.copy(alpha = 0.08f),
-        border = color.copy(alpha = 0.22f),
-        padding = 0.dp
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
     ) {
-        Row(
-            modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.Top
-        ) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = color,
-                modifier = Modifier
-                    .padding(top = 2.dp)
-                    .size(16.dp)
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
-            ) {
-                Text(
-                    text = area,
-                    style = JyotishTypeScale.RowTitle,
-                    color = color
-                )
-                KitBody(text = description)
-                if (detail.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
-                    KitFieldLabel(text = detailLabel, color = color)
-                    KitBody(text = detail)
-                }
-            }
+        Text(
+            text = area,
+            style = JyotishTypeScale.RowTitle,
+            color = color
+        )
+        KitBody(text = description)
+        if (detail.isNotBlank()) {
+            Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
+            KitFieldLabel(text = detailLabel)
+            KitBody(text = detail)
         }
     }
 }
@@ -813,11 +781,9 @@ private fun OpportunityItem(opportunity: Opportunity) {
         .joinToString(" " + stringResource(StringKeyUICommon.BULLET) + " ")
 
     OutlookItem(
-        icon = Icons.Filled.CheckCircle,
         color = AppTheme.SuccessColor,
         area = opportunity.area,
         description = opportunity.description,
-        // timing and howToLeverage were computed and then never rendered.
         detailLabel = StringResources.get(StringKeyPrediction.PRED_LABEL_HOW_TO_LEVERAGE, language),
         detail = detail
     )
@@ -828,11 +794,9 @@ private fun ChallengeItem(challenge: Challenge) {
     val language = currentLanguage()
 
     OutlookItem(
-        icon = Icons.Filled.Warning,
         color = AppTheme.WarningColor,
         area = challenge.area,
         description = challenge.description,
-        // mitigation was computed and then never rendered.
         detailLabel = StringResources.get(StringKeyPrediction.PRED_LABEL_WHAT_HELPS, language),
         detail = challenge.mitigation
     )
@@ -1288,20 +1252,34 @@ private fun calculatePredictions(context: Context, chart: VedicChart, language: 
         )
     }
 
-    val challenges = report.judgments.areas
+    // These two lists used to be drawn from the same pool with no exclusion,
+    // so an area strong enough to be an opportunity and strained enough to be a
+    // challenge appeared in both, and both cards carried the Life Areas
+    // paragraphs: the Challenge printed `mediumTerm` and `advice`, the
+    // Opportunity printed `headline` and `advice` again. Same screen, same
+    // words, three times. Challenges are now claimed first, opportunities take
+    // what is left, and each card has prose written for it.
+    //
+    // GENERAL is dropped from both: "the shape of your life" is not something a
+    // reader can act on, and it crowds out an area that is.
+    val rankableAreas = report.judgments.areas.filter { it.area != LifeArea.GENERAL }
+
+    val challenges = rankableAreas
         .sortedByDescending { it.resistanceScore }
         .take(3)
         .map { area ->
             val narrative = report.narratives.areas.first { it.area == area.area }
             Challenge(
                 area = area.area.getLocalizedName(language),
-                description = narrative.mediumTerm,
+                description = narrative.riskNote,
                 severity = area.resistanceScore.roundToInt().coerceIn(1, 5),
-                mitigation = narrative.advice
+                mitigation = narrative.riskFix
             )
         }
+    val claimed = challenges.map { it.area }.toSet()
 
-    val opportunities = report.judgments.areas
+    val opportunities = rankableAreas
+        .filter { it.area.getLocalizedName(language) !in claimed }
         .sortedByDescending { it.netScore }
         .take(3)
         .map { area ->
@@ -1309,9 +1287,9 @@ private fun calculatePredictions(context: Context, chart: VedicChart, language: 
             val nextSupportive = report.judgments.timing.favorableWindows.firstOrNull { area.area in it.focusAreas }
             Opportunity(
                 area = area.area.getLocalizedName(language),
-                description = narrative.headline,
+                description = narrative.openingNote,
                 timing = nextSupportive?.let { "${it.startDate} - ${it.endDate}" } ?: report.narratives.currentPeriod.periodLabel,
-                howToLeverage = narrative.advice
+                howToLeverage = narrative.openingMove
             )
         }
 

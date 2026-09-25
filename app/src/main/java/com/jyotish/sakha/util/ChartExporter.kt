@@ -13,7 +13,6 @@ import android.os.Environment
 import android.provider.MediaStore
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -26,11 +25,9 @@ import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringKeyMatch
 import com.jyotish.sakha.core.common.StringKeyExport
-import com.jyotish.sakha.core.common.StringKeyUICommon
 import com.jyotish.sakha.core.common.StringKeyUIExtra
 import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.core.model.Planet
-import com.jyotish.sakha.core.model.PlanetPosition
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.core.model.ZodiacSign
 import com.jyotish.sakha.ephemeris.AshtakavargaCalculator
@@ -46,10 +43,6 @@ import com.jyotish.sakha.ephemeris.SadeSatiCalculator
 import com.jyotish.sakha.ephemeris.ShadbalaCalculator
 import com.jyotish.sakha.ephemeris.VedicAstrologyUtils
 import com.jyotish.sakha.ephemeris.YogaCalculator
-import com.jyotish.sakha.ephemeris.yoga.Yoga
-import com.jyotish.sakha.ephemeris.yoga.YogaAnalysis
-import com.jyotish.sakha.ephemeris.yoga.YogaCategory
-import com.jyotish.sakha.ephemeris.yoga.YogaStrength
 import com.jyotish.sakha.ui.chart.ChartColorConfig
 import com.jyotish.sakha.ui.chart.ChartRenderer
 import com.jyotish.sakha.util.pdf.PdfReport
@@ -62,7 +55,6 @@ import javax.inject.Singleton
 import java.io.File
 import java.io.FileOutputStream
 import java.io.FileWriter
-import java.io.OutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -878,18 +870,26 @@ class ChartExporter @Inject constructor(
     // ---- predictions ------------------------------------------------------
 
     private fun writePredictions(report: PdfReport, chart: VedicChart) {
-        val horoscope = HoroscopeCalculator(context, ephemerisEngine).calculateDailyHoroscope(chart)
+        // The export used to build this in English regardless of the document's
+        // language, and to print the 1..5 rating as "n/10".
+        val language = locManager.currentLanguage
+        val horoscope = HoroscopeCalculator(ephemerisEngine).use { calculator ->
+            calculator.calculateDailyHoroscope(chart, language = language)
+        }
         if (horoscope.lifeAreas.isEmpty()) return
 
         report.section(locManager.getString(StringKey.FEATURE_PREDICTIONS), breakPage = true)
 
+        report.prose(horoscope.themeDescription)
+
         horoscope.lifeAreas.forEach { insight ->
-            val title = StringResources.get(insight.area.displayNameKey, locManager.currentLanguage)
+            val title = StringResources.get(insight.area.displayNameKey, language)
             report.space(6f)
             val baseline = report.y
-            report.entry(title, digits("${insight.rating}/10"))
-            report.meter(insight.rating / 10f, report.right - 56f, 56f, baseline)
+            report.entry(title, digits("${insight.rating}/5"))
+            report.meter(insight.rating / 5f, report.right - 56f, 56f, baseline)
             report.prose(insight.prediction)
+            report.prose(insight.advice)
         }
     }
 

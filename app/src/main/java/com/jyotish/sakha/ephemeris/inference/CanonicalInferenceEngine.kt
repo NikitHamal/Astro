@@ -116,7 +116,16 @@ data class AreaNarrative(
     val mediumTerm: String,
     val longTerm: String,
     val advice: String,
-    val keyFactors: List<String>
+    val keyFactors: List<String>,
+    // The Overview tab used to reprint the Life Areas paragraphs under new
+    // headings: a Challenge carried [mediumTerm] as its body and [advice] as
+    // its fix, and an Opportunity carried [headline] plus that same [advice]
+    // again -- three cards, two paragraphs, on one screen. These four exist so
+    // each of those cards says something of its own.
+    val riskNote: String = "",
+    val riskFix: String = "",
+    val openingNote: String = "",
+    val openingMove: String = ""
 )
 
 data class KarmicPatternJudgment(
@@ -337,7 +346,11 @@ object CanonicalInferenceEngine {
         val overviewJudgment = buildOverviewJudgment(analysisContext, areaJudgments, karmicPatterns, graph, overviewAnchor)
         val currentPeriodJudgment = buildCurrentPeriodJudgment(analysisContext, areaJudgments, graph, timingAnchor)
         val timingJudgment = buildTimingJudgment(analysisContext, areaJudgments, graph, timingAnchor)
-        val areaNarratives = areaJudgments.map { AstrologicalNarrativeRenderer.buildAreaNarrative(it, analysisContext) }
+        // One voice for the whole report: that is what lets a later card know
+        // which placements an earlier card has already spent, so two areas
+        // driven by the same lord stop printing the same clause twice.
+        val voice = NarrativeVoice.of(analysisContext)
+        val areaNarratives = areaJudgments.map { AstrologicalNarrativeRenderer.buildAreaNarrative(it, analysisContext, voice) }
         val overviewNarrative = AstrologicalNarrativeRenderer.buildOverviewNarrative(analysisContext, overviewJudgment, karmicPatterns)
         val currentPeriodNarrative = AstrologicalNarrativeRenderer.buildCurrentPeriodNarrative(analysisContext, currentPeriodJudgment)
 
@@ -897,19 +910,40 @@ object CanonicalInferenceEngine {
             // average, so its live effect is mixed." What a reader needs is
             // which part of their life it is currently sitting in, and whether
             // it is helping.
+            // Every transit used to come out of one sentence with the planet's
+            // name swapped in: "X is moving through Y right now, and it is
+            // opening things up there." Five of those in a column is one fact
+            // repeated five times. A transit is a specific planet doing a
+            // specific thing to a specific part of a life, so the verb now
+            // comes from the planet and the shape of the sentence varies with
+            // it.
             val arena = AstrologicalNarrativeRenderer.houseArena(houseFromAsc, context.language)
             val planetName = planet.getLocalizedName(context.language)
             val nepali = context.language == Language.NEPALI
-            val summary = when {
+            val verb = if (nepali) transitVerbNe(planet) else transitVerb(planet)
+            val outcome = when {
                 totalScore >= 1.0 ->
-                    if (nepali) "$planetName अहिले ${arena}बाट गुज्रिरहेको छ, र त्यहाँ कुरा खुलिरहेको छ।"
-                    else "$planetName is moving through $arena right now, and it is opening things up there."
+                    if (nepali) "अहिलेलाई यो तपाईंको पक्षमा काम गरिरहेको छ।"
+                    else "For now that is working in your favour."
                 totalScore > -0.75 ->
-                    if (nepali) "$planetName अहिले ${arena}बाट गुज्रिरहेको छ, र त्यसबाट के निस्कन्छ भन्ने कुरा तपाईंले त्यसलाई कसरी चलाउनुहुन्छ भन्नेमा भर पर्छ।"
-                    else "$planetName is moving through $arena right now, and what comes of it depends on what you do with it."
+                    if (nepali) "त्यसबाट के निस्कन्छ भन्ने कुरा तपाईंले यसलाई कसरी चलाउनुहुन्छ भन्नेमा भर पर्छ।"
+                    else "What comes of it depends on what you do with it."
                 else ->
-                    if (nepali) "$planetName अहिले ${arena}बाट गुज्रिरहेको छ, र त्यहाँ यसले दिनेभन्दा बढी माग्दै छ।"
-                    else "$planetName is moving through $arena right now, and it is asking more of you there than it gives back."
+                    if (nepali) "अहिले यसले त्यहाँ दिनेभन्दा बढी माग्दै छ।"
+                    else "Right now it is asking more of you there than it gives back."
+            }
+            val summary = if (nepali) {
+                when (planet.ordinal % 3) {
+                    0 -> "$planetName अहिले ${arena}मा छ, र त्यहाँ यसले $verb। $outcome"
+                    1 -> "अहिले $arena $planetName को असरमा छ: यसले त्यहाँ $verb। $outcome"
+                    else -> "$planetName बसेको ठाउँ — $arena — मा यसले $verb, र $outcome"
+                }
+            } else {
+                when (planet.ordinal % 3) {
+                    0 -> "$planetName is sitting in $arena at the moment, where it $verb. $outcome"
+                    1 -> "${arena.replaceFirstChar { it.uppercase() }} is the part of your life under $planetName just now: it $verb. $outcome"
+                    else -> "Where $planetName has landed — $arena — it $verb. $outcome"
+                }
             }
             val evidenceId = graph.addNode(
                 title = "Transit ${planet.name}",
@@ -932,6 +966,37 @@ object CanonicalInferenceEngine {
                 evidenceIds = listOf(evidenceId)
             )
         }.sortedByDescending { abs(it.score) }
+    }
+
+    /**
+     * What a planet does to whatever part of a life it is passing through.
+     * Reads after "where it …" and before the outcome sentence.
+     */
+    private fun transitVerb(planet: Planet): String = when (planet) {
+        Planet.SUN -> "puts things in plain view and makes them somebody's responsibility"
+        Planet.MOON -> "makes everything there feel more urgent than it is"
+        Planet.MARS -> "speeds things up and shortens your patience with them"
+        Planet.MERCURY -> "fills the area with detail, paperwork, and conversations"
+        Planet.JUPITER -> "widens things and makes it easier to say yes than it usually is"
+        Planet.VENUS -> "smooths things over, which is pleasant and slightly sedating"
+        Planet.SATURN -> "slows things down and checks whether they were built properly"
+        Planet.RAHU -> "makes that part of your life louder and more tempting than its size warrants"
+        Planet.KETU -> "quietly drains your interest in it until only what matters is left"
+        else -> "changes the pace of things"
+    }
+
+    /** The same, in the Nepali sentence. Reads before the outcome clause. */
+    private fun transitVerbNe(planet: Planet): String = when (planet) {
+        Planet.SUN -> "कुरालाई सबैले देख्ने ठाउँमा ल्याउँछ र त्यसको जिम्मेवारी कसैको टाउकोमा राखिदिन्छ"
+        Planet.MOON -> "त्यहाँका सबै कुरालाई भएभन्दा बढी हतारको बनाइदिन्छ"
+        Planet.MARS -> "गति बढाइदिन्छ र त्यसप्रतिको तपाईंको धैर्य घटाइदिन्छ"
+        Planet.MERCURY -> "त्यो ठाउँलाई विवरण, कागजपत्र र कुराकानीले भरिदिन्छ"
+        Planet.JUPITER -> "कुरालाई फराकिलो बनाइदिन्छ, र सधैँभन्दा सजिलै हुन्छ भन्न मिल्ने बनाइदिन्छ"
+        Planet.VENUS -> "कुरालाई सजिलो बनाइदिन्छ — जुन रमाइलो पनि हो र अलिकति सुताउने पनि"
+        Planet.SATURN -> "गति घटाइदिन्छ र ठीकसँग बनेको थियो कि थिएन भनेर जाँच्छ"
+        Planet.RAHU -> "जीवनको त्यो हिस्सालाई आफ्नो आकारभन्दा ठूलो र बढी लोभलाग्दो बनाइदिन्छ"
+        Planet.KETU -> "चुपचाप त्यसप्रतिको रुचि सुकाउँदै लैजान्छ, अनि साँच्चै चाहिने कुरा मात्र बाँकी रहन्छ"
+        else -> "कुराको गति फेरिदिन्छ"
     }
 
     private fun computeAreaActivation(
@@ -1064,110 +1129,64 @@ object CanonicalInferenceEngine {
             patterns += KarmicPatternJudgment(if (context.language == Language.NEPALI) "पाउनुअघि कमाउनुपर्छ" else "You earn it before you get it", afflictedLords.size.toDouble(), EvidencePolarity.OBSTRUCT, summary, listOf(evidenceId))
         }
 
-        val repeatedSupportAreas = areaJudgments.filter { judgment ->
-            judgment.vargaAssessments.count { it.corroborates } >= 2 && judgment.promiseLevel in listOf(JudgmentLevel.STRONG, JudgmentLevel.VERY_STRONG)
-        }
-        repeatedSupportAreas.take(2).forEach { area ->
-            val summary = if (context.language == Language.NEPALI)
-                "कुण्डली जहाँबाट पढे पनि ${area.area.getLocalizedName(context.language)} फेरि फेरि देखिन्छ, जसले यसलाई क्षणिक रुचि होइन, तपाईंको साँच्चैको जीवन-विषय बनाउँछ। यसलाई किनारामा अटाउनुभन्दा यसकै वरिपरि बनाउनु उचित हुन्छ।"
-                else "${area.area.getLocalizedName(context.language)} keeps reappearing wherever the chart is read from, which makes it one of your actual life themes rather than a passing interest. It is worth building around rather than fitting in at the edges."
+        // This used to emit one pattern per qualifying area with a body that
+        // was identical apart from the area's name, so the screen showed
+        // "Career & Authority keeps coming back" and "General Life keeps
+        // coming back" one under the other, word for word. There is only one
+        // finding here -- that the chart returns to the same places however it
+        // is read -- so it is one card, and it names them.
+        //
+        // GENERAL is excluded because "the shape of your life is one of your
+        // life themes" is not a statement about anybody.
+        val repeatedSupportAreas = areaJudgments
+            .filter { judgment ->
+                judgment.area != LifeArea.GENERAL &&
+                    judgment.vargaAssessments.count { it.corroborates } >= 2 &&
+                    judgment.promiseLevel in listOf(JudgmentLevel.STRONG, JudgmentLevel.VERY_STRONG)
+            }
+            .sortedByDescending { judgment -> judgment.vargaAssessments.count { it.corroborates } }
+            .take(2)
+        if (repeatedSupportAreas.isNotEmpty()) {
+            val nepali = context.language == Language.NEPALI
+            val names = repeatedSupportAreas.map { it.area.getLocalizedName(context.language) }
+            val joined = if (names.size == 1) names.first()
+                else if (nepali) "${names[0]} र ${names[1]}"
+                else "${names[0]} and ${names[1]}"
+            val summary = if (nepali) {
+                if (names.size == 1)
+                    "कुण्डली जहाँबाट पढे पनि $joined फेरि फेरि देखिन्छ, जसले यसलाई क्षणिक रुचि होइन, तपाईंको साँच्चैको जीवन-विषय बनाउँछ। यसलाई किनारामा अटाउनुभन्दा यसकै वरिपरि बनाउनु उचित हुन्छ।"
+                else
+                    "कुण्डलीका फरक-फरक तहबाट हेर्दा पनि $joined नै दोहोरिएर आउँछन्। यी दुई तपाईंको जीवनका साँच्चैका विषय हुन्, र प्रायः एउटाले अर्कोलाई बोकेर हिँड्छ — त्यसैले छुट्टाछुट्टै होइन, सँगै हेर्नुहोस्।"
+            } else {
+                if (names.size == 1)
+                    "$joined keeps reappearing wherever the chart is read from, which makes it one of your actual life themes rather than a passing interest. It is worth building around rather than fitting in at the edges."
+                else
+                    "$joined both keep reappearing however the chart is read. These are your real themes rather than passing interests, and in practice one tends to carry the other, so they are worth planning together instead of separately."
+            }
+            val name = if (nepali) {
+                if (names.size == 1) "$joined फर्केर आइरहन्छ" else "कुण्डली उही दुई ठाउँमा फर्किरहन्छ"
+            } else {
+                if (names.size == 1) "$joined keeps coming back" else "The chart keeps returning to the same two places"
+            }
             val evidenceId = graph.addNode(
-                title = "${area.area.name} repeats across vargas",
+                title = repeatedSupportAreas.joinToString(" + ") { it.area.name } + " repeats across vargas",
                 kind = EvidenceKind.PATTERN,
                 polarity = EvidencePolarity.SUPPORT,
-                score = area.vargaAssessments.count { it.corroborates }.toDouble(),
+                score = repeatedSupportAreas.sumOf { judgment -> judgment.vargaAssessments.count { it.corroborates }.toDouble() },
                 summary = summary,
-                chartTags = area.vargaAssessments.map { it.chartType.shortName }
+                chartTags = repeatedSupportAreas.flatMap { judgment -> judgment.vargaAssessments.map { it.chartType.shortName } }.distinct()
             )
             graph.addEdge(evidenceId, overviewAnchor, "pattern")
-            patterns += KarmicPatternJudgment(if (context.language == Language.NEPALI) "${area.area.getLocalizedName(context.language)} फर्केर आइरहन्छ" else "${area.area.getLocalizedName(context.language)} keeps coming back", area.vargaAssessments.count { it.corroborates }.toDouble(), EvidencePolarity.SUPPORT, summary, listOf(evidenceId))
+            patterns += KarmicPatternJudgment(
+                name,
+                repeatedSupportAreas.sumOf { judgment -> judgment.vargaAssessments.count { it.corroborates }.toDouble() },
+                EvidencePolarity.SUPPORT,
+                summary,
+                listOf(evidenceId)
+            )
         }
 
         return patterns.sortedByDescending { it.intensity }.take(5)
-    }
-
-    private fun buildAreaNarrative(judgment: AreaJudgment, context: AnalysisContext): AreaNarrative {
-        val strongestAgenda = judgment.houseLordAgendas.maxByOrNull { it.supportScore - it.resistanceScore }
-        val hardestAgenda = judgment.houseLordAgendas.maxByOrNull { it.resistanceScore }
-        val activeLord = context.dashaTimeline.getActiveDashaLords(context.dashaTimeline.nowInTimelineZone())
-            .map { it.second }
-            .firstOrNull { planet -> judgment.houseLordAgendas.any { it.lord == planet } || planet in areaNarrativeDrivers(judgment, context) }
-        val bestVarga = judgment.vargaAssessments.maxByOrNull { abs(it.score) }
-        val headline = buildString {
-            strongestAgenda?.let { agenda ->
-                append("${judgment.area.getLocalizedName(context.language)} is being shaped by ${agenda.lord.getLocalizedName(context.language)} carrying house ${agenda.house} into house ${agenda.occupiedHouse}. ")
-            }
-            if (bestVarga != null) {
-                append("${bestVarga.chartType.shortName} ${if (bestVarga.corroborates) "confirms" else "complicates"} the natal promise.")
-            }
-        }.trim()
-
-        val shortTerm = buildString {
-            if (activeLord != null) {
-                val pos = context.positionsByPlanet[activeLord]
-                append("Short term, ${activeLord.getLocalizedName(context.language)} is active, so ${judgment.area.getLocalizedName(context.language).lowercase()} moves through ${houseMeaning(pos?.house ?: 1).lowercase()}. ")
-            }
-            val transit = context.transitPositions.entries
-                .filter { (planet, _) -> planet in areaNarrativeDrivers(judgment, context) || planet in listOf(Planet.JUPITER, Planet.SATURN, Planet.RAHU, Planet.KETU) }
-                .maxByOrNull { (_, pos) -> abs(transitHouseWeight(pos.planet, relativeHouse(ZodiacSign.fromLongitude(context.chart.ascendant), pos.sign))) }
-            if (transit != null) {
-                val houseFromAsc = relativeHouse(ZodiacSign.fromLongitude(context.chart.ascendant), transit.value.sign)
-                append("Live transit pressure is coming from ${transit.key.getLocalizedName(context.language)} through house $houseFromAsc, making current results ${if (transitHouseWeight(transit.key, houseFromAsc) >= 0) "more visible and actionable" else "more demanding and corrective"}. ")
-            }
-            append(shortTermTone(judgment))
-        }.trim()
-
-        val mediumTerm = buildString {
-            strongestAgenda?.let { agenda ->
-                append("Medium term, the main agenda is ${agenda.lord.getLocalizedName(context.language)} delivering ${houseMeaning(agenda.house).lowercase()} through ${houseMeaning(agenda.occupiedHouse).lowercase()}. ")
-            }
-            bestVarga?.let {
-                append("${it.chartType.shortName} ${if (it.corroborates) "supports" else "qualifies"} this with ${it.keyPlanetFindings.firstOrNull()?.lowercase() ?: "additional context"}. ")
-            }
-            hardestAgenda?.takeIf { it.resistanceScore > 0.75 }?.let {
-                append("The main drag is ${it.lord.getLocalizedName(context.language)} carrying friction from house ${it.occupiedHouse}, so progress improves when pacing and structure catch up with desire.")
-            }
-        }.trim()
-
-        val longTerm = buildString {
-            append("Long term, ${judgment.area.getLocalizedName(context.language).lowercase()} is a ${levelNarrative(judgment.promiseLevel)} promise with ${levelNarrative(judgment.resistanceLevel).lowercase()} resistance. ")
-            val corroborating = judgment.vargaAssessments.count { it.corroborates }
-            if (corroborating >= 2) {
-                append("Because the signal repeats across ${corroborating} supporting vargas, this area should become more coherent with maturity rather than less. ")
-            } else {
-                append("Because corroboration is partial, results depend more heavily on timing, choices, and how consciously the chart is lived. ")
-            }
-            append("The net pattern is ${netOutcomeNarrative(judgment.netScore)}.")
-        }.trim()
-
-        val advice = buildString {
-            strongestAgenda?.let {
-                append("Lean into ${planetModePhrase(it.lord).lowercase()} and the disciplined expression of ${houseMeaning(it.occupiedHouse).lowercase()}. ")
-            }
-            hardestAgenda?.takeIf { it.resistanceScore > 0.75 }?.let {
-                append("Do not let ${planetShadowPhrase(it.lord).lowercase()} distort ${judgment.area.getLocalizedName(context.language).lowercase()}; reduce haste, confusion, or avoidance where that planet is vulnerable. ")
-            }
-            if (judgment.area == LifeArea.SPIRITUAL && context.remedies.generalRecommendations.isNotEmpty()) {
-                append("Consistency matters more than intensity.")
-            }
-        }.trim()
-
-        val keyFactors = buildList {
-            strongestAgenda?.let { add(it.summary) }
-            hardestAgenda?.takeIf { it.resistanceScore > 0.5 }?.let { add(it.summary) }
-            judgment.vargaAssessments.sortedByDescending { abs(it.score) }.take(3).forEach { add(it.summary) }
-            addAll(judgment.houseLordAgendas.sortedByDescending { abs(it.supportScore - it.resistanceScore) }.take(3).map { it.summary })
-        }.distinct().take(6)
-
-        return AreaNarrative(
-            area = judgment.area,
-            headline = headline,
-            shortTerm = shortTerm,
-            mediumTerm = mediumTerm,
-            longTerm = longTerm,
-            advice = advice,
-            keyFactors = keyFactors
-        )
     }
 
     private fun planetSignalScore(position: PlanetPosition, context: AnalysisContext): Double {
@@ -1344,30 +1363,6 @@ object CanonicalInferenceEngine {
         else -> "heavily obstructed"
     }
 
-    private fun shortTermTone(judgment: AreaJudgment): String = when {
-        judgment.activationScore >= 1.4 && judgment.resistanceScore < 1.2 -> "This is a period to move decisively, because the chart is not only promising the area but actively releasing it."
-        judgment.activationScore >= 0.4 -> "Movement is available, but it works best through pacing, sequencing, and intelligent follow-through."
-        judgment.resistanceScore >= 2.0 -> "Results come slowly right now; the period is asking for repair, discipline, and correction before expansion."
-        else -> "The period is transitional rather than dramatic, so consistent choices matter more than dramatic pushes."
-    }
-
-    private fun levelNarrative(level: JudgmentLevel): String = when (level) {
-        JudgmentLevel.VERY_STRONG -> "high-conviction"
-        JudgmentLevel.STRONG -> "strong"
-        JudgmentLevel.MODERATE -> "real but not effortless"
-        JudgmentLevel.MIXED -> "mixed"
-        JudgmentLevel.STRAINED -> "strained"
-        JudgmentLevel.OBSTRUCTED -> "obstructed"
-    }
-
-    private fun netOutcomeNarrative(score: Double): String = when {
-        score >= 3.0 -> "one of the chart's more reliable channels of manifestation"
-        score >= 1.25 -> "likely to reward sustained effort with visible results"
-        score > -0.8 -> "inherently mixed and timing-sensitive"
-        score > -2.5 -> "a growth area that matures through friction and correction"
-        else -> "a karmic pressure point that needs conscious restructuring"
-    }
-
     private fun houseMeaning(house: Int): String = when (house) {
         1 -> "identity, vitality, and self-direction"
         2 -> "resources, speech, family continuity, and stored value"
@@ -1506,19 +1501,6 @@ object CanonicalInferenceEngine {
         ZodiacSign.CAPRICORN -> "strategy"
         ZodiacSign.AQUARIUS -> "systems-thinking"
         ZodiacSign.PISCES -> "sensitivity"
-    }
-
-    private fun planetShadowPhrase(planet: Planet): String = when (planet) {
-        Planet.SUN -> "ego rigidity or pride"
-        Planet.MOON -> "emotional reactivity"
-        Planet.MARS -> "haste and conflict"
-        Planet.MERCURY -> "overthinking or scattered judgment"
-        Planet.JUPITER -> "overextension or misplaced certainty"
-        Planet.VENUS -> "indulgence or relational compromise"
-        Planet.SATURN -> "fear, delay, or hardening"
-        Planet.RAHU -> "obsession and overreach"
-        Planet.KETU -> "withdrawal and disconnection"
-        else -> planet.name.lowercase()
     }
 
     private fun signStylePhrase(sign: ZodiacSign): String = when (sign) {

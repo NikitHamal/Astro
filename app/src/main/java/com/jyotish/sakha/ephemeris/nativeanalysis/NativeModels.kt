@@ -183,7 +183,9 @@ data class TemporalPattern(
     val motif: String,
     val supportingWindows: List<String>,
     val strength: Int,
-    val summary: String
+    val summary: String,
+    val motifNe: String = "",
+    val summaryNe: String = ""
 )
 
 data class ContradictionInsight(

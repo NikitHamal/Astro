@@ -108,9 +108,9 @@ internal object NepaliNarrativeRenderer {
                 }
                 append("${planetPeriodAsk(strongest)} ")
             }
-            if (judgment.transitActivations.isNotEmpty()) {
-                append(judgment.transitActivations.take(2).joinToString(" ") { it.summary })
-            }
+            // The transit summaries used to be appended here as well. The
+            // Current Period card prints them as rows directly underneath, so
+            // the same two sentences appeared twice on one card.
         }.trim()
 
         val periodLabel = currentMahadasha
@@ -124,44 +124,93 @@ internal object NepaliNarrativeRenderer {
         )
     }
 
-    fun buildAreaNarrative(judgment: AreaJudgment, context: AnalysisContext): AreaNarrative {
-        val strongestAgenda = judgment.houseLordAgendas.maxByOrNull { it.supportScore - it.resistanceScore }
-        val hardestAgenda = judgment.houseLordAgendas.maxByOrNull { it.resistanceScore }
+    /**
+     * One life area, in a shape belonging to this area.
+     *
+     * Mirrors [AstrologicalNarrativeRenderer.buildAreaNarrative] field for
+     * field and frame for frame: the same driver is picked, the same sentence
+     * shape number is chosen, so the two languages vary together rather than
+     * one being a fixed template while the other is not.
+     */
+    fun buildAreaNarrative(
+        judgment: AreaJudgment,
+        context: AnalysisContext,
+        voice: NarrativeVoice
+    ): AreaNarrative {
+        val salt = judgment.area.name
+        val driver = voice.fresh(
+            judgment.houseLordAgendas.sortedByDescending { it.supportScore - it.resistanceScore }
+        ) { "drive:${it.lord.name}:${it.occupiedHouse}" }
+        val strain = judgment.houseLordAgendas.filter { it !== driver }.maxByOrNull { it.resistanceScore }
+            ?: judgment.houseLordAgendas.maxByOrNull { it.resistanceScore }
         val activeLord = context.dashaTimeline.getActiveDashaLords(context.dashaTimeline.nowInTimelineZone())
             .map { it.second }
             .firstOrNull { planet -> judgment.houseLordAgendas.any { it.lord == planet } }
         val bestVarga = judgment.vargaAssessments.maxByOrNull { abs(it.score) }
+        val corroborations = judgment.vargaAssessments.count { it.corroborates }
+        val verdict = areaOpening(judgment.area, judgment.netScore, voice.frame(2, "$salt/verdict"))
 
-        val headline = buildString {
-            append("${areaOpening(judgment.area, judgment.netScore)} ")
-            strongestAgenda?.let { agenda ->
-                append("यो तपाईंका लागि व्यवहारमा ${houseArena(agenda.occupiedHouse)}बाट खुल्छ, किनभने ${agenda.lord.getLocalizedName(context.language)}ले यसलाई त्यतै लैजान्छ।")
+        val headline = if (driver == null) verdict else {
+            val arena = houseArena(driver.occupiedHouse)
+            val lord = driver.lord.getLocalizedName(context.language)
+            when (voice.frame(3, "$salt/headline")) {
+                0 -> "$verdict यो तपाईंका लागि व्यवहारमा ${arena}बाट खुल्छ, किनभने ${lord}ले यसलाई त्यतै लैजान्छ।"
+                1 -> "तपाईंका लागि यो सामान्य प्रश्न कहिल्यै होइन — यो ${arena}मै आएर अडिन्छ, र त्यहाँ यसलाई ${lord}ले पुर्‍याउँछ। $verdict"
+                else -> "$verdict यहाँ जे हुन्छ, त्यो ${arena}हुँदै तपाईंसम्म आइपुग्छ, र अरू बाटोबाट धेरै कम आउँछ: यो हिस्सा ${lord}को हो, र त्यही त्यहाँ बसेको छ।"
             }
-        }.trim()
+        }
 
-        val shortTerm = buildString {
-            if (activeLord != null) {
-                val house = context.positionsByPlanet[activeLord]?.house ?: 1
-                append("अहिले यो ${houseArena(house)}बाट चलिरहेको छ, त्यसैले जोड पनि त्यतै दिनुहोस्। ")
+        val nowArena = activeLord?.let { context.positionsByPlanet[it]?.house }?.let { houseArena(it) }
+        val transit = context.transitPositions.entries
+            .filter { (planet, _) -> planet in areaNarrativeDrivers(judgment) || planet in listOf(Planet.JUPITER, Planet.SATURN, Planet.RAHU, Planet.KETU) }
+            .maxByOrNull { (_, pos) -> abs(transitHouseWeight(pos.planet, relativeHouse(ZodiacSign.fromLongitude(context.chart.ascendant), pos.sign))) }
+        val transitHelps = transit?.let {
+            transitHouseWeight(it.key, relativeHouse(ZodiacSign.fromLongitude(context.chart.ascendant), it.value.sign)) >= 0
+        }
+        val tone = shortTermTone(judgment)
+        val shortTerm = when (voice.frame(3, "$salt/short")) {
+            0 -> buildString {
+                nowArena?.let { append("अहिले यो ${it}बाट चलिरहेको छ, त्यसैले जोड पनि त्यतै दिनुहोस्। ") }
+                transitHelps?.let {
+                    append(
+                        if (it) "अहिले बाहिरको कुनै कुराले साथ दिइरहेको छ, अर्थात् लगाएको मेहनतले माग्नेभन्दा अलि छिटो नतिजा आइरहेको छ। "
+                        else "अहिले यसमा बाहिरबाट घर्षण छ, त्यसैले प्रगति दिनुअघि सुधार मागिन्छ भन्ने मानेर हिँड्नुहोस्। "
+                    )
+                }
+                append(tone)
             }
-            val transit = context.transitPositions.entries
-                .filter { (planet, _) -> planet in areaNarrativeDrivers(judgment) || planet in listOf(Planet.JUPITER, Planet.SATURN, Planet.RAHU, Planet.KETU) }
-                .maxByOrNull { (_, pos) -> abs(transitHouseWeight(pos.planet, relativeHouse(ZodiacSign.fromLongitude(context.chart.ascendant), pos.sign))) }
-            if (transit != null) {
-                val houseFromAsc = relativeHouse(ZodiacSign.fromLongitude(context.chart.ascendant), transit.value.sign)
-                append(
-                    if (transitHouseWeight(transit.key, houseFromAsc) >= 0)
-                        "अहिले बाहिरको कुनै कुराले साथ दिइरहेको छ: लगाएको मेहनतले माग्नेभन्दा छिटो नतिजा आइरहेको छ, र यो सधैंभरि रहँदैन। "
-                    else
-                        "अहिले यसमा बाहिरबाट घर्षण छ, त्यसैले प्रगति दिनुअघि सुधार मागिन्छ भन्ने मानेर हिँड्नुहोस्। "
-                )
+            1 -> buildString {
+                append("$tone ")
+                nowArena?.let { append("नजिकको काम ${it}मा छ — तपाईंको जीवनको यही हिस्साबाट यो अहिले चलिरहेको छ। ") }
+                transitHelps?.let {
+                    append(
+                        if (it) "अहिलेलाई मौसम तपाईंको पक्षमा छ, र रहुन्जेल यसको उपयोग गर्नु बुद्धिमानी हो।"
+                        else "मौसम पक्षमा छैन, त्यसैले घचेट्नुभन्दा बिग्रेको कुरा मिलाउनु ठीक हुन्छ।"
+                    )
+                }
             }
-            append(shortTermTone(judgment))
+            else -> buildString {
+                transitHelps?.let {
+                    append(
+                        if (it) "अहिले यहाँ परिस्थिति असामान्य रूपमा उदार छ। "
+                        else "अहिले यहाँ परिस्थिति तपाईंको विपक्षमा काम गरिरहेको छ। "
+                    )
+                }
+                nowArena?.let { append("जीवित रहेको कुरा ${it} हो, र आउने केही महिना वास्तवमा त्यहीँ तय हुन्छ। ") }
+                append(tone)
+            }
         }.trim()
 
         val mediumTerm = buildString {
-            strongestAgenda?.let { agenda ->
-                append("आउने केही वर्षमा यो कुनै मौका कुरेर होइन, ${houseWork(agenda.occupiedHouse)} बढ्छ। ")
+            driver?.let { agenda ->
+                val work = houseWork(agenda.occupiedHouse)
+                append(
+                    when (voice.frame(3, "$salt/medium")) {
+                        0 -> "आउने केही वर्षमा यो कुनै मौका कुरेर होइन, $work बढ्छ। "
+                        1 -> "आउने केही वर्षले यहाँ ठ्याक्कै एउटा कुरालाई मात्र फल दिन्छ: $work अघि बढ्नु। अरू कुनै कुराले यसलाई यति भरपर्दो गरी चलाउँदैन। "
+                        else -> "यसलाई तीन-चार वर्ष $work दिनुभयो भने यसको रूप नै फेरिन्छ। बल्झिएका बेला मात्र हेर्नुभयो भने फेरिँदैन। "
+                    }
+                )
             }
             bestVarga?.let {
                 append(
@@ -169,15 +218,12 @@ internal object NepaliNarrativeRenderer {
                     else "कुण्डलीका गहिरा तहहरूले यसमा सर्त थप्छन्, त्यसैले नतिजा सतहले देखाएभन्दा बढी सर्तमा भर पर्छ। "
                 )
             }
-            hardestAgenda?.takeIf { it.resistanceScore > 0.75 }?.let {
-                append("तपाईंलाई ढिलो बनाउने कुरा हो ${planetShadow(it.lord)}; तपाईंको गति चाहनासँग मिल्न थालेपछि कुरा फेरि चल्छ।")
-            }
         }.trim()
 
         val longTerm = buildString {
             append("${longRangeOutlook(judgment.promiseLevel, judgment.resistanceLevel)} ")
             append(
-                if (judgment.vargaAssessments.count { it.corroborates } >= 2)
+                if (corroborations >= 2)
                     "यो बग्दै जाने बनोट होइन, साँच्चैको विषयवस्तु हो — त्यसैले उमेरसँगै यो अझ छर्लङ्ग हुँदै जान्छ। "
                 else
                     "सङ्केत आंशिक छ, अर्थात् यो कता पुग्छ भन्ने कुरा कुण्डलीभन्दा बढी तपाईंका छनोट र समयले तय गर्छ। "
@@ -186,16 +232,34 @@ internal object NepaliNarrativeRenderer {
         }.trim()
 
         val advice = buildString {
-            strongestAgenda?.let {
-                append("यहाँ तपाईं साँच्चै जे कुरामा राम्रो हुनुहुन्छ — ${planetStrengthClause(it.lord)} — त्यसैमा टेक्नुहोस्, र त्यसलाई ${houseArena(it.occupiedHouse)}तिर सोझ्याउनुहोस्। ")
-            }
-            hardestAgenda?.takeIf { it.resistanceScore > 0.75 }?.let {
-                append("${planetShadow(it.lord)}बाट सतर्क रहनुहोस्; यहाँ तपाईंलाई सबैभन्दा बढी घाटा दिने कुरा त्यही हो। ")
+            driver?.let {
+                append(
+                    when (voice.frame(2, "$salt/advice")) {
+                        0 -> "यहाँ तपाईं साँच्चै जे कुरामा राम्रो हुनुहुन्छ — ${planetStrengthClause(it.lord)} — त्यसैमा टेक्नुहोस्, र त्यसलाई ${houseArena(it.occupiedHouse)}तिर सोझ्याउनुहोस्। "
+                        else -> "यहाँ तपाईंसँग काम लाग्ने बल हो ${planetStrengthClause(it.lord)}। त्यसलाई ${houseArena(it.occupiedHouse)}तिर सोझ्याउनुहोस् र यताउता छर्न छाड्नुहोस्। "
+                    }
+                )
             }
             if (judgment.area == LifeArea.SPIRITUAL && context.remedies.generalRecommendations.isNotEmpty()) {
                 append("यहाँ तीव्रताभन्दा निरन्तरताले काम गर्छ।")
             }
         }.trim()
+
+        val riskNote = buildString {
+            strain?.let { append("${planetCost(it.lord)} ") }
+            append(resistanceNote(judgment.resistanceLevel, judgment.area))
+        }.trim()
+        val riskFix = strain?.let { planetCorrection(it.lord) }
+            ?: "यहाँ तपाईंले पन्छाउँदै आउनुभएको हिस्सा पहिले मिलाउनुहोस्; यो पर्खेर सस्तो हुँदैन।"
+        val openingNote = buildString {
+            driver?.let { append("${planetOpening(it.lord)} ") }
+            append(
+                if (corroborations >= 2) "कुण्डलीका एकभन्दा बढी तहले यहाँ उही कुरा भन्छन्, र यो भरपर्दो सङ्केतको सबैभन्दा नजिकको रूप हो।"
+                else "कुण्डलीको एक हिस्साले मात्र यसलाई साथ दिन्छ, त्यसैले आफैँ टिक्छ भनेर पर्खनुभन्दा सोचेरै धकेल्दा यसले फल दिन्छ।"
+            )
+        }.trim()
+        val openingMove = driver?.let { planetMove(it.lord) }
+            ?: "यही महिना सुरु गर्न सकिने एउटा ठोस काम छान्नुहोस् र सुरु गर्नुहोस्।"
 
         val keyFactors = judgment.vargaAssessments
             .sortedByDescending { abs(it.score) }
@@ -210,7 +274,11 @@ internal object NepaliNarrativeRenderer {
             mediumTerm = mediumTerm,
             longTerm = longTerm,
             advice = advice,
-            keyFactors = keyFactors
+            keyFactors = keyFactors,
+            riskNote = riskNote,
+            riskFix = riskFix,
+            openingNote = openingNote,
+            openingMove = openingMove
         )
     }
 
@@ -317,12 +385,97 @@ internal object NepaliNarrativeRenderer {
         LifeArea.GENERAL -> "तपाईंको जीवनको बनोट"
     }
 
-    private fun areaOpening(area: LifeArea, netScore: Double): String {
+    /** Two phrasings per band, so ten area cards do not open on one sentence. */
+    private fun areaOpening(area: LifeArea, netScore: Double, variant: Int): String {
         val subject = areaSubject(area)
         return when {
-            netScore >= 1.25 -> "$subject यो कुण्डलीले साथ दिने कुराहरूमध्ये एक हो।"
-            netScore > -0.8 -> "$subject आफैँ चल्ने कुरा होइन, तपाईंले हाँक्नुपर्ने कुरा हो।"
-            else -> "$subject कुण्डलीले तपाईंलाई मेहनत गराउने ठाउँ हो।"
+            netScore >= 1.25 ->
+                if (variant == 0) "$subject यो कुण्डलीले साथ दिने कुराहरूमध्ये एक हो।"
+                else "$subject को पछाडि कुण्डली छ, र यहाँका सबै कुराका हकमा यो भन्न मिल्दैन।"
+            netScore > -0.8 ->
+                if (variant == 0) "$subject आफैँ चल्ने कुरा होइन, तपाईंले हाँक्नुपर्ने कुरा हो।"
+                else "$subject जता सोझ्यायो उतै जान्छ; छाडिदियो भने बहकिन्छ।"
+            else ->
+                if (variant == 0) "$subject कुण्डलीले तपाईंलाई मेहनत गराउने ठाउँ हो।"
+                else "$subject सित्तैमा पाइएको कुरा होइन।"
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // The other end of the judgment: cost, correction, opening, move
+    //
+    // Written for the Challenges and Opportunities cards so those cards stop
+    // borrowing the Life Areas paragraphs. [planetShadow] names the failure
+    // mode; [planetCost] says what it costs, which is what a card headed
+    // "challenge" is actually for.
+    // -----------------------------------------------------------------------
+
+    /** What this planet's failure mode costs. A full sentence. */
+    private fun planetCost(planet: Planet): String = when (planet) {
+        Planet.SUN -> "तपाईंको महँगो रूपलाई काम बन्नुभन्दा बढी कोठामा आफू सही ठहरिनु चाहिन्छ, र बिस्तारै मानिसहरूले तपाईंलाई नराम्रो खबर ल्याउन छाड्छन्।"
+        Planet.MOON -> "एउटा नराम्रो हप्तालाई तपाईं निर्णय ठान्नुहुन्छ, र त्यही हप्ता गरिएका निर्णय पछि फर्काउनुपर्ने हुन्छ।"
+        Planet.MARS -> "जाँच्नुअघि नै तपाईं वचन दिनुहुन्छ, अनि त्यो वचन जोगाउन लाग्ने खर्च गल्ती आफैँभन्दा ठूलो हुन्छ।"
+        Planet.MERCURY -> "निर्णय गर्नुको साटो तपाईं खोजी गरिरहनुहुन्छ, र विश्लेषण सुधारिँदै गर्दा मौका बन्द हुन्छ।"
+        Planet.JUPITER -> "अटाउनेभन्दा धेरै कुरामा तपाईं हुन्छ भन्नुहुन्छ, अनि मानेका सबै काम असी प्रतिशतमा सकिन्छन्।"
+        Planet.VENUS -> "मेलमिलाप जोगाउनु चाहिनेभन्दा धेरै पर लैजानुहुन्छ, र नभनिएको कुरा झन् ठूलो हुँदै जान्छ।"
+        Planet.SATURN -> "नआउने परिस्थिति कुरेर तपाईं बस्नुहुन्छ, र त्यो पर्खाइलाई सतर्कता भन्नुहुन्छ।"
+        Planet.RAHU -> "यो नसकिँदै तपाईं अर्कोमा पुगिसक्नुभएको हुन्छ, त्यसैले नतिजाको साटो सुरुवातहरू थुप्रिन्छन्।"
+        Planet.KETU -> "थाहा पाउनुअघि नै तपाईं हिँड्नुहुन्छ, र यो बन्थ्यो कि बन्दैनथ्यो भन्ने कहिल्यै थाहा हुँदैन।"
+        else -> "यहाँ आफैँलाई अड्काउने तपाईंको तरिका तपाईंलाई राम्रोसँग थाहा छ।"
+    }
+
+    /** The counter-move, as something to do. */
+    private fun planetCorrection(planet: Planet): String = when (planet) {
+        Planet.SUN -> "तपाईंलाई हुँदैन भन्न पाउने एकजना मानिस राख्नुहोस्, र उसलाई त्यो भन्न सजिलो बनाइदिनुहोस्।"
+        Planet.MOON -> "यसबारे तपाईंलाई कस्तो लाग्छ र तपाईं के गर्नुहुन्छ — यी दुईबीच एक दिनको फरक राख्नुहोस्।"
+        Planet.MARS -> "ठ्याक्कै एक पाइला ढिलो हुनुहोस्: सधैँ छाड्ने गरेको जाँच गर्नुहोस्, अनि आफ्नै गतिमा बढ्नुहोस्।"
+        Planet.MERCURY -> "त्यो दिनसम्म जति थाहा हुन्छ त्यतिमै निर्णय गर्ने मिति तोक्नुहोस्, र त्यो मिति नाघ्न नदिनुहोस्।"
+        Planet.JUPITER -> "सामान्यतया लिने एउटा काममा नाइँ भन्नुहोस्, र त्यसको ठाउँमा अर्को नथप्नुहोस्।"
+        Planet.VENUS -> "अप्ठ्यारो कुरा चाँडै भन्नुहोस्, कुराकानीले पुग्ने आकारमा छँदै।"
+        Planet.SATURN -> "तयार नहुँदै सुरु गर्नुहोस् — तर यति सानो आकारमा कि तयार नहुनुले फरक नपरोस्।"
+        Planet.RAHU -> "नयाँ केही थाल्नुअघि सुरु गरिसकेको एउटा काम सक्नुहोस्।"
+        Planet.KETU -> "सामान्यतया हिँड्ने बिन्दु नाघेर यसमा टिक्नुहोस्, र पारिपट्टि के छ हेर्नुहोस्।"
+        else -> "यहाँ पन्छाउँदै आउनुभएको हिस्सा मिलाउनुहोस्; यो पर्खेर सस्तो हुँदैन।"
+    }
+
+    /** What is genuinely available here when this planet is supported. */
+    private fun planetOpening(planet: Planet): String = when (planet) {
+        Planet.SUN -> "यहाँ पाइने कुरा हो हैसियत — काम जसको नाममा हुन्छ, त्यो मानिस बन्नु।"
+        Planet.MOON -> "यहाँ पाइने कुरा हो विश्वास, जुन तपाईंले धेरैभन्दा छिटो पाउनुहुन्छ।"
+        Planet.MARS -> "यहाँ पाइने कुरा हो अग्रता, किनभने अरू सोच्दै गर्दा तपाईं हिँडिसक्नुभएको हुन्छ।"
+        Planet.MERCURY -> "यहाँ पाइने कुरा हो वरिपरिकाभन्दा बढी बुझेकोमा आउने बल।"
+        Planet.JUPITER -> "यहाँ पाइने कुरा हो फैलावट: तपाईंले अहिले सोचेभन्दा यो धेरै टाढा पुग्छ।"
+        Planet.VENUS -> "यहाँ पाइने कुरा हो — तपाईंले बनाएको कुराको हिस्सा बन्न मानिसहरू आफैँ चाहन्छन्।"
+        Planet.SATURN -> "यहाँ पाइने कुरा हो टिकाउ, र त्यही कुराका लागि अरू कमैले बनाइरहेका छन्।"
+        Planet.RAHU -> "यहाँ पाइने कुरा हो भित्र छिर्ने अनौठो बाटो, जुन प्रायः तपाईंका लागि खुला रहेको एउटै बाटो हुन्छ।"
+        Planet.KETU -> "यहाँ पाइने कुरा हो सफा दृष्टि, किनभने यो कस्तो देखिनुपर्ने हो भन्नेमा तपाईंको मोह छैन।"
+        else -> "यहाँ साँच्चै ठाउँ छ।"
+    }
+
+    /** The concrete move that takes it. */
+    private fun planetMove(planet: Planet): String = when (planet) {
+        Planet.SUN -> "पछाडिबाट चलाउनुको साटो एउटा काममा खुलेर आफ्नो नाम राख्नुहोस्।"
+        Planet.MOON -> "नयाँ सम्बन्ध शून्यबाट बनाउनुभन्दा पहिल्यै भएको सम्बन्धलाई प्रयोग गर्नुहोस्।"
+        Planet.MARS -> "यही हप्ता सुरु गर्न सकिने रूप छान्नुहोस् र सुरु गर्नुहोस्।"
+        Planet.MERCURY -> "कुरा लेखेर त्यसमा काम गर्न सक्ने मानिससम्म पठाउनुहोस्।"
+        Planet.JUPITER -> "योजनाको ठूलो रूप रोज्नुहोस्; सानो रूपमा पनि खर्च उस्तै पर्छ।"
+        Planet.VENUS -> "यति राम्रो बनाउनुहोस् कि यसले आफैँ सिफारिस गरोस्, अनि मानिसलाई देख्न दिनुहोस्।"
+        Planet.SATURN -> "नराम्रो महिनामा पनि धान्न सकिने तालिका बनाउनुहोस्, र त्यो नफेर्नुहोस्।"
+        Planet.RAHU -> "जहाँ तपाईंको अझै कुनै हैसियत छैन, त्यहीँ गएर सुरु गर्नुहोस्।"
+        Planet.KETU -> "बानीले मात्र बाँकी रहेका दुइटा जिम्मेवारी छाड्नुहोस्, र खाली भएको ठाउँ प्रयोग गर्नुहोस्।"
+        else -> "यही महिना सुरु गर्न सकिने एउटा ठोस काम छान्नुहोस् र सुरु गर्नुहोस्।"
+    }
+
+    /** What the resistance level means here, in the reader's terms. */
+    private fun resistanceNote(level: JudgmentLevel, area: LifeArea): String {
+        val subject = areaSubject(area)
+        return when (level) {
+            JudgmentLevel.VERY_STRONG, JudgmentLevel.STRONG ->
+                "यसमाथि, $subject मा तपाईंका लागि बनोटगत अवरोध छ — त्यसैले हरेक ढिलाइलाई नराम्रो भाग्य नठानी, काम हुनुपर्नेभन्दा ढिलो हुन्छ भनेरै योजना बनाउनुहोस्।"
+            JudgmentLevel.MODERATE, JudgmentLevel.MIXED ->
+                "यहाँको अवरोध बनोटगत होइन, सामान्य हो: ध्यान दिए हट्छ, तर निरन्तर ध्यान दिए मात्र।"
+            else ->
+                "बाटोमा अरू खासै केही छैन, अर्थात् यो अवरोध प्रायः आफैँले निम्त्याएको हो — र त्यसैले मिलाउन सकिने पनि।"
         }
     }
 

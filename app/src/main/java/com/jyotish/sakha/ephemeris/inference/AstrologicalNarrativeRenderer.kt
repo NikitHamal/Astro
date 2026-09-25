@@ -127,9 +127,9 @@ internal object AstrologicalNarrativeRenderer {
                 }
                 append("${planetPeriodAsk(strongest)} ")
             }
-            if (judgment.transitActivations.isNotEmpty()) {
-                append(judgment.transitActivations.take(2).joinToString(" ") { it.summary })
-            }
+            // The transit summaries used to be appended here as well. The
+            // Current Period card prints them as rows directly underneath, so
+            // the same two sentences appeared twice on one card.
         }.trim()
 
         // This used to print the raw Double: "15.510898308899177 years
@@ -145,47 +145,103 @@ internal object AstrologicalNarrativeRenderer {
         )
     }
 
-    fun buildAreaNarrative(judgment: AreaJudgment, context: AnalysisContext): AreaNarrative {
+    /**
+     * One life area, said in a shape that is this area's own.
+     *
+     * The previous version of this function was a fixed skeleton: five fields,
+     * each a fixed sentence with one phrase-table slot swapped. Ten areas went
+     * through it and produced ten cards that a reader could not tell apart —
+     * *"Over the next few years, this grows by X rather than by waiting for an
+     * opening. The deeper layers of the chart agree…"*, ten times.
+     *
+     * Two things changed. The driving placement is now taken from [voice], so
+     * an area whose strongest lord has already been spoken for in this report
+     * drops to its next real driver instead of repeating the clause. And each
+     * field picks a sentence shape from the chart rather than always using the
+     * same one, so the cards differ in order and connective, not only in nouns.
+     */
+    fun buildAreaNarrative(
+        judgment: AreaJudgment,
+        context: AnalysisContext,
+        voice: NarrativeVoice
+    ): AreaNarrative {
         if (context.language == Language.NEPALI) {
-            return NepaliNarrativeRenderer.buildAreaNarrative(judgment, context)
+            return NepaliNarrativeRenderer.buildAreaNarrative(judgment, context, voice)
         }
-        val strongestAgenda = judgment.houseLordAgendas.maxByOrNull { it.supportScore - it.resistanceScore }
-        val hardestAgenda = judgment.houseLordAgendas.maxByOrNull { it.resistanceScore }
+        val salt = judgment.area.name
+        val driver = voice.fresh(
+            judgment.houseLordAgendas.sortedByDescending { it.supportScore - it.resistanceScore }
+        ) { "drive:${it.lord.name}:${it.occupiedHouse}" }
+        val strain = judgment.houseLordAgendas.filter { it !== driver }.maxByOrNull { it.resistanceScore }
+            ?: judgment.houseLordAgendas.maxByOrNull { it.resistanceScore }
         val activeLord = context.dashaTimeline.getActiveDashaLords(context.dashaTimeline.nowInTimelineZone())
             .map { it.second }
             .firstOrNull { planet -> judgment.houseLordAgendas.any { it.lord == planet } }
         val bestVarga = judgment.vargaAssessments.maxByOrNull { abs(it.score) }
+        val corroborations = judgment.vargaAssessments.count { it.corroborates }
+        val verdict = areaOpening(judgment.area, judgment.netScore, voice.frame(2, "$salt/verdict"))
 
-        val headline = buildString {
-            append("${areaOpening(judgment.area, judgment.netScore)} ")
-            strongestAgenda?.let { agenda ->
-                append("The way it actually develops for you is through ${houseArena(agenda.occupiedHouse)}, because that is where ${agenda.lord.getLocalizedName(context.language)} takes it.")
+        val headline = if (driver == null) verdict else {
+            val arena = houseArena(driver.occupiedHouse)
+            val lord = driver.lord.getLocalizedName(context.language)
+            when (voice.frame(3, "$salt/headline")) {
+                0 -> "$verdict The way it actually develops for you is through $arena, because that is where $lord takes it."
+                1 -> "For you this is never a general question — it comes down to $arena, which is where $lord carries it. $verdict"
+                else -> "$verdict Whatever happens here reaches you through $arena, and not much reaches you any other way: $lord rules this part of your chart and that is where it has landed."
             }
-        }.trim()
+        }
 
-        val shortTerm = buildString {
-            if (activeLord != null) {
-                val house = context.positionsByPlanet[activeLord]?.house ?: 1
-                append("Right now this moves through ${houseArena(house)}, so that is where to put your weight. ")
+        val nowArena = activeLord?.let { context.positionsByPlanet[it]?.house }?.let { houseArena(it) }
+        val transit = context.transitPositions.entries
+            .filter { (planet, _) -> planet in areaNarrativeDrivers(judgment) || planet in listOf(Planet.JUPITER, Planet.SATURN, Planet.RAHU, Planet.KETU) }
+            .maxByOrNull { (_, pos) -> abs(transitHouseWeight(pos.planet, relativeHouse(ZodiacSign.fromLongitude(context.chart.ascendant), pos.sign))) }
+        val transitHelps = transit?.let {
+            transitHouseWeight(it.key, relativeHouse(ZodiacSign.fromLongitude(context.chart.ascendant), it.value.sign)) >= 0
+        }
+        val tone = shortTermTone(judgment)
+        val shortTerm = when (voice.frame(3, "$salt/short")) {
+            0 -> buildString {
+                nowArena?.let { append("Right now this moves through $it, so that is where to put your weight. ") }
+                transitHelps?.let {
+                    append(
+                        if (it) "Something outside you is helping at the moment, which means results are running a little ahead of the effort behind them. "
+                        else "There is friction on this from outside at the moment, so expect to be asked for corrections before you are allowed progress. "
+                    )
+                }
+                append(tone)
             }
-            val transit = context.transitPositions.entries
-                .filter { (planet, _) -> planet in areaNarrativeDrivers(judgment) || planet in listOf(Planet.JUPITER, Planet.SATURN, Planet.RAHU, Planet.KETU) }
-                .maxByOrNull { (_, pos) -> abs(transitHouseWeight(pos.planet, relativeHouse(ZodiacSign.fromLongitude(context.chart.ascendant), pos.sign))) }
-            if (transit != null) {
-                val houseFromAsc = relativeHouse(ZodiacSign.fromLongitude(context.chart.ascendant), transit.value.sign)
-                append(
-                    if (transitHouseWeight(transit.key, houseFromAsc) >= 0)
-                        "Something outside you is helping at the moment: results are arriving faster than the effort behind them warrants, and that does not stay true indefinitely. "
-                    else
-                        "There is friction on this from outside at the moment, so expect to be asked for corrections before you are allowed progress. "
-                )
+            1 -> buildString {
+                append("$tone ")
+                nowArena?.let { append("The near-term work sits in $it — that is the part of your life this is currently running through. ") }
+                transitHelps?.let {
+                    append(
+                        if (it) "The weather is with you for now, and it is worth using while it lasts."
+                        else "The weather is not, so the sensible move is to fix rather than push."
+                    )
+                }
             }
-            append(shortTermTone(judgment))
+            else -> buildString {
+                transitHelps?.let {
+                    append(
+                        if (it) "Conditions are unusually forgiving here at the moment. "
+                        else "Conditions are working against you here at the moment. "
+                    )
+                }
+                nowArena?.let { append("What is live is $it, and that is where the next few months will actually be decided. ") }
+                append(tone)
+            }
         }.trim()
 
         val mediumTerm = buildString {
-            strongestAgenda?.let { agenda ->
-                append("Over the next few years, this grows by ${houseWork(agenda.occupiedHouse)} rather than by waiting for an opening. ")
+            driver?.let { agenda ->
+                val work = houseWork(agenda.occupiedHouse)
+                append(
+                    when (voice.frame(3, "$salt/medium")) {
+                        0 -> "Over the next few years, this grows by $work rather than by waiting for an opening. "
+                        1 -> "The next few years reward exactly one thing here: $work. Nothing else moves it as reliably. "
+                        else -> "Give this three or four years of $work and it changes shape. Give it attention only when it flares up and it will not. "
+                    }
+                )
             }
             bestVarga?.let {
                 append(
@@ -193,15 +249,12 @@ internal object AstrologicalNarrativeRenderer {
                     else "The deeper layers of the chart qualify it, so the outcome is more conditional than the surface suggests. "
                 )
             }
-            hardestAgenda?.takeIf { it.resistanceScore > 0.75 }?.let {
-                append("What slows you down is ${planetShadow(it.lord)}; things move again once your pacing catches up with what you want.")
-            }
         }.trim()
 
         val longTerm = buildString {
             append("${longRangeOutlook(judgment.promiseLevel, judgment.resistanceLevel)} ")
             append(
-                if (judgment.vargaAssessments.count { it.corroborates } >= 2)
+                if (corroborations >= 2)
                     "This is a real theme rather than a passing configuration, so it should get clearer with age, not murkier. "
                 else
                     "The signal is partial, which means how it ends up depends more on your choices and timing than on the chart. "
@@ -210,21 +263,43 @@ internal object AstrologicalNarrativeRenderer {
         }.trim()
 
         val advice = buildString {
-            strongestAgenda?.let {
-                append("Lean on what you are actually good at here — ${planetStrengthClause(it.lord)} — and point it at ${houseArena(it.occupiedHouse)}. ")
-            }
-            hardestAgenda?.takeIf { it.resistanceScore > 0.75 }?.let {
-                append("Watch for ${planetShadow(it.lord)}; that is the thing most likely to cost you ground here. ")
+            driver?.let {
+                append(
+                    when (voice.frame(2, "$salt/advice")) {
+                        0 -> "Lean on what you are actually good at here — ${planetStrengthClause(it.lord)} — and point it at ${houseArena(it.occupiedHouse)}. "
+                        else -> "The usable advantage you have here is ${planetStrengthClause(it.lord)}. Aim it at ${houseArena(it.occupiedHouse)} and stop spreading it thin. "
+                    }
+                )
             }
             if (judgment.area == LifeArea.SPIRITUAL && context.remedies.generalRecommendations.isNotEmpty()) {
                 append("Consistency matters more than intensity.")
             }
         }.trim()
 
-        // The divisional-chart readings are the one piece of evidence the prose
-        // does not carry. They are also the most technical thing on the card,
-        // so the screen no longer prints them; the field stays because the
-        // report model is shared with the export path.
+        // The Challenges and Opportunities cards are on a different tab and
+        // must not be the paragraphs above with new headings. They are built
+        // from the *other* end of the same judgment: the strained agenda for
+        // one, the corroborated promise for the other.
+        val riskNote = buildString {
+            strain?.let { append("${planetCost(it.lord)} ") }
+            append(resistanceNote(judgment.resistanceLevel, judgment.area))
+        }.trim()
+        val riskFix = strain?.let { planetCorrection(it.lord) }
+            ?: "Deal with the part of this you have been putting off; it is not going to get cheaper."
+        val openingNote = buildString {
+            driver?.let { append("${planetOpening(it.lord)} ") }
+            append(
+                if (corroborations >= 2) "More than one layer of the chart says the same thing here, which is as close to a reliable signal as this gets."
+                else "Only part of the chart backs this, so it rewards a deliberate push rather than an assumption that it will keep."
+            )
+        }.trim()
+        val openingMove = driver?.let { planetMove(it.lord) }
+            ?: "Pick the one concrete thing you could start this month and start it."
+
+        // The divisional readings are the one piece of evidence the prose does
+        // not carry. They are also the most technical thing on the card, so the
+        // screen no longer prints them; the field stays because the report
+        // model is shared with the export path.
         val keyFactors = judgment.vargaAssessments
             .sortedByDescending { abs(it.score) }
             .take(3)
@@ -238,7 +313,11 @@ internal object AstrologicalNarrativeRenderer {
             mediumTerm = mediumTerm,
             longTerm = longTerm,
             advice = advice,
-            keyFactors = keyFactors
+            keyFactors = keyFactors,
+            riskNote = riskNote,
+            riskFix = riskFix,
+            openingNote = openingNote,
+            openingMove = openingMove
         )
     }
 
@@ -338,12 +417,105 @@ internal object AstrologicalNarrativeRenderer {
         LifeArea.GENERAL -> "The shape of your life"
     }
 
-    private fun areaOpening(area: LifeArea, netScore: Double): String {
+    /**
+     * The verdict sentence an area card opens on.
+     *
+     * Two phrasings per band rather than one. With ten areas on a screen, a
+     * single phrasing per band meant three or four cards opening on the same
+     * words, which is the first thing a reader notices and the first thing that
+     * makes the rest look generated.
+     */
+    private fun areaOpening(area: LifeArea, netScore: Double, variant: Int): String {
         val subject = areaSubject(area)
         return when {
-            netScore >= 1.25 -> "$subject is one of the things this chart supports."
-            netScore > -0.8 -> "$subject is something you have to steer rather than something that steers itself."
-            else -> "$subject is where the chart makes you work."
+            netScore >= 1.25 ->
+                if (variant == 0) "$subject is one of the things this chart supports."
+                else "$subject has the chart behind it, which is not true of everything here."
+            netScore > -0.8 ->
+                if (variant == 0) "$subject is something you have to steer rather than something that steers itself."
+                else "$subject goes the way you point it; left alone it drifts."
+            else ->
+                if (variant == 0) "$subject is where the chart makes you work."
+                else "$subject is the part you were not given for free."
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // The other end of the judgment: cost, correction, opening, move
+    //
+    // The Challenges and Opportunities cards used to borrow their bodies from
+    // the Life Areas paragraphs, so a reader met the same two paragraphs on two
+    // tabs. These four tables exist so those cards are written rather than
+    // recycled. [planetShadow] names a failure mode; [planetCost] says what it
+    // costs, which is the part that belongs on a card headed "challenge".
+    // -----------------------------------------------------------------------
+
+    /** What this planet's failure mode actually costs you. A full sentence. */
+    private fun planetCost(planet: Planet): String = when (planet) {
+        Planet.SUN -> "The expensive version of you needs to be right in the room more than it needs the thing to work, and people stop bringing you the bad news."
+        Planet.MOON -> "You take a bad week for a verdict, and decisions made in that week are the ones you have to undo later."
+        Planet.MARS -> "You commit before you have checked, and then defending the commitment costs more than the mistake did."
+        Planet.MERCURY -> "You research instead of deciding, and the window closes while the analysis is still improving."
+        Planet.JUPITER -> "You say yes to more than fits, and then everything you agreed to gets done at eighty per cent."
+        Planet.VENUS -> "You keep the peace well past the point where it is helping, and the unsaid thing gets bigger."
+        Planet.SATURN -> "You wait for conditions that are not coming, and call the waiting prudence."
+        Planet.RAHU -> "You are already onto the next thing before this one is finished, so you accumulate starts instead of results."
+        Planet.KETU -> "You leave before you find out, and you never get to know whether it would have worked."
+        else -> "The way you get in your own way here is familiar to you by now."
+    }
+
+    /** The counter-move, as something to actually do. Imperative. */
+    private fun planetCorrection(planet: Planet): String = when (planet) {
+        Planet.SUN -> "Ask one person who is allowed to tell you no, and make it easy for them to do it."
+        Planet.MOON -> "Put a day between how you feel about this and what you do about it."
+        Planet.MARS -> "Slow down by exactly one step: check the thing you always skip, then move at your usual speed."
+        Planet.MERCURY -> "Set a date by which you decide with whatever you know then, and keep it."
+        Planet.JUPITER -> "Say no to one thing you would normally take, and do not replace it."
+        Planet.VENUS -> "Say the awkward thing early, while it is still small enough to be a conversation."
+        Planet.SATURN -> "Start before you are ready, at a scale small enough that not being ready does not matter."
+        Planet.RAHU -> "Finish one thing you have already started before you begin anything new."
+        Planet.KETU -> "Stay in this one past the point where you would normally walk, and see what is on the other side."
+        else -> "Deal with the part of this you have been putting off; it does not get cheaper."
+    }
+
+    /** What is genuinely available here when this planet is supported. */
+    private fun planetOpening(planet: Planet): String = when (planet) {
+        Planet.SUN -> "What is available here is standing: being the person whose name is on it."
+        Planet.MOON -> "What is available here is trust, which you get given faster than most people do."
+        Planet.MARS -> "What is available here is a head start, because you will move while others are deciding."
+        Planet.MERCURY -> "What is available here is leverage through knowing more than the people around you."
+        Planet.JUPITER -> "What is available here is scale: this goes further than you are currently planning for."
+        Planet.VENUS -> "What is available here is that people want to be part of what you make."
+        Planet.SATURN -> "What is available here is durability, which is the thing almost nobody else is building for."
+        Planet.RAHU -> "What is available here is an unusual route in, which is often the only route open to you."
+        Planet.KETU -> "What is available here is clarity, because you are not attached to how it was supposed to look."
+        else -> "There is real room here."
+    }
+
+    /** The concrete move that takes it. Imperative. */
+    private fun planetMove(planet: Planet): String = when (planet) {
+        Planet.SUN -> "Put your name to one thing publicly instead of running it from behind."
+        Planet.MOON -> "Use the relationship you already have rather than building a new one from cold."
+        Planet.MARS -> "Pick the version you can begin this week and begin it."
+        Planet.MERCURY -> "Write the thing down and send it to the person who can act on it."
+        Planet.JUPITER -> "Take the larger version of the plan; the smaller one costs nearly the same."
+        Planet.VENUS -> "Make it good enough that it recommends itself, then let people see it."
+        Planet.SATURN -> "Commit to a schedule you can still keep on a bad month, and do not change it."
+        Planet.RAHU -> "Go where you have no standing yet and start there anyway."
+        Planet.KETU -> "Drop the two commitments that are only there out of habit, and use the room."
+        else -> "Pick the one concrete thing you could start this month and start it."
+    }
+
+    /** What the resistance level means for this area, in the reader's terms. */
+    private fun resistanceNote(level: JudgmentLevel, area: LifeArea): String {
+        val subject = areaSubject(area).replaceFirstChar { it.lowercase() }
+        return when (level) {
+            JudgmentLevel.VERY_STRONG, JudgmentLevel.STRONG ->
+                "On top of that, $subject carries real structural resistance for you, so plan for things taking longer than they should rather than treating each delay as bad luck."
+            JudgmentLevel.MODERATE, JudgmentLevel.MIXED ->
+                "The resistance here is ordinary rather than structural: it yields to attention, but only to sustained attention."
+            else ->
+                "Little else stands in the way, which means this one is mostly self-inflicted and therefore fixable."
         }
     }
 

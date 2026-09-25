@@ -27,12 +27,10 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Psychology
-import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.Warning
-import androidx.compose.material.icons.outlined.Work
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -162,28 +160,31 @@ fun NativeAnalysisScreen(
             is NativeAnalysisUiState.Idle -> NativeEmptyContent(
                 modifier = Modifier.padding(paddingValues)
             )
-            is NativeAnalysisUiState.Success -> {
+            is NativeAnalysisUiState.Success -> Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .background(AppTheme.ScreenBackground)
+            ) {
+                // The tab strip used to be the list's first item, so it
+                // scrolled away and the reader lost track of which section they
+                // were in -- which is why every section repeated its own name
+                // in a card underneath. Pinned, it answers that on its own.
+                Spacer(modifier = Modifier.height(ScreenSpacing.ScreenTop))
+                NativeTabSelector(
+                    tabs = tabs,
+                    selectedTab = selectedTab,
+                    onTabSelected = { selectedTab = it },
+                    language = language
+                )
                 LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                        .background(AppTheme.ScreenBackground),
-                    // Sections own their horizontal inset; the list owns the
-                    // rhythm between the tab strip and the cards below it.
+                    modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
-                        top = ScreenSpacing.ScreenTop,
+                        top = ScreenSpacing.CardGap,
                         bottom = ScreenSpacing.ScreenBottom
                     ),
                     verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
                 ) {
-                    item {
-                        NativeTabSelector(
-                            tabs = tabs,
-                            selectedTab = selectedTab,
-                            onTabSelected = { selectedTab = it },
-                            language = language
-                        )
-                    }
                     when (tabs[selectedTab]) {
                         NativeSection.OVERVIEW -> item { NativeOverviewSection(state.result, language) }
                         NativeSection.CHARACTER -> item { NativeCharacterSection(state.result.characterAnalysis, language) }
@@ -274,7 +275,7 @@ private fun OverallScoreCard(score: Double) {
         else -> AppTheme.ErrorColor
     }
 
-    KitCard(background = scoreColor.copy(alpha = 0.06f)) {
+    KitCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
@@ -486,7 +487,7 @@ private fun TraitListCard(
     traits: List<TraitInfo>,
     language: Language
 ) {
-    KitCard(background = tone.copy(alpha = 0.06f)) {
+    KitCard {
         KitCardHeader(
             title = title,
             badge = { KitIconBadge(icon = icon, color = tone) }
@@ -603,11 +604,11 @@ private fun TemporalPatternsCard(patterns: List<TemporalPattern>, language: Lang
             if (index > 0) KitInnerDivider()
             Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
                 Text(
-                    text = pattern.motif,
+                    text = if (language == Language.NEPALI && pattern.motifNe.isNotBlank()) pattern.motifNe else pattern.motif,
                     style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
-                KitBody(pattern.summary)
+                KitBody(if (language == Language.NEPALI && pattern.summaryNe.isNotBlank()) pattern.summaryNe else pattern.summary)
             }
         }
     }
@@ -615,7 +616,7 @@ private fun TemporalPatternsCard(patterns: List<TemporalPattern>, language: Lang
 
 @Composable
 private fun ContradictionsCard(items: List<ContradictionInsight>, language: Language) {
-    KitCard(background = AppTheme.WarningColor.copy(alpha = 0.06f)) {
+    KitCard {
         KitCardHeader(
             title = if (language == Language.NEPALI) "विरोधाभास र मूल्य" else "Contradictions and cost",
             badge = { KitIconBadge(icon = Icons.Outlined.Warning, color = AppTheme.WarningColor) }
@@ -669,7 +670,7 @@ private fun RoadmapList(label: String, items: List<String>, tone: Color) {
 
 @Composable
 private fun WhatNotToForceCard(items: List<String>, language: Language) {
-    KitCard(background = AppTheme.ErrorColor.copy(alpha = 0.05f)) {
+    KitCard {
         KitCardHeader(
             title = if (language == Language.NEPALI) "अहिले जबरजस्ती नगर्नु" else "What not to force now"
         )
@@ -727,12 +728,6 @@ private fun NativeCharacterSection(
             .padding(horizontal = ScreenSpacing.ScreenHorizontal),
         verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
-        SectionHeaderCard(
-            title = stringResource(StringKeyNative.SECTION_CHARACTER),
-            icon = Icons.Outlined.Person,
-            color = AppTheme.AccentPrimary
-        )
-
         PersonalityStrengthCard(character.personalityStrength, language)
 
         // NEW: Core Jyotish Metrics
@@ -810,12 +805,6 @@ private fun NativeCareerSection(
             .padding(horizontal = ScreenSpacing.ScreenHorizontal),
         verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
-        SectionHeaderCard(
-            title = stringResource(StringKeyNative.SECTION_CAREER),
-            icon = Icons.Outlined.Work,
-            color = AppTheme.LifeAreaCareer
-        )
-
         StrengthIndicatorCard(
             title = stringResource(StringKeyNative.TITLE_CAREER_STRENGTH),
             strength = career.careerStrength,
@@ -931,12 +920,6 @@ private fun NativeMarriageSection(
             .padding(horizontal = ScreenSpacing.ScreenHorizontal),
         verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
-        SectionHeaderCard(
-            title = stringResource(StringKeyNative.SECTION_MARRIAGE),
-            icon = Icons.Outlined.Favorite,
-            color = AppTheme.LifeAreaLove
-        )
-
         StrengthIndicatorCard(
             title = stringResource(StringKeyNative.TITLE_RELATIONSHIP_STRENGTH),
             strength = marriage.relationshipStrength,
@@ -1061,12 +1044,6 @@ private fun NativeHealthSection(
             .padding(horizontal = ScreenSpacing.ScreenHorizontal),
         verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
-        SectionHeaderCard(
-            title = stringResource(StringKeyNative.SECTION_HEALTH),
-            icon = Icons.Outlined.HealthAndSafety,
-            color = AppTheme.LifeAreaHealth
-        )
-
         ConstitutionCard(health.constitution, language)
 
         // NEW: Core Jyotish Metrics
@@ -1165,8 +1142,7 @@ private fun HealthConcernsCard(concerns: List<String>) {
         title = stringResource(StringKeyNative.LABEL_HEALTH_CONCERNS),
         items = concerns,
         tone = AppTheme.WarningColor,
-        icon = Icons.Outlined.Warning,
-        background = AppTheme.WarningColor.copy(alpha = 0.06f)
+        icon = Icons.Outlined.Warning
     )
 }
 
@@ -1185,12 +1161,6 @@ private fun NativeWealthSection(
             .padding(horizontal = ScreenSpacing.ScreenHorizontal),
         verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
-        SectionHeaderCard(
-            title = stringResource(StringKeyNative.SECTION_WEALTH),
-            icon = Icons.Outlined.AutoAwesome,
-            color = AppTheme.LifeAreaFinance
-        )
-
         StrengthIndicatorCard(
             title = stringResource(StringKeyNative.TITLE_WEALTH_POTENTIAL),
             strength = wealth.wealthPotential,
@@ -1248,7 +1218,7 @@ private fun NativeWealthSection(
 
 @Composable
 private fun DhanaYogaCard() {
-    KitCard(background = AppTheme.SuccessColor.copy(alpha = 0.07f)) {
+    KitCard {
         KitCardHeader(
             title = stringResource(StringKeyNative.LABEL_DHANA_YOGA_PRESENT),
             badge = { KitIconBadge(icon = Icons.Outlined.Star, color = AppTheme.SuccessColor) }
@@ -1312,12 +1282,6 @@ private fun NativeEducationSection(
             .padding(horizontal = ScreenSpacing.ScreenHorizontal),
         verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
-        SectionHeaderCard(
-            title = stringResource(StringKeyNative.SECTION_EDUCATION),
-            icon = Icons.Outlined.School,
-            color = AppTheme.AccentTeal
-        )
-
         StrengthIndicatorCard(
             title = stringResource(StringKeyNative.TITLE_ACADEMIC_POTENTIAL),
             strength = education.academicPotential,
@@ -1387,7 +1351,7 @@ private fun MercuryStrengthCard(strength: StrengthLevel, language: Language) {
 
 @Composable
 private fun JupiterBlessingCard() {
-    KitCard(background = AppTheme.SuccessColor.copy(alpha = 0.07f)) {
+    KitCard {
         KitCardHeader(
             title = stringResource(StringKeyNative.LABEL_JUPITER_BLESSING),
             badge = { KitIconBadge(icon = Icons.Outlined.Star, color = AppTheme.SuccessColor) }
@@ -1420,12 +1384,6 @@ private fun NativeSpiritualSection(
             .padding(horizontal = ScreenSpacing.ScreenHorizontal),
         verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
-        SectionHeaderCard(
-            title = stringResource(StringKeyNative.SECTION_SPIRITUAL),
-            icon = Icons.Outlined.Spa,
-            color = AppTheme.LifeAreaSpiritual
-        )
-
         StrengthIndicatorCard(
             title = stringResource(StringKeyNative.TITLE_SPIRITUAL_INCLINATION),
             strength = spiritual.spiritualInclination,
@@ -1507,8 +1465,7 @@ private fun RecommendedPracticesCard(practices: List<String>) {
         title = stringResource(StringKeyNative.LABEL_RECOMMENDED_PRACTICES),
         items = practices,
         tone = AppTheme.LifeAreaSpiritual,
-        icon = Icons.Outlined.Spa,
-        background = AppTheme.LifeAreaSpiritual.copy(alpha = 0.07f)
+        icon = Icons.Outlined.Spa
     )
 }
 
@@ -1516,35 +1473,11 @@ private fun RecommendedPracticesCard(practices: List<String>) {
 // SHARED COMPONENTS
 // -----------------------------------------------------------------------------
 
-/**
- * Section banner. The title is set in Cormorant and allowed to wrap — at S17
- * on one line "आध्यात्मिक मार्ग" already met the right edge on a 360dp screen.
- */
-@Composable
-private fun SectionHeaderCard(title: String, icon: ImageVector, color: Color) {
-    KitCard(
-        modifier = Modifier.fillMaxWidth(),
-        background = color.copy(alpha = 0.08f),
-        border = color.copy(alpha = 0.25f),
-        padding = 0.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = ScreenSpacing.CardPadding, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            KitIconBadge(icon = icon, color = color, size = 34.dp)
-            Spacer(modifier = Modifier.width(14.dp))
-            Text(
-                text = title,
-                style = JyotishTypeScale.SectionTitle,
-                color = color,
-                modifier = Modifier.weight(1f)
-            )
-        }
-    }
-}
+// The section banner that used to sit here is gone. It was a tinted card
+// carrying an icon and the name of the section -- which is the label on the
+// tab the reader had just pressed to get here, restated one line below it in a
+// second colour. The tab strip is pinned now, so it stays on screen and says it
+// once.
 
 /**
  * Strength readout. The label and the verdict used to share a SpaceBetween row
@@ -1554,7 +1487,7 @@ private fun SectionHeaderCard(title: String, icon: ImageVector, color: Color) {
 @Composable
 private fun StrengthIndicatorCard(title: String, strength: StrengthLevel, language: Language) {
     val color = getStrengthColor(strength)
-    KitCard(background = color.copy(alpha = 0.07f)) {
+    KitCard {
         Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
             KitFieldLabel(title)
             Text(
@@ -1616,11 +1549,12 @@ private fun NativeListCard(
     title: String,
     items: List<String>,
     tone: Color,
-    icon: ImageVector? = null,
-    background: Color = AppTheme.CardBackground
+    icon: ImageVector? = null
 ) {
     if (items.isEmpty()) return
-    KitCard(background = background) {
+    // The `background` parameter is gone with the rest of the washes: a card in
+    // this app is paper, and the colour rides on the phrase inside it.
+    KitCard {
         if (icon != null) {
             KitCardHeader(
                 title = title,
@@ -1757,7 +1691,7 @@ private fun TraitCard(title: String, content: String, color: Color) {
 
 @Composable
 private fun SummaryCard(summary: String, color: Color) {
-    KitCard(background = color.copy(alpha = 0.07f)) {
+    KitCard {
         KitCardHeader(
             title = stringResource(StringKeyNative.LABEL_OVERVIEW),
             badge = { KitIconBadge(icon = Icons.Outlined.Psychology, color = color) }

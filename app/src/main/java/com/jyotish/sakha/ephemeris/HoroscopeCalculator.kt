@@ -1,17 +1,14 @@
 package com.jyotish.sakha.ephemeris
 
-import android.content.Context
 import android.util.Log
 import com.jyotish.sakha.core.common.*
 import com.jyotish.sakha.core.model.*
-import com.jyotish.sakha.ephemeris.inference.CanonicalInferenceEngine
-import dagger.hilt.android.qualifiers.ApplicationContext
+import com.jyotish.sakha.ephemeris.inference.NarrativeVoice
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -20,7 +17,6 @@ import kotlin.math.sqrt
 
 @Singleton
 class HoroscopeCalculator @Inject constructor(
-    @ApplicationContext private val context: Context,
     private val ephemerisEngine: SwissEphemerisEngine
 ) : AutoCloseable {
 
@@ -72,10 +68,9 @@ class HoroscopeCalculator @Inject constructor(
 
     data class DailyHoroscope(
         val date: LocalDate,
-        val theme: String, // Keeping for compatibility
         val themeKey: StringKey,
-        val themeDescription: String, // Keeping for compatibility
-        val themeDescriptionKey: StringKey,
+        /** Written per day from the chart, not looked up. */
+        val themeDescription: String,
         val overallEnergy: Int,
         val moonSign: ZodiacSign,
         val moonNakshatra: Nakshatra,
@@ -83,10 +78,10 @@ class HoroscopeCalculator @Inject constructor(
         val lifeAreas: List<LifeAreaPrediction>,
         val luckyElements: LuckyElements,
         val planetaryInfluences: List<PlanetaryInfluence>,
-        val recommendations: List<StringKey>,
-        val cautions: List<StringKey>,
-        val affirmation: String, // Keeping for compatibility
-        val affirmationKey: StringKey
+        val recommendations: List<String>,
+        val cautions: List<String>,
+        /** A first-person line for the day, written from the six areas. */
+        val affirmation: String
     )
 
     data class LifeAreaPrediction(
@@ -123,7 +118,6 @@ class HoroscopeCalculator @Inject constructor(
     data class WeeklyHoroscope(
         val startDate: LocalDate,
         val endDate: LocalDate,
-        val weeklyTheme: String, // Keeping for compatibility
         val weeklyThemeKey: StringKey,
         val weeklyOverview: String,
         val keyDates: List<KeyDate>,
@@ -142,9 +136,7 @@ class HoroscopeCalculator @Inject constructor(
     data class DailyHighlight(
         val date: LocalDate,
         val dayOfWeek: java.time.DayOfWeek,
-        val energy: Int,
-        val focusKey: StringKey,
-        val brief: String
+        val energy: Int
     )
 
     sealed class HoroscopeResult<out T> {
@@ -223,27 +215,38 @@ class HoroscopeCalculator @Inject constructor(
             language = language
         )
 
-        val lifeAreaPredictions = calculateLifeAreaPredictions(
+        val areaWork = calculateLifeAreaPredictions(
             natalData = natalData,
             transitPlanetMap = transitPlanetMap,
             dashaAtDate = dashaAtDate,
             date = effectiveDate,
             language = language
         )
+        val lifeAreaPredictions = areaWork.predictions
 
-        val (themeKey, themeDescriptionKey) = calculateDailyTheme(transitPlanetMap, dashaAtDate.mahadasha?.planet)
+        val themeKey = calculateDailyTheme(transitPlanetMap, dashaAtDate.mahadasha?.planet)
         val luckyElements = calculateLuckyElements(natalData, transitPlanetMap, effectiveDate, language)
-        val recommendations = generateRecommendations(dashaAtDate, lifeAreaPredictions, transitPlanetMap)
-        val cautions = generateCautions(transitPlanetMap, planetaryInfluences)
-        val affirmationKey = generateAffirmationKey(dashaAtDate.mahadasha?.planet)
+        val (recommendations, cautions) = generateGuidance(
+            natalData = natalData,
+            transitPlanetMap = transitPlanetMap,
+            date = effectiveDate,
+            evidence = areaWork.evidence,
+            language = language
+        )
+        val affirmation = DailyAreaNarrator.writeAffirmation(areaWork.evidence, language)
         val overallEnergy = calculateOverallEnergy(planetaryInfluences, lifeAreaPredictions, dashaAtDate.mahadasha?.planet)
 
         val horoscope = DailyHoroscope(
             date = effectiveDate,
-            theme = StringResources.get(themeKey, language),
             themeKey = themeKey,
-            themeDescription = StringResources.get(themeDescriptionKey, language),
-            themeDescriptionKey = themeDescriptionKey,
+            themeDescription = DailyAreaNarrator.writeDayOpening(
+                moonSign = moonSign,
+                moonNakshatra = moonNakshatra,
+                mahadasha = dashaAtDate.mahadasha?.planet,
+                antardasha = dashaAtDate.antardasha?.planet,
+                areas = areaWork.evidence,
+                language = language
+            ),
             overallEnergy = overallEnergy,
             moonSign = moonSign,
             moonNakshatra = moonNakshatra,
@@ -253,8 +256,7 @@ class HoroscopeCalculator @Inject constructor(
             planetaryInfluences = planetaryInfluences,
             recommendations = recommendations,
             cautions = cautions,
-            affirmation = StringResources.get(affirmationKey, language),
-            affirmationKey = affirmationKey
+            affirmation = affirmation
         )
 
         return horoscope.also { dailyHoroscopeCache[cacheKey] = it }
@@ -295,9 +297,7 @@ class HoroscopeCalculator @Inject constructor(
                 DailyHighlight(
                     date = horoscope.date,
                     dayOfWeek = horoscope.date.dayOfWeek,
-                    energy = horoscope.overallEnergy,
-                    focusKey = horoscope.themeKey,
-                    brief = horoscope.themeDescription
+                    energy = horoscope.overallEnergy
                 )
             }
         } else {
@@ -306,22 +306,19 @@ class HoroscopeCalculator @Inject constructor(
                 DailyHighlight(
                     date = date,
                     dayOfWeek = date.dayOfWeek,
-                    energy = 5,
-                    focusKey = StringKey.HOROSCOPE_BALANCE,
-                    brief = StringResources.get(StringKey.HOROSCOPE_STEADY_ENERGY, language)
+                    energy = 5
                 )
             }
         }
 
         val keyDates = calculateKeyDates(effectiveStartDate, endDate, language)
-        val weeklyPredictions = calculateWeeklyPredictions(dailyHoroscopes, natalData.dashaTimeline, language)
+        val weeklyPredictions = calculateWeeklyPredictions(dailyHoroscopes, effectiveStartDate, language)
         val (weeklyThemeKey, weeklyOverview) = calculateWeeklyTheme(natalData.dashaTimeline, dailyHighlights, hasDashaShift, language)
-        val weeklyAdvice = generateWeeklyAdvice(natalData.dashaTimeline, keyDates, language)
+        val weeklyAdvice = generateWeeklyAdvice(dailyHoroscopes, dailyHighlights, hasDashaShift, language)
 
         val result = WeeklyHoroscope(
             startDate = effectiveStartDate,
             endDate = endDate,
-            weeklyTheme = StringResources.get(weeklyThemeKey, language),
             weeklyThemeKey = weeklyThemeKey,
             weeklyOverview = weeklyOverview,
             keyDates = keyDates,
@@ -565,16 +562,54 @@ class HoroscopeCalculator @Inject constructor(
         return PLANET_DEBILITATION[planet] == sign
     }
 
+    /**
+     * The six life-area cards.
+     *
+     * This used to end in a table lookup: `PRED_<AREA>_<rating>` picked one of
+     * five canned sentences, and `AREA_REC_<AREA>` supplied an advice line that
+     * was the same every day for every chart. The score was computed from real
+     * gochara, real ashtakavarga bindus and the running dasha -- and then all of
+     * that evidence was thrown away and replaced by a horoscope-column cliche.
+     *
+     * Now the evidence is carried through to [DailyAreaNarrator], which writes
+     * the sentence from it. A [NarrativeVoice] shared across the six areas stops
+     * two cards leading on the same transiting planet and varies the sentence
+     * shape, so six cards on one screen read as six readings.
+     */
     private fun calculateLifeAreaPredictions(
         natalData: NatalChartCachedData,
         transitPlanetMap: Map<Planet, PlanetPosition>,
         dashaAtDate: DashaCalculator.DashaPeriodInfo,
         date: LocalDate,
         language: Language
-    ): List<LifeAreaPrediction> {
-        val dashaLordName = dashaAtDate.mahadasha?.planet?.getLocalizedName(language) ?: "current"
-        
-        return LifeArea.entries.map { area ->
+    ): DailyAreaWork {
+        // Seeded from the chart and the day, so the wording is stable for a
+        // given chart on a given date and shifts as the sky does.
+        val voice = NarrativeVoice(
+            natalData.ascendantSign.ordinal * 373 +
+                natalData.moonSign.ordinal * 31 +
+                date.toEpochDay().toInt()
+        )
+
+        // Areas whose sky is loudest speak first, so they get first claim on
+        // their strongest driver and the quieter areas fall to their own.
+        val readings = LifeArea.entries.associateWith { area ->
+            readAreaTransits(
+                natalMoonSign = natalData.moonSign,
+                natalAscendantSign = natalData.ascendantSign,
+                ashtakavarga = natalData.ashtakavarga,
+                transitPlanetMap = transitPlanetMap,
+                area = area
+            )
+        }
+
+        val ordered = LifeArea.entries.sortedByDescending { area ->
+            readings.getValue(area).drivers.maxOfOrNull { kotlin.math.abs(it.pull) } ?: 0.0
+        }
+
+        val written = HashMap<LifeArea, AreaWritten>(LifeArea.entries.size)
+        for (area in ordered) {
+            val reading = readings.getValue(area)
             val dashaInfluence = calculateDashaInfluenceOnArea(
                 dashaAtDate = dashaAtDate,
                 area = area,
@@ -582,39 +617,44 @@ class HoroscopeCalculator @Inject constructor(
                 ascendantSign = natalData.ascendantSign,
                 moonSign = natalData.moonSign
             )
-            val transitInfluence = calculateTransitInfluenceOnArea(
-                natalMoonSign = natalData.moonSign,
-                natalAscendantSign = natalData.ascendantSign,
-                ashtakavarga = natalData.ashtakavarga,
-                transitPlanetMap = transitPlanetMap,
-                area = area
-            )
             val dailyRhythmBoost = calculateDailyRhythmBoost(date, area)
-            val rating = (dashaInfluence * 0.55 + transitInfluence * 0.45 + dailyRhythmBoost)
+            val rating = (dashaInfluence * 0.55 + reading.score * 0.45 + dailyRhythmBoost)
                 .roundToInt()
                 .coerceIn(1, 5)
 
-            val predictionKeyName = "PRED_${area.name}_$rating"
-            val predictionKey = try {
-                com.jyotish.sakha.core.common.StringKeyHoroscope.valueOf(predictionKeyName)
-            } catch (e: Exception) {
-                StringKey.HOROSCOPE_BALANCED_ENERGY
-            }
-            
-            val prediction = StringResources.get(predictionKey, language, dashaLordName)
-            
-            // For now, let's use the AREA_REC keys from StringKey.kt
-            val areaRecKey = try {
-                StringKey.valueOf("AREA_REC_${area.name}")
-            } catch (e: Exception) {
-                StringKey.ADVICE_GENERAL
-            }
-            
-            val advice = StringResources.get(areaRecKey, language)
-
-            LifeAreaPrediction(area = area, rating = rating, prediction = prediction, advice = advice)
+            val karakas = getAreaKarakas(area)
+            val evidence = AreaEvidence(
+                area = area,
+                rating = rating,
+                drivers = reading.drivers,
+                mahadasha = dashaAtDate.mahadasha?.planet,
+                antardasha = dashaAtDate.antardasha?.planet,
+                dashaFavoursArea = dashaAtDate.mahadasha?.planet in karakas || dashaInfluence >= 3.4
+            )
+            val (prediction, advice) = DailyAreaNarrator.write(evidence, voice, language)
+            written[area] = AreaWritten(
+                prediction = LifeAreaPrediction(area = area, rating = rating, prediction = prediction, advice = advice),
+                evidence = evidence
+            )
         }
+
+        // Back to the declared order; the reader expects a fixed list of areas.
+        return DailyAreaWork(
+            predictions = LifeArea.entries.map { written.getValue(it).prediction },
+            evidence = LifeArea.entries.map { written.getValue(it).evidence }
+        )
     }
+
+    /** One area, written up, with the evidence kept for the day-level card. */
+    private data class AreaWritten(
+        val prediction: LifeAreaPrediction,
+        val evidence: AreaEvidence
+    )
+
+    private data class DailyAreaWork(
+        val predictions: List<LifeAreaPrediction>,
+        val evidence: List<AreaEvidence>
+    )
 
     private fun calculateDashaInfluenceOnArea(
         dashaAtDate: DashaCalculator.DashaPeriodInfo,
@@ -693,15 +733,30 @@ class HoroscopeCalculator @Inject constructor(
         return score.coerceIn(1.0, 5.0)
     }
 
-    private fun calculateTransitInfluenceOnArea(
+    /** An area's transit score together with the planets that produced it. */
+    private data class AreaTransitReading(
+        val score: Double,
+        val drivers: List<TransitDriver>
+    )
+
+    /**
+     * Scores today's transits against one life area and keeps the working.
+     *
+     * The arithmetic is unchanged -- it was never the problem. What is new is
+     * that every planet that contributed is returned with its station, dignity,
+     * bindus and signed contribution, so the card can say *why* it scored what
+     * it scored instead of translating the number into a platitude.
+     */
+    private fun readAreaTransits(
         natalMoonSign: ZodiacSign,
         natalAscendantSign: ZodiacSign,
         ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis?,
         transitPlanetMap: Map<Planet, PlanetPosition>,
         area: LifeArea
-    ): Double {
+    ): AreaTransitReading {
         var weightedScore = 0.0
         var totalWeight = 0.0
+        val drivers = ArrayList<TransitDriver>(Planet.MAIN_PLANETS.size)
 
         for ((planet, position) in transitPlanetMap) {
             if (planet !in Planet.MAIN_PLANETS) continue
@@ -747,18 +802,32 @@ class HoroscopeCalculator @Inject constructor(
 
             weightedScore += contribution * planetWeight
             totalWeight += planetWeight
+
+            drivers.add(
+                TransitDriver(
+                    planet = planet,
+                    sign = position.sign,
+                    houseFromMoon = houseFromMoon,
+                    isRetrograde = position.isRetrograde,
+                    bindus = ashtakavargaScore,
+                    dignity = when {
+                        isExalted(planet, position.sign) -> TransitDignity.EXALTED
+                        isInOwnSign(planet, position.sign) -> TransitDignity.OWN
+                        isDebilitated(planet, position.sign) -> TransitDignity.DEBILITATED
+                        else -> TransitDignity.PLAIN
+                    },
+                    favorable = contribution >= 0.0,
+                    pull = contribution * planetWeight
+                )
+            )
         }
 
-        if (totalWeight <= 0.0) return 3.0
-
-        val normalizedShift = weightedScore / totalWeight
-        return (3.0 + normalizedShift * 1.8).coerceIn(1.0, 5.0)
-    }
-
-    private fun getRatingCategory(rating: Int): String = when {
-        rating >= 4 -> "high"
-        rating >= 3 -> "medium"
-        else -> "low"
+        val score = if (totalWeight <= 0.0) {
+            3.0
+        } else {
+            (3.0 + (weightedScore / totalWeight) * 1.8).coerceIn(1.0, 5.0)
+        }
+        return AreaTransitReading(score, drivers.sortedByDescending { kotlin.math.abs(it.pull) })
     }
 
     private fun calculateOverallEnergy(
@@ -780,17 +849,11 @@ class HoroscopeCalculator @Inject constructor(
         return rawEnergy.roundToInt().coerceIn(1, 10)
     }
 
+    /** The short label above the paragraph. The paragraph itself is written. */
     private fun calculateDailyTheme(
         transitPlanetMap: Map<Planet, PlanetPosition>,
         mahadashaPlanet: Planet?
-    ): Pair<StringKey, StringKey> {
-        val moonSign = transitPlanetMap[Planet.MOON]?.sign ?: ZodiacSign.ARIES
-
-        val themeKey = determineTheme(moonSign, mahadashaPlanet)
-        val descriptionKey = THEME_DESCRIPTIONS_KEYS[themeKey] ?: StringKey.THEME_DESC_BALANCE_EQUILIBRIUM
-
-        return Pair(themeKey, descriptionKey)
-    }
+    ): StringKey = determineTheme(transitPlanetMap[Planet.MOON]?.sign ?: ZodiacSign.ARIES, mahadashaPlanet)
 
     private fun determineTheme(moonSign: ZodiacSign, dashaLord: Planet?): StringKey {
         val moonElement = moonSign.element
@@ -867,46 +930,41 @@ class HoroscopeCalculator @Inject constructor(
         )
     }
 
-    private fun generateRecommendations(
-        dashaAtDate: DashaCalculator.DashaPeriodInfo,
-        lifeAreas: List<LifeAreaPrediction>,
-        transitPlanetMap: Map<Planet, PlanetPosition>
-    ): List<StringKey> {
-        val recommendations = ArrayList<StringKey>(3)
-
-        dashaAtDate.mahadasha?.planet?.let { dashaLord ->
-            DASHA_RECOMMENDATIONS_KEYS[dashaLord]?.let { recommendations.add(it) }
-        }
-
-        lifeAreas.maxByOrNull { it.rating }?.let { bestArea ->
-            BEST_AREA_RECOMMENDATIONS_KEYS[bestArea.area]?.let { recommendations.add(it) }
-        }
-
-        transitPlanetMap[Planet.MOON]?.let { moon ->
-            ELEMENT_RECOMMENDATIONS_KEYS[moon.sign.element]?.let { recommendations.add(it) }
-        }
-
-        return recommendations.take(3)
-    }
-
-    private fun generateCautions(
+    /**
+     * The day-level "do this / watch that" pair.
+     *
+     * Was three table lookups -- one keyed on the dasha lord, which meant it did
+     * not change for years; one keyed on the best life area, which reprinted
+     * whatever that area's own card had just said; one keyed on the Moon's
+     * element. All three are gone. [DailyAreaNarrator.writeGuidance] writes
+     * these from the Moon's distance from its natal place, the weekday and its
+     * lord, the best-placed crossing on the board and the day's weakest area.
+     */
+    private fun generateGuidance(
+        natalData: NatalChartCachedData,
         transitPlanetMap: Map<Planet, PlanetPosition>,
-        influences: List<PlanetaryInfluence>
-    ): List<StringKey> {
-        val cautions = ArrayList<StringKey>(3)
-
-        influences.asSequence()
-            .filter { !it.isPositive && it.strength <= 4 }
-            .take(2)
-            .forEach { influence ->
-                PLANET_CAUTIONS_KEYS[influence.planet]?.let { cautions.add(it) }
-            }
-
-        return cautions.take(2)
-    }
-
-    private fun generateAffirmationKey(dashaLord: Planet?): StringKey {
-        return DASHA_AFFIRMATIONS_KEYS[dashaLord] ?: StringKey.ENERGY_BALANCED
+        date: LocalDate,
+        evidence: List<AreaEvidence>,
+        language: Language
+    ): Pair<List<String>, List<String>> {
+        val transitMoonSign = transitPlanetMap[Planet.MOON]?.sign ?: natalData.moonSign
+        val dayLord = when (date.dayOfWeek.value) {
+            1 -> Planet.MOON
+            2 -> Planet.MARS
+            3 -> Planet.MERCURY
+            4 -> Planet.JUPITER
+            5 -> Planet.VENUS
+            6 -> Planet.SATURN
+            else -> Planet.SUN
+        }
+        return DailyAreaNarrator.writeGuidance(
+            moonStationFromNatalMoon = calculateHouseFromMoon(transitMoonSign, natalData.moonSign),
+            dayLord = dayLord,
+            weekdayName = getLocalizedWeekdayName(date.dayOfWeek, language),
+            areas = evidence,
+            retrogrades = Planet.MAIN_PLANETS.filter { transitPlanetMap[it]?.isRetrograde == true },
+            language = language
+        )
     }
 
     private fun calculateKeyDates(startDate: LocalDate, endDate: LocalDate, language: Language): List<KeyDate> {
@@ -941,35 +999,21 @@ class HoroscopeCalculator @Inject constructor(
 
     private fun calculateWeeklyPredictions(
         dailyHoroscopes: List<DailyHoroscope>,
-        dashaTimeline: DashaCalculator.DashaTimeline,
+        startDate: LocalDate,
         language: Language
     ): Map<LifeArea, String> {
-        val currentDashaLord = dashaTimeline.currentMahadasha?.planet?.getLocalizedName(language)
-            ?: StringResources.get(StringKey.DASHA_PERIOD, language)
-
+        val voice = NarrativeVoice(startDate.toEpochDay().toInt() * 17 + dailyHoroscopes.size)
         return LifeArea.entries.associateWith { area ->
-            val weeklyRatings = dailyHoroscopes.mapNotNull { horoscope ->
-                horoscope.lifeAreas.find { it.area == area }?.rating
+            val ratings = dailyHoroscopes.mapNotNull { horoscope ->
+                horoscope.lifeAreas.find { it.area == area }?.let { horoscope.date.dayOfWeek to it.rating }
             }
-            val avgRating = if (weeklyRatings.isNotEmpty()) weeklyRatings.average() else 3.0
-            val trend = if (weeklyRatings.size >= 2) weeklyRatings.last() - weeklyRatings.first() else 0
-            val volatility = calculateVolatility(weeklyRatings)
-            val weightedRating = avgRating + (trend * 0.35) - (volatility * 0.2)
-
-            val ratingCategory = when {
-                weightedRating >= 4.15 -> "EXCELLENT"
-                weightedRating >= 2.85 -> "STEADY"
-                else -> "CHALLENGING"
-            }
-
-            val predictionKeyName = "WEEKLY_${area.name}_$ratingCategory"
-            val predictionKey = try {
-                com.jyotish.sakha.core.common.StringKeyHoroscope.valueOf(predictionKeyName)
-            } catch (e: Exception) {
-                StringKey.HOROSCOPE_BALANCED_ENERGY
-            }
-
-            StringResources.get(predictionKey, language, currentDashaLord)
+            DailyAreaNarrator.writeWeeklyArea(
+                area = area,
+                ratingsByDay = ratings,
+                dayName = { getLocalizedWeekdayName(it, language) },
+                voice = voice,
+                language = language
+            )
         }
     }
 
@@ -1064,27 +1108,23 @@ class HoroscopeCalculator @Inject constructor(
     }
 
     private fun generateWeeklyAdvice(
-        dashaTimeline: DashaCalculator.DashaTimeline,
-        keyDates: List<KeyDate>,
+        dailyHoroscopes: List<DailyHoroscope>,
+        dailyHighlights: List<DailyHighlight>,
+        hasDashaShift: Boolean,
         language: Language
     ): String {
-        val currentDashaLord = dashaTimeline.currentMahadasha?.planet
-        val builder = StringBuilder()
-
-        val dashaLabel = currentDashaLord?.getLocalizedName(language)
-            ?: StringResources.get(StringKey.DASHA_PERIOD, language)
-        builder.append(StringResources.get(StringKeyHoroscope.WEEKLY_ADVICE_PREFIX, language, dashaLabel))
-
-        val adviceKey = currentDashaLord?.let { DASHA_WEEKLY_ADVICE_KEYS[it] } ?: StringKey.ADVICE_GENERAL
-        builder.append(StringResources.get(adviceKey, language))
-
-        keyDates.firstOrNull { it.isPositive }?.let {
-            val dateStr = if (language == Language.NEPALI) com.jyotish.sakha.core.common.BikramSambatConverter.toNepaliNumerals(it.date.dayOfMonth.toString())
-                          else it.date.format(DATE_FORMATTER)
-            builder.append(StringResources.get(StringKeyHoroscope.WEEKLY_ADVICE_DATE, language, dateStr))
+        val averages = LifeArea.entries.associateWith { area ->
+            dailyHoroscopes.mapNotNull { day -> day.lifeAreas.find { it.area == area }?.rating }
+                .let { if (it.isEmpty()) 3.0 else it.average() }
         }
-
-        return builder.toString()
+        return DailyAreaNarrator.writeWeeklyAdvice(
+            energyByDay = dailyHighlights.map { it.dayOfWeek to it.energy },
+            hasDashaShift = hasDashaShift,
+            strongestArea = averages.maxByOrNull { it.value }?.key,
+            weakestArea = averages.minByOrNull { it.value }?.key,
+            dayName = { getLocalizedWeekdayName(it, language) },
+            language = language
+        )
     }
 
     private fun getLocalizedWeekdayName(dayOfWeek: java.time.DayOfWeek, language: Language): String {
@@ -1134,8 +1174,6 @@ class HoroscopeCalculator @Inject constructor(
         private const val MAX_TRANSIT_CACHE_SIZE = 30
         private const val MAX_HOROSCOPE_CACHE_SIZE = 50
         private const val MAX_NATAL_CACHE_SIZE = 10
-
-        private val DATE_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE, MMM d")
 
         private val NATURAL_BENEFICS = setOf(Planet.JUPITER, Planet.VENUS, Planet.MERCURY, Planet.MOON)
         private val NATURAL_MALEFICS = setOf(Planet.SATURN, Planet.MARS, Planet.RAHU, Planet.KETU)
@@ -1231,151 +1269,6 @@ class HoroscopeCalculator @Inject constructor(
             Planet.SATURN to setOf(LifeArea.LOVE, LifeArea.FAMILY)
         )
 
-        private val FAVORABLE_GOCHARA_EFFECTS_DETAILED = mapOf(
-            Planet.SUN to mapOf(
-                3 to ("Your nerve is up. A good day to go at something that has been intimidating you." to 8),
-                6 to ("Opposition loses its grip. Health, debts and rivals all ease off a little." to 8),
-                10 to ("You are visible and it works in your favour. Ask for the thing at work." to 9),
-                11 to ("Money and requests both land. What you have been waiting on comes through." to 9)
-            ),
-            Planet.MOON to mapOf(
-                1 to ("You are settled in yourself: comfortable, well, and easy to be around." to 8),
-                3 to ("Confidence and movement. Short trips go well and siblings are easy." to 7),
-                6 to ("Relief. Whatever has been nagging at your health or your debts loosens." to 8),
-                7 to ("Good with your partner and good with people generally. Warmth is available." to 8),
-                10 to ("Work notices you, and the people above you respond well." to 8),
-                11 to ("Money and company both arrive. A sociable, profitable stretch." to 9)
-            ),
-            Planet.MARS to mapOf(
-                3 to ("Real drive. Competitions and anything needing a first move go your way." to 8),
-                6 to ("You out-work the obstacle. Good for disputes and for grinding problems." to 8),
-                11 to ("Effort converts into money now, and goals that stalled start moving." to 8)
-            ),
-            Planet.MERCURY to mapOf(
-                2 to ("You earn through talking. Deals and family conversation both go smoothly." to 8),
-                4 to ("Home is calm and property matters move. A clear, quiet head." to 7),
-                6 to ("Sharp. You out-think the competition, and study goes fast." to 8),
-                8 to ("Good for digging: research, hidden detail, anything pieced together from fragments." to 7),
-                10 to ("You are recognised for being quick. Professional conversations pay." to 8),
-                11 to ("Contacts convert. Money comes through what you write, say or broker." to 8)
-            ),
-            Planet.JUPITER to mapOf(
-                2 to ("Money grows and the family is at ease. More than you had, and it is pleasant." to 9),
-                5 to ("Creativity, romance and children all go well. Your judgement is good." to 9),
-                7 to ("Partnerships prosper, in marriage and in business. A good time to commit." to 8),
-                9 to ("The best of the transits: luck, teachers, travel, and a clear sense of why any of it matters." to 10),
-                11 to ("Major gains, and the things you have been wanting actually arrive." to 9)
-            ),
-            Planet.VENUS to mapOf(
-                1 to ("You look and feel good, and people respond. Comfort comes easily." to 8),
-                2 to ("Money and pleasure together. The house feels well supplied." to 8),
-                3 to ("Artistic work goes well and the people around you are easy to be with." to 7),
-                4 to ("Home, vehicles and property all favour you. The domestic mood is soft." to 8),
-                5 to ("Romance, creativity and enjoyment for its own sake. Say yes to the invitation." to 9),
-                8 to ("Money arrives from somewhere unplanned: a settlement, an inheritance, someone else's account." to 7),
-                9 to ("Fortune through people. A relationship opens a door you could not have opened." to 8),
-                11 to ("Art or money pays well, and socially you are in demand." to 9),
-                12 to ("Private pleasure, rest, and anything foreign working in your favour." to 7)
-            ),
-            Planet.SATURN to mapOf(
-                3 to ("Patience pays here. The slow thing you have kept at finally gives." to 7),
-                6 to ("You outlast the problem. Discipline does more for your health than intensity would." to 8),
-                11 to ("The long build starts paying. Slow, real, and it stays." to 8)
-            ),
-            Planet.RAHU to mapOf(
-                3 to ("Nerve for the unconventional route. It works where the orthodox move would not." to 7),
-                6 to ("Hidden opposition loses. Obstacles that were never named clear anyway." to 7),
-                10 to ("A sudden lift at work, often from an unexpected or foreign direction." to 8),
-                11 to ("Unexpected gain, including things you wanted but would not have admitted to wanting." to 8)
-            ),
-            Planet.KETU to mapOf(
-                3 to ("Quiet courage. Good for research and for work nobody is watching." to 7),
-                6 to ("Healing. Whatever was wrong improves, often without an obvious intervention." to 7),
-                9 to ("Insight, teachers, and travel that turns out to matter." to 8),
-                11 to ("Gains through what you let go of rather than through what you chased." to 7)
-            )
-        )
-
-        private val UNFAVORABLE_GOCHARA_EFFECTS_DETAILED = mapOf(
-            Planet.SUN to mapOf(
-                1 to ("Ego is close to the surface and your health is not at its best. Expect friction with whoever is in charge." to 4),
-                2 to ("Money tightens, family turns prickly, and what you say lands worse than you meant it." to 4),
-                4 to ("Unsettled at home, restless in your head, and vehicles pick today to break." to 4),
-                5 to ("Judgement is off. Not a day for speculation, or for pushing your children." to 4),
-                7 to ("Strain with your partner. The ego is doing the talking where it should not." to 4),
-                8 to ("Health and hidden problems both surface. Something you did not see coming needs handling." to 3),
-                9 to ("Luck is blocked, and things with your father or a teacher are difficult." to 4),
-                12 to ("Expenses climb, sleep suffers, and the losses are the kind you notice later." to 4)
-            ),
-            Planet.MOON to mapOf(
-                2 to ("Money swings, and the comfort you reach for is food or spending." to 4),
-                4 to ("Restless at home and restless in your head. Nothing settles." to 4),
-                5 to ("Feelings complicate things with children, and with anything you gambled on." to 4),
-                8 to ("Emotionally churned up. Old anxiety surfaces and the body feels it." to 3),
-                9 to ("Doubt: about the belief, about the teacher, about whether any of it holds." to 4),
-                12 to ("Poor sleep, rising costs, and a pull to withdraw from everyone." to 4)
-            ),
-            Planet.MARS to mapOf(
-                1 to ("You are running hot. Watch for accidents, injuries, and words you cannot take back." to 4),
-                2 to ("Haste costs money here, and the argument at home is about that." to 4),
-                4 to ("Conflict at home: property, your mother, or simply the temperature in the house." to 4),
-                5 to ("Impulse makes bad decisions now, with children and with anything speculative." to 4),
-                7 to ("Open conflict with a partner. The fight is real; pick when to have it." to 3),
-                8 to ("Accident-prone, surgery-adjacent, and opposition you cannot see is active." to 3),
-                9 to ("Clashes with teachers and authority, and concern about your father." to 4),
-                10 to ("Friction at work, usually with whoever is above you." to 4),
-                12 to ("Hidden opposition, unplanned costs, and a real risk of a hospital bed." to 3)
-            ),
-            Planet.MERCURY to mapOf(
-                1 to ("Nervy and over-thought, and it shows on your skin. Slow the input down." to 4),
-                3 to ("Messages go wrong, siblings misread you, and short trips are troubled." to 4),
-                5 to ("Not a day to decide anything. Learning is slow and the analysis is off." to 4),
-                7 to ("Misunderstandings with a partner, and trouble in contracts. Read it twice." to 4),
-                9 to ("Study stalls, and talking to your father or your teacher goes badly." to 4),
-                12 to ("The worrying is private and constant, and it is costing you sleep." to 4)
-            ),
-            Planet.JUPITER to mapOf(
-                1 to ("Over-confident and over-fed. The excess shows up in the body first." to 4),
-                3 to ("Less nerve than usual, and something unresolved with a sibling." to 5),
-                4 to ("The expansion at home overreaches: property, space, or simply spending on the house." to 4),
-                6 to ("Debts grow, and opposition has room to grow with them." to 4),
-                8 to ("Unplanned expense, and health that needs more attention than you want to give." to 4),
-                10 to ("A professional setback, and your reputation takes some of it." to 4),
-                12 to ("Costs abroad or out of sight, and faith is harder to hold than usual." to 4)
-            ),
-            Planet.SATURN to mapOf(
-                1 to ("Heavy. Low energy, low mood, and a body asking for less." to 3),
-                2 to ("Money is constrained and the family feels further away. Speech turns clipped." to 4),
-                4 to ("Pressure at home, concern for your mother, and property that will not resolve." to 3),
-                5 to ("Worry about children, and decisions made under a weight that distorts them." to 4),
-                7 to ("The relationship feels like duty, and there is delay where you wanted commitment." to 3),
-                8 to ("Chronic rather than acute. This is where long-standing problems announce themselves." to 2),
-                9 to ("Your father struggles, faith feels thin, and luck is simply not there." to 3),
-                10 to ("Career slows or reverses, and the conflict is with the people who decide." to 4),
-                12 to ("Isolation, expense and broken sleep. Distance from everything familiar." to 3)
-            ),
-            Planet.RAHU to mapOf(
-                1 to ("Confused about what you actually want, and anxious about your health." to 4),
-                2 to ("Money that is not what it looks like, and a family that is not being straight." to 4),
-                4 to ("Fog at home. Nothing there is quite what it seems, including your own mood." to 4),
-                5 to ("Children worry you, and speculation runs away from you." to 4),
-                7 to ("Someone is not telling you the truth, in love or in a partnership." to 3),
-                8 to ("Sudden trouble from a direction you were not watching. Health scares included." to 3),
-                9 to ("The teaching stops making sense, and the teacher may be part of the problem." to 4),
-                12 to ("Costs, foreign complications, and opposition you cannot name." to 3)
-            ),
-            Planet.KETU to mapOf(
-                1 to ("Low vitality and no clear direction. You are not sure why you are doing any of it." to 4),
-                2 to ("Money leaks, and the family pulls apart a little." to 4),
-                4 to ("You feel detached from home, and property slips out of your hands." to 4),
-                5 to ("Distance from your children, and decisions made with half your attention." to 4),
-                7 to ("The relationship goes cold. Not a fight, a withdrawal." to 3),
-                8 to ("Sudden health trouble and accidents. Old hidden problems break the surface." to 3),
-                10 to ("You lose the thread at work and stop knowing what you are aiming at." to 4),
-                12 to ("Expenses, isolation, and a confusion about meaning that is hard to put into words." to 4)
-            )
-        )
-
         private val DASHA_ENERGY_MODIFIERS = mapOf(
             Planet.JUPITER to 1.5,
             Planet.VENUS to 1.5,
@@ -1400,132 +1293,15 @@ class HoroscopeCalculator @Inject constructor(
             Planet.KETU to StringKey.THEME_SPIRITUAL_LIBERATION
         )
 
-        private val THEME_DESCRIPTIONS_KEYS = mapOf(
-            StringKey.THEME_DYNAMIC_ACTION to StringKey.THEME_DESC_DYNAMIC_ACTION,
-            StringKey.THEME_PRACTICAL_PROGRESS to StringKey.THEME_DESC_PRACTICAL_PROGRESS,
-            StringKey.THEME_SOCIAL_CONNECTIONS to StringKey.THEME_DESC_SOCIAL_CONNECTIONS,
-            StringKey.THEME_EMOTIONAL_INSIGHT to StringKey.THEME_DESC_EMOTIONAL_INSIGHT,
-            StringKey.THEME_EXPANSION_WISDOM to StringKey.THEME_DESC_EXPANSION_WISDOM,
-            StringKey.THEME_HARMONY_BEAUTY to StringKey.THEME_DESC_HARMONY_BEAUTY,
-            StringKey.THEME_DISCIPLINE_GROWTH to StringKey.THEME_DESC_DISCIPLINE_GROWTH,
-            StringKey.THEME_COMMUNICATION_LEARNING to StringKey.THEME_DESC_COMMUNICATION_LEARNING,
-            StringKey.THEME_ENERGY_INITIATIVE to StringKey.THEME_DESC_ENERGY_INITIATIVE,
-            StringKey.THEME_SELF_EXPRESSION to StringKey.THEME_DESC_SELF_EXPRESSION,
-            StringKey.THEME_INTUITION_NURTURING to StringKey.THEME_DESC_INTUITION_NURTURING,
-            StringKey.THEME_TRANSFORMATION to StringKey.THEME_DESC_TRANSFORMATION,
-            StringKey.THEME_SPIRITUAL_LIBERATION to StringKey.THEME_DESC_SPIRITUAL_LIBERATION,
-            StringKey.THEME_BALANCE_EQUILIBRIUM to StringKey.THEME_DESC_BALANCE_EQUILIBRIUM
+        private val LUNAR_PHASES_KEYS: List<Triple<Int, StringKeyInterface, StringKeyInterface>> = listOf(
+            Triple(0, StringKey.PERIOD_TODAY, StringKey.MSG_MAY_TAKE_MOMENT),
+            Triple(7, StringKeyHoroscope.LUNAR_FIRST_QUARTER, StringKeyHoroscope.LUNAR_ACTION),
+            Triple(14, StringKeyHoroscope.LUNAR_FULL_MOON, StringKeyHoroscope.LUNAR_COMPLETION)
         )
 
-        private val ELEMENT_COLORS = mapOf(
-            "Fire" to "Red, Orange, or Gold",
-            "Earth" to "Green, Brown, or White",
-            "Air" to "Blue, Light Blue, or Silver",
-            "Water" to "White, Cream, or Sea Green"
-        )
-
-        private val PLANET_DIRECTIONS = mapOf(
-            Planet.SUN to "East",
-            Planet.MARS to "East",
-            Planet.MOON to "North-West",
-            Planet.VENUS to "South-East",
-            Planet.MERCURY to "North",
-            Planet.JUPITER to "North-East",
-            Planet.SATURN to "West",
-            Planet.RAHU to "South-West",
-            Planet.KETU to "North-West"
-        )
-
-        private val DAY_HORA_TIMES = mapOf(
-            1 to "6:00 AM - 7:00 AM (Sun Hora)",
-            2 to "7:00 AM - 8:00 AM (Moon Hora)",
-            3 to "8:00 AM - 9:00 AM (Mars Hora)",
-            4 to "9:00 AM - 10:00 AM (Mercury Hora)",
-            5 to "10:00 AM - 11:00 AM (Jupiter Hora)",
-            6 to "11:00 AM - 12:00 PM (Venus Hora)",
-            7 to "5:00 PM - 6:00 PM (Saturn Hora)"
-        )
-
-        private val PLANET_GEMSTONES = mapOf(
-            Planet.SUN to "Ruby",
-            Planet.MOON to "Pearl",
-            Planet.MARS to "Red Coral",
-            Planet.MERCURY to "Emerald",
-            Planet.JUPITER to "Yellow Sapphire",
-            Planet.VENUS to "Diamond or White Sapphire",
-            Planet.SATURN to "Blue Sapphire",
-            Planet.RAHU to "Hessonite",
-            Planet.KETU to "Cat's Eye"
-        )
-
-        private val DASHA_RECOMMENDATIONS_KEYS = mapOf(
-            Planet.SUN to StringKey.ADVICE_SUN,
-            Planet.MOON to StringKey.ADVICE_MOON,
-            Planet.MARS to StringKey.ADVICE_MARS,
-            Planet.MERCURY to StringKey.ADVICE_MERCURY,
-            Planet.JUPITER to StringKey.ADVICE_JUPITER,
-            Planet.VENUS to StringKey.ADVICE_VENUS,
-            Planet.SATURN to StringKey.ADVICE_SATURN,
-            Planet.RAHU to StringKey.ADVICE_RAHU,
-            Planet.KETU to StringKey.ADVICE_KETU
-        )
-
-        private val BEST_AREA_RECOMMENDATIONS_KEYS = mapOf(
-            LifeArea.CAREER to StringKey.AREA_REC_CAREER,
-            LifeArea.LOVE to StringKey.AREA_REC_LOVE,
-            LifeArea.HEALTH to StringKey.AREA_REC_HEALTH,
-            LifeArea.FINANCE to StringKey.AREA_REC_FINANCE,
-            LifeArea.FAMILY to StringKey.AREA_REC_FAMILY,
-            LifeArea.SPIRITUALITY to StringKey.AREA_REC_SPIRITUALITY
-        )
-
-        private val ELEMENT_RECOMMENDATIONS_KEYS = mapOf(
-            "Fire" to StringKey.ELEMENT_REC_FIRE,
-            "Earth" to StringKey.ELEMENT_REC_EARTH,
-            "Air" to StringKey.ELEMENT_REC_AIR,
-            "Water" to StringKey.ELEMENT_REC_WATER
-        )
-
-        private val PLANET_CAUTIONS_KEYS = mapOf(
-            Planet.SATURN to StringKey.CAUTION_SATURN,
-            Planet.MARS to StringKey.CAUTION_MARS,
-            Planet.RAHU to StringKey.CAUTION_RAHU,
-            Planet.KETU to StringKey.CAUTION_KETU
-        )
-
-        private val DASHA_AFFIRMATIONS_KEYS = mapOf(
-            Planet.SUN to StringKey.THEME_SELF_EXPRESSION,
-            Planet.MOON to StringKey.THEME_INTUITION_NURTURING,
-            Planet.MARS to StringKey.THEME_ENERGY_INITIATIVE,
-            Planet.MERCURY to StringKey.THEME_COMMUNICATION_LEARNING,
-            Planet.JUPITER to StringKey.THEME_EXPANSION_WISDOM,
-            Planet.VENUS to StringKey.THEME_HARMONY_BEAUTY,
-            Planet.SATURN to StringKey.THEME_DISCIPLINE_GROWTH,
-            Planet.RAHU to StringKey.THEME_TRANSFORMATION,
-            Planet.KETU to StringKey.THEME_SPIRITUAL_LIBERATION
-        )
-
-    private val LUNAR_PHASES_KEYS: List<Triple<Int, StringKeyInterface, StringKeyInterface>> = listOf(
-        Triple(0, StringKey.PERIOD_TODAY, StringKey.MSG_MAY_TAKE_MOMENT),
-        Triple(7, StringKeyHoroscope.LUNAR_FIRST_QUARTER, StringKeyHoroscope.LUNAR_ACTION),
-        Triple(14, StringKeyHoroscope.LUNAR_FULL_MOON, StringKeyHoroscope.LUNAR_COMPLETION)
-    )
-
-    private val FAVORABLE_DAYS_KEYS = mapOf(
-        java.time.DayOfWeek.THURSDAY to StringKeyHoroscope.DAY_JUPITER,
-        java.time.DayOfWeek.FRIDAY to StringKeyHoroscope.DAY_VENUS
-    )
-
-        private val DASHA_WEEKLY_ADVICE_KEYS = mapOf(
-            Planet.JUPITER to StringKey.ADVICE_JUPITER,
-            Planet.VENUS to StringKey.ADVICE_VENUS,
-            Planet.SATURN to StringKey.ADVICE_SATURN,
-            Planet.MERCURY to StringKey.ADVICE_MERCURY,
-            Planet.MARS to StringKey.ADVICE_MARS,
-            Planet.SUN to StringKey.ADVICE_SUN,
-            Planet.MOON to StringKey.ADVICE_MOON,
-            Planet.RAHU to StringKey.ADVICE_RAHU,
-            Planet.KETU to StringKey.ADVICE_KETU
+        private val FAVORABLE_DAYS_KEYS = mapOf(
+            java.time.DayOfWeek.THURSDAY to StringKeyHoroscope.DAY_JUPITER,
+            java.time.DayOfWeek.FRIDAY to StringKeyHoroscope.DAY_VENUS
         )
 
         private val PLANET_DIRECTIONS_MAP = mapOf(

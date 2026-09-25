@@ -562,36 +562,89 @@ object NativeAnalysisCalculator {
         )
     }
 
+    /**
+     * The repeated themes, and only the repeated ones.
+     *
+     * This used to print the card's own title back as its body -- "detachment,
+     * and cutting things away focused on what you make and what you know
+     * repeats across Pratyantardasha, Transit: house 5, so it is a real
+     * pattern rather than a one-off" -- with a lowercase sentence fragment
+     * standing in for a title, the engine's own vocabulary standing in for a
+     * reason, and a single window being called a repeat.
+     *
+     * Three changes. A motif needs at least two windows before it is a
+     * pattern, because one occurrence is not a repetition of anything. The
+     * title is a title. And the windows are named the way a person would name
+     * them -- the long period, the sub-period inside it, what is transiting
+     * now -- rather than by their Sanskrit level name and a house number.
+     */
     private fun buildTemporalPatterns(
         chart: VedicChart,
         dashaTimeline: DashaCalculator.DashaTimeline,
         inferenceReport: CanonicalInferenceReport?
     ): List<TemporalPattern> {
-        val motifs = linkedMapOf<String, MutableList<String>>()
-        val activeLords = dashaTimeline.getActiveDashaLords().take(3)
-        activeLords.forEach { (level, planet) ->
+        data class Motif(val planet: Planet, val house: Int)
+
+        val windows = linkedMapOf<Motif, MutableList<Int>>()
+        dashaTimeline.getActiveDashaLords().take(3).forEach { (level, planet) ->
             val pos = chart.planetPositions.firstOrNull { it.planet == planet }
-            val motif = temporalMotifForPlanet(planet, pos?.house ?: 1)
-            motifs.getOrPut(motif) { mutableListOf() } += level.name.lowercase(Locale.US)
-                .replace('_', ' ')
-                .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.US) else it.toString() }
+            val key = Motif(planet, pos?.house ?: 1)
+            windows.getOrPut(key) { mutableListOf() } += when (level) {
+                DashaCalculator.DashaLevel.MAHADASHA -> 0
+                DashaCalculator.DashaLevel.ANTARDASHA -> 1
+                else -> 2
+            }
         }
         inferenceReport?.judgments?.currentPeriod?.transitActivations?.take(4)?.forEach { activation ->
-            val motif = temporalMotifForPlanet(activation.planet, activation.houseFromAscendant)
-            motifs.getOrPut(motif) { mutableListOf() } += "Transit: house ${activation.houseFromAscendant}"
+            val key = Motif(activation.planet, activation.houseFromAscendant)
+            windows.getOrPut(key) { mutableListOf() } += 3
         }
 
-        return motifs.entries
-            .map { (motif, windows) ->
+        return windows.entries
+            // One window is an influence, not a pattern. Calling it one was the
+            // reason this card felt like filler.
+            .filter { it.value.distinct().size >= 2 }
+            .map { (motif, slots) ->
+                val distinct = slots.distinct().sorted()
                 TemporalPattern(
-                    motif = motif,
-                    supportingWindows = windows.distinct(),
-                    strength = (windows.size * 22).coerceAtMost(95),
-                    summary = "$motif repeats across ${windows.distinct().joinToString()}, so it is a real pattern rather than a one-off."
+                    motif = temporalMotifTitle(motif.planet),
+                    motifNe = temporalMotifTitleNe(motif.planet),
+                    supportingWindows = distinct.map { temporalWindowName(it) },
+                    strength = (distinct.size * 26).coerceAtMost(95),
+                    summary = "${temporalMotifBody(motif.planet)} Right now it is landing in ${houseTheme(motif.house)}, and it is running in ${joinReadable(distinct.map { temporalWindowName(it) })} at the same time -- which is usually the difference between a theme of the year and background noise.",
+                    summaryNe = "${temporalMotifBodyNe(motif.planet)} अहिले यो ${houseThemeNe(motif.house)}मा आएर बसेको छ, र एकैपटक ${joinReadableNe(distinct.map { temporalWindowNameNe(it) })} मा चलिरहेको छ — वर्षको मुख्य विषय र पछाडिको हल्लाबीचको फरक प्रायः यही हो।"
                 )
             }
             .sortedByDescending { it.strength }
-            .take(8)
+            .take(5)
+    }
+
+    private fun temporalWindowName(slot: Int): String = when (slot) {
+        0 -> "the long period you are in"
+        1 -> "the sub-period inside it"
+        2 -> "the short window running now"
+        else -> "what is transiting overhead"
+    }
+
+    private fun temporalWindowNameNe(slot: Int): String = when (slot) {
+        0 -> "तपाईं चलिरहनुभएको लामो दशा"
+        1 -> "त्यसभित्रको अन्तर्दशा"
+        2 -> "अहिले चलिरहेको छोटो अवधि"
+        else -> "अहिलेको गोचर"
+    }
+
+    private fun joinReadable(items: List<String>): String = when (items.size) {
+        0 -> ""
+        1 -> items[0]
+        2 -> "${items[0]} and ${items[1]}"
+        else -> items.dropLast(1).joinToString(", ") + ", and " + items.last()
+    }
+
+    private fun joinReadableNe(items: List<String>): String = when (items.size) {
+        0 -> ""
+        1 -> items[0]
+        2 -> "${items[0]} र ${items[1]}"
+        else -> items.dropLast(1).joinToString(", ") + " र " + items.last()
     }
 
     private fun buildContradictions(
@@ -1181,20 +1234,74 @@ object NativeAnalysisCalculator {
         else -> "the ordinary business of living"
     }
 
-    private fun temporalMotifForPlanet(planet: Planet, house: Int): String {
-        val planetPhrase = when (planet) {
-            Planet.SATURN -> "discipline arriving as responsibility"
-            Planet.JUPITER -> "growth arriving through meaning and guidance"
-            Planet.MARS -> "results arriving through pressure and decision"
-            Planet.VENUS -> "relating through value and pleasure"
-            Planet.MERCURY -> "adapting by thinking it out"
-            Planet.MOON -> "feeling, and responding to it"
-            Planet.SUN -> "identity, visibility and authority"
-            Planet.RAHU -> "appetite, and acceleration by unconventional routes"
-            Planet.KETU -> "detachment, and cutting things away"
-            else -> "symbolic influence"
-        }
-        return "$planetPhrase focused on ${houseTheme(house)}"
+    /** Ends in a noun so a Nepali postposition can attach directly. */
+    private fun houseThemeNe(house: Int): String = when (house) {
+        1 -> "तपाईंको आफ्नै शरीर र उपस्थिति"
+        2 -> "पैसा, परिवार र तपाईंको बोली"
+        3 -> "तपाईंको आफ्नै मेहनत र छेउका मानिस"
+        4 -> "घर र बसेको अनुभूति"
+        5 -> "तपाईंले बनाउने कुरा र तपाईंले जानेको कुरा"
+        6 -> "काम, द्वन्द्व र तपाईंले मिलाउने कुरा"
+        7 -> "साझेदारी र सामुन्नेका मानिस"
+        8 -> "सङ्कट, ऋण र लुकेर रहने कुरा"
+        9 -> "विश्वास, गुरु र दूरी"
+        10 -> "काम र सार्वजनिक हैसियत"
+        11 -> "आम्दानी, सञ्जाल र तपाईंको चाहना"
+        12 -> "एकान्त, खर्च र छाड्ने कुरा"
+        else -> "बाँच्ने दैनिक काम"
+    }
+
+    private fun temporalMotifTitle(planet: Planet): String = when (planet) {
+        Planet.SATURN -> "Responsibility before authority"
+        Planet.JUPITER -> "Growth that arrives through meaning"
+        Planet.MARS -> "Pressure that forces a decision"
+        Planet.VENUS -> "What things are worth to you"
+        Planet.MERCURY -> "Working it out by thinking it through"
+        Planet.MOON -> "Mood treated as information"
+        Planet.SUN -> "Being seen, and being answerable"
+        Planet.RAHU -> "Appetite, and the unconventional route"
+        Planet.KETU -> "Cutting away what is already finished"
+        else -> "A repeating emphasis"
+    }
+
+    private fun temporalMotifTitleNe(planet: Planet): String = when (planet) {
+        Planet.SATURN -> "अधिकारभन्दा पहिले जिम्मेवारी"
+        Planet.JUPITER -> "अर्थमार्फत आउने वृद्धि"
+        Planet.MARS -> "निर्णय गर्नैपर्ने बनाउने दबाब"
+        Planet.VENUS -> "कुनै कुरा तपाईंका लागि कति मूल्यको छ"
+        Planet.MERCURY -> "सोचेर बाटो निकाल्ने बानी"
+        Planet.MOON -> "मनको अवस्थालाई सूचना मान्ने बानी"
+        Planet.SUN -> "देखिनु, र जवाफदेह हुनु"
+        Planet.RAHU -> "भोक, र असामान्य बाटो"
+        Planet.KETU -> "सकिइसकेको कुरा काटेर फाल्नु"
+        else -> "दोहोरिइरहने एउटा जोड"
+    }
+
+    /** What the motif looks like from inside a life. Opens the body. */
+    private fun temporalMotifBody(planet: Planet): String = when (planet) {
+        Planet.SATURN -> "Things are being handed to you as duty before they are handed to you as permission."
+        Planet.JUPITER -> "What opens for you opens because it means something, not because it was convenient."
+        Planet.MARS -> "Situations keep reaching the point where waiting stops being an option."
+        Planet.VENUS -> "You keep being asked what something is actually worth to you, in money and otherwise."
+        Planet.MERCURY -> "The way through keeps turning out to be understanding it rather than forcing it."
+        Planet.MOON -> "How you feel about things keeps turning out to be a reading rather than a reaction."
+        Planet.SUN -> "You keep ending up the person whose name is on it."
+        Planet.RAHU -> "You keep being pulled toward more than you were given, by routes nobody planned."
+        Planet.KETU -> "Things keep falling away that you were not going to let go of voluntarily."
+        else -> "One emphasis keeps returning."
+    }
+
+    private fun temporalMotifBodyNe(planet: Planet): String = when (planet) {
+        Planet.SATURN -> "कुराहरू तपाईंलाई अनुमतिका रूपमा भन्दा पहिले कर्तव्यका रूपमा थमाइँदै छन्।"
+        Planet.JUPITER -> "तपाईंका लागि जे खुल्छ, त्यो सजिलो भएर होइन, अर्थ भएर खुल्छ।"
+        Planet.MARS -> "परिस्थिति बारम्बार त्यस्तो बिन्दुमा पुग्छ जहाँ पर्खनु विकल्प नै रहँदैन।"
+        Planet.VENUS -> "यो कुरा तपाईंका लागि साँच्चै कति मूल्यको हो — पैसामा र अरू कुरामा — भनेर बारम्बार सोधिन्छ।"
+        Planet.MERCURY -> "बाटो बारम्बार जोरजबरजस्तीले होइन, बुझेर नै निस्कन्छ।"
+        Planet.MOON -> "तपाईंलाई कस्तो लाग्छ भन्ने कुरा प्रतिक्रिया होइन, एक किसिमको पढाइ भएर निस्कन्छ।"
+        Planet.SUN -> "अन्ततः जसको नाम त्यसमा हुन्छ, त्यो तपाईं नै हुनुहुन्छ।"
+        Planet.RAHU -> "पाएभन्दा बढीतर्फ तपाईं तानिनुहुन्छ, र त्यो पनि कसैले नसोचेको बाटोबाट।"
+        Planet.KETU -> "आफैँ छाड्न नचाहेका कुराहरू बारम्बार हातबाट खस्दै जान्छन्।"
+        else -> "एउटै जोड फर्केर आइरहन्छ।"
     }
 
     private fun strengthFromScore(score: Int): StrengthLevel = when {
