@@ -1,5 +1,7 @@
 package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.dasha.DashaNowCard
+import com.jyotish.sakha.ui.components.dasha.DashaLevel
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -368,6 +370,40 @@ private fun CurrentPeriodTab(
 
 @Composable
 private fun CurrentPeriodCard(
+    activePeriod: KalachakraActivePeriod?,
+    language: Language,
+    asOfDate: LocalDate
+) {
+    val mahaLabel = stringResource(StringKey.DASHA_MAHADASHA)
+    val antarLabel = stringResource(StringKey.DASHA_ANTARDASHA)
+    val maha = activePeriod?.mahadasha
+    val antar = activePeriod?.antardasha
+    val levels = buildList {
+        if (maha != null) add(
+            DashaLevel(
+                label = mahaLabel,
+                name = maha.sign.getLocalizedName(language),
+                range = "${maha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} - ${maha.endDate.formatLocalized(DateFormat.MONTH_YEAR)}",
+                progress = maha.getProgressPercent(asOfDate).toFloat() / 100f
+            )
+        )
+        if (antar != null) add(
+            DashaLevel(
+                label = antarLabel,
+                name = antar.sign.getLocalizedName(language),
+                range = "${antar.startDate.formatLocalized(DateFormat.DAY_MONTH)} - ${antar.endDate.formatLocalized(DateFormat.DAY_MONTH)}",
+                progress = antar.getProgressPercent(asOfDate).toFloat() / 100f
+            )
+        )
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceMD)) {
+        DashaNowCard(levels = levels, modifier = Modifier.fillMaxWidth())
+        CurrentPeriodDetails(activePeriod, language, asOfDate)
+    }
+}
+
+@Composable
+private fun CurrentPeriodDetails(
     activePeriod: KalachakraActivePeriod?,
     language: Language,
     asOfDate: LocalDate

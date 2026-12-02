@@ -1,5 +1,7 @@
 package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.dasha.DashaNowCard
+import com.jyotish.sakha.ui.components.dasha.DashaLevel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -622,6 +624,32 @@ private fun LazyListScope.chaNowTab(
             }
         }
     } else {
+        item(key = "dasha_hero") {
+            val heroMaha = stringResource(StringKeyMatch.DASHA_LEVEL_MAHADASHA)
+            val heroAntar = stringResource(StringKeyMatch.DASHA_LEVEL_ANTARDASHA)
+            val levels = buildList {
+                add(
+                    DashaLevel(
+                        label = heroMaha,
+                        name = maha.sign.getLocalizedName(language),
+                        range = "${maha.startDate.year} - ${maha.endDate.year}",
+                        progress = (maha.getProgressPercent(asOfDate) / 100.0).toFloat(),
+                        planet = maha.signLord
+                    )
+                )
+                if (antar != null) add(
+                    DashaLevel(
+                        label = heroAntar,
+                        name = antar.sign.getLocalizedName(language),
+                        range = "${antar.startDate.year} - ${antar.endDate.year}",
+                        progress = (antar.getProgressPercent(asOfDate) / 100.0).toFloat(),
+                        planet = antar.signLord
+                    )
+                )
+            }
+            DashaNowCard(levels = levels, modifier = Modifier.fillMaxWidth())
+        }
+
         item(key = "maha_now") {
             ChaPeriodCard(
                 level = stringResource(StringKeyMatch.DASHA_LEVEL_MAHADASHA),

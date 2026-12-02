@@ -1,5 +1,7 @@
 package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.dasha.DashaNowCard
+import com.jyotish.sakha.ui.components.dasha.DashaLevel
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -357,6 +359,39 @@ private fun CurrentYoginiTab(
 
 @Composable
 private fun CurrentYoginiPeriodCard(
+    mahadasha: YoginiDashaCalculator.YoginiMahadasha?,
+    antardasha: YoginiDashaCalculator.YoginiAntardasha?,
+    asOfDate: LocalDate,
+    language: Language
+) {
+    val mahaLabel = stringResource(StringKey.DASHA_MAHADASHA)
+    val antarLabel = stringResource(StringKeyDosha.YOGINI_DASHA_ANTARDASHA)
+    val levels = buildList {
+        if (mahadasha != null) add(
+            DashaLevel(
+                label = mahaLabel,
+                name = mahadasha.yogini.getLocalizedName(language),
+                range = "${mahadasha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} - ${mahadasha.endDate.formatLocalized(DateFormat.MONTH_YEAR)}",
+                progress = (mahadasha.getProgressPercent(asOfDate) / 100.0).toFloat()
+            )
+        )
+        if (antardasha != null) add(
+            DashaLevel(
+                label = antarLabel,
+                name = antardasha.yogini.getLocalizedName(language),
+                range = "${antardasha.startDate.formatLocalized(DateFormat.DAY_MONTH)} - ${antardasha.endDate.formatLocalized(DateFormat.DAY_MONTH)}",
+                progress = (antardasha.getProgressPercent(asOfDate) / 100.0).toFloat()
+            )
+        )
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceMD)) {
+        DashaNowCard(levels = levels, modifier = Modifier.fillMaxWidth())
+        CurrentYoginiPeriodDetails(mahadasha, antardasha, asOfDate, language)
+    }
+}
+
+@Composable
+private fun CurrentYoginiPeriodDetails(
     mahadasha: YoginiDashaCalculator.YoginiMahadasha?,
     antardasha: YoginiDashaCalculator.YoginiAntardasha?,
     asOfDate: LocalDate,

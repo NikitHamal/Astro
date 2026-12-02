@@ -1,5 +1,7 @@
 package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.dasha.DashaNowCard
+import com.jyotish.sakha.ui.components.dasha.DashaLevel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -477,6 +479,41 @@ private fun BirthSeedCard(result: AshtottariDashaResult) {
 
 @Composable
 private fun CurrentPeriodCard(
+    mahadasha: AshtottariMahadasha,
+    antardasha: AshtottariAntardasha?,
+    asOf: LocalDateTime
+) {
+    val language = LocalLanguage.current
+    val mahaLabel = stringResource(StringKeyDosha.ASHTOTTARI_MAHADASHA_LABEL)
+    val antarLabel = stringResource(StringKeyDosha.ASHTOTTARI_ANTARDASHA_LABEL)
+    val levels = buildList {
+        add(
+            DashaLevel(
+                label = mahaLabel,
+                name = mahadasha.planet.getLocalizedName(language),
+                range = "${mahadasha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} - ${mahadasha.endDate.formatLocalized(DateFormat.MONTH_YEAR)}",
+                progress = periodFraction(mahadasha.startDate, mahadasha.endDate, asOf),
+                planet = mahadasha.planet
+            )
+        )
+        if (antardasha != null) add(
+            DashaLevel(
+                label = antarLabel,
+                name = antardasha.antardashaLord.getLocalizedName(language),
+                range = "${antardasha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} - ${antardasha.endDate.formatLocalized(DateFormat.MONTH_YEAR)}",
+                progress = (antardasha.getProgressPercent(asOf) / 100.0).toFloat(),
+                planet = antardasha.antardashaLord
+            )
+        )
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceMD)) {
+        DashaNowCard(levels = levels, modifier = Modifier.fillMaxWidth())
+        CurrentPeriodDetails(mahadasha, antardasha, asOf)
+    }
+}
+
+@Composable
+private fun CurrentPeriodDetails(
     mahadasha: AshtottariMahadasha,
     antardasha: AshtottariAntardasha?,
     asOf: LocalDateTime

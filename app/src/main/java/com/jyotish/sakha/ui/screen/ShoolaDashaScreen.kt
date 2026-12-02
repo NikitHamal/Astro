@@ -1,5 +1,7 @@
 ﻿package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.dasha.DashaNowCard
+import com.jyotish.sakha.ui.components.dasha.DashaLevel
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -403,6 +405,26 @@ private fun OverallAssessmentCard(result: ShoolaDashaResult, language: Language)
  */
 @Composable
 private fun CurrentPeriodCard(
+    period: ShoolaDashaPeriod,
+    language: Language,
+    asOf: LocalDateTime
+) {
+    val formatter = remember(language) { shoolaMonthYearFormatter(language) }
+    val progress = remember(period, asOf) { shoolaProgress(period.startDate, period.endDate, asOf) }
+    val level = DashaLevel(
+        label = stringResource(StringKeyAdvanced.SHOOLA_CURRENT_PERIOD),
+        name = period.sign.getLocalizedName(language),
+        range = "${period.startDate.format(formatter)} - ${period.endDate.format(formatter)}",
+        progress = progress.toFloat()
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceMD)) {
+        DashaNowCard(levels = listOf(level), modifier = Modifier.fillMaxWidth())
+        CurrentPeriodDetails(period, language, asOf)
+    }
+}
+
+@Composable
+private fun CurrentPeriodDetails(
     period: ShoolaDashaPeriod,
     language: Language,
     asOf: LocalDateTime

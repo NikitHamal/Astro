@@ -1,5 +1,7 @@
 package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.dasha.DashaNowCard
+import com.jyotish.sakha.ui.components.dasha.DashaLevel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -432,6 +434,27 @@ private fun LongevityCard(
 
 @Composable
 private fun CurrentPeriodCard(
+    period: DrigDashaPeriod,
+    language: Language,
+    dateFormatter: DateTimeFormatter,
+    asOf: LocalDateTime
+) {
+    val total = ChronoUnit.DAYS.between(period.startDate, period.endDate).toFloat()
+    val elapsed = ChronoUnit.DAYS.between(period.startDate, asOf).toFloat()
+    val level = DashaLevel(
+        label = stringResource(StringKey.DASHA_CURRENT_PERIOD),
+        name = period.sign.getLocalizedName(language),
+        range = "${period.startDate.format(dateFormatter)} - ${period.endDate.format(dateFormatter)}",
+        progress = if (total > 0f) (elapsed / total).coerceIn(0f, 1f) else 0f
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceMD)) {
+        DashaNowCard(levels = listOf(level), modifier = Modifier.fillMaxWidth())
+        CurrentPeriodDetails(period, language, dateFormatter, asOf)
+    }
+}
+
+@Composable
+private fun CurrentPeriodDetails(
     period: DrigDashaPeriod,
     language: Language,
     dateFormatter: DateTimeFormatter,

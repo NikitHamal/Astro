@@ -94,6 +94,8 @@ import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.theme.caps
 import com.jyotish.sakha.ui.theme.emphasized
 import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.dasha.DashaLevel
+import com.jyotish.sakha.ui.components.dasha.DashaNowCard
 import com.jyotish.sakha.ui.components.common.JyotishStatusPill
 import androidx.compose.ui.res.stringResource
 
@@ -424,79 +426,46 @@ private fun ActiveDashaCard(
     val language = LocalLanguage.current
     val dateSystem = LocalDateSystem.current
     val currentPeriod = remember(timeline, now) { timeline.getDashaAtDate(now) }
+    val mahaLabel = stringResource(StringKeyMatch.DASHA_LEVEL_MAHADASHA)
+    val antarLabel = stringResource(StringKeyMatch.DASHA_LEVEL_ANTARDASHA)
+    val pratyLabel = stringResource(StringKeyMatch.DASHA_LEVEL_PRATYANTARDASHA)
 
-    val maha = currentPeriod.mahadasha
-    val antar = currentPeriod.antardasha
-    val praty = currentPeriod.pratyantardasha
-
-    KitCard(
-        modifier = Modifier
-            .fillMaxWidth(),
-        padding = 0.dp
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .background(AppTheme.AccentPrimary.copy(alpha = 0.12f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Timeline,
-                        contentDescription = null,
-                        tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text(
-                        text = stringResource(StringKeyMatch.DASHA_CURRENT_DASHA_PERIOD),
-                        style = JyotishTypeScale.RowTitle,
-                        color = AppTheme.TextPrimary
-                    )
-                    Text(
-                        text = stringResource(StringKey.DASHA_CURRENT_PERIOD),
-                        style = JyotishTypeScale.BodyCompact,
-                        color = AppTheme.TextMuted
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            maha?.let {
-                ActiveLevelRow(
-                    label = stringResource(StringKeyMatch.DASHA_LEVEL_MAHADASHA),
-                    planet = it.planet,
-                    dateRange = "${formatDate(it.startDate.toLocalDate(), dateSystem, language, DateFormat.MONTH_YEAR)} - ${formatDate(it.endDate.toLocalDate(), dateSystem, language, DateFormat.MONTH_YEAR)}",
+    val levels = buildList {
+        currentPeriod.mahadasha?.let {
+            add(
+                DashaLevel(
+                    label = mahaLabel,
+                    name = it.planet.getLocalizedName(language),
+                    range = "${formatDate(it.startDate.toLocalDate(), dateSystem, language, DateFormat.MONTH_YEAR)} - ${formatDate(it.endDate.toLocalDate(), dateSystem, language, DateFormat.MONTH_YEAR)}",
                     progress = it.getProgressPercent(now).toFloat() / 100f,
-                    color = AppTheme.AccentPrimary
+                    planet = it.planet
                 )
-            }
-
-            antar?.let {
-                ActiveLevelRow(
-                    label = stringResource(StringKeyMatch.DASHA_LEVEL_ANTARDASHA),
-                    planet = it.planet,
-                    dateRange = "${formatDate(it.startDate.toLocalDate(), dateSystem, language, DateFormat.MONTH_YEAR)} - ${formatDate(it.endDate.toLocalDate(), dateSystem, language, DateFormat.MONTH_YEAR)}",
+            )
+        }
+        currentPeriod.antardasha?.let {
+            add(
+                DashaLevel(
+                    label = antarLabel,
+                    name = it.planet.getLocalizedName(language),
+                    range = "${formatDate(it.startDate.toLocalDate(), dateSystem, language, DateFormat.MONTH_YEAR)} - ${formatDate(it.endDate.toLocalDate(), dateSystem, language, DateFormat.MONTH_YEAR)}",
                     progress = it.getProgressPercent(now).toFloat() / 100f,
-                    color = AppTheme.AccentTeal
+                    planet = it.planet
                 )
-            }
-
-            praty?.let {
-                ActiveLevelRow(
-                    label = stringResource(StringKeyMatch.DASHA_LEVEL_PRATYANTARDASHA),
-                    planet = it.planet,
-                    dateRange = "${formatDate(it.startDate.toLocalDate(), dateSystem, language, DateFormat.DAY_MONTH)} - ${formatDate(it.endDate.toLocalDate(), dateSystem, language, DateFormat.DAY_MONTH)}",
+            )
+        }
+        currentPeriod.pratyantardasha?.let {
+            add(
+                DashaLevel(
+                    label = pratyLabel,
+                    name = it.planet.getLocalizedName(language),
+                    range = "${formatDate(it.startDate.toLocalDate(), dateSystem, language, DateFormat.DAY_MONTH)} - ${formatDate(it.endDate.toLocalDate(), dateSystem, language, DateFormat.DAY_MONTH)}",
                     progress = calculateProgress(it.startDate.toLocalDate(), it.endDate.toLocalDate(), now.toLocalDate()),
-                    color = AppTheme.AccentGold
+                    planet = it.planet
                 )
-            }
+            )
         }
     }
+    DashaNowCard(levels = levels, modifier = Modifier.fillMaxWidth())
 }
 
 @Composable
