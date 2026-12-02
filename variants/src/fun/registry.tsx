@@ -1,5 +1,7 @@
 import type { ComponentType } from "react";
 import type { VariantProps } from "../variants/ui";
+import { HouseQuiz } from "./HouseQuiz";
+import { YogaForge } from "./YogaForge";
 import { Breath } from "./Breath";
 import { Pairs } from "./Pairs";
 import { Orrery } from "./Orrery";
@@ -42,4 +44,6 @@ export const FUN: Def[] = [
   { id: "nakshatra", letter: "17", name: "Nakshatras", blurb: "", Component: NakshatraWheel },
   { id: "hora", letter: "18", name: "Hora", blurb: "", Component: Hora },
   { id: "dash", letter: "19", name: "Abhijit dash", blurb: "", Component: Abhijit },
+  { id: "houses", letter: "20", name: "House quiz", blurb: "", Component: HouseQuiz },
+  { id: "yoga", letter: "21", name: "Yoga forge", blurb: "", Component: YogaForge },
 ];
