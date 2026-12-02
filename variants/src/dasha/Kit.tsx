@@ -3,13 +3,13 @@ import type { ReactNode } from "react";
 import { go } from "../lib/nav";
 
 /** Screen chrome shared by every redesigned dasha screen: back, title, optional trailing action. */
-export function Shell({ title, trail, children }: { title: string; trail?: ReactNode; children: ReactNode }) {
+export function Shell({ title, trail, children, back = ["dasha", "hub"] }: { title: string; trail?: ReactNode; children: ReactNode; back?: [string, string] }) {
   return (
     <div className="flex min-h-full flex-col pb-10">
       <header className="sticky top-0 z-20 flex items-center gap-3 bg-paper px-4 pb-2 pt-[calc(env(safe-area-inset-top)+10px)]">
         <button
           type="button"
-          onClick={() => go("dasha", "hub")}
+          onClick={() => go(back[0], back[1])}
           className="press flex size-11 items-center justify-center rounded-full bg-chip"
           aria-label="Back"
         >

@@ -1,7 +1,31 @@
 import type { ComponentType } from "react";
 import type { VariantProps } from "../variants/ui";
+import { ChartStudio } from "./ChartStudio";
+import { GrahaCards } from "./GrahaCards";
+import { GunaMilan } from "./GunaMilan";
+import { Japa } from "./Japa";
+import { KitShelf } from "./KitShelf";
+import { MoonDial } from "./MoonDial";
+import { MuhurtaHeat } from "./MuhurtaHeat";
+import { Oracle } from "./Oracle";
+import { Profiles } from "./Profiles";
+import { Radar } from "./Radar";
+import { SearchLab } from "./SearchLab";
+import { TransitMachine } from "./TransitMachine";
 
 type Def = { id: string; letter: string; name: string; blurb: string; Component: ComponentType<VariantProps> };
 
-/** Filled in as lab screens land. */
-export const LAB: Def[] = [];
+export const LAB: Def[] = [
+  { id: "profiles", letter: "01", name: "Profile sheet", blurb: "M3E switcher: raised cards, inverted pick, in-place actions.", Component: Profiles },
+  { id: "search", letter: "02", name: "Search", blurb: "The one reusable morph search, three hosts.", Component: SearchLab },
+  { id: "kit", letter: "03", name: "Components", blurb: "Button groups, split button, FAB menu, wavy progress, sliders.", Component: KitShelf },
+  { id: "cards", letter: "04", name: "Graha cards", blurb: "Nine flip cards with placement on the back.", Component: GrahaCards },
+  { id: "tithi", letter: "05", name: "Tithi", blurb: "Moon phase dial for the lunar month.", Component: MoonDial },
+  { id: "guna", letter: "06", name: "Guna Milan", blurb: "Pick two profiles, watch the 36-point ring fill.", Component: GunaMilan },
+  { id: "muhurta", letter: "07", name: "Muhurta", blurb: "Week-by-two-hour heatmap with rahu kaal.", Component: MuhurtaHeat },
+  { id: "radar", letter: "08", name: "Strength radar", blurb: "Seven-axis radar for shadbala and friends.", Component: Radar },
+  { id: "japa", letter: "09", name: "Japa", blurb: "A 108-bead mala you count by tapping.", Component: Japa },
+  { id: "chart", letter: "10", name: "Chart studio", blurb: "North and South Indian charts, tap a house.", Component: ChartStudio },
+  { id: "time", letter: "11", name: "Time machine", blurb: "Drag ten years either way across the sky.", Component: TransitMachine },
+  { id: "oracle", letter: "12", name: "Daily card", blurb: "Shuffle and turn a nakshatra card.", Component: Oracle },
+];

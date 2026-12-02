@@ -5,7 +5,7 @@ import { RowCard } from "./Rows";
 import { NARAYANA, NARAYANA_ITEMS, NOW, at, divide, yearsLabel } from "./systems";
 
 /** South Indian layout: sign to row, column. */
-const POS: Record<string, [number, number]> = {
+export const POS: Record<string, [number, number]> = {
   Pisces: [0, 0], Aries: [0, 1], Taurus: [0, 2], Gemini: [0, 3],
   Cancer: [1, 3], Leo: [2, 3], Virgo: [3, 3], Libra: [3, 2],
   Scorpio: [3, 1], Sagittarius: [3, 0], Capricorn: [2, 0], Aquarius: [1, 0],
