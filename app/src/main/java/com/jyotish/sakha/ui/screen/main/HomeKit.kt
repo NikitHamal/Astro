@@ -23,6 +23,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Alignment
@@ -141,6 +143,19 @@ internal fun HomeCard(
         tonalElevation = JyotishTokens.SurfaceElevation,
         shadowElevation = JyotishTokens.SurfaceElevation,
         interactionSource = interactionSource,
+        content = content
+    )
+}
+
+/**
+ * One place that sets how large the home screen draws. Everything inside, dp and sp alike, is a notch
+ * smaller than the rest of the app, so the screen reads as a compact dashboard without per-widget edits.
+ */
+@Composable
+internal fun HomeCompact(content: @Composable () -> Unit) {
+    val d = LocalDensity.current
+    CompositionLocalProvider(
+        LocalDensity provides Density(d.density * 0.9f, d.fontScale * 0.95f),
         content = content
     )
 }

@@ -93,6 +93,10 @@ import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.theme.emphasized
 import com.jyotish.sakha.ui.components.common.badgeShape
 
+/** The chosen profile reads as a saffron card on the darker sheet; ink on it keeps the contrast high in both themes. */
+private val ProfileHero = Color(0xFFF2C14E)
+private val ProfileHeroInk = Color(0xFF1C1606)
+
 private val SpringSpec = JyotishMotion.colorSpec
 private val SpringSpecDp: FiniteAnimationSpec<Dp> = JyotishMotion.indicatorSpec
 
@@ -361,12 +365,12 @@ private fun ProfileItem(
     onDelete: () -> Unit
 ) {
     val container by animateColorAsState(
-        targetValue = if (isSelected) AppTheme.AccentPrimary else AppTheme.SheetItem,
+        targetValue = if (isSelected) ProfileHero else AppTheme.SheetItem,
         animationSpec = SpringSpec,
         label = "profile_item_bg"
     )
     val content by animateColorAsState(
-        targetValue = if (isSelected) AppTheme.ButtonText else AppTheme.TextPrimary,
+        targetValue = if (isSelected) ProfileHeroInk else AppTheme.TextPrimary,
         animationSpec = SpringSpec,
         label = "profile_item_fg"
     )
@@ -451,13 +455,13 @@ private fun ProfileItem(
                     modifier = Modifier
                         .size(28.dp)
                         .clip(CircleShape)
-                        .background(AppTheme.ButtonText),
+                        .background(ProfileHeroInk),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.Check,
                         contentDescription = null,
-                        tint = AppTheme.AccentPrimary,
+                        tint = ProfileHero,
                         modifier = Modifier.size(JyotishTokens.IconRow)
                     )
                 }
@@ -478,7 +482,7 @@ private fun ProfileItem(
                 ProfileAction(
                     icon = Icons.Default.Edit,
                     label = stringResource(StringKey.BTN_EDIT),
-                    tint = AppTheme.ButtonText,
+                    tint = ProfileHeroInk,
                     shape = RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp, topEnd = 8.dp, bottomEnd = 8.dp),
                     onClick = onEdit,
                     modifier = Modifier.weight(1f)
@@ -486,7 +490,7 @@ private fun ProfileItem(
                 ProfileAction(
                     icon = Icons.Default.Delete,
                     label = stringResource(StringKey.BTN_DELETE),
-                    tint = AppTheme.ButtonText,
+                    tint = ProfileHeroInk,
                     shape = RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 20.dp, bottomEnd = 20.dp),
                     onClick = onDelete,
                     modifier = Modifier.weight(1f)
@@ -505,12 +509,12 @@ private fun ProfileTile(name: String, selected: Boolean, tone: Color) {
         label = "profile_tile_radius"
     )
     val background by animateColorAsState(
-        targetValue = if (selected) AppTheme.ButtonText else tone.copy(alpha = 0.16f),
+        targetValue = if (selected) ProfileHeroInk else tone.copy(alpha = 0.22f),
         animationSpec = SpringSpec,
         label = "profile_tile_bg"
     )
     val foreground by animateColorAsState(
-        targetValue = if (selected) AppTheme.AccentPrimary else tone,
+        targetValue = if (selected) ProfileHero else tone,
         animationSpec = SpringSpec,
         label = "profile_tile_fg"
     )

@@ -27,7 +27,7 @@ val PaperChip = Color(0xFFEDEDF2)       // inline chip fill
 val InkBase = Color(0xFF141414)         // headings, primary ink, filled buttons
 val InkBody = Color(0xFF52525E)         // workhorse body text (7.4:1 on paper)
 val InkMuted = Color(0xFF7A7A88)        // labels, meta (4.6:1 on paper)
-val PaperSheetWell = Color(0xFFE6E6EE)  // a sheet that cards stand on
+val PaperSheetWell = Color(0xFFD6D6E2)  // a sheet that cards stand on
 val InkFaint = Color(0xFF9A9AA8)        // decorative only — never load-bearing
 
 // ---------------------------------------------------------------------------
@@ -36,11 +36,11 @@ val InkFaint = Color(0xFF9A9AA8)        // decorative only — never load-bearin
 val NightBase = Color(0xFF0E0E16)       // page
 val NightCard = Color(0xFF181824)       // card / raised surface
 val NightSunken = Color(0xFF20202C)     // inputs, wells
-val NightSheet = Color(0xFF14141E)      // sheets, dialogs, nav bar
+val NightSheet = Color(0xFF0B0B13)      // sheets, dialogs, nav bar
 val NightLine = Color(0xFF2C2C3E)       // 1dp card outline
 val NightLineStrong = Color(0xFF3A3A4E) // dividers that must be seen
 val NightChip = Color(0xFF232332)       // inline chip fill
-val NightSheetRaised = Color(0xFF262638) // a card standing on a sheet
+val NightSheetRaised = Color(0xFF2B2B40) // a card standing on a sheet
 
 val MoonBase = Color(0xFFFBFBFB)        // headings, primary ink on night
 val MoonBody = Color(0xFFB9B9C8)        // body text

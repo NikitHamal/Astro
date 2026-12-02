@@ -275,11 +275,13 @@ fun MainScreen(
         },
         containerColor = colors.ScreenBackground,
         topBar = {
-            JyotishTopBar(
-                currentChart = currentSavedChart,
-                onProfileClick = { showProfileSwitcher = true },
-                onAiClick = onNavigateToAiChat
-            )
+            HomeCompact {
+                JyotishTopBar(
+                    currentChart = currentSavedChart,
+                    onProfileClick = { showProfileSwitcher = true },
+                    onAiClick = onNavigateToAiChat
+                )
+            }
         },
         bottomBar = {
             JyotishBottomNavigation(
@@ -302,12 +304,14 @@ fun MainScreen(
             ) { tab ->
                 when (tab) {
                     MainTab.HOME -> {
-                        HomeTab(
-                            chart = currentChart,
-                            onAddNewChart = onAddNewChart,
-                            onFeatureClick = onFeatureClick,
-                            onDrawCard = onNavigateToDrawCard
-                        )
+                        HomeCompact {
+                            HomeTab(
+                                chart = currentChart,
+                                onAddNewChart = onAddNewChart,
+                                onFeatureClick = onFeatureClick,
+                                onDrawCard = onNavigateToDrawCard
+                            )
+                        }
                     }
                     MainTab.DASHBOARD -> {
                         DashboardTab(

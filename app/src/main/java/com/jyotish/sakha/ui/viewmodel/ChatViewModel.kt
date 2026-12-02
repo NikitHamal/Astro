@@ -53,7 +53,14 @@ class ChatViewModel @Inject constructor(
     private var currentProfileId: Long? = null
     private var activeJob: Job? = null
 
+    private val prefs = appContext.getSharedPreferences("ai_prefs", Context.MODE_PRIVATE)
+
     init {
+        val savedProvider = prefs.getString("provider", null)
+        val savedModel = prefs.getString("model", null)
+        if (savedProvider != null && savedModel != null && ProviderRegistry.get(savedProvider) != null) {
+            _uiState.update { it.copy(providerId = savedProvider, modelId = savedModel) }
+        }
         viewModelScope.launch {
             conversationRepository.getAllConversations().collect { convos ->
                 _conversations.value = convos
@@ -63,10 +70,12 @@ class ChatViewModel @Inject constructor(
 
     fun selectProvider(providerId: String) {
         _uiState.update { it.copy(providerId = providerId) }
+        prefs.edit().putString("provider", providerId).apply()
     }
 
     fun selectModel(modelId: String) {
         _uiState.update { it.copy(modelId = modelId) }
+        prefs.edit().putString("model", modelId).apply()
     }
 
     fun setCurrentProfileId(profileId: Long?) {

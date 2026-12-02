@@ -310,6 +310,7 @@ sealed class Screen(val route: String) {
 
     // AI Astrologer screens
     object AiConversations : Screen("ai_conversations")
+    object AiModels : Screen("ai_models")
     object AiChat : Screen("ai_chat/{conversationId}") {
         fun createRoute(conversationId: Long = 0) = "ai_chat/$conversationId"
         fun createNewRoute() = "ai_chat/0"
@@ -1586,7 +1587,24 @@ fun JyotishSakhaNavigation(
                 onQwenCloudTokenChange = { chatViewModel.setQwenCloudToken(it) },
                 steps = chatState.steps,
                 streamText = chatState.streamText,
-                startedAt = chatState.startedAt
+                startedAt = chatState.startedAt,
+                onOpenModels = { navController.navigate(Screen.AiModels.route) }
+            )
+        }
+
+        composable(Screen.AiModels.route) { entry ->
+            val parent = remember(entry) { navController.getBackStackEntry(Screen.AiChat.route) }
+            val chatViewModel: ChatViewModel = hiltViewModel(parent)
+            val chatState by chatViewModel.uiState.collectAsState()
+            com.jyotish.sakha.ui.screen.ai.AiModelsScreen(
+                providers = chatViewModel.getAvailableProviders(),
+                currentProviderId = chatState.providerId,
+                currentModelId = chatState.modelId,
+                onSelect = { p, m ->
+                    chatViewModel.selectProvider(p)
+                    chatViewModel.selectModel(m)
+                },
+                onBack = { navController.popBackStack() }
             )
         }
 

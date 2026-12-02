@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -97,7 +98,8 @@ fun AiChatScreen(
     onQwenCloudTokenChange: (String) -> Unit = {},
     steps: List<TimelineStep> = emptyList(),
     streamText: String = "",
-    startedAt: Long = 0L
+    startedAt: Long = 0L,
+    onOpenModels: () -> Unit = {}
 ) {
     val colors = AppTheme.current
     var inputText by remember { mutableStateOf(TextFieldValue("")) }
@@ -134,6 +136,7 @@ fun AiChatScreen(
                 title = conversationTitle.ifBlank { "Astrologer" },
                 onBack = onBack,
                 actions = {
+                    JyotishIconAction(icon = Icons.Outlined.Tune, onClick = onOpenModels, contentDescription = "AI models")
                     JyotishIconAction(icon = Icons.Outlined.Add, onClick = onNewConversation, contentDescription = "New chat")
                 }
             )
