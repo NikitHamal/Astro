@@ -1,5 +1,7 @@
 package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.dasha.DashaPage
+import com.jyotish.sakha.ui.components.dasha.DashaReading
 import com.jyotish.sakha.ui.components.dasha.DashaNowCard
 import com.jyotish.sakha.ui.components.dasha.DashaLevel
 import com.jyotish.sakha.ui.components.dasha.DashaDialSection
@@ -77,7 +79,7 @@ import com.jyotish.sakha.data.localization.localizedAbbr
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.YoginiDashaCalculator
 import com.jyotish.sakha.ui.components.common.JyotishEmptyState
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.dasha.DashaPageHeader as JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
@@ -212,25 +214,23 @@ fun YoginiDashaScreen(
                         YoginiDashaLoadingContent()
                     }
                     is YoginiDashaUiState.Success -> {
-                        Column(modifier = Modifier.fillMaxSize()) {
-                            YoginiDashaTabRow(
-                                selectedTab = selectedTab,
-                                onTabSelected = { selectedTab = it }
-                            )
-                            when (selectedTab) {
-                                0 -> CurrentYoginiTab(
+                        DashaPage() {
+TimelineYoginiTab(
                                     result = state.result,
                                     asOfDate = asOfDate,
                                     activePeriod = activePeriod
                                 )
-                                1 -> TimelineYoginiTab(
+DashaReading(listOf(stringResource(StringKeyMatch.MISC_CURRENT), stringResource(StringKeyDosha.SCREEN_INTERPRETATION))) { i ->
+when (i) {
+0 -> CurrentYoginiTab(
                                     result = state.result,
                                     asOfDate = asOfDate,
                                     activePeriod = activePeriod
                                 )
-                                2 -> DetailsYoginiTab(result = state.result)
-                            }
-                        }
+else -> DetailsYoginiTab(result = state.result)
+}
+}
+}
                     }
                     is YoginiDashaUiState.Error -> {
                         YoginiDashaErrorContent(
@@ -302,13 +302,8 @@ private fun CurrentYoginiTab(
     val mahadasha = activePeriod?.mahadasha
     val antardasha = activePeriod?.antardasha
 
-    LazyColumn(
-        state = rememberLazyListState(),
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = screenContentPadding(),
-        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
-    ) {
-        item(key = "current_period") {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        run {
             CurrentYoginiPeriodCard(
                 mahadasha = mahadasha,
                 antardasha = antardasha,
@@ -318,7 +313,7 @@ private fun CurrentYoginiTab(
         }
 
         if (mahadasha != null) {
-            item(key = "current_effects") {
+            run {
                 CurrentYoginiEffectsCard(
                     mahadasha = mahadasha,
                     antardasha = antardasha
@@ -328,34 +323,25 @@ private fun CurrentYoginiTab(
             // The calculator has always produced career, relationship, health
             // and spiritual readings plus recommendations and cautions. The
             // screen rendered exactly one of them and threw the rest away.
-            item(key = "life_areas") {
+            run {
                 LifeAreasCard(interpretation = mahadasha.interpretation)
             }
 
             if (mahadasha.interpretation.recommendations.isNotEmpty() ||
                 mahadasha.interpretation.cautionAreas.isNotEmpty()
             ) {
-                item(key = "guidance") {
+                run {
                     GuidanceCard(interpretation = mahadasha.interpretation)
                 }
             }
         }
 
-        item(key = "birth_balance") {
+        run {
             BirthBalanceCard(balance = result.balanceAtBirth, language = language)
         }
 
-        item(key = "applicability") {
-            ApplicabilityCard(applicability = result.applicability, language = language)
-        }
 
-        item(key = "yogini_sequence") {
-            YoginiSequenceCard(startingYogini = result.startingYogini, language = language)
-        }
 
-        item(key = "about_yogini") {
-            AboutYoginiDashaCard()
-        }
     }
 }
 
@@ -865,17 +851,12 @@ private fun TimelineYoginiTab(
 ) {
     val language = LocalLanguage.current
 
-    LazyColumn(
-        state = rememberLazyListState(),
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = screenContentPadding(),
-        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
-    ) {
-        item(key = "yogini_dial") {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        run {
             DashaDialSection(segs = rememberYoginiSegs(result, asOfDate), equalWeight = false)
         }
 
-        item(key = "timeline_header") {
+        run {
             TimelineHeaderCard(result = result, language = language)
         }
     }
@@ -922,23 +903,15 @@ private fun TimelineHeaderCard(
 private fun DetailsYoginiTab(result: YoginiDashaCalculator.YoginiDashaResult) {
     val language = LocalLanguage.current
 
-    LazyColumn(
-        state = rememberLazyListState(),
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = screenContentPadding(),
-        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
-    ) {
-        item(key = "details_header") {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        run {
             SectionLabel(
                 title = stringResource(StringKeyDosha.DASHA_YOGINI),
                 count = YoginiDashaCalculator.Yogini.entries.size
             )
         }
 
-        items(
-            items = YoginiDashaCalculator.Yogini.entries,
-            key = { it.ordinal }
-        ) { yogini ->
+        YoginiDashaCalculator.Yogini.entries.forEach { yogini ->
             YoginiDetailCard(
                 yogini = yogini,
                 isStarting = yogini == result.startingYogini,

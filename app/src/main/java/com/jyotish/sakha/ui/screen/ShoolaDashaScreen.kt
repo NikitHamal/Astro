@@ -1,5 +1,6 @@
 ﻿package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.dasha.DashaSegmented
 import com.jyotish.sakha.ui.components.dasha.DashaNowCard
 import com.jyotish.sakha.ui.components.dasha.DashaLevel
 import androidx.compose.animation.core.animateFloatAsState
@@ -82,7 +83,7 @@ import com.jyotish.sakha.ephemeris.shoola.ShoolaRemedy
 import com.jyotish.sakha.ephemeris.shoola.ShoolaRuleApplication
 import com.jyotish.sakha.ephemeris.shoola.TriMurtiAnalysis
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.dasha.DashaPageHeader as JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBody
 import com.jyotish.sakha.ui.components.common.KitCard
@@ -269,24 +270,22 @@ fun ShoolaDashaScreen(
                         .fillMaxSize()
                         .padding(paddingValues)
                 ) {
-                    JyotishTabRow(
-                        tabs = tabs,
-                        selectedIndex = selectedTab,
-                        onTabSelected = { selectedTab = it },
-                        modifier = Modifier.padding(vertical = ScreenSpacing.ScreenTop)
-                    )
-                    LazyColumn(
+                    var readSel by rememberSaveable { mutableIntStateOf(0) }
+LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = screenContentPadding(top = ScreenSpacing.HairGap),
                         verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
                     ) {
-                        when (selectedTab) {
-                            0 -> overviewTab(result, language, current, asOf)
-                            1 -> periodsTab(result, language, asOf)
-                            2 -> healthTab(result, language, current)
-                            else -> remediesTab(result, language)
-                        }
-                    }
+periodsTab(result, language, asOf)
+item(key = "dasha_reading_tabs") {
+DashaSegmented(labels = listOf(tabs[0].title, tabs[2].title, tabs[3].title), selected = readSel, onSelect = { readSel = it }, height = 36.dp)
+}
+when (readSel) {
+0 -> overviewTab(result, language, current, asOf)
+1 -> healthTab(result, language, current)
+else -> remediesTab(result, language)
+}
+}
                 }
             }
         }

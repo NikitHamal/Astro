@@ -73,7 +73,7 @@ import com.jyotish.sakha.ephemeris.DashaSandhiAnalyzer
 import com.jyotish.sakha.ephemeris.DashaCalculator
 import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.JyotishEmptyState
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.dasha.DashaPageHeader as JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.components.dasha.DashaSandhiRadar

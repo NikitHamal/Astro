@@ -51,7 +51,7 @@ import com.jyotish.sakha.ephemeris.SudarshanaChakraDashaCalculator
 import com.jyotish.sakha.ephemeris.SudarshanaChakraResult
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
 import com.jyotish.sakha.ui.components.common.JyotishEmptyState
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.dasha.DashaPageHeader as JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody

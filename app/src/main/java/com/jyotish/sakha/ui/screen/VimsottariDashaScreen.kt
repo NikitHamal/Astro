@@ -1,5 +1,7 @@
 package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.dasha.DashaPage
+import com.jyotish.sakha.ui.components.dasha.DashaReading
 import com.jyotish.sakha.ui.components.dasha.DashaLifeBar
 import com.jyotish.sakha.ui.components.dasha.LifeSegment
 import androidx.compose.animation.AnimatedVisibility
@@ -79,7 +81,7 @@ import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.DashaCalculator
 import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.JyotishEmptyState
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.dasha.DashaPageHeader as JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailColors
 import com.jyotish.sakha.ui.components.dasha.DashaTimeTravelSection
@@ -194,22 +196,14 @@ fun VimsottariDashaScreen(
             }
 
             is DashaUiState.Success -> {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                ) {
-                    VimsottariTabRow(
-                        selectedTab = selectedTab,
-                        onTabSelected = { selectedTab = it }
-                    )
-
-                    when (VimsottariTab.entries[selectedTab]) {
-                        VimsottariTab.ABOUT -> VimsottariAboutTab(timeline = state.timeline)
-                        VimsottariTab.TIMELINE -> VimsottariTimelineTab(timeline = state.timeline)
-                        VimsottariTab.INTERPRETATION -> VimsottariInterpretationTab(timeline = state.timeline)
-                    }
-                }
+                DashaPage() {
+VimsottariTimelineTab(timeline = state.timeline)
+DashaReading(listOf(stringResource(StringKeyDosha.SCREEN_INTERPRETATION))) { i ->
+when (i) {
+else -> VimsottariInterpretationTab(timeline = state.timeline)
+}
+}
+}
             }
         }
     }
@@ -572,12 +566,8 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
     val today = now.toLocalDate()
     val segs = rememberVimshottariSegs(timeline, today)
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(JyotishTokens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceMD)
-    ) {
-        item(key = "vimshottari_time_travel") {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        run {
             DashaTimeTravelSection(
                 mahas = segs,
                 birthDay = timeline.birthDate.toLocalDate().toEpochDay(),
@@ -601,12 +591,8 @@ private fun VimsottariInterpretationTab(timeline: DashaCalculator.DashaTimeline)
     val antar = currentPeriod.antardasha
     val prat = currentPeriod.pratyantardasha
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(JyotishTokens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceMD)
-    ) {
-        item {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        run {
             VimsottariInfoCard(
                 icon = Icons.Outlined.Timeline,
                 title = stringResource(StringKeyMatch.DASHA_CURRENT_DASHA_PERIOD),
@@ -619,7 +605,7 @@ private fun VimsottariInterpretationTab(timeline: DashaCalculator.DashaTimeline)
         }
 
         maha?.let { md ->
-            item {
+            run {
                 PeriodInterpretationCard(
                     title = stringResource(StringKeyMatch.DASHA_LEVEL_MAHADASHA),
                     planetName = md.planet.getLocalizedName(language),
@@ -632,7 +618,7 @@ private fun VimsottariInterpretationTab(timeline: DashaCalculator.DashaTimeline)
         }
 
         antar?.let { ad ->
-            item {
+            run {
                 PeriodInterpretationCard(
                     title = stringResource(StringKeyMatch.DASHA_LEVEL_ANTARDASHA),
                     planetName = ad.planet.getLocalizedName(language),
@@ -645,7 +631,7 @@ private fun VimsottariInterpretationTab(timeline: DashaCalculator.DashaTimeline)
         }
 
         prat?.let { pd ->
-            item {
+            run {
                 PeriodInterpretationCard(
                     title = stringResource(StringKeyMatch.DASHA_LEVEL_PRATYANTARDASHA),
                     planetName = pd.planet.getLocalizedName(language),

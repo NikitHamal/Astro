@@ -1,5 +1,7 @@
 package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.dasha.DashaPage
+import com.jyotish.sakha.ui.components.dasha.DashaReading
 import com.jyotish.sakha.ui.components.dasha.DashaNowCard
 import com.jyotish.sakha.ui.components.dasha.DashaLevel
 import androidx.compose.animation.AnimatedVisibility
@@ -85,7 +87,7 @@ import com.jyotish.sakha.ephemeris.jaimini.DrigDashaCalculator.DrigDashaPeriod
 import com.jyotish.sakha.ephemeris.jaimini.DrigDashaCalculator.SthiraKarakaInfo
 import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.JyotishEmptyState
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.dasha.DashaPageHeader as JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.components.dasha.DashaDrigChords
@@ -234,31 +236,16 @@ private fun DrigDashaContent(
         karakasTabTitle
     )
 
-    Column(modifier = modifier.fillMaxSize()) {
-        // Tabs
-        JyotishTabRow(
-            tabs = tabs.mapIndexed { index, title ->
-                TabItem(
-                    title = title,
-                    accentColor = if (selectedTab == index) AppTheme.AccentPrimary else Color.Unspecified
-                )
-            },
-            selectedIndex = selectedTab,
-            onTabSelected = { selectedTab = it },
-            modifier = Modifier.padding(
-                horizontal = com.jyotish.sakha.ui.theme.JyotishTokens.ScreenPadding,
-                vertical = com.jyotish.sakha.ui.theme.JyotishTokens.SpaceXS
-            )
-        )
-
-        // Tab Content
-        when (selectedTab) {
-            0 -> OverviewTab(analysis, language, asOf, currentDasha)
-            1 -> DashaPeriodTab(analysis, language, currentDasha, asOf)
-            2 -> MarakaAnalysisTab(analysis, language)
-            3 -> SthiraKarakasTab(analysis, language)
-        }
-    }
+    DashaPage(modifier = modifier) {
+DashaPeriodTab(analysis, language, currentDasha, asOf)
+DashaReading(listOf(overviewTabTitle, marakaTabTitle, karakasTabTitle)) { i ->
+when (i) {
+0 -> OverviewTab(analysis, language, asOf, currentDasha)
+1 -> MarakaAnalysisTab(analysis, language)
+else -> SthiraKarakasTab(analysis, language)
+}
+}
+}
 }
 
 @Composable
@@ -270,19 +257,15 @@ private fun OverviewTab(
 ) {
     val dateFormatter = remember(language) { drigLongDateFormatter(language) }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(JyotishTokens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // Longevity Card
-        item {
+        run {
             LongevityCard(analysis.longevitySpan)
         }
 
         // Current Period Card
         currentDasha?.let { activePeriod ->
-            item {
+            run {
                 CurrentPeriodCard(
                     period = activePeriod,
                     language = language,
@@ -293,7 +276,7 @@ private fun OverviewTab(
         }
 
         // Key Signs Card
-        item {
+        run {
             KeySignsCard(
                 brahmaSign = analysis.brahmaSign,
                 rudraSign = analysis.rudraSign,
@@ -303,7 +286,7 @@ private fun OverviewTab(
         }
 
         // Interpretation
-        item {
+        run {
             KitCard(
                 modifier = Modifier.fillMaxWidth(),
                 padding = 0.dp
@@ -726,16 +709,12 @@ private fun DashaPeriodTab(
     val dateFormatter = remember(language) { drigMonthYearFormatter(language) }
     var expandedIndex by remember { mutableStateOf<Int?>(null) }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(JyotishTokens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        item(key = "drig_chords") {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        run {
             DashaDrigChords(periods = analysis.drigDashaSequence, asOf = asOf)
         }
 
-        item {
+        run {
             Text(
                 text = stringResource(StringKeyDosha.DRIG_DASHA_SEQUENCE),
                 style = JyotishTypeScale.RowTitle,
@@ -744,7 +723,7 @@ private fun DashaPeriodTab(
             )
         }
 
-        itemsIndexed(analysis.drigDashaSequence) { index, period ->
+        analysis.drigDashaSequence.forEachIndexed { index, period ->
             DashaPeriodCard(
                 period = period,
                 language = language,
@@ -969,12 +948,8 @@ private fun MarakaAnalysisTab(
     analysis: DrigDashaAnalysis,
     language: Language
 ) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(com.jyotish.sakha.ui.theme.JyotishTokens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        run {
             KitCard(
                 modifier = Modifier.fillMaxWidth(),
                 background = AppTheme.WarningColor.copy(alpha = 0.1f),
@@ -1013,7 +988,7 @@ private fun MarakaAnalysisTab(
         // Maraka Periods
         val marakaPeriods = analysis.drigDashaSequence.filter { it.isMarakaPeriod }
         if (marakaPeriods.isEmpty()) {
-            item {
+            run {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius),
@@ -1043,13 +1018,13 @@ private fun MarakaAnalysisTab(
                 }
             }
         } else {
-            items(marakaPeriods) { period ->
+            marakaPeriods.forEach { period ->
                 MarakaPeriodCard(period, language)
             }
         }
 
         // Rudra Sign Analysis
-        item {
+        run {
             KitCard(
                 modifier = Modifier.fillMaxWidth(),
                 padding = 0.dp
@@ -1154,12 +1129,8 @@ private fun SthiraKarakasTab(
     analysis: DrigDashaAnalysis,
     language: Language
 ) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(com.jyotish.sakha.ui.theme.JyotishTokens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        run {
             KitCard(
                 modifier = Modifier.fillMaxWidth(),
                 background = AppTheme.AccentPrimary.copy(alpha = 0.1f),
@@ -1195,7 +1166,7 @@ private fun SthiraKarakasTab(
             }
         }
 
-        items(analysis.sthiraKarakas) { karakaInfo ->
+        analysis.sthiraKarakas.forEach { karakaInfo ->
             SthiraKarakaCard(karakaInfo, language)
         }
     }

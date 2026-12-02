@@ -1,5 +1,7 @@
 package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.dasha.DashaPage
+import com.jyotish.sakha.ui.components.dasha.DashaReading
 import com.jyotish.sakha.ui.components.dasha.DashaNowCard
 import com.jyotish.sakha.ui.components.dasha.DashaLevel
 import androidx.compose.animation.AnimatedContent
@@ -81,7 +83,7 @@ import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.KalachakraDashaCalculator
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
 import com.jyotish.sakha.ui.components.common.JyotishEmptyState
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.dasha.DashaPageHeader as JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBody
 import com.jyotish.sakha.ui.components.common.KitCard
@@ -193,25 +195,23 @@ fun KalachakraDashaScreen(
                         LoadingContent()
                     }
                     is KalachakraDashaUiState.Success -> {
-                        Column(modifier = Modifier.fillMaxSize()) {
-                            KalachakraTabRow(
-                                selectedTab = selectedTab,
-                                onTabSelected = { selectedTab = it }
-                            )
-                            when (selectedTab) {
-                                0 -> CurrentPeriodTab(
+                        DashaPage() {
+TimelineTab(
                                     result = state.result,
                                     asOfDate = asOfDate,
                                     activePeriod = activePeriod
                                 )
-                                1 -> DehaJeevaTab(result = state.result)
-                                2 -> TimelineTab(
+DashaReading(listOf(stringResource(StringKeyDosha.KALACHAKRA_CURRENT), stringResource(StringKeyDosha.KALACHAKRA_DEHA_JEEVA))) { i ->
+when (i) {
+0 -> CurrentPeriodTab(
                                     result = state.result,
                                     asOfDate = asOfDate,
                                     activePeriod = activePeriod
                                 )
-                            }
-                        }
+else -> DehaJeevaTab(result = state.result)
+}
+}
+}
                     }
                     is KalachakraDashaUiState.Error -> {
                         ErrorContent(
@@ -346,26 +346,18 @@ private fun CurrentPeriodTab(
     val language = LocalLanguage.current
     val listState = rememberLazyListState()
 
-    LazyColumn(
-        state = listState,
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = screenContentPadding(),
-        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
-    ) {
-        item(key = "current_period") {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        run {
             CurrentPeriodCard(activePeriod = activePeriod, language = language, asOfDate = asOfDate)
         }
-        item(key = "nakshatra_info") {
+        run {
             NakshatraGroupCard(result = result, language = language)
         }
-        item(key = "health_indicator") {
+        run {
             HealthIndicatorCard(currentMahadasha = activePeriod?.mahadasha, language = language)
         }
-        item(key = "interpretation") {
+        run {
             InterpretationCard(result = result, language = language)
-        }
-        item(key = "about_kalachakra") {
-            AboutKalachakraCard()
         }
     }
 }
@@ -698,25 +690,20 @@ private fun DehaJeevaTab(result: KalachakraDashaCalculator.KalachakraDashaResult
     val language = LocalLanguage.current
     val listState = rememberLazyListState()
 
-    LazyColumn(
-        state = listState,
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = screenContentPadding(),
-        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
-    ) {
-        item(key = "deha_jeeva_overview") {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        run {
             DehaJeevaOverviewCard(result = result, language = language)
         }
-        item(key = "deha_analysis") {
+        run {
             DehaAnalysisCard(result = result, language = language)
         }
-        item(key = "jeeva_analysis") {
+        run {
             JeevaAnalysisCard(result = result, language = language)
         }
-        item(key = "relationship") {
+        run {
             RelationshipCard(result = result, language = language)
         }
-        item(key = "recommendations") {
+        run {
             RecommendationsCard(result = result, language = language)
         }
     }
@@ -955,13 +942,8 @@ private fun TimelineTab(
     val language = LocalLanguage.current
     val listState = rememberLazyListState()
 
-    LazyColumn(
-        state = listState,
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = screenContentPadding(),
-        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
-    ) {
-        item(key = "kalachakra_snake") {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        run {
             DashaSnakeSection(
                 segs = rememberKalachakraSegs(result, asOfDate),
                 modeLabel = result.nakshatraGroup.getLocalizedName(language)

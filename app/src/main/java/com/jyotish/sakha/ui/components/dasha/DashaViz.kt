@@ -331,7 +331,7 @@ fun DashaDial(
     val rotNow = rememberUpdatedState(rot)
     val measurer = rememberTextMeasurer()
 
-    Box(modifier = modifier.fillMaxWidth().widthIn(max = 340.dp), contentAlignment = Alignment.Center) {
+    Box(modifier = modifier.fillMaxWidth().widthIn(max = 340.dp).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
@@ -349,29 +349,29 @@ fun DashaDial(
         ) {
             val k = size.width / 320f
             val c = Offset(size.width / 2f, size.height / 2f)
-            val r0 = 88f * k
-            val r1 = 150f * k
+            val r0 = 78f * k
+            val r1 = 148f * k
             rotate(rot, pivot = c) {
                 items.forEachIndexed { i, it ->
                     val (a0, a1) = bounds[i]
                     val on = it.key == selected
                     val run = it.key == current
-                    val path = ringPath(c, r0, r1, a0 + 0.8f, a1 - 0.8f)
+                    val path = ringPath(c, r0, r1, a0 + 1.4f, a1 - 1.4f)
                     drawPath(path, if (on) ink else chip, style = Fill)
                     if (run && !on) drawPath(path, ink, style = Stroke(2f * k))
                     val mid = (a0 + a1) / 2f
-                    val wide = a1 - a0 > 24f
+                    val wide = a1 - a0 > 20f
                     val lp = polar(c.x, c.y, (r0 + r1) / 2f + if (on) 2f * k else 0f, mid)
                     rotate(-rot, pivot = lp) {
-                        val txt = if (wide) it.label.take(7) else it.label.take(2)
-                        val main = measurer.measure(txt, TextStyle(fontSize = ((if (wide) 11f else 10f) * k).toSp(), fontWeight = FontWeight.Medium))
-                        val dy = if (wide && it.sub.isNotEmpty()) -5f * k else 0f
+                        val txt = if (wide) it.label.take(4) else it.label.take(2)
+                        val main = measurer.measure(txt, TextStyle(fontSize = ((if (wide) 12.5f else 11f) * k).toSp(), fontWeight = FontWeight.Medium))
+                        val dy = 0f
                         drawText(
                             main,
                             color = if (on) paper else ink,
                             topLeft = Offset(lp.x - main.size.width / 2f, lp.y + dy - main.size.height / 2f)
                         )
-                        if (wide && it.sub.isNotEmpty()) {
+                        if (false) {
                             val sub = measurer.measure(it.sub, TextStyle(fontSize = (9f * k).toSp()))
                             drawText(
                                 sub,
@@ -391,7 +391,7 @@ fun DashaDial(
             drawPath(pointer, ink)
         }
         Column(
-            modifier = Modifier.fillMaxWidth(0.4f),
+            modifier = Modifier.fillMaxWidth(0.36f),
             horizontalAlignment = Alignment.CenterHorizontally,
             content = center
         )

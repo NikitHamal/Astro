@@ -1,5 +1,7 @@
 package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.dasha.DashaPage
+import com.jyotish.sakha.ui.components.dasha.DashaReading
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -68,7 +70,7 @@ import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.NarayanaDashaCalculator
 import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.JyotishEmptyState
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.dasha.DashaPageHeader as JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.components.dasha.DashaBoardSection
@@ -142,17 +144,15 @@ fun NarayanaDashaScreen(
                         LoadingContent()
                     }
                     is NarayanaDashaUiState.Success -> {
-                        Column(modifier = Modifier.fillMaxSize()) {
-                            NarayanaTabRow(
-                                selectedTab = selectedTab,
-                                onTabSelected = { selectedTab = it }
-                            )
-                            when (selectedTab) {
-                                0 -> OverviewTab(result = state.result, language = language, asOfDate = asOfDate)
-                                1 -> TimelineTab(result = state.result, language = language, asOfDate = asOfDate)
-                                2 -> InterpretationTab(result = state.result, language = language)
-                            }
-                        }
+                        DashaPage() {
+TimelineTab(result = state.result, language = language, asOfDate = asOfDate)
+DashaReading(listOf("Overview", "Interpretation")) { i ->
+when (i) {
+0 -> OverviewTab(result = state.result, language = language, asOfDate = asOfDate)
+else -> InterpretationTab(result = state.result, language = language)
+}
+}
+}
                     }
                     is NarayanaDashaUiState.Error -> {
                         ErrorContent(
@@ -249,12 +249,8 @@ private fun OverviewTab(
     language: Language,
     asOfDate: LocalDate
 ) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(JyotishTokens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceMD)
-    ) {
-        item {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        run {
             KitCard(
                 modifier = Modifier
                     .fillMaxWidth(),
@@ -316,7 +312,7 @@ private fun OverviewTab(
         }
 
         result.currentMahadasha?.let { md ->
-            item {
+            run {
                 KitCard(
                     modifier = Modifier.fillMaxWidth(),
                     padding = 0.dp
@@ -384,13 +380,8 @@ private fun TimelineTab(
     language: Language,
     asOfDate: LocalDate
 ) {
-    LazyColumn(
-        state = rememberLazyListState(),
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(JyotishTokens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceMD)
-    ) {
-        item(key = "narayana_board") {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        run {
             DashaBoardSection(segs = rememberNarayanaSegs(result, asOfDate))
         }
     }
@@ -401,12 +392,8 @@ private fun InterpretationTab(
     result: NarayanaDashaCalculator.NarayanaDashaResult,
     language: Language
 ) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(JyotishTokens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceMD)
-    ) {
-        item {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        run {
             KitCard(
                 modifier = Modifier.fillMaxWidth(),
                 padding = 0.dp
@@ -436,7 +423,7 @@ private fun InterpretationTab(
             }
         }
 
-        item {
+        run {
             KitCard(
                 modifier = Modifier.fillMaxWidth(),
                 padding = 0.dp
@@ -466,7 +453,7 @@ private fun InterpretationTab(
             }
         }
 
-        item {
+        run {
             KitCard(
                 modifier = Modifier.fillMaxWidth(),
                 padding = 0.dp

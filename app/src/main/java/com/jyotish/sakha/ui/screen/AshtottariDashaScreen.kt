@@ -1,5 +1,6 @@
 package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.dasha.DashaSegmented
 import com.jyotish.sakha.ui.components.dasha.DashaNowCard
 import com.jyotish.sakha.ui.components.dasha.DashaLevel
 import androidx.compose.foundation.background
@@ -58,7 +59,7 @@ import com.jyotish.sakha.ephemeris.AshtottariMahadasha
 import com.jyotish.sakha.ephemeris.PlanetRelationship
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
 import com.jyotish.sakha.ui.components.common.JyotishEmptyState
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.dasha.DashaPageHeader as JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
@@ -240,30 +241,21 @@ fun AshtottariDashaScreen(
                 )
 
                 else -> {
-                    JyotishTabRow(
-                        tabs = tabs,
-                        selectedIndex = selectedTab,
-                        onTabSelected = { selectedTab = it },
-                        modifier = Modifier.padding(
-                            horizontal = JyotishTokens.ScreenPadding,
-                            vertical = JyotishTokens.SpaceXS
-                        )
-                    )
-                    // A shared scroll position carries an offset from the long
-                    // timeline into the two short tabs, so give each its own.
-                    key(selectedTab) {
-                        LazyColumn(
+                    var readSel by rememberSaveable { mutableIntStateOf(0) }
+LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = screenContentPadding(),
                             verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
                         ) {
-                            when (selectedTab) {
-                                0 -> aboutItems(result, activePeriod, asOf)
-                                1 -> timelineItems(result = result, asOf = asOf)
-                                else -> interpretationItems(result.interpretation)
-                            }
-                        }
-                    }
+timelineItems(result = result, asOf = asOf)
+item(key = "dasha_reading_tabs") {
+DashaSegmented(labels = listOf(tabs[0].title, tabs[2].title), selected = readSel, onSelect = { readSel = it }, height = 36.dp)
+}
+when (readSel) {
+0 -> aboutItems(result, activePeriod, asOf)
+else -> interpretationItems(result.interpretation)
+}
+}
                 }
             }
         }

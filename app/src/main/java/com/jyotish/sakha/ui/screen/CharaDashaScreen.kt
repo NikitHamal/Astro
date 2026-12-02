@@ -1,5 +1,6 @@
 package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.dasha.DashaSegmented
 import com.jyotish.sakha.ui.components.dasha.DashaNowCard
 import com.jyotish.sakha.ui.components.dasha.DashaLevel
 import androidx.compose.foundation.background
@@ -75,7 +76,7 @@ import com.jyotish.sakha.ephemeris.CharaDashaCalculator.CharaMahadasha
 import com.jyotish.sakha.ephemeris.CharaDashaCalculator.CountDirection
 import com.jyotish.sakha.ephemeris.CharaDashaCalculator.KarakaInfo
 import com.jyotish.sakha.ephemeris.CharaDashaCalculator.KarakaType
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.dasha.DashaPageHeader as JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
@@ -258,27 +259,13 @@ fun CharaDashaScreen(
                 )
 
                 else -> {
-                    JyotishTabRow(
-                        tabs = tabs,
-                        selectedIndex = selectedTab,
-                        onTabSelected = { selectedTab = it },
-                        modifier = Modifier.padding(vertical = ScreenSpacing.ScreenTop)
-                    )
-
-                    LazyColumn(
+                    var readSel by rememberSaveable { mutableIntStateOf(0) }
+LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = screenContentPadding(top = ScreenSpacing.HairGap),
                         verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
                     ) {
-                        when (selectedTab) {
-                            0 -> chaNowTab(
-                                result = current,
-                                active = active,
-                                asOfDate = asOfDate,
-                                language = language
-                            )
-                            1 -> chaKarakasTab(result = current, language = language)
-                            else -> chaTimelineTab(
+chaTimelineTab(
                                 result = current,
                                 active = active,
                                 asOfDate = asOfDate,
@@ -292,8 +279,19 @@ fun CharaDashaScreen(
                                     }
                                 }
                             )
-                        }
-                    }
+item(key = "dasha_reading_tabs") {
+DashaSegmented(labels = listOf(tabs[0].title, tabs[1].title), selected = readSel, onSelect = { readSel = it }, height = 36.dp)
+}
+when (readSel) {
+0 -> chaNowTab(
+                                result = current,
+                                active = active,
+                                asOfDate = asOfDate,
+                                language = language
+                            )
+else -> chaKarakasTab(result = current, language = language)
+}
+}
                 }
             }
         }
