@@ -16,6 +16,8 @@
   --pos-wash: #e3f2ec;
   --neg-wash: #f9e6e9;
   --warn-wash: #f6ecd8;
+  --sheet: #e6e6ee;
+  --item: #ffffff;
   --rs: 1;
   --gap: 12px;
 }
@@ -35,6 +37,8 @@
   --pos-wash: #17302a;
   --neg-wash: #3a1f27;
   --warn-wash: #342a16;
+  --sheet: #12121c;
+  --item: #262638;
 }
 
 @theme inline {
@@ -52,6 +56,8 @@
   --color-pos-wash: var(--pos-wash);
   --color-neg-wash: var(--neg-wash);
   --color-warn-wash: var(--warn-wash);
+  --color-sheet: var(--sheet);
+  --color-item: var(--item);
   --font-sans: "Poppins", system-ui, sans-serif;
   --font-grotesk: "Space Grotesk", "Poppins", system-ui, sans-serif;
 }
@@ -142,3 +148,9 @@ input[type="range"]::-webkit-slider-thumb {
 }
 input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--line); }
 input[type="range"]::-moz-range-thumb { height: 14px; width: 14px; border-radius: 10px; background: var(--ink); border: 3px solid var(--card); }
+
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.fade { animation: fade 220ms ease both; }

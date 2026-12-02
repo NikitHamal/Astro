@@ -19,13 +19,14 @@ function Mark({ size = 40 }: { size?: number }) {
  * Locked top bar. The mark on the left; the profile switcher and the assistant
  * on the right as one connected pair: round outside, tight where they meet.
  */
-export function TopBar() {
+export function TopBar({ onProfile }: { onProfile?: () => void }) {
   return (
     <header className="flex items-center justify-between px-4 py-2">
       <Mark />
       <div className="flex gap-[3px]">
         <button
           type="button"
+          onClick={onProfile}
           className="pill-profile flex h-12 items-center bg-chip pl-[5px] pr-3"
           aria-label={`Profile ${PROFILE.name}`}
         >
