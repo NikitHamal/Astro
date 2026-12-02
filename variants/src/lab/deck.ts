@@ -1,0 +1,32 @@
+import type { PlanetName } from "../components/PixelPlanet";
+
+/** The 27 nakshatras: name, ruling graha, deity, one line for the day. */
+export const DECK: [string, PlanetName, string, string][] = [
+  ["Ashwini", "Ketu", "Ashwini Kumaras", "Begin the healing you have been postponing."],
+  ["Bharani", "Venus", "Yama", "Carry only what you can carry well."],
+  ["Krittika", "Sun", "Agni", "Burn off the thing that is not yours."],
+  ["Rohini", "Moon", "Brahma", "Plant it and let it grow."],
+  ["Mrigashira", "Mars", "Soma", "Keep searching; the trail is warm."],
+  ["Ardra", "Rahu", "Rudra", "After the storm, the ground is clear."],
+  ["Punarvasu", "Jupiter", "Aditi", "You are allowed to return."],
+  ["Pushya", "Saturn", "Brihaspati", "Nourish what feeds you back."],
+  ["Ashlesha", "Mercury", "Nagas", "Say less; see more."],
+  ["Magha", "Ketu", "Pitris", "Honour the line you come from."],
+  ["Purva Phalguni", "Venus", "Bhaga", "Rest is also work."],
+  ["Uttara Phalguni", "Sun", "Aryaman", "Give your word, then keep it."],
+  ["Hasta", "Moon", "Savitar", "Make something with your hands."],
+  ["Chitra", "Mars", "Vishvakarma", "Design the day you want."],
+  ["Swati", "Rahu", "Vayu", "Bend, do not break."],
+  ["Vishakha", "Jupiter", "Indra and Agni", "Pick one goal and aim."],
+  ["Anuradha", "Saturn", "Mitra", "Friendship is a practice."],
+  ["Jyeshtha", "Mercury", "Indra", "Lead by going first."],
+  ["Mula", "Ketu", "Nirriti", "Dig until you hit the root."],
+  ["Purva Ashadha", "Venus", "Apas", "Wash off yesterday."],
+  ["Uttara Ashadha", "Sun", "Vishvadevas", "Slow wins hold."],
+  ["Shravana", "Moon", "Vishnu", "Listen before you answer."],
+  ["Dhanishta", "Mars", "Vasus", "Find the rhythm and ride it."],
+  ["Shatabhisha", "Rahu", "Varuna", "A hundred small cures."],
+  ["Purva Bhadrapada", "Jupiter", "Aja Ekapada", "Burn bright, burn briefly."],
+  ["Uttara Bhadrapada", "Saturn", "Ahir Budhnya", "Go deep, stay quiet."],
+  ["Revati", "Mercury", "Pushan", "Safe passage; go."],
+];
