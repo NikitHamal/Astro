@@ -242,18 +242,26 @@ fun AshtottariDashaScreen(
 
                 else -> {
                     var readSel by rememberSaveable { mutableIntStateOf(0) }
+// A chart where Rahu is not in a kendra or trikona from the lagna lord has no reading to give;
+// say nothing rather than show an empty tab.
+val hasReading = result.interpretation.let {
+    it.keyThemes.isNotEmpty() || it.combinedEffects.isNotBlank() || it.mahadashaEffects.isNotEmpty() ||
+        it.antardashaEffects.isNotEmpty() || it.recommendations.isNotEmpty()
+}
 LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = screenContentPadding(),
                             verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
                         ) {
 timelineItems(result = result, asOf = asOf)
-item(key = "dasha_reading_tabs") {
-DashaSegmented(labels = listOf(tabs[0].title, tabs[2].title), selected = readSel, onSelect = { readSel = it }, height = 36.dp)
+if (hasReading) {
+    item(key = "dasha_reading_tabs") {
+        DashaSegmented(labels = listOf(tabs[0].title, tabs[2].title), selected = readSel, onSelect = { readSel = it }, height = 36.dp)
+    }
 }
-when (readSel) {
-0 -> aboutItems(result, activePeriod, asOf)
-else -> interpretationItems(result.interpretation)
+when {
+    readSel == 1 && hasReading -> interpretationItems(result.interpretation)
+    else -> aboutItems(result, activePeriod, asOf)
 }
 }
                 }

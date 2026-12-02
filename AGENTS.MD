@@ -237,3 +237,18 @@ chord diagram (Drig), wheels (Sudarshana), time travel (Vimshottari), junction r
 Components draw and select only; `DashaAdapters.kt` turns each calculator result into `DashaSeg`s.
 Each screen keeps its tabs and calculators; the timeline tab (Overview on Sandhi) now opens on the
 viz. Strings live in `StringKeyDashaViz`. The gallery's reading tabs live in `variants/src/dasha/extras.ts`.
+
+## Dasha screens and wisdom (latest)
+
+- Every dasha screen is one scrolling page: `DashaPageHeader` (flat top bar, imported as
+  `JyotishPageHeader` so the screen code is unchanged), the visualisation first, then
+  `DashaReading` tabs below it. No About tab, no "how this works" cards.
+- `ui/components/dasha/DashaFrame.kt` holds the header, `DashaPage` and `DashaReading`.
+  `DashaDial` is the shared wheel for Yogini and Chara: slices carry a short label only; the
+  facts live in the centre and the pair tiles.
+- Planets screen is a grid of flip cards (`PlanetsScreen.kt`), same as the gallery's Graha cards.
+- Home: `WisdomCard` (draw a card) sits under the timeline card. Lines of wisdom live in
+  `variants/src/lab/quotes.txt` (`text|source`, one per line). After editing it run
+  `node tools/gen-quotes.mjs` to regenerate `WisdomQuotes.kt`. Never hand-edit the Kotlin file.
+- Gallery defaults to Tight corners (`--rs: 0.6`). Guna Milan, Muhurta, Tithi, Strength and Japa were
+  rebuilt; shared Milan helpers live in `lab/guna/ui.tsx`.

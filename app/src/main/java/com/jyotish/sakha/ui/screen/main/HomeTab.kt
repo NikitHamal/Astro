@@ -1,5 +1,6 @@
 package com.jyotish.sakha.ui.screen.main
 
+import com.jyotish.sakha.ui.components.wisdom.WisdomCard
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
@@ -169,6 +170,11 @@ fun HomeTab(
                 onClick = { onFeatureClick(InsightFeature.DASHAS) },
                 modifier = Modifier.padding(horizontal = HomeDesignTokens.ScreenPadding)
             )
+        }
+
+        // Draw a card: a nakshatra and a line of wisdom, with the gallery's riffle, cut and flip.
+        item(key = "wisdom_card") {
+            WisdomCard(modifier = Modifier.padding(horizontal = HomeDesignTokens.ScreenPadding))
         }
 
         // Quick Actions - Bento Grid
