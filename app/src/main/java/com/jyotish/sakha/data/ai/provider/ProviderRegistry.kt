@@ -17,7 +17,7 @@ object ProviderRegistry {
     private val providers = mutableMapOf<String, AiProvider>()
     private val infoMap = mutableMapOf<String, ProviderInfo>()
     @Volatile private var qwenCloudRegistered = false
-    private val ORDER = listOf(AiProvider.ANTIGRAVITY, AiProvider.GEMINI4, AiProvider.HFROUTER, AiProvider.TOGETHER, AiProvider.FREELLM, AiProvider.QWEN, AiProvider.QWENCLOUD, AiProvider.UNIKEY)
+    private val ORDER = listOf(AiProvider.ANTIGRAVITY, AiProvider.GEMINI4, AiProvider.HFROUTER, AiProvider.TOGETHER, AiProvider.FREELLM, AiProvider.BRIDGE, AiProvider.NIM, AiProvider.BLOCKRUN, AiProvider.ZEN, AiProvider.QWEN, AiProvider.QWENCLOUD, AiProvider.UNIKEY)
 
     init {
         val qwenProvider = QwenProvider()
@@ -42,7 +42,7 @@ object ProviderRegistry {
             info = ProviderInfo(
                 id = AiProvider.UNIKEY,
                 name = "Unikey (Free trial)",
-                description = "GPT, Gemini, Grok, DeepSeek, Claude via Unikey anonymous trial",
+                description = "GPT, Grok, DeepSeek, Claude via Unikey anonymous trial",
                 isOfficial = false,
                 isFree = true,
                 requiresApiKey = false,

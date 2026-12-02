@@ -4,13 +4,11 @@ import android.content.Context
 import com.jyotish.sakha.data.ai.agent.AstroAgent
 import com.jyotish.sakha.data.ai.agent.AstroToolExecutor
 import com.jyotish.sakha.data.ai.provider.AiProvider
-import com.jyotish.sakha.data.ai.provider.DeepAIProvider
 import com.jyotish.sakha.data.ai.provider.ProviderInfo
 import com.jyotish.sakha.data.ai.provider.ProviderModel
 import com.jyotish.sakha.data.ai.provider.ProviderRegistry
 import com.jyotish.sakha.data.ai.provider.QwenCloudProvider
 import com.jyotish.sakha.data.ai.provider.QwenProvider
-import com.jyotish.sakha.data.ai.provider.TryingOpenProvider
 import com.jyotish.sakha.data.ai.provider.UnikeyProvider
 import com.jyotish.sakha.data.local.ChartDao
 import com.jyotish.sakha.data.local.ChartDatabase
@@ -62,20 +60,8 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideTryingOpenProvider(): TryingOpenProvider {
-        return TryingOpenProvider()
-    }
-
-    @Provides
-    @Singleton
     fun provideUnikeyProvider(): UnikeyProvider {
         return UnikeyProvider()
-    }
-
-    @Provides
-    @Singleton
-    fun provideDeepAIProvider(): DeepAIProvider {
-        return DeepAIProvider()
     }
 
     @Provides
@@ -90,9 +76,7 @@ object AppModule {
     @Singleton
     fun provideProviderRegistry(
         qwenProvider: QwenProvider,
-        tryingOpenProvider: TryingOpenProvider,
         unikeyProvider: UnikeyProvider,
-        deepAiProvider: DeepAIProvider,
         qwenCloudProvider: QwenCloudProvider
     ): ProviderRegistry {
         val registry = ProviderRegistry
@@ -116,7 +100,7 @@ object AppModule {
             info = ProviderInfo(
                 id = AiProvider.UNIKEY,
                 name = "Unikey (Free trial)",
-                description = "GPT, Gemini, Grok, DeepSeek, Claude via Unikey anonymous trial",
+                description = "GPT, Grok, DeepSeek, Claude via Unikey anonymous trial",
                 isOfficial = false,
                 isFree = true,
                 requiresApiKey = false,
