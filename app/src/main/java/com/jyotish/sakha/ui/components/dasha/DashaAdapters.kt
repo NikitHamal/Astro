@@ -13,7 +13,7 @@ import com.jyotish.sakha.data.localization.DateFormat
 import com.jyotish.sakha.data.localization.LocalDateSystem
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.data.localization.formatDate
-import com.jyotish.sakha.data.localization.getLocalizedName
+import com.jyotish.sakha.core.common.getLocalizedName
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.AshtottariDashaResult
 import com.jyotish.sakha.ephemeris.CharaDashaCalculator

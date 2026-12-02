@@ -579,7 +579,7 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
     ) {
         item(key = "vimshottari_time_travel") {
             DashaTimeTravelSection(
-                mahadashas = segs,
+                mahas = segs,
                 birthDay = timeline.birthDate.toLocalDate().toEpochDay(),
                 todayDay = today.toEpochDay(),
                 formatDay = { d ->
