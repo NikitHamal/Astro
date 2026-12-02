@@ -248,3 +248,8 @@ input[type="range"]::-moz-range-thumb { height: 14px; width: 14px; border-radius
 .spark { animation: spark 900ms cubic-bezier(0.15, 0.7, 0.3, 1) both; }
 
 @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@keyframes gem {
+  0%, 100% { transform: rotateY(-22deg) rotate(-2deg); }
+  50% { transform: rotateY(22deg) rotate(2deg); }
+}
