@@ -17,6 +17,7 @@ object ProviderRegistry {
     private val providers = mutableMapOf<String, AiProvider>()
     private val infoMap = mutableMapOf<String, ProviderInfo>()
     @Volatile private var qwenCloudRegistered = false
+    private val ORDER = listOf(AiProvider.ANTIGRAVITY, AiProvider.GEMINI4, AiProvider.HFROUTER, AiProvider.TOGETHER, AiProvider.FREELLM, AiProvider.QWEN, AiProvider.QWENCLOUD, AiProvider.UNIKEY)
 
     init {
         val qwenProvider = QwenProvider()
@@ -35,22 +36,6 @@ object ProviderRegistry {
                 supportsToolCalls = true
             )
         )
-        val tryingOpenProvider = TryingOpenProvider()
-        register(
-            provider = tryingOpenProvider,
-            info = ProviderInfo(
-                id = AiProvider.TRYINGOPEN,
-                name = "TryingOpen (Free)",
-                description = "16 open models via TryingOpen - Free, no authentication required",
-                isOfficial = false,
-                isFree = true,
-                requiresApiKey = false,
-                models = TryingOpenProvider.MODELS,
-                supportsStreaming = true,
-                supportsThinking = true,
-                supportsToolCalls = false
-            )
-        )
         val unikeyProvider = UnikeyProvider()
         register(
             provider = unikeyProvider,
@@ -67,22 +52,7 @@ object ProviderRegistry {
                 supportsToolCalls = false
             )
         )
-        val deepAiProvider = DeepAIProvider()
-        register(
-            provider = deepAiProvider,
-            info = ProviderInfo(
-                id = AiProvider.DEEPAI,
-                name = "DeepAI (Free)",
-                description = "DeepAI anonymous try-it chat - Free, no authentication required",
-                isOfficial = false,
-                isFree = true,
-                requiresApiKey = false,
-                models = DeepAIProvider.MODELS,
-                supportsStreaming = true,
-                supportsThinking = true,
-                supportsToolCalls = false
-            )
-        )
+        for ((provider, info) in GatewayCatalog.all()) register(provider, info)
     }
 
     fun register(provider: AiProvider, info: ProviderInfo) {
@@ -124,7 +94,7 @@ object ProviderRegistry {
     fun getInfo(id: String): ProviderInfo? = infoMap[id]
 
     fun getAllProviders(): List<Pair<AiProvider, ProviderInfo>> {
-        return providers.keys.mapNotNull { id ->
+        return providers.keys.sortedBy { ORDER.indexOf(it).let { i -> if (i < 0) 99 else i } }.mapNotNull { id ->
             val provider = providers[id] ?: return@mapNotNull null
             val info = infoMap[id] ?: return@mapNotNull null
             provider to info

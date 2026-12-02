@@ -25,8 +25,11 @@ data class ChatUiState(
     val error: String? = null,
     val conversationId: Long? = null,
     val conversationTitle: String = "",
-    val providerId: String = AiProvider.QWEN,
-    val modelId: String = "qwen3.8-max"
+    val providerId: String = AiProvider.ANTIGRAVITY,
+    val modelId: String = "gemini-4-hydrogen-xhigh",
+    val steps: List<com.jyotish.sakha.ui.screen.ai.TimelineStep> = emptyList(),
+    val streamText: String = "",
+    val startedAt: Long = 0L
 )
 
 @HiltViewModel
@@ -167,7 +170,10 @@ class ChatViewModel @Inject constructor(
                 processingStep = 0,
                 processingToolName = null,
                 processingStatus = "Thinking...",
-                error = null
+                error = null,
+                steps = emptyList(),
+                streamText = "",
+                startedAt = System.currentTimeMillis()
             )
         }
 
@@ -214,7 +220,10 @@ class ChatViewModel @Inject constructor(
                             _uiState.update {
                                 it.copy(
                                     processingStep = step,
-                                    processingStatus = "Step $step: Thinking..."
+                                    processingStatus = "Step $step: Thinking...",
+                                    streamText = "",
+                                    steps = it.steps.map { st -> if (st.kind == "think") st.copy(done = true) else st } +
+                                        com.jyotish.sakha.ui.screen.ai.TimelineStep("think", "Thinking", false)
                                 )
                             }
                             AiChatService.progressState.value = AiChatService.ProgressState(
@@ -224,22 +233,23 @@ class ChatViewModel @Inject constructor(
                         }
                         "content" -> {
                             finalContent = event.fullContent ?: (finalContent + (event.text ?: ""))
+                            _uiState.update { it.copy(streamText = finalContent) }
                         }
                         "thinking" -> {
                             finalThinking = event.fullThinking ?: (finalThinking ?: "" + (event.text ?: ""))
                         }
-                        "tool_call" -> {
-                            event.toolCall?.let { finalToolCalls.add(it) }
-                        }
+                        "tool_call" -> Unit
                         "tool_calls" -> {
-                            event.toolCalls?.let { finalToolCalls.clear(); finalToolCalls.addAll(it) }
+                            event.toolCalls?.forEach { tc -> if (finalToolCalls.none { it.id == tc.id }) finalToolCalls.add(tc) }
                         }
                         "tool_executing" -> {
                             val toolName = event.toolName ?: "tool"
                             _uiState.update {
                                 it.copy(
                                     processingToolName = toolName,
-                                    processingStatus = "Using: $toolName"
+                                    processingStatus = "Using: $toolName",
+                                    steps = it.steps.map { st -> if (st.kind == "think") st.copy(done = true) else st } +
+                                        com.jyotish.sakha.ui.screen.ai.TimelineStep("tool", com.jyotish.sakha.ui.screen.ai.toolLabel(toolName), false)
                                 )
                             }
                             AiChatService.progressState.value = AiChatService.ProgressState(
@@ -249,10 +259,13 @@ class ChatViewModel @Inject constructor(
                             AiChatService.updateNotification(appContext, "Using: $toolName")
                         }
                         "tool_result" -> {
+                            val label = com.jyotish.sakha.ui.screen.ai.toolLabel(event.toolName ?: "")
                             _uiState.update {
+                                val at = it.steps.indexOfLast { st -> st.kind == "tool" && st.label == label && !st.done }
                                 it.copy(
                                     processingToolName = null,
-                                    processingStatus = "Processing result..."
+                                    processingStatus = "Processing result...",
+                                    steps = if (at >= 0) it.steps.toMutableList().also { l -> l[at] = l[at].copy(done = true) } else it.steps
                                 )
                             }
                         }
@@ -338,7 +351,9 @@ class ChatViewModel @Inject constructor(
                                     processingToolName = null,
                                     processingStatus = "",
                                     error = null,
-                                    conversationTitle = title
+                                    conversationTitle = title,
+                                    steps = emptyList(),
+                                    streamText = ""
                                 )
                             }
                             AiChatService.stop(appContext)
@@ -362,6 +377,8 @@ class ChatViewModel @Inject constructor(
         activeJob = null
         _uiState.update {
             it.copy(
+                steps = emptyList(),
+                streamText = "",
                 isProcessing = false,
                 processingStep = 0,
                 processingToolName = null,

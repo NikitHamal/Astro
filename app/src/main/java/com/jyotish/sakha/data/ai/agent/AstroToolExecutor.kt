@@ -61,6 +61,8 @@ class AstroToolExecutor @Inject constructor(
             "get_predictive_insights" -> getPredictiveInsights(args)
             "run_matchmaking" -> runMatchmaking(args)
             "get_avastha_summary" -> getAvasthaSummary(args)
+            "get_vedic_factors" -> getChart(args)?.let { VedicFactors.compute(it) }
+                ?: mapOf("ok" to false, "error" to "No profile selected.")
             "search_location" -> mapOf("ok" to false, "error" to "Location search requires UI interaction. Please enter the location in the chart input screen.")
             else -> mapOf("ok" to false, "error" to "Unknown tool: ${toolCall.name}")
         }

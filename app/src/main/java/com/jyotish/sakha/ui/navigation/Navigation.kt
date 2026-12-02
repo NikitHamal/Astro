@@ -1583,7 +1583,10 @@ fun JyotishSakhaNavigation(
                 onDismissError = { chatViewModel.clearError() },
                 onCancelProcessing = { chatViewModel.cancelProcessing() },
                 qwenCloudToken = chatViewModel.qwenCloudToken.collectAsState().value,
-                onQwenCloudTokenChange = { chatViewModel.setQwenCloudToken(it) }
+                onQwenCloudTokenChange = { chatViewModel.setQwenCloudToken(it) },
+                steps = chatState.steps,
+                streamText = chatState.streamText,
+                startedAt = chatState.startedAt
             )
         }
 

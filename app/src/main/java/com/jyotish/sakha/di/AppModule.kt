@@ -112,21 +112,6 @@ object AppModule {
             )
         )
         registry.register(
-            provider = tryingOpenProvider,
-            info = ProviderInfo(
-                id = AiProvider.TRYINGOPEN,
-                name = "TryingOpen (Free)",
-                description = "16 open models via TryingOpen - Free, no authentication required",
-                isOfficial = false,
-                isFree = true,
-                requiresApiKey = false,
-                models = TryingOpenProvider.MODELS,
-                supportsStreaming = true,
-                supportsThinking = true,
-                supportsToolCalls = false
-            )
-        )
-        registry.register(
             provider = unikeyProvider,
             info = ProviderInfo(
                 id = AiProvider.UNIKEY,
@@ -136,21 +121,6 @@ object AppModule {
                 isFree = true,
                 requiresApiKey = false,
                 models = UnikeyProvider.MODELS,
-                supportsStreaming = true,
-                supportsThinking = true,
-                supportsToolCalls = false
-            )
-        )
-        registry.register(
-            provider = deepAiProvider,
-            info = ProviderInfo(
-                id = AiProvider.DEEPAI,
-                name = "DeepAI (Free)",
-                description = "DeepAI anonymous try-it chat - Free, no authentication required",
-                isOfficial = false,
-                isFree = true,
-                requiresApiKey = false,
-                models = DeepAIProvider.MODELS,
                 supportsStreaming = true,
                 supportsThinking = true,
                 supportsToolCalls = false

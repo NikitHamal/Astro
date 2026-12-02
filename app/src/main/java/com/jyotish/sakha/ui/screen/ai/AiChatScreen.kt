@@ -1,57 +1,78 @@
 package com.jyotish.sakha.ui.screen.ai
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material3.*
-import com.jyotish.sakha.ui.components.common.JyotishIconAction
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
-import com.jyotish.sakha.ui.theme.displayCaps
-import kotlinx.coroutines.delay
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.jyotish.sakha.data.ai.provider.ProviderModel
-import com.jyotish.sakha.data.ai.provider.ProviderRegistry
 import com.jyotish.sakha.data.ai.provider.ProviderInfo
-import com.jyotish.sakha.data.ai.provider.AiProvider
+import com.jyotish.sakha.data.ai.provider.ProviderModel
 import com.jyotish.sakha.data.repository.ChatMessage
-import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.illustration.SakhaPose
+import com.jyotish.sakha.ui.components.common.JyotishIconAction
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.illustration.SakhaMascot
+import com.jyotish.sakha.ui.illustration.SakhaPose
+import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.components.ThemedMarkdownText
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
-import com.jyotish.sakha.ui.theme.caps
-import com.jyotish.sakha.ui.theme.emphasized
+import kotlinx.coroutines.delay
 
-@OptIn(ExperimentalMaterial3Api::class)
+private const val DEEP_TAIL = "Consider all minor and major details, factors, aspects, doshas, yogas and the chhaya graha related things as well. " +
+    "Deeply investigate and analyze. Tell what experiences the native is currently going through, and in upcoming times, 5 predictions. " +
+    "Do full and deep analysis. Tell 15+ facts about the native's life events to verify first. " +
+    "Also tell any 5 warnings or advice I should know but am not aware of, accurately if there are. Show your full power."
+
+private val STARTERS = listOf(
+    "Love and marriage" to "Tell me deeply about this native's love, relationship, and marital life very very deeply. $DEEP_TAIL",
+    "Career and money" to "Tell me deeply about this native's career, status and wealth. $DEEP_TAIL",
+    "Dasha and next 5 years" to "Tell me deeply about this native's running dashas across every system and what the next 5 years hold. $DEEP_TAIL",
+    "Full life reading" to "Give me a full, deep reading of this native's whole life: personality, family, health, career, love and spiritual path. $DEEP_TAIL"
+)
+
 @Composable
 fun AiChatScreen(
     messages: List<ChatMessage>,
@@ -73,25 +94,24 @@ fun AiChatScreen(
     onDismissError: () -> Unit,
     onCancelProcessing: () -> Unit = {},
     qwenCloudToken: String = "",
-    onQwenCloudTokenChange: (String) -> Unit = {}
+    onQwenCloudTokenChange: (String) -> Unit = {},
+    steps: List<TimelineStep> = emptyList(),
+    streamText: String = "",
+    startedAt: Long = 0L
 ) {
     val colors = AppTheme.current
     var inputText by remember { mutableStateOf(TextFieldValue("")) }
     var showModelSelector by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
+    val visible = messages.filter { it.role != "tool" }
+    val rows = visible.size + if (isProcessing) 1 else 0
 
-    LaunchedEffect(messages.size) {
-        if (messages.isNotEmpty()) {
-            listState.animateScrollToItem(index = maxOf(0, messages.size - 1))
-        }
+    LaunchedEffect(rows, steps.size) {
+        if (rows > 0) listState.animateScrollToItem(index = rows - 1)
     }
-
-    LaunchedEffect(isProcessing) {
-        if (!isProcessing && messages.isNotEmpty()) {
-            listState.animateScrollToItem(index = maxOf(0, messages.size - 1))
-        }
+    LaunchedEffect(streamText.length / 400) {
+        if (isProcessing && rows > 0) listState.animateScrollToItem(index = rows - 1)
     }
-
     LaunchedEffect(error) {
         if (error != null) {
             delay(8000L)
@@ -99,133 +119,117 @@ fun AiChatScreen(
         }
     }
 
+    fun send() {
+        val text = inputText.text.trim()
+        if (text.isNotEmpty() && !isProcessing) {
+            onSendMessage(text)
+            inputText = TextFieldValue("")
+        }
+    }
+
     Scaffold(
         containerColor = colors.ScreenBackground,
         topBar = {
             JyotishPageHeader(
-                title = conversationTitle.ifBlank { "Astrologer AI" },
-                subtitle = formatModelName(modelId),
+                title = conversationTitle.ifBlank { "Astrologer" },
                 onBack = onBack,
                 actions = {
-                    JyotishIconAction(
-                        icon = Icons.Outlined.Tune,
-                        onClick = { showModelSelector = true },
-                        contentDescription = "Model"
-                    )
-                    JyotishIconAction(
-                        icon = Icons.Outlined.Add,
-                        onClick = onNewConversation,
-                        contentDescription = "New chat"
-                    )
+                    JyotishIconAction(icon = Icons.Outlined.Add, onClick = onNewConversation, contentDescription = "New chat")
                 }
             )
         },
         bottomBar = {
-            Column(modifier = Modifier.background(colors.ScreenBackground).imePadding()) {
-                Row(
+            Column(modifier = Modifier.background(colors.ScreenBackground).imePadding().padding(horizontal = JyotishTokens.ScreenPadding, vertical = 8.dp)) {
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = JyotishTokens.ScreenPadding, vertical = 8.dp),
-                    verticalAlignment = Alignment.Bottom
+                        .clip(RoundedCornerShape(26.dp))
+                        .background(colors.CardBackground)
+                        .border(JyotishTokens.HairlineWidth, colors.BorderColor, RoundedCornerShape(26.dp))
+                        .padding(start = 6.dp, end = 8.dp, top = 4.dp, bottom = 8.dp)
                 ) {
                     OutlinedTextField(
                         value = inputText,
                         onValueChange = { inputText = it },
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 44.dp, max = 120.dp),
-                        placeholder = {
-                            Text(
-                                if (isProcessing) "Processing..." else "Ask the astrologer...",
-                                style = JyotishTypeScale.BodyLarge,
-                                color = colors.TextMuted
-                            )
-                        },
-                        shape = RoundedCornerShape(JyotishTokens.PillCornerRadius),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp, max = 140.dp),
+                        placeholder = { Text("Ask about this chart", style = JyotishTypeScale.Body, color = colors.TextMuted) },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = colors.AccentGold,
-                            unfocusedBorderColor = colors.BorderColor,
+                            focusedBorderColor = colors.CardBackground,
+                            unfocusedBorderColor = colors.CardBackground,
                             focusedContainerColor = colors.CardBackground,
                             unfocusedContainerColor = colors.CardBackground,
-                            cursorColor = colors.AccentGold,
+                            cursorColor = colors.TextPrimary,
                             focusedTextColor = colors.TextPrimary,
                             unfocusedTextColor = colors.TextPrimary
                         ),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                        keyboardActions = KeyboardActions(
-                            onSend = {
-                                val text = inputText.text.trim()
-                                if (text.isNotEmpty() && !isProcessing) {
-                                    onSendMessage(text)
-                                    inputText = TextFieldValue("")
-                                }
-                            }
-                        ),
-                        maxLines = 4,
-                        enabled = !isProcessing
+                        keyboardActions = KeyboardActions(onSend = { send() }),
+                        maxLines = 6
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    FilledIconButton(
-                        onClick = {
-                            val text = inputText.text.trim()
-                            if (text.isNotEmpty() && !isProcessing) {
-                                onSendMessage(text)
-                                inputText = TextFieldValue("")
-                            }
-                        },
-                        enabled = inputText.text.isNotBlank() && !isProcessing,
-                        modifier = Modifier.size(44.dp),
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = colors.AccentGold,
-                            contentColor = colors.ButtonText,
-                            disabledContainerColor = colors.BorderColor,
-                            disabledContentColor = colors.TextMuted
-                        )
-                    ) {
-                        Icon(Icons.Filled.Send, contentDescription = "Send", modifier = Modifier.size(16.dp))
+                    Row(modifier = Modifier.fillMaxWidth().padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            modifier = Modifier
+                                .weight(1f, fill = false)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(colors.ChipBackground)
+                                .clickable { showModelSelector = true }
+                                .padding(start = 12.dp, end = 6.dp, top = 7.dp, bottom = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                currentLabel(availableProviders, providerId, modelId),
+                                style = JyotishTypeScale.Meta,
+                                color = colors.TextPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+                            Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(16.dp), tint = colors.TextMuted)
+                        }
+                        Spacer(Modifier.weight(1f))
+                        val canSend = inputText.text.isNotBlank() && !isProcessing
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(if (isProcessing || canSend) RoundedCornerShape(20.dp) else CircleShape)
+                                .background(if (isProcessing || canSend) colors.TextPrimary else colors.ChipBackground)
+                                .clickable(enabled = isProcessing || canSend) { if (isProcessing) onCancelProcessing() else send() },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                if (isProcessing) Icons.Filled.Stop else Icons.Filled.ArrowUpward,
+                                contentDescription = if (isProcessing) "Stop" else "Send",
+                                modifier = Modifier.size(18.dp),
+                                tint = if (isProcessing || canSend) colors.ScreenBackground else colors.TextMuted
+                            )
+                        }
                     }
                 }
             }
         }
     ) { paddingValues ->
         Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
-            if (messages.isEmpty() && !isProcessing) {
-                ChatEmptyState(onSuggestionClick = { suggestion ->
-                    inputText = TextFieldValue(suggestion)
-                })
+            if (visible.isEmpty() && !isProcessing) {
+                ChatEmptyState(onPick = { inputText = TextFieldValue(it) })
             } else {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = JyotishTokens.ScreenPadding),
-                    verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceMD)
+                    modifier = Modifier.fillMaxSize().padding(horizontal = JyotishTokens.ScreenPadding),
+                    verticalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
-                    items(messages, key = { "${it.id}_${it.role}_${it.createdAt}" }) { message ->
-                        MessageBubble(message = message)
+                    items(visible, key = { "${it.id}_${it.role}_${it.createdAt}" }) { message ->
+                        if (message.role == "user") UserBubble(message.content) else FinishedTurn(message)
                     }
-
                     if (isProcessing) {
-                        item {
-                            ProcessingCard(
-                                step = processingStep,
-                                toolName = processingToolName,
-                                statusText = processingStatus,
-                                onCancel = onCancelProcessing
-                            )
-                        }
+                        item(key = "live") { LiveTurn(steps, streamText, startedAt, onCancelProcessing) }
                     }
-
-                    item { Spacer(modifier = Modifier.height(8.dp)) }
+                    item { Spacer(Modifier.height(8.dp)) }
                 }
             }
 
             error?.let { errorMsg ->
                 Snackbar(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(16.dp)
-                        .clickable { onDismissError() },
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp).clickable { onDismissError() },
                     containerColor = colors.ErrorColor,
                     contentColor = colors.ButtonText
                 ) {
@@ -240,14 +244,9 @@ fun AiChatScreen(
             providers = availableProviders,
             currentProviderId = providerId,
             currentModelId = modelId,
-            models = availableModels,
-            onSelectProvider = {
-                onSelectProvider(it)
-                showModelSelector = false
-            },
-            onSelectModel = {
-                onSelectModel(it)
-                showModelSelector = false
+            onSelect = { p, m ->
+                if (p != providerId) onSelectProvider(p)
+                onSelectModel(m)
             },
             onDismiss = { showModelSelector = false },
             qwenCloudToken = qwenCloudToken,
@@ -257,485 +256,33 @@ fun AiChatScreen(
 }
 
 @Composable
-private fun ProcessingCard(
-    step: Int,
-    toolName: String?,
-    statusText: String,
-    onCancel: () -> Unit
-) {
+private fun ChatEmptyState(onPick: (String) -> Unit) {
     val colors = AppTheme.current
-    val infiniteTransition = rememberInfiniteTransition()
-    val pulseAlpha by infiniteTransition.animateFloat(
-        initialValue = 0.4f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(800),
-            repeatMode = RepeatMode.Reverse
-        )
-    )
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = colors.CardBackground
-        ),
-        shape = RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomStart = 16.dp, bottomEnd = 16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp,
-                        color = colors.AccentGold
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text(
-                        statusText.ifBlank { "Thinking..." },
-                        style = JyotishTypeScale.DataValue,
-                        color = colors.TextPrimary.copy(alpha = pulseAlpha)
-                    )
-                }
-
-                if (toolName != null) {
-                    Row(
-                        modifier = Modifier.padding(top = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            Icons.Filled.Build,
-                            contentDescription = null,
-                            modifier = Modifier.size(12.dp),
-                            tint = colors.AccentTeal
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            toolName,
-                            style = JyotishTypeScale.Meta,
-                            color = colors.AccentTeal
-                        )
-                    }
-                }
-
-                if (step > 0) {
-                    LinearProgressIndicator(
-                        progress = { (step.toFloat() / 5f).coerceIn(0f, 1f) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp),
-                        color = colors.AccentGold,
-                        trackColor = colors.BorderColor,
-                        strokeCap = StrokeCap.Round
-                    )
-                }
-            }
-
-            TextButton(onClick = onCancel) {
-                Text(
-                    "Cancel",
-                    style = JyotishTypeScale.BodyCompact,
-                    color = colors.TextMuted
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ChatEmptyState(onSuggestionClick: (String) -> Unit) {
-    val colors = AppTheme.current
-    val suggestions = listOf(
-        "Analyze my birth chart",
-        "What are my current transits?",
-        "Tell me about my yogas",
-        "When is my next dasha period?"
-    )
-
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = JyotishTokens.ScreenPadding, vertical = 40.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = JyotishTokens.ScreenPadding, vertical = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        SakhaMascot(pose = SakhaPose.Consulting, sizeDp = 132.dp)
-        Spacer(modifier = Modifier.height(18.dp))
-        Text(
-            "How can I help you?",
-            style = JyotishTypeScale.DisplayTitle,
-            color = colors.TextPrimary
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            "Ask me anything about your Vedic birth chart, transits, dashas, yogas, or compatibility.",
-            style = JyotishTypeScale.Body,
-            color = colors.TextMuted,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-        )
-        Spacer(modifier = Modifier.height(JyotishTokens.SpaceLG))
-        suggestions.forEach { suggestion ->
-            // Left-aligned and free to wrap: these read as things you might
-            // say, not as centred button captions.
-            Surface(
-                onClick = { onSuggestionClick(suggestion) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp),
-                shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
-                color = colors.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(
-                    JyotishTokens.HairlineWidth,
-                    colors.BorderColor
+        SakhaMascot(pose = SakhaPose.Consulting, sizeDp = 104.dp)
+        Spacer(Modifier.height(14.dp))
+        Text("Ask your astrologer", style = JyotishTypeScale.DisplayTitle, color = colors.TextPrimary)
+        Spacer(Modifier.height(18.dp))
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            STARTERS.forEachIndexed { i, (label, prompt) ->
+                val shape = RoundedCornerShape(
+                    topStart = if (i == 0) 22.dp else 8.dp, topEnd = if (i == 0) 22.dp else 8.dp,
+                    bottomStart = if (i == STARTERS.lastIndex) 22.dp else 8.dp, bottomEnd = if (i == STARTERS.lastIndex) 22.dp else 8.dp
                 )
-            ) {
-                Text(
-                    suggestion,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                    style = JyotishTypeScale.Body,
-                    color = colors.TextPrimary
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun MessageBubble(
-    message: ChatMessage
-) {
-    val colors = AppTheme.current
-    val isUser = message.role == "user"
-    val isTool = message.role == "tool"
-    var showThinking by remember { mutableStateOf(false) }
-
-    if (isTool) {
-        ToolResultBubble(message = message)
-        return
-    }
-
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = if (isUser) Alignment.End else Alignment.Start
-    ) {
-        Card(
-            // A bubble that runs the full width of the screen stops reading as
-            // a bubble; the side it sits on is the only cue to who said it.
-            modifier = Modifier.fillMaxWidth(if (isUser) 0.88f else 0.94f),
-            colors = CardDefaults.cardColors(
-                containerColor = if (isUser) colors.AccentGold.copy(alpha = 0.15f) else colors.CardBackground
-            ),
-            // The one asymmetric shape in the app: the square corner points
-            // back at whoever is speaking.
-            shape = RoundedCornerShape(
-                topStart = if (isUser) JyotishTokens.CardCornerRadius else JyotishTokens.SpaceXXS,
-                topEnd = if (isUser) JyotishTokens.SpaceXXS else JyotishTokens.CardCornerRadius,
-                bottomStart = JyotishTokens.CardCornerRadius,
-                bottomEnd = JyotishTokens.CardCornerRadius
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
-            Column(modifier = Modifier.padding(12.dp)) {
-                if (!isUser && message.thinking != null) {
-                    Row(
-                        modifier = Modifier
-                            .clickable { showThinking = !showThinking }
-                            .padding(bottom = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            Icons.Outlined.Psychology,
-                            contentDescription = "Thinking",
-                            modifier = Modifier.size(12.dp),
-                            tint = colors.AccentTeal
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            if (showThinking) "Hide reasoning" else "Reasoning",
-                            style = JyotishTypeScale.Meta,
-                            color = colors.AccentTeal
-                        )
-                    }
-                }
-
-                AnimatedVisibility(visible = showThinking) {
-                    message.thinking?.let { thinkingText ->
-                        Text(
-                            thinkingText,
-                            style = JyotishTypeScale.BodyCompact,
-                            color = colors.TextMuted,
-                            modifier = Modifier.padding(bottom = 8.dp)
-                        )
-                    }
-                }
-
-                if (message.toolCalls.isNotEmpty()) {
-                    message.toolCalls.forEach { tc ->
-                        Row(
-                            modifier = Modifier.padding(bottom = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                Icons.Filled.Build,
-                                contentDescription = null,
-                                modifier = Modifier.size(12.dp),
-                                tint = colors.AccentTeal
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                tc.name,
-                                style = JyotishTypeScale.Meta,
-                                color = colors.AccentTeal
-                            )
-                        }
-                    }
-                }
-
-                if (message.content.isNotBlank()) {
-                    if (isUser) {
-                        Text(
-                            message.content,
-                            style = JyotishTypeScale.Body,
-                            color = colors.TextPrimary
-                        )
-                    } else {
-                        ThemedMarkdownText(
-                            markdown = message.content,
-                            textColor = colors.TextPrimary,
-                            linkColor = colors.AccentGold,
-                            textSize = 14f
-                        )
-                    }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth().clip(shape)
+                        .background(colors.CardBackground)
+                        .border(JyotishTokens.HairlineWidth, colors.BorderColor, shape)
+                        .clickable { onPick(prompt) }
+                        .padding(horizontal = 16.dp, vertical = 15.dp)
+                ) {
+                    Text(label, style = JyotishTypeScale.RowTitle, color = colors.TextPrimary)
                 }
             }
         }
     }
-}
-
-@Composable
-private fun ToolResultBubble(message: ChatMessage) {
-    val colors = AppTheme.current
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            Icons.Filled.CheckCircle,
-            contentDescription = null,
-            modifier = Modifier.size(12.dp),
-            tint = colors.SuccessColor
-        )
-        Spacer(modifier = Modifier.width(6.dp))
-        Text(
-            "Used: ${message.toolName ?: message.toolCallId ?: "tool"}",
-            style = JyotishTypeScale.Meta,
-            color = colors.SuccessColor
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ModelSelectorSheet(
-    providers: List<ProviderInfo>,
-    currentProviderId: String,
-    currentModelId: String,
-    models: List<ProviderModel>,
-    onSelectProvider: (String) -> Unit,
-    onSelectModel: (String) -> Unit,
-    onDismiss: () -> Unit,
-    qwenCloudToken: String = "",
-    onQwenCloudTokenChange: (String) -> Unit = {}
-) {
-    val colors = AppTheme.current
-    // skipPartiallyExpanded: the sheet lists every provider and every model, so
-    // it should open at full height rather than half-covered.
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    // The list itself scrolls. It used to be a plain Column inside the sheet,
-    // which does not scroll, so any model past the fold was unreachable.
-    val maxListHeight = (LocalConfiguration.current.screenHeightDp * 0.72f).dp
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = colors.CardBackground
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = JyotishTokens.ScreenPadding)
-        ) {
-            Text(
-                "Select model",
-                style = JyotishTypeScale.SectionTitle,
-                color = colors.TextPrimary
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                "${providers.size} providers \u00b7 ${models.size} models",
-                style = JyotishTypeScale.BodyCompact,
-                color = colors.TextSecondary
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = maxListHeight),
-                contentPadding = PaddingValues(bottom = 32.dp)
-            ) {
-                item(key = "provider_header") {
-                    SelectorSectionLabel("Provider")
-                }
-
-                items(providers, key = { "p_" + it.id }) { provider ->
-                    SelectorRow(
-                        selected = provider.id == currentProviderId,
-                        title = provider.name,
-                        subtitle = if (provider.isFree) "Free" else null,
-                        subtitleColor = colors.SuccessColor,
-                        onClick = { onSelectProvider(provider.id) }
-                    )
-                }
-
-                item(key = "model_header") {
-                    Spacer(modifier = Modifier.height(20.dp))
-                    SelectorSectionLabel("Model")
-                }
-
-                if (models.isEmpty()) {
-                    item(key = "no_models") {
-                        Text(
-                            "This provider exposes no models.",
-                            style = JyotishTypeScale.Body,
-                            color = colors.TextSecondary,
-                            modifier = Modifier.padding(vertical = 12.dp, horizontal = 4.dp)
-                        )
-                    }
-                } else {
-                    items(models, key = { "m_" + it.id }) { model ->
-                        SelectorRow(
-                            selected = model.id == currentModelId,
-                            title = model.label,
-                            onClick = { onSelectModel(model.id) }
-                        )
-                    }
-                }
-
-                if (currentProviderId == AiProvider.QWENCLOUD) {
-                    item(key = "qwen_token") {
-                        Spacer(modifier = Modifier.height(20.dp))
-                        SelectorSectionLabel("QwenCloud risk token")
-                        Spacer(modifier = Modifier.height(8.dp))
-                        var tokenDraft by remember(qwenCloudToken) { mutableStateOf(qwenCloudToken) }
-                        OutlinedTextField(
-                            value = tokenDraft,
-                            onValueChange = { tokenDraft = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            placeholder = {
-                                Text(
-                                    "Paste bx-umidtoken\u2026",
-                                    style = JyotishTypeScale.BodyLarge,
-                                    color = colors.TextSecondary
-                                )
-                            },
-                            singleLine = true,
-                            shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = colors.AccentGold,
-                                unfocusedBorderColor = colors.BorderColor,
-                                cursorColor = colors.AccentGold,
-                                focusedTextColor = colors.TextPrimary,
-                                unfocusedTextColor = colors.TextPrimary
-                            ),
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                            keyboardActions = KeyboardActions(onDone = { onQwenCloudTokenChange(tokenDraft) })
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            "Saved on this device. Refresh it from a desktop browser when chats fail.",
-                            style = JyotishTypeScale.BodyCompact,
-                            color = colors.TextSecondary
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SelectorSectionLabel(text: String) {
-    Text(
-        text = displayCaps(text),
-        style = JyotishTypeScale.Eyebrow.caps(),
-        color = AppTheme.current.TextSecondary,
-        modifier = Modifier.padding(bottom = 8.dp, start = 4.dp),
-        maxLines = 1,
-        softWrap = false
-    )
-}
-
-/** One selectable row. The whole row is the target, not just the radio button. */
-@Composable
-private fun SelectorRow(
-    selected: Boolean,
-    title: String,
-    onClick: () -> Unit,
-    subtitle: String? = null,
-    subtitleColor: Color = AppTheme.current.TextSecondary
-) {
-    val colors = AppTheme.current
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp),
-        color = if (selected) colors.ChipBackground else Color.Transparent,
-        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
-        onClick = onClick
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 52.dp)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            RadioButton(
-                selected = selected,
-                onClick = onClick,
-                colors = RadioButtonDefaults.colors(selectedColor = colors.AccentGold)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Column(modifier = Modifier.weight(1f, fill = false)) {
-                Text(
-                    title,
-                    style = if (selected) JyotishTypeScale.DataValue.emphasized() else JyotishTypeScale.DataValue,
-                    color = colors.TextPrimary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (subtitle != null) {
-                    Text(
-                        subtitle,
-                        style = JyotishTypeScale.BodyCompact,
-                        color = subtitleColor,
-                        maxLines = 1
-                    )
-                }
-            }
-        }
-    }
-}
-
-private fun formatModelName(modelId: String): String {
-    return ProviderRegistry.getAllModels().find { it.id == modelId }?.label ?: modelId
 }

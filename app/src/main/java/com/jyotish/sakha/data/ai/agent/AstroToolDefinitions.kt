@@ -116,6 +116,13 @@ object AstroToolDefinitions {
             )
         ),
         ToolDefinition(
+            name = "get_vedic_factors",
+            description = "Get the factor sheet for a chart: every house with its sign, lord, where the lord sits and its dignity, occupants and aspects received; planet dignity, navamsa sign and vargottama; combustion; Jaimini karakas; upapada lagna; manglik, kalasarpa and gandanta checks; and the marriage block (7th house, 7th lord, Venus, Jupiter, darakaraka, navamsa 7th). Use it for love, marriage, career, wealth and any house question.",
+            parameters = mapOf(
+                "profileId" to ToolParameter("number", "Profile ID. Uses current profile if not provided.", required = false)
+            )
+        ),
+        ToolDefinition(
             name = "get_predictive_insights",
             description = "Get predictive insights based on current dasha periods, transits, and planetary combinations covering career, health, relationships, and general life trends.",
             parameters = mapOf(

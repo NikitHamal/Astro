@@ -31,7 +31,14 @@ data class ToolDefinition(
 data class ProviderModel(
     val id: String,
     val label: String,
-    val providerId: String
+    val providerId: String,
+    val thinking: Boolean = false,
+    val nativeTools: Boolean = false,
+    val context: String = "",
+    /** Reasoning levels that map to an id suffix, lowest first. Empty when the model has one setting. */
+    val efforts: List<String> = emptyList(),
+    /** Id without the effort suffix; equals [id] when [efforts] is empty. */
+    val baseId: String = id
 )
 
 data class StreamEvent(
