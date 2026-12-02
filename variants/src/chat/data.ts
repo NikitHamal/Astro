@@ -60,6 +60,47 @@ export const PROVIDERS: Provider[] = [
     ],
   },
   {
+    id: "aibridge",
+    name: "AI Bridge",
+    sub: "GPT-6 Luna and Claude Haiku 5.5",
+    models: [
+      { id: "luna", name: "GPT-6 Luna", tools: "native", think: true, ctx: "1M" },
+      { id: "ds41b", name: "DeepSeek V4.1 Flash", tools: "native", think: true, ctx: "1M" },
+      { id: "ch55", name: "Claude Haiku 5.5", tools: "native", ctx: "200K" },
+    ],
+  },
+  {
+    id: "nim",
+    name: "NVIDIA NIM",
+    sub: "Nemotron, Mistral Large 4, Kimi",
+    models: [
+      { id: "nem3u", name: "Nemotron 3 Ultra 550B", tools: "native", think: true, ctx: "1M" },
+      { id: "ml4", name: "Mistral Large 4 1T", tools: "native", ctx: "262K" },
+      { id: "k31", name: "Kimi K3.1 Pro", tools: "native", think: true, ctx: "1M" },
+      { id: "s5", name: "Step 5 Preview", tools: "native", think: true, ctx: "262K" },
+      { id: "mm31", name: "MiniMax M3.1 Flash", tools: "native", think: true, ctx: "1M" },
+    ],
+  },
+  {
+    id: "blockrun",
+    name: "BlockRun",
+    sub: "Nemotron 3 Ultra",
+    models: [
+      { id: "br-u", name: "Nemotron 3 Ultra 550B", tools: "native", think: true, ctx: "1M" },
+      { id: "br-s", name: "Nemotron 3 Super 120B", tools: "native", think: true, ctx: "1M" },
+    ],
+  },
+  {
+    id: "zen",
+    name: "OpenCode Zen",
+    sub: "Big Pickle, DeepSeek, MiMo",
+    models: [
+      { id: "bp", name: "Big Pickle", tools: "native", think: true, ctx: "200K" },
+      { id: "zds", name: "DeepSeek V4.1 Flash", tools: "native", think: true, ctx: "1M" },
+      { id: "mimo", name: "MiMo V2.6 Flash", tools: "native", ctx: "262K" },
+    ],
+  },
+  {
     id: "qwen",
     name: "Qwen",
     sub: "chat.qwen.ai",
