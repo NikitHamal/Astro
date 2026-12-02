@@ -1,74 +1,79 @@
 import { RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { PixelPlanet, type PlanetName } from "../components/PixelPlanet";
-import { polar } from "../lib/geo";
+import { rs } from "../lib/rs";
 import { Card, LabShell } from "./Kit";
 
-const MANTRAS: { planet: PlanetName; text: string }[] = [
-  { planet: "Sun", text: "Om Hraam Hreem Hraum Sah Suryaya Namah" },
-  { planet: "Moon", text: "Om Shraam Shreem Shraum Sah Chandraya Namah" },
-  { planet: "Mars", text: "Om Kraam Kreem Kraum Sah Bhaumaya Namah" },
-  { planet: "Mercury", text: "Om Braam Breem Braum Sah Budhaya Namah" },
-  { planet: "Jupiter", text: "Om Graam Greem Graum Sah Gurave Namah" },
-  { planet: "Venus", text: "Om Draam Dreem Draum Sah Shukraya Namah" },
-  { planet: "Saturn", text: "Om Praam Preem Praum Sah Shanaye Namah" },
+const MANTRAS: { name: string; planet: PlanetName; text: string }[] = [
+  { name: "Surya", planet: "Sun", text: "Om Suryaya Namah" },
+  { name: "Chandra", planet: "Moon", text: "Om Chandraya Namah" },
+  { name: "Mangala", planet: "Mars", text: "Om Angarakaya Namah" },
+  { name: "Budha", planet: "Mercury", text: "Om Budhaya Namah" },
+  { name: "Guru", planet: "Jupiter", text: "Om Gurave Namah" },
+  { name: "Shukra", planet: "Venus", text: "Om Shukraya Namah" },
+  { name: "Shani", planet: "Saturn", text: "Om Sham Shanaishcharaya Namah" },
 ];
+const BEADS = 108;
+const R = 112;
 
-const S = 300;
-const C = S / 2;
-
-/** A mala of 108 beads. Each tap fills one; the ring clears and a round is counted at the last. */
 export function Japa() {
-  const [m, setM] = useState(6);
+  const [m, setM] = useState(4);
   const [n, setN] = useState(0);
-  const [rounds, setRounds] = useState(0);
+  const mantra = MANTRAS[m];
+  const bead = n % BEADS;
+  const rounds = Math.floor(n / BEADS);
 
   const tap = () => {
-    navigator.vibrate?.(12);
-    if (n + 1 >= 108) {
-      setN(0);
-      setRounds((r) => r + 1);
-    } else setN(n + 1);
+    setN((x) => x + 1);
+    navigator.vibrate?.(bead === BEADS - 1 ? [30, 40, 60] : 8);
   };
 
   return (
     <LabShell
       title="Japa"
       trail={
-        <button type="button" onClick={() => { setN(0); setRounds(0); }} className="press flex dsz-36 items-center justify-center r-pill bg-chip" aria-label="Reset">
+        <button type="button" onClick={() => setN(0)} aria-label="Reset" className="press flex dsz-36 items-center justify-center r-pill bg-chip">
           <RotateCcw size={16} />
         </button>
       }
     >
-      <div className="noscroll -mx-4 flex dgap-6 overflow-x-auto dpx-13">
-        {MANTRAS.map((x, i) => (
-          <button
-            key={x.planet}
-            type="button"
-            onClick={() => { setM(i); setN(0); }}
-            className={`press flex shrink-0 items-center dgap-7 r-pill dpy-6 dpl-7 dpr-13 text-[11px] font-medium transition-colors ${i === m ? "bg-ink text-paper" : "bg-chip"}`}
-          >
-            <PixelPlanet planet={x.planet} size={20} />
-            {x.planet}
-          </button>
-        ))}
+      <div className="noscroll flex gap-[3px] overflow-x-auto">
+        {MANTRAS.map((x, i) => {
+          const on = i === m;
+          return (
+            <button key={x.name} type="button" onClick={() => { setM(i); setN(0); }} className={`press flex shrink-0 items-center dgap-6 dpx-10 dh-34 text-[11.5px] font-medium transition-[background-color,border-radius] duration-200 ${on ? "bg-ink text-paper" : "bg-chip"}`} style={{ borderRadius: rs(on ? 14 : 8) }}>
+              <PixelPlanet planet={x.planet} size={16} />
+              {x.name}
+            </button>
+          );
+        })}
       </div>
-      <Card className="flex flex-col items-center dpy-13">
-        <div className="relative w-full max-w-[320px]">
-          <svg viewBox={`0 0 ${S} ${S}`} className="block w-full">
-            {Array.from({ length: 108 }, (_, i) => {
-              const [x, y] = polar(C, C, 128, (i / 108) * 360);
-              const done = i < n;
-              const head = i === n;
-              return <circle key={i} cx={x} cy={y} r={head ? 5.2 : 3.6} fill={done ? "var(--ink)" : head ? "var(--ink)" : "var(--chip)"} style={{ transition: "all 150ms" }} />;
-            })}
+
+      <Card className="flex flex-col items-center dgap-10 dpy-14">
+        <button type="button" onClick={tap} aria-label="Count a bead" className="relative size-[272px] max-w-full select-none" style={{ touchAction: "manipulation" }}>
+          <svg viewBox="-136 -136 272 272" className="absolute inset-0 size-full" aria-hidden>
+            <g style={{ transform: `rotate(${-bead * (360 / BEADS)}deg)`, transition: "transform 380ms cubic-bezier(0.2,0,0,1)" }}>
+              {Array.from({ length: BEADS }, (_, i) => {
+                const a = (i / BEADS) * Math.PI * 2 - Math.PI / 2;
+                const done = i < bead;
+                const now = i === bead;
+                return (
+                  <circle key={i} cx={Math.cos(a) * R} cy={Math.sin(a) * R} r={now ? 6.5 : i % 27 === 0 ? 4.6 : 3.2} fill={now ? "var(--ink)" : done ? "var(--ink)" : "var(--line)"} fillOpacity={done ? 0.55 : 1} style={{ transition: "r 200ms, fill 200ms" }} />
+                );
+              })}
+            </g>
+            <path d="M-6 -134 L6 -134 L0 -123 Z" fill="var(--ink)" />
           </svg>
-          <button type="button" onClick={tap} className="absolute inset-[16%] flex flex-col items-center justify-center r-pill bg-ink text-paper transition-transform active:scale-[0.96]" aria-label="Count">
-            <span className="text-[50.5px] font-semibold leading-none tracking-[-2px] tnum">{n}</span>
-            <span className="dmt-4 text-[11.5px] text-paper/65 tnum">Round {rounds + 1}</span>
-          </button>
+          <span className="absolute inset-0 flex flex-col items-center justify-center">
+            <span key={n} className="rise font-grotesk text-[56px] font-semibold leading-[56px] tracking-[-2px] tnum">{bead}</span>
+            <span className="dmt-3 text-[11px] text-muted tnum">of {BEADS}</span>
+            <span className="dmt-8"><PixelPlanet planet={mantra.planet} size={28} /></span>
+          </span>
+        </button>
+        <div className="text-center">
+          <div className="text-[14px] font-semibold">{mantra.text}</div>
+          <div className="text-[11px] text-muted tnum">{rounds} {rounds === 1 ? "round" : "rounds"}, {n} total</div>
         </div>
-        <div className="dmt-7 dpx-13 text-center text-[12.5px] font-medium leading-5">{MANTRAS[m].text}</div>
       </Card>
     </LabShell>
   );

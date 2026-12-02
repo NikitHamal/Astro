@@ -1,8 +1,9 @@
 import { Hand, Shuffle } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PixelPlanet } from "../components/PixelPlanet";
 import { rs } from "../lib/rs";
 import { DECK } from "./deck";
+import { QUOTES } from "./quotes";
 import { Card, LabShell } from "./Kit";
 
 /* ---------- geometry ---------- */
@@ -326,17 +327,18 @@ export function Oracle() {
   };
 
   /* ---------- typewriter ---------- */
+  const qIdx = useMemo(() => Math.floor(Math.random() * QUOTES.length), [drawn?.id]);
   useEffect(() => {
     if (phase !== "shown" || !drawn) return;
-    const msg = DECK[drawn.pick][3];
+    const msg = QUOTES[qIdx].text;
     let i = 0;
     const t = window.setInterval(() => {
       i += 1;
       setTyped(msg.slice(0, i));
       if (i >= msg.length) window.clearInterval(t);
-    }, 22);
+    }, 14);
     return () => window.clearInterval(t);
-  }, [phase, drawn]);
+  }, [phase, drawn, qIdx]);
 
   const working = phase === "shuffling" || phase === "drawing" || phase === "returning";
   const c = drawn ? DECK[drawn.pick] : null;
@@ -401,8 +403,9 @@ export function Oracle() {
         </div>
 
         <div className="flex flex-col items-center dgap-8 dpx-16 dpb-14">
-          <div className="flex min-h-[44px] max-w-[290px] items-start justify-center text-center text-[14px] font-medium leading-[21px]">
-            {phase === "shown" || typed ? typed : ""}
+          <div className="flex min-h-[96px] max-w-[310px] flex-col items-center justify-start dgap-6 text-center">
+            <div className="text-[13.5px] font-medium leading-[20px]">{phase === "shown" || typed ? typed : ""}</div>
+            {drawn && typed.length >= QUOTES[qIdx].text.length && <div className="rise font-grotesk text-[10px] font-medium caps text-muted">{QUOTES[qIdx].by}</div>}
           </div>
           <div className="flex w-full dgap-3">
             <button
