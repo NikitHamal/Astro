@@ -125,27 +125,38 @@ HOUSE`); sentence-form inputs; ink/paper inversion on the primary action.
 
 ## 7. AI providers (anonymous, no backend)
 
-`data/ai/provider/`: `AiProvider` interface, `BaseProxyProvider`
-(stateless SSE helpers in `ProxyHttp`), `ProviderRegistry` (object),
-wired in `AppModule`, routed in `AstroAgent.getProvider`, picked in
-`ModelSelectorSheet` (fully registry-driven — registering is surfacing).
+`data/ai/provider/`: `AiProvider` interface, `ProxyHttp` (stateless SSE helpers),
+`GatewayCatalog` (keyless OpenAI-compatible gateways ported from Stormy's
+`MultiTargetOaiClient` / `Gemini4MeshClient`), `OaiGatewayProvider` (multi-target
+failover, native tool calls with a text-protocol fallback), `ProviderRegistry`
+(object), wired in `AppModule`, routed in `AstroAgent.getProvider`, picked in
+`ModelSelectorSheet` and `AiModelsScreen` (fully registry-driven).
 
-| Provider | Source | Auth | Models |
-|---|---|---|---|
-| Qwen | chat.qwen.ai, cookies/bx-ua/midtoken | none (browser spoof) | qwen3.8-max … qwen-flash (11) |
-| QwenCloud | qwencloud.com RPC+SSE | pasted `bx-umidtoken` (prefs, model sheet) | qwen3.8-max … (11) |
-| TryingOpen | tryingopen.com/api/open, Vercel SSE | none | 16 open models |
-| Unikey | getunikey.ai anon completions, fresh fingerprint/call | none | GPT/Gemini/Grok/DeepSeek/Claude (12) |
-| DeepAI | api.deepai.org, minted try-it key | none | 11 free |
+**Policy: flagship and latest only.** No Gemma, no Llama, nothing below Qwen 3.8,
+no older GPT/Claude/Gemini generations. TryingOpen and DeepAI were deleted for this.
 
-- Only Qwen supports tool calls; others are chat-only (agent loop tolerates it).
-- Every provider must fail as an `error` event with a human message —
-  never hang, never throw out of `chatStream`.
-- Reference implementations live in the sibling checkout `F:/Neb`
-  (`backend_python/api/*_proxy.py`, `neby_cli/neby_cli/providers.py`).
-  Port from there; keep the same endpoint shapes and model IDs.
-- Upstreams are reverse-engineered and rot: when one dies, check Neb first
-  (it is maintained against the same upstreams), then port the fix.
+| Provider | Models | Tools |
+|---|---|---|
+| Antigravity | Gemini 4 Hydrogen/Neon/Carbon/Argon (effort levels), Pro Orchestrator, Gemini 3.8 Flash, Claude Opus/Sonnet 5.5 | native |
+| Gemini 4 Direct | Gemini 4 Hydrogen/Neon/Carbon over the Google web gateways, Antigravity as last resort | text protocol |
+| HF Router | Qwen 3.8, DeepSeek V4 Pro, GLM 5.3, MiniMax M2.7 | native |
+| Together Frontier | Kimi K3, GLM 5.3/5.2 | native |
+| FreeLLM Hub | Mistral Large 3, DeepSeek V4.1 Flash, GLM 5.3, Kimi K2.7 Code | native |
+| AI Bridge | GPT-6 Luna, DeepSeek V4.1 Flash, Claude Haiku 5.5 | native |
+| NVIDIA NIM | Nemotron 3 Ultra 550B, Mistral Large 4 1T, Kimi K3.1 Pro, Step 5, MiniMax M3.1 | native |
+| BlockRun | Nemotron 3 Ultra/Super, Laguna XS 2.1 | native |
+| OpenCode Zen | Big Pickle, DeepSeek V4.1 Flash, MiMo V2.6 Flash | native |
+| Qwen / QwenCloud | Qwen 3.8 Max only | Qwen: text, QwenCloud: chat |
+| Unikey | Claude Opus 4.8, GPT 5.5, Grok 4.3, DeepSeek V4, MiniMax M3, Kimi K3 | chat only |
+
+- Not ported on purpose: providers that need an embedded API key (Agnes, LongCat, Zhipu,
+  Groq, NIM key pool) and the Anthropic Messages proxies; Claude 5.5 is reached through Antigravity.
+- `VedicPrompt` carries the persona, topic playbooks (love and marriage, career, wealth,
+  health, others) and a verification pass. `AstroAgent.buildDossier` attaches the chart as a
+  dossier so even chat-only and text-tool models answer from real data.
+- Every provider must fail as an `error` event with a human message, never hang or throw out of `chatStream`.
+- Upstreams are reverse-engineered and rot: when one dies, check Stormy's `MultiTargetOaiClient.kt`
+  (maintained against the same upstreams), then port the fix.
 
 ## 8. Location stack (mirrors AstroWeb `F:/AstroWeb/js/utils/geocoder.js`)
 
