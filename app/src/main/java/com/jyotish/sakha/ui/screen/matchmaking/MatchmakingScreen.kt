@@ -5,19 +5,15 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,45 +24,44 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import com.jyotish.sakha.data.repository.SavedChart
 import com.jyotish.sakha.core.common.Language
-import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyMatch
 import com.jyotish.sakha.core.common.StringKeyUIExtra
 import com.jyotish.sakha.core.common.StringResources
+import com.jyotish.sakha.core.model.*
+import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.data.localization.currentLanguage
 import com.jyotish.sakha.data.localization.stringResource
-import com.jyotish.sakha.core.model.*
+import com.jyotish.sakha.data.repository.SavedChart
 import com.jyotish.sakha.ephemeris.MatchmakingCalculator
 import com.jyotish.sakha.ephemeris.VedicAstrologyUtils
-import com.jyotish.sakha.ui.components.common.ScreenSpacing
-import com.jyotish.sakha.ui.components.common.KitCard
-import com.jyotish.sakha.ui.components.common.KitBadge
-import com.jyotish.sakha.ui.components.common.KitCardHeader
-import com.jyotish.sakha.ui.components.common.StatusLine
-import com.jyotish.sakha.ui.components.common.KitIconBadge
-import com.jyotish.sakha.ui.components.common.KitBullet
-import com.jyotish.sakha.ui.components.common.KitFieldLabel
-import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.KitMeter
-import com.jyotish.sakha.ui.components.common.KitInnerDivider
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
-import java.util.Locale
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.KitBadge
+import com.jyotish.sakha.ui.components.common.KitBody
+import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.KitCardHeader
+import com.jyotish.sakha.ui.components.common.KitFieldLabel
+import com.jyotish.sakha.ui.components.common.KitIconBadge
+import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
+import com.jyotish.sakha.ui.components.common.KitMeter
+import com.jyotish.sakha.ui.components.common.KitNote
+import com.jyotish.sakha.ui.components.common.ScreenSpacing
+import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.theme.AppTheme
+import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
 import com.jyotish.sakha.ui.viewmodel.ChartViewModel
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -109,7 +104,7 @@ fun MatchmakingScreen(
             val displayScore = if (it.relationshipReadinessScore > 0.0) it.relationshipReadinessScore else it.percentage
             (displayScore / 100.0).toFloat()
         } ?: 0f,
-        animationSpec = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
+        animationSpec = JyotishMotion.data(),
         label = "progress"
     )
 
@@ -374,10 +369,7 @@ private fun EnhancedProfileSelectionSection(
             Text(
                 stringResource(StringKeyMatch.MATCH_SELECT_PROFILES),
                 modifier = Modifier.weight(1f),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S20,
-                lineHeight = JyotishFontSizes.S26,
+                style = JyotishTypeScale.SectionTitle,
                 color = AppTheme.TextPrimary
             )
 
@@ -389,7 +381,7 @@ private fun EnhancedProfileSelectionSection(
                                 Icons.Filled.SwapHoriz,
                                 contentDescription = stringResource(StringKeyMatch.MATCH_SWAP_PROFILES),
                                 tint = AppTheme.AccentPrimary,
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }
@@ -398,7 +390,7 @@ private fun EnhancedProfileSelectionSection(
                             Icons.Filled.Close,
                             contentDescription = stringResource(StringKeyMatch.MATCH_CLEAR_SELECTION),
                             tint = AppTheme.TextMuted,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                     }
                 }
@@ -463,19 +455,12 @@ private fun EnhancedProfileCard(
 ) {
     val isSelected = chart != null
 
-    Surface(
-        modifier = modifier.clickable(
-            interactionSource = remember { MutableInteractionSource() },
-            indication = null,
-            onClick = onClick
-        ),
-        color = if (isSelected) color.copy(alpha = 0.07f) else AppTheme.CardBackground,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        shadowElevation = 0.dp,
-        border = androidx.compose.foundation.BorderStroke(
-            JyotishTokens.BorderWidth,
-            if (isSelected) color.copy(alpha = 0.45f) else AppTheme.BorderColor
-        )
+    KitCard(
+        onClick = onClick,
+        modifier = modifier,
+        background = if (isSelected) color.copy(alpha = 0.07f) else AppTheme.CardBackground,
+        border = if (isSelected) color.copy(alpha = 0.45f) else AppTheme.BorderColor,
+        padding = 0.dp
     ) {
         // The name was clamped to one line inside a half-width card, so almost
         // every real name was ellipsised. It wraps now; the two cards keep the
@@ -503,7 +488,7 @@ private fun EnhancedProfileCard(
                     icon,
                     contentDescription = null,
                     tint = if (isSelected) color else AppTheme.TextMuted,
-                    modifier = Modifier.size(26.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
 
@@ -511,10 +496,7 @@ private fun EnhancedProfileCard(
 
             Text(
                 chart?.birthData?.name ?: stringResource(StringKeyMatch.MATCH_TAP_TO_SELECT),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                fontSize = JyotishFontSizes.S15,
-                lineHeight = JyotishFontSizes.S20,
+                style = if (isSelected) JyotishTypeScale.DataValue.emphasized() else JyotishTypeScale.DataValue,
                 color = if (isSelected) AppTheme.TextPrimary else AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -522,9 +504,7 @@ private fun EnhancedProfileCard(
             chart?.let {
                 Text(
                     getNakshatraName(it),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S13,
-                    lineHeight = JyotishFontSizes.S18,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted,
                     textAlign = TextAlign.Center
                 )
@@ -556,7 +536,7 @@ private fun MatchSectionCard(
         KitCardHeader(
             title = title,
             meta = subtitle,
-            badge = { KitIconBadge(icon = icon, color = accent, size = 40.dp) }
+            badge = { KitIconBadge(icon = icon, color = accent, size = 34.dp) }
         )
         content()
     }
@@ -576,7 +556,7 @@ private fun MatchStatusCard(
         KitCardHeader(
             title = title,
             meta = subtitle,
-            badge = { KitIconBadge(icon = icon, color = statusColor, size = 40.dp) },
+            badge = { KitIconBadge(icon = icon, color = statusColor, size = 34.dp) },
             status = { StatusLine(label = statusLabel, color = statusColor) }
         )
         content()
@@ -607,10 +587,7 @@ private fun MatchPairRow(
             KitFieldLabel(brideLabel)
             Text(
                 brideValue,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = JyotishFontSizes.S15,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.LifeAreaLove
             )
         }
@@ -622,10 +599,7 @@ private fun MatchPairRow(
             KitFieldLabel(groomLabel)
             Text(
                 groomValue,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = JyotishFontSizes.S15,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.AccentTeal,
                 textAlign = TextAlign.End
             )
@@ -684,15 +658,12 @@ private fun EnhancedCompatibilityScoreCard(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = String.format(Locale.US, "%.1f", displayScore),
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = JyotishFontSizes.S40,
+                        style = JyotishTypeScale.PageTitle,
                         color = AppTheme.TextPrimary
                     )
                     Text(
                         text = stringResource(StringKeyMatch.MATCH_OUT_OF, 100),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = JyotishFontSizes.S13,
+                        style = JyotishTypeScale.Meta,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -710,14 +681,11 @@ private fun EnhancedCompatibilityScoreCard(
                     getRatingIcon(result.rating),
                     contentDescription = null,
                     tint = ratingColor,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(18.dp)
                 )
                 Text(
                     result.rating.getLocalizedName(language),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S24,
-                    lineHeight = JyotishFontSizes.S28,
+                    style = JyotishTypeScale.DisplayTitle,
                     color = ratingColor,
                     textAlign = TextAlign.Center
                 )
@@ -725,15 +693,13 @@ private fun EnhancedCompatibilityScoreCard(
 
             Text(
                 text = buildAnnotatedString {
-                    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = ratingColor)) {
+                    withStyle(JyotishTypeScale.RowTitle.toSpanStyle().copy(color = ratingColor)) {
                         append(String.format(Locale.US, "%.1f", displayScore))
                         append(StringResources.get(StringKeyUIExtra.PERCENT, language))
                     }
                     append(" ${stringResource(StringKeyMatch.MATCH_COMPATIBILITY)}")
                 },
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S15,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextSecondary,
                 textAlign = TextAlign.Center
             )
@@ -743,17 +709,14 @@ private fun EnhancedCompatibilityScoreCard(
                     String.format(Locale.US, "%.1f", result.totalPoints) +
                     StringResources.get(StringKeyUIExtra.SLASH, language) +
                     result.maxPoints.toInt(),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
 
             Text(
                 text = result.rating.getLocalizedDescription(language),
-                fontFamily = PoppinsFontFamily,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S22,
+                style = JyotishTypeScale.Body,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -893,18 +856,12 @@ private fun EnhancedGunaScoreBar(guna: GunaAnalysis) {
             Text(
                 guna.name,
                 modifier = Modifier.weight(1f),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S18,
-                lineHeight = JyotishFontSizes.S22,
+                style = JyotishTypeScale.SectionTitle,
                 color = AppTheme.TextPrimary
             )
             Text(
                 "${guna.obtainedPoints.toInt()}${stringResource(StringKeyUIExtra.SLASH)}${guna.maxPoints.toInt()}",
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = JyotishFontSizes.S16,
-                lineHeight = JyotishFontSizes.S22,
+                style = JyotishTypeScale.RowTitle,
                 color = accent,
                 maxLines = 1
             )
@@ -913,9 +870,7 @@ private fun EnhancedGunaScoreBar(guna: GunaAnalysis) {
         if (guna.description.isNotBlank()) {
             Text(
                 guna.description,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S18,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted
             )
         }
@@ -972,7 +927,7 @@ private fun SpecialConsiderationsCard(considerations: List<String>) {
         accent = AppTheme.InfoColor
     ) {
         considerations.forEach { consideration ->
-            KitBullet(text = consideration, markerColor = AppTheme.AccentPrimary)
+            KitLine(text = consideration)
         }
     }
 }
@@ -1033,17 +988,13 @@ private fun MatchStat(
     ) {
         Text(
             value,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S28,
+            style = JyotishTypeScale.PageTitle,
             color = color,
             maxLines = 1
         )
         Text(
             label,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S12,
-            lineHeight = JyotishFontSizes.S16,
+            style = JyotishTypeScale.Meta,
             color = AppTheme.TextMuted,
             textAlign = TextAlign.Center
         )
@@ -1073,10 +1024,7 @@ private fun AnimatedGunaCard(
             trailing = {
                 Text(
                     "${guna.obtainedPoints.toInt()}/${guna.maxPoints.toInt()}",
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = JyotishFontSizes.S20,
-                    lineHeight = JyotishFontSizes.S26,
+                    style = JyotishTypeScale.SectionTitle,
                     color = accent,
                     maxLines = 1
                 )
@@ -1134,15 +1082,12 @@ private fun DoshaSection(result: MatchmakingResult) {
                         getManglikStatusIcon(result.manglikCompatibilityLevel),
                         contentDescription = null,
                         tint = statusColor,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         result.manglikCompatibilityRecommendation,
                         modifier = Modifier.weight(1f),
-                        fontFamily = PoppinsFontFamily,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = JyotishFontSizes.S14,
-                        lineHeight = JyotishFontSizes.S22,
+                        style = JyotishTypeScale.DataValue,
                         color = statusColor
                     )
                 }
@@ -1176,7 +1121,7 @@ private fun EnhancedManglikPersonCard(
                 KitIconBadge(
                     icon = if (label == brideLabel) Icons.Filled.Female else Icons.Filled.Male,
                     color = accentColor,
-                    size = 40.dp
+                    size = 34.dp
                 )
             },
             status = {
@@ -1199,8 +1144,7 @@ private fun EnhancedManglikPersonCard(
             ManglikFactorBlock(
                 title = stringResource(StringKeyMatch.MATCH_CANCELLATION_FACTORS),
                 items = analysis.cancellations,
-                tone = AppTheme.SuccessColor,
-                icon = Icons.Filled.Check
+                tone = AppTheme.SuccessColor
             )
         }
     }
@@ -1409,23 +1353,18 @@ private fun StreeDeerghFactor(
             icon,
             contentDescription = null,
             tint = AppTheme.SuccessColor,
-            modifier = Modifier.size(28.dp)
+            modifier = Modifier.size(20.dp)
         )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
             label,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S12,
-            lineHeight = JyotishFontSizes.S16,
+            style = JyotishTypeScale.Meta,
             color = AppTheme.TextMuted,
             textAlign = TextAlign.Center
         )
         Text(
             value,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S14,
-            lineHeight = JyotishFontSizes.S18,
+            style = JyotishTypeScale.RowTitle,
             color = AppTheme.SuccessColor,
             textAlign = TextAlign.Center
         )
@@ -1506,10 +1445,7 @@ private fun EmptyMatchingState(
                     else -> StringKeyMatch.MATCH_PREPARING_ANALYSIS
                 }
             ),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S24,
-            lineHeight = JyotishFontSizes.S28,
+            style = JyotishTypeScale.DisplayTitle,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
@@ -1524,9 +1460,7 @@ private fun EmptyMatchingState(
                     else -> StringKeyMatch.MATCH_CALCULATING
                 }
             ),
-            fontFamily = PoppinsFontFamily,
-            fontSize = JyotishFontSizes.S14,
-            lineHeight = JyotishFontSizes.S22,
+            style = JyotishTypeScale.Body,
             color = AppTheme.TextMuted,
             textAlign = TextAlign.Center
         )
@@ -1566,7 +1500,7 @@ private fun EnhancedProfileSelectorBottomSheet(
                 Box(
                     modifier = Modifier
                         .size(width = 36.dp, height = 4.dp)
-                        .clip(RoundedCornerShape(2.dp))
+                        .clip(CircleShape)
                         .background(AppTheme.TextSubtle.copy(alpha = 0.35f))
                 )
                 Spacer(modifier = Modifier.height(16.dp))
@@ -1588,10 +1522,7 @@ private fun EnhancedProfileSelectorBottomSheet(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = title,
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = JyotishFontSizes.S22,
-                        lineHeight = JyotishFontSizes.S28,
+                        style = JyotishTypeScale.SectionTitle,
                         color = AppTheme.TextPrimary
                     )
                     Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
@@ -1600,9 +1531,7 @@ private fun EnhancedProfileSelectorBottomSheet(
                             StringKeyMatch.MATCH_CHARTS_AVAILABLE,
                             availableCharts.size
                         ),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = JyotishFontSizes.S13,
-                        lineHeight = JyotishFontSizes.S18,
+                        style = JyotishTypeScale.Meta,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -1624,9 +1553,7 @@ private fun EnhancedProfileSelectorBottomSheet(
                     )
                     Text(
                         text = stringResource(StringKeyMatch.MATCH_NO_CHARTS_AVAILABLE),
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = JyotishFontSizes.S14,
-                        lineHeight = JyotishFontSizes.S22,
+                        style = JyotishTypeScale.Body,
                         color = AppTheme.TextMuted,
                         textAlign = TextAlign.Center
                     )
@@ -1684,18 +1611,13 @@ private fun ProfilePickerRow(
                 // one-line clamp truncated them right where they matter.
                 Text(
                     text = chart.name,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S15,
-                    lineHeight = JyotishFontSizes.S20,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
                 Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
                 Text(
                     text = chart.location,
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = JyotishFontSizes.S12,
-                    lineHeight = JyotishFontSizes.S17,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextMuted,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -1707,7 +1629,7 @@ private fun ProfilePickerRow(
                     Icons.Filled.CheckCircle,
                     contentDescription = stringResource(StringKeyMatch.MATCH_SELECTED),
                     tint = accentColor,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(18.dp)
                 )
             }
         }

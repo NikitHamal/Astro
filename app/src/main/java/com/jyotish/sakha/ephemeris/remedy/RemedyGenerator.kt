@@ -148,7 +148,7 @@ object RemedyGenerator {
                 practices.forEachIndexed { index, practice -> appendLine("${index + 1}. $practice") }
                 appendLine()
                 appendLine(StringResources.get(StringKeyRemedy.LIFESTYLE_THINGS_AVOID, language))
-                avoid.forEach { item -> appendLine("• $item") }
+                avoid.forEach { item -> appendLine("$item") }
             },
             timing = StringResources.get(StringKeyRemedy.LIFESTYLE_TIMING, language, localizedDay),
             duration = StringResources.get(StringKeyRemedy.LIFESTYLE_DURATION, language), planet = planet, priority = RemedyPriority.RECOMMENDED,

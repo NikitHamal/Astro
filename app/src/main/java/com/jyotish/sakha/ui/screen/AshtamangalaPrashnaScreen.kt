@@ -1,17 +1,16 @@
 ﻿package com.jyotish.sakha.ui.screen
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
@@ -24,10 +23,8 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAshtamangala
@@ -53,19 +50,19 @@ import com.jyotish.sakha.ephemeris.AshtamangalaPrashnaCalculator.SpecialReadings
 import com.jyotish.sakha.ephemeris.AshtamangalaPrashnaCalculator.TimingCategory
 import com.jyotish.sakha.ephemeris.AshtamangalaPrashnaCalculator.YesNoProbability
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -73,16 +70,16 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.enumLabel
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.MarsRed
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.MarsRed
 import com.jyotish.sakha.ui.theme.PlanetVenus
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.SuccessDark
-import kotlinx.coroutines.delay
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 /**
  * Ashtamangala Prashna — Kerala's eight-fold cowrie divination.
@@ -401,10 +398,7 @@ private fun AshtaTag(text: String, color: Color) {
         Text(
             text = text,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
+            style = JyotishTypeScale.Meta,
             color = color
         )
     }
@@ -427,8 +421,7 @@ private fun CategorySelectionContent(
             Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
                 SectionLabel(
                     title = stringResource(StringKeyAshtamangala.CAT_TITLE),
-                    count = QueryCategory.entries.size,
-                    accent = AppTheme.AccentGold
+                    count = QueryCategory.entries.size
                 )
                 KitBody(stringResource(StringKeyAshtamangala.CAT_SELECT))
             }
@@ -473,7 +466,7 @@ private fun CategoryCard(
                     tint = AppTheme.TextMuted,
                     modifier = Modifier
                         .padding(top = 12.dp)
-                        .size(20.dp)
+                        .size(16.dp)
                 )
             }
         )
@@ -508,7 +501,7 @@ private fun CowrieThrowContent(
     // composition, which made the spin non-deterministic across recompositions.
     val spin by animateFloatAsState(
         targetValue = spinStep * 180f,
-        animationSpec = tween(durationMillis = 140),
+        animationSpec = JyotishMotion.standard(),
         label = "cowrie-spin"
     )
 
@@ -570,9 +563,7 @@ private fun CowrieThrowContent(
 
             Text(
                 text = stringResource(StringKeyAshtamangala.COWRIE_INSTRUCTION),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S22,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -605,7 +596,7 @@ private fun CowrieThrowContent(
                     Icon(
                         imageVector = Icons.Outlined.Casino,
                         contentDescription = null,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                 }
                 Spacer(modifier = Modifier.width(ScreenSpacing.RowGap))
@@ -615,10 +606,7 @@ private fun CowrieThrowContent(
                     } else {
                         stringResource(StringKeyAshtamangala.COWRIE_CAST)
                     },
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S15,
-                    letterSpacing = 0.4.sp
+                    style = JyotishTypeScale.RowTitle
                 )
             }
         }
@@ -658,16 +646,12 @@ private fun CowrieDial(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = 8.localized(),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S32,
-                lineHeight = JyotishFontSizes.S36,
+                style = JyotishTypeScale.PageTitle,
                 color = AppTheme.AccentGold
             )
             Text(
                 text = stringResource(StringKeyAshtamangala.SHELLS),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S12,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted
             )
         }
@@ -722,9 +706,7 @@ private fun CowrieShell(
         }
         Text(
             text = positionLabel,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S11,
+            style = JyotishTypeScale.Meta,
             color = AppTheme.TextSecondary
         )
     }
@@ -771,7 +753,7 @@ private fun SummaryCard(reading: AshtamangalaReading) {
                 KitIconBadge(
                     icon = Icons.Outlined.AutoAwesome,
                     color = indicationTint,
-                    size = 48.dp
+                    size = 38.dp
                 )
             },
             status = {
@@ -817,7 +799,7 @@ private fun ShellResultCard(cowrieThrow: CowrieThrowResult) {
                 KitBadge(
                     text = cowrieThrow.openShells.localized(),
                     color = openColor,
-                    size = 48.dp
+                    size = 38.dp
                 )
             },
             status = {
@@ -885,7 +867,7 @@ private fun YesNoProbabilityCard(probability: YesNoProbability) {
                 KitIconBadge(
                     icon = Icons.Outlined.Balance,
                     color = tint,
-                    size = 48.dp
+                    size = 38.dp
                 )
             },
             status = {
@@ -907,10 +889,7 @@ private fun YesNoProbabilityCard(probability: YesNoProbability) {
                 )
                 Text(
                     text = "${probability.yesPercentage.localized()}%",
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S28,
-                    lineHeight = JyotishFontSizes.S34,
+                    style = JyotishTypeScale.PageTitle,
                     color = AppTheme.SuccessColor
                 )
             }
@@ -924,10 +903,7 @@ private fun YesNoProbabilityCard(probability: YesNoProbability) {
                 )
                 Text(
                     text = "${probability.noPercentage.localized()}%",
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S28,
-                    lineHeight = JyotishFontSizes.S34,
+                    style = JyotishTypeScale.PageTitle,
                     color = AppTheme.ErrorColor
                 )
             }
@@ -937,14 +913,14 @@ private fun YesNoProbabilityCard(probability: YesNoProbability) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(10.dp)
-                .clip(RoundedCornerShape(5.dp))
+                .clip(CircleShape)
                 .background(AppTheme.ErrorColor)
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth(probability.yesPercentage / 100f)
                     .height(10.dp)
-                    .clip(RoundedCornerShape(5.dp))
+                    .clip(CircleShape)
                     .background(AppTheme.SuccessColor)
             )
         }
@@ -968,7 +944,7 @@ private fun PrimaryIndicationCard(reading: AshtamangalaReading) {
                 KitIconBadge(
                     icon = Icons.Outlined.Lightbulb,
                     color = AppTheme.AccentPrimary,
-                    size = 48.dp
+                    size = 38.dp
                 )
             }
         )
@@ -982,11 +958,7 @@ private fun PrimaryIndicationCard(reading: AshtamangalaReading) {
                 color = AppTheme.SuccessColor
             )
             reading.interpretation.positiveFactors.forEach { factor ->
-                KitBullet(
-                    text = factor,
-                    icon = Icons.Outlined.CheckCircle,
-                    markerColor = AppTheme.SuccessColor
-                )
+                KitLine(text = factor)
             }
         }
 
@@ -997,11 +969,7 @@ private fun PrimaryIndicationCard(reading: AshtamangalaReading) {
                 color = AppTheme.WarningColor
             )
             reading.interpretation.negativeFactors.forEach { factor ->
-                KitBullet(
-                    text = factor,
-                    icon = Icons.Outlined.Warning,
-                    markerColor = AppTheme.WarningColor
-                )
+                KitLine(text = factor)
             }
         }
     }
@@ -1025,7 +993,7 @@ private fun SpecialReadingsCard(category: QueryCategory, special: SpecialReading
                 KitIconBadge(
                     icon = categoryIcon(category),
                     color = categoryColor(category),
-                    size = 48.dp
+                    size = 38.dp
                 )
             }
         )
@@ -1094,7 +1062,7 @@ private fun AnalysisTab(reading: AshtamangalaReading) {
                         KitIconBadge(
                             icon = Icons.Outlined.MenuBook,
                             color = AppTheme.AccentPrimary,
-                            size = 48.dp
+                            size = 38.dp
                         )
                     }
                 )
@@ -1110,7 +1078,7 @@ private fun AnalysisTab(reading: AshtamangalaReading) {
                         color = AppTheme.AccentPrimary
                     )
                     reading.secondaryInfluences.forEach { influence ->
-                        KitBullet(text = influence, markerColor = AppTheme.AccentPrimary)
+                        KitLine(text = influence)
                     }
                 }
             }
@@ -1137,7 +1105,7 @@ private fun AnalysisTab(reading: AshtamangalaReading) {
                         }
                     )
                     reading.interpretation.cautions.forEach { caution ->
-                        KitBullet(text = caution, markerColor = AppTheme.WarningColor)
+                        KitLine(text = caution)
                     }
                 }
             }
@@ -1166,7 +1134,7 @@ private fun ChartValidationCard(validation: ChartValidation) {
                 KitIconBadge(
                     icon = if (validation.isSupporting) Icons.Outlined.CheckCircle else Icons.Outlined.Info,
                     color = tint,
-                    size = 48.dp
+                    size = 38.dp
                 )
             },
             status = { StatusLine(label = stringResource(statusKey), color = tint) }
@@ -1197,11 +1165,7 @@ private fun ChartValidationCard(validation: ChartValidation) {
                 color = AppTheme.WarningColor
             )
             validation.conflictAreas.forEach { conflict ->
-                KitBullet(
-                    text = conflict,
-                    icon = Icons.Outlined.Warning,
-                    markerColor = AppTheme.WarningColor
-                )
+                KitLine(text = conflict)
             }
         }
     }
@@ -1223,8 +1187,7 @@ private fun PositionsTab(reading: AshtamangalaReading) {
         item(key = "header") {
             SectionLabel(
                 title = stringResource(StringKeyAshtamangala.POS_ACTIVE),
-                count = activeCount,
-                accent = AppTheme.AccentGold
+                count = activeCount
             )
         }
 
@@ -1283,7 +1246,7 @@ private fun PositionCard(position: PositionResult, isDominant: Boolean) {
                 KitBadge(
                     text = position.position.number.localized(),
                     color = if (position.isActive) AppTheme.AccentGold else AppTheme.TextMuted,
-                    size = 44.dp
+                    size = 36.dp
                 )
             },
             status = {
@@ -1309,10 +1272,7 @@ private fun PositionCard(position: PositionResult, isDominant: Boolean) {
             )
             Text(
                 text = "${position.strength.localized()}%",
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.RowTitle,
                 color = tint
             )
         }
@@ -1374,7 +1334,7 @@ private fun TimingTab(reading: AshtamangalaReading) {
                         KitIconBadge(
                             icon = Icons.Outlined.Schedule,
                             color = AppTheme.AccentPrimary,
-                            size = 48.dp
+                            size = 38.dp
                         )
                     },
                     status = {
@@ -1417,8 +1377,7 @@ private fun TimingTab(reading: AshtamangalaReading) {
             item(key = "remedies-label") {
                 SectionLabel(
                     title = stringResource(StringKeyAshtamangala.REMEDY_TITLE),
-                    count = reading.remedies.size,
-                    accent = AppTheme.AccentGold
+                    count = reading.remedies.size
                 )
             }
 
@@ -1467,7 +1426,7 @@ private fun RemedyItem(remedy: Remedy) {
                 KitIconBadge(
                     icon = icon,
                     color = AppTheme.AccentGold,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
@@ -1510,10 +1469,7 @@ private fun AshtamangalaInfoDialog(onDismiss: () -> Unit) {
             // ellipsis, so the Nepali title lost its last two words.
             Text(
                 text = stringResource(StringKeyAshtamangala.INFO_TITLE),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S22,
-                lineHeight = JyotishFontSizes.S28,
+                style = JyotishTypeScale.SectionTitle,
                 color = AppTheme.TextPrimary
             )
         },
@@ -1541,9 +1497,7 @@ private fun AshtamangalaInfoDialog(onDismiss: () -> Unit) {
 
                 Text(
                     text = stringResource(StringKeyAshtamangala.INFO_VEDIC_REF),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S12,
-                    lineHeight = JyotishFontSizes.S18,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted
                 )
             }
@@ -1552,9 +1506,7 @@ private fun AshtamangalaInfoDialog(onDismiss: () -> Unit) {
             TextButton(onClick = onDismiss) {
                 Text(
                     text = stringResource(StringKeyAshtamangala.INFO_CLOSE),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S14,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.AccentPrimary
                 )
             }

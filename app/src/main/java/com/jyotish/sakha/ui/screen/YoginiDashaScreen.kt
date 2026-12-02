@@ -2,7 +2,6 @@ package com.jyotish.sakha.ui.screen
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -27,14 +26,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Timeline
-import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -55,12 +52,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jyotish.sakha.core.common.BikramSambatConverter
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
@@ -77,9 +72,11 @@ import com.jyotish.sakha.data.localization.formatLocalized
 import com.jyotish.sakha.data.localization.localizedAbbr
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.YoginiDashaCalculator
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
@@ -87,26 +84,25 @@ import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishEmptyState
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
 import com.jyotish.sakha.ui.viewmodel.YoginiDashaUiState
 import com.jyotish.sakha.ui.viewmodel.YoginiDashaViewModel
-import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 private data class YoginiActivePeriod(
     val mahadasha: YoginiDashaCalculator.YoginiMahadasha?,
@@ -201,8 +197,8 @@ fun YoginiDashaScreen(
             AnimatedContent(
                 targetState = uiState,
                 transitionSpec = {
-                    fadeIn(animationSpec = tween(300)) togetherWith
-                            fadeOut(animationSpec = tween(200))
+                    fadeIn(animationSpec = JyotishMotion.effects()) togetherWith
+                            fadeOut(animationSpec = JyotishMotion.fastEffects())
                 },
                 label = "YoginiDashaStateTransition",
                 contentKey = { state -> state::class.simpleName }
@@ -445,20 +441,14 @@ private fun ActiveYoginiLevelBlock(
         ) {
             Text(
                 text = name,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S22,
-                lineHeight = JyotishFontSizes.S28,
+                style = JyotishTypeScale.SectionTitle,
                 color = AppTheme.TextPrimary,
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = formatPercentLocalized(percent, language),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = JyotishFontSizes.S18,
-                lineHeight = JyotishFontSizes.S24,
+                style = JyotishTypeScale.SectionTitle,
                 color = color
             )
         }
@@ -471,9 +461,7 @@ private fun ActiveYoginiLevelBlock(
 
         Text(
             text = dateRange,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
+            style = JyotishTypeScale.Meta,
             color = AppTheme.TextMuted,
             modifier = Modifier.fillMaxWidth()
         )
@@ -482,10 +470,7 @@ private fun ActiveYoginiLevelBlock(
             Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
             Text(
                 text = remaining,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S18,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.AccentTeal,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -589,11 +574,7 @@ private fun GuidanceCard(interpretation: YoginiDashaCalculator.YoginiInterpretat
         )
 
         recommendations.forEach { recommendation ->
-            KitBullet(
-                text = recommendation,
-                icon = Icons.Outlined.CheckCircle,
-                markerColor = AppTheme.SuccessColor
-            )
+            KitLine(text = recommendation)
         }
 
         if (cautions.isNotEmpty()) {
@@ -602,11 +583,7 @@ private fun GuidanceCard(interpretation: YoginiDashaCalculator.YoginiInterpretat
                 KitFieldLabel(text = cautionsLabel, color = AppTheme.WarningColor)
             }
             cautions.forEach { caution ->
-                KitBullet(
-                    text = caution,
-                    icon = Icons.Outlined.Warning,
-                    markerColor = AppTheme.WarningColor
-                )
+                KitLine(text = caution)
             }
         }
     }
@@ -711,7 +688,7 @@ private fun ApplicabilityCard(
         if (applicability.reasons.isNotEmpty()) {
             KitInnerDivider()
             applicability.reasons.forEach { reason ->
-                KitBullet(text = reason)
+                KitLine(text = reason)
             }
         }
     }
@@ -772,33 +749,25 @@ private fun YoginiSequenceRow(
         KitBadge(
             text = yogini.planet.localizedAbbr(),
             color = color,
-            size = 38.dp
+            size = 32.dp
         )
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = yogini.getLocalizedName(language),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S18,
-                lineHeight = JyotishFontSizes.S22,
+                style = JyotishTypeScale.SectionTitle,
                 color = if (isStart) color else AppTheme.TextPrimary
             )
             Text(
                 text = yogini.nature.getLocalizedName(language),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S12,
-                lineHeight = JyotishFontSizes.S17,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted
             )
         }
         Spacer(modifier = Modifier.width(12.dp))
         Text(
             text = formatYearsLocalized(yogini.years, language),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
+            style = JyotishTypeScale.Meta,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.End,
             modifier = Modifier.weight(0.7f, fill = false)
@@ -811,7 +780,7 @@ private fun AboutYoginiDashaCard() {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     val rotation by animateFloatAsState(
         targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = tween(durationMillis = 250),
+        animationSpec = JyotishMotion.standard(),
         label = "yogini-about-rotation"
     )
 
@@ -842,7 +811,7 @@ private fun ExpandChevron(rotation: Float) {
         tint = AppTheme.TextMuted,
         modifier = Modifier
             .padding(top = 10.dp)
-            .size(24.dp)
+            .size(18.dp)
             .rotate(rotation)
     )
 }
@@ -940,7 +909,7 @@ private fun YoginiMahadashaCard(
     ) { mutableStateOf(isCurrent) }
     val rotation by animateFloatAsState(
         targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = tween(durationMillis = 250),
+        animationSpec = JyotishMotion.standard(),
         label = "yogini-mahadasha-rotation"
     )
 
@@ -964,7 +933,7 @@ private fun YoginiMahadashaCard(
     ) {
         KitCardHeader(
             title = mahadasha.yogini.getLocalizedName(language),
-            meta = "${mahadasha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} – ${mahadasha.endDate.formatLocalized(DateFormat.MONTH_YEAR)} · ${formatYearsLocalized(mahadasha.durationYears, language)}",
+            meta = "${mahadasha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} – ${mahadasha.endDate.formatLocalized(DateFormat.MONTH_YEAR)}   ${formatYearsLocalized(mahadasha.durationYears, language)}",
             badge = {
                 KitBadge(
                     text = mahadasha.yogini.planet.localizedAbbr(),
@@ -1052,9 +1021,7 @@ private fun YoginiAntardashaRow(
         ) {
             Text(
                 text = antardasha.yogini.planet.localizedAbbr(),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = JyotishFontSizes.S12,
+                style = JyotishTypeScale.StatusLabel,
                 color = Color.White
             )
         }
@@ -1064,28 +1031,20 @@ private fun YoginiAntardashaRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = antardasha.yogini.getLocalizedName(language),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
-                fontSize = JyotishFontSizes.S15,
-                lineHeight = JyotishFontSizes.S20,
+                style = if (isCurrent) JyotishTypeScale.DataValue.emphasized() else JyotishTypeScale.DataValue,
                 color = nameColor
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "${antardasha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} – ${antardasha.endDate.formatLocalized(DateFormat.MONTH_YEAR)} · ${formatMonthsLocalized(antardasha.durationMonths, language)}",
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S18,
+                text = "${antardasha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} – ${antardasha.endDate.formatLocalized(DateFormat.MONTH_YEAR)}   ${formatMonthsLocalized(antardasha.durationMonths, language)}",
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted
             )
             if (remaining.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
                 Text(
                     text = remaining,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = JyotishFontSizes.S13,
-                    lineHeight = JyotishFontSizes.S18,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.AccentTeal
                 )
             }
@@ -1095,10 +1054,7 @@ private fun YoginiAntardashaRow(
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = formatPercentLocalized(antardasha.getProgressPercent(asOfDate), language),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = JyotishFontSizes.S15,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.RowTitle,
                 color = color
             )
         }
@@ -1122,8 +1078,7 @@ private fun DetailsYoginiTab(result: YoginiDashaCalculator.YoginiDashaResult) {
         item(key = "details_header") {
             SectionLabel(
                 title = stringResource(StringKeyDosha.DASHA_YOGINI),
-                count = YoginiDashaCalculator.Yogini.entries.size,
-                accent = AppTheme.AccentGold
+                count = YoginiDashaCalculator.Yogini.entries.size
             )
         }
 
@@ -1155,7 +1110,7 @@ private fun YoginiDetailCard(
     var isExpanded by rememberSaveable(key = "yogini_detail_${yogini.ordinal}") { mutableStateOf(false) }
     val rotation by animateFloatAsState(
         targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = tween(durationMillis = 250),
+        animationSpec = JyotishMotion.standard(),
         label = "yogini-detail-rotation"
     )
 
@@ -1169,7 +1124,7 @@ private fun YoginiDetailCard(
     ) {
         KitCardHeader(
             title = yogini.getLocalizedName(language),
-            meta = formatYearsLocalized(yogini.years, language) + " · " + yogini.planet.getLocalizedName(language),
+            meta = formatYearsLocalized(yogini.years, language) + "   " + yogini.planet.getLocalizedName(language),
             badge = {
                 KitBadge(
                     text = yogini.planet.localizedAbbr(),
@@ -1239,10 +1194,7 @@ private fun YoginiDashaErrorContent(
         ) {
             Text(
                 text = stringResource(StringKey.BTN_TRY_AGAIN),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
-                letterSpacing = 0.6.sp
+                style = JyotishTypeScale.RowTitle
             )
         }
     }
@@ -1273,19 +1225,14 @@ private fun YoginiStateBlock(
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = title,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S24,
-            lineHeight = JyotishFontSizes.S30,
+            style = JyotishTypeScale.DisplayTitle,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
         Text(
             text = body,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S15,
-            lineHeight = JyotishFontSizes.S22,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )

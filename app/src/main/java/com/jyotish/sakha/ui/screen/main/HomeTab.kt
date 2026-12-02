@@ -2,35 +2,49 @@ package com.jyotish.sakha.ui.screen.main
 
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAdvanced
+import com.jyotish.sakha.core.common.StringKeyDashboard
 import com.jyotish.sakha.core.common.StringKeyDosha
 import com.jyotish.sakha.core.common.StringKeyInterface
 import com.jyotish.sakha.core.common.StringKeyUICommon
@@ -42,18 +56,20 @@ import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.DashaCalculator
-import com.jyotish.sakha.ui.components.SnakeWavyProgressBar
-import com.jyotish.sakha.ui.illustration.JyotishArt
-import com.jyotish.sakha.ui.illustration.JyotishIllustration
 import com.jyotish.sakha.ui.illustration.SakhaMascot
 import com.jyotish.sakha.ui.illustration.SakhaPose
 import com.jyotish.sakha.ui.theme.AppTheme
+import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.components.common.FitText
 import com.jyotish.sakha.ui.components.common.BigThreeLine
+import com.jyotish.sakha.ui.components.common.JyotishOutlinedButton
+import com.jyotish.sakha.ui.components.common.KitBadge
+import com.jyotish.sakha.ui.components.common.rememberPressShape
 import com.jyotish.sakha.ui.components.common.EyebrowLabel
-import com.jyotish.sakha.ui.components.common.StatementHeadline
 import com.jyotish.sakha.core.model.ZodiacSign
 import com.jyotish.sakha.ui.theme.displayCaps
 import kotlinx.coroutines.delay
@@ -62,7 +78,6 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
-import java.text.BreakIterator
 import java.util.Locale
 
 // ============================================================================
@@ -79,6 +94,54 @@ private object HomeDesignTokens {
     val QuickActionIconSize = 21.dp
     val SnapshotCardMinHeight = 136.dp
     val BorderWidth = JyotishTokens.BorderWidth
+}
+
+/**
+ * Every card on the home screen.
+ *
+ * They were six separate `Surface` calls with the same six arguments, which is
+ * how one of them ended up without the press response and how the radius drifted
+ * between them. One function now owns the paper, the hairline, the absence of
+ * shadow, and the press morph: tapping a card pulls its corners in, so the whole
+ * screen answers a finger the same way.
+ */
+@Composable
+private fun HomeCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    color: Color = AppTheme.CardBackground,
+    content: @Composable () -> Unit
+) {
+    val border = BorderStroke(HomeDesignTokens.BorderWidth, AppTheme.BorderColor)
+    if (onClick == null) {
+        Surface(
+            modifier = modifier,
+            shape = RoundedCornerShape(HomeDesignTokens.CardCornerRadius),
+            color = color,
+            border = border,
+            tonalElevation = JyotishTokens.SurfaceElevation,
+            shadowElevation = JyotishTokens.SurfaceElevation,
+            content = content
+        )
+        return
+    }
+    val interactionSource = remember { MutableInteractionSource() }
+    val shape = rememberPressShape(
+        interactionSource = interactionSource,
+        rest = HomeDesignTokens.CardCornerRadius,
+        pressed = JyotishTokens.NestedCornerRadius
+    )
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        shape = shape,
+        color = color,
+        border = border,
+        tonalElevation = JyotishTokens.SurfaceElevation,
+        shadowElevation = JyotishTokens.SurfaceElevation,
+        interactionSource = interactionSource,
+        content = content
+    )
 }
 
 private fun homeLocale(language: Language): Locale =
@@ -106,22 +169,6 @@ private fun homeLabelSize(default: TextUnit, language: Language, nepaliScale: Fl
     if (language == Language.NEPALI) (default.value * nepaliScale).sp else default
 
 /**
- * First grapheme of a name, for the monogram in the dasha medallion.
- *
- * `take(2)` split "बृहस्पति" between the consonant and its
- * vowel sign, so the circle drew a dotted-circle placeholder next to a stray
- * mark. Grapheme boundaries keep the cluster whole in every script.
- */
-private fun homeInitial(name: String): String {
-    val trimmed = name.trim()
-    if (trimmed.isEmpty()) return "?"
-    val breaks = BreakIterator.getCharacterInstance()
-    breaks.setText(trimmed)
-    val end = breaks.next()
-    return if (end == BreakIterator.DONE || end <= 0) trimmed.take(1) else trimmed.substring(0, end)
-}
-
-/**
  * The small tracked label that opens a card or a section.
  *
  * Deliberately unclamped. Every one of these used to be `maxLines = 1` at 12sp
@@ -138,11 +185,7 @@ private fun HomeEyebrow(
     Text(
         text = homeLabelText(text, language),
         modifier = modifier,
-        fontFamily = homeLabelFont(language),
-        fontWeight = FontWeight.SemiBold,
-        fontSize = homeLabelSize(com.jyotish.sakha.ui.theme.JyotishFontSizes.S13, language, nepaliScale = 1.08f),
-        lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
-        letterSpacing = homeLabelSpacing(1.4.sp, language),
+        style = JyotishTypeScale.MonoStandfirst,
         color = color
     )
 }
@@ -204,6 +247,24 @@ fun HomeTab(
         dashaTimeline?.getDashaAtDate(now)?.mahadasha
     }
 
+    // Fifty-six tools behind six accordions is a filing cabinet, not a menu.
+    // The query matches a feature's name, its description and its enum name, so
+    // "varga", "saturn" and "shodashvarga" all land somewhere; while it is
+    // empty the screen is exactly what it was.
+    var featureQuery by rememberSaveable { mutableStateOf("") }
+    val featureMatches = remember(featureQuery, language) {
+        val needle = featureQuery.trim()
+        if (needle.isBlank()) {
+            emptyList()
+        } else {
+            InsightFeature.entries.filter { feature ->
+                feature.getLocalizedTitle(language).contains(needle, ignoreCase = true) ||
+                    feature.getLocalizedDescription(language).contains(needle, ignoreCase = true) ||
+                    feature.name.replace('_', ' ').contains(needle, ignoreCase = true)
+            }
+        }
+    }
+
     LazyColumn(
         state = listState,
         modifier = modifier
@@ -226,28 +287,36 @@ fun HomeTab(
             // reader's own name and sky, set on the page rather than boxed on it —
             // and the date replaces the old hardcoded English greeting, so the
             // header finally localises.
+            //
+            // It used to spend about 150dp saying four short things: a 28sp name
+            // with 16 and 20dp of air around it, and a Big Three stacked two lines
+            // deep. The name is the same name every time the app opens, so it does
+            // not need display size to be recognised — it needs to be first. At
+            // section weight with the Big Three folded onto one line the whole
+            // block reads in the same glance and gives back a third of the fold.
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = HomeDesignTokens.ScreenPadding)
-                    .padding(top = 14.dp)
+                    .padding(top = JyotishTokens.SpaceSM)
             ) {
                 EyebrowLabel(
                     text = today.format(homeFullDateFormatter(language)),
                     color = colors.TextSecondary
                 )
-                Spacer(modifier = Modifier.height(8.dp))
-                StatementHeadline(
+                Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXS))
+                Text(
                     text = chart.birthData.name,
+                    style = JyotishTypeScale.SectionTitleEmphasized,
                     color = colors.TextPrimary
                 )
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
                 BigThreeLine(
                     sun = sunSign.getLocalizedName(language),
                     moon = moonSign.getLocalizedName(language),
                     rising = risingSign.getLocalizedName(language)
                 )
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
                 HorizontalDivider(
                     thickness = HomeDesignTokens.BorderWidth,
                     color = colors.DividerColor
@@ -262,13 +331,6 @@ fun HomeTab(
                 today = today,
                 language = language,
                 onClick = { onFeatureClick(InsightFeature.DASHAS) }
-            )
-        }
-
-        // AI Astrologer Card
-        item(key = "ai_astrologer_card") {
-            AiAstrologerCard(
-                onClick = { onFeatureClick(InsightFeature.AI_CHAT) }
             )
         }
 
@@ -299,81 +361,208 @@ fun HomeTab(
             )
         }
 
-        // Feature Categories
-        item(key = "category_core") {
-            FeatureCategoryCard(
-                title = stringResource(StringKey.CATEGORY_CORE_ANALYSIS),
-                subtitle = stringResource(StringKey.CATEGORY_CORE_DESC),
-                icon = Icons.Outlined.GridView,
-                accentColor = colors.TextPrimary,
-                features = FeatureCategory.CORE.features,
-                onFeatureClick = onFeatureClick,
-                language = language
+        item(key = "feature_finder") {
+            FeatureFinderField(
+                query = featureQuery,
+                onQueryChange = { featureQuery = it },
+                modifier = Modifier.padding(horizontal = HomeDesignTokens.ScreenPadding)
             )
         }
 
-        item(key = "category_dashas") {
-            FeatureCategoryCard(
-                title = stringResource(StringKey.CATEGORY_TIMING_SYSTEMS),
-                subtitle = stringResource(StringKey.CATEGORY_TIMING_DESC),
-                icon = Icons.Outlined.Timeline,
-                accentColor = colors.TextPrimary,
-                features = FeatureCategory.TIMING_SYSTEMS.features,
-                onFeatureClick = onFeatureClick,
-                language = language
-            )
-        }
+        if (featureQuery.isNotBlank()) {
+            item(key = "feature_matches") {
+                FeatureFinderResults(
+                    matches = featureMatches,
+                    query = featureQuery,
+                    language = language,
+                    onFeatureClick = onFeatureClick
+                )
+            }
+        } else {
+            // Feature Categories
+            item(key = "category_core") {
+                FeatureCategoryCard(
+                    title = stringResource(StringKey.CATEGORY_CORE_ANALYSIS),
+                    subtitle = stringResource(StringKey.CATEGORY_CORE_DESC),
+                    icon = Icons.Outlined.GridView,
+                    accentColor = colors.TextPrimary,
+                    features = FeatureCategory.CORE.features,
+                    onFeatureClick = onFeatureClick,
+                    language = language
+                )
+            }
 
-        item(key = "category_predictions") {
-            FeatureCategoryCard(
-                title = stringResource(StringKey.CATEGORY_PREDICTIONS),
-                subtitle = stringResource(StringKey.CATEGORY_PREDICTIONS_DESC),
-                icon = Icons.Outlined.AutoAwesome,
-                accentColor = colors.TextPrimary,
-                features = FeatureCategory.PREDICTIONS.features,
-                onFeatureClick = onFeatureClick,
-                language = language
-            )
-        }
+            item(key = "category_dashas") {
+                FeatureCategoryCard(
+                    title = stringResource(StringKey.CATEGORY_TIMING_SYSTEMS),
+                    subtitle = stringResource(StringKey.CATEGORY_TIMING_DESC),
+                    icon = Icons.Outlined.Timeline,
+                    accentColor = colors.TextPrimary,
+                    features = FeatureCategory.TIMING_SYSTEMS.features,
+                    onFeatureClick = onFeatureClick,
+                    language = language
+                )
+            }
 
-        item(key = "category_strength") {
-            FeatureCategoryCard(
-                title = stringResource(StringKey.CATEGORY_STRENGTH_ANALYSIS),
-                subtitle = stringResource(StringKey.CATEGORY_STRENGTH_DESC),
-                icon = Icons.Outlined.Speed,
-                accentColor = colors.TextPrimary,
-                features = FeatureCategory.STRENGTH_ANALYSIS.features,
-                onFeatureClick = onFeatureClick,
-                language = language
-            )
-        }
+            item(key = "category_predictions") {
+                FeatureCategoryCard(
+                    title = stringResource(StringKey.CATEGORY_PREDICTIONS),
+                    subtitle = stringResource(StringKey.CATEGORY_PREDICTIONS_DESC),
+                    icon = Icons.Outlined.AutoAwesome,
+                    accentColor = colors.TextPrimary,
+                    features = FeatureCategory.PREDICTIONS.features,
+                    onFeatureClick = onFeatureClick,
+                    language = language
+                )
+            }
 
-        item(key = "category_advanced") {
-            FeatureCategoryCard(
-                title = stringResource(StringKey.CATEGORY_ADVANCED),
-                subtitle = stringResource(StringKey.CATEGORY_ADVANCED_DESC),
-                icon = Icons.Outlined.Psychology,
-                accentColor = colors.TextPrimary,
-                features = FeatureCategory.ADVANCED.features,
-                onFeatureClick = onFeatureClick,
-                language = language
-            )
-        }
+            item(key = "category_strength") {
+                FeatureCategoryCard(
+                    title = stringResource(StringKey.CATEGORY_STRENGTH_ANALYSIS),
+                    subtitle = stringResource(StringKey.CATEGORY_STRENGTH_DESC),
+                    icon = Icons.Outlined.Speed,
+                    accentColor = colors.TextPrimary,
+                    features = FeatureCategory.STRENGTH_ANALYSIS.features,
+                    onFeatureClick = onFeatureClick,
+                    language = language
+                )
+            }
 
-        item(key = "category_remedial") {
-            FeatureCategoryCard(
-                title = stringResource(StringKey.CATEGORY_REMEDIAL),
-                subtitle = stringResource(StringKey.CATEGORY_REMEDIAL_DESC),
-                icon = Icons.Outlined.Spa,
-                accentColor = colors.TextPrimary,
-                features = FeatureCategory.REMEDIAL.features,
-                onFeatureClick = onFeatureClick,
-                language = language
-            )
+            item(key = "category_advanced") {
+                FeatureCategoryCard(
+                    title = stringResource(StringKey.CATEGORY_ADVANCED),
+                    subtitle = stringResource(StringKey.CATEGORY_ADVANCED_DESC),
+                    icon = Icons.Outlined.Psychology,
+                    accentColor = colors.TextPrimary,
+                    features = FeatureCategory.ADVANCED.features,
+                    onFeatureClick = onFeatureClick,
+                    language = language
+                )
+            }
+
+            item(key = "category_remedial") {
+                FeatureCategoryCard(
+                    title = stringResource(StringKey.CATEGORY_REMEDIAL),
+                    subtitle = stringResource(StringKey.CATEGORY_REMEDIAL_DESC),
+                    icon = Icons.Outlined.Spa,
+                    accentColor = colors.TextPrimary,
+                    features = FeatureCategory.REMEDIAL.features,
+                    onFeatureClick = onFeatureClick,
+                    language = language
+                )
+            }
         }
 
         item(key = "bottom_spacer") {
             Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+/**
+ * The feature finder.
+ *
+ * Six accordions is a reasonable way to *store* fifty-six tools and a poor way
+ * to find one, because finding one means knowing which of six words it was
+ * filed under. Typing does not.
+ */
+@Composable
+private fun FeatureFinderField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = AppTheme.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        placeholder = {
+            Text(
+                text = stringResource(StringKeyDashboard.FINDER_HINT, InsightFeature.entries.size),
+                style = JyotishTypeScale.DataValue,
+                color = colors.TextMuted
+            )
+        },
+        textStyle = JyotishTypeScale.DataValue.copy(color = colors.TextPrimary),
+        singleLine = true,
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Outlined.Search,
+                contentDescription = null,
+                tint = colors.TextMuted,
+                modifier = Modifier.size(JyotishTokens.IconRow)
+            )
+        },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = stringResource(StringKeyDashboard.FINDER_CLEAR),
+                        tint = colors.TextMuted,
+                        modifier = Modifier.size(JyotishTokens.IconRow)
+                    )
+                }
+            }
+        },
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = colors.AccentPrimary.copy(alpha = 0.5f),
+            unfocusedBorderColor = colors.BorderColor,
+            focusedContainerColor = colors.CardBackground,
+            unfocusedContainerColor = colors.CardBackground,
+            cursorColor = colors.AccentPrimary
+        ),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),
+        shape = RoundedCornerShape(HomeDesignTokens.CardCornerRadius),
+        // heightIn, not height: a hard height clips the text at large system
+        // font scales, which is the bug the remedies search field already fixed.
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 54.dp)
+    )
+}
+
+@Composable
+private fun FeatureFinderResults(
+    matches: List<InsightFeature>,
+    query: String,
+    language: Language,
+    onFeatureClick: (InsightFeature) -> Unit
+) {
+    val colors = AppTheme.current
+
+    HomeCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = HomeDesignTokens.ScreenPadding)
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (matches.isEmpty()) {
+                Text(
+                    text = stringResource(StringKeyDashboard.FINDER_EMPTY, query),
+                    style = JyotishTypeScale.CardTitle,
+                    color = colors.TextPrimary
+                )
+                Text(
+                    text = stringResource(StringKeyDashboard.FINDER_EMPTY_HINT),
+                    style = JyotishTypeScale.DataValue,
+                    color = colors.TextSecondary
+                )
+            } else {
+                matches.forEach { feature ->
+                    FeatureRow(
+                        feature = feature,
+                        language = language,
+                        onClick = { onFeatureClick(feature) }
+                    )
+                }
+            }
         }
     }
 }
@@ -391,7 +580,7 @@ private fun HeroDashaCard(
     val colors = AppTheme.current
 
     // Guarded: a zero-length dasha would divide by zero and feed NaN straight
-    // into the progress bar.
+    // into the ring.
     val progress = currentDasha?.let { dasha ->
         val totalDays = ChronoUnit.DAYS.between(
             dasha.startDate.toLocalDate(),
@@ -408,84 +597,39 @@ private fun HeroDashaCard(
         }
     }
 
-    Surface(
+    HomeCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = HomeDesignTokens.ScreenPadding),
-        shape = RoundedCornerShape(HomeDesignTokens.CardCornerRadius),
-        color = colors.CardBackground,
-        border = BorderStroke(HomeDesignTokens.BorderWidth, colors.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
         onClick = onClick
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+                .padding(JyotishTokens.SpaceLG),
+            verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceMD)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                HomeEyebrow(
-                    text = stringResource(StringKey.CURRENT_MAHA_DASHA),
-                    language = language,
-                    modifier = Modifier.weight(1f)
-                )
-
-                // The elapsed share of the period reads as information; the old
-                // chevron pointed at a card that is already entirely tappable.
-                if (progress != null) {
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = "${(progress * 100).toInt()}%",
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                        color = colors.TextSecondary
-                    )
-                }
-            }
+            HomeEyebrow(
+                text = stringResource(StringKey.CURRENT_MAHA_DASHA),
+                language = language
+            )
 
             if (currentDasha != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(52.dp)
-                            .border(
-                                width = HomeDesignTokens.BorderWidth,
-                                color = colors.BorderColor,
-                                shape = CircleShape
-                            )
-                            .background(colors.TextPrimary.copy(alpha = 0.04f), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = homeInitial(currentDasha.planet.getLocalizedName(language)),
-                            fontFamily = SpaceGroteskFamily,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S22,
-                            color = colors.TextPrimary
-                        )
-                    }
+                    DashaProgressRing(progress = progress ?: 0f)
 
-                    Spacer(modifier = Modifier.width(16.dp))
+                    Spacer(modifier = Modifier.width(JyotishTokens.SpaceLG))
 
                     // No clamp on the title: this is the one line the reader
                     // opened the app for, and in Nepali it runs to two.
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "${currentDasha.planet.getLocalizedName(language)} ${stringResource(StringKey.HOME_DASHA_LABEL)}",
-                            fontFamily = SpaceGroteskFamily,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
-                            lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S28,
+                            style = JyotishTypeScale.CardTitle,
                             color = colors.TextPrimary
                         )
 
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXS))
 
                         val remainingDays = ChronoUnit.DAYS.between(today, currentDasha.endDate.toLocalDate())
                         val years = remainingDays / 365
@@ -497,22 +641,15 @@ private fun HeroDashaCard(
                             } else {
                                 stringResource(StringKey.REMAINING_PERIOD_MONTHS, months.toString())
                             },
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                            lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
+                            style = JyotishTypeScale.DataValue,
                             color = colors.TextSecondary
                         )
                     }
                 }
 
-                SnakeWavyProgressBar(
-                    progress = progress ?: 0f,
-                    modifier = Modifier.fillMaxWidth(),
-                    activeColor = colors.TextPrimary,
-                    trackColor = colors.DividerColor,
-                    strokeWidth = 3.dp,
-                    amplitude = 3.dp,
-                    waveLength = 22.dp
+                HorizontalDivider(
+                    thickness = HomeDesignTokens.BorderWidth,
+                    color = colors.DividerColor
                 )
 
                 // Each date owns half the row and aligns outward. Under
@@ -522,25 +659,21 @@ private fun HeroDashaCard(
                     Text(
                         modifier = Modifier.weight(1f),
                         text = currentDasha.startDate.format(homeMonthYearFormatter(language)),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                        style = JyotishTypeScale.Meta,
                         color = colors.TextSecondary
                     )
                     Text(
                         modifier = Modifier.weight(1f),
                         text = currentDasha.endDate.format(homeMonthYearFormatter(language)),
                         textAlign = TextAlign.End,
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                        style = JyotishTypeScale.Meta,
                         color = colors.TextSecondary
                     )
                 }
             } else {
                 Text(
                     text = stringResource(StringKey.TAP_TO_VIEW_DASHAS),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                    lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
+                    style = JyotishTypeScale.BodyLarge,
                     color = colors.TextSecondary
                 )
             }
@@ -548,65 +681,68 @@ private fun HeroDashaCard(
     }
 }
 
-// ============================================================================
-// AI ASTROLOGER CARD
-// ============================================================================
+/**
+ * The elapsed share of a dasha, drawn as the medallion rather than under it.
+ *
+ * The card used to state the same number three times: a percentage pill in the
+ * header, a wavy bar across the middle, and the date range beneath. The ring
+ * folds the first two into one object — the arc is the quantity, the numeral in
+ * the middle is the same quantity read out — and the medallion it replaces was
+ * only ever holding the planet's initial next to the planet's spelled-out name.
+ *
+ * A plain arc, not a wavy one. The wave was motion on a figure that moves once
+ * a decade, and it read as a decoration rather than as a measurement.
+ */
 @Composable
-private fun AiAstrologerCard(
-    onClick: () -> Unit
+private fun DashaProgressRing(
+    progress: Float,
+    modifier: Modifier = Modifier,
+    diameter: Dp = 62.dp,
+    stroke: Dp = 3.dp
 ) {
     val colors = AppTheme.current
+    val sweep by animateFloatAsState(
+        targetValue = progress.coerceIn(0f, 1f),
+        animationSpec = JyotishMotion.data(),
+        label = "dashaRingSweep"
+    )
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = HomeDesignTokens.ScreenPadding),
-        shape = RoundedCornerShape(HomeDesignTokens.CardCornerRadius),
-        color = colors.CardBackground,
-        border = BorderStroke(HomeDesignTokens.BorderWidth, colors.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
-        onClick = onClick
+    Box(
+        modifier = modifier.size(diameter),
+        contentAlignment = Alignment.Center
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 20.dp, top = 18.dp, bottom = 18.dp, end = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(5.dp)
-            ) {
-                Text(
-                    text = stringResource(StringKey.FEATURE_AI_CHAT),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S22,
-                    lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S26,
-                    color = colors.TextPrimary
-                )
-                // The description was 12sp muted and clamped at two lines: too
-                // small to read and still cut off. It gets to finish now.
-                Text(
-                    text = stringResource(StringKey.FEATURE_AI_CHAT_DESC),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                    lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
-                    color = colors.TextSecondary
+        val track = colors.DividerColor
+        val active = colors.TextPrimary
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val width = stroke.toPx()
+            val inset = width / 2f
+            val arcSize = Size(size.width - width, size.height - width)
+            drawArc(
+                color = track,
+                startAngle = 0f,
+                sweepAngle = 360f,
+                useCenter = false,
+                topLeft = Offset(inset, inset),
+                size = arcSize,
+                style = Stroke(width = width)
+            )
+            if (sweep > 0f) {
+                drawArc(
+                    color = active,
+                    startAngle = -90f,
+                    sweepAngle = 360f * sweep,
+                    useCenter = false,
+                    topLeft = Offset(inset, inset),
+                    size = arcSize,
+                    style = Stroke(width = width, cap = StrokeCap.Round)
                 )
             }
-
-            Spacer(modifier = Modifier.width(14.dp))
-
-            // The drawn spark carries the affordance, so the bordered icon chip
-            // and the trailing chevron both come out.
-            JyotishIllustration(
-                art = JyotishArt.AiSpark,
-                sizeDp = 62.dp,
-                strokeScale = 0.9f
-            )
         }
+        Text(
+            text = "${(progress * 100).toInt()}%",
+            style = JyotishTypeScale.DataValueEmphasized,
+            color = colors.TextPrimary
+        )
     }
 }
 
@@ -672,13 +808,8 @@ private fun QuickActionItem(
 ) {
     val colors = AppTheme.current
 
-    Surface(
+    HomeCard(
         modifier = modifier.heightIn(min = HomeDesignTokens.QuickActionCardHeight),
-        shape = RoundedCornerShape(HomeDesignTokens.CardCornerRadius),
-        color = colors.CardBackground,
-        border = BorderStroke(HomeDesignTokens.BorderWidth, colors.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
         onClick = onClick
     ) {
         Column(
@@ -687,12 +818,15 @@ private fun QuickActionItem(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // A squircle, matching the badges and the icon actions. The bordered
+            // circle read as a bullet point sitting on top of the tile.
             Box(
                 modifier = Modifier
                     .size(HomeDesignTokens.QuickActionIconContainer)
-                    .clip(CircleShape)
-                    .border(HomeDesignTokens.BorderWidth, colors.BorderColor, CircleShape)
-                    .background(colors.TextPrimary.copy(alpha = 0.04f)),
+                    .background(
+                        color = colors.ChipBackground,
+                        shape = RoundedCornerShape(HomeDesignTokens.QuickActionIconContainer * 0.36f)
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -707,10 +841,7 @@ private fun QuickActionItem(
             // makes both tiles taller instead of losing its second line.
             Text(
                 text = feature.getLocalizedTitle(language),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
+                style = JyotishTypeScale.DataValue,
                 color = colors.TextPrimary
             )
         }
@@ -788,13 +919,8 @@ private fun SnapshotCard(
     val colors = AppTheme.current
     val language = LocalLanguage.current
 
-    Surface(
+    HomeCard(
         modifier = modifier.heightIn(min = HomeDesignTokens.SnapshotCardMinHeight),
-        shape = RoundedCornerShape(HomeDesignTokens.CardCornerRadius),
-        color = colors.CardBackground,
-        border = BorderStroke(HomeDesignTokens.BorderWidth, colors.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
         onClick = onClick
     ) {
         Column(
@@ -808,7 +934,7 @@ private fun SnapshotCard(
                     imageVector = icon,
                     contentDescription = null,
                     tint = colors.TextSecondary,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 HomeEyebrow(
@@ -820,19 +946,14 @@ private fun SnapshotCard(
 
             Text(
                 text = headline,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
-                lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
+                style = JyotishTypeScale.SectionTitle,
                 color = colors.TextPrimary
             )
 
             if (support != null) {
                 Text(
                     text = support,
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                    lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S19,
+                    style = JyotishTypeScale.DataValue,
                     color = colors.TextSecondary
                 )
             }
@@ -856,21 +977,11 @@ private fun FeatureCategoryCard(
     val colors = AppTheme.current
     var isExpanded by remember { mutableStateOf(false) }
 
-    Surface(
+    HomeCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = HomeDesignTokens.ScreenPadding)
-            .animateContentSize(
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessMediumLow
-                )
-            ),
-        shape = RoundedCornerShape(HomeDesignTokens.CardCornerRadius),
-        color = colors.CardBackground,
-        border = BorderStroke(HomeDesignTokens.BorderWidth, colors.BorderColor),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
+            .animateContentSize(animationSpec = JyotishMotion.sizeSpec)
     ) {
         Column {
             Row(
@@ -884,7 +995,7 @@ private fun FeatureCategoryCard(
                     imageVector = icon,
                     contentDescription = null,
                     tint = accentColor,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(18.dp)
                 )
 
                 Spacer(modifier = Modifier.width(14.dp))
@@ -898,46 +1009,31 @@ private fun FeatureCategoryCard(
                 ) {
                     Text(
                         text = title,
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S21,
-                        lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S26,
+                        style = JyotishTypeScale.CardTitle,
                         color = colors.TextPrimary
                     )
                     Text(
                         text = subtitle,
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                        lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S19,
+                        style = JyotishTypeScale.DataValue,
                         color = colors.TextSecondary
                     )
                 }
 
                 Spacer(modifier = Modifier.width(12.dp))
 
-                Surface(
-                    shape = CircleShape,
-                    color = colors.ChipBackground,
-                    border = BorderStroke(HomeDesignTokens.BorderWidth, colors.BorderColor)
-                ) {
-                    Text(
-                        text = features.size.toString(),
-                        modifier = Modifier
-                            .widthIn(min = 28.dp)
-                            .padding(horizontal = 9.dp, vertical = 5.dp),
-                        textAlign = TextAlign.Center,
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                        color = colors.TextSecondary
-                    )
-                }
+                KitBadge(
+                    text = features.size.toString(),
+                    color = colors.TextSecondary,
+                    size = 30.dp
+                )
 
                 Spacer(modifier = Modifier.width(8.dp))
 
+                // Springs, not a 220ms curve: the chevron settles with the card
+                // it belongs to instead of finishing before the rows arrive.
                 val rotation by animateFloatAsState(
                     targetValue = if (isExpanded) 90f else 0f,
-                    animationSpec = tween(220),
+                    animationSpec = JyotishMotion.standard(),
                     label = "expand_rotation"
                 )
 
@@ -950,15 +1046,15 @@ private fun FeatureCategoryCard(
                     },
                     tint = colors.TextSecondary,
                     modifier = Modifier
-                        .size(20.dp)
+                        .size(16.dp)
                         .graphicsLayer { rotationZ = rotation }
                 )
             }
 
             AnimatedVisibility(
                 visible = isExpanded,
-                enter = expandVertically(animationSpec = tween(220)) + fadeIn(),
-                exit = shrinkVertically(animationSpec = tween(160)) + fadeOut()
+                enter = JyotishMotion.expandIn(),
+                exit = JyotishMotion.collapseOut()
             ) {
                 Column(
                     modifier = Modifier.padding(start = 18.dp, end = 18.dp, bottom = 18.dp),
@@ -970,29 +1066,18 @@ private fun FeatureCategoryCard(
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
 
-                    // IntrinsicSize.Max: when one tile's name wraps, its partner
-                    // grows with it instead of leaving a ragged step in the grid.
-                    features.chunked(2).forEach { rowFeatures ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(IntrinsicSize.Max),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            rowFeatures.forEach { feature ->
-                                CompactFeatureCard(
-                                    feature = feature,
-                                    language = language,
-                                    onClick = { onFeatureClick(feature) },
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .fillMaxHeight()
-                                )
-                            }
-                            if (rowFeatures.size == 1) {
-                                Spacer(modifier = Modifier.weight(1f))
-                            }
-                        }
+                    // One feature per row, each carrying the sentence that says
+                    // what it does. The grid was two tiles wide and name-only,
+                    // which is how a reader ends up with fifty-six tools and no
+                    // idea what most of them are for. Every entry has had a
+                    // `descriptionKey` since the enum was written and nothing
+                    // had ever printed one.
+                    features.forEach { feature ->
+                        FeatureRow(
+                            feature = feature,
+                            language = language,
+                            onClick = { onFeatureClick(feature) }
+                        )
                     }
                 }
             }
@@ -1000,8 +1085,16 @@ private fun FeatureCategoryCard(
     }
 }
 
+/**
+ * One feature, named and explained.
+ *
+ * The row is full width, so a name never has to be shrunk to fit half a tile —
+ * which is what [FitText] was doing here, and what "Shodashvarg / a" was before
+ * that. The second line is the feature's own `descriptionKey`, which the enum
+ * has always carried and no screen has ever read.
+ */
 @Composable
-private fun CompactFeatureCard(
+private fun FeatureRow(
     feature: InsightFeature,
     language: Language,
     onClick: () -> Unit,
@@ -1009,39 +1102,41 @@ private fun CompactFeatureCard(
 ) {
     val colors = AppTheme.current
 
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(HomeDesignTokens.CardCornerRadius),
-        color = colors.ChipBackground,
-        border = BorderStroke(HomeDesignTokens.BorderWidth, colors.BorderColor),
-        onClick = onClick
+    HomeCard(
+        modifier = modifier.fillMaxWidth(),
+        onClick = onClick,
+        color = colors.ChipBackground
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 60.dp)
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+                .heightIn(min = JyotishTokens.ListItemMinHeight)
+                .padding(horizontal = JyotishTokens.SpaceSM, vertical = JyotishTokens.SpaceXS),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 imageVector = feature.icon,
                 contentDescription = null,
                 tint = colors.TextPrimary,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(JyotishTokens.IconSmall)
             )
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
 
-            // "Ishta & Kashta Phala" needs three lines in Nepali. Let it have
-            // them; the row is intrinsically measured so the tile follows.
-            Text(
-                text = feature.getLocalizedTitle(language),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S19,
-                color = colors.TextPrimary
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = feature.getLocalizedTitle(language),
+                    style = JyotishTypeScale.DataValue,
+                    color = colors.TextPrimary
+                )
+                Text(
+                    text = feature.getLocalizedDescription(language),
+                    style = JyotishTypeScale.DataLabel,
+                    color = colors.TextSubtle,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }
@@ -1064,9 +1159,7 @@ private fun SectionHeader(
             Spacer(modifier = Modifier.height(5.dp))
             Text(
                 text = subtitle,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S21,
+                style = JyotishTypeScale.BodyLarge,
                 color = colors.TextSecondary
             )
         }
@@ -1100,14 +1193,11 @@ private fun EmptyHomeState(
             // app can introduce itself rather than show an icon in a circle.
             SakhaMascot(pose = SakhaPose.Namaste, sizeDp = 152.dp)
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceLG))
 
             Text(
                 text = stringResource(StringKey.NO_PROFILE_SELECTED),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
-                lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S28,
+                style = JyotishTypeScale.SectionTitleEmphasized,
                 color = colors.TextPrimary,
                 textAlign = TextAlign.Center
             )
@@ -1116,42 +1206,22 @@ private fun EmptyHomeState(
 
             Text(
                 text = stringResource(StringKey.NO_PROFILE_MESSAGE),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
+                style = JyotishTypeScale.BodyLarge,
                 color = colors.TextSecondary,
                 textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(36.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXL))
 
-            OutlinedButton(
+            // The app's own outlined button: pill at rest, squircle under the
+            // finger. A first-run screen is exactly where the reader should meet
+            // the vocabulary the rest of the app is written in.
+            JyotishOutlinedButton(
+                text = stringResource(StringKey.BTN_CREATE_CHART),
                 onClick = onCreateProfile,
-                modifier = Modifier
-                    .heightIn(min = 52.dp)
-                    .widthIn(min = 220.dp),
-                shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
-                border = BorderStroke(1.dp, colors.TextPrimary),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.TextPrimary)
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Add,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                // The label was 12sp with 1.5sp tracking inside a 48dp pill and
-                // clipped in Nepali; the button now grows to fit its word.
-                Text(
-                    text = homeLabelText(stringResource(StringKey.BTN_CREATE_CHART), language),
-                    fontFamily = homeLabelFont(language),
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = homeLabelSize(com.jyotish.sakha.ui.theme.JyotishFontSizes.S14, language, nepaliScale = 1.05f),
-                    lineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
-                    letterSpacing = homeLabelSpacing(1.2.sp, language),
-                    textAlign = TextAlign.Center
-                )
-            }
+                icon = Icons.Outlined.Add,
+                modifier = Modifier.widthIn(max = 320.dp)
+            )
         }
     }
 }
@@ -1379,126 +1449,126 @@ enum class InsightFeature(
     SHODASHVARGA(
         titleKey = StringKey.FEATURE_SHODASHVARGA,
         descriptionKey = StringKey.FEATURE_SHODASHVARGA_DESC,
-        icon = Icons.Outlined.GridView,
+        icon = Icons.Outlined.Apps,
         colorToken = FeatureColorToken.AccentGold,
         isImplemented = true
     ),
     YOGINI_DASHA(
         titleKey = StringKey.FEATURE_YOGINI_DASHA,
         descriptionKey = StringKey.FEATURE_YOGINI_DASHA_DESC,
-        icon = Icons.Outlined.Timeline,
+        icon = Icons.Outlined.Waves,
         colorToken = FeatureColorToken.LifeAreaLove,
         isImplemented = true
     ),
     ARGALA(
         titleKey = StringKey.FEATURE_ARGALA,
         descriptionKey = StringKey.FEATURE_ARGALA_DESC,
-        icon = Icons.Outlined.CompareArrows,
+        icon = Icons.Outlined.Lock,
         colorToken = FeatureColorToken.AccentTeal,
         isImplemented = true
     ),
     CHARA_DASHA(
         titleKey = StringKey.FEATURE_CHARA_DASHA,
         descriptionKey = StringKey.FEATURE_CHARA_DASHA_DESC,
-        icon = Icons.Outlined.Sync,
+        icon = Icons.Outlined.Loop,
         colorToken = FeatureColorToken.LifeAreaSpiritual,
         isImplemented = true
     ),
     BHRIGU_BINDU(
         titleKey = StringKey.FEATURE_BHRIGU_BINDU,
         descriptionKey = StringKey.FEATURE_BHRIGU_BINDU_DESC,
-        icon = Icons.Outlined.Stars,
+        icon = Icons.Outlined.MyLocation,
         colorToken = FeatureColorToken.WarningColor,
         isImplemented = true
     ),
     PREDICTIONS(
         titleKey = StringKey.FEATURE_PREDICTIONS,
         descriptionKey = StringKey.FEATURE_PREDICTIONS_DESC,
-        icon = Icons.Outlined.AutoAwesome,
+        icon = Icons.Outlined.TipsAndUpdates,
         colorToken = FeatureColorToken.AccentPrimary,
         isImplemented = true
     ),
     ASHTOTTARI_DASHA(
         titleKey = StringKey.FEATURE_ASHTOTTARI_DASHA,
         descriptionKey = StringKey.FEATURE_ASHTOTTARI_DASHA_DESC,
-        icon = Icons.Outlined.Timeline,
+        icon = Icons.Outlined.Schedule,
         colorToken = FeatureColorToken.AccentGold,
         isImplemented = true
     ),
     SUDARSHANA_CHAKRA(
         titleKey = StringKey.FEATURE_SUDARSHANA_CHAKRA,
         descriptionKey = StringKey.FEATURE_SUDARSHANA_CHAKRA_DESC,
-        icon = Icons.Outlined.Sync,
+        icon = Icons.Outlined.Adjust,
         colorToken = FeatureColorToken.LifeAreaSpiritual,
         isImplemented = true
     ),
     MRITYU_BHAGA(
         titleKey = StringKey.FEATURE_MRITYU_BHAGA,
         descriptionKey = StringKey.FEATURE_MRITYU_BHAGA_DESC,
-        icon = Icons.Outlined.BarChart,
+        icon = Icons.Outlined.ReportProblem,
         colorToken = FeatureColorToken.WarningColor,
         isImplemented = true
     ),
     LAL_KITAB(
         titleKey = StringKey.FEATURE_LAL_KITAB,
         descriptionKey = StringKey.FEATURE_LAL_KITAB_DESC,
-        icon = Icons.Outlined.Spa,
+        icon = Icons.Outlined.MenuBook,
         colorToken = FeatureColorToken.LifeAreaHealth,
         isImplemented = true
     ),
     DIVISIONAL_CHARTS(
         titleKey = StringKey.FEATURE_DIVISIONAL_CHARTS,
         descriptionKey = StringKey.FEATURE_DIVISIONAL_CHARTS_DESC,
-        icon = Icons.Outlined.GridView,
+        icon = Icons.Outlined.Dashboard,
         colorToken = FeatureColorToken.AccentTeal,
         isImplemented = true
     ),
     UPACHAYA_TRANSIT(
         titleKey = StringKey.FEATURE_UPACHAYA_TRANSIT,
         descriptionKey = StringKey.FEATURE_UPACHAYA_TRANSIT_DESC,
-        icon = Icons.Outlined.Stars,
+        icon = Icons.Outlined.TrendingUp,
         colorToken = FeatureColorToken.SuccessColor,
         isImplemented = true
     ),
     KALACHAKRA_DASHA(
         titleKey = StringKey.FEATURE_KALACHAKRA_DASHA,
         descriptionKey = StringKey.FEATURE_KALACHAKRA_DASHA_DESC,
-        icon = Icons.Outlined.HealthAndSafety,
+        icon = Icons.Outlined.Explore,
         colorToken = FeatureColorToken.LifeAreaSpiritual,
         isImplemented = true
     ),
     NARAYANA_DASHA(
         titleKey = StringKey.FEATURE_NARAYANA_DASHA,
         descriptionKey = StringKey.FEATURE_NARAYANA_DASHA_DESC,
-        icon = Icons.Outlined.Timeline,
+        icon = Icons.Outlined.Route,
         colorToken = FeatureColorToken.AccentGold,
         isImplemented = true
     ),
     TARABALA(
         titleKey = StringKey.FEATURE_TARABALA,
         descriptionKey = StringKey.FEATURE_TARABALA_DESC,
-        icon = Icons.Outlined.Stars,
+        icon = Icons.Outlined.AutoGraph,
         colorToken = FeatureColorToken.PlanetMoon,
         isImplemented = true
     ),
     ARUDHA_PADA(
         titleKey = StringKey.FEATURE_ARUDHA_PADA,
         descriptionKey = StringKey.FEATURE_ARUDHA_PADA_DESC,
-        icon = Icons.Outlined.Spa,
+        icon = Icons.Outlined.Theaters,
         colorToken = FeatureColorToken.LifeAreaSpiritual,
         isImplemented = true
     ),
     GRAHA_YUDDHA(
         titleKey = StringKey.FEATURE_GRAHA_YUDDHA,
         descriptionKey = StringKey.FEATURE_GRAHA_YUDDHA_DESC,
-        icon = Icons.Outlined.CompareArrows,
+        icon = Icons.Outlined.FlashOn,
         colorToken = FeatureColorToken.WarningColor,
         isImplemented = true
     ),
     DASHA_SANDHI(
         titleKey = StringKey.FEATURE_DASHA_SANDHI,
         descriptionKey = StringKey.FEATURE_DASHA_SANDHI_DESC,
-        icon = Icons.Outlined.Timeline,
+        icon = Icons.Outlined.CallSplit,
         colorToken = FeatureColorToken.LifeAreaSpiritual,
         isImplemented = true
     ),
@@ -1519,14 +1589,14 @@ enum class InsightFeature(
     PANCH_MAHAPURUSHA(
         titleKey = StringKey.FEATURE_PANCH_MAHAPURUSHA,
         descriptionKey = StringKey.FEATURE_PANCH_MAHAPURUSHA_DESC,
-        icon = Icons.Outlined.Stars,
+        icon = Icons.Outlined.NightsStay,
         colorToken = FeatureColorToken.AccentGold,
         isImplemented = true
     ),
     NITYA_YOGA(
         titleKey = StringKey.FEATURE_NITYA_YOGA,
         descriptionKey = StringKey.FEATURE_NITYA_YOGA_DESC,
-        icon = Icons.Outlined.CalendarMonth,
+        icon = Icons.Outlined.Link,
         colorToken = FeatureColorToken.AccentTeal,
         isImplemented = true
     ),
@@ -1540,21 +1610,21 @@ enum class InsightFeature(
     MARAKA(
         titleKey = StringKey.FEATURE_MARAKA,
         descriptionKey = StringKey.FEATURE_MARAKA_DESC,
-        icon = Icons.Outlined.Warning,
+        icon = Icons.Outlined.Dangerous,
         colorToken = FeatureColorToken.ErrorColor,
         isImplemented = true
     ),
     BADHAKA(
         titleKey = StringKey.FEATURE_BADHAKA,
         descriptionKey = StringKey.FEATURE_BADHAKA_DESC,
-        icon = Icons.Outlined.Block,
+        icon = Icons.Outlined.DoNotDisturbOn,
         colorToken = FeatureColorToken.WarningColor,
         isImplemented = true
     ),
     VIPAREETA_RAJA_YOGA(
         titleKey = StringKey.FEATURE_VIPAREETA_RAJA_YOGA,
         descriptionKey = StringKey.FEATURE_VIPAREETA_RAJA_YOGA_DESC,
-        icon = Icons.Outlined.Stars,
+        icon = Icons.Outlined.Bolt,
         colorToken = FeatureColorToken.LifeAreaSpiritual,
         isImplemented = true
     ),
@@ -1568,21 +1638,21 @@ enum class InsightFeature(
     SHOOLA_DASHA(
         titleKey = StringKey.FEATURE_SHOOLA_DASHA,
         descriptionKey = StringKey.FEATURE_SHOOLA_DASHA_DESC,
-        icon = Icons.Outlined.HealthAndSafety,
+        icon = Icons.Outlined.Warning,
         colorToken = FeatureColorToken.WarningColor,
         isImplemented = true
     ),
     ASHTAVARGA_TRANSIT(
         titleKey = StringKey.FEATURE_ASHTAVARGA_TRANSIT,
         descriptionKey = StringKey.FEATURE_ASHTAVARGA_TRANSIT_DESC,
-        icon = Icons.Outlined.BarChart,
+        icon = Icons.Outlined.StackedLineChart,
         colorToken = FeatureColorToken.AccentTeal,
         isImplemented = true
     ),
     KAKSHYA_TRANSIT(
         titleKey = StringKey.FEATURE_KAKSHYA_TRANSIT,
         descriptionKey = StringKey.FEATURE_KAKSHYA_TRANSIT_DESC,
-        icon = Icons.Outlined.Speed,
+        icon = Icons.Outlined.Layers,
         colorToken = FeatureColorToken.AccentPrimary,
         isImplemented = true
     ),
@@ -1638,14 +1708,14 @@ enum class InsightFeature(
     JAIMINI_KARAKA(
         titleKey = StringKey.FEATURE_JAIMINI_KARAKA,
         descriptionKey = StringKey.FEATURE_JAIMINI_KARAKA_DESC,
-        icon = Icons.Outlined.Stars,
+        icon = Icons.Outlined.Groups,
         colorToken = FeatureColorToken.LifeAreaSpiritual,
         isImplemented = true
     ),
     DRIG_DASHA(
         titleKey = StringKey.FEATURE_DRIG_DASHA,
         descriptionKey = StringKey.FEATURE_DRIG_DASHA_DESC,
-        icon = Icons.Outlined.HealthAndSafety,
+        icon = Icons.Outlined.RemoveRedEye,
         colorToken = FeatureColorToken.WarningColor,
         isImplemented = true
     ),
@@ -1659,7 +1729,7 @@ enum class InsightFeature(
     AI_CHAT(
         titleKey = StringKey.FEATURE_AI_CHAT,
         descriptionKey = StringKey.FEATURE_AI_CHAT_DESC,
-        icon = Icons.Outlined.AutoAwesome,
+        icon = Icons.Outlined.Forum,
         colorToken = FeatureColorToken.AccentGold,
         isImplemented = true
     );

@@ -89,14 +89,20 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.SUN),
                 houses = listOf(sunPos.house),
-                description = "Sun exalted in Aries at ${String.format("%.1f", sunPos.longitude % 30)}°",
-                effects = "Leadership qualities, royal status, government favor, authority over others, strong vitality, father prosperous",
+                description = "Your Sun is exalted — authority comes to you early, and people assume you " +
+                    "are in charge.",
+                effects = "Vitality runs high, senior people and institutions read you as someone to " +
+                    "put in front, and your father's standing is usually part of the story. An " +
+                    "exalted Sun does not do modesty: you take disagreement personally, and rooms " +
+                    "learn to route around you rather than argue. Pointed at something worth it, " +
+                    "this is the best thing in the chart.",
                 strength = YogaHelpers.strengthFromPercentage(strength.coerceIn(10.0, 100.0)),
                 strengthPercentage = strength.coerceIn(10.0, 100.0),
                 isAuspicious = true,
-                activationPeriod = "Sun Dasha and Antardasha periods",
+                activationPeriod = YogaVoice.window(Planet.SUN, "recognition arrives, and the responsibility with it"),
                 cancellationFactors = if (sunPos.house in listOf(6, 8, 12))
-                    listOf("Sun in dusthana house reduces some benefic effects") else emptyList(),
+                    listOf("From house ${sunPos.house} the strength is real but less visible — you do the work and someone else gets introduced first.")
+                else emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_UTTAMADI
             ))
         }
@@ -112,12 +118,17 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(Planet.SUN, Planet.VENUS),
                     houses = listOf(sunPos.house),
-                    description = "Debilitated Sun aspected by Venus (its dispositor)",
-                    effects = "Initial struggles followed by rise, gains through creative and artistic pursuits, refined leadership",
+                    description = "A weak start that Venus repairs: standing comes later, through work " +
+                        "people find beautiful.",
+                    effects = "Early life gave you less confidence than you had a right to, and the " +
+                        "correction comes through taste rather than force — design, art, " +
+                        "diplomacy, anything where being liked is part of being effective. Venus " +
+                        "watching your Sun means you arrive by craft and charm. What stays behind " +
+                        "is a habit of waiting to be asked.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "Sun-Venus or Venus-Sun periods",
+                    activationPeriod = YogaVoice.window(Planet.SUN, Planet.VENUS, "the early deficit starts getting repaid"),
                     cancellationFactors = emptyList(),
                     nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_NEECHABHILASHI
                 ))
@@ -134,13 +145,19 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.SUN, Planet.SATURN),
                 houses = listOf(10),
-                description = "Sun in 10th house aspected by Saturn",
-                effects = "Disciplined leader, achieves through hard work and perseverance, respected for integrity, may face delays but ultimate success",
+                description = "You get your standing the slow way, and nobody can take it off you.",
+                effects = "Saturn on a career Sun means recognition is delayed, earned and durable: you " +
+                    "are respected for integrity rather than flair, and you get handed the things " +
+                    "that must not fail. Expect the reward about a decade after the work. The " +
+                    "temptation is to make a virtue of the difficulty and refuse the help that " +
+                    "would shorten it.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Sun or Saturn periods",
-                cancellationFactors = listOf("Sun-Saturn aspect creates tension between ego and discipline"),
+                activationPeriod = YogaVoice.window(Planet.SUN, Planet.SATURN, "the long-deferred recognition finally lands"),
+                cancellationFactors = listOf(
+                    "Sun with Saturn always pulls between what you want to be seen as and what you are willing to do — that tension is the yoga, not a fault in it."
+                ),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_TAPASVI
             ))
         }
@@ -154,12 +171,16 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.SUN),
                 houses = listOf(sunPos.house),
-                description = "Sun in own sign Leo in Kendra (house ${sunPos.house})",
-                effects = "Natural leader, strong personality, government connections, success in politics and administration, fame and recognition",
+                description = "Your Sun stands in its own sign on one of the chart's four pillars: you lead " +
+                    "by default.",
+                effects = "You are comfortable being the visible one, and administration, politics and " +
+                    "anything with a chain of command suit you. Recognition arrives without being " +
+                    "chased. The cost is a low tolerance for being managed — you work badly under " +
+                    "people you do not respect, and that narrows the jobs you can hold.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Sun Dasha periods",
+                activationPeriod = YogaVoice.window(Planet.SUN, "the position that actually fits you becomes available"),
                 cancellationFactors = emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_SURYA
             ))
@@ -177,12 +198,16 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.SUN, Planet.JUPITER),
                 houses = listOf(sunPos.house),
-                description = "Strong Sun in Lagna or 10th with Jupiter aspect",
-                effects = "Brilliant personality, spiritual leadership, philanthropic nature, highly respected, long-lasting fame and reputation",
+                description = "Authority with a conscience attached — you are trusted as well as respected.",
+                effects = "Jupiter on a strong Sun turns standing into something other people benefit " +
+                    "from: you end up giving away time, money or advice, and the reputation that " +
+                    "builds outlasts the job that earned it. Teaching and public service fit. The " +
+                    "failure mode is believing your own press, and taking on more causes than you " +
+                    "can fund.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Sun-Jupiter or Jupiter-Sun periods",
+                activationPeriod = YogaVoice.window(Planet.SUN, Planet.JUPITER, "the reputation turns into real influence"),
                 cancellationFactors = emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_PRABHAKAR
             ))
@@ -200,13 +225,21 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(Planet.SUN, Planet.MARS),
                     houses = listOf(sunPos.house),
-                    description = "Mars combust with Sun within 5°",
-                    effects = "Impulsive nature, conflicts with authority figures, excess heat in body, needs to control anger, courageous but rash decisions",
+                    description = "Your drive burns too close to your ego, so force arrives before " +
+                        "judgement does.",
+                    effects = "Mars sitting inside the Sun's glare means the energy is there and " +
+                        "unmeasured: you act fast, defend the action, and collide with anyone " +
+                        "above you. The heat shows physically as well — inflammation, blood " +
+                        "pressure, broken sleep. The fix is not calming down, it is giving the " +
+                        "drive somewhere to be spent before it picks a target for you.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = false,
-                    activationPeriod = "Sun-Mars or Mars-Sun periods",
-                    cancellationFactors = listOf("Jupiter aspect can moderate the effects", "If in fire signs, Mars retains some strength")
+                    activationPeriod = YogaVoice.window(Planet.SUN, Planet.MARS, "the temper and the ambition both run hot"),
+                    cancellationFactors = listOf(
+                        "Jupiter's aspect supplies the pause this needs.",
+                        "In a fire sign Mars keeps more of itself, so the combustion costs less."
+                    )
                 ))
             }
         }
@@ -250,13 +283,17 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MOON),
                 houses = listOf(moonPos.house),
-                description = "Moon at ${String.format("%.1f", moonDegreeInSign)}° ${moonPos.sign.displayName} in Pushkara Navamsha",
-                effects = "Blessed and auspicious Moon, prosperity in material and spiritual matters, good fortune, supported by divine grace",
+                description = "Your Moon sits in a nourished degree, so your instincts are looked after.",
+                effects = "The classical reading is a blessed Moon: emotional recovery is quicker than " +
+                    "it should be, help turns up when you are low, and inner and material life " +
+                    "tend to be supported at the same time. It is quiet protection rather than " +
+                    "luck you can point at — you mostly notice it in hindsight.",
                 strength = YogaHelpers.strengthFromPercentage(strength.coerceIn(10.0, 100.0)),
                 strengthPercentage = strength.coerceIn(10.0, 100.0),
                 isAuspicious = true,
-                activationPeriod = "Moon Dasha periods",
-                cancellationFactors = if (moonStrength < 0.3) listOf("Waning Moon reduces effect") else emptyList(),
+                activationPeriod = YogaVoice.window(Planet.MOON, "the support becomes visible"),
+                cancellationFactors = if (moonStrength < 0.3) listOf("A waning Moon thins this: the protection is still there, the felt reassurance is not.")
+                else emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_PUSHKARA_NAVAMSA
             ))
         }
@@ -274,12 +311,15 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MOON, Planet.MERCURY),
                 houses = listOf(moonPos.house),
-                description = "Moon in Cancer/Taurus with Mercury aspect",
-                effects = "Poetic talents, literary abilities, pleasant speech, good memory, emotional intelligence combined with intellectual prowess",
+                description = "You say difficult things in a way people can actually hear.",
+                effects = "A comfortable Moon with Mercury watching gives memory, a good ear, and the " +
+                    "ability to put feeling into words without overstating it — poetry, " +
+                    "counselling, teaching, anything that needs tact. The risk is talking about a " +
+                    "feeling as a substitute for dealing with it.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Moon-Mercury or Mercury-Moon periods",
+                activationPeriod = YogaVoice.window(Planet.MOON, Planet.MERCURY, "your voice finds its subject"),
                 cancellationFactors = emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_SHARADA
             ))
@@ -296,12 +336,16 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MOON, Planet.VENUS),
                 houses = listOf(moonPos.house),
-                description = "Moon in own sign in Kendra with Venus aspect",
-                effects = "Wealth through property and agriculture, beautiful home, loving mother, comforts and luxuries, emotional satisfaction",
+                description = "Comfort is not a luxury for you, it is how you function — and it arrives.",
+                effects = "Property, a home worth being in, and a good relationship with your mother " +
+                    "are the usual forms this takes, and Venus on a strong Moon means you have " +
+                    "the taste as well as the means. Land recurs. The watch-out is comfort " +
+                    "becoming the goal rather than the base, with the ambition quietly furnished " +
+                    "away.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Moon-Venus or Venus-Moon periods",
+                activationPeriod = YogaVoice.window(Planet.MOON, Planet.VENUS, "the home and the money for it arrive together"),
                 cancellationFactors = emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_CHANDRA_LAKSHMI
             ))
@@ -316,12 +360,16 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.CHANDRA_YOGA,
                 planets = listOf(Planet.MOON),
                 houses = listOf(moonPos.house),
-                description = "Moon at or near full phase (${String.format("%.0f", moonStrength * 100)}% illuminated)",
-                effects = "Strong mind, public popularity, good maternal influences, emotional stability, prosperity especially in Moon-ruled matters",
+                description = "You were born under a full Moon: people find you easy to read, and they like " +
+                    "what they read.",
+                effects = "A bright Moon gives emotional steadiness and public warmth — you are trusted " +
+                    "on sight and you are good in a crowd. Your mother, or whoever raised you, is " +
+                    "usually a positive influence. The exposure is that everything you feel is " +
+                    "visible, so you cannot hide a bad week from anybody.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Moon Dasha periods",
+                activationPeriod = YogaVoice.window(Planet.MOON, "the likeable, public side of you does the work"),
                 cancellationFactors = emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_PURNIMA
             ))
@@ -336,13 +384,22 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.CHANDRA_YOGA,
                 planets = listOf(Planet.MOON),
                 houses = listOf(moonPos.house),
-                description = "Moon at or near new phase (dark Moon)",
-                effects = "Introspective nature, spiritual inclinations, may face mental challenges, mother may have health issues, needs to work on emotional stability",
+                description = "You were born under a dark Moon: your inner life runs deeper and lonelier " +
+                    "than you let on.",
+                effects = "A new Moon turns the attention inward — you are reflective, private, and " +
+                    "drawn to the kind of practice that needs solitude. It also means less " +
+                    "emotional reserve than most people carry, so low periods go lower and last " +
+                    "longer. Your mother's health or availability is often part of the early " +
+                    "story. Sleep, routine and one person you can be honest with are not optional " +
+                    "here.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = false,
-                activationPeriod = "Moon Dasha periods require extra care",
-                cancellationFactors = listOf("Jupiter aspect significantly improves results", "Moon in Kendra reduces negative effects"),
+                activationPeriod = YogaVoice.window(Planet.MOON, "the inward pull is strongest and wants managing rather than indulging"),
+                cancellationFactors = listOf(
+                    "Jupiter's aspect on the Moon changes this considerably.",
+                    "A Moon on one of the four pillars still functions well in public."
+                ),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_AMAVASYA
             ))
         }
@@ -368,12 +425,16 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.CHANDRA_YOGA,
                 planets = allBenefics.map { it.planet },
                 houses = allBenefics.map { it.house }.distinct(),
-                description = "Benefics in 6th, 7th, and 8th houses from Moon",
-                effects = "Polite, trustworthy, destroys enemies, many comforts, long life, good health, respected in society",
+                description = "Benefics stand around your Moon, so your peace of mind is defended.",
+                effects = "You are hard to unsettle and easy to trust, and opposition tends to dissolve " +
+                    "rather than have to be beaten. Comfort, health and a long life are the " +
+                    "classical returns. The caution is complacency: protection this steady means " +
+                    "you rarely find out what you can take.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Periods of the benefics involved",
+                activationPeriod = "The periods of the benefics standing around your Moon are when this is most " +
+                    "obvious.",
                 cancellationFactors = emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_CHANDRADHI
             ))
@@ -427,16 +488,26 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(Planet.MARS),
                 houses = listOf(marsPos.house),
-                description = "Mars in house ${marsPos.house} (Mangal Dosha house)",
-                effects = if (isCancelled)
-                    "Mangal Dosha present but significantly cancelled - minor delays in marriage, occasional conflicts, but generally manageable"
+                description = if (isCancelled)
+                    "Mars sits in a marriage-sensitive house, but the chart already answers most of it."
                 else
-                    "Delays or difficulties in marriage, need for Mangal Dosha matching, possible conflicts in partnerships, should marry after age 28 or to someone with similar placement",
+                    "Mars sits in one of the houses that makes early marriage harder than it needs to be.",
+                effects = if (isCancelled)
+                    "The dosha is present and largely cancelled elsewhere, so expect friction rather " +
+                        "than damage: a slow start, arguments that run hotter than the subject deserves, " +
+                        "and a partner who needs to be able to hold their ground."
+                else
+                    "Marriage tends to start late, start twice, or start badly — Mars here makes you " +
+                        "quick to fight with whoever is closest and slow to notice it. The classical " +
+                        "handling is a partner carrying the same placement, or marrying after " +
+                        "twenty-eight, by which point most people have learned to argue without " +
+                        "scorching anything.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = false,
-                activationPeriod = "Mars Dasha and during Mars transits to 7th house",
-                cancellationFactors = cancellations.ifEmpty { listOf("No significant cancellations present") }
+                activationPeriod = "Mars periods, and the transits of Mars across your seventh house, are when " +
+                    "this is live.",
+                cancellationFactors = cancellations.ifEmpty { listOf("Nothing else in this chart currently offsets it.") }
             ))
         }
 
@@ -449,12 +520,16 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MARS),
                 houses = listOf(10),
-                description = "Mars strong in 10th house",
-                effects = "Victory in endeavors, success in competitive fields, leadership in military/police/sports, strong career, commands respect",
+                description = "You win things — competition is where you are most yourself.",
+                effects = "A strong Mars at the top of the chart builds a career out of getting there " +
+                    "first: sport, uniformed services, surgery, selling, anything with a " +
+                    "scoreboard. You command respect rather than asking for it. The cost is " +
+                    "needing an opponent to perform, and inventing one when work stops providing " +
+                    "them.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Mars Dasha periods",
+                activationPeriod = YogaVoice.window(Planet.MARS, "the competitive push pays off"),
                 cancellationFactors = emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_VIJAYA
             ))
@@ -469,12 +544,15 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MARS),
                 houses = listOf(3),
-                description = "Strong Mars in 3rd house of valor",
-                effects = "Exceptional courage, adventurous spirit, good relations with siblings, success through own efforts, skilled in communications and short travels",
+                description = "Courage is your working method rather than an occasional act.",
+                effects = "Strong Mars in the house of effort means you do the thing rather than " +
+                    "discuss it, and skill comes from repetition — writing, driving, negotiating, " +
+                    "making. Siblings and close peers back you. The risk is picking fights that " +
+                    "were not worth the energy, just to stay sharp.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Mars Dasha periods",
+                activationPeriod = YogaVoice.window(Planet.MARS, "effort turns into visible skill"),
                 cancellationFactors = emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_PARAKRAMA
             ))
@@ -492,12 +570,17 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(Planet.MARS, lord3!!),
                     houses = listOf(marsPos.house, lord3Pos.house),
-                    description = "Mars well-placed and 3rd lord strong",
-                    effects = "Good relations with siblings, helpful and supportive brothers, courage and initiative, success in team endeavors",
+                    description = "You are better with a team behind you, and you usually have one.",
+                    effects = "Mars and the third house both in order shows up as brothers, near-peers " +
+                        "and colleagues who actually turn up — and as your own willingness to do " +
+                        "the same for them. Initiative comes easily in company and less easily " +
+                        "alone. Watch the assumption that everyone shares your appetite for going " +
+                        "first.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "Mars periods and 3rd lord periods",
+                    activationPeriod = "Mars periods, and the periods of your third lord, are when the people " +
+                        "around you count most.",
                     cancellationFactors = emptyList()
                 ))
             }
@@ -525,12 +608,16 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MERCURY, Planet.JUPITER),
                 houses = listOf(mercuryPos.house),
-                description = "Mercury in 4th/5th house with Jupiter influence",
-                effects = "Excellent education, scholarly achievements, proficiency in multiple subjects, good at teaching, sharp intellect, success in examinations",
+                description = "Education is the lever in your chart: the qualification changes more than " +
+                    "the job does.",
+                effects = "Mercury with Jupiter's influence in the houses of learning gives exams you " +
+                    "pass, subjects you pick up quickly, and several of them at once. Teaching " +
+                    "suits you because you remember not understanding. The failure mode is " +
+                    "collecting the learning and never converting it into anything.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Mercury-Jupiter or Jupiter-Mercury periods",
+                activationPeriod = YogaVoice.window(Planet.MERCURY, Planet.JUPITER, "study, exams and teaching all open up"),
                 cancellationFactors = emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_VIDYA
             ))
@@ -546,14 +633,18 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MERCURY),
                 houses = listOf(mercuryPos.house),
-                description = "Mercury strong in Kendra house",
-                effects = "Skilled in many arts and sciences, quick learner, excellent communication, success in commerce, writing, and intellectual pursuits",
+                description = "You pick things up fast enough that people assume you already knew them.",
+                effects = "A strong Mercury on one of the chart's pillars gives range: commerce, " +
+                    "writing, negotiating and any craft that rewards precision. You are good at " +
+                    "the part where a complicated thing becomes a simple one. The risk is range " +
+                    "without depth — several skills at a level that impresses and does not pay.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Mercury Dasha periods",
+                activationPeriod = YogaVoice.window(Planet.MERCURY, "the skill turns into standing"),
                 cancellationFactors = if (YogaHelpers.getCombustionFactor(mercuryPos, chart) < 0.7)
-                    listOf("Combustion reduces Mercury's expression") else emptyList(),
+                    listOf("Mercury sits too close to the Sun, so the skill is real but you are rarely the one credited for it.")
+                else emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_NIPUNA
             ))
         }
@@ -569,12 +660,16 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.DHANA_YOGA,
                     planets = listOf(Planet.MERCURY),
                     houses = listOf(mercuryPos.house),
-                    description = "Mercury in wealth/career houses (${mercuryPos.house})",
-                    effects = "Success in business and commerce, skilled trader, profits through intellectual work, good financial acumen, success in accounting, brokerage, or communications",
+                    description = "You have a head for trade, and money follows information here.",
+                    effects = "Mercury in the money and career houses reads as commerce: buying and " +
+                        "selling, brokerage, accounts, anything where the margin is knowing " +
+                        "something first. You are good with numbers that represent something " +
+                        "real. The watch-out is treating every relationship as a transaction, " +
+                        "which works until it very publicly does not.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "Mercury Dasha periods",
+                    activationPeriod = YogaVoice.window(Planet.MERCURY, "the trading, negotiating and earning all pick up"),
                     cancellationFactors = emptyList()
                 ))
             }
@@ -590,12 +685,17 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MERCURY, Planet.MOON),
                 houses = listOf(mercuryPos.house),
-                description = "Mercury conjunct Moon",
-                effects = "Intelligent and emotionally balanced, good memory, imaginative thinking, success in creative writing, counseling, or psychology",
+                description = "You think and feel in the same breath, which makes you unusually good at " +
+                    "reading people.",
+                effects = "Mercury with the Moon gives memory, imagination and language for things most " +
+                    "people cannot name — counselling, fiction, teaching children, anything " +
+                    "psychological. Decisions get made by feel and then argued for cleverly, " +
+                    "which is a strength until you are wrong. Watch overthinking a mood into a " +
+                    "crisis.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Mercury-Moon or Moon-Mercury periods",
+                activationPeriod = YogaVoice.window(Planet.MERCURY, Planet.MOON, "the writing, the reading of people and the worrying all intensify"),
                 cancellationFactors = emptyList()
             ))
         }
@@ -623,12 +723,16 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.JUPITER, Planet.MARS),
                 houses = listOf(jupiterPos.house),
-                description = "Jupiter conjunct Mars",
-                effects = "Righteous warrior, success in law enforcement, military with ethics, courage guided by wisdom, successful entrepreneur, good for real estate",
+                description = "Force with a principle behind it — you fight, but not for nothing.",
+                effects = "Jupiter with Mars gives courage that has been thought about: law, " +
+                    "enforcement, ethical business, property, anything that needs a decisive act " +
+                    "you can defend afterwards. Working for yourself suits you. The combination " +
+                    "runs hot, though — conviction outpaces evidence, and you read opposition as " +
+                    "a moral failing in the other person.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Jupiter-Mars or Mars-Jupiter periods",
+                activationPeriod = YogaVoice.window(Planet.JUPITER, Planet.MARS, "the decisive move gets made"),
                 cancellationFactors = emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_GURU_MANGALA
             ))
@@ -643,14 +747,18 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.JUPITER),
                 houses = listOf(jupiterPos.house),
-                description = "Jupiter in Trikona house ${jupiterPos.house}",
-                effects = "Religious and spiritual inclinations, righteous conduct, good fortune, blessings from teachers and elders, prosperity through ethical means",
+                description = "Doing the right thing pays you, which is not true for everybody.",
+                effects = "Jupiter in one of the chart's fortune houses makes conscience a practical " +
+                    "asset: teachers back you, opportunities arrive through people you treated " +
+                    "well, and money made cleanly outlasts money made fast. The failure mode is " +
+                    "moralising, and mistaking being ethical for being useful.",
                 strength = YogaHelpers.strengthFromPercentage(strength.coerceIn(10.0, 100.0)),
                 strengthPercentage = strength.coerceIn(10.0, 100.0),
                 isAuspicious = true,
-                activationPeriod = "Jupiter Dasha periods",
+                activationPeriod = YogaVoice.window(Planet.JUPITER, "the fortune and the teachers both show up"),
                 cancellationFactors = if (YogaHelpers.isDebilitated(jupiterPos))
-                    listOf("Jupiter debilitated reduces spiritual inclinations") else emptyList(),
+                    listOf("Jupiter is debilitated, so the conviction is there and the confidence in it is not.")
+                else emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_DHARMA
             ))
         }
@@ -666,12 +774,17 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.JUPITER),
                 houses = listOf(jupiterPos.house),
-                description = "Strong Jupiter in Kendra house",
-                effects = "Vedic knowledge, respect from learned people, teaching abilities, priestly qualities, long life, moral authority, spiritual wisdom",
+                description = "People come to you for the answer, and you are usually the right person to " +
+                    "ask.",
+                effects = "A strong Jupiter on one of the four pillars gives standing that comes from " +
+                    "knowing things rather than from holding a post: teaching, advising, ritual, " +
+                    "scholarship. Older people and institutions treat you as one of their own " +
+                    "early. The cost is a duty of accuracy you never asked for, and a habit of " +
+                    "speaking in conclusions.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Jupiter Dasha periods",
+                activationPeriod = YogaVoice.window(Planet.JUPITER, "the authority that comes from knowing things arrives"),
                 cancellationFactors = emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_BRAHMA
             ))
@@ -688,12 +801,17 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(Planet.JUPITER),
                     houses = listOf(jupiterPos.house),
-                    description = "Jupiter as 5th lord well-placed",
-                    effects = "Blessed with intelligence, good children, success in creative ventures, divine grace, removal of obstacles, wisdom in investments",
+                    description = "Obstacles clear for you more often than they should, usually just before " +
+                        "you give up.",
+                    effects = "Jupiter looking after the house of intelligence and children gives good " +
+                        "judgement about what to back, children who do well, and a run of " +
+                        "last-minute reprieves. Money put behind a considered hunch tends to " +
+                        "work. The risk is relying on the reprieve and skipping the preparation " +
+                        "that earns it.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "Jupiter Dasha periods",
+                    activationPeriod = YogaVoice.window(Planet.JUPITER, "the obstacle clears and the news you were waiting for arrives"),
                     cancellationFactors = emptyList(),
                     nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_GANAPATI
                 ))
@@ -722,12 +840,16 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.VENUS, Planet.MERCURY),
                 houses = listOf(venusPos.house),
-                description = "Exalted Venus with Mercury aspect",
-                effects = "Exceptional artistic abilities, fame in creative fields, eloquent speaker, knowledge of fine arts, success in entertainment industry",
+                description = "You make things people remember, and you can talk about them too.",
+                effects = "An exalted Venus with Mercury watching is the maker who can also present: " +
+                    "performance, design, music, writing, anything where craft and articulacy " +
+                    "both count. Recognition in a creative field is the classical promise. The " +
+                    "exposure is needing the audience, so the work quietly starts being shaped by " +
+                    "what gets applauded.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Venus-Mercury or Mercury-Venus periods",
+                activationPeriod = YogaVoice.window(Planet.VENUS, Planet.MERCURY, "the creative work finds its audience"),
                 cancellationFactors = emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_BHARATHI_EXP
             ))
@@ -744,12 +866,16 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.VENUS, Planet.MOON),
                 houses = listOf(venusPos.house),
-                description = "Venus in own sign with Moon influence",
-                effects = "Attractive personality, romantic nature, appreciation for beauty, happy married life, luxury and comforts, success in beauty/fashion industries",
+                description = "You are easy to want, and you know it.",
+                effects = "Venus in its own sign with the Moon involved gives charm that works without " +
+                    "effort, a strong sense of how things should look, and a marriage that is " +
+                    "usually a happy one. Beauty, fashion and hospitality all pay. The watch-out " +
+                    "is coasting on being liked, and choosing the relationship that flatters over " +
+                    "the one that fits.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Venus-Moon or Moon-Venus periods",
+                activationPeriod = YogaVoice.window(Planet.VENUS, Planet.MOON, "relationships and anything made to be looked at both come forward"),
                 cancellationFactors = emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_KAMINI
             ))
@@ -765,12 +891,16 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.VENUS),
                 houses = listOf(venusPos.house),
-                description = "Venus as 7th lord in auspicious house",
-                effects = "Happy marriage, attractive and supportive spouse, success through partnerships, good social connections, harmonious relationships",
+                description = "Your marriage is likely to be one of the better things in your life.",
+                effects = "Venus running your seventh house from a good position means a partner who is " +
+                    "genuinely on your side, and who usually brings something concrete — money, " +
+                    "contacts, stability. Business partnerships work on the same principle. The " +
+                    "caution is outsourcing so much to the relationship that there is no separate " +
+                    "life to return to.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Venus Dasha periods",
+                activationPeriod = YogaVoice.window(Planet.VENUS, "marriage and partnership matters come to the front"),
                 cancellationFactors = emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_KALATRA
             ))
@@ -786,12 +916,15 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.VENUS, Planet.JUPITER),
                 houses = listOf(7),
-                description = "Venus in 7th with Jupiter aspect",
-                effects = "Fame and recognition, musical abilities, success in entertainment, happy marriage with spiritual partner, social prominence",
+                description = "You get known through the people you are seen with.",
+                effects = "Venus in the house of others with Jupiter's blessing gives social " +
+                    "prominence, a partner with substance, and often a musical or performing " +
+                    "gift. Recognition here arrives through relationships rather than solo " +
+                    "effort. The risk is a public life that depends on continuing to be included.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Venus-Jupiter or Jupiter-Venus periods",
+                activationPeriod = YogaVoice.window(Planet.VENUS, Planet.JUPITER, "the social and creative standing both rise"),
                 cancellationFactors = emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_MRIDANGA
             ))
@@ -806,14 +939,18 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = listOf(Planet.VENUS),
                 houses = listOf(venusPos.house),
-                description = "Venus in wealth house ${venusPos.house}",
-                effects = "Wealth through arts, beauty, or entertainment, luxurious lifestyle, good taste, success in luxury goods business, pleasant speech",
+                description = "Beauty is a business for you, not a hobby.",
+                effects = "Venus in the money houses turns taste into income: art, luxury, hospitality, " +
+                    "anything where how it looks and sounds is the product. Speech is part of the " +
+                    "earning. The lifestyle tends to run at the level of the income rather than " +
+                    "below it, and that last part is the risk.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Venus Dasha periods",
+                activationPeriod = YogaVoice.window(Planet.VENUS, "the earning through taste is at its best"),
                 cancellationFactors = if (YogaHelpers.getCombustionFactor(venusPos, chart) < 0.7)
-                    listOf("Venus combust reduces material gains") else emptyList(),
+                    listOf("Venus sits too close to the Sun, so the taste is intact and the returns on it are thinner.")
+                else emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_SHUKRA_DIGNITY
             ))
         }
@@ -843,13 +980,19 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(Planet.SATURN, Planet.JUPITER),
                     houses = listOf(12),
-                    description = "Strong Saturn in 12th with Jupiter influence",
-                    effects = "Deep spiritual inclinations, possible renunciation, meditation and contemplation, success in foreign lands, enlightenment through discipline",
+                    description = "Part of your life is meant to be lived apart from everyone else.",
+                    effects = "A strong Saturn in the house of withdrawal with Jupiter involved is the " +
+                        "classical renunciation signature; in a modern life it usually reads as " +
+                        "long stretches abroad, long stretches alone, and a practice you keep up " +
+                        "without an audience. Discipline is how you get to whatever you mean by " +
+                        "peace. The failure mode is calling avoidance a spiritual choice.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "Saturn-Jupiter or Jupiter-Saturn periods",
-                    cancellationFactors = listOf("May manifest as spiritual interest rather than full renunciation")
+                    activationPeriod = YogaVoice.window(Planet.SATURN, Planet.JUPITER, "the pull towards withdrawal is strongest"),
+                    cancellationFactors = listOf(
+                        "For most people this arrives as a serious inner life rather than as actual renunciation."
+                    )
                 ))
             }
         }
@@ -863,12 +1006,16 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.SATURN),
                 houses = listOf(saturnPos.house),
-                description = "Saturn in Upachaya house ${saturnPos.house}",
-                effects = "Success through perseverance, long-term gains, victory over enemies, good for service sector, discipline brings rewards over time",
+                description = "Saturn is in one of the three houses where it does its best work: you win by " +
+                    "not stopping.",
+                effects = "Competition, service and long games all suit you — you outlast rather than " +
+                    "outrun, and opponents lose interest before you do. Returns build with age " +
+                    "instead of arriving in one piece. The cost is carrying more than you should " +
+                    "and calling it responsibility.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Saturn Dasha periods (results mature after age 36)",
+                activationPeriod = YogaVoice.window(Planet.SATURN, "the persistence starts paying, mostly after your mid-thirties"),
                 cancellationFactors = emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_SHANI
             ))
@@ -883,13 +1030,21 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(Planet.SATURN),
                 houses = listOf(8),
-                description = "Debilitated Saturn in 8th house",
-                effects = "Chronic health issues possible, difficulties with inheritance, need for transformation through challenges, longevity concerns require attention",
+                description = "A weak Saturn in the eighth house: the body and the paperwork both need " +
+                    "watching.",
+                effects = "This is the placement behind long-running rather than dramatic problems — a " +
+                    "chronic complaint, a slow dispute over an inheritance, a debt that will not " +
+                    "close. It is managed rather than cured: regular medical care, clean " +
+                    "paperwork, and no borrowing whose end you cannot see. Do that, and what it " +
+                    "builds is a tolerance for difficulty that pays later.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = false,
-                activationPeriod = "Saturn Dasha periods",
-                cancellationFactors = listOf("Jupiter aspect significantly reduces negative effects", "Spiritual practices provide relief"),
+                activationPeriod = YogaVoice.window(Planet.SATURN, "the maintenance matters most — book the appointment, read the contract"),
+                cancellationFactors = listOf(
+                    "Jupiter's aspect takes a great deal of this off.",
+                    "Anything practised regularly — treatment, exercise, ritual — measurably reduces it."
+                ),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_DUR
             ))
         }
@@ -904,12 +1059,16 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.SATURN),
                 houses = listOf(saturnPos.house),
-                description = "Strong Saturn in auspicious house",
-                effects = "Long life, slow but steady success, respected elder, wisdom through experience, authority in later life, disciplined nature",
+                description = "You are built for the long version: the second half of your life is the " +
+                    "better half.",
+                effects = "A strong, well-placed Saturn gives endurance, a long life, and authority " +
+                    "that arrives with age rather than being granted early. You are the one still " +
+                    "there when the faster starters have gone. The trade is a youth that felt " +
+                    "slower than everybody else's.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Saturn Dasha periods, especially after age 36",
+                activationPeriod = YogaVoice.window(Planet.SATURN, "the standing that comes with age arrives, mostly after thirty-six"),
                 cancellationFactors = emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_AYUSH
             ))
@@ -933,10 +1092,10 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
             if (rahuPos.house in listOf(3, 6, 10, 11)) {
                 val strength = 65.0
                 val effects = when (rahuPos.house) {
-                    3 -> "Courage through unconventional means, success in media/communications, adventurous nature"
-                    6 -> "Victory over enemies, success in competition, good for healthcare/service"
-                    10 -> "Sudden rise in career, fame through unconventional paths, success in technology/foreign companies"
-                    11 -> "Gains through large networks, success with masses, wealth from foreign sources"
+                    3 -> "You get where you are going by a route nobody recommended, and media, self-promotion and plain nerve are the vehicle. The cost is a habit of overstating, which works right up until someone checks."
+                    6 -> "Opposition is where you are strongest: competition, litigation and health work all suit you, because you will go further than the other side is willing to. The cost is needing an enemy in order to feel useful."
+                    10 -> "Your career rises suddenly, and rarely through the normal door — technology, foreign firms, anything new enough not to have gatekeepers yet. What arrives this fast can leave the same way, so bank it."
+                    11 -> "Gains come at scale, through large networks, foreign money and audiences rather than clients. The cost is that the appetite grows with the income and never quite catches up."
                     else -> ""
                 }
                 yogas.add(Yoga(
@@ -945,12 +1104,13 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(Planet.RAHU),
                     houses = listOf(rahuPos.house),
-                    description = "Rahu in Upachaya house ${rahuPos.house}",
+                    description = "Rahu sits in one of the houses where ambition is an asset rather than a " +
+                        "liability.",
                     effects = effects,
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "Rahu Dasha periods",
+                    activationPeriod = YogaVoice.window(Planet.RAHU, "the unconventional route opens"),
                     cancellationFactors = emptyList(),
                     nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_RAHU_UPACHAYA
                 ))
@@ -968,13 +1128,20 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(Planet.RAHU, Planet.JUPITER),
                     houses = listOf(rahuPos.house),
-                    description = "Rahu with strong Jupiter",
-                    effects = "Scientific mindset, research abilities, unconventional wisdom, success in technology and innovation, interest in foreign philosophies",
+                    description = "You think in systems, and ideas other people find strange do not trouble " +
+                        "you.",
+                    effects = "Rahu with a strong Jupiter gives research ability and an appetite for " +
+                        "the unorthodox — technology, innovation, foreign philosophies, anything " +
+                        "where the established answer looks suspect. You are more often early " +
+                        "than wrong. The risk is certainty without verification, because the " +
+                        "unconventional idea feels true precisely because it is yours.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "Rahu-Jupiter or Jupiter-Rahu periods",
-                    cancellationFactors = listOf("Jupiter's benefic nature modified by Rahu - unconventional expression"),
+                    activationPeriod = YogaVoice.window(Planet.RAHU, Planet.JUPITER, "the unorthodox line of work pays"),
+                    cancellationFactors = listOf(
+                        "Jupiter's judgement comes filtered through Rahu here, so the wisdom arrives in an unconventional shape — check it before acting on it."
+                    ),
                     nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_VIJNAANA
                 ))
             }
@@ -994,14 +1161,20 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(Planet.KETU),
                     houses = listOf(12),
-                    description = "Ketu in 12th house of liberation",
-                    effects = "Strong spiritual inclinations, detachment from material world, meditation abilities, potential for enlightenment, interest in past lives",
+                    description = "You are already half-detached from things other people are still " +
+                        "chasing.",
+                    effects = "Ketu in the house of letting go gives a genuine indifference to much of " +
+                        "what motivates the people around you, and a real capacity for solitude " +
+                        "or meditation. An interest in what came before this life is common. The " +
+                        "failure mode is using detachment to dodge ordinary commitments and " +
+                        "calling the dodge progress.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "Ketu Dasha periods",
+                    activationPeriod = YogaVoice.window(Planet.KETU, "the pull away from the material is strongest"),
                     cancellationFactors = if (!jupiterInfluence)
-                        listOf("Jupiter influence enhances spiritual benefits") else emptyList(),
+                        listOf("Without Jupiter involved this reads more as withdrawal than as anything spiritual.")
+                    else emptyList(),
                     nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_MOKSHA
                 ))
             }
@@ -1015,12 +1188,17 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(Planet.KETU),
                     houses = listOf(9),
-                    description = "Ketu in 9th house of dharma",
-                    effects = "Ascetic tendencies, disinterest in organized religion, direct spiritual experiences, past life spiritual merits, pilgrimage inclinations",
+                    description = "You have no patience for religion as an institution, and a real appetite " +
+                        "for what is behind it.",
+                    effects = "Ketu in the house of belief means you distrust doctrine and trust " +
+                        "experience: practices, journeys and teachers you found yourself rather " +
+                        "than were handed. Something here feels like remembering rather than " +
+                        "learning. The cost is dismissing structure that would have saved you " +
+                        "years.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "Ketu Dasha periods",
+                    activationPeriod = YogaVoice.window(Planet.KETU, "the search stops being theoretical"),
                     cancellationFactors = emptyList(),
                     nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_TAPASVI
                 ))
@@ -1045,12 +1223,17 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = exaltedPlanets.map { it.planet },
                 houses = exaltedPlanets.map { it.house },
-                description = "${exaltedPlanets.size} planets exalted: ${exaltedPlanets.joinToString { it.planet.displayName }}",
-                effects = "Exceptional fortune, multiple areas of excellence, natural authority, blessed life with many talents and achievements",
+                description = "${exaltedPlanets.size} of your planets are exalted, so several parts of your " +
+                    "life run at full strength.",
+                effects = "Exaltation lets a planet be the best version of itself, so " +
+                    "${YogaVoice.names(exaltedPlanets.map { it.planet })} deliver more than their " +
+                    "house position alone would suggest. It usually shows as a life with several " +
+                    "distinct areas of real competence. The trap is that it came easily enough " +
+                    "that the first genuine obstacle is the one you handle worst.",
                 strength = YogaHelpers.strengthFromPercentage(strength.coerceIn(10.0, 100.0)),
                 strengthPercentage = strength.coerceIn(10.0, 100.0),
                 isAuspicious = true,
-                activationPeriod = "Periods of any exalted planet",
+                activationPeriod = YogaVoice.window(exaltedPlanets.map { it.planet }, "each of them delivers its best"),
                 cancellationFactors = emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_UTTAMA_GRAHAS
             ))
@@ -1066,12 +1249,16 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = ownSignPlanets.map { it.planet },
                 houses = ownSignPlanets.map { it.house },
-                description = "${ownSignPlanets.size} planets in own signs: ${ownSignPlanets.joinToString { it.planet.displayName }}",
-                effects = "Self-made success, strong in multiple areas, comfortable expression of talents, stable and reliable achievements",
+                description = "${ownSignPlanets.size} of your planets are at home in their own signs — you " +
+                    "work with what you actually have.",
+                effects = "A planet in its own sign is comfortable rather than brilliant, so " +
+                    "${YogaVoice.names(ownSignPlanets.map { it.planet })} give steady returns and " +
+                    "very few surprises. This is the signature of self-made rather than gifted: " +
+                    "nothing arrives unasked, and nothing collapses either.",
                 strength = YogaHelpers.strengthFromPercentage(strength.coerceIn(10.0, 100.0)),
                 strengthPercentage = strength.coerceIn(10.0, 100.0),
                 isAuspicious = true,
-                activationPeriod = "Periods of planets in own signs",
+                activationPeriod = YogaVoice.window(ownSignPlanets.map { it.planet }, "their steadiness is most useful"),
                 cancellationFactors = emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_SWAGRAHA
             ))
@@ -1089,13 +1276,21 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = debilitatedPlanets.map { it.planet },
                 houses = debilitatedPlanets.map { it.house },
-                description = "${debilitatedPlanets.size} planets debilitated without cancellation",
-                effects = "Challenges in multiple life areas, need to work harder for results, humility lessons, growth through difficulties",
+                description = "${debilitatedPlanets.size} of your planets are debilitated, so several parts " +
+                    "of your life run uphill.",
+                effects = "A debilitated planet still delivers, it just charges more, so " +
+                    "${YogaVoice.names(debilitatedPlanets.map { it.planet })} ask more of you " +
+                    "than they do in other people's charts. What that builds is competence you " +
+                    "can trust, because none of it was free. The risk is reading the difficulty " +
+                    "as a verdict on you rather than as a price.",
                 strength = YogaHelpers.strengthFromPercentage(strength.coerceIn(10.0, 100.0)),
                 strengthPercentage = strength.coerceIn(10.0, 100.0),
                 isAuspicious = false,
-                activationPeriod = "Periods of debilitated planets require extra care",
-                cancellationFactors = listOf("Strong Jupiter aspects can help", "Good Dasha can mitigate effects"),
+                activationPeriod = YogaVoice.window(debilitatedPlanets.map { it.planet }, "the extra effort is required rather than optional"),
+                cancellationFactors = listOf(
+                    "A strong Jupiter aspecting any of them takes much of the weight off.",
+                    "Neecha Bhanga — a strong lord of that sign — can cancel this outright, so check each planet before accepting the reading."
+                ),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_NEECHA_GRAHAS
             ))
         }
@@ -1115,12 +1310,17 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(pos.planet),
                     houses = listOf(pos.house),
-                    description = "${pos.planet.displayName} in same sign (${d1Sign.displayName}) in D1 and D9",
-                    effects = "Planet greatly strengthened, gives excellent results in its significations, stable and enduring effects, like a planet in exaltation",
+                    description = "${pos.planet.displayName} holds the same sign in both charts, so what it " +
+                        "promises, it delivers.",
+                    effects = "A vargottama planet behaves as though exalted: the parts of your life " +
+                        "${pos.planet.displayName} governs are consistent, durable and unusually " +
+                        "true to the description. Read anything this planet signifies with more " +
+                        "confidence than the rest of the chart — including the parts you would " +
+                        "rather were diluted.",
                     strength = YogaHelpers.strengthFromPercentage(strength.coerceIn(10.0, 100.0)),
                     strengthPercentage = strength.coerceIn(10.0, 100.0),
                     isAuspicious = true,
-                    activationPeriod = "${pos.planet.displayName} Dasha periods",
+                    activationPeriod = YogaVoice.window(pos.planet, "it delivers at full strength"),
                     cancellationFactors = emptyList(),
                     nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_VARGOTTAMA_SPEC
                 ))
@@ -1150,12 +1350,17 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = planetsInKendras.map { it.planet },
                 houses = planetsInKendras.map { it.house },
-                description = "Kendras occupied by benefics only",
-                effects = "Overall auspicious life, protected from major troubles, good health, peaceful mind, supportive environment",
+                description = "Only benefics stand on the four pillars of your chart: the structure of your " +
+                    "life is kind.",
+                effects = "Health, peace of mind and an environment that supports rather than obstructs " +
+                    "are the classical returns, and serious trouble tends to be diverted before " +
+                    "it reaches you. It is protection rather than propulsion — it keeps a floor " +
+                    "under you. The cost is a low tolerance for difficulty, from having had less " +
+                    "practice at it.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Throughout life, especially during benefic periods",
+                activationPeriod = YogaVoice.alwaysOn("the four pillars hold the whole way through, and benefic periods make it obvious"),
                 cancellationFactors = emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_SUBHAPATI
             ))
@@ -1179,13 +1384,22 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 planets = (planetsInH1.filter { it.planet in malefics } +
                           planetsInH3.filter { it.planet in malefics }).map { it.planet },
                 houses = listOf(1, 2, 3),
-                description = "2nd house hemmed by malefics in 1st and 3rd",
-                effects = "Challenges with family wealth, need to work hard for financial stability, speech may be harsh, family disharmony possible",
+                description = "Your money house is squeezed from both sides, so what you earn is harder to " +
+                    "keep.",
+                effects = "Malefics either side of the second house press on savings, family and " +
+                    "speech: income leaves faster than it should, family money comes with " +
+                    "conditions, and what you say under pressure comes out sharper than you meant " +
+                    "it. The answer is structural — save automatically, and do not negotiate " +
+                    "while angry.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = false,
-                activationPeriod = "Periods of malefics involved",
-                cancellationFactors = listOf("Jupiter aspect on 2nd house mitigates effects", "Strong 2nd lord helps"),
+                activationPeriod = "The periods of the malefics doing the squeezing are when the pressure on " +
+                    "money and speech is worst.",
+                cancellationFactors = listOf(
+                    "Jupiter's aspect on the second house relieves most of this.",
+                    "A strong second lord earns through it: the pressure stays, the shortfall does not."
+                ),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_DHANA_PAPA_KARTARI
             ))
         }
@@ -1207,17 +1421,25 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                 category = if (isAuspicious) YogaCategory.SPECIAL_YOGA else YogaCategory.NEGATIVE_YOGA,
                 planets = planets,
                 houses = listOf(house),
-                description = "${positions.size} planets conjunct in house $house: ${planets.joinToString { it.displayName }}",
+                description = "${positions.size} planets stand together in one house, so one area of your " +
+                    "life carries most of the weight.",
                 effects = if (isAuspicious)
-                    "Concentrated energy in house $house matters, potential for significant achievements in related areas, focus and intensity"
+                    "Three drives pointed at the same part of life gives unusual focus, and the " +
+                        "achievements that come with it — ${YogaVoice.names(planets)} all working the " +
+                        "same ground. What it costs is breadth: this area gets your attention whether " +
+                        "or not it currently deserves it."
                 else
-                    "Challenges related to house $house matters, scattered energies, need to balance multiple demands",
+                    "This is concentration without agreement: ${YogaVoice.names(planets)} all pull on " +
+                        "the same part of your life and they do not want the same thing, so the early " +
+                        "decades can go on arguing. There is real power here once you decide which of " +
+                        "them is in charge.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = isAuspicious,
-                activationPeriod = "Periods of any planet in the conjunction",
+                activationPeriod = YogaVoice.window(planets, "that one area of life takes over"),
                 cancellationFactors = if (!isAuspicious)
-                    listOf("Benefic aspects can moderate effects") else emptyList(),
+                    listOf("A benefic aspect on the group settles the argument between them.")
+                else emptyList(),
                 nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_TRIGRAHA
             ))
         }
@@ -1256,13 +1478,23 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.NEGATIVE_YOGA,
                         planets = listOf(mainPlanets[i].planet, mainPlanets[j].planet),
                         houses = listOf(mainPlanets[i].house),
-                        description = "${mainPlanets[i].planet.displayName} and ${mainPlanets[j].planet.displayName} in planetary war (${String.format("%.2f", normalizedDistance)}° apart)",
-                        effects = "${loser.planet.displayName} loses the war and gives diminished results. ${winner.planet.displayName} gains strength. Conflict in matters ruled by both planets.",
+                        description = "${mainPlanets[i].planet.displayName} and " +
+                            "${mainPlanets[j].planet.displayName} are close enough to be " +
+                            "fighting, and one of them loses.",
+                        effects = "${winner.planet.displayName} takes the strength and " +
+                            "${loser.planet.displayName} gives up most of what it would otherwise " +
+                            "deliver, so read anything ${loser.planet.displayName} governs in " +
+                            "your chart at a discount, and expect friction wherever the two " +
+                            "overlap. This is a weakened planet rather than a permanent verdict — " +
+                            "it can be supported.",
                         strength = YogaHelpers.strengthFromPercentage(strength),
                         strengthPercentage = strength,
                         isAuspicious = false,
-                        activationPeriod = "Periods of either planet involved",
-                        cancellationFactors = listOf("Winner planet gives better results", "Loser planet's results are weakened"),
+                        activationPeriod = YogaVoice.window(winner.planet, loser.planet, "the argument between them is most audible"),
+                        cancellationFactors = listOf(
+                            "${winner.planet.displayName} is unaffected — it won.",
+                            "${loser.planet.displayName} is the one to support: strengthen it deliberately rather than expecting it to hold."
+                        ),
                         nameKey = com.jyotish.sakha.core.common.StringKeyYogaExpanded.YOGA_GRAHAYUDDHA
                     ))
                 }

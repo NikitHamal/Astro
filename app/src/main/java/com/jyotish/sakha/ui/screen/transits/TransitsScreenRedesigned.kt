@@ -23,7 +23,6 @@ import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -38,10 +37,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyEphemerisUi
@@ -72,6 +69,8 @@ import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 import com.jyotish.sakha.util.TimezoneSanitizer
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.components.common.KitCard
 
 private enum class EphemerisMode(val titleKey: StringKey) {
     TIMELINE(StringKey.PERIOD_TODAY),
@@ -313,10 +312,8 @@ private fun TransitPositionsMode(
             val planetGlyph = PlanetGlyphs.fromPlanetName(position.planet.getLocalizedName(language))
             val accentColor = if (position.isRetrograde) AppTheme.ErrorColor else AppTheme.AccentPrimary
 
-            Surface(
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(JyotishTokens.CardCornerRadius),
-                color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+            KitCard(
+                padding = 0.dp
             ) {
                 Row(
                     modifier = Modifier
@@ -336,7 +333,7 @@ private fun TransitPositionsMode(
                     ) {
                         Text(
                             text = planetGlyph,
-                            style = MaterialTheme.typography.titleLarge,
+                            style = JyotishTypeScale.RowTitle,
                             color = accentColor
                         )
                     }
@@ -347,14 +344,13 @@ private fun TransitPositionsMode(
                         // Planet name
                         Text(
                             text = position.planet.getLocalizedName(language),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.StatusLabel,
                             color = AppTheme.TextPrimary
                         )
                         // Sign and degree
                         Text(
                             text = "${position.sign.getLocalizedName(language)} ${formatDegree(position.longitude, language)}",
-                            style = MaterialTheme.typography.bodySmall,
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.TextMuted
                         )
                         // Nakshatra if available
@@ -362,7 +358,7 @@ private fun TransitPositionsMode(
                             val padaText = StringResources.get(StringKeyMatch.MATCH_PADA_NUMBER, language, position.nakshatraPada)
                             Text(
                                 text = "${nakshatra.getLocalizedName(language)} ($padaText)",
-                                style = MaterialTheme.typography.labelSmall,
+                                style = JyotishTypeScale.ChipLabel,
                                 color = AppTheme.TextMuted.copy(alpha = 0.7f)
                             )
                         }
@@ -440,10 +436,8 @@ private fun TransitAspectsMode(analysis: TransitAnalyzer.TransitAnalysis) {
                 val transitPlanetGlyph = PlanetGlyphs.fromPlanetName(aspect.transitingPlanet.getLocalizedName(language))
                 val natalPlanetGlyph = PlanetGlyphs.fromPlanetName(aspect.natalPlanet.getLocalizedName(language))
 
-                Surface(
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(JyotishTokens.CardCornerRadius),
-                    color = AppTheme.CardBackground,
-                    border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+                KitCard(
+                    padding = 0.dp
                 ) {
                     Column(modifier = Modifier.padding(JyotishTokens.SpaceMD)) {
                         Row(
@@ -458,17 +452,17 @@ private fun TransitAspectsMode(analysis: TransitAnalyzer.TransitAnalysis) {
                             ) {
                                 Text(
                                     text = transitPlanetGlyph,
-                                    style = MaterialTheme.typography.titleLarge,
+                                    style = JyotishTypeScale.RowTitle,
                                     color = AppTheme.TextPrimary
                                 )
                                 Text(
                                     text = aspectGlyph,
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = JyotishTypeScale.DataValue,
                                     color = aspectColor
                                 )
                                 Text(
                                     text = natalPlanetGlyph,
-                                    style = MaterialTheme.typography.titleLarge,
+                                    style = JyotishTypeScale.RowTitle,
                                     color = AppTheme.TextPrimary
                                 )
                             }
@@ -486,8 +480,7 @@ private fun TransitAspectsMode(analysis: TransitAnalyzer.TransitAnalysis) {
                         // Aspect name and planets
                         Text(
                             text = "${aspect.transitingPlanet.getLocalizedName(language)} $aspectName ${aspect.natalPlanet.getLocalizedName(language)}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
+                            style = JyotishTypeScale.DataValue,
                             color = AppTheme.TextPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -502,7 +495,7 @@ private fun TransitAspectsMode(analysis: TransitAnalyzer.TransitAnalysis) {
                         ) {
                             Text(
                                 text = StringResources.get(StringKeyEphemerisUi.ORB_LABEL, language, aspect.orb.roundToInt()),
-                                style = MaterialTheme.typography.labelSmall,
+                                style = JyotishTypeScale.ChipLabel,
                                 color = AppTheme.TextMuted
                             )
                         }
@@ -511,7 +504,7 @@ private fun TransitAspectsMode(analysis: TransitAnalyzer.TransitAnalysis) {
 
                         Text(
                             text = aspect.interpretation,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.TextMuted
                         )
                     }

@@ -799,7 +799,7 @@ class TarabalaCalculator @Inject constructor(
             appendLine()
             appendLine(StringResources.get(StringKeyTarabala.REPORT_RECS_LABEL, language))
             analysis.currentTarabala.recommendations.forEach {
-                appendLine("  • $it")
+                appendLine("   $it")
             }
             appendLine()
             appendLine("─────────────────────────────────────────────────────────")
@@ -812,7 +812,7 @@ class TarabalaCalculator @Inject constructor(
             appendLine()
             appendLine(StringResources.get(StringKeyTarabala.REPORT_RECS_LABEL, language))
             analysis.currentChandrabala.recommendations.forEach {
-                appendLine("  • $it")
+                appendLine("   $it")
             }
             appendLine()
             appendLine("─────────────────────────────────────────────────────────")

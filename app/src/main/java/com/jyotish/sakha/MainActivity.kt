@@ -104,7 +104,6 @@ class MainActivity : ComponentActivity() {
                             )
                         } else if (showOnboarding) {
                             OnboardingScreen(
-                                themeManager = themeManager,
                                 localizationManager = localizationManager,
                                 onboardingManager = onboardingManager,
                                 ephemerisEngine = ephemerisEngine,

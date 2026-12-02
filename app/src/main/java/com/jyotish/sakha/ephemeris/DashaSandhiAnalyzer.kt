@@ -1036,7 +1036,7 @@ object DashaSandhiAnalyzer {
                 appendLine()
                 appendLine("Key Remedies:")
                 current.remedies.filter { it.priority <= 2 }.forEach { remedy ->
-                    appendLine("  • ${remedy.description} (${remedy.timing})")
+                    appendLine("   ${remedy.description} (${remedy.timing})")
                 }
                 appendLine()
             }

@@ -47,7 +47,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.Language
@@ -68,21 +67,22 @@ import com.jyotish.sakha.ephemeris.ShodashvargaCalculator.StrengthGrade
 import com.jyotish.sakha.ephemeris.ShodashvargaCalculator.VargaDignity
 import com.jyotish.sakha.ephemeris.ShodashvargaCalculator.VargaType
 import com.jyotish.sakha.ephemeris.ShodashvargaCalculator.VargottamaInfo
-import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.FilterOption
+import com.jyotish.sakha.ui.components.common.JyotishFilterBar
+import com.jyotish.sakha.ui.components.common.JyotishFilterSheet
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishChoicePill
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -90,9 +90,8 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -276,19 +275,14 @@ private fun ShoErrorBlock(message: String, onRetry: () -> Unit) {
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = stringResource(StringKey.ERROR_SOMETHING_WRONG),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S24,
-            lineHeight = JyotishFontSizes.S30,
+            style = JyotishTypeScale.DisplayTitle,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
         Text(
             text = message,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S15,
-            lineHeight = JyotishFontSizes.S22,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )
@@ -301,9 +295,7 @@ private fun ShoErrorBlock(message: String, onRetry: () -> Unit) {
         ) {
             Text(
                 text = stringResource(StringKey.BTN_RETRY),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.ButtonText
             )
         }
@@ -362,19 +354,14 @@ private fun ShoMeterRow(
         ) {
             Text(
                 text = label,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S18,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted,
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(ScreenSpacing.RowGap))
             Text(
                 text = valueText,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S18,
+                style = JyotishTypeScale.StatusLabel,
                 color = color,
                 textAlign = TextAlign.End
             )
@@ -639,7 +626,7 @@ private fun LazyListScope.shoOverviewTab(
                 tint = AppTheme.AccentGold
             ) {
                 assessment.keyInsights.forEach { insight ->
-                    KitBullet(text = insight)
+                    KitLine(text = insight)
                 }
             }
         }
@@ -655,7 +642,7 @@ private fun LazyListScope.shoOverviewTab(
                 tint = AppTheme.AccentTeal
             ) {
                 assessment.recommendations.forEach { line ->
-                    KitBullet(text = line)
+                    KitLine(text = line)
                 }
             }
         }
@@ -685,15 +672,13 @@ private fun LazyListScope.shoOverviewTab(
 // ---------------------------------------------------------------------------
 
 /**
- * The planet picker.
+ * Which planet to read, as one button.
  *
- * It used to be a `LazyRow` nested inside the vertical `LazyColumn`. A lazy row
- * inside a lazy column measures with unbounded width, which meant the row
- * silently kept all nine chips composed and the last two sat off-screen with no
- * indication they existed. A `ChipFlowRow` wraps instead, so every planet is
- * visible without horizontal scrolling.
+ * Nine wrapping pills was two or three rows of chrome above the first varga —
+ * and before that a `LazyRow` nested in a `LazyColumn`, which measures with
+ * unbounded width and left the last two planets composed but off-screen with no
+ * indication they existed. The sheet has room for nine rows and no such trap.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ShoPlanetChips(
     planets: List<Planet>,
@@ -701,31 +686,36 @@ private fun ShoPlanetChips(
     onSelect: (Planet) -> Unit,
     language: Language
 ) {
+    var sheetOpen by remember { mutableStateOf(false) }
+    val current = selected ?: planets.firstOrNull()
+
     Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
         KitFieldLabel(text = stringResource(StringKeyUIExtra.SHO_SELECT_PLANET))
-        ChipFlowRow {
-            planets.forEach { planet ->
-                val tone = AppTheme.getPlanetColor(planet)
-                JyotishChoicePill(
-                    selected = selected == planet,
-                    onClick = { onSelect(planet) },
-                    label = {
-                        Text(
-                            text = planet.getLocalizedName(language),
-                            fontFamily = SpaceGroteskFamily,
-                            fontWeight = FontWeight.Medium,
-                            fontSize = JyotishFontSizes.S13
-                        )
-                    },
-                    colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = tone.copy(alpha = 0.16f),
-                        selectedLabelColor = tone,
-                        containerColor = AppTheme.ChipBackground,
-                        labelColor = AppTheme.TextSecondary
-                    )
+        JyotishFilterBar(
+            summary = current?.getLocalizedName(language).orEmpty(),
+            active = current != null,
+            onOpenFilters = { sheetOpen = true }
+        )
+    }
+
+    if (sheetOpen) {
+        JyotishFilterSheet(
+            title = stringResource(StringKeyUIExtra.SHO_SELECT_PLANET),
+            options = planets.map { planet ->
+                FilterOption(
+                    value = planet,
+                    label = planet.getLocalizedName(language),
+                    tint = AppTheme.getPlanetColor(planet)
                 )
-            }
-        }
+            },
+            selected = current,
+            onSelect = { planet ->
+                planet?.let(onSelect)
+                sheetOpen = false
+            },
+            onDismiss = { sheetOpen = false },
+            allowAll = false
+        )
     }
 }
 
@@ -1094,10 +1084,7 @@ private fun ShoInfoDialog(language: Language, onDismiss: () -> Unit) {
         title = {
             Text(
                 text = stringResource(StringKeyDosha.SHODASHVARGA_ABOUT),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S22,
-                lineHeight = JyotishFontSizes.S28,
+                style = JyotishTypeScale.SectionTitle,
                 color = AppTheme.TextPrimary
             )
         },
@@ -1115,28 +1102,20 @@ private fun ShoInfoDialog(language: Language, onDismiss: () -> Unit) {
                     ) {
                         Text(
                             text = shoDivisionBadge(varga),
-                            fontFamily = SpaceGroteskFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = JyotishFontSizes.S13,
-                            lineHeight = JyotishFontSizes.S20,
+                            style = JyotishTypeScale.StatusLabel,
                             color = AppTheme.AccentPrimary,
                             modifier = Modifier.width(40.dp)
                         )
                         Text(
                             text = varga.getLocalizedName(language),
-                            fontFamily = SpaceGroteskFamily,
-                            fontWeight = FontWeight.Medium,
-                            fontSize = JyotishFontSizes.S13,
-                            lineHeight = JyotishFontSizes.S20,
+                            style = JyotishTypeScale.Meta,
                             color = AppTheme.TextPrimary,
                             modifier = Modifier.weight(1f)
                         )
                         Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
                         Text(
                             text = varga.getLocalizedDomain(language),
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = JyotishFontSizes.S13,
-                            lineHeight = JyotishFontSizes.S20,
+                            style = JyotishTypeScale.Meta,
                             color = AppTheme.TextMuted,
                             textAlign = TextAlign.End,
                             modifier = Modifier.weight(1f)
@@ -1149,9 +1128,7 @@ private fun ShoInfoDialog(language: Language, onDismiss: () -> Unit) {
             TextButton(onClick = onDismiss) {
                 Text(
                     text = stringResource(StringKey.BTN_CLOSE),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S14,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.AccentGold
                 )
             }

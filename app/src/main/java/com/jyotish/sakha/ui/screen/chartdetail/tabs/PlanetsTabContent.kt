@@ -73,6 +73,9 @@ import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailUtils
 import com.jyotish.sakha.ui.screen.chartdetail.components.ConditionChip
 import com.jyotish.sakha.ui.screen.chartdetail.components.StyledDivider
 import java.text.DecimalFormat
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.components.common.KitBadge
+import com.jyotish.sakha.ui.components.common.KitCard
 
 enum class DignityStatus(val stringKey: com.jyotish.sakha.core.common.StringKeyInterface) {
     EXALTED(StringKey.DIGNITY_EXALTED_STATUS),
@@ -214,14 +217,10 @@ private fun PlanetaryConditionsSummary(
     conditions: RetrogradeCombustionCalculator.PlanetaryConditionAnalysis,
     onClick: (() -> Unit)? = null
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth()
-            ,
+    KitCard(
         onClick = onClick ?: {},
-        enabled = onClick != null,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, com.jyotish.sakha.ui.theme.AppTheme.BorderColor)
+        modifier = Modifier.fillMaxWidth(),
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -240,7 +239,7 @@ private fun PlanetaryConditionsSummary(
                         imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
                         tint = ChartDetailColors.TextMuted,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                 }
             }
@@ -286,13 +285,12 @@ private fun SectionHeader(
             imageVector = icon,
             contentDescription = null,
             tint = iconTint,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(16.dp)
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = title,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-            fontWeight = FontWeight.SemiBold,
+            style = JyotishTypeScale.RowTitle,
             color = ChartDetailColors.TextPrimary
         )
     }
@@ -322,15 +320,14 @@ private fun ConditionStatBadge(
         ) {
             Text(
                 text = count.toString(),
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.SectionTitle,
                 color = color
             )
         }
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+            style = JyotishTypeScale.Meta,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -429,23 +426,23 @@ private fun PlanetCardHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(modifier = Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-            PlanetSymbolBadge(
-                symbol = position.planet.localizedAbbr(),
-                color = planetColor
+            KitBadge(
+                text = position.planet.localizedAbbr(),
+                color = planetColor,
+                size = 42.dp
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column {
                 Text(
                     text = position.planet.localizedName(),
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = ChartDetailColors.TextPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = "${position.sign.localizedName()} \u2022 ${stringResource(StringKey.CHART_HOUSE)} ${position.house.localized()}",
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.Meta,
                     color = ChartDetailColors.TextSecondary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -456,8 +453,7 @@ private fun PlanetCardHeader(
         Column(horizontalAlignment = Alignment.End) {
             Text(
                 text = ChartDetailUtils.formatDegreeInSign(position.longitude),
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                fontWeight = FontWeight.Medium,
+                style = JyotishTypeScale.DataValue,
                 color = ChartDetailColors.AccentTeal
             )
             NakshatraChip(
@@ -466,27 +462,6 @@ private fun PlanetCardHeader(
                 onClick = onNakshatraClick
             )
         }
-    }
-}
-
-@Composable
-private fun PlanetSymbolBadge(
-    symbol: String,
-    color: Color,
-    size: Int = 42
-) {
-    Box(
-        modifier = Modifier
-            .size(size.dp)
-            .background(color = color, shape = CircleShape),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = symbol,
-            fontSize = (size * 0.43).sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.White
-        )
     }
 }
 
@@ -508,7 +483,7 @@ private fun NakshatraChip(
         ) {
             Text(
                 text = "${nakshatra.localizedName()} ${pada.localized()}",
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                style = JyotishTypeScale.Meta,
                 color = ChartDetailColors.AccentPurple
             )
             Spacer(modifier = Modifier.width(2.dp))
@@ -547,13 +522,12 @@ private fun ShadbalaProgressSection(shadbala: PlanetaryShadbala) {
             Text(
                 modifier = Modifier.weight(1f, fill = false),
                 text = stringResource(StringKeyAnalysis.PLANETS_SHADBALA),
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                style = JyotishTypeScale.Meta,
                 color = ChartDetailColors.TextSecondary
             )
             Text(
                 text = shadbala.strengthRating.localizedName(),
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.StatusLabel,
                 color = strengthColor
             )
         }
@@ -579,7 +553,7 @@ private fun ShadbalaProgressSection(shadbala: PlanetaryShadbala) {
                 formattedRequired,
                 formattedPercentage
             ),
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+            style = JyotishTypeScale.Meta,
             color = ChartDetailColors.TextMuted
         )
     }
@@ -648,14 +622,14 @@ private fun TapForDetailsHint() {
     ) {
         Text(
             text = stringResource(StringKey.ACC_VIEW_DETAILS),
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+            style = JyotishTypeScale.Meta,
             color = ChartDetailColors.TextMuted
         )
         Icon(
             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
             tint = ChartDetailColors.TextMuted,
-            modifier = Modifier.size(16.dp)
+            modifier = Modifier.size(14.dp)
         )
     }
 }

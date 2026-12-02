@@ -94,12 +94,19 @@ class DhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = benefics,
                 houses = upachayas,
-                description = "All benefics in Upachaya houses from Lagna or Moon",
-                effects = "Continuous accumulation of wealth, prosperity increasing with age, financial independence",
+                description = "Every benefic you have sits in a house that grows with time, so you get " +
+                    "richer than you started.",
+                effects = "The upachaya houses reward repetition, and all your helpful planets are in " +
+                    "them, which means effort accumulates instead of resetting: income climbs " +
+                    "through your thirties and forties rather than peaking early, and " +
+                    "independence comes from persistence rather than from any single break. The " +
+                    "cost is that it is slow enough to be invisible while it happens, so you can " +
+                    "spend the entire climb feeling behind.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Benefic planet periods",
+                activationPeriod = "Benefic periods are when the accumulation is fastest, though it never " +
+                    "entirely stops.",
                 cancellationFactors = emptyList()
             )
         }
@@ -126,12 +133,17 @@ class DhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = listOf(lord9, Planet.VENUS),
                 houses = listOf(lord9Pos.house, venusPos.house),
-                description = "9th lord in Kendra and Venus strong",
-                effects = "Divine grace of Goddess Lakshmi, immense wealth, religious nature, respected and virtuous",
+                description = "Your ninth lord holds an angle and Venus is strong, which is the classical " +
+                    "signature of grace.",
+                effects = "Fortune here has ease attached: money arrives through the people and beliefs " +
+                    "you already have rather than through struggle, and there is usually " +
+                    "something genuinely generous in how you hold it. The cost is the assumption " +
+                    "underneath, that things work out, which is accurate often enough to be " +
+                    "dangerous on the one occasion it is not.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "9th lord or Venus periods",
+                activationPeriod = "The periods of your ninth lord and of Venus are when this actually pays out.",
                 cancellationFactors = emptyList()
             )
         }
@@ -176,12 +188,18 @@ class DhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = planetsInInduLagna.map { it.planet },
                 houses = planetsInInduLagna.map { it.house },
-                description = "Planets placed in Indu Lagna (${induLagnaSign.displayName})",
-                effects = "Special financial potential revealed through lunar rays, prosperity through specific life paths",
+                description = "Planets sit on your wealth point, a second ascendant the chart derives from " +
+                    "the Moon.",
+                effects = "Indu Lagna marks where money actually comes from, as opposed to where you " +
+                    "expect it, and having planets there means your earning follows one specific " +
+                    "channel rather than a general prosperity. The channel is usually not the " +
+                    "obvious one. The cost is the time lost looking in the wrong place before you " +
+                    "find it.",
                 strength = YogaHelpers.strengthFromPercentage(strength.coerceAtMost(100.0)),
                 strengthPercentage = strength.coerceAtMost(100.0),
                 isAuspicious = true,
-                activationPeriod = "Throughout life, activated in Indu Lagna planet periods",
+                activationPeriod = "The periods of the planets standing on that point are when the channel " +
+                    "opens.",
                 cancellationFactors = emptyList()
             )
         }
@@ -212,13 +230,22 @@ class DhanaYogaEvaluator : YogaEvaluator {
                             category = YogaCategory.DHANA_YOGA,
                             planets = listOf(lord1, lord2),
                             houses = listOf(pos1.house, pos2.house),
-                            description = "Lords of wealth houses in conjunction",
-                            effects = "Wealth accumulation through ${YogaHelpers.getHouseSignifications(pos1.house)}",
+                            description = "Two of your wealth-house lords are sitting together, which " +
+                                "concentrates the earning.",
+                            effects = "When the rulers of money houses combine, income comes from one " +
+                                "place rather than many, and " +
+                                "${YogaHelpers.getHouseSignifications(pos1.house)} is where it " +
+                                "accumulates — more reliably than a scattered chart manages. The " +
+                                "cost is concentration itself: one source is also one point of " +
+                                "failure, and nothing here has made you build a second.",
                             strength = YogaHelpers.strengthFromPercentage(strength),
                             strengthPercentage = strength,
                             isAuspicious = true,
-                            activationPeriod = "${lord1.displayName} or ${lord2.displayName} Dasha",
-                            cancellationFactors = listOf("Combustion", "Debilitation without cancellation"),
+                            activationPeriod = YogaVoice.window(lord1, lord2, "the money actually moves"),
+                            cancellationFactors = listOf(
+                                "If either planet is combust the yoga reads well on paper and delivers little.",
+                                "A debilitated lord with nothing cancelling it weakens the whole arrangement."
+                            ),
                             
                             // Add high-precision keys
                             effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_CAT_DHANA
@@ -248,13 +275,20 @@ class DhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = listOf(Planet.VENUS),
                 houses = listOf(venusPos.house),
-                description = "Venus in own/exalted sign in Kendra/Trikona",
-                effects = "Blessed by Goddess Lakshmi, abundant wealth, luxury, beauty, artistic success",
+                description = "Venus sits strong in a structural house, so comfort is part of the design " +
+                    "rather than a reward.",
+                effects = "Money here arrives attached to taste: art, luxury, relationships and " +
+                    "appearance all earn for you, and things other people work for tend to be " +
+                    "handed over. The cost is that it trains you to expect pleasantness, so you " +
+                    "postpone the necessary ugly conversation and pay more later for having " +
+                    "postponed it.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Venus Mahadasha and Antardashas",
-                cancellationFactors = listOf("Affliction by malefics")
+                activationPeriod = "Venus periods, major and minor, are when the comfort arrives.",
+                cancellationFactors = listOf(
+                    "A malefic on Venus turns the ease into indulgence, which costs the same money in a worse way."
+                )
             )
         }
 
@@ -276,12 +310,18 @@ class DhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = listOf(Planet.JUPITER, Planet.MERCURY),
                 houses = listOf(2),
-                description = "Jupiter and Mercury in 2nd house",
-                effects = "Treasury of wealth like Kubera, excellent financial acumen, banking success",
+                description = "Jupiter and Mercury share your second house, which is about as good as " +
+                    "financial judgement gets.",
+                effects = "Scale and arithmetic in the same place: you see both what a thing is worth " +
+                    "and what it costs, which is why this combination turns up in bankers, " +
+                    "accountants and people who quietly end up managing other people's money. " +
+                    "Family wealth is usually part of it. The cost is that being good with money " +
+                    "can substitute for deciding what the money is for.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Jupiter-Mercury periods",
+                activationPeriod = "Jupiter and Mercury periods are when it is made and, more to the point, " +
+                    "kept.",
                 cancellationFactors = emptyList()
             )
         }
@@ -304,13 +344,20 @@ class DhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = listOf(Planet.MOON, Planet.MARS),
                 houses = listOf(moonPos.house),
-                description = "Moon and Mars in conjunction",
-                effects = "Wealth through business, enterprise, real estate, aggressive financial pursuits",
+                description = "Moon and Mars together: you make money by moving on things before the " +
+                    "information is complete.",
+                effects = "This is the trader's combination, instinct and nerve in one place, and it " +
+                    "suits business, property and anything decided at speed. It earns. The cost " +
+                    "is that the same wiring does not know how to wait, so gains get taken early " +
+                    "and risks get taken late, and your moods end up priced into the balance " +
+                    "sheet.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Moon-Mars periods",
-                cancellationFactors = listOf("In 6th, 8th, or 12th house reduces results")
+                activationPeriod = "Moon and Mars periods are when both the earning and the impatience peak.",
+                cancellationFactors = listOf(
+                    "In the sixth, eighth or twelfth house the drive stays and the profit thins."
+                )
             )
         }
 
@@ -332,12 +379,17 @@ class DhanaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = listOf(lord11),
                 houses = listOf(lord11Pos.house),
-                description = "11th lord well-placed",
-                effects = "Continuous gains, fulfillment of desires, income through ${YogaHelpers.getHouseSignifications(lord11Pos.house)}",
+                description = "Your eleventh lord is well placed, so what is supposed to come in actually " +
+                    "comes in.",
+                effects = "The planet governing gains is in good condition, so income through " +
+                    "${YogaHelpers.getHouseSignifications(lord11Pos.house)} arrives without the " +
+                    "usual friction and your wants tend to get met. The cost is that desire is " +
+                    "the engine: meeting a want does not reduce it, so the number you are aiming " +
+                    "at keeps moving and nothing in the chart tells you when to stop.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "${lord11.displayName} Dasha",
+                activationPeriod = YogaVoice.window(lord11, "gains arrive with the least resistance"),
                 cancellationFactors = emptyList()
             )
         }

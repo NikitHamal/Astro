@@ -4,13 +4,8 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -25,43 +20,26 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyMatch
-import com.jyotish.sakha.core.common.StringKeyUIExtra
-import com.jyotish.sakha.core.common.StringResources
-import com.jyotish.sakha.data.localization.LocalLanguage
-import com.jyotish.sakha.data.localization.currentLanguage
-import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.core.model.CompatibilityRating
-import com.jyotish.sakha.core.model.GunaAnalysis
-import com.jyotish.sakha.core.model.ManglikAnalysis
-import com.jyotish.sakha.core.model.ManglikDosha
 import com.jyotish.sakha.core.model.ManglikCompatibilityLevel
-import com.jyotish.sakha.core.model.MatchmakingResult
+import com.jyotish.sakha.core.model.ManglikDosha
 import com.jyotish.sakha.core.model.Nakshatra
-import com.jyotish.sakha.core.model.VedicChart
-import com.jyotish.sakha.ephemeris.VedicAstrologyUtils
-import com.jyotish.sakha.ui.components.common.ScreenSpacing
+import com.jyotish.sakha.data.localization.stringResource
+import com.jyotish.sakha.ui.components.common.KitBody
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
-import com.jyotish.sakha.ui.components.common.KitIconBadge
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
-import com.jyotish.sakha.ui.components.common.KitBody
+import com.jyotish.sakha.ui.components.common.KitIconBadge
+import com.jyotish.sakha.ui.components.common.KitLine
+import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import kotlinx.coroutines.delay
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * Reusable UI components for matchmaking screens.
@@ -176,7 +154,7 @@ fun ConnectionIndicator(
                 contentDescription = stringResource(StringKeyMatch.MATCH_CONNECTED),
                 tint = AppTheme.LifeAreaLove,
                 modifier = Modifier
-                    .size(28.dp)
+                    .size(20.dp)
                     .scale(scale)
             )
         } else {
@@ -184,7 +162,7 @@ fun ConnectionIndicator(
                 Icons.Outlined.FavoriteBorder,
                 contentDescription = stringResource(StringKeyMatch.MATCH_NOT_CONNECTED),
                 tint = AppTheme.TextSubtle,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(18.dp)
             )
         }
     }
@@ -213,17 +191,14 @@ fun QuickInsightChip(
         ) {
             Text(
                 label,
-                style = MaterialTheme.typography.labelSmall,
-                color = color.copy(alpha = 0.8f),
-                fontFamily = SpaceGroteskFamily
+                style = JyotishTypeScale.Meta,
+                color = color.copy(alpha = 0.8f)
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 value,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.SemiBold,
-                color = color,
-                fontFamily = SpaceGroteskFamily
+                style = JyotishTypeScale.StatusLabel,
+                color = color
             )
         }
     }
@@ -251,8 +226,7 @@ fun ComparisonRow(
         label = label,
         brideValue = brideValue,
         groomValue = groomValue,
-        valueSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-        valueLineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
+        valueStyle = JyotishTypeScale.DataValue,
         verticalPadding = 8.dp
     )
 }
@@ -270,8 +244,7 @@ fun NakshatraComparisonRow(
         label = label,
         brideValue = brideValue,
         groomValue = groomValue,
-        valueSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-        valueLineHeight = com.jyotish.sakha.ui.theme.JyotishFontSizes.S22,
+        valueStyle = JyotishTypeScale.CardTitle,
         verticalPadding = 10.dp
     )
 }
@@ -281,8 +254,7 @@ private fun ComparisonValues(
     label: String,
     brideValue: String,
     groomValue: String,
-    valueSize: androidx.compose.ui.unit.TextUnit,
-    valueLineHeight: androidx.compose.ui.unit.TextUnit,
+    valueStyle: TextStyle,
     verticalPadding: androidx.compose.ui.unit.Dp
 ) {
     Column(
@@ -300,20 +272,14 @@ private fun ComparisonValues(
             Text(
                 brideValue,
                 modifier = Modifier.weight(1f),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = valueSize,
-                lineHeight = valueLineHeight,
+                style = valueStyle,
                 color = AppTheme.LifeAreaLove,
                 textAlign = TextAlign.Start
             )
             Text(
                 groomValue,
                 modifier = Modifier.weight(1f),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = valueSize,
-                lineHeight = valueLineHeight,
+                style = valueStyle,
                 color = AppTheme.AccentTeal,
                 textAlign = TextAlign.End
             )
@@ -358,21 +324,20 @@ fun CalculatingState() {
                     contentDescription = null,
                     tint = AppTheme.AccentPrimary,
                     modifier = Modifier
-                        .size(28.dp)
+                        .size(20.dp)
                         .rotate(rotation)
                 )
             }
             Spacer(modifier = Modifier.height(20.dp))
             Text(
                 stringResource(StringKeyMatch.MATCH_ANALYZING_COMPATIBILITY),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextPrimary
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 stringResource(StringKeyMatch.MATCH_CALCULATING_DOSHAS),
-                style = MaterialTheme.typography.bodySmall,
+                style = JyotishTypeScale.BodyCompact,
                 color = AppTheme.TextMuted
             )
         }
@@ -398,7 +363,7 @@ fun ErrorCard(
     ) {
         KitCardHeader(
             title = stringResource(StringKeyMatch.MATCH_CALCULATION_ERROR),
-            badge = { KitIconBadge(icon = Icons.Filled.ErrorOutline, color = AppTheme.ErrorColor, size = 40.dp) }
+            badge = { KitIconBadge(icon = Icons.Filled.ErrorOutline, color = AppTheme.ErrorColor, size = 34.dp) }
         )
         KitBody(error, color = AppTheme.ErrorColor.copy(alpha = 0.85f))
         TextButton(
@@ -407,9 +372,7 @@ fun ErrorCard(
         ) {
             Text(
                 stringResource(StringKey.BTN_RETRY),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.ErrorColor
             )
         }
@@ -424,9 +387,7 @@ fun ErrorCard(
 fun ManglikFactorBlock(
     title: String,
     items: List<String>,
-    tone: Color,
-    marker: String = "•",
-    icon: ImageVector? = null
+    tone: Color
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -439,13 +400,7 @@ fun ManglikFactorBlock(
         ) {
             KitFieldLabel(title, color = tone)
             items.forEach { item ->
-                KitBullet(
-                    text = item,
-                    marker = marker,
-                    markerColor = tone,
-                    textColor = AppTheme.TextSecondary,
-                    icon = icon
-                )
+                KitLine(text = item, color = AppTheme.TextSecondary)
             }
         }
     }
@@ -480,20 +435,16 @@ fun RemedyItem(number: Int, remedy: String) {
         ) {
             Text(
                 "$number",
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color = AppTheme.AccentPrimary,
-                fontFamily = SpaceGroteskFamily
+                style = JyotishTypeScale.StatusLabel,
+                color = AppTheme.AccentPrimary
             )
         }
         Spacer(modifier = Modifier.width(14.dp))
         Text(
             remedy,
-            style = MaterialTheme.typography.bodyMedium,
+            style = JyotishTypeScale.Body,
             color = AppTheme.TextSecondary,
-            lineHeight = 22.sp,
-            modifier = Modifier.weight(1f),
-            fontFamily = PoppinsFontFamily
+            modifier = Modifier.weight(1f)
         )
     }
 }

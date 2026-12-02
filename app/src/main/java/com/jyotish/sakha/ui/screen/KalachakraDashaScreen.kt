@@ -2,7 +2,6 @@ package com.jyotish.sakha.ui.screen
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -10,11 +9,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -55,7 +58,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -75,13 +77,11 @@ import com.jyotish.sakha.data.localization.localized
 import com.jyotish.sakha.data.localization.localizedName
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.KalachakraDashaCalculator
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.ChipFlowRow
 import com.jyotish.sakha.ui.components.common.JyotishEmptyState
 import com.jyotish.sakha.ui.components.common.JyotishPageHeader
-import androidx.compose.foundation.layout.ColumnScope
-import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
@@ -89,25 +89,24 @@ import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
-import com.jyotish.sakha.ui.components.common.screenContentPadding
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.heightIn
 import com.jyotish.sakha.ui.components.common.TabItem
+import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
 import com.jyotish.sakha.ui.viewmodel.KalachakraDashaUiState
 import com.jyotish.sakha.ui.viewmodel.KalachakraDashaViewModel
-import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlinx.coroutines.delay
 
 /**
  * Kalachakra Dasha Screen - Production-grade UI
@@ -179,8 +178,8 @@ fun KalachakraDashaScreen(
             AnimatedContent(
                 targetState = uiState,
                 transitionSpec = {
-                    fadeIn(animationSpec = tween(300)) togetherWith
-                            fadeOut(animationSpec = tween(200))
+                    fadeIn(animationSpec = JyotishMotion.effects()) togetherWith
+                            fadeOut(animationSpec = JyotishMotion.fastEffects())
                 },
                 label = "KalachakraDashaStateTransition",
                 contentKey = { state -> state::class.simpleName }
@@ -384,7 +383,7 @@ private fun CurrentPeriodCard(
                 KitIconBadge(
                     icon = Icons.Outlined.Timeline,
                     color = AppTheme.AccentGold,
-                    size = 40.dp
+                    size = 34.dp
                 )
             }
         )
@@ -452,10 +451,7 @@ private fun ActiveKalachakraLevelRow(
             )
             Text(
                 text = sign.localizedName(),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S15,
-                lineHeight = JyotishFontSizes.S21,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary
             )
         }
@@ -464,9 +460,7 @@ private fun ActiveKalachakraLevelRow(
 
         Text(
             text = dateRange,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S19,
+            style = JyotishTypeScale.Meta,
             color = AppTheme.TextMuted
         )
     }
@@ -508,7 +502,7 @@ private fun NakshatraGroupCard(
                 KitIconBadge(
                     icon = Icons.Outlined.Timeline,
                     color = groupColor,
-                    size = 40.dp
+                    size = 34.dp
                 )
             }
         )
@@ -550,7 +544,7 @@ private fun HealthIndicatorCard(
                 KitIconBadge(
                     icon = Icons.Outlined.HealthAndSafety,
                     color = healthColor,
-                    size = 40.dp
+                    size = 34.dp
                 )
             }
         )
@@ -575,7 +569,7 @@ private fun InterpretationCard(
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     val rotation by animateFloatAsState(
         targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = tween(durationMillis = 250),
+        animationSpec = JyotishMotion.standard(),
         label = "interpretation_rotation"
     )
 
@@ -586,7 +580,7 @@ private fun InterpretationCard(
                 KitIconBadge(
                     icon = Icons.Outlined.SelfImprovement,
                     color = AppTheme.AccentPrimary,
-                    size = 40.dp
+                    size = 34.dp
                 )
             },
             trailing = {
@@ -595,7 +589,7 @@ private fun InterpretationCard(
                     contentDescription = null,
                     tint = AppTheme.TextMuted,
                     modifier = Modifier
-                        .size(24.dp)
+                        .size(18.dp)
                         .rotate(rotation)
                 )
             }
@@ -609,7 +603,7 @@ private fun InterpretationCard(
                 color = AppTheme.AccentGold
             )
             result.interpretation.generalGuidance.forEach { guidance ->
-                KitBullet(text = guidance, markerColor = AppTheme.AccentGold)
+                KitLine(text = guidance)
             }
         }
     }
@@ -620,7 +614,7 @@ private fun AboutKalachakraCard() {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     val rotation by animateFloatAsState(
         targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = tween(durationMillis = 250),
+        animationSpec = JyotishMotion.standard(),
         label = "about_rotation"
     )
 
@@ -635,7 +629,7 @@ private fun AboutKalachakraCard() {
                 KitIconBadge(
                     icon = Icons.Outlined.Info,
                     color = AppTheme.InfoColor,
-                    size = 40.dp
+                    size = 34.dp
                 )
             },
             trailing = {
@@ -644,7 +638,7 @@ private fun AboutKalachakraCard() {
                     contentDescription = null,
                     tint = AppTheme.TextMuted,
                     modifier = Modifier
-                        .size(24.dp)
+                        .size(18.dp)
                         .rotate(rotation)
                 )
             }
@@ -716,7 +710,7 @@ private fun DehaJeevaOverviewCard(
                 KitIconBadge(
                     icon = Icons.Outlined.FavoriteBorder,
                     color = AppTheme.AccentPrimary,
-                    size = 40.dp
+                    size = 34.dp
                 )
             }
         )
@@ -757,14 +751,11 @@ private fun DehaJeevaPillar(
     color: Color,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    KitCard(
         modifier = modifier,
-        color = color.copy(alpha = 0.08f),
-        border = androidx.compose.foundation.BorderStroke(
-            JyotishTokens.HairlineWidth,
-            color.copy(alpha = 0.30f)
-        ),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        background = color.copy(alpha = 0.08f),
+        border = color.copy(alpha = 0.30f),
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -773,17 +764,12 @@ private fun DehaJeevaPillar(
             KitFieldLabel(text = label, color = color)
             Text(
                 text = signName,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S22,
-                lineHeight = JyotishFontSizes.S28,
+                style = JyotishTypeScale.SectionTitle,
                 color = AppTheme.TextPrimary
             )
             Text(
                 text = caption,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S19,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted
             )
         }
@@ -807,7 +793,7 @@ private fun DehaAnalysisCard(
                 KitIconBadge(
                     icon = Icons.Outlined.HealthAndSafety,
                     color = AppTheme.SuccessColor,
-                    size = 40.dp
+                    size = 34.dp
                 )
             }
         )
@@ -846,7 +832,7 @@ private fun JeevaAnalysisCard(
                 KitIconBadge(
                     icon = Icons.Outlined.SelfImprovement,
                     color = AppTheme.InfoColor,
-                    size = 40.dp
+                    size = 34.dp
                 )
             }
         )
@@ -883,7 +869,7 @@ private fun RelationshipCard(
                 KitIconBadge(
                     icon = Icons.Outlined.Favorite,
                     color = relationshipColor,
-                    size = 40.dp
+                    size = 34.dp
                 )
             }
         )
@@ -908,12 +894,12 @@ private fun RecommendationsCard(
                 KitIconBadge(
                     icon = Icons.Outlined.Psychology,
                     color = AppTheme.AccentGold,
-                    size = 40.dp
+                    size = 34.dp
                 )
             }
         )
         recommendations.forEach { recommendation ->
-            KitBullet(text = recommendation, markerColor = AppTheme.AccentGold)
+            KitLine(text = recommendation)
         }
     }
 }
@@ -940,8 +926,7 @@ private fun TimelineTab(
         item(key = "timeline_header") {
             SectionLabel(
                 title = stringResource(StringKeyDosha.KALACHAKRA_TIMELINE),
-                count = result.mahadashas.size,
-                accent = AppTheme.AccentGold
+                count = result.mahadashas.size
             )
         }
 
@@ -985,7 +970,7 @@ private fun MahadashaCard(
     var isExpanded by rememberSaveable { mutableStateOf(isCurrent) }
     val rotation by animateFloatAsState(
         targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = tween(durationMillis = 250),
+        animationSpec = JyotishMotion.standard(),
         label = "expand_rotation"
     )
 
@@ -1023,7 +1008,7 @@ private fun MahadashaCard(
                     contentDescription = null,
                     tint = AppTheme.TextMuted,
                     modifier = Modifier
-                        .size(24.dp)
+                        .size(18.dp)
                         .rotate(rotation)
                 )
             }
@@ -1082,14 +1067,11 @@ private fun AntardashaRow(
         else -> AppTheme.TextPrimary
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = if (isCurrent) signColor.copy(alpha = 0.10f) else Color.Transparent,
-        border = androidx.compose.foundation.BorderStroke(
-            JyotishTokens.HairlineWidth,
-            if (isCurrent) signColor.copy(alpha = 0.34f) else AppTheme.BorderColor
-        ),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        background = if (isCurrent) signColor.copy(alpha = 0.10f) else Color.Transparent,
+        border = if (isCurrent) signColor.copy(alpha = 0.34f) else AppTheme.BorderColor,
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
@@ -1103,17 +1085,12 @@ private fun AntardashaRow(
                 Text(
                     text = antardasha.sign.localizedName(),
                     modifier = Modifier.weight(1f),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Medium,
-                    fontSize = JyotishFontSizes.S15,
-                    lineHeight = JyotishFontSizes.S21,
+                    style = if (isCurrent) JyotishTypeScale.DataValue.emphasized() else JyotishTypeScale.DataValue,
                     color = nameColor
                 )
                 Text(
                     text = "${antardasha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} \u2013 ${antardasha.endDate.formatLocalized(DateFormat.MONTH_YEAR)}",
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S13,
-                    lineHeight = JyotishFontSizes.S21,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted
                 )
             }
@@ -1124,9 +1101,7 @@ private fun AntardashaRow(
                 } else {
                     "${antardasha.durationMonths.localized(1)} ${stringResource(StringKey.UNIT_MONTHS)}"
                 },
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S19,
+                style = JyotishTypeScale.Meta,
                 color = if (isCurrent) signColor else AppTheme.TextMuted
             )
 
@@ -1164,10 +1139,7 @@ private fun AntardashaTag(text: String, color: Color) {
         Text(
             text = text,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
+            style = JyotishTypeScale.Meta,
             color = color
         )
     }
@@ -1193,19 +1165,14 @@ private fun LoadingContent() {
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = stringResource(StringKey.DASHA_CALCULATING_TIMELINE),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S22,
-            lineHeight = JyotishFontSizes.S28,
+            style = JyotishTypeScale.SectionTitle,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
         Text(
             text = stringResource(StringKey.DASHA_CALCULATING_DESC),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S15,
-            lineHeight = JyotishFontSizes.S22,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )
@@ -1243,19 +1210,14 @@ private fun KalachakraStateBlock(
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = title,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S24,
-            lineHeight = JyotishFontSizes.S30,
+            style = JyotishTypeScale.DisplayTitle,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
         Text(
             text = body,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S15,
-            lineHeight = JyotishFontSizes.S22,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )
@@ -1283,9 +1245,7 @@ private fun ErrorContent(
         ) {
             Text(
                 text = stringResource(StringKey.BTN_TRY_AGAIN),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
+                style = JyotishTypeScale.RowTitle,
                 modifier = Modifier.padding(horizontal = 12.dp)
             )
         }
@@ -1307,9 +1267,7 @@ private fun EmptyContent(onBack: () -> Unit) {
         ) {
             Text(
                 text = stringResource(StringKey.BTN_GO_BACK),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
+                style = JyotishTypeScale.RowTitle,
                 modifier = Modifier.padding(horizontal = 12.dp)
             )
         }

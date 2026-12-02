@@ -89,13 +89,22 @@ class SolarYogaEvaluator : YogaEvaluator {
             category = YogaCategory.SOLAR_YOGA,
             planets = planets + Planet.SUN,
             houses = planetsIn2nd.map { it.house },
-            description = "${planets.joinToString { it.displayName }} in 2nd from Sun",
-            effects = "Truthful speech, authority through $effectDetail, respected by rulers",
+            description = "${YogaVoice.names(planets)} sit just after your Sun, which steadies how you use " +
+                "authority.",
+            effects = "Planets following the Sun give the ego something to do besides assert itself: " +
+                "you are straightforward in speech, you gain standing through $effectDetail, and " +
+                "people in charge find you easy to back. The cost is a certain conventionality, " +
+                "because this works by being acceptable, so you will avoid the position that is " +
+                "right but unpopular.",
             strength = YogaHelpers.strengthFromPercentage(strength),
             strengthPercentage = strength,
             isAuspicious = true,
-            activationPeriod = "Sun and ${planets.first().displayName} periods",
-            cancellationFactors = listOf("Planets should not be combust"),
+            activationPeriod = "Sun periods, and the periods of ${YogaVoice.names(planets)}, are when the " +
+                "backing arrives.",
+            cancellationFactors = listOf(
+                "If those planets are too close to the Sun they burn up, and the support " +
+                    "becomes nominal."
+            ),
             nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_VESI,
             effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_VESI
         )
@@ -124,12 +133,18 @@ class SolarYogaEvaluator : YogaEvaluator {
             category = YogaCategory.SOLAR_YOGA,
             planets = planets + Planet.SUN,
             houses = planetsIn12th.map { it.house },
-            description = "${planets.joinToString { it.displayName }} in 12th from Sun",
-            effects = "Skillful and learned through $effectDetail, good memory, charitable nature",
+            description = "${YogaVoice.names(planets)} sit just before your Sun, so what you know arrives " +
+                "before you are seen.",
+            effects = "Planets ahead of the Sun build capability rather than visibility: skill through " +
+                "$effectDetail, an accurate memory, and a real readiness to give things away. " +
+                "Recognition follows the competence at a distance. The cost is that the work gets " +
+                "done before anyone is watching, so you are routinely underestimated by people " +
+                "who ought to know better.",
             strength = YogaHelpers.strengthFromPercentage(strength),
             strengthPercentage = strength,
             isAuspicious = true,
-            activationPeriod = "Sun and ${planets.first().displayName} periods",
+            activationPeriod = "Sun periods, and the periods of ${YogaVoice.names(planets)}, are when the " +
+                "competence finally gets seen.",
             cancellationFactors = emptyList(),
             nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_VOSI,
             effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_VOSI
@@ -151,13 +166,21 @@ class SolarYogaEvaluator : YogaEvaluator {
             category = YogaCategory.SOLAR_YOGA,
             planets = allPlanets + Planet.SUN,
             houses = (planetsIn2nd + planetsIn12th).map { it.house }.distinct(),
-            description = "Sun flanked by planets in 2nd and 12th houses",
-            effects = "King-like status, eloquent speaker, wealthy, physically strong, famous and respected",
+            description = "Your Sun has planets on both sides, so authority reaches you from more than one " +
+                "direction.",
+            effects = "With the Sun flanked, the part of you that leads is supported rather than " +
+                "exposed: you speak well, you hold a room, and material comfort follows the " +
+                "position instead of having to be chased. The cost is that it works so reliably " +
+                "you may never find out whether you would have been anything without the " +
+                "position.",
             strength = YogaHelpers.strengthFromPercentage(strength.coerceAtMost(100.0)),
             strengthPercentage = strength.coerceAtMost(100.0),
             isAuspicious = true,
-            activationPeriod = "Sun periods especially",
-            cancellationFactors = listOf("Flanking planets should not be combust"),
+            activationPeriod = "Sun periods especially, and the periods of either flanking planet.",
+            cancellationFactors = listOf(
+                "If the flanking planets are combust the support is nominal: the position " +
+                    "without the substance behind it."
+            ),
             nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_UBHAYACHARI,
             effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_UBHAYACHARI
         )
@@ -206,13 +229,21 @@ class SolarYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SOLAR_YOGA,
                 planets = listOf(Planet.SUN, Planet.MERCURY),
                 houses = listOf(sunPos.house),
-                description = "Sun and Mercury in conjunction",
-                effects = "Sharp intellect, good education, eloquent speech, success in intellectual pursuits, administrative ability",
+                description = "Sun and Mercury together: you think clearly, and you are believed when you " +
+                    "speak.",
+                effects = "The classical yoga of intelligence in office, suited to analysis, " +
+                    "administration, teaching, anything where being articulate is the " +
+                    "qualification, and education takes with you later in life than it does with " +
+                    "most people. The cost is that Mercury sits close enough to the Sun to get " +
+                    "burnt: once the ego is engaged, the thinking narrows into defending a " +
+                    "position you have already taken.",
                 strength = YogaHelpers.strengthFromPercentage(strength.coerceIn(10.0, 100.0)),
                 strengthPercentage = strength.coerceIn(10.0, 100.0),
                 isAuspicious = true,
-                activationPeriod = "Sun-Mercury periods",
-                cancellationFactors = cancellationFactors.ifEmpty { listOf("None - yoga operates well") },
+                activationPeriod = "Sun and Mercury periods are when the mind is sharpest and most useful.",
+                cancellationFactors = cancellationFactors.ifEmpty {
+                    listOf("Nothing here is dulling the combination.")
+                },
                 nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_BUDHA_ADITYA,
                 effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_BUDHA_ADITYA
             )

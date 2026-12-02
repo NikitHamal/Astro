@@ -1,7 +1,6 @@
 package com.jyotish.sakha.ui.screen.ashtakavarga
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,7 +36,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.Language
@@ -57,29 +55,29 @@ import com.jyotish.sakha.data.localization.localized
 import com.jyotish.sakha.data.localization.localizedAbbr
 import com.jyotish.sakha.ephemeris.AshtakavargaCalculator
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
 import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishEmptyState
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import kotlin.math.roundToInt
 
 /**
@@ -344,10 +342,7 @@ private fun MeterRow(
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = value,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S18,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.StatusLabel,
                 color = color,
                 textAlign = TextAlign.End
             )
@@ -356,9 +351,7 @@ private fun MeterRow(
         if (detail != null) {
             Text(
                 text = detail,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S12,
-                lineHeight = JyotishFontSizes.S18,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted
             )
         }
@@ -511,22 +504,10 @@ private fun ReadingCard() {
         KitBody(text = StringResources.get(StringKeyDosha.ASHTAKAVARGA_ABOUT_DESC, language))
         KitInnerDivider()
         KitFieldLabel(text = StringResources.get(StringKeyDosha.ASHTAKAVARGA_INTERPRETATION, language))
-        KitBullet(
-            text = StringResources.get(StringKeyUIExtra.ASK_BAND_STRONG, language),
-            markerColor = AppTheme.SuccessColor
-        )
-        KitBullet(
-            text = StringResources.get(StringKeyUIExtra.ASK_BAND_GOOD, language),
-            markerColor = AppTheme.AccentTeal
-        )
-        KitBullet(
-            text = StringResources.get(StringKeyUIExtra.ASK_BAND_AVERAGE, language),
-            markerColor = AppTheme.WarningColor
-        )
-        KitBullet(
-            text = StringResources.get(StringKeyUIExtra.ASK_BAND_WEAK, language),
-            markerColor = AppTheme.ErrorColor
-        )
+        KitLine(text = StringResources.get(StringKeyUIExtra.ASK_BAND_STRONG, language))
+        KitLine(text = StringResources.get(StringKeyUIExtra.ASK_BAND_GOOD, language))
+        KitLine(text = StringResources.get(StringKeyUIExtra.ASK_BAND_AVERAGE, language))
+        KitLine(text = StringResources.get(StringKeyUIExtra.ASK_BAND_WEAK, language))
         KitNote(text = StringResources.get(StringKeyUIExtra.ASK_CONSTANT_NOTE, language))
     }
 }
@@ -578,7 +559,7 @@ private fun HouseCard(
     KitCard {
         KitCardHeader(
             title = houseLabel(house),
-            meta = if (signification.isBlank()) signName else signName + "  ·  " + signification,
+            meta = if (signification.isBlank()) signName else signName + "   " + signification,
             badge = { KitBadge(text = bindus.localized(), color = tone) },
             status = { StatusLine(label = binduLabel(bindus, language), color = tone) }
         )
@@ -618,19 +599,13 @@ private fun ContributionChip(planet: Planet, bindus: Int) {
     ) {
         Text(
             text = planet.localizedAbbr(),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
-            fontWeight = FontWeight.Medium,
+            style = JyotishTypeScale.Meta,
             color = AppTheme.TextSecondary
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = bindus.localized(),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
-            fontWeight = FontWeight.Bold,
+            style = JyotishTypeScale.StatusLabel,
             color = tone
         )
     }
@@ -694,7 +669,7 @@ private fun PlanetCard(
     val worst = rows.minByOrNull { it.bindus }
     val rotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
-        animationSpec = tween(220),
+        animationSpec = JyotishMotion.standard(),
         label = "ashtakavarga-chevron"
     )
     val hintKey: StringKeyInterface = if (expanded) {
@@ -714,7 +689,7 @@ private fun PlanetCard(
                     contentDescription = null,
                     tint = AppTheme.TextMuted,
                     modifier = Modifier
-                        .size(24.dp)
+                        .size(18.dp)
                         .rotate(rotation)
                 )
             }
@@ -726,13 +701,13 @@ private fun PlanetCard(
         if (best != null) {
             KitDataRow(
                 label = StringResources.get(StringKeyUIExtra.ASK_BEST_SIGN, language),
-                value = signHouseLabel(best.sign, best.house) + "  ·  " + outOf(best.bindus, 8)
+                value = signHouseLabel(best.sign, best.house) + "   " + outOf(best.bindus, 8)
             )
         }
         if (worst != null) {
             KitDataRow(
                 label = StringResources.get(StringKeyUIExtra.ASK_WEAKEST_SIGN, language),
-                value = signHouseLabel(worst.sign, worst.house) + "  ·  " + outOf(worst.bindus, 8)
+                value = signHouseLabel(worst.sign, worst.house) + "   " + outOf(worst.bindus, 8)
             )
         }
 

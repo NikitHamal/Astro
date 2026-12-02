@@ -96,13 +96,22 @@ class LagnaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(lagnesh),
                     houses = listOf(1),
-                    description = "Ascendant lord ${lagnesh.displayName} placed in 1st house${if (isExalted) " exalted" else if (isOwnSign) " in own sign" else ""}",
-                    effects = "Strong constitution, self-confidence, leadership abilities, recognized personality, good health, natural authority, ability to overcome obstacles through personal effort",
+                    description = "You are your own project — what you become is mostly down to you rather " +
+                        "than to circumstances.",
+                    effects = "You recover from setbacks faster than people expect, and in a room with " +
+                        "no obvious leader you end up being it. ${lagnesh.displayName} ruling you " +
+                        "from the house of the self${if (isExalted) ", exalted" else if (isOwnSign) ", in its own sign" else ""} " +
+                        "means nothing important in your life gets delegated. That is the cost as " +
+                        "well: you carry more than you need to, and you read offered help as " +
+                        "interference.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "${lagnesh.displayName} dasha/antardasha",
-                    cancellationFactors = listOf("Best results when unafflicted", "Dignity enhances effects")
+                    activationPeriod = YogaVoice.window(lagnesh, "this stops being a trait and starts being a reputation"),
+                    cancellationFactors = listOf(
+                        YogaVoice.weak(lagnesh, "the self-reliance thins into stubbornness and your health takes the strain"),
+                        "Where ${lagnesh.displayName} sits matters less here than how strong it is."
+                    )
                 ))
             }
             4 -> {
@@ -115,13 +124,22 @@ class LagnaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(lagnesh),
                     houses = listOf(4),
-                    description = "Ascendant lord ${lagnesh.displayName} placed in 4th house of happiness",
-                    effects = "Domestic happiness, good vehicles, property gains, peaceful mind, good education, mother's blessings, comfortable life, emotional security",
+                    description = "Home is where your life gets decided, and an unsettled base unsettles " +
+                        "everything else.",
+                    effects = "You do your best work from a settled base and you will spend real money " +
+                        "building one — a house, a room that is yours, a car that works. Your " +
+                        "mother, or whoever raised you, stays a live influence long past " +
+                        "childhood. Property and vehicles come more easily than average. The " +
+                        "dependency is the thing to watch: when home is in trouble, so is the " +
+                        "rest of your life.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "${lagnesh.displayName} dasha and 4th lord periods",
-                    cancellationFactors = listOf("Results enhanced if 4th lord well-placed", "Malefic aspect reduces comfort")
+                    activationPeriod = YogaVoice.window(lagnesh, "moving house, property and family matters all come up together"),
+                    cancellationFactors = listOf(
+                        "A strong fourth lord turns this into property you own; a weak one leaves it as a wish.",
+                        "Malefics on the fourth make home somewhere you leave rather than somewhere you return to."
+                    )
                 ))
             }
             5 -> {
@@ -134,13 +152,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(lagnesh),
                     houses = listOf(5),
-                    description = "Ascendant lord ${lagnesh.displayName} in 5th house of progeny",
-                    effects = "High intelligence, creative talents, good children, speculative gains, ministerial position, fame through creativity, romantic nature, spiritual inclination",
+                    description = "You are known for what you make — creative work and children sit at the " +
+                        "centre of your life.",
+                    effects = "Ideas arrive easily and you would rather be judged on the work than on " +
+                        "your history. Children, your own or the ones you teach, redirect your " +
+                        "life more than any job does. Risk appetite runs high: the speculative " +
+                        "wins are real, and so are the losses on the days you mistake a hunch for " +
+                        "a plan.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "${lagnesh.displayName} and 5th lord dashas",
-                    cancellationFactors = listOf("Creates Dharma-Karma connection", "Jupiter's involvement enhances")
+                    activationPeriod = YogaVoice.window(lagnesh, "creative work, teaching or children begin to define you"),
+                    cancellationFactors = listOf(
+                        "Jupiter's aspect on the fifth is what turns the talent into recognition.",
+                        YogaVoice.weak(lagnesh, "this reads instead as restlessness and a queue of half-finished projects")
+                    )
                 ))
             }
             7 -> {
@@ -153,13 +179,22 @@ class LagnaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(lagnesh),
                     houses = listOf(7),
-                    description = "Ascendant lord ${lagnesh.displayName} in 7th house of partnerships",
-                    effects = "Life defined by partnerships, spouse has strong influence, business success through partnerships, may travel abroad, public dealings, beautiful spouse, social person",
+                    description = "Your life gets decided in partnership, so who you tie yourself to " +
+                        "matters more here than usual.",
+                    effects = "You think out loud with other people and do your best work beside a " +
+                        "counterpart rather than alone; a spouse or business partner ends up " +
+                        "shaping your public life. Travel, and living far from where you started, " +
+                        "are common. The exposure is that you take your sense of self from " +
+                        "whoever you are standing next to, so a bad partnership costs you more " +
+                        "than it would cost most people.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "${lagnesh.displayName} dasha for marriage and partnerships",
-                    cancellationFactors = listOf("7th also maraka position - careful in dashas", "Benefic aspects improve partnership quality")
+                    activationPeriod = YogaVoice.window(lagnesh, "marriage, partnership and contracts come to a head"),
+                    cancellationFactors = listOf(
+                        "The seventh is also a maraka house, so ${lagnesh.displayName} periods ask for care about health as well as partners.",
+                        "Benefics aspecting the seventh decide whether the partnership lifts you or leans on you."
+                    )
                 ))
             }
             9 -> {
@@ -172,13 +207,22 @@ class LagnaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.RAJA_YOGA,
                     planets = listOf(lagnesh),
                     houses = listOf(9),
-                    description = "Ascendant lord ${lagnesh.displayName} in 9th house of fortune",
-                    effects = "Highly fortunate, father's blessings, religious and philosophical nature, long-distance travel, guru's grace, righteous conduct brings success, pilgrimage, higher education",
+                    description = "Luck is part of the design — belief, teachers and distance keep opening " +
+                        "doors you did not knock on.",
+                    effects = "Things work out late rather than never, and usually through a person: a " +
+                        "teacher, your father, someone senior who decided to vouch for you. You " +
+                        "take principles seriously enough to turn down money over them, and that " +
+                        "is exactly why you get backed. A long move or foreign work often marks " +
+                        "the turn. The failure mode is preaching, and mistaking having been lucky " +
+                        "for having been right.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "${lagnesh.displayName} dasha brings fortune and dharmic life",
-                    cancellationFactors = listOf("Creates powerful Lakshmi Yoga potential", "9th lord's position enhances further")
+                    activationPeriod = YogaVoice.window(lagnesh, "fortune, teachers and long journeys line up"),
+                    cancellationFactors = listOf(
+                        YogaVoice.strong(lagnesh, "this becomes a full Lakshmi Yoga and should be read much larger"),
+                        "Afflicted, the conviction hardens into dogma and the luck stops being noticed."
+                    )
                 ))
             }
             10 -> {
@@ -191,13 +235,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.RAJA_YOGA,
                     planets = listOf(lagnesh),
                     houses = listOf(10),
-                    description = "Ascendant lord ${lagnesh.displayName} in 10th house of career",
-                    effects = "Strong career, recognized profession, fame and honor, government favor, leadership positions, father-like authority, achievement in chosen field, administrative abilities",
+                    description = "Your work is your identity, and it is hard for you to be casual about " +
+                        "either.",
+                    effects = "You end up visible, accountable and usually in charge of something, and " +
+                        "you would rather be respected for the work than liked around it. " +
+                        "Institutions and senior people open up for you more than they do for " +
+                        "others. The cost is that a bad patch at work reads to you as a bad patch " +
+                        "in yourself, and you have never learned how to stop.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "${lagnesh.displayName} dasha peak career period",
-                    cancellationFactors = listOf("One of the best placements for worldly success", "10th lord's placement enhances")
+                    activationPeriod = YogaVoice.window(lagnesh, "the career you are known for actually gets built"),
+                    cancellationFactors = listOf(
+                        "A strong tenth lord raises the ceiling; a weak one leaves you competent and unnoticed.",
+                        "Saturn pressing on the tenth delays this rather than cancels it, usually into your thirties."
+                    )
                 ))
             }
             11 -> {
@@ -210,25 +262,33 @@ class LagnaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.DHANA_YOGA,
                     planets = listOf(lagnesh),
                     houses = listOf(11),
-                    description = "Ascendant lord ${lagnesh.displayName} in 11th house of gains",
-                    effects = "Fulfillment of desires, steady income, supportive elder siblings, influential friends and networks, multiple income sources, achieving ambitions, social recognition",
+                    description = "You get what you go after, through people, and the list of wants never " +
+                        "quite empties.",
+                    effects = "Money arrives from more than one direction, and most of it arrives " +
+                        "through people — elder siblings, friends, whoever you helped first. " +
+                        "Wants actually get met here, which is rarer than it sounds. Watch the " +
+                        "treadmill: this house hands you a new want the moment the last one " +
+                        "lands, and it is easy to spend a decade on that.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "${lagnesh.displayName} dasha for maximum gains",
-                    cancellationFactors = listOf("Upachaya placement gives growing results", "11th lord connection creates more wealth")
+                    activationPeriod = YogaVoice.window(lagnesh, "income and the circle around you both widen"),
+                    cancellationFactors = listOf(
+                        "This is a growth house, so results build rather than arrive — read it early and you understate it.",
+                        "A weak eleventh lord makes the network noisy instead of useful."
+                    )
                 ))
             }
             6 -> {
                 // Lagnesh in 6th - Conflict and service
                 val cancellations = mutableListOf<String>()
                 if (YogaHelpers.isExalted(lagneshPos) || YogaHelpers.isInOwnSign(lagneshPos)) {
-                    cancellations.add("${lagnesh.displayName} dignified overcomes enemies")
+                    cancellations.add(YogaVoice.strong(lagnesh, "you win against the opposition rather than joining it"))
                 }
 
                 val jupiterAspect = chart.planetPositions.find { it.planet == Planet.JUPITER }
                     ?.let { YogaHelpers.isAspecting(it, lagneshPos) } == true
-                if (jupiterAspect) cancellations.add("Jupiter aspect protects health")
+                if (jupiterAspect) cancellations.add("Jupiter's aspect covers the health side of this.")
 
                 val strength = if (cancellations.isNotEmpty()) 50.0 else 40.0
 
@@ -238,23 +298,34 @@ class LagnaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(lagnesh),
                     houses = listOf(6),
-                    description = "Ascendant lord ${lagnesh.displayName} in 6th house of enemies and service",
-                    effects = "Victory over enemies when strong, service-oriented life, health concerns need attention, competitive nature, legal matters, debts require management, healing abilities if dignified",
+                    description = "You are built for the fight — problems, competition and service are your " +
+                        "actual territory.",
+                    effects = "You beat opposition by outlasting it, and you are drawn to work where " +
+                        "something is broken: medicine, law, repair, service, anything with a " +
+                        "backlog. Routine rather than inspiration is what keeps you well. The " +
+                        "bill arrives as your own body and your own paperwork, because the house " +
+                        "that hands you opponents also hands you the wear.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = false,
-                    activationPeriod = "${lagnesh.displayName} dasha may bring health or legal matters",
-                    cancellationFactors = cancellations.ifEmpty { listOf("Dignified lagnesh defeats enemies", "Mars/Saturn aspects give fighting spirit") }
+                    activationPeriod = YogaVoice.window(lagnesh, "health, litigation and hard competition come up, and get settled"),
+                    cancellationFactors = cancellations.ifEmpty {
+                        listOf(
+                            YogaVoice.strong(lagnesh, "you win against the opposition rather than becoming part of it"),
+                            YogaVoice.weak(lagnesh, "the sixth house collects instead, as illness, debt and the wrong enemies"),
+                            "Mars or Saturn aspecting gives stamina for the fight, at the price of never quite relaxing."
+                        )
+                    }
                 ))
             }
             8 -> {
                 // Lagnesh in 8th - Transformation
                 val cancellations = mutableListOf<String>()
                 if (YogaHelpers.isExalted(lagneshPos) || YogaHelpers.isInOwnSign(lagneshPos)) {
-                    cancellations.add("${lagnesh.displayName} dignified gives research abilities and longevity")
+                    cancellations.add(YogaVoice.strong(lagnesh, "the eighth house pays out as research, depth and a long life"))
                 }
                 if (lagnesh == Planet.SATURN || lagnesh == Planet.MARS) {
-                    cancellations.add("Natural 8th house significator handles energy better")
+                    cancellations.add("${lagnesh.displayName} is at home with eighth-house material, so it handles this better than most rulers would.")
                 }
 
                 val strength = if (cancellations.isNotEmpty()) 55.0 else 35.0
@@ -265,26 +336,37 @@ class LagnaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(lagnesh),
                     houses = listOf(8),
-                    description = "Ascendant lord ${lagnesh.displayName} in 8th house of transformation",
-                    effects = "Life of transformations, interest in occult/research, inheritance possible, hidden talents, psychological depth, chronic health requires attention, sudden events change life direction",
+                    description = "Your life comes in chapters with clean breaks rather than smooth growth.",
+                    effects = "You are comfortable where other people are not — grief, secrets, " +
+                        "research, other people's money — which makes you useful in a crisis and " +
+                        "hard to shock. Something arrives unearned: an inheritance, a windfall, a " +
+                        "piece of knowledge. In return there is usually a long-running physical " +
+                        "or psychological matter you manage rather than cure, and endings you do " +
+                        "not get to schedule.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = false,
-                    activationPeriod = "${lagnesh.displayName} dasha brings significant transformations",
-                    cancellationFactors = cancellations.ifEmpty { listOf("8th lord's dignity affects outcome", "Jupiter aspect gives protection", "Can excel in research/healing") }
+                    activationPeriod = YogaVoice.window(lagnesh, "one chapter closes and the next begins, mostly not at your convenience"),
+                    cancellationFactors = cancellations.ifEmpty {
+                        listOf(
+                            "Jupiter's aspect is the difference between being transformed and being damaged.",
+                            "Where the eighth lord sits decides whether the sudden events arrive as gifts or as bills.",
+                            "Research, healing and anything to do with the hidden turns this from a liability into a career."
+                        )
+                    }
                 ))
             }
             12 -> {
                 // Lagnesh in 12th - Spirituality and losses
                 val cancellations = mutableListOf<String>()
                 if (YogaHelpers.isExalted(lagneshPos) || YogaHelpers.isInOwnSign(lagneshPos)) {
-                    cancellations.add("${lagnesh.displayName} dignified gives spiritual advancement")
+                    cancellations.add(YogaVoice.strong(lagnesh, "the twelfth gives up its inward side instead of its losses"))
                 }
 
                 val jupiterPos = chart.planetPositions.find { it.planet == Planet.JUPITER }
                 val venusPos = chart.planetPositions.find { it.planet == Planet.VENUS }
                 if (jupiterPos?.house == 12 || venusPos?.house == 12) {
-                    cancellations.add("Benefic in 12th transforms to spiritual gains")
+                    cancellations.add("A benefic sitting in the twelfth with it turns the expenditure into something you chose.")
                 }
 
                 val strength = if (cancellations.isNotEmpty()) 55.0 else 40.0
@@ -295,13 +377,25 @@ class LagnaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(lagnesh),
                     houses = listOf(12),
-                    description = "Ascendant lord ${lagnesh.displayName} in 12th house of losses and liberation",
-                    effects = "Spiritual inclinations strong, foreign residence possible, expenditure on good causes, bed pleasures, need for solitude, charitable nature, moksha potential if well-placed",
+                    description = "You need more privacy than most; your real life happens away from the " +
+                        "crowd.",
+                    effects = "Rooms that energise other people drain you, and you do your actual " +
+                        "thinking alone or abroad — a foreign country often suits you better than " +
+                        "the one you started in. Money leaves easily, and some of it should: on " +
+                        "rest, on causes, on other people. Badly handled this is escapism and " +
+                        "self-neglect; well handled it is the one placement where a contemplative " +
+                        "life genuinely works.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = cancellations.isNotEmpty(),
-                    activationPeriod = "${lagnesh.displayName} dasha for foreign travel or spiritual pursuits",
-                    cancellationFactors = cancellations.ifEmpty { listOf("Good for spiritual life", "Foreign settlement possible", "Hospital/ashram/institution connection") }
+                    activationPeriod = YogaVoice.window(lagnesh, "you leave something — a country, a job, an identity — and are better for it"),
+                    cancellationFactors = cancellations.ifEmpty {
+                        listOf(
+                            YogaVoice.strong(lagnesh, "the twelfth gives up its inward side rather than its losses"),
+                            "Foreign residence is the practical form this usually takes.",
+                            "Hospitals, ashrams and institutions keep appearing; a strong ruler means you work in them rather than end up in them."
+                        )
+                    }
                 ))
             }
             2 -> {
@@ -314,13 +408,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.DHANA_YOGA,
                     planets = listOf(lagnesh),
                     houses = listOf(2),
-                    description = "Ascendant lord ${lagnesh.displayName} in 2nd house of wealth",
-                    effects = "Natural wealth accumulator, good speech, family-oriented, food connoisseur, valuable collections, self-earned wealth, eye for beauty, musical/poetic talents possible",
+                    description = "You earn it yourself and you keep it, and your voice is part of how.",
+                    effects = "Wealth here is accumulated rather than inherited, and you are good at " +
+                        "the keeping, which is the rarer half. People believe you when you speak, " +
+                        "so a career that runs on that suits you. Food, collections and well-made " +
+                        "objects matter to you more than you admit. The exposure is the second " +
+                        "house's other face: what you say in a bad mood is remembered far longer " +
+                        "than you expect.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "${lagnesh.displayName} dasha for wealth accumulation",
-                    cancellationFactors = listOf("2nd also maraka - moderate speech", "Benefic aspects enhance eloquence")
+                    activationPeriod = YogaVoice.window(lagnesh, "savings, family matters and anything that runs on your voice all move"),
+                    cancellationFactors = listOf(
+                        "The second is also a maraka house, so measured speech and steady health both matter in ${lagnesh.displayName} periods.",
+                        "Benefics on the second make the voice an asset; malefics make it a habit you regret."
+                    )
                 ))
             }
             3 -> {
@@ -333,13 +435,20 @@ class LagnaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(lagnesh),
                     houses = listOf(3),
-                    description = "Ascendant lord ${lagnesh.displayName} in 3rd house of courage",
-                    effects = "Brave and courageous, communication skills, artistic talents, relationship with siblings defines life, short travels, writing/media abilities, self-made through effort",
+                    description = "You get there by repetition and nerve rather than by luck or permission.",
+                    effects = "You are braver than you look, and you improve by doing a thing badly " +
+                        "until it is good — writing, media, selling, anything hands-on. Siblings " +
+                        "and near-peers run through the story, as support or as rivalry. Nothing " +
+                        "here is handed over. The risk is scattering the effort across so many " +
+                        "small projects that none of them becomes the one you are known for.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "${lagnesh.displayName} dasha for ventures requiring courage",
-                    cancellationFactors = listOf("Upachaya house gives improving results", "Good for creative pursuits")
+                    activationPeriod = YogaVoice.window(lagnesh, "you start something that needs nerve rather than approval"),
+                    cancellationFactors = listOf(
+                        "A growth house: this improves with age and effort, so an early reading understates it.",
+                        YogaVoice.weak(lagnesh, "the courage stays restlessness and the skills stay hobbies")
+                    )
                 ))
             }
         }
@@ -352,13 +461,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(lagnesh),
                 houses = listOf(lagneshPos.house),
-                description = "Ascendant lord ${lagnesh.displayName} is exalted in house ${lagneshPos.house}",
-                effects = "Highly auspicious, strong personality, natural leadership, health and vitality, recognition and honor, ability to achieve goals, respected in society, noble character",
+                description = "Your chart's ruler is at full strength, so you get the best version of " +
+                    "yourself rather than a compromised one.",
+                effects = "Health, nerve and standing all run above the room's average, and people hand " +
+                    "you responsibility on first impression. What would be a flaw in another " +
+                    "chart tends to be correctable in yours. The only real trap is that it came " +
+                    "easily enough that you never learned to ask for help, so the first hard " +
+                    "failure lands harder than it should.",
                 strength = YogaStrength.VERY_STRONG,
                 strengthPercentage = 90.0,
                 isAuspicious = true,
-                activationPeriod = "${lagnesh.displayName} dasha brings excellent results",
-                cancellationFactors = listOf("One of the best combinations", "Enhances all house significations")
+                activationPeriod = YogaVoice.window(lagnesh, "the promise gets cashed rather than deferred"),
+                cancellationFactors = listOf(
+                    "Exaltation is strength, not direction — the house ${lagnesh.displayName} occupies decides what the strength gets spent on.",
+                    "A malefic aspect does not stop this; it makes it noisy."
+                )
             ))
         }
 
@@ -369,13 +486,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(lagnesh),
                 houses = listOf(lagneshPos.house),
-                description = "Ascendant lord ${lagnesh.displayName} is debilitated without cancellation",
-                effects = "Health challenges possible, lack of confidence needs addressing, recognition comes late, must work harder for results, character building through difficulties",
+                description = "You start from behind and close the gap; standing here is built, not given.",
+                effects = "Recognition arrives later and after more work than your peers put in, and " +
+                    "early life probably taught you to doubt yourself in rooms where you were the " +
+                    "most capable person present. Health wants maintenance rather than heroics. " +
+                    "The compensation is real: nothing you have is borrowed, and the people who " +
+                    "came up easily are the first to fold.",
                 strength = YogaStrength.WEAK,
                 strengthPercentage = 35.0,
                 isAuspicious = false,
-                activationPeriod = "${lagnesh.displayName} dasha requires careful navigation",
-                cancellationFactors = listOf("Check for Neecha Bhanga", "Aspects can mitigate", "Transit Jupiter helps")
+                activationPeriod = YogaVoice.window(lagnesh, "the ground has to be retaken — slow, and worth doing carefully"),
+                cancellationFactors = listOf(
+                    "Look for Neecha Bhanga: the lord of that sign strong, or in an angle, cancels most of this.",
+                    "An aspect from Jupiter or Venus takes the edge off it.",
+                    "Jupiter transiting your first or ninth house is when the confidence comes back."
+                )
             ))
         }
 
@@ -387,13 +512,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(lagnesh),
                 houses = listOf(lagneshPos.house),
-                description = "Ascendant lord ${lagnesh.displayName} is Vargottama (same sign in Rashi and Navamsha)",
-                effects = "Strengthened self-expression, promises of rashi chart fulfilled in life, confident approach, true to one's nature, inner and outer alignment, authentic personality",
+                description = "What you seem to be is what you are, with no gap between the public and the " +
+                    "private version.",
+                effects = "${lagnesh.displayName} holds the same sign in your birth chart and your " +
+                    "navamsha, so the promises it carries survive contact with your life. You are " +
+                    "consistent across rooms and hard to manipulate, and people trust that " +
+                    "quickly. The other side: what is weak in you is undiluted too, and visible " +
+                    "from across the room.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = 80.0,
                 isAuspicious = true,
-                activationPeriod = "${lagnesh.displayName} dasha delivers promised results",
-                cancellationFactors = listOf("Very supportive for overall chart", "Enhances all lagnesh significations")
+                activationPeriod = YogaVoice.window(lagnesh, "the chart delivers instead of hinting"),
+                cancellationFactors = listOf(
+                    "Vargottama strengthens whatever is there, including the difficulties.",
+                    "Read this with ${lagnesh.displayName}'s dignity rather than on its own."
+                )
             ))
         }
 
@@ -422,13 +555,22 @@ class LagnaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = beneficsInKendras.map { it.planet },
                 houses = beneficsInKendras.map { it.house }.distinct(),
-                description = "${beneficsInKendras.size} natural benefics in kendras: ${beneficsInKendras.joinToString { "${it.planet.displayName} in ${it.house}" }}",
-                effects = "Protected life, benefic influences on personality, good fortune, helpful people surround, moral character, respected in society, wisdom and prosperity",
+                description = "You are protected by circumstance: things tend to break in your favour " +
+                    "without your arranging it.",
+                effects = "${beneficsInKendras.size} benefics hold the four pillars of your chart, so " +
+                    "help arrives from people with no obvious reason to give it, and situations " +
+                    "that should have gone badly resolve. You have a conscience other people rely " +
+                    "on, and it is a practical asset rather than a decoration. Because the " +
+                    "protection is quiet, it is easy to credit yourself and take risks it then " +
+                    "has to cover.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Throughout life, enhanced in benefic dashas",
-                cancellationFactors = listOf("Strong foundation for success", "Malefic aspects reduce but don't cancel")
+                activationPeriod = YogaVoice.window(beneficsInKendras.map { it.planet }, "the protection becomes visible rather than assumed"),
+                cancellationFactors = listOf(
+                    "This is a floor, not a ceiling — it keeps things from collapsing rather than making them great.",
+                    "Malefic aspects dent it; they do not remove it."
+                )
             ))
         }
 
@@ -450,13 +592,22 @@ class LagnaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = beneficsFromMoon.map { it.planet } + Planet.MOON,
                     houses = beneficsFromMoon.map { it.house }.distinct(),
-                    description = "${beneficsFromMoon.size} benefics in 6th/7th/8th from Moon forming Adhi Yoga",
-                    effects = "Leadership qualities, commander or minister position, defeat of enemies through wisdom, wealth and conveyances, long life, fame and recognition",
+                    description = "The classical mark of someone who ends up in charge by being believed " +
+                        "rather than by pushing.",
+                    effects = "Benefics stand sixth, seventh and eighth from your Moon, and what that " +
+                        "gives is authority of the calm kind: opposition loses interest rather " +
+                        "than losing a fight. It usually comes with comfort — vehicles, a long " +
+                        "life, a name that travels further than you do. The caution is that being " +
+                        "trusted is addictive, and you may hold the role long after it has " +
+                        "stopped teaching you anything.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "Moon dasha and benefic planet periods",
-                    cancellationFactors = listOf("Classical yoga for authority", "More benefics strengthen results")
+                    activationPeriod = YogaVoice.window(Planet.MOON, "the position you have been trusted with actually arrives"),
+                    cancellationFactors = listOf(
+                        "More benefics in the pattern means a larger version of the same thing.",
+                        YogaVoice.weak(Planet.MOON, "the authority turns intermittent: respected in one room, invisible in the next")
+                    )
                 ))
             }
         }
@@ -488,13 +639,22 @@ class LagnaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = beneficsIn12 + beneficsIn2,
                 houses = listOf(12, 2),
-                description = "Lagna hemmed by benefics - ${beneficsIn12.joinToString { it.displayName }} in 12th, ${beneficsIn2.joinToString { it.displayName }} in 2nd",
-                effects = "Protected personality, beneficial circumstances, good reputation, helped by others, positive environment, fortunate beginnings, auspicious events",
+                description = "Your first house sits between two benefics, so you are shielded on both " +
+                    "sides of every start.",
+                effects = "${YogaVoice.names(beneficsIn12)} behind you and " +
+                    "${YogaVoice.names(beneficsIn2)} ahead means people are inclined to like you " +
+                    "before you have done anything to earn it, and beginnings go unusually " +
+                    "smoothly. Reputation repairs itself after damage. The danger is softness: " +
+                    "you may never have had to fight for anything, so you avoid it on the " +
+                    "occasions when fighting is the correct move.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Throughout life, especially in hemming planets' dashas",
-                cancellationFactors = listOf("Very protective yoga", "Malefics in same houses reduce effect")
+                activationPeriod = YogaVoice.window(beneficsIn12 + beneficsIn2, "the shielding is most obvious"),
+                cancellationFactors = listOf(
+                    "Malefics in the same two houses cut this down to a partial shield.",
+                    "Your first lord's strength decides how much of the protection you can actually use."
+                )
             ))
         }
 
@@ -506,7 +666,7 @@ class LagnaYogaEvaluator : YogaEvaluator {
             val cancellations = mutableListOf<String>()
             val lagnaPlanets = chart.planetPositions.filter { it.house == 1 }
             if (lagnaPlanets.any { it.planet == Planet.JUPITER }) {
-                cancellations.add("Jupiter in lagna provides protection")
+                cancellations.add("Jupiter in your first house is the single biggest relief from this.")
             }
 
             val strength = if (cancellations.isNotEmpty()) 45.0 else 35.0
@@ -517,13 +677,24 @@ class LagnaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = maleficsIn12 + maleficsIn2,
                 houses = listOf(12, 2),
-                description = "Lagna hemmed by malefics - ${maleficsIn12.joinToString { it.displayName }} in 12th, ${maleficsIn2.joinToString { it.displayName }} in 2nd",
-                effects = "Obstacles in self-expression, difficult start in life, need to overcome environmental challenges, building resilience, restricted opportunities initially",
+                description = "Starting anything has always cost you more than it costs other people.",
+                effects = "${YogaVoice.names(maleficsIn12)} behind you and " +
+                    "${YogaVoice.names(maleficsIn2)} ahead put limits around your early life that " +
+                    "were not of your making, and self-expression had to be argued for. What it " +
+                    "builds is a tolerance for pressure that easier charts never develop. " +
+                    "Practically: expect friction at the start of things and budget for it, " +
+                    "rather than reading it as a sign to stop.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = false,
-                activationPeriod = "Early life and malefic planet dashas",
-                cancellationFactors = cancellations.ifEmpty { listOf("Jupiter aspects provide relief", "Strong lagna lord overcomes", "Spiritual practice helps") }
+                activationPeriod = YogaVoice.window(maleficsIn12 + maleficsIn2, "the squeeze is felt again — though early life is where most of it happened"),
+                cancellationFactors = cancellations.ifEmpty {
+                    listOf(
+                        "Jupiter's aspect on the first house loosens this noticeably.",
+                        "A strong first lord works through it: the pressure stays, the damage does not.",
+                        "Any regular practice converts the constraint into discipline."
+                    )
+                }
             ))
         }
 
@@ -553,13 +724,22 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.RAJA_YOGA,
                         planets = listOf(Planet.MARS, Planet.JUPITER),
                         houses = listOf(marsPos.house),
-                        description = "For Aries ascendant: Mars (1st, 8th lord) conjunct Jupiter (9th, 12th lord)",
-                        effects = "Dharmic warrior nature, righteous action brings success, leadership in spiritual/educational matters, physical strength combined with wisdom, foreign travel for dharma",
+                        description = "Action and principle are the same instinct for you, not competing " +
+                            "ones.",
+                        effects = "Mars ruling you meets Jupiter ruling your fortune, so you fight for " +
+                            "things you believe in and you are believable doing it — which is " +
+                            "what makes this a leading and teaching combination rather than " +
+                            "merely an energetic one. Physical courage and good judgement rarely " +
+                            "sit in one person; here they do. The risk is certainty: you can be " +
+                            "wrong at speed, with conviction, and people follow anyway.",
                         strength = YogaStrength.STRONG,
                         strengthPercentage = 80.0,
                         isAuspicious = true,
-                        activationPeriod = "Mars-Jupiter and Jupiter-Mars dashas",
-                        cancellationFactors = listOf("Most effective in kendras/trikonas", "Both planets benefit from conjunction")
+                        activationPeriod = YogaVoice.window(Planet.MARS, Planet.JUPITER, "the belief turns into something you actually lead"),
+                        cancellationFactors = listOf(
+                            "Strongest from an angle or a trine; from the sixth, eighth or twelfth it reads as restlessness with a cause.",
+                            "Mars also rules your eighth house, so this carries sudden turns along with the fortune."
+                        )
                     ))
                 }
 
@@ -572,13 +752,22 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.SPECIAL_YOGA,
                         planets = listOf(Planet.SUN),
                         houses = listOf(sunPos.house),
-                        description = "For Aries ascendant: Sun (5th lord) exalted in Aries",
-                        effects = "Brilliant children, creative intelligence, government favor, fame through progeny or creative works, authoritative personality, leadership in education",
+                        description = "You are recognised for what you make, and institutions notice sooner " +
+                            "than they should.",
+                        effects = "Your Sun is exalted while ruling creativity, so recognition from " +
+                            "large bodies — a government, a university, a serious employer — " +
+                            "comes easier than it does for most. Children or students carry your " +
+                            "name further than you do. What to watch is the ego attached to the " +
+                            "output: criticism of the work reads as criticism of you, and that " +
+                            "costs you collaborators.",
                         strength = YogaStrength.VERY_STRONG,
                         strengthPercentage = 85.0,
                         isAuspicious = true,
-                        activationPeriod = "Sun dasha for creative and governmental success",
-                        cancellationFactors = listOf("Exalted trikona lord", "Excellent for speculation and politics")
+                        activationPeriod = YogaVoice.window(Planet.SUN, "creative work, children and public standing all move at once"),
+                        cancellationFactors = listOf(
+                            "An exalted trine lord is hard to spoil; planets combust beside it are the narrowing factor.",
+                            "Good for politics and speculation, poor for any role that needs you to be invisible."
+                        )
                     ))
                 }
             }
@@ -595,13 +784,22 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.RAJA_YOGA,
                         planets = listOf(Planet.SATURN),
                         houses = listOf(saturnPos.house),
-                        description = "For Taurus ascendant: Saturn (9th, 10th lord - Yogakaraka) in kendra/trikona",
-                        effects = "Excellent for career and fortune, patient rise to success, stable wealth, real estate gains, government positions, authority in later life, disciplined nature brings rewards",
+                        description = "Saturn is the planet that makes your life work — slowly, and it " +
+                            "holds.",
+                        effects = "It rules both your fortune and your career, so success here is the " +
+                            "kind built on one job, one property, one reputation held for twenty " +
+                            "years, and it keeps its value. Institutions and older people back " +
+                            "you. The trade is timing: most of it lands after thirty-six, and the " +
+                            "years before can feel like nothing is happening when the foundation " +
+                            "is what is being laid.",
                         strength = YogaStrength.VERY_STRONG,
                         strengthPercentage = 85.0,
                         isAuspicious = true,
-                        activationPeriod = "Saturn dasha brings significant success",
-                        cancellationFactors = listOf("Saturn is the supreme benefic for Taurus", "Best results after 36 years")
+                        activationPeriod = YogaVoice.window(Planet.SATURN, "the long build finally shows above ground"),
+                        cancellationFactors = listOf(
+                            "For Taurus, Saturn's dignity is worth more than any benefic's — check it before reading the rest of the chart.",
+                            "Trying to rush this is the one reliable way to waste it."
+                        )
                     ))
                 }
 
@@ -614,13 +812,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.DHANA_YOGA,
                         planets = listOf(Planet.MOON),
                         houses = listOf(2),
-                        description = "For Taurus ascendant: Moon (3rd lord) exalted/own sign in 2nd house",
-                        effects = "Wealth through communication, beautiful speech, family prosperity, artistic income, food-related gains, emotional connection to wealth",
+                        description = "What you say, and how you say it, is what pays.",
+                        effects = "Your Moon holds the money house in strength, so income comes through " +
+                            "voice, art, food or anything where taste is the product, and family " +
+                            "money is usually part of the picture. You feel your finances rather " +
+                            "than calculate them, which works better than it sounds until a mood " +
+                            "makes the decision. Keep the emotional and the financial in separate " +
+                            "rooms and this earns steadily.",
                         strength = YogaStrength.STRONG,
                         strengthPercentage = 75.0,
                         isAuspicious = true,
-                        activationPeriod = "Moon dasha for financial growth",
-                        cancellationFactors = listOf("3rd lord in 2nd can be mixed", "Dignity makes it positive")
+                        activationPeriod = YogaVoice.window(Planet.MOON, "earnings and family matters move together"),
+                        cancellationFactors = listOf(
+                            "A third lord in the second is mixed by nature; the Moon's dignity is what tips it positive.",
+                            YogaVoice.weak(Planet.MOON, "the same placement spends as fluently as it earns")
+                        )
                     ))
                 }
             }
@@ -637,13 +843,22 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.RAJA_YOGA,
                         planets = listOf(Planet.VENUS, Planet.SATURN),
                         houses = listOf(venusPos.house),
-                        description = "For Gemini ascendant: Venus (5th, 12th lord) conjunct Saturn (8th, 9th lord)",
-                        effects = "Artistic discipline, creative success through persistence, foreign connections for career, research abilities, long-term investments pay off, occult knowledge",
+                        description = "Talent that only pays because you kept at it after it stopped being " +
+                            "enjoyable.",
+                        effects = "Venus and Saturn together put your returns in creative work, " +
+                            "research and anything needing long unglamorous attention, and the " +
+                            "break usually comes through a foreign connection or a long-held " +
+                            "investment rather than locally. You are drawn to hidden subjects. " +
+                            "The pattern produces nothing quickly; quitting at the two-year mark " +
+                            "is how people waste it.",
                         strength = YogaStrength.STRONG,
                         strengthPercentage = 75.0,
                         isAuspicious = true,
-                        activationPeriod = "Venus-Saturn and Saturn-Venus periods",
-                        cancellationFactors = listOf("5th-9th lord combination", "Better in benefic houses")
+                        activationPeriod = YogaVoice.window(Planet.VENUS, Planet.SATURN, "the long piece of work starts to pay"),
+                        cancellationFactors = listOf(
+                            "In a benefic house this builds; from the sixth, eighth or twelfth it delays first and delivers late.",
+                            "Venus also rules your twelfth, so some of what this earns goes out again on things you chose."
+                        )
                     ))
                 }
 
@@ -656,13 +871,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.SPECIAL_YOGA,
                         planets = listOf(Planet.MERCURY),
                         houses = listOf(mercuryPos.house),
-                        description = "For Gemini ascendant: Mercury (1st, 4th lord) in dignity",
-                        effects = "Exceptional intellect, writing/communication mastery, property gains, educational achievements, business acumen, adaptable personality, multiple talents",
+                        description = "Your intellect is the asset the rest of your life is built on.",
+                        effects = "Mercury runs both you and your home from strength, so you explain " +
+                            "things for a living whether or not that is your job title, and " +
+                            "writing, teaching and trading all come naturally. Property and " +
+                            "education tend to arrive through the same channel: something you " +
+                            "knew, or someone you taught. The risk is breadth — several real " +
+                            "talents, none taken far enough to be the one you are known for.",
                         strength = YogaStrength.VERY_STRONG,
                         strengthPercentage = 85.0,
                         isAuspicious = true,
-                        activationPeriod = "Mercury dasha for intellectual and material success",
-                        cancellationFactors = listOf("Strong lagnesh-4th lord combination", "Excellent for writers/teachers")
+                        activationPeriod = YogaVoice.window(Planet.MERCURY, "the thinking turns into both an income and a place to live"),
+                        cancellationFactors = listOf(
+                            "Strongest where Mercury can be seen: the first, fourth, seventh or tenth house.",
+                            "Mercury combust, or with Rahu, makes the cleverness fast and unreliable."
+                        )
                     ))
                 }
             }
@@ -677,13 +900,22 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.RAJA_YOGA,
                         planets = listOf(Planet.MARS),
                         houses = listOf(marsPos.house),
-                        description = "For Cancer ascendant: Mars (5th, 10th lord - Yogakaraka) in kendra/trikona",
-                        effects = "Action-oriented success, property gains, children bring fortune, technical/engineering success, courage in career, government positions, land ownership",
+                        description = "Mars is the planet that makes your life work: you get results by " +
+                            "doing, not deliberating.",
+                        effects = "It rules your creativity and your career at once, so technical, " +
+                            "physical and engineering work suits you better than the caring " +
+                            "professions a Cancer chart usually gets sold. Land and property are " +
+                            "a recurring form of the gain, and what you make pushes the career " +
+                            "along. The cost is a temper in settings that expect gentleness from " +
+                            "you.",
                         strength = YogaStrength.VERY_STRONG,
                         strengthPercentage = 85.0,
                         isAuspicious = true,
-                        activationPeriod = "Mars dasha is highly beneficial",
-                        cancellationFactors = listOf("Mars is supreme benefic for Cancer", "Real estate and career success")
+                        activationPeriod = YogaVoice.window(Planet.MARS, "you build something and it earns"),
+                        cancellationFactors = listOf(
+                            "For Cancer, Mars's strength matters more than its reputation as a malefic.",
+                            YogaVoice.weak(Planet.MARS, "the drive turns into friction at work instead of progress in it")
+                        )
                     ))
                 }
 
@@ -696,13 +928,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.SPECIAL_YOGA,
                         planets = listOf(Planet.JUPITER),
                         houses = listOf(9),
-                        description = "For Cancer ascendant: Jupiter (6th, 9th lord) in own 9th house Pisces",
-                        effects = "Dharmic fortune, victory over enemies through righteousness, father's guidance, overseas fortune, teaching abilities, philosophical wisdom, protective grace",
+                        description = "Belief, teachers and the long view are where your luck lives.",
+                        effects = "Jupiter sits in its own ninth house, and that strength quietly " +
+                            "cancels most of the trouble its sixth lordship would otherwise " +
+                            "cause: you win arguments by being right and patient rather than " +
+                            "loud. Guidance roles fit — teaching, advising, mediating — and " +
+                            "foreign places tend to be lucky. A teacher or your father marks a " +
+                            "turning point. The failure mode is certainty dressed as tolerance.",
                         strength = YogaStrength.STRONG,
                         strengthPercentage = 80.0,
                         isAuspicious = true,
-                        activationPeriod = "Jupiter dasha for spiritual and material growth",
-                        cancellationFactors = listOf("9th lord in 9th overcomes 6th lordship", "Excellent for guidance roles")
+                        activationPeriod = YogaVoice.window(Planet.JUPITER, "a teacher, a belief or a journey changes your direction"),
+                        cancellationFactors = listOf(
+                            "It is the ninth-house placement that overrides the sixth lordship; from elsewhere this reads very differently.",
+                            "Malefics on the ninth make the guidance rigid."
+                        )
                     ))
                 }
             }
@@ -719,13 +959,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.RAJA_YOGA,
                         planets = listOf(Planet.MARS, Planet.JUPITER),
                         houses = listOf(marsPos.house),
-                        description = "For Leo ascendant: Mars (4th, 9th lord) conjunct Jupiter (5th, 8th lord)",
-                        effects = "Royal authority through righteous action, property and fortune combined, intelligent children, transformative wisdom, ancestral blessings, leadership in dharma",
+                        description = "Fortune arrives through what you do, not through what you wait for.",
+                        effects = "Mars and Jupiter together tie property, belief and intelligence to " +
+                            "action, so authority comes early and is usually deserved — the " +
+                            "useful kind, where people bring you decisions. Land and inheritance " +
+                            "figure in the story, often from an older generation, and Jupiter " +
+                            "takes the edge off Mars. What to watch: this combination likes being " +
+                            "obeyed, and reads disagreement as disloyalty.",
                         strength = YogaStrength.VERY_STRONG,
                         strengthPercentage = 85.0,
                         isAuspicious = true,
-                        activationPeriod = "Mars-Jupiter or Jupiter-Mars periods for peak success",
-                        cancellationFactors = listOf("Powerful trikona lords combination", "Jupiter reduces malefic 8th lordship")
+                        activationPeriod = YogaVoice.window(Planet.MARS, Planet.JUPITER, "the authority and the property both arrive"),
+                        cancellationFactors = listOf(
+                            "Both are trine lords for you, so their dignity matters more than their natural character.",
+                            "Jupiter also rules your eighth, so sudden change comes packaged with the fortune."
+                        )
                     ))
                 }
 
@@ -738,13 +986,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.SPECIAL_YOGA,
                         planets = listOf(Planet.SUN),
                         houses = listOf(sunPos.house),
-                        description = "For Leo ascendant: Sun (lagnesh) in dignity - exalted or in Leo",
-                        effects = "Natural authority, government favor, leadership positions, father's blessings, strong constitution, recognized personality, royal treatment, administrative success",
+                        description = "You are the authority in the room whether or not you hold the title.",
+                        effects = "Your Sun rules you from strength, so constitution, nerve and " +
+                            "presence all run high, and senior people and institutions respond to " +
+                            "you on sight. Your father, or whoever stood in for one, is a live " +
+                            "influence. The cost is that you cannot operate small: you take " +
+                            "slights seriously, you need the credit, and the relationships that " +
+                            "last are the ones where someone can tell you no.",
                         strength = YogaStrength.VERY_STRONG,
                         strengthPercentage = 90.0,
                         isAuspicious = true,
-                        activationPeriod = "Sun dasha brings recognition and authority",
-                        cancellationFactors = listOf("Strongest lagnesh placement", "Commands natural respect")
+                        activationPeriod = YogaVoice.window(Planet.SUN, "recognition arrives, and the responsibility that comes with it"),
+                        cancellationFactors = listOf(
+                            "This is the strongest form a Leo chart's ruler takes — read the rest of the chart against it, not over it.",
+                            "Planets sitting close to your Sun get overshadowed; that is the price of the placement."
+                        )
                     ))
                 }
             }
@@ -759,13 +1015,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.DHANA_YOGA,
                         planets = listOf(Planet.VENUS),
                         houses = listOf(venusPos.house),
-                        description = "For Virgo ascendant: Venus (2nd, 9th lord) in kendra/trikona",
-                        effects = "Wealth through dharma, beautiful speech brings fortune, artistic income, luxurious life, fortunate partnerships, spouse brings luck, refined tastes rewarded",
+                        description = "What you find beautiful is also what pays.",
+                        effects = "Venus holds your money and your fortune at once and is well placed, " +
+                            "so income comes through taste — design, hospitality, luxury, " +
+                            "anything where refinement is the product — and it usually arrives " +
+                            "alongside a partner who is genuinely lucky for you. Speech is part " +
+                            "of the earning. The risk is spending at the rate the luck arrives, " +
+                            "on the assumption that it keeps arriving.",
                         strength = YogaStrength.VERY_STRONG,
                         strengthPercentage = 85.0,
                         isAuspicious = true,
-                        activationPeriod = "Venus dasha brings wealth and fortune",
-                        cancellationFactors = listOf("Venus rules both dhana and bhagya houses", "Excellent for Virgo natives")
+                        activationPeriod = YogaVoice.window(Planet.VENUS, "money and good fortune show up through the same person or project"),
+                        cancellationFactors = listOf(
+                            "Venus rules both your second and your ninth, so its affliction costs you income and luck together.",
+                            "From the sixth, eighth or twelfth the wealth still comes, but through expenditure and foreign channels."
+                        )
                     ))
                 }
 
@@ -778,13 +1042,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.SPECIAL_YOGA,
                         planets = listOf(Planet.MERCURY),
                         houses = listOf(mercuryPos.house),
-                        description = "For Virgo ascendant: Mercury (1st, 10th lord) exalted in Virgo (1st house)",
-                        effects = "Exceptional analytical abilities, perfectionist nature succeeds, career through intellect, health consciousness, detail-oriented success, business acumen, advisory roles",
+                        description = "The way your mind works is the thing your whole life is built on.",
+                        effects = "Mercury is exalted in your first house while ruling your career, " +
+                            "which is as strong as a Virgo chart gets: audit, medicine, " +
+                            "engineering, editing and advisory work all pay for what you notice " +
+                            "and others miss. Career and identity are the same thing here, which " +
+                            "is efficient and also the problem — perfectionism becomes the brake, " +
+                            "and your health tracks the state of your standards.",
                         strength = YogaStrength.EXTREMELY_STRONG,
                         strengthPercentage = 95.0,
                         isAuspicious = true,
-                        activationPeriod = "Mercury dasha brings life-defining success",
-                        cancellationFactors = listOf("Lagnesh exalted in lagna is extremely powerful", "Both self and career signified")
+                        activationPeriod = YogaVoice.window(Planet.MERCURY, "the career that matches who you are finally appears"),
+                        cancellationFactors = listOf(
+                            "Exalted in the first and ruling the tenth is hard to spoil; do not read the rest of the chart pessimistically over it.",
+                            "Mercury with Rahu or Saturn adds anxiety to the precision."
+                        )
                     ))
                 }
             }
@@ -799,13 +1071,22 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.RAJA_YOGA,
                         planets = listOf(Planet.SATURN),
                         houses = listOf(saturnPos.house),
-                        description = "For Libra ascendant: Saturn (4th, 5th lord - Yogakaraka) in kendra/trikona",
-                        effects = "Property gains, intelligent approach to life, happiness through discipline, children after efforts, technical education, lasting achievements, patient success",
+                        description = "Saturn is the planet that makes your life work, and what you build " +
+                            "with it lasts.",
+                        effects = "It rules your home and your intelligence, so property comes through " +
+                            "patience, children and creative work come after effort rather than " +
+                            "easily, and a technical education pays you better than a general " +
+                            "one. The discipline reads as calm from outside. The trade is the " +
+                            "waiting, and the habit of treating enjoyment as something that has " +
+                            "to be earned first.",
                         strength = YogaStrength.VERY_STRONG,
                         strengthPercentage = 85.0,
                         isAuspicious = true,
-                        activationPeriod = "Saturn dasha is highly beneficial",
-                        cancellationFactors = listOf("Saturn is supreme benefic for Libra", "Excellent for property and education")
+                        activationPeriod = YogaVoice.window(Planet.SATURN, "the house, the qualification or the child arrives after the wait"),
+                        cancellationFactors = listOf(
+                            "For Libra, a strong Saturn is the best thing in the chart, whatever its general reputation.",
+                            "Delay is part of the design here; reading it as denial is the usual mistake."
+                        )
                     ))
                 }
 
@@ -818,13 +1099,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.RAJA_YOGA,
                         planets = listOf(Planet.MOON),
                         houses = listOf(10),
-                        description = "For Libra ascendant: Moon (10th lord) in 10th house Cancer",
-                        effects = "Public popularity, career involving masses, nurturing profession, emotional connection to work, fluctuating but ultimately successful career, hospitality/care-giving success",
+                        description = "You work with the public, and they respond to you.",
+                        effects = "Your Moon rules your career from its own sign in the career house, " +
+                            "so work that involves feeding, hosting, caring for or speaking to a " +
+                            "lot of people is where this goes, and popularity is a working asset " +
+                            "rather than vanity. The career rises and dips in a rhythm worth " +
+                            "planning around. The vulnerability is that your mood and your " +
+                            "reputation are wired together.",
                         strength = YogaStrength.STRONG,
                         strengthPercentage = 80.0,
                         isAuspicious = true,
-                        activationPeriod = "Moon dasha brings career prominence",
-                        cancellationFactors = listOf("Moon own sign in 10th is excellent", "Public-facing roles favored")
+                        activationPeriod = YogaVoice.window(Planet.MOON, "the public side of your work comes forward"),
+                        cancellationFactors = listOf(
+                            "The Moon in its own sign in the tenth is strong; a weak Moon makes the same placement a career of restarts.",
+                            "Malefics on the tenth make the public exposure expensive."
+                        )
                     ))
                 }
             }
@@ -841,13 +1130,22 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.DHANA_YOGA,
                         planets = listOf(Planet.JUPITER),
                         houses = listOf(jupiterPos.house),
-                        description = "For Scorpio ascendant: Jupiter (2nd, 5th lord) in kendra/trikona",
-                        effects = "Wealth through intelligence, speculative gains, children bring fortune, wisdom in speech, teaching abilities, optimistic approach to finances, multiple income streams",
+                        description = "You earn from what you know, and usually from more than one source " +
+                            "of it.",
+                        effects = "Jupiter holds your money and your intelligence together and is well " +
+                            "placed, so income comes from advising, teaching or judgement calls, " +
+                            "and children and creative work are part of the financial story " +
+                            "rather than separate from it. Optimism about money is mostly " +
+                            "justified here. The watch-out is Jupiter's habit of promising the " +
+                            "larger version and then having to fund it.",
                         strength = YogaStrength.VERY_STRONG,
                         strengthPercentage = 85.0,
                         isAuspicious = true,
-                        activationPeriod = "Jupiter dasha brings wealth and children",
-                        cancellationFactors = listOf("Jupiter rules dhana and putra houses", "Excellent for financial growth")
+                        activationPeriod = YogaVoice.window(Planet.JUPITER, "money and children or creative work arrive in the same stretch"),
+                        cancellationFactors = listOf(
+                            "Jupiter rules your second and your fifth, so its affliction hits income and progeny at the same time.",
+                            "From a trine this builds steadily; from the twelfth it earns and spends at the same rate."
+                        )
                     ))
                 }
 
@@ -859,13 +1157,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.SPECIAL_YOGA,
                         planets = listOf(Planet.MOON),
                         houses = listOf(9),
-                        description = "For Scorpio ascendant: Moon (9th lord) in 9th house Cancer (own sign)",
-                        effects = "Emotionally connected to dharma, mother as guru, intuitive wisdom, fortunate for overseas travel, pilgrimage brings peace, nurturing spiritual nature",
+                        description = "What you feel to be true is usually what turns out to be lucky.",
+                        effects = "Your Moon rules fortune from its own sign in the ninth, so belief " +
+                            "here is intuitive rather than argued — and it has a good record, " +
+                            "because you know things before you can justify them. Your mother or " +
+                            "a woman teacher does the work a guru does in other charts. Travel " +
+                            "over water and pilgrimage settle you. The caution is following a " +
+                            "mood further than the evidence goes.",
                         strength = YogaStrength.STRONG,
                         strengthPercentage = 80.0,
                         isAuspicious = true,
-                        activationPeriod = "Moon dasha for spiritual and fortunate experiences",
-                        cancellationFactors = listOf("9th lord in 9th in own sign", "Excellent for spiritual growth")
+                        activationPeriod = YogaVoice.window(Planet.MOON, "a journey or a teacher shifts what you believe"),
+                        cancellationFactors = listOf(
+                            "The ninth lord in its own ninth house is stable fortune; a waning or afflicted Moon makes it intermittent.",
+                            "Saturn on the ninth adds a doubt that is worth listening to here."
+                        )
                     ))
                 }
             }
@@ -882,13 +1188,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.RAJA_YOGA,
                         planets = listOf(Planet.SUN),
                         houses = listOf(sunPos.house),
-                        description = "For Sagittarius ascendant: Sun (9th lord) in kendra/trikona",
-                        effects = "Father's blessings, government connections, dharmic authority, leadership in religious/educational institutions, foreign fortune, righteous reputation",
+                        description = "Authority comes to you through what you believe, not around it.",
+                        effects = "Your Sun rules fortune and is well placed, so institutions with a " +
+                            "doctrine — universities, religious bodies, government, the law — are " +
+                            "where you rise, and your father or a father figure opens the first " +
+                            "door. Foreign work is lucky. Your reputation rests on being seen to " +
+                            "be principled, which is an asset right up until it becomes a " +
+                            "performance you cannot put down.",
                         strength = YogaStrength.STRONG,
                         strengthPercentage = 80.0,
                         isAuspicious = true,
-                        activationPeriod = "Sun dasha brings fortune and recognition",
-                        cancellationFactors = listOf("Sun rules the bhagya house", "Excellent for authority in dharmic fields")
+                        activationPeriod = YogaVoice.window(Planet.SUN, "the position and the principle line up"),
+                        cancellationFactors = listOf(
+                            "The Sun is your fortune lord, so its dignity matters more than its natural harshness.",
+                            YogaVoice.weak(Planet.SUN, "the authority arrives late and has to be argued for")
+                        )
                     ))
                 }
 
@@ -900,13 +1214,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.RAJA_YOGA,
                         planets = listOf(Planet.MERCURY),
                         houses = listOf(10),
-                        description = "For Sagittarius ascendant: Mercury (7th, 10th lord) in 10th house Virgo (exalted)",
-                        effects = "Business success through partnerships, communication-based career, writing/teaching profession, intellectual work, commercial partnerships, analytical career success",
+                        description = "You get ahead through deals and the people in them.",
+                        effects = "Mercury is exalted in your career house while ruling your " +
+                            "partnerships, so business, writing, teaching and trading all work — " +
+                            "and the strongest version involves a partner: a co-founder, an " +
+                            "agent, a spouse in the business. Detail work you would not expect " +
+                            "from a Sagittarius chart becomes your edge. The risk is talking a " +
+                            "deal into existence before the operations can carry it.",
                         strength = YogaStrength.VERY_STRONG,
                         strengthPercentage = 85.0,
                         isAuspicious = true,
-                        activationPeriod = "Mercury dasha for career and partnership success",
-                        cancellationFactors = listOf("7th and 10th lord exalted in 10th", "Powerful career combination")
+                        activationPeriod = YogaVoice.window(Planet.MERCURY, "a partnership turns into the career"),
+                        cancellationFactors = listOf(
+                            "Exalted in the tenth and ruling the seventh is a strong commercial signature; affliction takes the reliability first.",
+                            "Without a real partner in the picture this reads smaller than it is."
+                        )
                     ))
                 }
             }
@@ -921,13 +1243,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.RAJA_YOGA,
                         planets = listOf(Planet.VENUS),
                         houses = listOf(venusPos.house),
-                        description = "For Capricorn ascendant: Venus (5th, 10th lord) in kendra/trikona",
-                        effects = "Career through arts/entertainment, creative profession, children support career, artistic authority, luxury industry success, beautiful work environment, diplomatic career",
+                        description = "You get on by making things people want.",
+                        effects = "Venus holds your creativity and your career together and is well " +
+                            "placed, so arts, entertainment, luxury, design and diplomacy are the " +
+                            "fields, and charm is a working tool rather than decoration. Children " +
+                            "and creative projects push the career along. What to watch is the " +
+                            "Capricorn version of Venus's fault: keeping a client or a " +
+                            "relationship happy long past the point where it pays.",
                         strength = YogaStrength.VERY_STRONG,
                         strengthPercentage = 85.0,
                         isAuspicious = true,
-                        activationPeriod = "Venus dasha brings career and creative success",
-                        cancellationFactors = listOf("Venus rules trikona and kendra", "Best for arts and diplomacy")
+                        activationPeriod = YogaVoice.window(Planet.VENUS, "the creative work and the career become the same thing"),
+                        cancellationFactors = listOf(
+                            "Venus rules a trine and an angle for you, so its dignity is worth checking before anything else.",
+                            YogaVoice.weak(Planet.VENUS, "the same placement chases approval instead of building on it")
+                        )
                     ))
                 }
 
@@ -940,13 +1270,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.MAHAPURUSHA_YOGA,
                         planets = listOf(Planet.MARS),
                         houses = listOf(1),
-                        description = "For Capricorn ascendant: Mars (4th, 11th lord) exalted in lagna",
-                        effects = "Warrior nature, property gains, network brings wealth, physical strength, real estate success, military/police success, fearless personality, gains through action",
+                        description = "You are built to go first, and here the nerve buys real things.",
+                        effects = "Exalted Mars in your first house is the Ruchaka pattern — stamina " +
+                            "and a total absence of flinch — and it rules your home and your " +
+                            "income, so the courage converts into land, a house, a network that " +
+                            "earns. Uniformed, technical and competitive work suits you. The cost " +
+                            "is a low tolerance for people who are slower, which reads as " +
+                            "contempt whether or not you mean it.",
                         strength = YogaStrength.EXTREMELY_STRONG,
                         strengthPercentage = 95.0,
                         isAuspicious = true,
-                        activationPeriod = "Mars dasha brings property and gains",
-                        cancellationFactors = listOf("Exalted Mars in lagna forms Ruchaka", "Combined with 4th-11th lordship very powerful")
+                        activationPeriod = YogaVoice.window(Planet.MARS, "property and gains arrive through something you started"),
+                        cancellationFactors = listOf(
+                            "Exalted Mars in the first is the strongest form; from elsewhere it is courage without the same reward.",
+                            "Saturn's aspect slows this down and makes it last longer."
+                        )
                     ))
                 }
             }
@@ -961,13 +1299,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.RAJA_YOGA,
                         planets = listOf(Planet.VENUS),
                         houses = listOf(venusPos.house),
-                        description = "For Aquarius ascendant: Venus (4th, 9th lord) in kendra/trikona",
-                        effects = "Fortunate home life, property through luck, artistic education, mother brings fortune, vehicles and comforts, dharmic happiness, refined lifestyle",
+                        description = "Luck arrives as somewhere good to live.",
+                        effects = "Venus holds your home and your fortune at once and is well placed, " +
+                            "so property, vehicles and a comfortable, well-made house come more " +
+                            "easily than they should, often with help from your mother or from " +
+                            "education. Artistic training pays. You are at your most generous " +
+                            "when settled. The failure mode is a life arranged entirely around " +
+                            "comfort, with the harder work left undone.",
                         strength = YogaStrength.VERY_STRONG,
                         strengthPercentage = 85.0,
                         isAuspicious = true,
-                        activationPeriod = "Venus dasha brings property and fortune",
-                        cancellationFactors = listOf("Venus rules kendra and trikona", "Excellent for happiness and dharma")
+                        activationPeriod = YogaVoice.window(Planet.VENUS, "the home and the good fortune arrive together"),
+                        cancellationFactors = listOf(
+                            "Venus rules an angle and a trine for you, which is why its dignity carries the chart.",
+                            "From the sixth, eighth or twelfth the comfort comes abroad rather than at home."
+                        )
                     ))
                 }
 
@@ -980,13 +1326,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.RAJA_YOGA,
                         planets = listOf(Planet.MARS),
                         houses = listOf(10),
-                        description = "For Aquarius ascendant: Mars (3rd, 10th lord) in 10th house Scorpio (own sign)",
-                        effects = "Courageous career, technical profession, research abilities, brothers help career, action-oriented success, military/engineering success, transformative work",
+                        description = "You are known for work that takes nerve.",
+                        effects = "Mars rules your career from its own sign in the career house, so " +
+                            "engineering, research, security and surgery all fit, and siblings or " +
+                            "close peers turn up in the working story. You go at problems rather " +
+                            "than around them, which gets results and makes enemies. Watch the " +
+                            "pace: the same placement that builds the career burns the body if " +
+                            "you never stop.",
                         strength = YogaStrength.STRONG,
                         strengthPercentage = 80.0,
                         isAuspicious = true,
-                        activationPeriod = "Mars dasha for career advancement",
-                        cancellationFactors = listOf("Mars in own sign in 10th", "Good for technical fields")
+                        activationPeriod = YogaVoice.window(Planet.MARS, "the career takes a decisive step through work others would not take on"),
+                        cancellationFactors = listOf(
+                            "Mars in its own sign in the tenth is strong; afflicted, it becomes conflict at work instead of progress.",
+                            "Saturn's involvement makes the same career slower and more durable."
+                        )
                     ))
                 }
             }
@@ -1001,13 +1355,22 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.RAJA_YOGA,
                         planets = listOf(Planet.MARS),
                         houses = listOf(marsPos.house),
-                        description = "For Pisces ascendant: Mars (2nd, 9th lord) in kendra/trikona",
-                        effects = "Wealth through dharma, courageous speech brings fortune, action-oriented success, father's warrior spirit, property and finances combined with luck, assertive fortune",
+                        description = "Luck follows the moments you were direct — which is not your native " +
+                            "language.",
+                        effects = "Mars holds your money and your fortune together and is well placed, " +
+                            "which for a Pisces chart is the useful contradiction: this is where " +
+                            "the backbone comes from. Income follows initiative and plain speech, " +
+                            "your father is part of the fortune, and property features. The " +
+                            "calibration is the work — directness arrives as bluntness at the " +
+                            "wrong moment until you get it right.",
                         strength = YogaStrength.VERY_STRONG,
                         strengthPercentage = 85.0,
                         isAuspicious = true,
-                        activationPeriod = "Mars dasha brings wealth and fortune",
-                        cancellationFactors = listOf("Mars rules dhana and bhagya houses", "Excellent for Pisces natives")
+                        activationPeriod = YogaVoice.window(Planet.MARS, "money and fortune both move, usually after you push"),
+                        cancellationFactors = listOf(
+                            "Mars rules your second and your ninth, so its dignity is worth more to you than its malefic reputation.",
+                            YogaVoice.weak(Planet.MARS, "the same placement produces arguments about money with family")
+                        )
                     ))
                 }
 
@@ -1020,13 +1383,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.SPECIAL_YOGA,
                         planets = listOf(Planet.MOON),
                         houses = listOf(5),
-                        description = "For Pisces ascendant: Moon (5th lord) in 5th house Cancer (own sign)",
-                        effects = "Intelligent and intuitive children, emotional creativity, motherly love for progeny, nurturing teaching ability, speculative success through intuition, romantic nature",
+                        description = "Children, intuition and what you create all come from the same well.",
+                        effects = "Your Moon rules the fifth from its own sign there, so you teach, " +
+                            "parent and create by feel and it works — students and children " +
+                            "respond to you in a way that has little to do with technique. " +
+                            "Imagination is productive here rather than idle, and romance runs " +
+                            "warm. The caution is that feeling is also your decision-making " +
+                            "method, and money matters need a second opinion.",
                         strength = YogaStrength.STRONG,
                         strengthPercentage = 80.0,
                         isAuspicious = true,
-                        activationPeriod = "Moon dasha for children and creativity",
-                        cancellationFactors = listOf("5th lord in 5th in own sign", "Excellent for progeny")
+                        activationPeriod = YogaVoice.window(Planet.MOON, "a child, a creative run or a romance changes the shape of your life"),
+                        cancellationFactors = listOf(
+                            "The fifth lord in its own fifth house is strong; a waning or afflicted Moon makes the creativity moody rather than productive.",
+                            "Jupiter's aspect on the fifth is what turns this into recognised work."
+                        )
                     ))
                 }
             }
@@ -1058,16 +1429,27 @@ class LagnaYogaEvaluator : YogaEvaluator {
                 category = if (isPositive) YogaCategory.SPECIAL_YOGA else YogaCategory.CONJUNCTION_YOGA,
                 planets = planetsInLagna.map { it.planet },
                 houses = listOf(1),
-                description = "${planetsInLagna.size} planets in lagna: ${planetsInLagna.joinToString { it.planet.displayName }}",
+                description = "${planetsInLagna.size} planets stand in your first house — you are a lot of " +
+                    "person in one place.",
                 effects = if (isPositive)
-                    "Strong personality, multiple talents, recognized individual, self-focused life, diverse abilities, complex character, significant presence"
+                    "Most of them are benefics, so the crowd works in your favour: several real talents, a " +
+                        "presence people remember, and enough self-belief to use both. Your life stays " +
+                        "centred on you in a way that is productive rather than vain. The cost is that " +
+                        "everything here is first-person, and you find it hard to imagine the room not " +
+                        "being about you."
                 else
-                    "Complex self-expression, competing inner drives, need to integrate diverse energies, powerful but needs direction, potential for great achievement if focused",
+                    "They do not all want the same thing, so the drives compete and the first few decades " +
+                        "can go on arguing with themselves. There is more power here than most charts " +
+                        "carry; it just has to be pointed somewhere. Choose one thing and this becomes " +
+                        "formidable — keep all of them and it stays noise.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = isPositive,
-                activationPeriod = "Dashas of lagna planets",
-                cancellationFactors = listOf("Benefic majority is key", "Lord of lagna's condition matters")
+                activationPeriod = YogaVoice.window(planetsInLagna.map { it.planet }, "whichever of them is running sets the tone for everything else"),
+                cancellationFactors = listOf(
+                    "The balance of benefics to malefics in the group decides which way this reads.",
+                    "Your first lord's condition decides whether the crowd is organised or just loud."
+                )
             ))
         }
 
@@ -1085,16 +1467,26 @@ class LagnaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(digbalaplanet),
                 houses = listOf(1),
-                description = "${digbalaplanet.displayName} has directional strength (Digbala) in 1st house",
+                description = "${digbalaplanet.displayName} is in the one house where it is strongest, and " +
+                    "that house is you.",
                 effects = if (digbalaplanet == Planet.JUPITER)
-                    "Wisdom-infused personality, guru-like presence, respected advisor, optimistic nature, ethical character, teaching abilities, blessed by elders"
+                    "People treat you as the adult in the room, often before you feel like one: your " +
+                        "advice gets taken, your judgement gets trusted, and older people back you. " +
+                        "Optimism is a working asset here. The failure mode is saying yes to more than " +
+                        "fits, and preferring the principle to the particular person in front of you."
                 else
-                    "Intelligent communication, versatile personality, business acumen, youthful appearance, quick-witted, adaptable, commercial success",
+                    "You are quick, adaptable and easy to underestimate, and you keep looking younger " +
+                        "than the room expects. Conversation and commerce both come naturally, and you " +
+                        "can hold several things at once. The failure mode is thinking about it instead " +
+                        "of doing it, and mistaking having explained a thing for having finished it.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = 80.0,
                 isAuspicious = true,
-                activationPeriod = "${digbalaplanet.displayName} dasha brings full expression",
-                cancellationFactors = listOf("Digbala is powerful positional strength", "Enhances planet's significations greatly")
+                activationPeriod = YogaVoice.window(digbalaplanet, "this runs at full volume rather than in the background"),
+                cancellationFactors = listOf(
+                    "Directional strength is positional, so it holds even when the sign is unremarkable.",
+                    YogaVoice.weak(digbalaplanet, "the placement still helps, but it stops being the best thing in the chart")
+                )
             ))
         }
 
@@ -1131,13 +1523,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.RAJA_YOGA,
                     planets = listOfNotNull(lord1, lord5).distinct(),
                     houses = listOf(lord1Pos.house, lord5Pos.house).distinct(),
-                    description = "1st lord ${lord1!!.displayName} ${if (isConjunct) "conjunct" else "aspecting"} 5th lord ${lord5!!.displayName}",
-                    effects = "Self-expression through creativity, intelligent personality, children reflect native's character, success through intellect, purva punya activation, speculative abilities",
+                    description = "Who you are and what you make are the same statement.",
+                    effects = "Your first and fifth lords back each other, ${lord1!!.displayName} ${if (isConjunct) "sitting with" else "looking at"} " +
+                        "${lord5!!.displayName}, so you are recognised for output rather than " +
+                        "position and your intelligence is the applied kind — it shows up as " +
+                        "things that exist. Children tend to resemble you in temperament. The " +
+                        "practical reading: make something and show it, rather than waiting to be " +
+                        "handed the role.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "${lord1.displayName} and ${lord5.displayName} dashas",
-                    cancellationFactors = listOf("Trikona lords create Raja Yoga", "Enhances both intelligence and self-expression")
+                    activationPeriod = YogaVoice.window(lord1, lord5, "what you make starts to be what you are known for"),
+                    cancellationFactors = listOf(
+                        "Both are trine lords, so their dignity sets the scale rather than deciding whether it works.",
+                        "From the sixth, eighth or twelfth it still produces, later and more privately."
+                    )
                 ))
             }
         }
@@ -1158,13 +1558,22 @@ class LagnaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.RAJA_YOGA,
                     planets = listOfNotNull(lord1, lord9).distinct(),
                     houses = listOf(lord1Pos.house, lord9Pos.house).distinct(),
-                    description = "1st lord ${lord1!!.displayName} ${if (isConjunct) "conjunct" else "aspecting"} 9th lord ${lord9!!.displayName}",
-                    effects = "Fortune follows the native, dharmic personality, father's support, guru's blessings, righteous character brings luck, long-distance travel beneficial, philosophical nature",
+                    description = "The classical signature of a lucky life: opportunity keeps arriving " +
+                        "through people who vouch for you.",
+                    effects = "Your first and ninth lords work together, ${lord1!!.displayName} ${if (isConjunct) "sitting with" else "looking at"} " +
+                        "${lord9!!.displayName}, and the luck is nearly always carried by a " +
+                        "person — a teacher, your father, someone senior who decided you were " +
+                        "worth backing. You are principled in a way others can predict, which is " +
+                        "why they back you. Long journeys pay. The one caution is passivity: luck " +
+                        "this reliable can stop you building the muscle for when it thins.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "${lord1.displayName} and ${lord9.displayName} dashas",
-                    cancellationFactors = listOf("Powerful Lakshmi Yoga potential", "1st-9th axis is most fortunate")
+                    activationPeriod = YogaVoice.window(lord1, lord9, "fortune arrives through a person rather than a plan"),
+                    cancellationFactors = listOf(
+                        "If either lord is exalted or in its own sign, this is a full Lakshmi Yoga and should be read much larger.",
+                        "Afflicted lords delay the fortune rather than cancel it; it tends to start after thirty."
+                    )
                 ))
             }
         }
@@ -1188,13 +1597,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.RAJA_YOGA,
                     planets = listOfNotNull(lord1, lord10).distinct(),
                     houses = listOf(lord1Pos.house, lord10Pos.house).distinct(),
-                    description = "1st lord ${lord1!!.displayName} connected with 10th lord ${lord10!!.displayName}",
-                    effects = "Career reflects personality, recognized in profession, self-made success, action-oriented, known for one's work, professional identity strong, leadership positions",
+                    description = "Your work and your identity point the same way.",
+                    effects = "${lord1!!.displayName} and ${lord10!!.displayName} are connected, so you " +
+                        "are known for what you do and the work looks like you rather than like a " +
+                        "role you were handed: self-made, recognisable, hard to delegate. " +
+                        "Authority follows competence here rather than seniority. The cost is " +
+                        "having no separate self to retreat into when work goes badly, and you " +
+                        "will keep going when you should stop.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "${lord1.displayName} and ${lord10.displayName} dashas for career peak",
-                    cancellationFactors = listOf("Kendra-Lagna connection", "Very supportive for career success")
+                    activationPeriod = YogaVoice.window(lord1, lord10, "the career and the name you make take their real shape"),
+                    cancellationFactors = listOf(
+                        "An angle-to-first connection is durable — dignity changes the scale, not the direction.",
+                        "If either lord is weak, the recognition lags the competence by years."
+                    )
                 ))
             }
         }
@@ -1226,13 +1643,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = beneficsInLagna.map { it.planet },
                 houses = listOf(1),
-                description = "Benefic(s) in lagna: ${beneficsInLagna.joinToString { it.planet.displayName }}",
-                effects = "Auspicious personality, pleasant appearance, good nature attracts opportunities, helpful disposition, refined character, ease in self-expression, blessed beginnings",
+                description = "People find you easy to be around before you have said anything.",
+                effects = "${YogaVoice.names(beneficsInLagna.map { it.planet })} in your first house " +
+                    "means appearance, manner and reputation all run ahead of your actual track " +
+                    "record, which opens doors — and you have the temperament to keep them open. " +
+                    "Beginnings go well. The thing to watch is that likeability is a soft skill " +
+                    "standing in for a hard one: charm gets you the meeting, and it is not what " +
+                    "wins it.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Benefic planets' dashas enhance life quality",
-                cancellationFactors = listOf("Jupiter in lagna is most beneficial", "Multiple benefics multiply effects")
+                activationPeriod = YogaVoice.window(beneficsInLagna.map { it.planet }, "the ease shows most clearly"),
+                cancellationFactors = listOf(
+                    "Jupiter here is the strongest form; Venus and Mercury are lighter versions of the same thing.",
+                    "A malefic in the same house splits the impression people have of you."
+                )
             ))
         }
 
@@ -1251,13 +1676,20 @@ class LagnaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = maleficsInUpachaya.map { it.planet },
                 houses = maleficsInUpachaya.map { it.house }.distinct(),
-                description = "${maleficsInUpachaya.size} malefics in upachaya houses (3, 6, 11)",
-                effects = "Enemies defeated, gains through struggle, courage and competition, overcoming obstacles, improving circumstances through effort, competitive success, strategic mind",
+                description = "The hard planets sit in the three houses where hardness actually pays.",
+                effects = "${maleficsInUpachaya.size} malefics in the third, sixth and eleventh is the " +
+                    "classical exception to malefics being a problem: you get sharper under " +
+                    "pressure, you outlast opposition rather than beating it in one move, and " +
+                    "gains come from effort and then compound. Strategy is a real strength here. " +
+                    "The cost is looking for a fight on the days there is not one.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Malefic planet dashas bring victory through struggle",
-                cancellationFactors = listOf("Malefics do well in upachaya", "Give fighting spirit and material gains")
+                activationPeriod = YogaVoice.window(maleficsInUpachaya.map { it.planet }, "struggle turns into gain instead of damage"),
+                cancellationFactors = listOf(
+                    "This holds only from the third, sixth and eleventh — the same planets elsewhere read very differently.",
+                    "Strong malefics give you the fight and the win; weak ones give you only the fight."
+                )
             ))
         }
 
@@ -1276,13 +1708,23 @@ class LagnaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.SPECIAL_YOGA,
                         planets = listOf(planet),
                         houses = listOf(pos.house),
-                        description = "Benefic ${planet.displayName} as kendra lord placed in dusthana (${pos.house})",
-                        effects = "Benefic nature reduced by kendra lordship, mixed results in its significations, good intentions may not fructify fully, needs supportive aspects",
+                        description = "A benefic with an administrative job: good intentions, partial " +
+                            "delivery.",
+                        effects = "${planet.displayName} is a natural benefic whose lordship of an " +
+                            "angle costs it most of its goodwill, and from house ${pos.house} it " +
+                            "struggles to deliver what it promises. Nothing here is malicious — " +
+                            "plans in its areas start well and need help to finish. Treat its " +
+                            "promises in your chart as things to support deliberately rather than " +
+                            "things to count on.",
                         strength = YogaStrength.MODERATE,
                         strengthPercentage = 50.0,
                         isAuspicious = false,
-                        activationPeriod = "${planet.displayName} dasha gives reduced benefic results",
-                        cancellationFactors = listOf("Conjunction with trikona lord cancels dosha", "Own sign or exaltation helps", "Jupiter's aspect mitigates")
+                        activationPeriod = YogaVoice.window(planet, "its areas ask for support rather than supply it"),
+                        cancellationFactors = listOf(
+                            "Conjunction with a trine lord cancels this outright.",
+                            YogaVoice.strong(planet, "the promise is restored and the dosha stops mattering"),
+                            "Jupiter's aspect gives back most of what the lordship took."
+                        )
                     ))
                 }
             }
@@ -1327,13 +1769,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = emptyList(),
                 houses = listOf(1),
-                description = "Ascendant in Pushkara Navamsha - an auspicious division",
-                effects = "Nourishing and blessed personality, auspicious beginnings, protected life path, inherent good fortune, spiritual inclinations, ability to nurture others",
+                description = "Your beginnings tend to be looked after, usually from a direction you did " +
+                    "not expect.",
+                effects = "The ascendant falls in a Pushkara navamsha, a narrow band that classically " +
+                    "reads as nourished rather than merely well placed: things you start find the " +
+                    "support they need, and you end up looking after someone. It is a quiet " +
+                    "placement — it protects rather than propels, and it will not make a hard " +
+                    "chart easy, only survivable.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = 75.0,
                 isAuspicious = true,
-                activationPeriod = "Throughout life, enhances all lagna significations",
-                cancellationFactors = listOf("Very auspicious navamsha position", "Enhances chart positivity")
+                activationPeriod = YogaVoice.alwaysOn("it has been running since birth, and shows in how your beginnings go"),
+                cancellationFactors = listOf(
+                    "This strengthens the first house, so read it alongside your first lord rather than instead of it.",
+                    "Malefics on the ascendant reduce it without removing it."
+                )
             ))
         }
 
@@ -1346,13 +1796,21 @@ class LagnaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = emptyList(),
                 houses = listOf(1),
-                description = "Ascendant is Vargottama - same sign in Rashi and Navamsha ($ascendantSign)",
-                effects = "Strong sense of self, authentic personality, promises of chart fulfilled, inner and outer alignment, consistent character, truthful self-expression, integrity",
+                description = "What the chart promises about you tends to actually happen.",
+                effects = "Your ascendant holds the same sign in the birth chart and in the navamsha, " +
+                    "so there is one version of you, consistent across rooms, and people come to " +
+                    "rely on it quickly. Everything else the chart says about your character is " +
+                    "amplified rather than diluted, good and bad alike. In practice it means " +
+                    "readings taken from your ascendant land more reliably than they do for most " +
+                    "charts.",
                 strength = YogaStrength.VERY_STRONG,
                 strengthPercentage = 85.0,
                 isAuspicious = true,
-                activationPeriod = "Throughout life - fundamental strength",
-                cancellationFactors = listOf("One of the most strengthening factors", "Confirms chart's promises")
+                activationPeriod = YogaVoice.alwaysOn("it is a fixed feature of the chart rather than something you wait for"),
+                cancellationFactors = listOf(
+                    "Vargottama strengthens; it does not soften. Difficulties in the first house are consistent too.",
+                    "Read this with your first lord's dignity — together they set how much of the promise you get."
+                )
             ))
         }
 

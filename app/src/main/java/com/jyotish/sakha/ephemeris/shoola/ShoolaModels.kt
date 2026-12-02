@@ -92,13 +92,13 @@ data class LongevityAssessment(
 
         if (supportingFactors.isNotEmpty()) {
             appendLine("Supporting Factors:")
-            supportingFactors.forEach { appendLine("• $it") }
+            supportingFactors.forEach { appendLine("$it") }
             appendLine()
         }
 
         if (challengingFactors.isNotEmpty()) {
             appendLine("Challenging Factors:")
-            challengingFactors.forEach { appendLine("• $it") }
+            challengingFactors.forEach { appendLine("$it") }
         }
     }
 }

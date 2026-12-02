@@ -85,12 +85,19 @@ class NegativeYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(Planet.MOON, Planet.JUPITER),
                     houses = listOf(moonPos.house, jupiterPos.house),
-                    description = "Moon in Kendra from Lagna cancels Sakata Yoga",
-                    effects = "Overcoming initial struggles, internal strength to face life's ups and downs",
+                    description = "The hard version of this pattern does not apply to you: the chart " +
+                        "cancels it.",
+                    effects = "Sakata Yoga would have made your fortunes swing badly, but the Moon sits " +
+                        "in an angle from your ascendant and takes most of that away. What is " +
+                        "left is the useful part: you have been through enough instability to " +
+                        "have built a working tolerance for it, and you recover from setbacks " +
+                        "faster than people who were never tested. The residue is a habit of " +
+                        "bracing for a fall that is no longer coming.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "Moon and Jupiter periods",
+                    activationPeriod = "Moon and Jupiter periods are when the protection is most obvious, " +
+                        "usually because something that should have hurt does not.",
                     cancellationFactors = emptyList(),
                     nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_KEMADRUMA_BHANGA,
                     effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_KEMADRUMA_BHANGA
@@ -104,13 +111,22 @@ class NegativeYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(Planet.MOON, Planet.JUPITER),
                 houses = listOf(moonPos.house, jupiterPos.house),
-                description = "Moon in $houseFromJupiter house from Jupiter",
-                effects = "Fluctuating fortunes, periods of struggle followed by recovery, lessons in resilience",
+                description = "Your fortunes rise and fall in cycles rather than climbing steadily.",
+                effects = "The Moon sits away from Jupiter in a way the classical texts read as a cart " +
+                    "wheel: what you build tends to come apart and then get rebuilt, more than " +
+                    "once, and money and standing are the usual casualties. It is not a poverty " +
+                    "sentence, it is a rhythm — the recoveries are as real as the falls. The cost " +
+                    "is that planning is genuinely harder for you, and you learn to distrust a " +
+                    "good stretch while you are in it.",
                 strength = YogaHelpers.strengthFromPercentage(severity),
                 strengthPercentage = severity,
                 isAuspicious = false,
-                activationPeriod = "Moon and Jupiter periods",
-                cancellationFactors = listOf("Cancelled if Moon is in Kendra from Lagna"),
+                activationPeriod = "Moon and Jupiter periods are when the wheel turns, in one direction or the " +
+                    "other.",
+                cancellationFactors = listOf(
+                    "If the Moon is in an angle from your ascendant this is cancelled outright, " +
+                        "and the swings flatten into ordinary variation."
+                ),
                 nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_SAKATA,
                 effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_SAKATA
             )
@@ -151,12 +167,19 @@ class NegativeYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(lord11),
                 houses = listOf(lord11Pos.house),
-                description = "11th lord ${lord11.displayName} in ${lord11Pos.house}th house",
-                effects = "Difficulties in achieving gains, financial struggles, unfulfilled desires",
+                description = "Your eleventh lord has fallen into a difficult house, so gains arrive late " +
+                    "and cost more than they should.",
+                effects = "The planet that governs what comes in is badly placed, which shows up as " +
+                    "income that does not match the effort, plans that stall at the point of " +
+                    "payment, and wants that stay unmet long enough to shape your character. It " +
+                    "is a drag rather than a verdict — people with this earn, they just earn " +
+                    "against friction. The cost is a scarcity habit that outlives the scarcity: " +
+                    "you keep deciding from fear after the money has arrived.",
                 strength = YogaHelpers.strengthFromPercentage(severity),
                 strengthPercentage = severity,
                 isAuspicious = false,
-                activationPeriod = "${lord11.displayName} Mahadasha",
+                activationPeriod = "${lord11.displayName} periods are when the shortfall is sharpest and when " +
+                    "the correction has to be made.",
                 cancellationFactors = cancellationReasons.ifEmpty { listOf("Remedial measures recommended") },
                 nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_DARIDRA,
                 effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_DARIDRA
@@ -195,12 +218,19 @@ class NegativeYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(Planet.JUPITER, Planet.RAHU),
                 houses = listOf(jupiterPos.house),
-                description = "Jupiter conjunct Rahu",
-                effects = "Challenges with gurus/teachers, unconventional beliefs, potential for spiritual manipulation",
+                description = "Your teacher and your appetite are sitting in the same place, and they " +
+                    "argue.",
+                effects = "Jupiter with Rahu gives you an unorthodox mind that sees through received " +
+                    "wisdom faster than most, which is genuinely valuable and genuinely " +
+                    "dangerous. You are drawn to teachers and then to the exits, and you can " +
+                    "rationalise almost anything by the time you have finished thinking about it. " +
+                    "The cost is judgement: this combination attracts the kind of guidance that " +
+                    "flatters, and it makes you slow to notice being used.",
                 strength = YogaHelpers.strengthFromPercentage(severity),
                 strengthPercentage = severity,
                 isAuspicious = false,
-                activationPeriod = "Jupiter-Rahu or Rahu-Jupiter periods",
+                activationPeriod = "Jupiter-Rahu and Rahu-Jupiter periods, in either order, are when belief gets " +
+                    "rearranged.",
                 cancellationFactors = cancellationReasons.ifEmpty { listOf("Proper spiritual guidance recommended") },
                 nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_GURU_CHANDAL,
                 effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_GURU_CHANDAL
@@ -229,13 +259,23 @@ class NegativeYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(Planet.SUN, Planet.RAHU),
                 houses = listOf(sunPos.house),
-                description = "Sun conjunct Rahu (solar eclipse pattern)",
-                effects = "Challenges with authority/father, ego struggles, career obstacles requiring transformation",
+                description = "Your Sun is eclipsed, so authority — your father's and your own — is " +
+                    "complicated from the start.",
+                effects = "Rahu on the Sun obscures the part of you that is supposed to be visible and " +
+                    "certain, so confidence arrives in flashes rather than steadily, and your " +
+                    "relationship with your father, or with whoever stood for authority, is the " +
+                    "template. Recognition comes late and usually after a reinvention. The cost " +
+                    "is showing up as ambition without a centre: you can chase status hard and " +
+                    "still not feel entitled to it.",
                 strength = YogaHelpers.strengthFromPercentage(severity),
                 strengthPercentage = severity,
                 isAuspicious = false,
-                activationPeriod = "Sun-Rahu periods",
-                cancellationFactors = listOf("Sun in Leo reduces effects", "Jupiter aspect protects"),
+                activationPeriod = "Sun-Rahu and Rahu-Sun periods are when the question of authority gets " +
+                    "forced.",
+                cancellationFactors = listOf(
+                    "The Sun in Leo holds its own ground and much of this falls away.",
+                    "A Jupiter aspect restores the centre: the ambition gets something to serve."
+                ),
                 nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_SURYA_GRAHAN,
                 effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_SURYA_GRAHAN
             ))
@@ -250,13 +290,21 @@ class NegativeYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(Planet.SUN, Planet.KETU),
                 houses = listOf(sunPos.house),
-                description = "Sun conjunct Ketu",
-                effects = "Spiritual challenges, detachment from worldly success, identity confusion",
+                description = "Your Sun sits with Ketu, so worldly success never quite convinces you.",
+                effects = "Ketu strips the Sun of its appetite for recognition, which is why you can do " +
+                    "the work well and feel nothing much when it is praised. There is real " +
+                    "spiritual capacity in that, and real difficulty: identity stays unsettled, " +
+                    "your father is distant in fact or in feeling, and you tend to walk away from " +
+                    "positions other people would have fought for. The cost is mistaking " +
+                    "detachment for direction.",
                 strength = YogaHelpers.strengthFromPercentage(severity),
                 strengthPercentage = severity,
                 isAuspicious = false,
-                activationPeriod = "Sun-Ketu periods",
-                cancellationFactors = listOf("Can lead to spiritual enlightenment if well-aspected"),
+                activationPeriod = "Sun-Ketu and Ketu-Sun periods are when you let something go that you were " +
+                    "supposed to want.",
+                cancellationFactors = listOf(
+                    "Well aspected, this stops being loss of ambition and becomes freedom from needing the applause."
+                ),
                 nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_SURYA_KETU_GRAHAN,
                 effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_SURYA_KETU_GRAHAN
             ))
@@ -271,13 +319,22 @@ class NegativeYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(Planet.MOON, Planet.RAHU),
                 houses = listOf(moonPos.house),
-                description = "Moon conjunct Rahu (lunar eclipse pattern)",
-                effects = "Mental restlessness, anxiety, mother-related challenges, emotional turbulence",
+                description = "Your Moon is eclipsed, so your mind runs faster than it settles.",
+                effects = "Rahu on the Moon amplifies everything the mind does: intuition, appetite, " +
+                    "imagination and anxiety all arrive at higher volume, and the same " +
+                    "sensitivity that makes you perceptive keeps you awake. Your mother, or the " +
+                    "early home, is usually part of the picture. The cost is that the " +
+                    "restlessness feels like insight while it is happening, so you act on moods " +
+                    "and reconstruct the reasons afterwards.",
                 strength = YogaHelpers.strengthFromPercentage(severity),
                 strengthPercentage = severity,
                 isAuspicious = false,
-                activationPeriod = "Moon-Rahu periods",
-                cancellationFactors = listOf("Jupiter aspect calms the mind", "Strong Moon in Cancer reduces effects"),
+                activationPeriod = "Moon-Rahu and Rahu-Moon periods are when the mind is loudest and the " +
+                    "decisions are worst.",
+                cancellationFactors = listOf(
+                    "A Jupiter aspect slows the mind down enough to use it.",
+                    "A strong Moon in Cancer holds its own and most of the turbulence stays manageable."
+                ),
                 nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_CHANDRA_GRAHAN,
                 effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_CHANDRA_GRAHAN
             ))
@@ -292,13 +349,21 @@ class NegativeYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(Planet.MOON, Planet.KETU),
                 houses = listOf(moonPos.house),
-                description = "Moon conjunct Ketu",
-                effects = "Spiritual inclination, psychic sensitivity, potential emotional detachment",
+                description = "Your Moon sits with Ketu, so you feel things at a slight distance.",
+                effects = "Ketu empties the Moon, which gives unusual perceptiveness — you read " +
+                    "situations and people accurately because you are not inside the feeling — " +
+                    "and a matching difficulty in being reached. Old griefs and inherited ones " +
+                    "surface without warning. The cost is withdrawal presented as calm: you leave " +
+                    "relationships in your head long before you leave them in fact.",
                 strength = YogaHelpers.strengthFromPercentage(severity),
                 strengthPercentage = severity,
                 isAuspicious = false,
-                activationPeriod = "Moon-Ketu periods",
-                cancellationFactors = listOf("Good for spiritual pursuits", "Jupiter aspect stabilizes"),
+                activationPeriod = "Moon-Ketu and Ketu-Moon periods are when the detachment deepens, usefully or " +
+                    "otherwise.",
+                cancellationFactors = listOf(
+                    "For contemplative work this is an asset rather than a defect.",
+                    "A Jupiter aspect gives the detachment something to rest on instead of drifting."
+                ),
                 nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_CHANDRA_KETU,
                 effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_CHANDRA_KETU
             ))
@@ -348,12 +413,18 @@ class NegativeYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(Planet.MARS, Planet.RAHU),
                 houses = listOf(marsPos.house),
-                description = "Mars conjunct Rahu",
-                effects = "Explosive energy, accident-prone, conflicts, aggressive tendencies",
+                description = "Mars and Rahu together: your temper has an accelerator and no brake.",
+                effects = "This combination gives real drive and a genuinely fast reaction time, which " +
+                    "is why it turns up in surgeons, soldiers and people who do well in " +
+                    "emergencies. Off duty it shows as accidents, arguments that escalate past " +
+                    "the point of sense, and decisions made in the first three seconds. The cost " +
+                    "is that the damage tends to be to your own position: you win the exchange " +
+                    "and lose the relationship or the job.",
                 strength = YogaHelpers.strengthFromPercentage(severity),
                 strengthPercentage = severity,
                 isAuspicious = false,
-                activationPeriod = "Mars-Rahu or Rahu-Mars periods",
+                activationPeriod = "Mars-Rahu and Rahu-Mars periods, in either order, are when this is live and " +
+                    "least patient.",
                 cancellationFactors = cancellationReasons.ifEmpty { listOf("Channel energy through physical activity") },
                 nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_ANGARAK,
                 effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_ANGARAK
@@ -391,12 +462,19 @@ class NegativeYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(Planet.SATURN, Planet.RAHU),
                 houses = listOf(saturnPos.house),
-                description = "Saturn conjunct Rahu (cursed combination)",
-                effects = "Karmic debts, delays, obstacles, past-life issues surfacing",
+                description = "Saturn with Rahu: things take longer for you than they do for other people, " +
+                    "and always have.",
+                effects = "The classical texts call this cursed, which overstates it. What it reliably " +
+                    "gives is delay — approvals, recognition, relationships and money all arrive " +
+                    "later than earned, usually through an obstruction you did not create. It " +
+                    "also gives endurance, because you have had to develop it. The cost is the " +
+                    "belief that forms underneath: that effort does not pay, which is the one " +
+                    "thing here that could actually be true if you let it be.",
                 strength = YogaHelpers.strengthFromPercentage(severity),
                 strengthPercentage = severity,
                 isAuspicious = false,
-                activationPeriod = "Saturn-Rahu or Rahu-Saturn periods",
+                activationPeriod = "Saturn-Rahu and Rahu-Saturn periods are when the delays cluster and the " +
+                    "patience is tested properly.",
                 cancellationFactors = cancellationReasons.ifEmpty { listOf("Remedial measures and patience required") },
                 nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_SHRAPIT,
                 effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_SHRAPIT
@@ -479,13 +557,19 @@ class NegativeYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(Planet.RAHU, Planet.KETU),
                 houses = listOf(rahuPos.house, ketuPos.house),
-                description = if (isFullKalaSarpa) "All 7 main planets are hemmed between the Rahu-Ketu axis."
-                             else "Most planets are hemmed between the Rahu-Ketu axis, with one planet breaking the formation.",
-                effects = "Intense karmic experiences, sudden life transformations, initial struggle followed by significant rise, destiny-oriented path.",
+                description = "Every planet you have is caught on one side of the Rahu-Ketu axis, so your " +
+                    "life runs on rails.",
+                effects = "With the whole chart hemmed between the nodes, life tends to feel scripted: " +
+                    "long stretches where nothing you do moves the outcome, then a sudden turn " +
+                    "that changes everything at once. Early struggle is common and so is a late, " +
+                    "substantial rise — this pattern shows up in a lot of self-made lives. The " +
+                    "cost is the sense of not being in charge, which can harden into fatalism " +
+                    "long before the turn arrives.",
                 strength = YogaHelpers.strengthFromPercentage(severity),
                 strengthPercentage = severity,
                 isAuspicious = false,
-                activationPeriod = "Throughout life, especially Rahu or Ketu periods",
+                activationPeriod = "Rahu and Ketu periods are when the script advances; the rest of the time it " +
+                    "holds.",
                 cancellationFactors = cancellationReasons,
                 nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_KALA_SARPA,
                 effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_KALA_SARPA
@@ -533,13 +617,22 @@ class NegativeYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.NEGATIVE_YOGA,
                     planets = emptyList(),
                     houses = listOf(1, 2, 12),
-                    description = "Ascendant hemmed between malefics",
-                    effects = "Physical struggles, obstacles in self-expression, challenges in early life",
+                    description = "Malefics sit on both sides of your ascendant, so you have been hemmed in " +
+                        "since the start.",
+                    effects = "With difficult planets flanking the house that stands for you, your own " +
+                        "initiative meets resistance before anyone else's does: physical stamina " +
+                        "is lower than it should be, self-expression gets squeezed, and early " +
+                        "life had less room in it than most. What it builds is a realistic person " +
+                        "who does not expect the door to be open. The cost is a small assumed " +
+                        "range — you stop testing the walls.",
                     strength = YogaStrength.MODERATE,
                     strengthPercentage = 55.0,
                     isAuspicious = false,
-                    activationPeriod = "Throughout life",
-                    cancellationFactors = listOf("Jupiter aspect on lagna provides relief"),
+                    activationPeriod = "Not a window you wait for: the constraint is structural, and the periods " +
+                        "of the two enclosing planets are when it tightens.",
+                    cancellationFactors = listOf(
+                        "A Jupiter aspect on the ascendant opens the enclosure: the same life with room to move in it."
+                    ),
                     nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_PAPAKARTARI,
                     effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_PAPAKARTARI
                 ))
@@ -555,13 +648,22 @@ class NegativeYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(Planet.MOON),
                 houses = listOf(moonPos.house),
-                description = "Moon hemmed between malefics",
-                effects = "Mental stress, emotional challenges, anxiety, mother-related difficulties",
+                description = "Malefics sit on both sides of your Moon, so your mind has less room than " +
+                    "your life does.",
+                effects = "The Moon hemmed between difficult planets makes the inner weather harder " +
+                    "than the outer facts justify: worry arrives without an occasion, rest is " +
+                    "hard to reach, and the early relationship with your mother carried more " +
+                    "pressure than it should have. People rarely see it, which is part of the " +
+                    "problem. The cost is that you manage the symptoms privately and never say " +
+                    "the thing out loud.",
                 strength = YogaStrength.MODERATE,
                 strengthPercentage = 60.0,
                 isAuspicious = false,
-                activationPeriod = "Moon periods especially",
-                cancellationFactors = listOf("Jupiter aspect calms the mind"),
+                activationPeriod = "Moon periods, and Moon transits over the enclosing planets, are when the " +
+                    "pressure is hardest to ignore.",
+                cancellationFactors = listOf(
+                    "A Jupiter aspect on the Moon settles the mind and most of this becomes ordinary sensitivity."
+                ),
                 nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_PAPAKARTARI,
                 effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_PAPAKARTARI
             ))

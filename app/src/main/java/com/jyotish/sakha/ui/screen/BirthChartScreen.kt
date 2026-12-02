@@ -70,6 +70,7 @@ import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.viewmodel.ChartViewModel
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.jyotish.sakha.ui.theme.JyotishMotion
 
 // Performance Optimization: Pass specific, stable parameters instead of the entire ViewModel.
 // This makes the Composable's inputs more stable, allowing Compose to skip
@@ -102,8 +103,8 @@ fun BirthChartScreen(
 
     AnimatedVisibility(
         visible = showFullScreenChart,
-        enter = fadeIn(tween(200)) + scaleIn(tween(200), initialScale = 0.95f),
-        exit = fadeOut(tween(150)) + scaleOut(tween(150), targetScale = 0.95f)
+        enter = fadeIn(JyotishMotion.effects()) + scaleIn(JyotishMotion.standard(), initialScale = 0.95f),
+        exit = fadeOut(JyotishMotion.fastEffects()) + scaleOut(JyotishMotion.exit(), targetScale = 0.95f)
     ) {
         FullScreenChartDialog(
             chart = chart,

@@ -1,6 +1,5 @@
 ﻿package com.jyotish.sakha.ui.screen
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -35,7 +34,6 @@ import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.TipsAndUpdates
 import androidx.compose.material.icons.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material.icons.outlined.Work
@@ -44,7 +42,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -59,7 +56,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.Language
@@ -94,17 +90,18 @@ import com.jyotish.sakha.ephemeris.varga.WealthType
 import com.jyotish.sakha.ui.chart.ChartRenderer
 import com.jyotish.sakha.ui.components.FullScreenChartDialog
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBody
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.KitBullet
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.KitTag
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -112,9 +109,8 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -258,19 +254,14 @@ fun DivisionalChartsScreen(
                 // Nepali heading in half on a narrow dialog.
                 Text(
                     text = stringResource(StringKeyDosha.DIVISIONAL_CHARTS_ABOUT),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S22,
-                    lineHeight = JyotishFontSizes.S28,
+                    style = JyotishTypeScale.SectionTitle,
                     color = AppTheme.TextPrimary
                 )
             },
             text = {
                 Text(
                     text = stringResource(StringKeyDosha.DIVISIONAL_CHARTS_ABOUT_DESC),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S14,
-                    lineHeight = JyotishFontSizes.S22,
+                    style = JyotishTypeScale.DataValue,
                     color = AppTheme.TextSecondary
                 )
             },
@@ -278,9 +269,7 @@ fun DivisionalChartsScreen(
                 TextButton(onClick = { showInfoDialog = false }) {
                     Text(
                         text = stringResource(StringKey.BTN_CLOSE),
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = JyotishFontSizes.S14,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.AccentPrimary
                     )
                 }
@@ -342,29 +331,8 @@ private fun DvChipField(label: String, items: List<String>, tint: Color) {
     Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
         KitFieldLabel(text = label)
         ChipFlowRow {
-            items.forEach { DvChip(text = it, tint = tint) }
+            items.forEach { KitTag(text = it, tone = tint) }
         }
-    }
-}
-
-@Composable
-private fun DvChip(text: String, tint: Color) {
-    Surface(
-        color = tint.copy(alpha = 0.10f),
-        border = BorderStroke(JyotishTokens.HairlineWidth, tint.copy(alpha = 0.30f)),
-        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
-    ) {
-        // No `softWrap = false` and no line clamp: a long industry name wraps
-        // inside its own chip and the chip grows, rather than being cut.
-        Text(
-            text = text,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
-            color = AppTheme.TextPrimary,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
-        )
     }
 }
 
@@ -375,19 +343,14 @@ private fun DvMeterRow(label: String, value: String, fraction: Float, color: Col
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Text(
                 text = label,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextSecondary,
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = value,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.RowTitle,
                 color = color,
                 textAlign = TextAlign.End
             )
@@ -421,9 +384,9 @@ private fun DvPlanetRow(label: String, position: PlanetPosition?, language: Lang
 @Composable
 private fun positionText(position: PlanetPosition, language: Language): String {
     val house = stringResource(StringKeyDosha.DV_HOUSE_NUMBER_FMT, position.house.localized())
-    val base = position.sign.getLocalizedName(language) + " · " + house
+    val base = position.sign.getLocalizedName(language) + "   " + house
     return if (position.isRetrograde) {
-        base + " · " + stringResource(StringKeyMatch.PLANETARY_STATUS_RETROGRADE)
+        base + "   " + stringResource(StringKeyMatch.PLANETARY_STATUS_RETROGRADE)
     } else {
         base
     }
@@ -443,7 +406,7 @@ private fun degreeText(value: Double): String {
 @Composable
 private fun planetNames(planets: List<Planet>, language: Language): String =
     if (planets.isEmpty()) stringResource(StringKeyAnalysis.DIVISIONAL_HOUSE_EMPTY)
-    else planets.joinToString(" · ") { it.getLocalizedName(language) }
+    else planets.joinToString("   ") { it.getLocalizedName(language) }
 
 @Composable
 private fun strengthTone(strength: Double): Color = when {
@@ -465,7 +428,7 @@ private fun LazyListScope.dvRecommendations(items: List<String>) {
     }
     item(key = "rec-card") {
         KitCard {
-            items.forEach { KitBullet(text = it, icon = Icons.Outlined.TipsAndUpdates) }
+            items.forEach { KitLine(text = it) }
         }
     }
 }
@@ -489,7 +452,7 @@ private fun LazyListScope.dvBulletCard(
     if (items.isEmpty()) return
     item(key = key) {
         DvCard(title = stringResource(titleKey), icon = icon, tint = AppTheme.TextMuted) {
-            items.forEach { KitBullet(text = it) }
+            items.forEach { KitLine(text = it) }
         }
     }
 }
@@ -747,7 +710,7 @@ private fun LazyListScope.dvDrekkanaTab(analysis: DrekkanaAnalysis, language: La
                 items = siblings.elderSiblingPlanets.map { it.getLocalizedName(language) },
                 tint = AppTheme.AccentTeal
             )
-            siblings.siblingWelfareIndicators.forEach { KitBullet(text = it) }
+            siblings.siblingWelfareIndicators.forEach { KitLine(text = it) }
         }
     }
 
@@ -949,13 +912,13 @@ private fun LazyListScope.dvNavamsaTab(analysis: NavamsaMarriageAnalysis, langua
             if (multiple.riskFactors.isNotEmpty()) {
                 KitFieldLabel(text = stringResource(StringKeyDosha.NAVAMSA_AREAS_ATTENTION))
                 multiple.riskFactors.forEach {
-                    KitBullet(text = it, markerColor = tone, textColor = AppTheme.TextSecondary)
+                    KitLine(text = it, color = AppTheme.TextSecondary)
                 }
             }
             if (multiple.mitigatingFactors.isNotEmpty()) {
                 KitFieldLabel(text = stringResource(StringKeyDosha.NAVAMSA_PROTECTIVE_FACTORS))
                 multiple.mitigatingFactors.forEach {
-                    KitBullet(text = it, markerColor = AppTheme.SuccessColor, textColor = AppTheme.TextSecondary)
+                    KitLine(text = it, color = AppTheme.TextSecondary)
                 }
             }
             if (multiple.riskFactors.isEmpty() && multiple.mitigatingFactors.isEmpty()) {
@@ -1092,7 +1055,7 @@ private fun LazyListScope.dvDashamsaTab(analysis: DashamsaAnalysis, language: La
             meta = stringResource(StringKeyDosha.DASHAMSA_POTENTIAL),
             status = { StatusLine(label = govt.potential, color = AppTheme.AccentPrimary) }
         ) {
-            govt.favorableFactors.forEach { KitBullet(text = it) }
+            govt.favorableFactors.forEach { KitLine(text = it) }
             DvChipField(
                 label = stringResource(StringKeyDosha.DASHAMSA_RECOMMENDED_AREAS),
                 items = govt.recommendedDepartments,
@@ -1240,7 +1203,7 @@ private fun LazyListScope.dvDwadasamsaTab(analysis: DwadasamsaAnalysis, language
                 value = longevity.motherLongevity
             )
             longevity.healthConcerns.forEach {
-                KitBullet(text = it, markerColor = AppTheme.WarningColor)
+                KitLine(text = it)
             }
         }
     }
@@ -1324,7 +1287,7 @@ private fun LazyListScope.dvGenericTab(analysis: GenericVargaAnalysis, language:
             ) {
                 ChipFlowRow {
                     analysis.vargottamaPlanets.forEach {
-                        DvChip(text = it.getLocalizedName(language), tint = AppTheme.AccentGold)
+                        KitTag(text = it.getLocalizedName(language), tone = AppTheme.AccentGold)
                     }
                 }
             }
@@ -1382,19 +1345,14 @@ private fun DvHouseBlock(house: HouseAnalysisSummary, language: Language) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Text(
                 text = stringResource(StringKeyDosha.DV_HOUSE_NUMBER_FMT, house.houseNumber.localized()),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary,
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = house.houseLord.getLocalizedName(language),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.End
             )

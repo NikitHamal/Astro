@@ -140,7 +140,7 @@ object SaptamsaAnalyzer {
     ) {
         override fun toString(): String {
             val score = (favorabilityScore * 100).toInt()
-            return "$period • ${dashaLord.displayName} • $score% • $recommendation"
+            return "$period, ${dashaLord.displayName}, $score%, $recommendation"
         }
     }
 

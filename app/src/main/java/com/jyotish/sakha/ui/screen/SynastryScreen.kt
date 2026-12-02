@@ -28,7 +28,6 @@ import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -54,15 +53,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyDosha
-import com.jyotish.sakha.core.common.StringKeyMatch
 import com.jyotish.sakha.core.common.StringKeyInterface
+import com.jyotish.sakha.core.common.StringKeyMatch
 import com.jyotish.sakha.core.common.StringKeyUIExtra
 import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.core.model.VedicChart
@@ -79,19 +77,19 @@ import com.jyotish.sakha.ephemeris.synastry.HouseOverlay
 import com.jyotish.sakha.ephemeris.synastry.SynastryAnalysisResult
 import com.jyotish.sakha.ephemeris.synastry.SynastryAspect
 import com.jyotish.sakha.ephemeris.synastry.SynastryCalculator
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
 import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -99,9 +97,8 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.viewmodel.ChartViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -457,27 +454,19 @@ private fun SynPickerRow(
         ) {
             Text(
                 text = label,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S12,
-                lineHeight = JyotishFontSizes.S18,
-                letterSpacing = 1.2.sp,
+                style = JyotishTypeScale.Eyebrow,
                 color = AppTheme.TextMuted
             )
             Text(
                 text = name ?: stringResource(StringKeyMatch.MATCH_TAP_TO_SELECT),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S20,
-                lineHeight = JyotishFontSizes.S26,
+                style = JyotishTypeScale.SectionTitle,
                 color = if (name == null) AppTheme.TextMuted else AppTheme.TextPrimary
             )
             if (chart != null) {
                 Text(
                     text = ZodiacSign.fromLongitude(chart.ascendant).getLocalizedName(language) +
-                        "  ·  " + chart.birthData.dateTime.formatLocalized(DateFormat.FULL),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S13,
-                    lineHeight = JyotishFontSizes.S20,
+                        "   " + chart.birthData.dateTime.formatLocalized(DateFormat.FULL),
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextSecondary
                 )
             }
@@ -487,10 +476,7 @@ private fun SynPickerRow(
             Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
             Text(
                 text = stringResource(StringKeyUIExtra.SYN_CHANGE),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.Meta,
                 color = accent
             )
         }
@@ -521,15 +507,12 @@ private fun SynTextAction(
             imageVector = icon,
             contentDescription = null,
             tint = tint,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(16.dp)
         )
         Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
         Text(
             text = label,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S20,
+            style = JyotishTypeScale.Meta,
             color = tint
         )
     }
@@ -590,19 +573,14 @@ private fun SynMeterRow(
         ) {
             Text(
                 text = label,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextMuted,
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(ScreenSpacing.RowGap))
             Text(
                 text = value,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S16,
-                lineHeight = JyotishFontSizes.S22,
+                style = JyotishTypeScale.RowTitle,
                 color = color,
                 textAlign = TextAlign.End
             )
@@ -637,19 +615,14 @@ private fun SynastryInfoDialog(onDismiss: () -> Unit) {
             // dialog whose entire width was free.
             Text(
                 text = stringResource(StringKeyDosha.SYNASTRY_INFO_TITLE),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S22,
-                lineHeight = JyotishFontSizes.S28,
+                style = JyotishTypeScale.SectionTitle,
                 color = AppTheme.TextPrimary
             )
         },
         text = {
             Text(
                 text = stringResource(StringKeyDosha.SYNASTRY_INFO_DESC),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S22,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextSecondary
             )
         },
@@ -657,9 +630,7 @@ private fun SynastryInfoDialog(onDismiss: () -> Unit) {
             TextButton(onClick = onDismiss) {
                 Text(
                     text = stringResource(StringKey.BTN_CLOSE),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S14,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.AccentPrimary
                 )
             }
@@ -825,7 +796,7 @@ private fun LazyListScope.synOverviewTab(
         item(key = "ov-findings") {
             KitCard {
                 result.keyFindings.forEach { finding ->
-                    KitBullet(text = finding, icon = Icons.Outlined.Star)
+                    KitLine(text = finding)
                 }
             }
         }
@@ -884,7 +855,7 @@ private fun SynAspectCard(aspect: SynastryAspect, language: Language) {
             // "Sun B Moon" is what the old title produced: `aspectType.symbol`
             // is a bare initial, not a glyph. The two planets are joined by a
             // middle dot and the aspect is named underneath instead.
-            title = aspect.planet1.getLocalizedName(language) + "  ·  " +
+            title = aspect.planet1.getLocalizedName(language) + "   " +
                 aspect.planet2.getLocalizedName(language),
             meta = aspect.aspectType.getLocalizedName(language),
             badge = { KitIconBadge(icon = Icons.Outlined.Balance, color = tone) },
@@ -951,11 +922,7 @@ private fun SynExpandHint(expanded: Boolean) {
         if (expanded) StringKey.BTN_CLOSE else StringKeyUIExtra.SYN_INTERPRETATION
     Text(
         text = stringResource(key),
-        fontFamily = SpaceGroteskFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = JyotishFontSizes.S12,
-        lineHeight = JyotishFontSizes.S18,
-        letterSpacing = 1.2.sp,
+        style = JyotishTypeScale.Eyebrow,
         color = AppTheme.TextMuted
     )
 }
@@ -1008,8 +975,7 @@ private fun LazyListScope.synOverlaySection(
             } else {
                 stringResource(StringKeyDosha.SYNASTRY_HOUSE_INFLUENCE)
             },
-            count = overlays.size,
-            accent = accent
+            count = overlays.size
         )
     }
 
@@ -1191,18 +1157,13 @@ private fun SynChartSheet(
         ) {
             Text(
                 text = title,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S24,
-                lineHeight = JyotishFontSizes.S30,
+                style = JyotishTypeScale.DisplayTitle,
                 color = AppTheme.TextPrimary
             )
             Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
             Text(
                 text = stringResource(StringKeyDosha.SYNASTRY_AVAILABLE_CHARTS, available.size),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted
             )
             Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
@@ -1264,19 +1225,14 @@ private fun SynSheetRow(
         ) {
             Text(
                 text = chart.name,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S16,
-                lineHeight = JyotishFontSizes.S22,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary
             )
             Text(
                 // The sheet showed only the place, so two charts for the same
                 // city were indistinguishable.
-                text = chart.dateTime.formatLocalized(DateFormat.FULL) + "  ·  " + chart.location,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S20,
+                text = chart.dateTime.formatLocalized(DateFormat.FULL) + "   " + chart.location,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextSecondary
             )
         }
@@ -1286,7 +1242,7 @@ private fun SynSheetRow(
                 imageVector = Icons.Outlined.CheckCircle,
                 contentDescription = null,
                 tint = accentColor,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(18.dp)
             )
         }
     }

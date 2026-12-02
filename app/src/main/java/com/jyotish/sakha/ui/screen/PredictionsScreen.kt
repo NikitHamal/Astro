@@ -1,5 +1,6 @@
 package com.jyotish.sakha.ui.screen
 
+import android.content.Context
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.border
@@ -12,64 +13,60 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.Language
-import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.core.common.StringKey
+import com.jyotish.sakha.core.common.StringKeyPrediction
 import com.jyotish.sakha.core.common.StringKeyUICommon
 import com.jyotish.sakha.core.common.StringResources
-import com.jyotish.sakha.core.common.StringKeyPrediction
-import com.jyotish.sakha.data.localization.currentLanguage
 import com.jyotish.sakha.core.common.getLocalizedName
 import com.jyotish.sakha.core.model.LifeArea
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.VedicChart
-import android.content.Context
-import com.jyotish.sakha.ephemeris.inference.CanonicalInferenceEngine
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.TabItem
-import com.jyotish.sakha.ui.illustration.CalculatingState
-import com.jyotish.sakha.ui.theme.AppTheme
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.unit.Dp
+import com.jyotish.sakha.data.localization.currentLanguage
 import com.jyotish.sakha.data.localization.localized
+import com.jyotish.sakha.data.localization.stringResource
+import com.jyotish.sakha.ephemeris.inference.CanonicalInferenceEngine
+import com.jyotish.sakha.ephemeris.yoga.YogaLocalization
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
-import com.jyotish.sakha.ui.components.common.KitExpandable
+import com.jyotish.sakha.ui.components.common.KitDisclosureCard
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
+import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.illustration.CalculatingState
+import com.jyotish.sakha.ui.theme.AppTheme
+import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.components.common.JyotishEmptyState
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 enum class PredictionsTab(val stringKey: StringKey) {
     OVERVIEW(StringKey.PREDICTIONS_TAB_OVERVIEW),
@@ -182,8 +179,8 @@ fun PredictionsScreen(
                                 } else {
                                     AnimatedContentTransitionScope.SlideDirection.Right
                                 }
-                                slideIntoContainer(direction, tween(300)) togetherWith
-                                        slideOutOfContainer(direction, tween(300))
+                                slideIntoContainer(direction, JyotishMotion.enter()) togetherWith
+                                        slideOutOfContainer(direction, JyotishMotion.exit())
                             },
                             label = "TabContent"
                         ) { tab ->
@@ -216,8 +213,7 @@ data class PredictionData(
 
 data class KarmicPatternView(
     val name: String,
-    val description: String,
-    val intensity: Int
+    val description: String
 )
 
 data class LifeOverview(
@@ -245,10 +241,10 @@ data class TransitHighlight(
 data class LifeAreaPrediction(
     val area: com.jyotish.sakha.core.model.LifeArea,
     val rating: Int,
+    val headline: String,
     val shortTerm: String,
     val mediumTerm: String,
     val longTerm: String,
-    val keyFactors: List<String>,
     val advice: String
 )
 
@@ -363,8 +359,7 @@ private fun LifeAreasTabContent(data: PredictionData) {
         item(key = "areas_label") {
             SectionLabel(
                 title = StringResources.get(StringKey.PREDICTIONS_TAB_LIFE_AREAS, currentLanguage()),
-                count = data.lifeAreas.size,
-                accent = AppTheme.AccentPrimary
+                count = data.lifeAreas.size
             )
         }
 
@@ -436,7 +431,7 @@ private fun LifePathCard(overview: LifeOverview) {
                 KitIconBadge(
                     icon = Icons.Outlined.TrendingUp,
                     color = AppTheme.AccentPrimary,
-                    size = 48.dp
+                    size = 38.dp
                 )
             }
         )
@@ -450,11 +445,7 @@ private fun LifePathCard(overview: LifeOverview) {
                 color = AppTheme.SuccessColor
             )
             overview.keyStrengths.forEach { strength ->
-                KitBullet(
-                    text = strength,
-                    icon = Icons.Filled.CheckCircle,
-                    markerColor = AppTheme.SuccessColor
-                )
+                KitLine(text = strength)
             }
         }
 
@@ -479,65 +470,40 @@ private fun KarmicPatternsCard(patterns: List<KarmicPatternView>) {
                 KitIconBadge(
                     icon = Icons.Outlined.AllInclusive,
                     color = AppTheme.AccentGold,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
 
-        patterns.forEach { pattern ->
+        patterns.forEachIndexed { index, pattern ->
+            if (index > 0) KitInnerDivider()
             KarmicPatternRow(pattern)
         }
     }
 }
 
 /**
- * The intensity used to sit in a pill with `softWrap = false` beside a title
- * that had no weight, so a long pattern name pushed the pill off the card.
+ * One pattern: what it is called, and what it is like to live with.
+ *
+ * This used to be a tinted card inside the card, carrying a gold badge with
+ * the number 3 in it and then the line "Intensity: 3" directly underneath —
+ * the same number twice, on a scale the reader was never shown, counting
+ * something (planets in dusthanas) that means nothing outside the engine.
+ * Both are gone, and so is the nested container: patterns are a short list in
+ * the card they belong to, separated by a hairline.
  */
 @Composable
 private fun KarmicPatternRow(pattern: KarmicPatternView) {
-    val language = currentLanguage()
-    val intensity = pattern.intensity.coerceIn(1, 5)
-
-    Surface(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.AccentGold.copy(alpha = 0.07f),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.AccentGold.copy(alpha = 0.22f)),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
     ) {
-        Row(
-            modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.Top
-        ) {
-            KitBadge(
-                text = intensity.localized(),
-                color = AppTheme.AccentGold,
-                size = 40.dp
-            )
-            Spacer(modifier = Modifier.width(14.dp))
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
-            ) {
-                Text(
-                    text = pattern.name,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S15,
-                    lineHeight = JyotishFontSizes.S21,
-                    color = AppTheme.TextPrimary
-                )
-                Text(
-                    text = StringResources.get(StringKeyPrediction.PRED_LABEL_INTENSITY, language) +
-                        stringResource(StringKeyUICommon.COLON) + " " + intensity.localized(),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S13,
-                    lineHeight = JyotishFontSizes.S19,
-                    color = AppTheme.TextMuted
-                )
-                KitBody(text = pattern.description)
-            }
-        }
+        Text(
+            text = pattern.name,
+            style = JyotishTypeScale.RowTitle,
+            color = AppTheme.TextPrimary
+        )
+        KitBody(text = pattern.description)
     }
 }
 
@@ -554,7 +520,7 @@ private fun CurrentPeriodCard(period: CurrentPeriodAnalysis) {
                 KitIconBadge(
                     icon = Icons.Outlined.Schedule,
                     color = AppTheme.AccentPrimary,
-                    size = 44.dp
+                    size = 36.dp
                 )
             },
             // The dasha name used to be a lone line under the header; it is
@@ -580,10 +546,7 @@ private fun CurrentPeriodCard(period: CurrentPeriodAnalysis) {
                 )
                 Text(
                     text = period.overallEnergy.localized() + "/" + 10.localized(),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = JyotishFontSizes.S14,
-                    lineHeight = JyotishFontSizes.S20,
+                    style = JyotishTypeScale.RowTitle,
                     color = energyColor
                 )
             }
@@ -598,7 +561,8 @@ private fun CurrentPeriodCard(period: CurrentPeriodAnalysis) {
         if (period.transitHighlights.isNotEmpty()) {
             KitInnerDivider()
             KitFieldLabel(text = StringResources.get(StringKey.PREDICTIONS_ACTIVE_TRANSITS, language))
-            period.transitHighlights.forEach { transit ->
+            period.transitHighlights.forEachIndexed { index, transit ->
+                if (index > 0) KitInnerDivider()
                 TransitHighlightRow(transit)
             }
         }
@@ -608,48 +572,27 @@ private fun CurrentPeriodCard(period: CurrentPeriodAnalysis) {
 /**
  * A transit.
  *
- * This was a 140dp-wide chip in a horizontally scrolling row: the planet was
- * drawn as a `planet.symbol` glyph that no bundled font covers, and the
- * description was clamped to two ellipsised lines. Full width, real names,
- * nothing cut off.
+ * This was a 140dp chip in a horizontal scroller, then a nested card washed in
+ * the planet's colour with a green or orange trend arrow on the left. Tinting a
+ * whole block is the one thing the palette is not for -- colour marks a phrase,
+ * not a container -- and the arrow encoded exactly what the sentence already
+ * says. What is left is the planet, named in its own colour, and what it is
+ * doing, separated from its neighbours by the one line weight this app uses.
  */
 @Composable
 private fun TransitHighlightRow(transit: TransitHighlight) {
     val language = currentLanguage()
-    val planetColor = getPlanetColor(transit.planet)
-    val trendColor = if (transit.isPositive) AppTheme.SuccessColor else AppTheme.WarningColor
 
-    Surface(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        color = planetColor.copy(alpha = 0.07f),
-        border = BorderStroke(JyotishTokens.HairlineWidth, planetColor.copy(alpha = 0.22f)),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
     ) {
-        Row(
-            modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.Top
-        ) {
-            KitIconBadge(
-                icon = if (transit.isPositive) Icons.Filled.TrendingUp else Icons.Filled.TrendingDown,
-                color = trendColor,
-                size = 38.dp
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
-            ) {
-                Text(
-                    text = transit.planet.getLocalizedName(language),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S15,
-                    lineHeight = JyotishFontSizes.S21,
-                    color = planetColor
-                )
-                KitBody(text = transit.description)
-            }
-        }
+        Text(
+            text = transit.planet.getLocalizedName(language),
+            style = JyotishTypeScale.RowTitle,
+            color = getPlanetColor(transit.planet)
+        )
+        KitBody(text = transit.description)
     }
 }
 
@@ -664,83 +607,79 @@ private fun ActiveYogasSummaryCard(yogas: List<ActiveYoga>) {
                 KitIconBadge(
                     icon = Icons.Outlined.AutoAwesome,
                     color = AppTheme.AccentGold,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
 
         // Used to show only the first three with no indication there were more.
-        yogas.forEach { yoga ->
+        yogas.forEachIndexed { index, yoga ->
+            if (index > 0) KitInnerDivider()
             YogaItem(yoga)
         }
     }
 }
 
+/**
+ * One yoga: what it is called, how strong it is, and what it does.
+ *
+ * It used to be a gold-washed card inside a gold-badged card. The wash is gone;
+ * the stars stay, because they carry the strength grading that nothing else on
+ * the row does.
+ */
 @Composable
 private fun YogaItem(yoga: ActiveYoga) {
     val language = currentLanguage()
 
-    Surface(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.AccentGold.copy(alpha = 0.07f),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.AccentGold.copy(alpha = 0.22f)),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
         ) {
+            Text(
+                text = yoga.name,
+                modifier = Modifier.weight(1f),
+                style = JyotishTypeScale.RowTitle,
+                color = AppTheme.TextPrimary
+            )
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)
+                modifier = Modifier.padding(top = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                Text(
-                    text = yoga.name,
-                    modifier = Modifier.weight(1f),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S15,
-                    lineHeight = JyotishFontSizes.S21,
-                    color = AppTheme.TextPrimary
-                )
-                Row(
-                    modifier = Modifier.padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    repeat(yoga.strength.coerceIn(0, 5)) {
-                        Icon(
-                            Icons.Filled.Star,
-                            contentDescription = null,
-                            tint = AppTheme.AccentGold,
-                            modifier = Modifier.size(13.dp)
-                        )
-                    }
+                repeat(yoga.strength.coerceIn(0, 5)) {
+                    Icon(
+                        Icons.Filled.Star,
+                        contentDescription = null,
+                        tint = AppTheme.AccentGold,
+                        modifier = Modifier.size(13.dp)
+                    )
                 }
             }
+        }
 
-            Text(
-                text = yoga.description,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S19,
-                color = AppTheme.TextMuted
-            )
+        Text(
+            text = yoga.description,
+            style = JyotishTypeScale.Meta,
+            color = AppTheme.TextMuted
+        )
 
-            if (yoga.effects.isNotBlank()) {
-                KitBody(text = yoga.effects)
-            }
+        if (yoga.effects.isNotBlank()) {
+            KitBody(text = yoga.effects)
+        }
 
-            // The contributing planets were drawn as bare `planet.symbol`
-            // glyphs in a fixed Row; they are named tags that wrap now.
-            if (yoga.planets.isNotEmpty()) {
-                ChipFlowRow(horizontalSpacing = 6.dp, verticalSpacing = 6.dp) {
-                    yoga.planets.forEach { planet ->
-                        PredictionTag(
-                            text = planet.getLocalizedName(language),
-                            color = getPlanetColor(planet)
-                        )
-                    }
+        // The contributing planets were drawn as bare `planet.symbol` glyphs in
+        // a fixed Row; they are named tags that wrap now.
+        if (yoga.planets.isNotEmpty()) {
+            ChipFlowRow(horizontalSpacing = 6.dp, verticalSpacing = 6.dp) {
+                yoga.planets.forEach { planet ->
+                    PredictionTag(
+                        text = planet.getLocalizedName(language),
+                        color = getPlanetColor(planet)
+                    )
                 }
             }
         }
@@ -756,10 +695,7 @@ private fun PredictionTag(text: String, color: Color) {
         Text(
             text = text,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
+            style = JyotishTypeScale.Meta,
             color = color
         )
     }
@@ -776,7 +712,8 @@ private fun ChallengesOpportunitiesCard(data: ChallengesOpportunities) {
                 color = AppTheme.SuccessColor
             )
             // Both lists were capped at two with nothing to say so.
-            data.opportunities.forEach { opportunity ->
+            data.opportunities.forEachIndexed { index, opportunity ->
+                if (index > 0) KitInnerDivider()
                 OpportunityItem(opportunity)
             }
         }
@@ -789,7 +726,8 @@ private fun ChallengesOpportunitiesCard(data: ChallengesOpportunities) {
                 text = StringResources.get(StringKey.PREDICTIONS_CURRENT_CHALLENGES, language),
                 color = AppTheme.WarningColor
             )
-            data.currentChallenges.forEach { challenge ->
+            data.currentChallenges.forEachIndexed { index, challenge ->
+                if (index > 0) KitInnerDivider()
                 ChallengeItem(challenge)
             }
         }
@@ -797,56 +735,36 @@ private fun ChallengesOpportunitiesCard(data: ChallengesOpportunities) {
 }
 
 /**
- * The shared body of an opportunity and a challenge: a tinted block whose
- * text column takes the full remaining width and is never clamped.
+ * The shared body of an opportunity and a challenge.
+ *
+ * Both were tinted blocks with a coloured icon: green wash plus a tick, amber
+ * wash plus a warning triangle. The section label directly above already says
+ * which list this is, so the wash and the icon were saying it a third time, in
+ * the two places the palette is least suited to. The area name keeps the colour
+ * -- that is a phrase, which is what colour is for here.
  */
 @Composable
 private fun OutlookItem(
-    icon: ImageVector,
     color: Color,
     area: String,
     description: String,
     detailLabel: String,
     detail: String
 ) {
-    Surface(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        color = color.copy(alpha = 0.08f),
-        border = BorderStroke(JyotishTokens.HairlineWidth, color.copy(alpha = 0.22f)),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
     ) {
-        Row(
-            modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.Top
-        ) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = color,
-                modifier = Modifier
-                    .padding(top = 2.dp)
-                    .size(20.dp)
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
-            ) {
-                Text(
-                    text = area,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S15,
-                    lineHeight = JyotishFontSizes.S21,
-                    color = color
-                )
-                KitBody(text = description)
-                if (detail.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
-                    KitFieldLabel(text = detailLabel, color = color)
-                    KitBody(text = detail)
-                }
-            }
+        Text(
+            text = area,
+            style = JyotishTypeScale.RowTitle,
+            color = color
+        )
+        KitBody(text = description)
+        if (detail.isNotBlank()) {
+            Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
+            KitFieldLabel(text = detailLabel)
+            KitBody(text = detail)
         }
     }
 }
@@ -859,11 +777,9 @@ private fun OpportunityItem(opportunity: Opportunity) {
         .joinToString(" " + stringResource(StringKeyUICommon.BULLET) + " ")
 
     OutlookItem(
-        icon = Icons.Filled.CheckCircle,
         color = AppTheme.SuccessColor,
         area = opportunity.area,
         description = opportunity.description,
-        // timing and howToLeverage were computed and then never rendered.
         detailLabel = StringResources.get(StringKeyPrediction.PRED_LABEL_HOW_TO_LEVERAGE, language),
         detail = detail
     )
@@ -874,11 +790,9 @@ private fun ChallengeItem(challenge: Challenge) {
     val language = currentLanguage()
 
     OutlookItem(
-        icon = Icons.Filled.Warning,
         color = AppTheme.WarningColor,
         area = challenge.area,
         description = challenge.description,
-        // mitigation was computed and then never rendered.
         detailLabel = StringResources.get(StringKeyPrediction.PRED_LABEL_WHAT_HELPS, language),
         detail = challenge.mitigation
     )
@@ -895,7 +809,7 @@ private fun QuickLifeAreasSummary(areas: List<LifeAreaPrediction>) {
                 KitIconBadge(
                     icon = Icons.Outlined.InsertChart,
                     color = AppTheme.AccentPrimary,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
@@ -922,14 +836,12 @@ private fun QuickLifeAreaRow(area: LifeAreaPrediction) {
             tint = areaColor,
             modifier = Modifier
                 .padding(top = 2.dp)
-                .size(20.dp)
+                .size(16.dp)
         )
         Text(
             text = area.area.getLocalizedName(language),
             modifier = Modifier.weight(1f),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S14,
-            lineHeight = JyotishFontSizes.S20,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextPrimary
         )
         RatingStars(rating = area.rating, color = areaColor, size = 14.dp)
@@ -953,70 +865,45 @@ private fun RatingStars(rating: Int, color: Color, size: Dp) {
     }
 }
 
+/**
+ * One life area, closed to a sentence and open to four paragraphs.
+ *
+ * The expanded card used to be five labelled sub-sections — Short term, Medium
+ * term, Long term, Key factors, Advice — with the first three each holding a
+ * paragraph that opened by restating its own label. The labels are gone: the
+ * timeframe is carried inside the prose now ("Right now…", "Over the next few
+ * years…", "Over a lifetime…"), which is where a reader expects it. Key
+ * factors is gone too; it was the divisional-chart readings, which is the most
+ * technical thing the engine produces and the least like an answer.
+ *
+ * What is left is the headline the reader sees without tapping, three
+ * paragraphs, and the one line of advice.
+ */
 @Composable
 private fun LifeAreaDetailCard(area: LifeAreaPrediction) {
     val language = currentLanguage()
     var expanded by remember { mutableStateOf(false) }
     val areaColor = area.area.color
-    val rotationAngle by animateFloatAsState(
-        targetValue = if (expanded) 180f else 0f,
-        animationSpec = tween(300),
-        label = "area_rotation"
-    )
 
-    KitCard(onClick = { expanded = !expanded }) {
-        KitCardHeader(
-            title = area.area.getLocalizedName(language),
-            badge = {
-                KitIconBadge(
-                    icon = area.area.icon,
-                    color = areaColor,
-                    size = 46.dp
-                )
-            },
-            status = { RatingStars(rating = area.rating, color = areaColor, size = 13.dp) },
-            trailing = {
-                Icon(
-                    Icons.Filled.ExpandMore,
-                    contentDescription = null,
-                    tint = AppTheme.TextMuted,
-                    modifier = Modifier
-                        .size(24.dp)
-                        .rotate(rotationAngle)
-                )
-            }
-        )
-
-        KitExpandable(expanded = expanded) {
-            KitInnerDivider()
-
-            PredictionTimeframe(
-                StringResources.get(StringKey.PREDICTIONS_SHORT_TERM, language),
-                area.shortTerm,
-                areaColor
+    KitDisclosureCard(
+        title = area.area.getLocalizedName(language),
+        expanded = expanded,
+        onToggle = { expanded = !expanded },
+        badge = {
+            KitIconBadge(
+                icon = area.area.icon,
+                color = areaColor,
+                size = 46.dp
             )
-            PredictionTimeframe(
-                StringResources.get(StringKey.PREDICTIONS_MEDIUM_TERM, language),
-                area.mediumTerm,
-                areaColor
-            )
-            PredictionTimeframe(
-                StringResources.get(StringKey.PREDICTIONS_LONG_TERM, language),
-                area.longTerm,
-                areaColor
-            )
-
-            if (area.keyFactors.isNotEmpty()) {
-                KitInnerDivider()
-                KitFieldLabel(
-                    text = StringResources.get(StringKeyPrediction.PRED_LABEL_KEY_FACTORS, language),
-                    color = areaColor
-                )
-                area.keyFactors.forEach { factor ->
-                    KitBullet(text = factor, markerColor = areaColor)
-                }
-            }
-
+        },
+        status = { RatingStars(rating = area.rating, color = areaColor, size = 13.dp) },
+        summary = {
+            if (area.headline.isNotBlank()) KitBody(text = area.headline)
+        },
+        detail = {
+            if (area.shortTerm.isNotBlank()) KitBody(text = area.shortTerm)
+            if (area.mediumTerm.isNotBlank()) KitBody(text = area.mediumTerm)
+            if (area.longTerm.isNotBlank()) KitBody(text = area.longTerm)
             if (area.advice.isNotBlank()) {
                 KitNote(
                     text = area.advice,
@@ -1025,15 +912,7 @@ private fun LifeAreaDetailCard(area: LifeAreaPrediction) {
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun PredictionTimeframe(title: String, prediction: String, color: Color) {
-    Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)) {
-        KitFieldLabel(text = title, color = color)
-        KitBody(text = prediction)
-    }
+    )
 }
 
 @Composable
@@ -1048,7 +927,7 @@ private fun FavorablePeriodsCard(periods: List<FavorablePeriod>) {
                 KitIconBadge(
                     icon = Icons.Outlined.TrendingUp,
                     color = AppTheme.SuccessColor,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
@@ -1078,7 +957,7 @@ private fun UnfavorablePeriodsCard(periods: List<UnfavorablePeriod>) {
                 KitIconBadge(
                     icon = Icons.Outlined.TrendingDown,
                     color = AppTheme.WarningColor,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
@@ -1110,11 +989,11 @@ private fun PeriodBlock(
     items: List<String>,
     color: Color
 ) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = color.copy(alpha = 0.08f),
-        border = BorderStroke(JyotishTokens.HairlineWidth, color.copy(alpha = 0.22f)),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        background = color.copy(alpha = 0.08f),
+        border = color.copy(alpha = 0.22f),
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -1122,10 +1001,7 @@ private fun PeriodBlock(
         ) {
             Text(
                 text = range,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.RowTitle,
                 color = color
             )
             KitBody(text = reason)
@@ -1133,7 +1009,7 @@ private fun PeriodBlock(
             if (items.isNotEmpty()) {
                 KitFieldLabel(text = listLabel, color = color)
                 items.forEach { item ->
-                    KitBullet(text = item, markerColor = color)
+                    KitLine(text = item)
                 }
             }
         }
@@ -1152,7 +1028,7 @@ private fun KeyDatesCard(dates: List<KeyDate>) {
                 KitIconBadge(
                     icon = Icons.Outlined.CalendarToday,
                     color = AppTheme.AccentPrimary,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
@@ -1180,17 +1056,12 @@ private fun KeyDatesCard(dates: List<KeyDate>) {
                 ) {
                     Text(
                         text = keyDate.date.format(dateFormatter),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = JyotishFontSizes.S13,
-                        lineHeight = JyotishFontSizes.S19,
+                        style = JyotishTypeScale.Meta,
                         color = AppTheme.TextMuted
                     )
                     Text(
                         text = keyDate.event,
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = JyotishFontSizes.S15,
-                        lineHeight = JyotishFontSizes.S21,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                     KitBody(text = keyDate.significance)
@@ -1211,7 +1082,7 @@ private fun RemedialSuggestionsCard(remedies: List<String>, currentPeriod: Strin
                 KitIconBadge(
                     icon = Icons.Outlined.Spa,
                     color = AppTheme.AccentPrimary,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
@@ -1223,11 +1094,7 @@ private fun RemedialSuggestionsCard(remedies: List<String>, currentPeriod: Strin
         )
 
         remedies.forEachIndexed { index, remedy ->
-            KitBullet(
-                text = remedy,
-                marker = (index + 1).localized() + stringResource(StringKeyUICommon.DOT),
-                markerColor = AppTheme.AccentPrimary
-            )
+            KitLine(text = remedy)
         }
     }
 }
@@ -1285,19 +1152,14 @@ private fun ErrorState(
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = StringResources.get(StringKey.PREDICTIONS_ERROR_LOADING, language),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S24,
-            lineHeight = JyotishFontSizes.S30,
+            style = JyotishTypeScale.DisplayTitle,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
         Text(
             text = message,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S15,
-            lineHeight = JyotishFontSizes.S22,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )
@@ -1311,14 +1173,12 @@ private fun ErrorState(
             Icon(
                 Icons.Filled.Refresh,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
             Text(
                 text = StringResources.get(StringKey.BTN_RETRY, language),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.ButtonText
             )
         }
@@ -1356,20 +1216,23 @@ private fun calculatePredictions(context: Context, chart: VedicChart, language: 
         LifeAreaPrediction(
             area = narrative.area,
             rating = (((judgment.netScore + 10.0) / 4.0).roundToInt()).coerceIn(1, 5),
+            headline = narrative.headline,
             shortTerm = narrative.shortTerm,
             mediumTerm = narrative.mediumTerm,
             longTerm = narrative.longTerm,
-            keyFactors = (listOf(narrative.headline) + narrative.keyFactors).distinct().take(6),
             advice = narrative.advice
         )
     }
 
+    // These went straight to the screen unlocalized, so the Predictions tab
+    // printed English yoga names and effects even in Nepali. The Yogas screen
+    // has always gone through this helper; this one now does too.
     val activeYogas = report.activeYogas.map { yoga ->
         ActiveYoga(
-            name = yoga.name,
-            description = yoga.description,
+            name = YogaLocalization.getLocalizedYogaName(yoga, language),
+            description = YogaLocalization.getLocalizedYogaDescription(yoga, language),
             strength = ((yoga.strengthPercentage / 20.0).roundToInt()).coerceIn(1, 5),
-            effects = yoga.effects,
+            effects = YogaLocalization.getLocalizedYogaEffects(yoga, language),
             planets = yoga.planets
         )
     }
@@ -1377,25 +1240,38 @@ private fun calculatePredictions(context: Context, chart: VedicChart, language: 
     val karmicPatterns = report.judgments.karmicPatterns.map { pattern ->
         KarmicPatternView(
             name = pattern.name,
-            description = pattern.summary,
-            intensity = pattern.intensity.roundToInt().coerceIn(1, 5)
+            description = pattern.summary
         )
     }
 
-    val challenges = report.judgments.areas
+    // These two lists used to be drawn from the same pool with no exclusion,
+    // so an area strong enough to be an opportunity and strained enough to be a
+    // challenge appeared in both, and both cards carried the Life Areas
+    // paragraphs: the Challenge printed `mediumTerm` and `advice`, the
+    // Opportunity printed `headline` and `advice` again. Same screen, same
+    // words, three times. Challenges are now claimed first, opportunities take
+    // what is left, and each card has prose written for it.
+    //
+    // GENERAL is dropped from both: "the shape of your life" is not something a
+    // reader can act on, and it crowds out an area that is.
+    val rankableAreas = report.judgments.areas.filter { it.area != LifeArea.GENERAL }
+
+    val challenges = rankableAreas
         .sortedByDescending { it.resistanceScore }
         .take(3)
         .map { area ->
             val narrative = report.narratives.areas.first { it.area == area.area }
             Challenge(
                 area = area.area.getLocalizedName(language),
-                description = narrative.mediumTerm,
+                description = narrative.riskNote,
                 severity = area.resistanceScore.roundToInt().coerceIn(1, 5),
-                mitigation = narrative.advice
+                mitigation = narrative.riskFix
             )
         }
+    val claimed = challenges.map { it.area }.toSet()
 
-    val opportunities = report.judgments.areas
+    val opportunities = rankableAreas
+        .filter { it.area.getLocalizedName(language) !in claimed }
         .sortedByDescending { it.netScore }
         .take(3)
         .map { area ->
@@ -1403,9 +1279,9 @@ private fun calculatePredictions(context: Context, chart: VedicChart, language: 
             val nextSupportive = report.judgments.timing.favorableWindows.firstOrNull { area.area in it.focusAreas }
             Opportunity(
                 area = area.area.getLocalizedName(language),
-                description = narrative.headline,
+                description = narrative.openingNote,
                 timing = nextSupportive?.let { "${it.startDate} - ${it.endDate}" } ?: report.narratives.currentPeriod.periodLabel,
-                howToLeverage = narrative.advice
+                howToLeverage = narrative.openingMove
             )
         }
 

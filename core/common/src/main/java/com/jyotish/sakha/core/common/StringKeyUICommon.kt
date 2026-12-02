@@ -15,7 +15,7 @@ enum class StringKeyUICommon(override val en: String, override val ne: String) :
     TO("to", "देखि"),
     COLON(":", ":"),
     DOT(".", "।"),
-    BULLET("•", "•"),
+    BULLET("", ""),
     COMMA(",", ","),
 
     // Common UI Labels

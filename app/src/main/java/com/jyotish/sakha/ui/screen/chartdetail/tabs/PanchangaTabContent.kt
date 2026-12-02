@@ -56,10 +56,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.core.common.StringKey
@@ -78,6 +76,8 @@ import com.jyotish.sakha.ephemeris.PanchangaCalculator
 import com.jyotish.sakha.ephemeris.panchanga.*
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailColors
 import java.util.Locale
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.components.common.KitCard
 
 @Composable
 fun PanchangaTabContent(chart: VedicChart) {
@@ -157,7 +157,7 @@ fun PanchangaTabContent(chart: VedicChart) {
         }
 
         item(key = "spacer") {
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(com.jyotish.sakha.ui.theme.JyotishTokens.SpaceLG))
         }
     }
 }
@@ -166,13 +166,11 @@ fun PanchangaTabContent(chart: VedicChart) {
 private fun PanchangaSummaryCard(panchanga: PanchangaData) {
     val language = LocalLanguage.current
 
-    Surface(
+    KitCard(
         modifier = Modifier
             .fillMaxWidth()
             .semantics { contentDescription = "Panchanga summary for birth time" },
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, ChartDetailColors.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(
@@ -183,19 +181,18 @@ private fun PanchangaSummaryCard(panchanga: PanchangaData) {
                     Icons.Outlined.WbSunny,
                     contentDescription = null,
                     tint = ChartDetailColors.AccentGold,
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
                     Text(
                         text = stringResource(StringKeyAnalysis.PANCHANGA_AT_BIRTH),
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
-                        fontWeight = FontWeight.Bold,
+                        style = JyotishTypeScale.SectionTitle,
                         color = ChartDetailColors.TextPrimary
                     )
                     Text(
                         text = stringResource(StringKeyAnalysis.PANCHANGA_SANSKRIT),
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.Meta,
                         color = ChartDetailColors.TextMuted
                     )
                 }
@@ -288,18 +285,17 @@ private fun SunTimeIndicator(
             icon,
             contentDescription = "$label at $time",
             tint = color,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(16.dp)
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+            style = JyotishTypeScale.Meta,
             color = ChartDetailColors.TextMuted
         )
         Text(
             text = time,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-            fontWeight = FontWeight.SemiBold,
+            style = JyotishTypeScale.RowTitle,
             color = color
         )
     }
@@ -317,13 +313,12 @@ private fun MoonPhaseIndicator(phase: Double, paksha: String) {
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = paksha,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+            style = JyotishTypeScale.Meta,
             color = ChartDetailColors.TextMuted
         )
         Text(
             text = "${String.format(Locale.US, "%.1f", phase)}%",
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-            fontWeight = FontWeight.SemiBold,
+            style = JyotishTypeScale.RowTitle,
             color = ChartDetailColors.AccentPurple
         )
     }
@@ -382,12 +377,12 @@ private fun PanchangaElement(
     ) {
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+            style = JyotishTypeScale.Meta,
             color = ChartDetailColors.TextMuted
         )
         Text(
             text = sanskrit,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+            style = JyotishTypeScale.Meta,
             color = ChartDetailColors.TextMuted.copy(alpha = 0.7f)
         )
         Spacer(modifier = Modifier.height(6.dp))
@@ -397,8 +392,7 @@ private fun PanchangaElement(
         ) {
             Text(
                 text = value,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.StatusLabel,
                 color = color,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -622,14 +616,12 @@ private fun ExpandableDetailCard(
         label = "expand_rotation"
     )
 
-    Surface(
+    KitCard(
+        onClick = { onToggleExpand(!isExpanded) },
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onToggleExpand(!isExpanded) }
             .semantics { contentDescription = "$title: $value. Tap to ${if (isExpanded) "collapse" else "expand"}" },
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, ChartDetailColors.BorderColor)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -649,15 +641,14 @@ private fun ExpandableDetailCard(
                         icon,
                         contentDescription = null,
                         tint = iconColor,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = title,
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                                fontWeight = FontWeight.SemiBold,
+                                style = JyotishTypeScale.RowTitle,
                                 color = ChartDetailColors.TextPrimary
                             )
                             qualityIndicator?.let { quality ->
@@ -667,7 +658,7 @@ private fun ExpandableDetailCard(
                         }
                         Text(
                             text = subtitle,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                            style = JyotishTypeScale.Meta,
                             color = ChartDetailColors.TextMuted
                         )
                     }
@@ -680,8 +671,7 @@ private fun ExpandableDetailCard(
                     ) {
                         Text(
                             text = value,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                            fontWeight = FontWeight.Medium,
+                            style = JyotishTypeScale.Meta,
                             color = iconColor,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                             maxLines = 1,
@@ -694,7 +684,7 @@ private fun ExpandableDetailCard(
                         contentDescription = null,
                         tint = ChartDetailColors.TextMuted,
                         modifier = Modifier
-                            .size(24.dp)
+                            .size(18.dp)
                             .rotate(rotation)
                     )
                 }
@@ -733,8 +723,7 @@ private fun QualityBadge(quality: Quality) {
     ) {
         Text(
             text = text,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-            fontWeight = FontWeight.Medium,
+            style = JyotishTypeScale.Meta,
             color = color,
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
             maxLines = 1,
@@ -759,13 +748,12 @@ private fun DetailRow(
         Text(
             modifier = Modifier.weight(1f, fill = false),
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+            style = JyotishTypeScale.Meta,
             color = ChartDetailColors.TextMuted
         )
         Text(
             text = value,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-            fontWeight = FontWeight.Medium,
+            style = JyotishTypeScale.Meta,
             color = valueColor
         )
     }
@@ -787,7 +775,7 @@ private fun ProgressRow(
         Text(
             modifier = Modifier.weight(1f, fill = false),
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+            style = JyotishTypeScale.Meta,
             color = ChartDetailColors.TextMuted
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -812,8 +800,7 @@ private fun ProgressRow(
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "${String.format(Locale.US, "%.1f", progress)}%",
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                fontWeight = FontWeight.Medium,
+                style = JyotishTypeScale.Meta,
                 color = color
             )
         }
@@ -832,16 +819,14 @@ private fun DescriptionSection(
         )
         Text(
             text = title,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-            fontWeight = FontWeight.SemiBold,
+            style = JyotishTypeScale.StatusLabel,
             color = ChartDetailColors.TextSecondary
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = description,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-            color = ChartDetailColors.TextPrimary,
-            lineHeight = 20.sp
+            style = JyotishTypeScale.Meta,
+            color = ChartDetailColors.TextPrimary
         )
     }
 }
@@ -855,16 +840,14 @@ private fun ActivitiesSection(
         if (favorable.isNotEmpty()) {
             Text(
                 text = stringResource(StringKeyAnalysis.PANCHANGA_FAVORABLE_ACTIVITIES),
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.StatusLabel,
                 color = ChartDetailColors.SuccessColor
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = favorable.joinToString(", "),
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                color = ChartDetailColors.TextSecondary,
-                lineHeight = 18.sp
+                style = JyotishTypeScale.Meta,
+                color = ChartDetailColors.TextSecondary
             )
         }
 
@@ -872,16 +855,14 @@ private fun ActivitiesSection(
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(StringKeyAnalysis.PANCHANGA_AVOID),
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.StatusLabel,
                 color = ChartDetailColors.WarningColor
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = unfavorable.joinToString(", "),
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                color = ChartDetailColors.TextSecondary,
-                lineHeight = 18.sp
+                style = JyotishTypeScale.Meta,
+                color = ChartDetailColors.TextSecondary
             )
         }
     }
@@ -898,13 +879,10 @@ private fun PanchangaInfoCard(
         label = "info_rotation"
     )
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onToggleExpand(!isExpanded) },
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        color = ChartDetailColors.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, ChartDetailColors.BorderColor)
+    KitCard(
+        onClick = { onToggleExpand(!isExpanded) },
+        modifier = Modifier.fillMaxWidth(),
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -921,21 +899,20 @@ private fun PanchangaInfoCard(
                         Icons.Outlined.Info,
                         contentDescription = null,
                         tint = ChartDetailColors.AccentPurple,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
                             text = stringResource(StringKeyAnalysis.PANCHANGA_ABOUT),
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.RowTitle,
                             color = ChartDetailColors.TextPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = stringResource(StringKeyAnalysis.PANCHANGA_ABOUT_SUBTITLE),
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                            style = JyotishTypeScale.Meta,
                             color = ChartDetailColors.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -947,7 +924,7 @@ private fun PanchangaInfoCard(
                     contentDescription = null,
                     tint = ChartDetailColors.TextMuted,
                     modifier = Modifier
-                        .size(24.dp)
+                        .size(18.dp)
                         .rotate(rotation)
                 )
             }
@@ -965,9 +942,8 @@ private fun PanchangaInfoCard(
 
                     Text(
                         text = stringResource(StringKeyAnalysis.PANCHANGA_ABOUT_DESCRIPTION),
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                        color = ChartDetailColors.TextSecondary,
-                        lineHeight = 20.sp
+                        style = JyotishTypeScale.Meta,
+                        color = ChartDetailColors.TextSecondary
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -987,28 +963,26 @@ private fun PanchangaInfoCard(
                         ) {
                             Text(
                                 text = "\u2022",
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                                style = JyotishTypeScale.Body,
                                 color = ChartDetailColors.AccentGold,
                                 modifier = Modifier.padding(end = 8.dp, top = 2.dp)
                             )
                             Column {
                                 Text(
                                     text = name,
-                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                                    fontWeight = FontWeight.SemiBold,
+                                    style = JyotishTypeScale.StatusLabel,
                                     color = ChartDetailColors.AccentTeal
                                 )
                                 Text(
                                     text = subtitle,
-                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                                    style = JyotishTypeScale.Meta,
                                     color = ChartDetailColors.TextMuted
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = description,
-                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                                    color = ChartDetailColors.TextSecondary,
-                                    lineHeight = 18.sp
+                                    style = JyotishTypeScale.Meta,
+                                    color = ChartDetailColors.TextSecondary
                                 )
                             }
                         }
@@ -1022,9 +996,8 @@ private fun PanchangaInfoCard(
                     ) {
                         Text(
                             text = stringResource(StringKeyAnalysis.PANCHANGA_BIRTH_INSIGHT),
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.Meta,
                             color = ChartDetailColors.TextSecondary,
-                            lineHeight = 18.sp,
                             modifier = Modifier.padding(12.dp)
                         )
                     }
@@ -1053,8 +1026,8 @@ private fun getQualityColor(quality: Quality): Color {
 private fun getGanaColor(gana: String): Color {
     return when (gana.lowercase()) {
         "deva", "à¤¦à¥‡à¤µ" -> ChartDetailColors.AccentGold
-        "manushya", "à¤®à¤¨à¥à¤·à¥à¤¯" -> ChartDetailColors.AccentTeal
-        "rakshasa", "à¤°à¤¾à¤•à¥à¤·à¤¸" -> ChartDetailColors.AccentOrange
+        "manushya", "à¤®à¤¨à¥à¤   à¥à¤¯" -> ChartDetailColors.AccentTeal
+        "rakshasa", "à¤°à¤¾à¤, à¥à¤, à¤¸" -> ChartDetailColors.AccentOrange
         else -> ChartDetailColors.TextSecondary
     }
 }

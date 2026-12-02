@@ -44,7 +44,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -61,7 +60,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -89,11 +87,7 @@ import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.displayCaps
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -103,6 +97,9 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.caps
+import com.jyotish.sakha.ui.components.common.KitCard
 
 private fun drigLocale(language: Language): Locale =
     if (language == Language.NEPALI) Locale.forLanguageTag("ne-NP") else Locale.ENGLISH
@@ -304,11 +301,9 @@ private fun OverviewTab(
 
         // Interpretation
         item {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-                color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+                padding = 0.dp
             ) {
                 Column(
                     modifier = Modifier
@@ -322,15 +317,13 @@ private fun OverviewTab(
                             imageVector = Icons.Outlined.Description,
                             contentDescription = null,
                             tint = AppTheme.AccentPrimary,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
                             text = stringResource(StringKeyDosha.UI_INTERPRETATION),
-                            fontSize = JyotishFontSizes.S16,
-                            fontWeight = FontWeight.Bold,
-                            color = AppTheme.TextPrimary,
-                            fontFamily = CinzelDecorativeFamily
+                            style = JyotishTypeScale.RowTitle,
+                            color = AppTheme.TextPrimary
                         )
                     }
 
@@ -343,10 +336,8 @@ private fun OverviewTab(
                         ) + " (${analysis.longevitySpan.minYears}-${analysis.longevitySpan.maxYears} " + stringResource(com.jyotish.sakha.core.common.StringKeyDosha.DRIG_YEARS) + "). " +
                                 stringResource(com.jyotish.sakha.core.common.StringKeyDosha.DRIG_CURRENT_DASHA) + " is ruled by ${currentDasha?.signLord?.getLocalizedName(language) ?: stringResource(com.jyotish.sakha.core.common.StringKeyMatch.MISC_UNKNOWN)}, " +
                                 stringResource(com.jyotish.sakha.core.common.StringKeyUICommon.FOR) + " ${currentDasha?.interpretation ?: stringResource(com.jyotish.sakha.core.common.StringKeyAnalysis.DASHA_KW_GENERAL)}.",
-                        fontSize = JyotishFontSizes.S13,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 22.sp,
-                        fontFamily = PoppinsFontFamily
+                        style = JyotishTypeScale.BodyCompact,
+                        color = AppTheme.TextSecondary
                     )
                 }
             }
@@ -365,17 +356,17 @@ private fun LongevityCard(
         AyurSpan.PURNAYU -> AppTheme.SuccessColor
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier
             .fillMaxWidth(),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        color = spanColor.copy(alpha = 0.05f),
-        border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, spanColor.copy(alpha = 0.2f))
+        background = spanColor.copy(alpha = 0.05f),
+        border = spanColor.copy(alpha = 0.2f),
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(24.dp),
+                .padding(JyotishTokens.CardPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
@@ -405,11 +396,8 @@ private fun LongevityCard(
 
             Text(
                 text = stringResource(StringKeyDosha.DRIG_LONGEVITY_CLASSIFICATION),
-                fontSize = JyotishFontSizes.S12,
+                style = JyotishTypeScale.Eyebrow,
                 color = AppTheme.TextMuted,
-                fontWeight = FontWeight.Medium,
-                fontFamily = SpaceGroteskFamily,
-                letterSpacing = 1.sp,
                 maxLines = 1,
                 softWrap = false
             )
@@ -418,30 +406,25 @@ private fun LongevityCard(
 
             Text(
                 text = longevitySpan.name.replace("_", " "),
-                fontSize = JyotishFontSizes.S20,
-                fontWeight = FontWeight.Bold,
-                color = spanColor,
-                fontFamily = CinzelDecorativeFamily
+                style = JyotishTypeScale.SectionTitle,
+                color = spanColor
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
                 text = "${longevitySpan.minYears}-${longevitySpan.maxYears} " + stringResource(StringKeyDosha.DRIG_YEARS),
-                fontSize = JyotishFontSizes.S15,
-                color = AppTheme.TextSecondary,
-                fontWeight = FontWeight.SemiBold,
-                fontFamily = PoppinsFontFamily
+                style = JyotishTypeScale.RowTitle,
+                color = AppTheme.TextSecondary
             )
 
             Spacer(modifier = Modifier.height(12.dp))
 
             Text(
                 text = longevitySpan.description,
-                fontSize = JyotishFontSizes.S12,
+                style = JyotishTypeScale.BodyCompact,
                 color = AppTheme.TextMuted,
-                textAlign = TextAlign.Center,
-                fontFamily = PoppinsFontFamily
+                textAlign = TextAlign.Center
             )
         }
     }
@@ -461,11 +444,9 @@ private fun CurrentPeriodCard(
 
     val signColor = getSignColor(period.sign)
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -489,8 +470,7 @@ private fun CurrentPeriodCard(
                     ) {
                         Text(
                             text = period.sign.getLocalizedName(language).take(2),
-                            fontSize = JyotishFontSizes.S16,
-                            fontWeight = FontWeight.Bold,
+                            style = JyotishTypeScale.RowTitle,
                             color = signColor
                         )
                     }
@@ -500,18 +480,15 @@ private fun CurrentPeriodCard(
                     Column {
                         Text(
                             text = stringResource(StringKeyDosha.DRIG_CURRENT_DASHA),
-                            fontSize = JyotishFontSizes.S12,
+                            style = JyotishTypeScale.Meta,
                             color = AppTheme.TextMuted,
-                            fontFamily = SpaceGroteskFamily,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = period.sign.getLocalizedName(language),
-                            fontSize = JyotishFontSizes.S18,
-                            fontWeight = FontWeight.Bold,
+                            style = JyotishTypeScale.SectionTitle,
                             color = AppTheme.TextPrimary,
-                            fontFamily = CinzelDecorativeFamily,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -531,14 +508,12 @@ private fun CurrentPeriodCard(
                             stringResource(StringKeyDosha.DRIG_MARAKA)
                         else
                             stringResource(StringKeyDosha.DRIG_NORMAL),
-                        fontSize = JyotishFontSizes.S12,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.StatusLabel,
                         color = if (period.isMarakaPeriod)
                             AppTheme.WarningColor
                         else
                             AppTheme.SuccessColor,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        fontFamily = SpaceGroteskFamily,
                         maxLines = 1,
                         softWrap = false
                     )
@@ -555,22 +530,18 @@ private fun CurrentPeriodCard(
                 Text(
                     modifier = Modifier.weight(1f, fill = false),
                     text = period.startDate.format(dateFormatter),
-                    fontSize = JyotishFontSizes.S13,
-                    color = AppTheme.TextMuted,
-                    fontFamily = SpaceGroteskFamily
+                    style = JyotishTypeScale.Meta,
+                    color = AppTheme.TextMuted
                 )
                 Text(
                     text = "${period.durationYears} " + stringResource(StringKeyDosha.DRIG_YEARS),
-                    fontSize = JyotishFontSizes.S13,
-                    fontWeight = FontWeight.SemiBold,
-                    color = signColor,
-                    fontFamily = SpaceGroteskFamily
+                    style = JyotishTypeScale.StatusLabel,
+                    color = signColor
                 )
                 Text(
                     text = period.endDate.format(dateFormatter),
-                    fontSize = JyotishFontSizes.S13,
-                    color = AppTheme.TextMuted,
-                    fontFamily = SpaceGroteskFamily
+                    style = JyotishTypeScale.Meta,
+                    color = AppTheme.TextMuted
                 )
             }
 
@@ -599,11 +570,10 @@ private fun CurrentPeriodCard(
                     stringResource(StringKeyDosha.DRIG_YEARS_REMAINING, remainingYears, remainingMonths)
                 else
                     stringResource(StringKeyDosha.DRIG_MONTHS_REMAINING, remainingMonths),
-                fontSize = JyotishFontSizes.S13,
+                style = JyotishTypeScale.BodyCompact,
                 color = AppTheme.TextSecondary,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-                fontFamily = PoppinsFontFamily
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }
@@ -621,11 +591,9 @@ private fun KeySignsCard(
     maheshwaraSign: ZodiacSign,
     language: Language
 ) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -634,10 +602,8 @@ private fun KeySignsCard(
         ) {
             Text(
                 text = stringResource(StringKeyDosha.DRIG_TRIMURTI_SIGNS),
-                fontSize = JyotishFontSizes.S16,
-                fontWeight = FontWeight.Bold,
-                color = AppTheme.TextPrimary,
-                fontFamily = CinzelDecorativeFamily
+                style = JyotishTypeScale.RowTitle,
+                color = AppTheme.TextPrimary
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -699,7 +665,7 @@ private fun TrimurtiSignItem(
                 imageVector = icon,
                 contentDescription = null,
                 tint = color,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(18.dp)
             )
         }
 
@@ -707,26 +673,21 @@ private fun TrimurtiSignItem(
 
         Text(
             text = title,
-            fontSize = JyotishFontSizes.S13,
-            fontWeight = FontWeight.Bold,
-            color = color,
-            fontFamily = SpaceGroteskFamily
+            style = JyotishTypeScale.StatusLabel,
+            color = color
         )
 
         Text(
             text = sign.getLocalizedName(language),
-            fontSize = JyotishFontSizes.S14,
-            fontWeight = FontWeight.SemiBold,
-            color = AppTheme.TextPrimary,
-            fontFamily = PoppinsFontFamily
+            style = JyotishTypeScale.RowTitle,
+            color = AppTheme.TextPrimary
         )
 
         Text(
             text = description,
-            fontSize = JyotishFontSizes.S12,
+            style = JyotishTypeScale.BodyCompact,
             color = AppTheme.TextMuted,
-            textAlign = TextAlign.Center,
-            fontFamily = PoppinsFontFamily
+            textAlign = TextAlign.Center
         )
     }
 }
@@ -748,11 +709,9 @@ private fun DashaPeriodTab(
         item {
             Text(
                 text = stringResource(StringKeyDosha.DRIG_DASHA_SEQUENCE),
-                fontSize = JyotishFontSizes.S16,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary,
-                modifier = Modifier.padding(bottom = 8.dp),
-                fontFamily = CinzelDecorativeFamily
+                modifier = Modifier.padding(bottom = 8.dp)
             )
         }
 
@@ -819,10 +778,8 @@ private fun DashaPeriodCard(
                 ) {
                     Text(
                         text = period.sign.getLocalizedName(language).take(2),
-                        fontSize = JyotishFontSizes.S14,
-                        fontWeight = FontWeight.Bold,
-                        color = signColor,
-                        fontFamily = SpaceGroteskFamily
+                        style = JyotishTypeScale.RowTitle,
+                        color = signColor
                     )
                 }
 
@@ -834,10 +791,8 @@ private fun DashaPeriodCard(
                     ) {
                         Text(
                             text = period.sign.getLocalizedName(language),
-                            fontSize = JyotishFontSizes.S15,
-                            fontWeight = FontWeight.Bold,
-                            color = AppTheme.TextPrimary,
-                            fontFamily = CinzelDecorativeFamily
+                            style = JyotishTypeScale.RowTitle,
+                            color = AppTheme.TextPrimary
                         )
 
                         if (isCurrentPeriod) {
@@ -848,11 +803,9 @@ private fun DashaPeriodCard(
                             ) {
                                 Text(
                                     text = displayCaps(stringResource(StringKeyDosha.UI_CURRENT)),
-                                    fontSize = JyotishFontSizes.S12,
+                                    style = JyotishTypeScale.MonoStandfirst.caps(),
                                     color = AppTheme.AccentPrimary,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                    fontWeight = FontWeight.Bold,
-                                    fontFamily = SpaceGroteskFamily,
                                     maxLines = 1,
                                     softWrap = false
                                 )
@@ -862,9 +815,8 @@ private fun DashaPeriodCard(
 
                     Text(
                         text = "${period.startDate.format(dateFormatter)} - ${period.endDate.format(dateFormatter)}",
-                        fontSize = JyotishFontSizes.S13,
-                        color = AppTheme.TextMuted,
-                        fontFamily = PoppinsFontFamily
+                        style = JyotishTypeScale.BodyCompact,
+                        color = AppTheme.TextMuted
                     )
                 }
 
@@ -879,11 +831,9 @@ private fun DashaPeriodCard(
                         ) {
                             Text(
                                 text = displayCaps(stringResource(StringKeyDosha.DRIG_MARAKA)),
-                                fontSize = JyotishFontSizes.S12,
+                                style = JyotishTypeScale.MonoStandfirst.caps(),
                                 color = AppTheme.WarningColor,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                fontWeight = FontWeight.Bold,
-                                fontFamily = SpaceGroteskFamily,
                                 maxLines = 1,
                                 softWrap = false
                             )
@@ -892,10 +842,8 @@ private fun DashaPeriodCard(
 
                     Text(
                         text = "${period.durationYears}y",
-                        fontSize = JyotishFontSizes.S12,
-                        fontWeight = FontWeight.SemiBold,
-                        color = signColor,
-                        fontFamily = SpaceGroteskFamily
+                        style = JyotishTypeScale.StatusLabel,
+                        color = signColor
                     )
 
                     Icon(
@@ -908,7 +856,7 @@ private fun DashaPeriodCard(
                         else 
                             stringResource(com.jyotish.sakha.core.common.StringKeyMatch.MISC_EXPAND),
                         tint = AppTheme.TextMuted,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                 }
             }
@@ -927,10 +875,8 @@ private fun DashaPeriodCard(
 
                     Text(
                         text = stringResource(StringKeyDosha.DRIG_ANTARDASHAS),
-                        fontSize = JyotishFontSizes.S12,
-                        fontWeight = FontWeight.SemiBold,
-                        color = AppTheme.TextMuted,
-                        fontFamily = SpaceGroteskFamily
+                        style = JyotishTypeScale.StatusLabel,
+                        color = AppTheme.TextMuted
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))
@@ -967,10 +913,8 @@ private fun AntardashaRow(
         ) {
             Text(
                 text = antardasha.sign.getLocalizedName(language).take(1),
-                fontSize = JyotishFontSizes.S11,
-                fontWeight = FontWeight.Bold,
-                color = signColor,
-                fontFamily = SpaceGroteskFamily
+                style = JyotishTypeScale.StatusLabel,
+                color = signColor
             )
         }
 
@@ -978,18 +922,15 @@ private fun AntardashaRow(
 
         Text(
             text = antardasha.sign.getLocalizedName(language),
-            fontSize = JyotishFontSizes.S13,
-            fontWeight = FontWeight.Medium,
+            style = JyotishTypeScale.Meta,
             color = AppTheme.TextSecondary,
-            modifier = Modifier.weight(1f),
-            fontFamily = PoppinsFontFamily
+            modifier = Modifier.weight(1f)
         )
 
         Text(
             text = "${antardasha.startDate.format(dateFormatter)} - ${antardasha.endDate.format(dateFormatter)}",
-            fontSize = JyotishFontSizes.S13,
-            color = AppTheme.TextMuted,
-            fontFamily = SpaceGroteskFamily
+            style = JyotishTypeScale.Meta,
+            color = AppTheme.TextMuted
         )
     }
 }
@@ -1005,11 +946,11 @@ private fun MarakaAnalysisTab(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-                color = AppTheme.WarningColor.copy(alpha = 0.1f),
-                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.WarningColor.copy(alpha = 0.2f))
+                background = AppTheme.WarningColor.copy(alpha = 0.1f),
+                border = AppTheme.WarningColor.copy(alpha = 0.2f),
+                padding = 0.dp
             ) {
                 Row(
                     modifier = Modifier
@@ -1021,19 +962,18 @@ private fun MarakaAnalysisTab(
                         imageVector = Icons.Outlined.Warning,
                         contentDescription = null,
                         tint = AppTheme.WarningColor,
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
                             text = stringResource(StringKeyDosha.DRIG_MARAKA_ANALYSIS_TITLE),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = JyotishTypeScale.RowTitle,
                             color = AppTheme.TextPrimary
                         )
                         Text(
                             text = stringResource(StringKeyDosha.DRIG_MARAKA_ANALYSIS_DESC),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.TextSecondary
                         )
                     }
@@ -1054,7 +994,7 @@ private fun MarakaAnalysisTab(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(24.dp),
+                            .padding(JyotishTokens.CardPadding),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Icon(
@@ -1066,7 +1006,7 @@ private fun MarakaAnalysisTab(
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             text = stringResource(StringKeyDosha.DRIG_NO_MARAKA_DETECTED),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = JyotishTypeScale.Body,
                             color = AppTheme.TextSecondary,
                             textAlign = TextAlign.Center
                         )
@@ -1081,11 +1021,9 @@ private fun MarakaAnalysisTab(
 
         // Rudra Sign Analysis
         item {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-                color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+                padding = 0.dp
             ) {
                 Column(
                     modifier = Modifier
@@ -1099,13 +1037,12 @@ private fun MarakaAnalysisTab(
                             imageVector = Icons.Outlined.HealthAndSafety,
                             contentDescription = null,
                             tint = AppTheme.WarningColor,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
                             text = stringResource(StringKeyDosha.DRIG_RUDRA_SIGN_ANALYSIS),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = JyotishTypeScale.RowTitle,
                             color = AppTheme.TextPrimary
                         )
                     }
@@ -1117,7 +1054,7 @@ private fun MarakaAnalysisTab(
                             StringKeyDosha.DRIG_RUDRA_SIGN_DESC,
                             analysis.rudraSign.getLocalizedName(language)
                         ),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = JyotishTypeScale.Body,
                         color = AppTheme.TextSecondary,
                         lineHeight = 22.sp
                     )
@@ -1134,11 +1071,9 @@ private fun MarakaPeriodCard(
 ) {
     val dateFormatter = remember(language) { drigMonthYearFormatter(language) }
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Row(
             modifier = Modifier
@@ -1157,7 +1092,7 @@ private fun MarakaPeriodCard(
                     imageVector = Icons.Outlined.Warning,
                     contentDescription = null,
                     tint = AppTheme.WarningColor,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
 
@@ -1166,21 +1101,19 @@ private fun MarakaPeriodCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = period.sign.getLocalizedName(language),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
+                    style = JyotishTypeScale.StatusLabel,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = "${period.startDate.format(dateFormatter)} - ${period.endDate.format(dateFormatter)}",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextMuted
                 )
             }
 
             Text(
                 text = "${period.durationYears} years",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.StatusLabel,
                 color = AppTheme.WarningColor
             )
         }
@@ -1198,11 +1131,11 @@ private fun SthiraKarakasTab(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-                color = AppTheme.AccentPrimary.copy(alpha = 0.1f),
-                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.AccentPrimary.copy(alpha = 0.2f))
+                background = AppTheme.AccentPrimary.copy(alpha = 0.1f),
+                border = AppTheme.AccentPrimary.copy(alpha = 0.2f),
+                padding = 0.dp
             ) {
                 Row(
                     modifier = Modifier
@@ -1214,19 +1147,18 @@ private fun SthiraKarakasTab(
                         imageVector = Icons.Outlined.Stars,
                         contentDescription = null,
                         tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
                             text = stringResource(StringKeyDosha.DRIG_STHIRA_KARAKAS_TITLE),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = JyotishTypeScale.RowTitle,
                             color = AppTheme.TextPrimary
                         )
                         Text(
                             text = stringResource(StringKeyDosha.DRIG_STHIRA_KARAKAS_DESC),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.TextSecondary
                         )
                     }
@@ -1247,11 +1179,9 @@ private fun SthiraKarakaCard(
 ) {
     val signColor = getSignColor(karakaInfo.position.sign)
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Row(
             modifier = Modifier
@@ -1268,8 +1198,7 @@ private fun SthiraKarakaCard(
             ) {
                 Text(
                     text = karakaInfo.position.sign.getLocalizedName(language).take(2),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
+                    style = JyotishTypeScale.StatusLabel,
                     color = signColor
                 )
             }
@@ -1279,18 +1208,17 @@ private fun SthiraKarakaCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = karakaInfo.sthiraKaraka.name.replace("_", " "),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
+                    style = JyotishTypeScale.StatusLabel,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = "${karakaInfo.position.sign.getLocalizedName(language)} (${karakaInfo.position.planet.displayName})",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = JyotishTypeScale.Body,
                     color = AppTheme.TextSecondary
                 )
                 Text(
                     text = karakaInfo.sthiraKaraka.signification,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = JyotishTypeScale.BodyCompact,
                     color = signColor,
                     modifier = Modifier.padding(top = 4.dp)
                 )

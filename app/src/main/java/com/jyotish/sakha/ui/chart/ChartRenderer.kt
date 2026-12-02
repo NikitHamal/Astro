@@ -29,6 +29,7 @@ import com.jyotish.sakha.ui.theme.CautionDark
 import com.jyotish.sakha.ui.theme.CautionLight
 import com.jyotish.sakha.ui.theme.InfoDark
 import com.jyotish.sakha.ui.theme.InfoLight
+import com.jyotish.sakha.ui.theme.InkBody
 import com.jyotish.sakha.ui.theme.InkBase
 import com.jyotish.sakha.ui.theme.InkFaint
 import com.jyotish.sakha.ui.theme.InkMuted
@@ -138,29 +139,38 @@ data class ChartColorConfig(
         )
 
 
+        /**
+         * The chart on paper, for export.
+         *
+         * Mono, because an exported chart is read on a printer as often as on
+         * a screen — but mono down the app's own ink ramp rather than in flat
+         * black. The grid is set a step back from the grahas so the figures
+         * sit on top of it instead of fighting it, which is the same
+         * relationship the coloured configs get from hue.
+         */
         val Print = ChartColorConfig(
             backgroundColor = Color.White,
             chartFillColor = Color.White,
-            borderColor = Color.Black,
-            lineColor = Color.Black,
-            houseNumberColor = Color.DarkGray,
-            lagnaColor = Color.Black,
-            sunColor = Color.Black,
-            moonColor = Color.Black,
-            marsColor = Color.Black,
-            mercuryColor = Color.Black,
-            jupiterColor = Color.Black,
-            venusColor = Color.Black,
-            saturnColor = Color.Black,
-            rahuColor = Color.Black,
-            ketuColor = Color.Black,
-            uranusColor = Color.Black,
-            neptuneColor = Color.Black,
-            plutoColor = Color.Black,
-            exaltedColor = Color.Black,
-            ownSignColor = Color.Black,
-            moolTrikonaColor = Color.Black,
-            debilitatedColor = Color.Black
+            borderColor = InkBase,
+            lineColor = InkBody,
+            houseNumberColor = InkMuted,
+            lagnaColor = InkBase,
+            sunColor = InkBase,
+            moonColor = InkBase,
+            marsColor = InkBase,
+            mercuryColor = InkBase,
+            jupiterColor = InkBase,
+            venusColor = InkBase,
+            saturnColor = InkBase,
+            rahuColor = InkBase,
+            ketuColor = InkBase,
+            uranusColor = InkBody,
+            neptuneColor = InkBody,
+            plutoColor = InkBody,
+            exaltedColor = InkBase,
+            ownSignColor = InkBody,
+            moolTrikonaColor = InkBody,
+            debilitatedColor = InkMuted
         )
     }
 }

@@ -19,12 +19,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Sort
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Public
@@ -52,7 +51,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -83,9 +81,13 @@ import com.jyotish.sakha.ephemeris.AshtavargaTransitCalculator.TransitStrength
 import com.jyotish.sakha.ephemeris.AshtavargaTransitCalculator.UnfavorableSign
 import com.jyotish.sakha.ephemeris.AshtavargaTransitCalculator.UpcomingTransit
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.FilterOption
+import com.jyotish.sakha.ui.components.common.JyotishFilterBar
+import com.jyotish.sakha.ui.components.common.JyotishFilterSheet
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
@@ -93,10 +95,10 @@ import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.KitTag
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -104,9 +106,8 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.viewmodel.AshtavargaTransitViewModel
 import com.jyotish.sakha.ui.viewmodel.AshtavargaTransitViewModel.AshtavargaTransitUiState
 import com.jyotish.sakha.ui.viewmodel.AshtavargaTransitViewModel.PlanetTransitDetails
@@ -249,19 +250,14 @@ private fun AvtNotice(
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = title,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S24,
-            lineHeight = JyotishFontSizes.S30,
+            style = JyotishTypeScale.DisplayTitle,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
         Text(
             text = message,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S15,
-            lineHeight = JyotishFontSizes.S22,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )
@@ -274,9 +270,7 @@ private fun AvtNotice(
             ) {
                 Text(
                     text = stringResource(StringKey.BTN_RETRY),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S14,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.ButtonText
                 )
             }
@@ -436,19 +430,14 @@ private fun AvtMeterRow(
         ) {
             Text(
                 text = label,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextMuted,
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(ScreenSpacing.RowGap))
             Text(
                 text = value,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S16,
-                lineHeight = JyotishFontSizes.S22,
+                style = JyotishTypeScale.RowTitle,
                 color = color,
                 textAlign = TextAlign.End
             )
@@ -639,7 +628,7 @@ private fun LazyListScope.avtOverviewTab(
                     // suggest they were there.
                     ChipFlowRow {
                         summary.dominantLifeAreas.forEach { area ->
-                            AvtChip(text = area.label(language))
+                            KitTag(text = area.label(language))
                         }
                     }
                 }
@@ -665,7 +654,7 @@ private fun LazyListScope.avtOverviewTab(
         item(key = "ov-rec") {
             KitCard {
                 recommendations.forEach { line ->
-                    KitBullet(text = line, icon = Icons.Outlined.AutoAwesome)
+                    KitLine(text = line)
                 }
             }
         }
@@ -703,41 +692,6 @@ private fun AvtHighlightCard(
     }
 }
 
-/**
- * A chip that wraps. Every verdict chip on the old screen carried
- * `maxLines = 1, softWrap = false`, which is precisely how "Below Average"
- * ends up clipped mid-word on a narrow phone. Here the label is allowed to
- * take a second line and the chip grows to hold it.
- */
-@Composable
-private fun AvtChip(
-    text: String,
-    color: Color = AppTheme.TextSecondary
-) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(JyotishTokens.ChipCornerRadius))
-            .background(AppTheme.ChipBackground)
-            .border(
-                width = JyotishTokens.HairlineWidth,
-                color = AppTheme.BorderColor,
-                shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
-            )
-            .heightIn(min = 34.dp)
-            .padding(horizontal = JyotishTokens.PillHorizontalPadding, vertical = 7.dp)
-    ) {
-        Text(
-            text = text,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
-            color = color,
-            modifier = Modifier.align(Alignment.Center)
-        )
-    }
-}
-
 // ---------------------------------------------------------------------------
 // Current transits
 // ---------------------------------------------------------------------------
@@ -748,21 +702,34 @@ private fun LazyListScope.avtCurrentTab(
     onSort: (TransitSortCriteria) -> Unit,
     language: Language
 ) {
-    item(key = "cur-sort-label") {
-        SectionLabel(title = stringResource(StringKeyAnalysis.UI_SORT_BY))
-    }
-
     item(key = "cur-sort") {
-        // The old sort row offered four of the six criteria the view model
-        // implements; sorting by planet and weakest-first were unreachable.
-        ChipFlowRow {
-            AvtSortOptions().forEach { (criteria, label) ->
-                AvtSortPill(
-                    label = label,
-                    selected = criteria == sortCriteria,
-                    onClick = { onSort(criteria) }
-                )
-            }
+        // Six criteria as pills filled two lines above the first transit. The
+        // funnel would be wrong here — this orders the list, it does not narrow
+        // it — so the button carries a sort glyph instead.
+        val options = AvtSortOptions()
+        var sheetOpen by remember { mutableStateOf(false) }
+
+        JyotishFilterBar(
+            summary = options.firstOrNull { it.first == sortCriteria }?.second.orEmpty(),
+            active = true,
+            icon = Icons.AutoMirrored.Outlined.Sort,
+            onOpenFilters = { sheetOpen = true }
+        )
+
+        if (sheetOpen) {
+            JyotishFilterSheet(
+                title = stringResource(StringKeyAnalysis.UI_SORT_BY),
+                options = options.map { (criteria, label) ->
+                    FilterOption(value = criteria, label = label)
+                },
+                selected = sortCriteria,
+                onSelect = { criteria ->
+                    criteria?.let(onSort)
+                    sheetOpen = false
+                },
+                onDismiss = { sheetOpen = false },
+                allowAll = false
+            )
         }
     }
 
@@ -815,10 +782,7 @@ private fun AvtSortPill(
     ) {
         Text(
             text = label,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
+            style = JyotishTypeScale.Meta,
             color = content,
             modifier = Modifier.align(Alignment.Center)
         )
@@ -938,11 +902,7 @@ private fun AvtExpandHint(expanded: Boolean) {
             text = stringResource(
                 if (expanded) StringKeyAshtavarga.COLLAPSE else StringKeyAshtavarga.EXPAND
             ),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S12,
-            lineHeight = JyotishFontSizes.S18,
-            letterSpacing = 1.2.sp,
+            style = JyotishTypeScale.Eyebrow,
             color = AppTheme.TextMuted
         )
         Spacer(modifier = Modifier.width(ScreenSpacing.HairGap))
@@ -950,7 +910,7 @@ private fun AvtExpandHint(expanded: Boolean) {
             imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
             contentDescription = null,
             tint = AppTheme.TextMuted,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(16.dp)
         )
     }
 }
@@ -1081,7 +1041,7 @@ private fun AvtUpcomingCard(
                 KitFieldLabel(text = stringResource(StringKeyUIExtra.AVT_LIFE_AREAS))
                 ChipFlowRow {
                     transit.lifeAreas.forEach { area ->
-                        AvtChip(text = area.label(language))
+                        KitTag(text = area.label(language))
                     }
                 }
             }
@@ -1235,10 +1195,8 @@ private fun AvtPlanetCard(
                     )
                 )
                 details.upcomingTransits.forEach { upcoming ->
-                    KitBullet(
-                        text = upcoming.toSign.getLocalizedName(language) +
-                            "  ·  " + upcoming.transitDate.formatLocalized(DateFormat.DAY_MONTH),
-                        icon = Icons.Outlined.CalendarMonth
+                    KitLine(
+                        text = upcoming.toSign.getLocalizedName(language) + "   " + upcoming.transitDate.formatLocalized(DateFormat.DAY_MONTH)
                     )
                 }
             }
@@ -1363,15 +1321,11 @@ private fun AvtSignsCard(
         KitExpandable(expanded = expanded) {
             KitInnerDivider()
             favorable.forEach { sign ->
-                KitBullet(
-                    text = if (language == Language.NEPALI) sign.reasonNe else sign.reason,
-                    icon = Icons.Outlined.CheckCircle
-                )
+                KitLine(text = if (language == Language.NEPALI) sign.reasonNe else sign.reason)
             }
             unfavorable.forEach { sign ->
-                KitBullet(
-                    text = if (language == Language.NEPALI) sign.cautionNe else sign.caution,
-                    icon = Icons.Outlined.Warning
+                KitLine(
+                    text = if (language == Language.NEPALI) sign.cautionNe else sign.caution
                 )
             }
         }
@@ -1403,28 +1357,20 @@ private fun AvtSignRow(
         ) {
             Text(
                 text = name,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = JyotishFontSizes.S15,
-                lineHeight = JyotishFontSizes.S22,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextPrimary,
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(ScreenSpacing.RowGap))
             Text(
                 text = stringResource(StringKeyUIExtra.AVT_RANK, rank.localized()),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S12,
-                lineHeight = JyotishFontSizes.S18,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted
             )
             Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
             Text(
                 text = bav.localized(),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S15,
-                lineHeight = JyotishFontSizes.S22,
+                style = JyotishTypeScale.RowTitle,
                 color = color,
                 textAlign = TextAlign.End
             )

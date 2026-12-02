@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.StringKey
@@ -22,9 +21,10 @@ import com.jyotish.sakha.core.common.StringKeyUICommon
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.components.common.JyotishCard
 import com.jyotish.sakha.ui.theme.displayCaps
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.caps
 
 /**
  * Common reusable UI components used across multiple screens.
@@ -58,7 +58,7 @@ fun SectionHeader(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineSmall,
+            style = JyotishTypeScale.CardTitle,
             color = AppTheme.TextPrimary,
             modifier = Modifier.weight(1f)
         )
@@ -93,14 +93,13 @@ fun InfoCard(
                 ) {
                     Text(
                         text = displayCaps(label),
-                        style = MaterialTheme.typography.labelMedium,
+                        style = JyotishTypeScale.Eyebrow,
                         color = AppTheme.TextMuted,
                         modifier = Modifier.weight(1f)
                     )
                     Text(
                         text = value,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
+                        style = JyotishTypeScale.DataValue,
                         color = AppTheme.TextPrimary,
                         modifier = Modifier.weight(1f),
                         textAlign = androidx.compose.ui.text.style.TextAlign.End
@@ -140,7 +139,7 @@ fun LoadingState(
             )
             Text(
                 text = message,
-                style = MaterialTheme.typography.bodyMedium,
+                style = JyotishTypeScale.Body,
                 color = AppTheme.TextMuted
             )
         }
@@ -182,14 +181,13 @@ fun EmptyState(
             )
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary
             )
             if (message != null) {
                 Text(
                     text = message,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = JyotishTypeScale.Body,
                     color = AppTheme.TextMuted
                 )
             }
@@ -228,8 +226,7 @@ fun Chip(
                 horizontal = JyotishTokens.SpaceXS,
                 vertical = JyotishTokens.SpaceXXS
             ),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Medium,
+            style = JyotishTypeScale.Eyebrow.caps(),
             color = textColor,
             maxLines = 1,
             softWrap = false

@@ -1,7 +1,5 @@
 package com.jyotish.sakha.ui.components.dialogs
 
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.components.common.JyotishCard
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import androidx.compose.foundation.layout.Arrangement
@@ -28,9 +26,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * Reusable dialog card with icon and title.
@@ -54,15 +52,13 @@ fun DialogCard(
                     icon,
                     contentDescription = null,
                     tint = DialogColors.AccentGold,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = title,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                    fontWeight = FontWeight.SemiBold,
-                    color = DialogColors.TextPrimary,
-                    fontFamily = CinzelDecorativeFamily
+                    style = JyotishTypeScale.RowTitle,
+                    color = DialogColors.TextPrimary
                 )
             }
             content()
@@ -86,16 +82,13 @@ fun DetailRow(
         Text(
             modifier = Modifier.weight(1f, fill = false),
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-            color = DialogColors.TextMuted,
-            fontFamily = SpaceGroteskFamily
+            style = JyotishTypeScale.Meta,
+            color = DialogColors.TextMuted
         )
         Text(
             text = value,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-            fontWeight = FontWeight.Medium,
-            color = valueColor,
-            fontFamily = SpaceGroteskFamily
+            style = JyotishTypeScale.Meta,
+            color = valueColor
         )
     }
 }
@@ -117,9 +110,8 @@ fun StatusChip(
         Text(
             modifier = Modifier.weight(1f, fill = false),
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-            color = DialogColors.TextSecondary,
-            fontFamily = SpaceGroteskFamily
+            style = JyotishTypeScale.Meta,
+            color = DialogColors.TextSecondary
         )
         Surface(
             shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius),
@@ -127,14 +119,12 @@ fun StatusChip(
         ) {
             Text(
                 text = value,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.StatusLabel,
                 color = color,
                 modifier = Modifier.padding(
                     horizontal = JyotishTokens.SpaceSM,
                     vertical = JyotishTokens.SpaceXXS
                 ),
-                fontFamily = SpaceGroteskFamily,
                 maxLines = 1,
                 softWrap = false
             )
@@ -158,7 +148,7 @@ fun StrengthRow(
     ) {
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+            style = JyotishTypeScale.Meta,
             color = DialogColors.TextSecondary,
             modifier = Modifier.weight(1f)
         )
@@ -175,8 +165,7 @@ fun StrengthRow(
             Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
             Text(
                 text = String.format("%.1f", value),
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                fontWeight = FontWeight.Medium,
+                style = JyotishTypeScale.Meta,
                 color = DialogColors.TextPrimary,
                 modifier = Modifier.width(40.dp),
                 textAlign = TextAlign.End
@@ -197,13 +186,12 @@ fun SummaryBadge(
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = value,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
-            fontWeight = FontWeight.Bold,
+            style = JyotishTypeScale.SectionTitle,
             color = color
         )
         Text(
             text = label,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+            style = JyotishTypeScale.Meta,
             color = DialogColors.TextMuted
         )
     }

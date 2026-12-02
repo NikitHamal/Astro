@@ -560,25 +560,25 @@ object RetrogradeCombustionCalculator {
 
     fun getRetrogradeInterpretation(planet: Planet, status: RetrogradeStatus): String {
         if (status == RetrogradeStatus.DIRECT) {
-            return "${planet.displayName} moves direct, expressing its significations naturally and externally."
+            return "${planet.displayName} is moving forward, so what it governs shows up plainly and on the outside."
         }
 
         if (status == RetrogradeStatus.ALWAYS_RETROGRADE) {
-            return "${planet.displayName} maintains perpetual retrograde motion as a shadow planet (Chhaya Graha)."
+            return "${planet.displayName} is always retrograde. It never works outwardly in the way the visible planets do."
         }
 
         val interpretation = when (planet) {
-            Planet.MERCURY -> "Mercury retrograde turns communication, intellect, and commerce inward. Review contracts, revisit past connections, refine rather than initiate. Travel requires extra planning."
-            Planet.VENUS -> "Venus retrograde invokes reassessment of relationships, values, and pleasures. Past loves may resurface. Avoid major relationship commitments or luxury purchases."
-            Planet.MARS -> "Mars retrograde internalizes energy and drive. Past conflicts demand resolution. Direct action faces obstacles. Strategic patience over force."
-            Planet.JUPITER -> "Jupiter retrograde deepens internal wisdom and spiritual seeking. External expansion pauses while inner growth accelerates. Review beliefs and philosophies."
-            Planet.SATURN -> "Saturn retrograde intensifies karmic review. Past responsibilities resurface demanding attention. Structure and discipline must come from within."
-            else -> "Planetary energy is internalized and intensified during retrograde."
+            Planet.MERCURY -> "Your thinking and your dealings turn inward. This is a period for going back over things rather than starting them: read the contract again, finish the half-written thing, expect travel to need a second plan."
+            Planet.VENUS -> "You end up re-examining what you actually value and who you actually want. Old attachments resurface, often with something unfinished attached. A poor time to commit or to buy something expensive to feel better."
+            Planet.MARS -> "The drive turns inward, which is uncomfortable. Old conflicts come back wanting an answer, and pushing straight at anything meets resistance. Patience does more here than force."
+            Planet.JUPITER -> "Outward growth pauses and inward growth speeds up. You revisit what you believe, and some of it does not survive the review. That is the point."
+            Planet.SATURN -> "What you left unfinished comes back. Responsibilities you set down ask to be picked up, and nobody imposes the structure for you this time."
+            else -> "Retrograde turns this inward and makes it stronger, not weaker."
         }
 
         val stationaryAddition = when (status) {
-            RetrogradeStatus.STATIONARY_RETROGRADE -> " Currently stationary before retrograde - energy concentrates powerfully at this zodiacal degree."
-            RetrogradeStatus.STATIONARY_DIRECT -> " Currently stationary before direct motion - a pivotal turning point where decisions crystallize."
+            RetrogradeStatus.STATIONARY_RETROGRADE -> " It is standing still before turning back, which concentrates everything it means onto one degree."
+            RetrogradeStatus.STATIONARY_DIRECT -> " It is standing still before moving forward again. This is the turn, and decisions made here tend to hold."
             else -> ""
         }
 
@@ -588,37 +588,37 @@ object RetrogradeCombustionCalculator {
     fun getCombustionInterpretation(planet: Planet, status: CombustionStatus): String {
         return when (status) {
             CombustionStatus.CAZIMI -> {
-                "${planet.displayName} sits in the heart of the Sun (Cazimi). This exceptional position grants royal favor and heightened power. The planet's significations are blessed and strengthened rather than diminished."
+                "${planet.displayName} sits exactly in the heart of the Sun. This is the rare case where closeness strengthens rather than burns: what this planet governs is unusually favoured in your chart."
             }
             CombustionStatus.DEEP_COMBUST -> {
                 val meaning = getBaseCombustionMeaning(planet)
-                "$meaning Deep combustion severely impairs the planet's ability to deliver its significations. Effects require conscious attention and remedial measures."
+                "$meaning It is deeply burnt, so this part of your life delivers far less than the chart otherwise promises. It needs deliberate attention rather than hope."
             }
             CombustionStatus.COMBUST -> {
                 val meaning = getBaseCombustionMeaning(planet)
-                "$meaning The Sun's brilliance overpowers this planet, weakening its natural expression."
+                "$meaning The Sun overpowers it, so it works, but quietly and at reduced strength."
             }
             CombustionStatus.APPROACHING -> {
-                "${planet.displayName} approaches combustion. Its significations begin dimming. Prepare for a period of internalization in matters ruled by this planet."
+                "${planet.displayName} is moving into the Sun. What it governs starts to dim, and those matters move inward for a while."
             }
             CombustionStatus.SEPARATING -> {
-                "${planet.displayName} separates from the Sun's rays. Strength gradually returns. Matters ruled by this planet emerge from a period of obscuration."
+                "${planet.displayName} is pulling away from the Sun. Strength comes back gradually, and what it governs becomes visible again."
             }
             CombustionStatus.NOT_COMBUST -> {
-                "${planet.displayName} stands clear of the Sun's burning rays, free to express its full potential."
+                "${planet.displayName} is clear of the Sun and free to work at full strength."
             }
         }
     }
 
     private fun getBaseCombustionMeaning(planet: Planet): String {
         return when (planet) {
-            Planet.MOON -> "Moon combust disturbs emotional equilibrium and mental peace. Relationship with mother may face challenges. Mind seeks clarity through introspection."
-            Planet.MARS -> "Mars combust suppresses courage, vitality, and initiative. Anger may smolder beneath the surface. Physical energy requires careful channeling."
-            Planet.MERCURY -> "Mercury combust challenges clear thinking, communication, and commercial success. Words require extra care. Analysis turns inward."
-            Planet.JUPITER -> "Jupiter combust diminishes wisdom, fortune, and spiritual guidance. Teachers and guides may seem distant. Faith develops through personal trial."
-            Planet.VENUS -> "Venus combust tests relationships, creativity, and material comforts. Self-worth undergoes internal reassessment. Beauty must be found within."
-            Planet.SATURN -> "Saturn combust challenges discipline, structure, and karmic navigation. Lessons intensify while tools seem weakened. Patience becomes paramount."
-            else -> "This planet's significations face temporary obscuration by solar intensity."
+            Planet.MOON -> "Your emotional footing is unsteady and peace of mind is harder to come by. Things with your mother can be difficult. Clarity arrives from the inside, not from anyone reassuring you."
+            Planet.MARS -> "Nerve and physical energy are suppressed, and anger tends to smoulder rather than clear. The force is there; it has nowhere obvious to go."
+            Planet.MERCURY -> "Clear thinking and clear speech are harder than usual, and deals suffer for it. Choose words carefully — the analysis is happening inside and is not reaching anyone."
+            Planet.JUPITER -> "Luck and guidance thin out. Teachers feel distant or unhelpful, and whatever faith you end up with, you will have worked out yourself."
+            Planet.VENUS -> "Relationships, creative work and comfort all get tested. Self-worth is being reassessed from the inside, which is uncomfortable and usually necessary."
+            Planet.SATURN -> "Structure and discipline are harder to hold, and the lesson gets heavier at exactly the moment your tools feel weakest. Patience is the whole strategy."
+            else -> "What this planet governs is temporarily hidden by the Sun."
         }
     }
 
@@ -651,13 +651,13 @@ object RetrogradeCombustionCalculator {
 
     fun getSpeedInterpretation(planet: Planet, status: SpeedStatus): String {
         return when (status) {
-            SpeedStatus.ATHI_SHEEGHRA -> "${planet.displayName} moves very fast (Athi Sheeghra). Its significations manifest rapidly and may pass quickly. Events unfold with urgency."
-            SpeedStatus.SHEEGHRA -> "${planet.displayName} moves swiftly (Sheeghra). Its results come readily and with momentum."
-            SpeedStatus.SAMA -> "${planet.displayName} moves at normal speed (Sama Gati). Its significations unfold in natural, expected timeframes."
-            SpeedStatus.MANDA -> "${planet.displayName} moves slowly (Manda). Its results require patience. Matters take longer to manifest but may prove more enduring."
-            SpeedStatus.ATHI_MANDA -> "${planet.displayName} moves very slowly (Athi Manda). Significant delays in its significations. Patience and persistence essential."
-            SpeedStatus.STHIRA -> "${planet.displayName} stands virtually stationary (Sthira). Tremendous concentration of energy at this degree. Events crystallize with lasting significance."
-            SpeedStatus.VAKRA -> "${planet.displayName} moves in retrograde (Vakra). Energy directed inward. Review and revision of its significations."
+            SpeedStatus.ATHI_SHEEGHRA -> "${planet.displayName} is moving very fast. What it brings arrives quickly and leaves quickly."
+            SpeedStatus.SHEEGHRA -> "${planet.displayName} is moving fast. Its results come readily and carry momentum."
+            SpeedStatus.SAMA -> "${planet.displayName} is at normal speed. What it governs unfolds in the time you would expect."
+            SpeedStatus.MANDA -> "${planet.displayName} is moving slowly. Its results take longer and tend to last longer."
+            SpeedStatus.ATHI_MANDA -> "${planet.displayName} is barely moving. Expect real delay in whatever it governs."
+            SpeedStatus.STHIRA -> "${planet.displayName} is standing still. Everything it means is concentrated on one degree, and what happens there tends to stay."
+            SpeedStatus.VAKRA -> "${planet.displayName} is retrograde. Whatever it governs turns inward, and gets reviewed rather than advanced."
         }
     }
 }

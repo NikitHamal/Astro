@@ -9,16 +9,13 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Text
 import com.jyotish.sakha.ui.components.common.SquareButton
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * The one way to render "there is nothing here yet", "this broke", or "hold on" in
@@ -50,9 +47,7 @@ fun IllustratedState(
         Text(
             text = title,
             modifier = Modifier.padding(top = 20.dp),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S19,
+            style = JyotishTypeScale.SectionTitle,
             color = colors.TextPrimary,
             textAlign = TextAlign.Center
         )
@@ -62,8 +57,7 @@ fun IllustratedState(
                 modifier = Modifier
                     .padding(top = 8.dp)
                     .widthIn(max = 300.dp),
-                fontFamily = PoppinsFontFamily,
-                fontSize = JyotishFontSizes.S13,
+                style = JyotishTypeScale.BodyCompact,
                 color = colors.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -99,9 +93,7 @@ fun MascotState(
         Text(
             text = title,
             modifier = Modifier.padding(top = 16.dp),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S19,
+            style = JyotishTypeScale.SectionTitle,
             color = colors.TextPrimary,
             textAlign = TextAlign.Center
         )
@@ -111,8 +103,7 @@ fun MascotState(
                 modifier = Modifier
                     .padding(top = 8.dp)
                     .widthIn(max = 300.dp),
-                fontFamily = PoppinsFontFamily,
-                fontSize = JyotishFontSizes.S13,
+                style = JyotishTypeScale.BodyCompact,
                 color = colors.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -159,8 +150,7 @@ fun CalculatingState(
             modifier = Modifier
                 .padding(top = 20.dp)
                 .widthIn(max = 300.dp),
-            fontFamily = PoppinsFontFamily,
-            fontSize = JyotishFontSizes.S14,
+            style = JyotishTypeScale.Body,
             color = colors.TextSecondary,
             textAlign = TextAlign.Center
         )

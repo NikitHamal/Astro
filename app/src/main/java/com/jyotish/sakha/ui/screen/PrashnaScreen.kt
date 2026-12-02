@@ -2,7 +2,6 @@
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -24,9 +23,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
@@ -59,7 +56,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -83,12 +79,10 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringKeyMatch
@@ -102,8 +96,11 @@ import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.prashna.*
 import com.jyotish.sakha.ephemeris.prashna.PrashnaCalculator
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.FilterOption
+import com.jyotish.sakha.ui.components.common.JyotishFilterBar
+import com.jyotish.sakha.ui.components.common.JyotishFilterSheet
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
@@ -111,22 +108,21 @@ import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishChoicePill
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
+import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.ZoneId
 
 /**
  * UI State for Prashna Screen
@@ -231,7 +227,7 @@ fun PrashnaScreen(
         AnimatedContent(
             targetState = uiState,
             transitionSpec = {
-                fadeIn(animationSpec = tween(300)) togetherWith fadeOut(animationSpec = tween(300))
+                fadeIn(animationSpec = JyotishMotion.effects()) togetherWith fadeOut(animationSpec = JyotishMotion.fastEffects())
             },
             modifier = Modifier
                 .fillMaxSize()
@@ -339,7 +335,7 @@ private fun PrashnaHeaderCard() {
                 KitIconBadge(
                     icon = Icons.AutoMirrored.Filled.HelpOutline,
                     color = AppTheme.AccentTeal,
-                    size = 48.dp
+                    size = 38.dp
                 )
             }
         )
@@ -366,15 +362,11 @@ private fun QuestionInputCard(
             placeholder = {
                 Text(
                     text = stringResource(StringKeyAnalysis.PRASHNA_QUESTION_HINT),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S15,
+                    style = JyotishTypeScale.DataValue,
                     color = AppTheme.TextMuted
                 )
             },
-            textStyle = androidx.compose.ui.text.TextStyle(
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S15,
-                lineHeight = JyotishFontSizes.S22,
+            textStyle = JyotishTypeScale.DataValue.copy(
                 color = AppTheme.TextPrimary
             ),
             minLines = 3,
@@ -400,9 +392,7 @@ private fun QuestionInputCard(
 
         Text(
             text = stringResource(StringKeyAnalysis.PRASHNA_QUESTION_HELP),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S19,
+            style = JyotishTypeScale.Meta,
             color = AppTheme.TextMuted
         )
     }
@@ -415,6 +405,7 @@ private fun CategorySelectorCard(
 ) {
     val categories = remember { PrashnaCategory.entries.toList() }
     val language = currentLanguage()
+    var sheetOpen by remember { mutableStateOf(false) }
 
     KitCard {
         KitFieldLabel(
@@ -422,56 +413,40 @@ private fun CategorySelectorCard(
             color = AppTheme.AccentPrimary
         )
 
-        // Fifteen categories in a LazyRow meant the user had to scroll a strip
-        // blind to find one. They wrap now, so the whole set is visible at once.
-        ChipFlowRow {
-            categories.forEach { category ->
-                JyotishChoicePill(
-                    selected = category == selectedCategory,
-                    onClick = { onCategoryChange(category) },
-                    label = {
-                        Text(
-                            text = category.getLocalizedName(language),
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = JyotishFontSizes.S14
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            getCategoryIcon(category),
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = AppTheme.AccentTeal.copy(alpha = 0.2f),
-                        selectedLabelColor = AppTheme.AccentTeal,
-                        selectedLeadingIconColor = AppTheme.AccentTeal,
-                        containerColor = AppTheme.ChipBackground,
-                        labelColor = AppTheme.TextSecondary,
-                        iconColor = AppTheme.TextMuted
-                    ),
-                    border = FilterChipDefaults.filterChipBorder(
-                        enabled = true,
-                        selected = category == selectedCategory,
-                        borderColor = Color.Transparent,
-                        selectedBorderColor = AppTheme.AccentTeal.copy(alpha = 0.5f)
-                    )
-                )
-            }
-        }
+        // Fifteen categories: a LazyRow meant scrolling a strip blind to find
+        // one, and wrapping them meant four rows of pills above the question.
+        JyotishFilterBar(
+            summary = selectedCategory.getLocalizedName(language),
+            active = true,
+            onOpenFilters = { sheetOpen = true }
+        )
 
         KitInnerDivider()
 
-        Text(
-            text = selectedCategory.getLocalizedName(language),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S15,
-            lineHeight = JyotishFontSizes.S21,
-            color = AppTheme.AccentTeal
-        )
+        // The name used to be repeated here under the pills. The bar above
+        // states it; this line only has to say what it means.
         KitBody(text = selectedCategory.getLocalizedDescription(language))
+    }
+
+    if (sheetOpen) {
+        JyotishFilterSheet(
+            title = stringResource(StringKeyAnalysis.PRASHNA_CATEGORY),
+            options = categories.map { category ->
+                FilterOption(
+                    value = category,
+                    label = category.getLocalizedName(language),
+                    icon = getCategoryIcon(category),
+                    tint = AppTheme.AccentTeal
+                )
+            },
+            selected = selectedCategory,
+            onSelect = { category ->
+                category?.let(onCategoryChange)
+                sheetOpen = false
+            },
+            onDismiss = { sheetOpen = false },
+            allowAll = false
+        )
     }
 }
 
@@ -486,7 +461,7 @@ private fun LocationInfoCard(locationName: String) {
                 KitIconBadge(
                     icon = Icons.Outlined.MyLocation,
                     color = AppTheme.InfoColor,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
@@ -516,16 +491,13 @@ private fun AnalyzeButton(
         Icon(
             Icons.Outlined.Psychology,
             contentDescription = null,
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(18.dp),
             tint = if (enabled) AppTheme.ButtonText else AppTheme.ButtonText.copy(alpha = 0.5f)
         )
         Spacer(modifier = Modifier.width(12.dp))
         Text(
             text = stringResource(StringKeyAnalysis.PRASHNA_ANALYZE),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S15,
-            letterSpacing = 0.6.sp,
+            style = JyotishTypeScale.RowTitle,
             color = if (enabled) AppTheme.ButtonText else AppTheme.ButtonText.copy(alpha = 0.5f)
         )
     }
@@ -536,7 +508,7 @@ private fun PrashnaInstructionsCard() {
     var isExpanded by remember { mutableStateOf(false) }
     val rotationAngle by animateFloatAsState(
         targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = tween(300),
+        animationSpec = JyotishMotion.standard(),
         label = "expand_rotation"
     )
 
@@ -555,7 +527,7 @@ private fun PrashnaInstructionsCard() {
                 KitIconBadge(
                     icon = Icons.Outlined.Info,
                     color = AppTheme.InfoColor,
-                    size = 44.dp
+                    size = 36.dp
                 )
             },
             trailing = {
@@ -568,7 +540,7 @@ private fun PrashnaInstructionsCard() {
                     },
                     tint = AppTheme.TextMuted,
                     modifier = Modifier
-                        .size(24.dp)
+                        .size(18.dp)
                         .rotate(rotationAngle)
                 )
             }
@@ -577,11 +549,7 @@ private fun PrashnaInstructionsCard() {
         KitExpandable(expanded = isExpanded) {
             KitInnerDivider()
             instructions.forEachIndexed { index, instruction ->
-                KitBullet(
-                    text = instruction,
-                    marker = "${(index + 1).localized()}.",
-                    markerColor = AppTheme.InfoColor
-                )
+                KitLine(text = instruction)
             }
         }
     }
@@ -625,19 +593,14 @@ private fun PrashnaStateBlock(
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = title,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S24,
-            lineHeight = JyotishFontSizes.S30,
+            style = JyotishTypeScale.DisplayTitle,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
         Text(
             text = body,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S15,
-            lineHeight = JyotishFontSizes.S22,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )
@@ -676,14 +639,12 @@ private fun PrashnaErrorContent(
             Icon(
                 Icons.Filled.Refresh,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
             Text(
                 text = stringResource(StringKey.BTN_TRY_AGAIN),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.ButtonText
             )
         }
@@ -773,10 +734,7 @@ private fun VerdictCard(result: PrashnaResult) {
 
             Text(
                 text = result.judgment.verdict.getLocalizedName(language),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S28,
-                lineHeight = JyotishFontSizes.S34,
+                style = JyotishTypeScale.PageTitle,
                 color = verdictColor,
                 textAlign = TextAlign.Center
             )
@@ -794,9 +752,7 @@ private fun VerdictCard(result: PrashnaResult) {
 
             Text(
                 text = result.judgment.primaryReason,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S15,
-                lineHeight = JyotishFontSizes.S22,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextSecondary,
                 textAlign = TextAlign.Center
             )
@@ -819,10 +775,7 @@ private fun VerdictTag(text: String, color: Color) {
         Text(
             text = text,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
+            style = JyotishTypeScale.Meta,
             color = color
         )
     }
@@ -850,10 +803,7 @@ private fun ScoreIndicator(score: Int) {
         Text(
             text = stringResource(StringKeyAnalysis.PRASHNA_SCORE, score.localized()),
             modifier = Modifier.fillMaxWidth(),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S14,
-            lineHeight = JyotishFontSizes.S20,
+            style = JyotishTypeScale.RowTitle,
             color = scoreColor,
             textAlign = TextAlign.Center
         )
@@ -871,17 +821,13 @@ private fun ScoreIndicator(score: Int) {
             Text(
                 text = stringResource(StringKeyAnalysis.PRASHNA_UNFAVORABLE),
                 modifier = Modifier.weight(1f),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S18,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted
             )
             Text(
                 text = stringResource(StringKeyAnalysis.PRASHNA_FAVORABLE),
                 modifier = Modifier.weight(1f),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S18,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.End
             )
@@ -901,10 +847,7 @@ private fun QuestionSummaryCard(result: PrashnaResult) {
 
         Text(
             text = "“${result.question}”",
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S20,
-            lineHeight = JyotishFontSizes.S28,
+            style = JyotishTypeScale.Subheading,
             color = AppTheme.TextPrimary
         )
 
@@ -935,7 +878,7 @@ private fun MoonAnalysisCard(moonAnalysis: MoonAnalysis) {
                 KitIconBadge(
                     icon = Icons.Outlined.NightsStay,
                     color = AppTheme.AccentPrimary,
-                    size = 44.dp
+                    size = 36.dp
                 )
             },
             // The strength verdict used to sit at the end of the title row
@@ -1009,7 +952,7 @@ private fun LagnaAnalysisCard(lagnaAnalysis: LagnaAnalysis) {
                 KitIconBadge(
                     icon = Icons.Outlined.TrendingUp,
                     color = AppTheme.AccentPrimary,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
@@ -1060,7 +1003,7 @@ private fun TimingPredictionCard(timing: TimingPrediction) {
                 KitIconBadge(
                     icon = Icons.Outlined.Schedule,
                     color = AppTheme.AccentTeal,
-                    size = 44.dp
+                    size = 36.dp
                 )
             },
             status = {
@@ -1078,18 +1021,13 @@ private fun TimingPredictionCard(timing: TimingPrediction) {
         ) {
             Text(
                 text = timing.estimatedTime,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S28,
-                lineHeight = JyotishFontSizes.S34,
+                style = JyotishTypeScale.PageTitle,
                 color = AppTheme.AccentTeal,
                 textAlign = TextAlign.Center
             )
             Text(
                 text = stringResource(StringKeyAnalysis.PRASHNA_ESTIMATED_TIMEFRAME),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S19,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -1116,7 +1054,7 @@ private fun SpecialYogasCard(yogas: List<PrashnaYoga>) {
                 KitIconBadge(
                     icon = Icons.Outlined.AutoAwesome,
                     color = AppTheme.AccentGold,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
@@ -1134,14 +1072,11 @@ private fun YogaItem(yoga: PrashnaYoga) {
     val color = if (yoga.isPositive) AppTheme.SuccessColor else AppTheme.ErrorColor
     val icon = if (yoga.isPositive) Icons.Filled.CheckCircle else Icons.Filled.Warning
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = color.copy(alpha = 0.07f),
-        border = androidx.compose.foundation.BorderStroke(
-            JyotishTokens.HairlineWidth,
-            color.copy(alpha = 0.22f)
-        ),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        background = color.copy(alpha = 0.07f),
+        border = color.copy(alpha = 0.22f),
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -1160,15 +1095,12 @@ private fun YogaItem(yoga: PrashnaYoga) {
                     tint = color,
                     modifier = Modifier
                         .padding(top = 3.dp)
-                        .size(18.dp)
+                        .size(16.dp)
                 )
                 Text(
                     text = yoga.name,
                     modifier = Modifier.weight(1f),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S15,
-                    lineHeight = JyotishFontSizes.S21,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
                 Row(
@@ -1188,9 +1120,7 @@ private fun YogaItem(yoga: PrashnaYoga) {
 
             Text(
                 text = yoga.description,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S19,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted
             )
             KitBody(text = yoga.interpretation)
@@ -1208,11 +1138,7 @@ private fun FactorsCard(judgment: PrashnaJudgment) {
             )
             // These were capped at five with no way to see the rest.
             judgment.supportingFactors.forEach { factor ->
-                KitBullet(
-                    text = factor,
-                    icon = Icons.Filled.Check,
-                    markerColor = AppTheme.SuccessColor
-                )
+                KitLine(text = factor)
             }
         }
 
@@ -1225,11 +1151,7 @@ private fun FactorsCard(judgment: PrashnaJudgment) {
                 color = AppTheme.ErrorColor
             )
             judgment.opposingFactors.forEach { factor ->
-                KitBullet(
-                    text = factor,
-                    icon = Icons.Filled.Close,
-                    markerColor = AppTheme.ErrorColor
-                )
+                KitLine(text = factor)
             }
         }
     }
@@ -1247,16 +1169,12 @@ private fun RecommendationsCard(recommendations: List<String>) {
                 KitIconBadge(
                     icon = Icons.Outlined.Lightbulb,
                     color = AppTheme.InfoColor,
-                    size = 44.dp
+                    size = 36.dp
                 )
             }
         )
         recommendations.forEachIndexed { index, rec ->
-            KitBullet(
-                text = rec,
-                marker = "${(index + 1).localized()}.",
-                markerColor = AppTheme.InfoColor
-            )
+            KitLine(text = rec)
         }
     }
 }

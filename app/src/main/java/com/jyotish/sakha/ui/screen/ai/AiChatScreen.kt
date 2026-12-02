@@ -34,11 +34,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.data.ai.provider.ProviderModel
 import com.jyotish.sakha.data.ai.provider.ProviderRegistry
 import com.jyotish.sakha.data.ai.provider.ProviderInfo
@@ -48,9 +46,10 @@ import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.illustration.SakhaPose
 import com.jyotish.sakha.ui.illustration.SakhaMascot
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.components.ThemedMarkdownText
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.caps
+import com.jyotish.sakha.ui.theme.emphasized
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -138,7 +137,7 @@ fun AiChatScreen(
                         placeholder = {
                             Text(
                                 if (isProcessing) "Processing..." else "Ask the astrologer...",
-                                fontFamily = PoppinsFontFamily,
+                                style = JyotishTypeScale.BodyLarge,
                                 color = colors.TextMuted
                             )
                         },
@@ -183,7 +182,7 @@ fun AiChatScreen(
                             disabledContentColor = colors.TextMuted
                         )
                     ) {
-                        Icon(Icons.Filled.Send, contentDescription = "Send", modifier = Modifier.size(20.dp))
+                        Icon(Icons.Filled.Send, contentDescription = "Send", modifier = Modifier.size(16.dp))
                     }
                 }
             }
@@ -230,7 +229,7 @@ fun AiChatScreen(
                     containerColor = colors.ErrorColor,
                     contentColor = colors.ButtonText
                 ) {
-                    Text(errorMsg, fontFamily = PoppinsFontFamily, fontSize = 13.sp)
+                    Text(errorMsg, style = JyotishTypeScale.BodyCompact)
                 }
             }
         }
@@ -299,9 +298,7 @@ private fun ProcessingCard(
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         statusText.ifBlank { "Thinking..." },
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium,
+                        style = JyotishTypeScale.DataValue,
                         color = colors.TextPrimary.copy(alpha = pulseAlpha)
                     )
                 }
@@ -314,15 +311,13 @@ private fun ProcessingCard(
                         Icon(
                             Icons.Filled.Build,
                             contentDescription = null,
-                            modifier = Modifier.size(14.dp),
+                            modifier = Modifier.size(12.dp),
                             tint = colors.AccentTeal
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             toolName,
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
+                            style = JyotishTypeScale.Meta,
                             color = colors.AccentTeal
                         )
                     }
@@ -344,8 +339,7 @@ private fun ProcessingCard(
             TextButton(onClick = onCancel) {
                 Text(
                     "Cancel",
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = 12.sp,
+                    style = JyotishTypeScale.BodyCompact,
                     color = colors.TextMuted
                 )
             }
@@ -374,21 +368,17 @@ private fun ChatEmptyState(onSuggestionClick: (String) -> Unit) {
         Spacer(modifier = Modifier.height(18.dp))
         Text(
             "How can I help you?",
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 24.sp,
+            style = JyotishTypeScale.DisplayTitle,
             color = colors.TextPrimary
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             "Ask me anything about your Vedic birth chart, transits, dashas, yogas, or compatibility.",
-            fontFamily = PoppinsFontFamily,
-            fontSize = 14.sp,
+            style = JyotishTypeScale.Body,
             color = colors.TextMuted,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            lineHeight = 22.sp
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(JyotishTokens.SpaceLG))
         suggestions.forEach { suggestion ->
             // Left-aligned and free to wrap: these read as things you might
             // say, not as centred button captions.
@@ -407,9 +397,7 @@ private fun ChatEmptyState(onSuggestionClick: (String) -> Unit) {
                 Text(
                     suggestion,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp,
+                    style = JyotishTypeScale.Body,
                     color = colors.TextPrimary
                 )
             }
@@ -463,16 +451,14 @@ private fun MessageBubble(
                         Icon(
                             Icons.Outlined.Psychology,
                             contentDescription = "Thinking",
-                            modifier = Modifier.size(14.dp),
+                            modifier = Modifier.size(12.dp),
                             tint = colors.AccentTeal
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             if (showThinking) "Hide reasoning" else "Reasoning",
-                            fontFamily = PoppinsFontFamily,
-                            fontSize = 13.sp,
-                            color = colors.AccentTeal,
-                            fontWeight = FontWeight.Medium
+                            style = JyotishTypeScale.Meta,
+                            color = colors.AccentTeal
                         )
                     }
                 }
@@ -481,10 +467,8 @@ private fun MessageBubble(
                     message.thinking?.let { thinkingText ->
                         Text(
                             thinkingText,
-                            fontFamily = PoppinsFontFamily,
-                            fontSize = 12.sp,
+                            style = JyotishTypeScale.BodyCompact,
                             color = colors.TextMuted,
-                            lineHeight = 16.sp,
                             modifier = Modifier.padding(bottom = 8.dp)
                         )
                     }
@@ -499,15 +483,13 @@ private fun MessageBubble(
                             Icon(
                                 Icons.Filled.Build,
                                 contentDescription = null,
-                                modifier = Modifier.size(14.dp),
+                                modifier = Modifier.size(12.dp),
                                 tint = colors.AccentTeal
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 tc.name,
-                                fontFamily = SpaceGroteskFamily,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium,
+                                style = JyotishTypeScale.Meta,
                                 color = colors.AccentTeal
                             )
                         }
@@ -518,10 +500,8 @@ private fun MessageBubble(
                     if (isUser) {
                         Text(
                             message.content,
-                            fontFamily = PoppinsFontFamily,
-                            fontSize = 14.sp,
-                            color = colors.TextPrimary,
-                            lineHeight = 20.sp
+                            style = JyotishTypeScale.Body,
+                            color = colors.TextPrimary
                         )
                     } else {
                         ThemedMarkdownText(
@@ -550,16 +530,14 @@ private fun ToolResultBubble(message: ChatMessage) {
         Icon(
             Icons.Filled.CheckCircle,
             contentDescription = null,
-            modifier = Modifier.size(14.dp),
+            modifier = Modifier.size(12.dp),
             tint = colors.SuccessColor
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(
             "Used: ${message.toolName ?: message.toolCallId ?: "tool"}",
-            fontFamily = PoppinsFontFamily,
-            fontSize = 12.sp,
-            color = colors.SuccessColor,
-            fontWeight = FontWeight.Medium
+            style = JyotishTypeScale.Meta,
+            color = colors.SuccessColor
         )
     }
 }
@@ -597,16 +575,13 @@ private fun ModelSelectorSheet(
         ) {
             Text(
                 "Select model",
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 20.sp,
+                style = JyotishTypeScale.SectionTitle,
                 color = colors.TextPrimary
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 "${providers.size} providers \u00b7 ${models.size} models",
-                fontFamily = PoppinsFontFamily,
-                fontSize = 13.sp,
+                style = JyotishTypeScale.BodyCompact,
                 color = colors.TextSecondary
             )
             Spacer(modifier = Modifier.height(16.dp))
@@ -640,8 +615,7 @@ private fun ModelSelectorSheet(
                     item(key = "no_models") {
                         Text(
                             "This provider exposes no models.",
-                            fontFamily = PoppinsFontFamily,
-                            fontSize = 14.sp,
+                            style = JyotishTypeScale.Body,
                             color = colors.TextSecondary,
                             modifier = Modifier.padding(vertical = 12.dp, horizontal = 4.dp)
                         )
@@ -669,7 +643,7 @@ private fun ModelSelectorSheet(
                             placeholder = {
                                 Text(
                                     "Paste bx-umidtoken\u2026",
-                                    fontFamily = PoppinsFontFamily,
+                                    style = JyotishTypeScale.BodyLarge,
                                     color = colors.TextSecondary
                                 )
                             },
@@ -688,8 +662,7 @@ private fun ModelSelectorSheet(
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             "Saved on this device. Refresh it from a desktop browser when chats fail.",
-                            fontFamily = PoppinsFontFamily,
-                            fontSize = 12.sp,
+                            style = JyotishTypeScale.BodyCompact,
                             color = colors.TextSecondary
                         )
                     }
@@ -703,10 +676,7 @@ private fun ModelSelectorSheet(
 private fun SelectorSectionLabel(text: String) {
     Text(
         text = displayCaps(text),
-        fontFamily = SpaceGroteskFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        letterSpacing = 1.4.sp,
+        style = JyotishTypeScale.Eyebrow.caps(),
         color = AppTheme.current.TextSecondary,
         modifier = Modifier.padding(bottom = 8.dp, start = 4.dp),
         maxLines = 1,
@@ -748,9 +718,7 @@ private fun SelectorRow(
             Column(modifier = Modifier.weight(1f, fill = false)) {
                 Text(
                     title,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                    fontSize = 15.sp,
+                    style = if (selected) JyotishTypeScale.DataValue.emphasized() else JyotishTypeScale.DataValue,
                     color = colors.TextPrimary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -758,8 +726,7 @@ private fun SelectorRow(
                 if (subtitle != null) {
                     Text(
                         subtitle,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = 12.sp,
+                        style = JyotishTypeScale.BodyCompact,
                         color = subtitleColor,
                         maxLines = 1
                     )

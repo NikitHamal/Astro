@@ -22,38 +22,43 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.R
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.core.common.StringKey
+import com.jyotish.sakha.core.common.StringKeyDashboard
+import com.jyotish.sakha.core.common.StringKeyInterface
 import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.data.repository.SavedChart
 import com.jyotish.sakha.data.preferences.ThemeManager
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.jyotish.sakha.ui.components.common.JyotishIconAction
 import com.jyotish.sakha.ui.components.common.pressableCard
+import com.jyotish.sakha.ui.components.common.rememberSelectionShape
 import com.jyotish.sakha.ui.components.ProfileHeaderRow
 import com.jyotish.sakha.ui.components.ProfileSwitcherBottomSheet
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.caps
 import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.viewmodel.ChartUiState
 import com.jyotish.sakha.ui.viewmodel.ChartViewModel
 import kotlinx.coroutines.launch
+import com.jyotish.sakha.ui.theme.emphasized
 
 /**
  * Main Screen with Bottom Navigation
  *
- * Neo-Vedic "Ethereal Vedic Grid" design:
- * - Flat parchment top bar with JyotishSakha logo + logotype
- * - Minimal bottom navigation with hairline top border
- * - Space Grotesk labels, Vedic Gold active indicator
+ * The app shell: a flat top bar carrying the logotype and the profile
+ * switcher, three tabs that fade through in place, and an expressive bottom
+ * bar whose indicator grows into a pill under the active icon. No elevation
+ * anywhere — separation is a hairline, everywhere in this app.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -178,6 +183,74 @@ fun MainScreen(
         }
     }
 
+    // One dispatch table, two readers. The Home grid and the Dashboard both
+    // open feature screens, and a second copy of a seventy-branch `when` is a
+    // second place for a route to go stale. Hoisting it here also keeps the
+    // Dashboard from needing a navigation callback of its own.
+    val onFeatureClick: (InsightFeature) -> Unit = { feature ->
+        if (feature.isImplemented) {
+            when (feature) {
+                InsightFeature.MATCHMAKING -> onNavigateToMatchmaking()
+                InsightFeature.MUHURTA -> onNavigateToMuhurta()
+                InsightFeature.PRASHNA -> selectedChartId?.let { onNavigateToPrashna(it) } ?: onNavigateToPrashna(0L)
+                InsightFeature.CHART_COMPARISON -> onNavigateToSynastry()
+                InsightFeature.KAKSHYA_TRANSIT -> selectedChartId?.let { onNavigateToKakshaTransit(it) }
+                InsightFeature.NADI_AMSHA -> selectedChartId?.let { onNavigateToNadiAmsha(it) }
+                InsightFeature.FULL_CHART -> if (currentChart != null) onNavigateToBirthChart()
+                InsightFeature.PLANETS -> if (currentChart != null) onNavigateToPlanets()
+                InsightFeature.YOGAS -> if (currentChart != null) onNavigateToYogas()
+                InsightFeature.DASHAS -> if (currentChart != null) onNavigateToDashas()
+                InsightFeature.TRANSITS -> if (currentChart != null) onNavigateToTransits()
+                InsightFeature.ASHTAKAVARGA -> if (currentChart != null) onNavigateToAshtakavarga()
+                InsightFeature.PANCHANGA -> if (currentChart != null) onNavigateToPanchanga()
+                InsightFeature.REMEDIES -> if (currentChart != null) onNavigateToRemedies()
+                InsightFeature.VARSHAPHALA -> if (currentChart != null) onNavigateToVarshaphala()
+                InsightFeature.NAKSHATRA_ANALYSIS -> if (currentChart != null) onNavigateToNakshatra()
+                InsightFeature.SHADBALA -> if (currentChart != null) onNavigateToShadbala()
+                InsightFeature.SHODASHVARGA -> if (currentChart != null) onNavigateToShodashvarga()
+                InsightFeature.YOGINI_DASHA -> if (currentChart != null) onNavigateToYoginiDasha()
+                InsightFeature.ARGALA -> if (currentChart != null) onNavigateToArgala()
+                InsightFeature.CHARA_DASHA -> if (currentChart != null) onNavigateToCharaDasha()
+                InsightFeature.BHRIGU_BINDU -> if (currentChart != null) onNavigateToBhriguBindu()
+                InsightFeature.PREDICTIONS -> if (currentChart != null) onNavigateToPredictions()
+                InsightFeature.ASHTOTTARI_DASHA -> if (currentChart != null) onNavigateToAshtottariDasha()
+                InsightFeature.SUDARSHANA_CHAKRA -> if (currentChart != null) onNavigateToSudarshanaChakra()
+                InsightFeature.MRITYU_BHAGA -> if (currentChart != null) onNavigateToMrityuBhaga()
+                InsightFeature.LAL_KITAB -> if (currentChart != null) onNavigateToLalKitab()
+                InsightFeature.DIVISIONAL_CHARTS -> if (currentChart != null) onNavigateToDivisionalCharts()
+                InsightFeature.UPACHAYA_TRANSIT -> if (currentChart != null) onNavigateToUpachayaTransit()
+                InsightFeature.KALACHAKRA_DASHA -> if (currentChart != null) onNavigateToKalachakraDasha()
+                InsightFeature.NARAYANA_DASHA -> if (currentChart != null) onNavigateToNarayanaDasha()
+                InsightFeature.TARABALA -> if (currentChart != null) onNavigateToTarabala()
+                InsightFeature.ARUDHA_PADA -> if (currentChart != null) onNavigateToArudhaPada()
+                InsightFeature.GRAHA_YUDDHA -> if (currentChart != null) onNavigateToGrahaYuddha()
+                InsightFeature.DASHA_SANDHI -> if (currentChart != null) onNavigateToDashaSandhi()
+                InsightFeature.GOCHARA_VEDHA -> if (currentChart != null) onNavigateToGocharaVedha()
+                InsightFeature.KEMADRUMA_YOGA -> if (currentChart != null) onNavigateToKemadrumaYoga()
+                InsightFeature.PANCH_MAHAPURUSHA -> if (currentChart != null) onNavigateToPanchMahapurusha()
+                InsightFeature.NITYA_YOGA -> if (currentChart != null) onNavigateToNityaYoga()
+                InsightFeature.AVASTHA -> if (currentChart != null) onNavigateToAvastha()
+                InsightFeature.MARAKA -> if (currentChart != null) onNavigateToMaraka()
+                InsightFeature.BADHAKA -> if (currentChart != null) onNavigateToBadhaka()
+                InsightFeature.VIPAREETA_RAJA_YOGA -> if (currentChart != null) onNavigateToVipareetaRajaYoga()
+                InsightFeature.ISHTA_KASHTA_PHALA -> if (currentChart != null) onNavigateToIshtaKashtaPhala()
+                InsightFeature.SHOOLA_DASHA -> if (currentChart != null) onNavigateToShoolaDasha()
+                InsightFeature.ASHTAVARGA_TRANSIT -> if (currentChart != null) onNavigateToAshtavargaTransit()
+                InsightFeature.SARVATOBHADRA_CHAKRA -> if (currentChart != null) onNavigateToSarvatobhadraChakra()
+                InsightFeature.DRIG_BALA -> if (currentChart != null) onNavigateToDrigBala()
+                InsightFeature.STHANA_BALA -> if (currentChart != null) onNavigateToSthanaBala()
+                InsightFeature.KALA_BALA -> if (currentChart != null) onNavigateToKalaBala()
+                InsightFeature.SAHAM -> if (currentChart != null) onNavigateToSaham()
+                InsightFeature.NATIVE_ANALYSIS -> if (currentChart != null) onNavigateToNativeAnalysis()
+                InsightFeature.JAIMINI_KARAKA -> if (currentChart != null) onNavigateToJaiminiKaraka()
+                InsightFeature.DRIG_DASHA -> if (currentChart != null) onNavigateToDrigDasha()
+                InsightFeature.SAPTAMSA -> if (currentChart != null) onNavigateToSaptamsa()
+                InsightFeature.AI_CHAT -> onNavigateToAiChat()
+                else -> if (currentChart != null) onNavigateToChartAnalysis(feature)
+            }
+        }
+    }
+
     // Find the current SavedChart for display
     val currentSavedChart = savedCharts.find { it.id == selectedChartId }
 
@@ -232,69 +305,14 @@ fun MainScreen(
                         HomeTab(
                             chart = currentChart,
                             onAddNewChart = onAddNewChart,
-                            onFeatureClick = { feature ->
-                                if (feature.isImplemented) {
-                                    when (feature) {
-                                        InsightFeature.MATCHMAKING -> onNavigateToMatchmaking()
-                                        InsightFeature.MUHURTA -> onNavigateToMuhurta()
-                                        InsightFeature.PRASHNA -> selectedChartId?.let { onNavigateToPrashna(it) } ?: onNavigateToPrashna(0L)
-                                        InsightFeature.CHART_COMPARISON -> onNavigateToSynastry()
-                                        InsightFeature.KAKSHYA_TRANSIT -> selectedChartId?.let { onNavigateToKakshaTransit(it) }
-                                        InsightFeature.NADI_AMSHA -> selectedChartId?.let { onNavigateToNadiAmsha(it) }
-                                        InsightFeature.FULL_CHART -> if (currentChart != null) onNavigateToBirthChart()
-                                        InsightFeature.PLANETS -> if (currentChart != null) onNavigateToPlanets()
-                                        InsightFeature.YOGAS -> if (currentChart != null) onNavigateToYogas()
-                                        InsightFeature.DASHAS -> if (currentChart != null) onNavigateToDashas()
-                                        InsightFeature.TRANSITS -> if (currentChart != null) onNavigateToTransits()
-                                        InsightFeature.ASHTAKAVARGA -> if (currentChart != null) onNavigateToAshtakavarga()
-                                        InsightFeature.PANCHANGA -> if (currentChart != null) onNavigateToPanchanga()
-                                        InsightFeature.REMEDIES -> if (currentChart != null) onNavigateToRemedies()
-                                        InsightFeature.VARSHAPHALA -> if (currentChart != null) onNavigateToVarshaphala()
-                                        InsightFeature.NAKSHATRA_ANALYSIS -> if (currentChart != null) onNavigateToNakshatra()
-                                        InsightFeature.SHADBALA -> if (currentChart != null) onNavigateToShadbala()
-                                        InsightFeature.SHODASHVARGA -> if (currentChart != null) onNavigateToShodashvarga()
-                                        InsightFeature.YOGINI_DASHA -> if (currentChart != null) onNavigateToYoginiDasha()
-                                        InsightFeature.ARGALA -> if (currentChart != null) onNavigateToArgala()
-                                        InsightFeature.CHARA_DASHA -> if (currentChart != null) onNavigateToCharaDasha()
-                                        InsightFeature.BHRIGU_BINDU -> if (currentChart != null) onNavigateToBhriguBindu()
-                                        InsightFeature.PREDICTIONS -> if (currentChart != null) onNavigateToPredictions()
-                                        InsightFeature.ASHTOTTARI_DASHA -> if (currentChart != null) onNavigateToAshtottariDasha()
-                                        InsightFeature.SUDARSHANA_CHAKRA -> if (currentChart != null) onNavigateToSudarshanaChakra()
-                                        InsightFeature.MRITYU_BHAGA -> if (currentChart != null) onNavigateToMrityuBhaga()
-                                        InsightFeature.LAL_KITAB -> if (currentChart != null) onNavigateToLalKitab()
-                                        InsightFeature.DIVISIONAL_CHARTS -> if (currentChart != null) onNavigateToDivisionalCharts()
-                                        InsightFeature.UPACHAYA_TRANSIT -> if (currentChart != null) onNavigateToUpachayaTransit()
-                                        InsightFeature.KALACHAKRA_DASHA -> if (currentChart != null) onNavigateToKalachakraDasha()
-                                        InsightFeature.NARAYANA_DASHA -> if (currentChart != null) onNavigateToNarayanaDasha()
-                                        InsightFeature.TARABALA -> if (currentChart != null) onNavigateToTarabala()
-                                        InsightFeature.ARUDHA_PADA -> if (currentChart != null) onNavigateToArudhaPada()
-                                        InsightFeature.GRAHA_YUDDHA -> if (currentChart != null) onNavigateToGrahaYuddha()
-                                        InsightFeature.DASHA_SANDHI -> if (currentChart != null) onNavigateToDashaSandhi()
-                                        InsightFeature.GOCHARA_VEDHA -> if (currentChart != null) onNavigateToGocharaVedha()
-                                        InsightFeature.KEMADRUMA_YOGA -> if (currentChart != null) onNavigateToKemadrumaYoga()
-                                        InsightFeature.PANCH_MAHAPURUSHA -> if (currentChart != null) onNavigateToPanchMahapurusha()
-                                        InsightFeature.NITYA_YOGA -> if (currentChart != null) onNavigateToNityaYoga()
-                                        InsightFeature.AVASTHA -> if (currentChart != null) onNavigateToAvastha()
-                                        InsightFeature.MARAKA -> if (currentChart != null) onNavigateToMaraka()
-                                        InsightFeature.BADHAKA -> if (currentChart != null) onNavigateToBadhaka()
-                                        InsightFeature.VIPAREETA_RAJA_YOGA -> if (currentChart != null) onNavigateToVipareetaRajaYoga()
-                                        InsightFeature.ISHTA_KASHTA_PHALA -> if (currentChart != null) onNavigateToIshtaKashtaPhala()
-                                        InsightFeature.SHOOLA_DASHA -> if (currentChart != null) onNavigateToShoolaDasha()
-                                        InsightFeature.ASHTAVARGA_TRANSIT -> if (currentChart != null) onNavigateToAshtavargaTransit()
-                                        InsightFeature.SARVATOBHADRA_CHAKRA -> if (currentChart != null) onNavigateToSarvatobhadraChakra()
-                                        InsightFeature.DRIG_BALA -> if (currentChart != null) onNavigateToDrigBala()
-                                        InsightFeature.STHANA_BALA -> if (currentChart != null) onNavigateToSthanaBala()
-                                        InsightFeature.KALA_BALA -> if (currentChart != null) onNavigateToKalaBala()
-                                        InsightFeature.SAHAM -> if (currentChart != null) onNavigateToSaham()
-                                        InsightFeature.NATIVE_ANALYSIS -> if (currentChart != null) onNavigateToNativeAnalysis()
-                                        InsightFeature.JAIMINI_KARAKA -> if (currentChart != null) onNavigateToJaiminiKaraka()
-                                        InsightFeature.DRIG_DASHA -> if (currentChart != null) onNavigateToDrigDasha()
-                                        InsightFeature.SAPTAMSA -> if (currentChart != null) onNavigateToSaptamsa()
-                                        InsightFeature.AI_CHAT -> onNavigateToAiChat()
-                                        else -> if (currentChart != null) onNavigateToChartAnalysis(feature)
-                                    }
-                                }
-                            }
+                            onFeatureClick = onFeatureClick
+                        )
+                    }
+                    MainTab.DASHBOARD -> {
+                        DashboardTab(
+                            chart = currentChart,
+                            onFeatureClick = onFeatureClick,
+                            onAddNewChart = onAddNewChart
                         )
                     }
                     MainTab.INSIGHTS -> {
@@ -359,9 +377,11 @@ fun MainScreen(
 }
 
 // ============================================================================
-// TOP BAR — 40px transparent, hairline rule
-// Flat parchment surface with app logo + logotype + profile switcher
-// Hairline bottom border, no elevation shadows
+// TOP BAR
+//
+// Logotype on the left, the two things a reader reaches for on the right: the
+// profile they are reading a chart for, and the assistant. Flat surface, a
+// hairline underneath, no shadow — the bar is a rule, not a plane.
 // ============================================================================
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -381,11 +401,14 @@ private fun JyotishTopBar(
         modifier = Modifier
             .fillMaxWidth()
             .drawBehind {
-                // Hairline bottom border
+                // Inset to the content margin, like every other rule in the
+                // app: a line that runs edge to edge reads as a seam between
+                // two surfaces, which is not what this is.
+                val inset = JyotishTokens.ScreenPadding.toPx()
                 drawLine(
                     color = borderColor,
-                    start = Offset(0f, size.height),
-                    end = Offset(size.width, size.height),
+                    start = Offset(inset, size.height),
+                    end = Offset(size.width - inset, size.height),
                     strokeWidth = JyotishTokens.HairlineWidth.toPx()
                 )
             }
@@ -394,25 +417,37 @@ private fun JyotishTopBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(horizontal = JyotishTokens.ScreenPadding, vertical = JyotishTokens.SpaceSM + JyotishTokens.SpaceXXS / 2),
+                .padding(
+                    start = JyotishTokens.ScreenPadding,
+                    end = JyotishTokens.TopBarHorizontalPadding,
+                    top = JyotishTokens.SpaceXS,
+                    bottom = JyotishTokens.SpaceXS
+                ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(modifier = Modifier.weight(1f, fill = false), 
+            com.jyotish.sakha.ui.components.JyotishSakhaLogo(
+                size = 28.dp,
+                tint = colors.TextPrimary
+            )
+
+            Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceXXS)
             ) {
-                com.jyotish.sakha.ui.components.JyotishSakhaLogo(
-                    size = 28.dp,
+                // The profile switcher, then the assistant. Two taps deep into
+                // any chart, these are the only two controls that still apply.
+                ProfileHeaderRow(
+                    currentChart = currentChart,
+                    onProfileClick = onProfileClick
+                )
+                JyotishIconAction(
+                    icon = Icons.Outlined.AutoAwesome,
+                    onClick = onAiClick,
+                    contentDescription = StringResources.get(StringKey.TAB_INSIGHTS, LocalLanguage.current),
                     tint = colors.TextPrimary
                 )
             }
-
-            // Profile switcher
-            ProfileHeaderRow(
-                currentChart = currentChart,
-                onProfileClick = onProfileClick
-            )
         }
     }
 }
@@ -420,10 +455,12 @@ private fun JyotishTopBar(
 // ============================================================================
 // BOTTOM NAVIGATION
 //
-// Built by hand rather than with NavigationBar, for two reasons: Material's
-// pill indicator is a shape this system does not otherwise use, and its
-// selection animation cannot be retimed. This one moves the indicator as a
-// single sliding element and lets the icon lift into it.
+// Built by hand rather than with NavigationBar, because Material's bar cannot
+// be retimed and its label treatment is not this app's. The shape, though, is
+// Material 3 Expressive's: a pill that grows behind the active icon. That pill
+// is no longer foreign here — buttons, chips and status marks all resolve to
+// PillCornerRadius now, so the indicator reads as the same family rather than
+// as a widget borrowed from somewhere else.
 // ============================================================================
 
 @Composable
@@ -452,7 +489,7 @@ private fun JyotishBottomNavigation(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = JyotishTokens.SpaceXS),
+                .padding(horizontal = JyotishTokens.SpaceXS, vertical = JyotishTokens.SpaceXS),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -484,45 +521,54 @@ private fun JyotishBottomNavItem(
         animationSpec = JyotishMotion.colorSpec,
         label = "nav-color"
     )
-    // The icon lifts a couple of pixels on selection. It is a small thing, but
-    // it is the difference between a bar that responds and one that recolours.
-    val lift by animateDpAsState(
-        targetValue = if (selected) (-2).dp else 0.dp,
+    // The indicator is the only thing that moves: it widens into a pill under
+    // the icon and takes the wash with it. Width springs, colour crossfades, so
+    // the growth arrives slightly ahead of the tint and the tab feels pushed
+    // rather than repainted.
+    val indicatorWidth by animateDpAsState(
+        targetValue = if (selected) 64.dp else 34.dp,
         animationSpec = JyotishMotion.indicatorSpec,
-        label = "nav-lift"
+        label = "nav-indicator-width"
     )
+    val indicatorColor by animateColorAsState(
+        targetValue = if (selected) colors.NavIndicator else Color.Transparent,
+        animationSpec = JyotishMotion.colorSpec,
+        label = "nav-indicator-color"
+    )
+    val indicatorShape = rememberSelectionShape(selected)
 
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
             .pressableCard(onClick = onClick)
-            .padding(vertical = JyotishTokens.SpaceXS),
+            .padding(vertical = JyotishTokens.SpaceXXS),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(3.dp)
+        verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceXXS)
     ) {
-        Icon(
-            imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-            contentDescription = title,
-            tint = contentColor,
+        Box(
             modifier = Modifier
-                .offset(y = lift)
-                .size(22.dp)
-        )
+                .width(indicatorWidth)
+                .height(32.dp)
+                .background(indicatorColor, indicatorShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                contentDescription = title,
+                tint = contentColor,
+                modifier = Modifier.size(18.dp)
+            )
+        }
         Text(
             text = if (language == com.jyotish.sakha.core.common.Language.NEPALI) title else title.uppercase(),
-            style = JyotishTypeScale.ChipLabel,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            style = if (selected) {
+                JyotishTypeScale.ChipLabel.caps().emphasized()
+            } else {
+                JyotishTypeScale.ChipLabel.caps()
+            },
             color = contentColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
-        )
-        // A short rule under the active tab instead of a pill behind it: the
-        // same hairline vocabulary the rest of the app separates things with.
-        Box(
-            modifier = Modifier
-                .padding(top = 1.dp)
-                .size(width = if (selected) 16.dp else 0.dp, height = 2.dp)
-                .background(contentColor, RoundedCornerShape(1.dp))
         )
     }
 }
@@ -531,7 +577,7 @@ private fun JyotishBottomNavItem(
  * Main navigation tabs
  */
 enum class MainTab(
-    val titleKey: StringKey,
+    val titleKey: StringKeyInterface,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector
 ) {
@@ -539,6 +585,13 @@ enum class MainTab(
         titleKey = StringKey.TAB_HOME,
         selectedIcon = Icons.Filled.Home,
         unselectedIcon = Icons.Outlined.Home
+    ),
+    // Second, not last: it is the answer to "what does my chart say", which is
+    // the question Home's sixty tiles were making the reader assemble by hand.
+    DASHBOARD(
+        titleKey = StringKeyDashboard.TAB_DASHBOARD,
+        selectedIcon = Icons.Filled.Dashboard,
+        unselectedIcon = Icons.Outlined.Dashboard
     ),
     INSIGHTS(
         titleKey = StringKey.TAB_INSIGHTS,

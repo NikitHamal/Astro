@@ -16,31 +16,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.unit.sp
-import com.jyotish.sakha.ui.components.common.KitBadge
-import com.jyotish.sakha.ui.components.common.KitExpandable
-import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.StatusLine
-import com.jyotish.sakha.ui.components.common.ChipFlowRow
-import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
-import com.jyotish.sakha.ui.components.common.KitCard
-import com.jyotish.sakha.ui.components.common.KitCardHeader
-import com.jyotish.sakha.ui.components.common.KitFieldLabel
-import com.jyotish.sakha.ui.components.common.KitIconBadge
-import com.jyotish.sakha.ui.components.common.KitInnerDivider
-import com.jyotish.sakha.ui.components.common.KitMeter
-import com.jyotish.sakha.ui.components.common.ScreenSpacing
-import com.jyotish.sakha.ui.components.common.screenContentPadding
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -48,30 +30,52 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
-import com.jyotish.sakha.core.common.StringKeyMatch
 import com.jyotish.sakha.core.common.StringKeyAnalysis
+import com.jyotish.sakha.core.common.StringKeyFilterUi
+import com.jyotish.sakha.core.common.StringKeyMatch
 import com.jyotish.sakha.core.common.StringKeyRemedy
 import com.jyotish.sakha.core.common.StringKeyUIExtra
 import com.jyotish.sakha.core.common.StringResources
-import com.jyotish.sakha.data.localization.stringResource
+import com.jyotish.sakha.core.model.LifeArea
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.VedicChart
-import com.jyotish.sakha.core.model.LifeArea
+import com.jyotish.sakha.data.localization.LocalLanguage
+import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.remedy.*
 import com.jyotish.sakha.ephemeris.remedy.RemediesCalculator
+import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.FilterOption
+import com.jyotish.sakha.ui.components.common.JyotishFilterBar
+import com.jyotish.sakha.ui.components.common.JyotishFilterSheet
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.KitBadge
+import com.jyotish.sakha.ui.components.common.KitBody
+import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.KitCardHeader
+import com.jyotish.sakha.ui.components.common.KitExpandable
+import com.jyotish.sakha.ui.components.common.KitFieldLabel
+import com.jyotish.sakha.ui.components.common.KitIconBadge
+import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
+import com.jyotish.sakha.ui.components.common.KitMeter
+import com.jyotish.sakha.ui.components.common.KitNote
+import com.jyotish.sakha.ui.components.common.KitTag
+import com.jyotish.sakha.ui.components.common.ScreenSpacing
+import com.jyotish.sakha.ui.components.common.StatusLine
+import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.data.localization.LocalLanguage
-import com.jyotish.sakha.core.common.Language
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishMotion
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -193,7 +197,7 @@ fun RemediesScreen(
                                 text = {
                                     Text(
                                         title,
-                                        fontWeight = if (selectedTab == index) FontWeight.SemiBold else FontWeight.Normal,
+                                        style = if (selectedTab == index) JyotishTypeScale.BodyLarge.emphasized() else JyotishTypeScale.BodyLarge,
                                         color = if (selectedTab == index) AppTheme.AccentPrimary else AppTheme.TextMuted
                                     )
                                 },
@@ -232,8 +236,8 @@ fun RemediesScreen(
                                     } else {
                                         AnimatedContentTransitionScope.SlideDirection.Right
                                     }
-                                    slideIntoContainer(direction, tween(300)) togetherWith
-                                            slideOutOfContainer(direction, tween(300))
+                                    slideIntoContainer(direction, JyotishMotion.enter()) togetherWith
+                                            slideOutOfContainer(direction, JyotishMotion.exit())
                                 },
                                 label = "TabContent"
                             ) { tab ->
@@ -290,14 +294,11 @@ private fun SearchTextField(
         placeholder = {
             Text(
                 text = stringResource(StringKeyMatch.REMEDIES_SEARCH),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S15,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextMuted
             )
         },
-        textStyle = androidx.compose.ui.text.TextStyle(
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S15,
+        textStyle = JyotishTypeScale.DataValue.copy(
             color = AppTheme.TextPrimary
         ),
         singleLine = true,
@@ -306,7 +307,7 @@ private fun SearchTextField(
                 imageVector = Icons.Outlined.Search,
                 contentDescription = null,
                 tint = AppTheme.TextMuted,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(16.dp)
             )
         },
         colors = OutlinedTextFieldDefaults.colors(
@@ -461,10 +462,7 @@ private fun OverallChartHealthIndicator(result: RemediesResult) {
             )
             Text(
                 text = "${healthPercentage.toInt()}%",
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S18,
+                style = JyotishTypeScale.RowTitle,
                 color = progressColor
             )
         }
@@ -476,9 +474,7 @@ private fun OverallChartHealthIndicator(result: RemediesResult) {
 
         Text(
             text = stringResource(StringKeyMatch.REMEDIES_PLANETS_WELL_PLACED, strongPlanets, totalPlanets),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S19,
+            style = JyotishTypeScale.Meta,
             color = AppTheme.TextSecondary
         )
     }
@@ -495,10 +491,7 @@ private fun StatItem(
     Column(modifier = modifier) {
         Text(
             text = value,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S28,
-            lineHeight = JyotishFontSizes.S32,
+            style = JyotishTypeScale.PageTitle,
             color = color
         )
         Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
@@ -516,7 +509,7 @@ private fun WeakPlanetsCard(weakPlanets: List<Planet>) {
                 KitIconBadge(
                     icon = Icons.Outlined.Warning,
                     color = AppTheme.WarningColor,
-                    size = 36.dp
+                    size = 32.dp
                 )
             }
         )
@@ -545,27 +538,13 @@ private fun PlanetChip(planet: Planet, language: Language) {
     val name = planet.getLocalizedName(language)
     val attentionDesc = stringResource(StringKeyUIExtra.REMEDIES_REQUIRES_ATTENTION, name)
 
-    Surface(
-        color = planetColor.copy(alpha = 0.08f),
-        border = androidx.compose.foundation.BorderStroke(
-            JyotishTokens.HairlineWidth,
-            planetColor.copy(alpha = 0.32f)
-        ),
-        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
-        modifier = Modifier.semantics {
-            contentDescription = attentionDesc
-        }
-    ) {
-        Text(
-            text = name,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S14,
-            lineHeight = JyotishFontSizes.S18,
-            color = planetColor
-        )
-    }
+    // The chip itself is [KitTag]; what is local to this screen is the reason
+    // the planet is listed at all, which a screen reader has to be told.
+    KitTag(
+        text = name,
+        tone = planetColor,
+        modifier = Modifier.semantics { contentDescription = attentionDesc }
+    )
 }
 
 @Composable
@@ -586,7 +565,7 @@ private fun EssentialRemediesPreview(result: RemediesResult) {
                 KitIconBadge(
                     icon = Icons.Filled.Star,
                     color = AppTheme.AccentGold,
-                    size = 36.dp
+                    size = 32.dp
                 )
             }
         )
@@ -612,7 +591,7 @@ private fun EssentialRemedyRow(remedy: Remedy, language: Language) {
     val meta = listOfNotNull(
         remedy.category.getLocalizedName(language),
         remedy.planet?.getLocalizedName(language)
-    ).joinToString(" · ")
+    ).joinToString("   ")
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -625,23 +604,18 @@ private fun EssentialRemedyRow(remedy: Remedy, language: Language) {
             tint = accent,
             modifier = Modifier
                 .padding(top = 2.dp)
-                .size(20.dp)
+                .size(16.dp)
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = remedy.title,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = JyotishFontSizes.S15,
-                lineHeight = JyotishFontSizes.S21,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextPrimary
             )
             Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
             Text(
                 text = meta,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S18,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextSecondary
             )
         }
@@ -674,7 +648,7 @@ private fun WeeklyRemedyScheduleCard(result: RemediesResult) {
                 KitIconBadge(
                     icon = Icons.Outlined.CalendarMonth,
                     color = AppTheme.TextPrimary,
-                    size = 36.dp
+                    size = 32.dp
                 )
             }
         )
@@ -723,19 +697,13 @@ private fun WeekDayChip(
         ) {
             Text(
                 text = day,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S18,
+                style = JyotishTypeScale.DataValue,
                 color = tint
             )
             Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
             Text(
                 text = if (active) "$remedyCount" else "—",
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S18,
-                lineHeight = JyotishFontSizes.S22,
+                style = JyotishTypeScale.SectionTitle,
                 color = tint
             )
         }
@@ -776,22 +744,17 @@ private fun LifeAreaRow(area: LifeArea, remedyCount: Int, language: Language) {
             tint = areaColor,
             modifier = Modifier
                 .padding(top = 2.dp)
-                .size(18.dp)
+                .size(16.dp)
         )
         Text(
             text = area.getLocalizedName(language),
             modifier = Modifier.weight(1f),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S14,
-            lineHeight = JyotishFontSizes.S20,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextPrimary
         )
         Text(
             text = "$remedyCount",
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = JyotishFontSizes.S14,
-            lineHeight = JyotishFontSizes.S20,
+            style = JyotishTypeScale.RowTitle,
             color = areaColor
         )
     }
@@ -809,13 +772,13 @@ private fun GeneralRecommendationsCard(recommendations: List<String>) {
                 KitIconBadge(
                     icon = Icons.Outlined.Lightbulb,
                     color = AppTheme.InfoColor,
-                    size = 36.dp
+                    size = 32.dp
                 )
             }
         )
 
         recommendations.forEach { rec ->
-            KitBullet(text = rec, markerColor = AppTheme.InfoColor)
+            KitLine(text = rec)
         }
     }
 }
@@ -864,7 +827,8 @@ private fun RemediesTab(
             CategoryFilter(
                 selectedCategory = selectedCategory,
                 onCategoryChange = onCategoryChange,
-                categoryCounts = categoryCounts
+                categoryCounts = categoryCounts,
+                shownCount = filteredRemedies.size
             )
         }
 
@@ -908,9 +872,7 @@ private fun NoResultsState(searchQuery: String) {
             } else {
                 stringResource(StringKeyMatch.REMEDIES_NO_CATEGORY)
             },
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S15,
-            lineHeight = JyotishFontSizes.S22,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextSecondary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
@@ -918,68 +880,51 @@ private fun NoResultsState(searchQuery: String) {
 }
 
 /**
- * Category pills.
+ * The category filter, as one button.
  *
- * This was a LazyRow, so ten categories lived on a horizontal rail the user
- * had to discover by dragging, and each count sat in a `softWrap = false`
- * bubble that pushed the label out of its own pill. The counts are now part
- * of the label string, and the pills wrap into rows you can see all at once.
+ * It was ten wrapping pills. On a phone that is four rows of chrome above the
+ * first remedy, and the counts had to be folded into the label text to fit.
+ * The rows in the sheet have room for both.
  */
 @Composable
 private fun CategoryFilter(
     selectedCategory: RemedyCategory?,
     onCategoryChange: (RemedyCategory?) -> Unit,
-    categoryCounts: Map<RemedyCategory, Int>
+    categoryCounts: Map<RemedyCategory, Int>,
+    shownCount: Int
 ) {
     val language = LocalLanguage.current
-    val pillColors = FilterChipDefaults.filterChipColors(
-        selectedContainerColor = AppTheme.AccentPrimary.copy(alpha = 0.16f),
-        selectedLabelColor = AppTheme.AccentPrimary,
-        selectedLeadingIconColor = AppTheme.AccentPrimary,
-        containerColor = AppTheme.ChipBackground,
-        labelColor = AppTheme.TextSecondary
+    var sheetOpen by remember { mutableStateOf(false) }
+
+    val allLabel = stringResource(StringKeyMatch.REMEDIES_FILTER_ALL)
+    val summary = selectedCategory?.getLocalizedName(language) ?: allLabel
+
+    JyotishFilterBar(
+        summary = "$summary   $shownCount",
+        active = selectedCategory != null,
+        onOpenFilters = { sheetOpen = true }
     )
 
-    ChipFlowRow {
-        com.jyotish.sakha.ui.components.common.JyotishChoicePill(
-            selected = selectedCategory == null,
-            onClick = { onCategoryChange(null) },
-            label = {
-                Text(
-                    text = stringResource(StringKeyMatch.REMEDIES_FILTER_ALL),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S14,
-                    lineHeight = JyotishFontSizes.S18
+    if (sheetOpen) {
+        JyotishFilterSheet(
+            title = stringResource(StringKeyFilterUi.FILTER_TITLE),
+            options = RemedyCategory.entries.map { category ->
+                FilterOption(
+                    value = category,
+                    label = category.getLocalizedName(language),
+                    count = categoryCounts[category] ?: 0,
+                    icon = getCategoryIcon(category)
                 )
             },
-            colors = pillColors
+            selected = selectedCategory,
+            onSelect = {
+                onCategoryChange(it)
+                sheetOpen = false
+            },
+            onDismiss = { sheetOpen = false },
+            allLabel = allLabel,
+            allCount = categoryCounts.values.sum()
         )
-
-        RemedyCategory.entries.forEach { category ->
-            val count = categoryCounts[category] ?: 0
-            val label = category.getLocalizedName(language) +
-                    if (count > 0) "  $count" else ""
-            com.jyotish.sakha.ui.components.common.JyotishChoicePill(
-                selected = selectedCategory == category,
-                onClick = { onCategoryChange(category) },
-                label = {
-                    Text(
-                        text = label,
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = JyotishFontSizes.S14,
-                        lineHeight = JyotishFontSizes.S18
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = getCategoryIcon(category),
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp)
-                    )
-                },
-                colors = pillColors
-            )
-        }
     }
 }
 
@@ -1003,14 +948,14 @@ private fun RemedyCard(
 
     val rotationAngle by animateFloatAsState(
         targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = tween(300),
+        animationSpec = JyotishMotion.standard(),
         label = "ChevronRotation"
     )
 
     val meta = listOfNotNull(
         remedy.category.getLocalizedName(language),
         remedy.planet?.getLocalizedName(language)
-    ).joinToString(" · ")
+    ).joinToString("   ")
 
     // The caller already fires haptics in onExpandChange; firing again here
     // would double-buzz every tap.
@@ -1022,7 +967,7 @@ private fun RemedyCard(
                 KitIconBadge(
                     icon = getCategoryIcon(remedy.category),
                     color = categoryColor,
-                    size = 40.dp
+                    size = 34.dp
                 )
             },
             status = {
@@ -1081,7 +1026,7 @@ private fun RemedyCard(
             tint = AppTheme.TextMuted,
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
-                .size(20.dp)
+                .size(16.dp)
                 .rotate(rotationAngle)
         )
     }
@@ -1089,14 +1034,11 @@ private fun RemedyCard(
 
 @Composable
 private fun MantraSection(mantraText: String) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.AccentGold.copy(alpha = 0.07f),
-        border = androidx.compose.foundation.BorderStroke(
-            JyotishTokens.HairlineWidth,
-            AppTheme.AccentGold.copy(alpha = 0.26f)
-        ),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        background = AppTheme.AccentGold.copy(alpha = 0.07f),
+        border = AppTheme.AccentGold.copy(alpha = 0.26f),
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             KitFieldLabel(
@@ -1106,10 +1048,7 @@ private fun MantraSection(mantraText: String) {
             Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
             Text(
                 text = mantraText,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = JyotishFontSizes.S20,
-                lineHeight = JyotishFontSizes.S28,
+                style = JyotishTypeScale.Subheading,
                 color = AppTheme.TextPrimary
             )
         }
@@ -1127,25 +1066,18 @@ private fun BenefitsList(benefits: List<String>) {
             color = AppTheme.TextSecondary
         )
         benefits.forEach { benefit ->
-            KitBullet(
-                text = benefit,
-                icon = Icons.Filled.Check,
-                markerColor = AppTheme.SuccessColor
-            )
+            KitLine(text = benefit)
         }
     }
 }
 
 @Composable
 private fun CautionsList(cautions: List<String>) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.WarningColor.copy(alpha = 0.07f),
-        border = androidx.compose.foundation.BorderStroke(
-            JyotishTokens.HairlineWidth,
-            AppTheme.WarningColor.copy(alpha = 0.26f)
-        ),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        background = AppTheme.WarningColor.copy(alpha = 0.07f),
+        border = AppTheme.WarningColor.copy(alpha = 0.26f),
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -1156,11 +1088,7 @@ private fun CautionsList(cautions: List<String>) {
                 color = AppTheme.WarningColor
             )
             cautions.forEach { caution ->
-                KitBullet(
-                    text = caution,
-                    icon = Icons.Filled.Warning,
-                    markerColor = AppTheme.WarningColor
-                )
+                KitLine(text = caution)
             }
         }
     }
@@ -1183,7 +1111,7 @@ private fun DetailSection(
             tint = AppTheme.TextMuted,
             modifier = Modifier
                 .padding(top = 2.dp)
-                .size(18.dp)
+                .size(16.dp)
         )
         Column(modifier = Modifier.weight(1f)) {
             KitFieldLabel(text = title, color = AppTheme.TextSecondary)
@@ -1250,7 +1178,7 @@ private fun PlanetAnalysisCard(analysis: PlanetaryAnalysis) {
         analysis.sign.getLocalizedName(language),
         stringResource(StringKeyAnalysis.DIALOG_HOUSE) + " ${analysis.housePosition}",
         analysis.nakshatra.getLocalizedName(language)
-    ).joinToString(" · ")
+    ).joinToString("   ")
 
     KitCard {
         KitCardHeader(
@@ -1332,20 +1260,12 @@ private fun StrengthIndicator(
 
 @Composable
 private fun IssueRow(text: String) {
-    KitBullet(
-        text = text,
-        icon = Icons.Filled.Warning,
-        markerColor = AppTheme.WarningColor
-    )
+    KitLine(text = text)
 }
 
 @Composable
 private fun PositiveRow(text: String) {
-    KitBullet(
-        text = text,
-        icon = Icons.Filled.Check,
-        markerColor = AppTheme.SuccessColor
-    )
+    KitLine(text = text)
 }
 
 @Composable
@@ -1375,10 +1295,7 @@ private fun StatusChip(text: String, color: Color) {
         Text(
             text = text,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
+            style = JyotishTypeScale.Meta,
             color = color
         )
     }
@@ -1411,19 +1328,14 @@ private fun LoadingState(modifier: Modifier = Modifier) {
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = stringResource(StringKeyMatch.REMEDIES_ANALYZING),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S22,
-            lineHeight = JyotishFontSizes.S28,
+            style = JyotishTypeScale.SectionTitle,
             color = AppTheme.TextPrimary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
         Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
         Text(
             text = stringResource(StringKeyMatch.REMEDIES_PREPARING),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S15,
-            lineHeight = JyotishFontSizes.S22,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextSecondary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
@@ -1453,15 +1365,12 @@ private fun ErrorState(
             Icon(
                 imageVector = Icons.Filled.Refresh,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(ScreenSpacing.TightGap))
             Text(
                 text = stringResource(StringKey.BTN_RETRY),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
-                letterSpacing = 0.6.sp
+                style = JyotishTypeScale.RowTitle
             )
         }
     }
@@ -1499,19 +1408,14 @@ private fun StateBlock(
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = title,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S24,
-            lineHeight = JyotishFontSizes.S30,
+            style = JyotishTypeScale.DisplayTitle,
             color = AppTheme.TextPrimary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
         Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
         Text(
             text = body,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S15,
-            lineHeight = JyotishFontSizes.S22,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextSecondary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )

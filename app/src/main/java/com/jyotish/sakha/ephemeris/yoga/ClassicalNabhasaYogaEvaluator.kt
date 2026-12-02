@@ -89,13 +89,20 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.NABHASA_YOGA,
                     planets = planetPositions.map { it.planet },
                     houses = occupiedHouses,
-                    description = "All 7 classical planets concentrated in house ${occupiedHouses.first()}",
-                    effects = "Extremely rare - person is either exceptionally powerful or faces extreme challenges. Life highly focused on one area. Can indicate great concentration of karma.",
+                    description = "Every classical planet is crammed into one house — your whole chart " +
+                        "points one way.",
+                    effects = "This is rare enough that most astrologers never see it: seven drives in " +
+                        "one room, with nothing to balance them. It produces either remarkable " +
+                        "force in a single direction or a life that cannot get out of its own " +
+                        "way, and which one depends almost entirely on the house they are sitting " +
+                        "in. Nothing here is moderate.",
                     strength = YogaStrength.EXTREMELY_STRONG,
                     strengthPercentage = 95.0,
                     isAuspicious = false, // Mixed depending on house
-                    activationPeriod = "Throughout life with extreme focus",
-                    cancellationFactors = listOf("Extremely rare yoga", "Results depend heavily on the occupied house and sign")
+                    activationPeriod = YogaVoice.alwaysOn("this is the permanent shape of your chart, not a phase"),
+                    cancellationFactors = listOf(
+                        "Read the occupied house and sign before anything else — they decide the whole outcome here."
+                    )
                 ))
             }
             2 -> {
@@ -106,13 +113,21 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.NABHASA_YOGA,
                     planets = planetPositions.map { it.planet },
                     houses = occupiedHouses,
-                    description = "All 7 classical planets in only 2 houses: ${occupiedHouses.joinToString(", ")}",
-                    effects = "Highly concentrated karma in two life areas. Person may be poor, miserable, or orphaned according to classics. Life polarized between two extremes.",
+                    description = "All seven planets sit in just two houses, so your life runs between two " +
+                        "poles.",
+                    effects = "Two areas of life take everything and the rest get nothing, which is why " +
+                        "the classics read this harshly — the missing houses are missing support. " +
+                        "In practice it produces someone whose life is genuinely divided between " +
+                        "two things, alternating rather than blending them. The strength is depth " +
+                        "in both; the cost is that everything else has to be borrowed.",
                     strength = YogaStrength.STRONG,
                     strengthPercentage = 75.0,
                     isAuspicious = false,
-                    activationPeriod = "Life alternates between the two houses' significations",
-                    cancellationFactors = listOf("Very rare configuration", "Results depend on which houses are occupied")
+                    activationPeriod = "Your life keeps alternating between the two occupied houses rather than " +
+                        "settling in one.",
+                    cancellationFactors = listOf(
+                        "Which two houses these are decides almost everything — a pair of fortune houses reads nothing like a pair of difficult ones."
+                    )
                 ))
             }
             3 -> {
@@ -123,13 +138,22 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.NABHASA_YOGA,
                     planets = planetPositions.map { it.planet },
                     houses = occupiedHouses,
-                    description = "All 7 classical planets in 3 houses: ${occupiedHouses.joinToString(", ")}",
-                    effects = "Sharp and penetrating like a trident (shoola). Person may be poor, valorous, cruel, or engage in forbidden activities. Concentrated energy can be directed positively.",
+                    description = "Seven planets in three houses: your energy is concentrated to a point, " +
+                        "like a trident.",
+                    effects = "Concentration this narrow cuts — it gives real penetrating force in " +
+                        "three areas and very little patience for anything outside them. The " +
+                        "classics warn about cruelty and forbidden appetites, which is what " +
+                        "unaimed concentration does. Aimed, it is the signature of people who go " +
+                        "deeper into three things than anyone around them.",
                     strength = YogaStrength.STRONG,
                     strengthPercentage = 70.0,
                     isAuspicious = false,
-                    activationPeriod = "Life focused on three areas represented by occupied houses",
-                    cancellationFactors = listOf("If in trines or kendras, much more positive", "Benefic planets mitigate negative effects")
+                    activationPeriod = "The three occupied houses carry your life; their lords' periods are the " +
+                        "live ones.",
+                    cancellationFactors = listOf(
+                        "In the fortune or corner houses this reads far better than the classical warning suggests.",
+                        "Benefics among the three take the edge off the sharpness."
+                    )
                 ))
             }
             4 -> {
@@ -140,13 +164,21 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.NABHASA_YOGA,
                     planets = planetPositions.map { it.planet },
                     houses = occupiedHouses,
-                    description = "All 7 classical planets in 4 houses: ${occupiedHouses.joinToString(", ")}",
-                    effects = "Like a cultivated field (kedara). Person is agriculturist, helpful to others, happy, wealthy, truthful. Productive and grounded nature.",
+                    description = "Your planets spread across four houses like a worked field — productive " +
+                        "rather than dramatic.",
+                    effects = "This is the yoga of steady yield: you are useful to other people, honest " +
+                        "about what you can deliver, and comfortable rather than spectacular. " +
+                        "Land, food and anything that grows recur in the classical reading and " +
+                        "often literally. The limit is ambition — this shape does not push you " +
+                        "past what is already working.",
                     strength = YogaStrength.STRONG,
                     strengthPercentage = 75.0,
                     isAuspicious = true,
-                    activationPeriod = "Productive periods during involved planets' dashas",
-                    cancellationFactors = listOf("Balanced concentration of energy", "Good for practical achievements")
+                    activationPeriod = "The periods of the planets in those four houses are when the yield comes " +
+                        "in.",
+                    cancellationFactors = listOf(
+                        "Nothing blunts this — it is a moderate, durable configuration by design."
+                    )
                 ))
             }
             5 -> {
@@ -157,13 +189,22 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.NABHASA_YOGA,
                     planets = planetPositions.map { it.planet },
                     houses = occupiedHouses,
-                    description = "All 7 classical planets in 5 houses: ${occupiedHouses.joinToString(", ")}",
-                    effects = "Like being bound by a noose (pasha). May have many servants, prone to imprisonment or bondage, talkative, may earn through questionable means. Karmic bonds are strong.",
+                    description = "Seven planets in five houses: you are held by more obligations than you " +
+                        "chose.",
+                    effects = "The name means noose, and what it describes is a life with many ties — " +
+                        "dependents, staff, debts, commitments that accumulated rather than being " +
+                        "decided on. You talk your way through most of it, and the classics warn " +
+                        "that the earning can get careless when the obligations outrun the " +
+                        "income. The same bonds, chosen deliberately, become the thing you are " +
+                        "known for.",
                     strength = YogaStrength.MODERATE,
                     strengthPercentage = 60.0,
                     isAuspicious = false,
-                    activationPeriod = "May face binding situations during malefic dashas",
-                    cancellationFactors = listOf("Benefic planets can transform bondage to devotion", "Position of houses matters greatly")
+                    activationPeriod = "Malefic periods are when the obligations tighten rather than loosen.",
+                    cancellationFactors = listOf(
+                        "Benefics here turn the bondage into devotion — same ties, opposite experience.",
+                        "Which five houses are occupied decides how heavy this actually is."
+                    )
                 ))
             }
             6 -> {
@@ -174,13 +215,21 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.NABHASA_YOGA,
                     planets = planetPositions.map { it.planet },
                     houses = occupiedHouses,
-                    description = "All 7 classical planets in 6 houses: ${occupiedHouses.joinToString(", ")}",
-                    effects = "Self-controlled like a restrained animal (dama). Very charitable, wealthy, intelligent, will have good sons and wife, victorious. Balanced distribution of energy.",
+                    description = "Seven planets across six houses: your energy is spread widely enough to " +
+                        "stay under control.",
+                    effects = "This is the restrained version of concentration — you give away more " +
+                        "than you need to, think before you commit, and end up better off for " +
+                        "both. Family life tends to go well. It is a generous, unhurried " +
+                        "configuration whose only real cost is that nothing about it is urgent, " +
+                        "so ambitious moves get postponed.",
                     strength = YogaStrength.MODERATE,
                     strengthPercentage = 70.0,
                     isAuspicious = true,
-                    activationPeriod = "Steady progress through self-discipline",
-                    cancellationFactors = listOf("Balanced yoga with moderate effects", "Self-control is key to success")
+                    activationPeriod = "Progress here is steady rather than staged, and self-discipline is what " +
+                        "releases it.",
+                    cancellationFactors = listOf(
+                        "A balanced configuration with moderate effects in both directions."
+                    )
                 ))
             }
             7 -> {
@@ -191,13 +240,21 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.NABHASA_YOGA,
                     planets = planetPositions.map { it.planet },
                     houses = occupiedHouses,
-                    description = "All 7 classical planets distributed across 7 houses",
-                    effects = "Like a musical instrument (veena). Person is fond of music and dance, leader among relatives, learned, wealthy, skillful, happy. Harmonious distribution of planetary energies.",
+                    description = "Your seven planets sit in seven separate houses, tuned like the strings " +
+                        "of an instrument.",
+                    effects = "This is the most evenly distributed of the classical configurations: you " +
+                        "have range, you are good company, and you are usually the one relatives " +
+                        "defer to. Music and performance appear literally often enough to be " +
+                        "worth mentioning. The cost of even distribution is that no single area " +
+                        "gets overwhelming force — you are broad rather than obsessive.",
                     strength = YogaStrength.MODERATE,
                     strengthPercentage = 75.0,
                     isAuspicious = true,
-                    activationPeriod = "Harmonious periods bring artistic expression",
-                    cancellationFactors = listOf("Most balanced of Sankhya yogas", "Artistic and cultural inclinations")
+                    activationPeriod = "Most planets' periods deliver something here, which is the point of the " +
+                        "configuration.",
+                    cancellationFactors = listOf(
+                        "The most balanced of the Sankhya yogas — little here needs offsetting."
+                    )
                 ))
             }
         }
@@ -250,13 +307,22 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NABHASA_YOGA,
                 planets = planetsInMovable.map { it.planet },
                 houses = planetsInMovable.map { it.house }.distinct(),
-                description = "All 7 planets in movable (cardinal) signs",
-                effects = "Like a rope (rajju) - person fond of wandering, travel, and movement. Handsome, cruel-minded, may lose wealth through travels. Active and dynamic but restless.",
+                description = "Every planet sits in a movable sign: you cannot stay still and you should " +
+                    "stop trying.",
+                effects = "Movement is how you function — travel, new starts, changing cities, changing " +
+                    "your mind. You are quick and persuasive and you lose money to your own " +
+                    "restlessness, because the thing you leave is often the thing that was about " +
+                    "to work. Careers built on movement suit you completely; careers that require " +
+                    "sitting still do not.",
                 strength = YogaStrength.MODERATE,
                 strengthPercentage = 65.0,
                 isAuspicious = false,
-                activationPeriod = "Periods bring travel and movement",
-                cancellationFactors = listOf("Restless energy", "Good for careers requiring travel")
+                activationPeriod = "Almost every period here brings movement of some kind — the question is " +
+                    "whether you chose it.",
+                cancellationFactors = listOf(
+                    "In work that requires travel or constant starting-over, this stops being a fault entirely.",
+                    "The restlessness is the mechanism, not a flaw to fix."
+                )
             ))
         }
 
@@ -268,13 +334,21 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NABHASA_YOGA,
                 planets = planetsInFixed.map { it.planet },
                 houses = planetsInFixed.map { it.house }.distinct(),
-                description = "All 7 planets in fixed signs",
-                effects = "Like a pestle (musala) - person is proud, wealthy, learned, dear to ruler, famous, has many sons. Stable, determined but can be stubborn.",
+                description = "Every planet sits in a fixed sign: you do not move, and eventually the world " +
+                    "comes to you.",
+                effects = "Reputation, wealth and standing all accumulate here by simply not going " +
+                    "away, and people in power tend to trust you because you are predictable. " +
+                    "Family life is usually solid. The cost is real: when a situation needs " +
+                    "abandoning you will keep working it, and you read a change of plan as a " +
+                    "failure of character.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = 75.0,
                 isAuspicious = true,
-                activationPeriod = "Steady progress through persistence",
-                cancellationFactors = listOf("Very stable energy", "May resist necessary changes")
+                activationPeriod = "Progress arrives by accumulation rather than in steps, so most periods add " +
+                    "rather than change.",
+                cancellationFactors = listOf(
+                    "Very stable — the risk here is resisting a change that was necessary."
+                )
             ))
         }
 
@@ -286,13 +360,21 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NABHASA_YOGA,
                 planets = planetsInDual.map { it.planet },
                 houses = planetsInDual.map { it.house }.distinct(),
-                description = "All 7 planets in dual (mutable) signs",
-                effects = "Like a hollow reed (nala) - person is skilled in arts, well-shaped body, wealthy, fond of relatives but with mixed circumstances. Adaptable but inconsistent.",
+                description = "Every planet sits in a dual sign: you adapt faster than you commit.",
+                effects = "Skill comes easily here, particularly in anything made or performed, and so " +
+                    "does changing direction — which is why the fortunes in this configuration " +
+                    "are mixed rather than poor. You are close to your relatives and inconsistent " +
+                    "with almost everything else. The fix is external structure, because the " +
+                    "discipline is not going to come from inside.",
                 strength = YogaStrength.MODERATE,
                 strengthPercentage = 65.0,
                 isAuspicious = true,
-                activationPeriod = "Adaptable to changing circumstances",
-                cancellationFactors = listOf("Flexible but can lack direction", "Good for versatile careers")
+                activationPeriod = "You adapt to whatever the period brings, which is both the strength and the " +
+                    "problem.",
+                cancellationFactors = listOf(
+                    "Flexible, and short on direction — a chosen constraint does more here than more options do.",
+                    "In versatile work this reads as range rather than drift."
+                )
             ))
         }
 
@@ -319,13 +401,21 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.NABHASA_YOGA,
                     planets = planetsInPair.map { it.planet },
                     houses = pair.toList(),
-                    description = "All planets in two adjacent kendras: houses ${pair.joinToString(", ")}",
-                    effects = "Like a mace (gada) - person is wealthy through honest means, engaged in religious activities, knows scriptures. Powerful and righteous nature.",
+                    description = "Your planets are massed in two adjacent corners of the chart, weighted " +
+                        "like a mace.",
+                    effects = "Wealth here comes through straight dealing and usually alongside " +
+                        "something religious or scholarly — you are the person who did it " +
+                        "properly and can prove it. The concentration in the chart's structural " +
+                        "houses gives real weight. Watch the righteousness: being correct is not " +
+                        "the same as being effective, and this configuration confuses them.",
                     strength = YogaStrength.STRONG,
                     strengthPercentage = 80.0,
                     isAuspicious = true,
-                    activationPeriod = "Angular houses activated bring recognition",
-                    cancellationFactors = listOf("Concentrated angular power", "Dharmic wealth indicated")
+                    activationPeriod = "The periods of the planets in those two corners are when the weight " +
+                        "tells.",
+                    cancellationFactors = listOf(
+                        "Concentrated structural power — the caution is about tone, not outcome."
+                    )
                 ))
             }
         }
@@ -344,13 +434,22 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.NABHASA_YOGA,
                     planets = planetsInPair.map { it.planet },
                     houses = pair.toList(),
-                    description = "Planets concentrated in opposite kendras: houses ${pair.joinToString(", ")}",
-                    effects = "Like a cart (sakata) - life moves in ups and downs. May lose wealth and regain it. Fluctuating fortunes but eventual recovery.",
+                    description = "Your planets sit in opposite corners of the chart, so your fortunes rock " +
+                        "like a cart.",
+                    effects = "What this describes is a life of losing and regaining rather than " +
+                        "climbing steadily: money goes and comes back, position goes and comes " +
+                        "back, and the recovery is as reliable as the fall. Knowing that changes " +
+                        "how you handle the down half. What it costs is the ability to plan more " +
+                        "than a few years ahead.",
                     strength = YogaStrength.MODERATE,
                     strengthPercentage = 60.0,
                     isAuspicious = false,
-                    activationPeriod = "Periods of loss followed by recovery",
-                    cancellationFactors = listOf("Jupiter's presence or aspect mitigates", "Fluctuating but resilient")
+                    activationPeriod = "Loss and recovery alternate here rather than resolving — expect both, in " +
+                        "order.",
+                    cancellationFactors = listOf(
+                        "Jupiter present or aspecting shortens the down half considerably.",
+                        "The recovery in this pattern is as structural as the loss — it is not luck."
+                    )
                 ))
             }
         }
@@ -375,13 +474,21 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NABHASA_YOGA,
                 planets = planetsInTrikonas.map { it.planet },
                 houses = trikonas.toList(),
-                description = "Planets concentrated in trinal houses (1, 5, 9)",
-                effects = "Like a peak/triangle - person is happy, dear to ruler, protector of others, skilled warrior, handsome, attached to spouse. Highly favorable for dharma and fortune.",
+                description = "Your planets cluster in the three fortune houses: the chart is built to " +
+                    "favour you.",
+                effects = "This is one of the genuinely good configurations — you are well liked, " +
+                    "trusted with other people's protection, and effective in a fight you did not " +
+                    "start. Marriage usually goes well. It carries real Raja Yoga potential, and " +
+                    "the trap that comes with it: fortune this reliable makes you a poor judge of " +
+                    "how much of it was your own doing.",
                 strength = YogaStrength.VERY_STRONG,
                 strengthPercentage = 85.0,
                 isAuspicious = true,
-                activationPeriod = "Trinal planets' dashas bring fortune",
-                cancellationFactors = listOf("Trikonas are most auspicious", "Creates strong Raja Yoga potential")
+                activationPeriod = "The periods of the planets in your fortune houses are when this delivers.",
+                cancellationFactors = listOf(
+                    "The trinal houses are the most favourable placement in the chart — little offsets this.",
+                    "Strong planets here build toward genuine Raja Yoga; check them individually."
+                )
             ))
         }
 
@@ -396,13 +503,20 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NABHASA_YOGA,
                 planets = planetsInConsecutive.map { it.planet },
                 houses = occupiedHouses,
-                description = "Planets in consecutive houses from lagna (first half of chart)",
-                effects = "Like a boat (nauka) - person earns through water/ships, famous, cruel-minded, earns through base means but accumulates wealth. Life has direction but may involve questionable paths.",
+                description = "Your planets run in a row from the ascendant, pointed one way like a boat.",
+                effects = "There is clear direction here and a first half of life that does most of the " +
+                    "work — the classics attach water, shipping and travel to it, often " +
+                    "literally. Wealth accumulates. The old texts are blunt about the methods, " +
+                    "and the honest modern version is that this configuration will take the " +
+                    "available route rather than the correct one unless you decide otherwise.",
                 strength = YogaStrength.MODERATE,
                 strengthPercentage = 65.0,
                 isAuspicious = false,
-                activationPeriod = "First half of life more active",
-                cancellationFactors = listOf("May involve maritime or travel industries", "Wealth accumulation through unusual means")
+                activationPeriod = "The first half of your life carries the momentum in this configuration.",
+                cancellationFactors = listOf(
+                    "Shipping, travel and trade turn this into a straightforward asset.",
+                    "The method is the thing to watch here, not the outcome."
+                )
             ))
         }
 
@@ -417,13 +531,23 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NABHASA_YOGA,
                 planets = planetsInLastHalf.map { it.planet },
                 houses = occupiedHouses,
-                description = "Planets concentrated in houses 6-12 (second half of chart)",
-                effects = "Like a peak/mountain - person is liar, head of prison or fort, cruel, forsaken by relatives, poor. Second half of life more challenging.",
+                description = "Your planets are massed in the back half of the chart, so the second half of " +
+                    "life is heavier.",
+                effects = "The classical reading of this is severe — prisons, forts, isolation, " +
+                    "estrangement — and what survives translation is a life weighted toward " +
+                    "institutions, distance from family, and difficulty that arrives later rather " +
+                    "than earlier. It suits people who work where others will not. The warning " +
+                    "worth keeping is about isolation becoming a habit rather than a " +
+                    "circumstance.",
                 strength = YogaStrength.WEAK,
                 strengthPercentage = 45.0,
                 isAuspicious = false,
-                activationPeriod = "Later periods may bring difficulties",
-                cancellationFactors = listOf("Benefics in these houses can mitigate", "May work in institutions or isolated places")
+                activationPeriod = "Later periods are the demanding ones here, and worth preparing for while " +
+                    "they are still ahead.",
+                cancellationFactors = listOf(
+                    "Benefics among those houses change this substantially.",
+                    "Institutional and remote work converts most of it into a career rather than a hardship."
+                )
             ))
         }
 
@@ -446,13 +570,22 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NABHASA_YOGA,
                 planets = planetsInYupa.map { it.planet },
                 houses = occupiedHouses,
-                description = "Planets concentrated in houses 1-4",
-                effects = "Like a sacrificial post (yupa) - person is religious, performs sacrifices/charity, self-controlled, learned in scriptures. Foundation of life is spiritual and domestic.",
+                description = "Your planets cluster in the first four houses: self, money, courage and home " +
+                    "carry your life.",
+                effects = "Everything here is built from the base up — your own body, your own savings, " +
+                    "your own family. It produces discipline, an interest in what things mean " +
+                    "rather than what they pay, and a genuinely settled domestic life. The " +
+                    "limitation is reach: the outward-facing houses are empty, so recognition has " +
+                    "to be sought rather than arriving.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = 75.0,
                 isAuspicious = true,
-                activationPeriod = "Spiritual and domestic matters prominent",
-                cancellationFactors = listOf("Emphasizes self, wealth, courage, home", "Good for spiritual practices")
+                activationPeriod = "Home, family and inner life stay prominent throughout rather than peaking " +
+                    "once.",
+                cancellationFactors = listOf(
+                    "The emphasis is on self, wealth, courage and home — read those four houses closely.",
+                    "Regular practice suits this configuration unusually well."
+                )
             ))
         }
 
@@ -466,13 +599,21 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NABHASA_YOGA,
                 planets = planetsInShara.map { it.planet },
                 houses = occupiedHouses,
-                description = "Planets concentrated in houses 4-7",
-                effects = "Like an arrow (shara) - person is hunter, dealer in animals/leather, cruel, causes pain to others. Life involves conflict and competition.",
+                description = "Your planets are massed in the houses of home, illness and others, aimed " +
+                    "like an arrow.",
+                effects = "The classical wording is about hunters and dealing in animals, and what it " +
+                    "is pointing at is a life organised around conflict and pursuit — competition " +
+                    "is where your energy goes, whether or not you chose the fight. You are " +
+                    "effective at it. The cost the old texts name is real: this configuration " +
+                    "will cause other people pain and not notice in time.",
                 strength = YogaStrength.MODERATE,
                 strengthPercentage = 55.0,
                 isAuspicious = false,
-                activationPeriod = "Competition and conflicts prominent",
-                cancellationFactors = listOf("May work with animals or in competitive fields", "Benefics moderate cruelty")
+                activationPeriod = "Competition and conflict stay prominent rather than arriving in one window.",
+                cancellationFactors = listOf(
+                    "Competitive fields and work with animals both use this well.",
+                    "Benefics among these houses moderate the hardness considerably."
+                )
             ))
         }
 
@@ -486,13 +627,22 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NABHASA_YOGA,
                 planets = planetsInShakti.map { it.planet },
                 houses = occupiedHouses,
-                description = "Planets concentrated in houses 7-10",
-                effects = "Like a spear (shakti) - person is lazy, poor, without happiness, long-lived but facing obstacles. Life requires persistence.",
+                description = "Your planets are massed between the seventh and tenth houses, where the " +
+                    "chart asks most of you.",
+                effects = "The classics read this as obstruction — poverty, lethargy, a long life spent " +
+                    "pushing uphill — and the usable version is that partnership and career both " +
+                    "take more effort here than they do for others, and start late. Persistence " +
+                    "is not advice in this configuration, it is the only mechanism that works. " +
+                    "What it builds, it keeps.",
                 strength = YogaStrength.WEAK,
                 strengthPercentage = 45.0,
                 isAuspicious = false,
-                activationPeriod = "Partnerships and career face obstacles",
-                cancellationFactors = listOf("Benefics in these houses improve outlook", "Persistence eventually pays off")
+                activationPeriod = "Partnership and career are where the resistance sits, and where the periods " +
+                    "land.",
+                cancellationFactors = listOf(
+                    "Benefics in these houses change the outlook markedly.",
+                    "The returns here are late rather than absent — that distinction is the whole reading."
+                )
             ))
         }
 
@@ -506,13 +656,22 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NABHASA_YOGA,
                 planets = planetsInDanda.map { it.planet },
                 houses = occupiedHouses,
-                description = "Planets concentrated in houses 10-1",
-                effects = "Like a staff/scepter (danda) - person is forsaken by near relatives, bereft of children, serves others, poor. Authority without support system.",
+                description = "Your planets run from the career house round to the ascendant: authority " +
+                    "without a support system.",
+                effects = "The classical reading is harsh — cut off from relatives, without children, " +
+                    "serving others — and the recognisable modern shape is someone who holds real " +
+                    "position and has nobody at home to tell about it. Work absorbs what family " +
+                    "would have. It is the loneliest of these configurations and the most " +
+                    "correctable, because the cost is in a choice rather than in the chart.",
                 strength = YogaStrength.WEAK,
                 strengthPercentage = 50.0,
                 isAuspicious = false,
-                activationPeriod = "Career success but personal life challenges",
-                cancellationFactors = listOf("Strong planets can give authority", "Family connections strained")
+                activationPeriod = "Career periods deliver here while the personal ones ask questions — expect " +
+                    "the split.",
+                cancellationFactors = listOf(
+                    "Strong planets in these houses give genuine authority, which is the upside of the same shape.",
+                    "The family strain is the part that responds to deliberate effort."
+                )
             ))
         }
 
@@ -544,13 +703,22 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NABHASA_YOGA,
                 planets = (beneficsIn1And7 + maleficsIn4And10).map { it.planet },
                 houses = listOf(1, 4, 7, 10),
-                description = "Benefics in 1st/7th and malefics in 4th/10th",
-                effects = "Like a thunderbolt (vajra) - person is happy in beginning and end of life, middle period challenging. Brave, handsome, wealthy later in life.",
+                description = "Benefics hold the ends of your chart and malefics the middle: good start, " +
+                    "hard middle, good finish.",
+                effects = "Youth goes well, the middle years are where the bills arrive, and the last " +
+                    "stretch is comfortable again — that shape is worth knowing in advance, " +
+                    "because the middle is survivable if you were expecting it. Courage and " +
+                    "appearance both come easily here. Most of what this configuration costs is " +
+                    "spent between about thirty and fifty.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = 70.0,
                 isAuspicious = true,
-                activationPeriod = "Better beginning and end, challenging middle",
-                cancellationFactors = listOf("Classical angular configuration", "Middle age requires caution")
+                activationPeriod = "The beginning and end of life run easily; the middle stretch is the " +
+                    "demanding one.",
+                cancellationFactors = listOf(
+                    "The difficult middle is timed rather than permanent — plan the finances around it.",
+                    "Benefic periods falling in the middle years shorten the hard stretch considerably."
+                )
             ))
         }
 
@@ -570,13 +738,22 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NABHASA_YOGA,
                 planets = (maleficsIn1And7 + beneficsIn4And10).map { it.planet },
                 houses = listOf(1, 4, 7, 10),
-                description = "Malefics in 1st/7th and benefics in 4th/10th",
-                effects = "Like barley grain (yava) - person is happy in middle of life, beginning and end challenging. Charitable, acquires wealth in middle age.",
+                description = "Malefics hold the ends of your chart and benefics the middle: hard start, " +
+                    "good middle, quiet finish.",
+                effects = "The peak of this life is in the middle — that is when the money, the " +
+                    "position and the generosity all arrive, and it is the window to build in. " +
+                    "Early years are lean and the last stretch asks for care. You give away a lot " +
+                    "when you have it, which is both the best thing about this configuration and " +
+                    "the reason the end needs planning.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = 70.0,
                 isAuspicious = true,
-                activationPeriod = "Middle age most prosperous",
-                cancellationFactors = listOf("Reverse of Vajra", "Peak in middle years")
+                activationPeriod = "The middle years are the prosperous stretch here — the beginning and end are " +
+                    "leaner.",
+                cancellationFactors = listOf(
+                    "This is the mirror of Vajra: the good stretch is the middle rather than the ends.",
+                    "What gets saved during the peak decides how the last stretch reads."
+                )
             ))
         }
 
@@ -599,13 +776,20 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NABHASA_YOGA,
                 planets = planetsInKendras.map { it.planet },
                 houses = occupiedHouses,
-                description = "All planets concentrated in kendras (1, 4, 7, 10)",
-                effects = "Like a lotus (kamala) - person is very famous, performs many deeds, prosperous, virtuous, long-lived. All angular houses activated creates powerful foundation.",
+                description = "All four corners of your chart are occupied: the structure of your life is " +
+                    "complete.",
+                effects = "This is one of the strongest configurations in the classical list — visible " +
+                    "achievement, a lot of it, and a reputation that holds. All four structural " +
+                    "houses working means nothing important in your life is unsupported. What it " +
+                    "does not supply is modesty, and a chart this well-founded rarely produces " +
+                    "someone who knows how unusual it is.",
                 strength = YogaStrength.VERY_STRONG,
                 strengthPercentage = 90.0,
                 isAuspicious = true,
-                activationPeriod = "Fame and prosperity throughout life",
-                cancellationFactors = listOf("Kendras are pillars of horoscope", "Extremely powerful if benefics involved")
+                activationPeriod = YogaVoice.alwaysOn("the four corners hold the whole way through, and most periods deliver something"),
+                cancellationFactors = listOf(
+                    "The corners are the pillars of the chart — check whether benefics or malefics hold them before reading this at full strength."
+                )
             ))
         }
 
@@ -619,13 +803,21 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NABHASA_YOGA,
                 planets = planetsInNonKendras.map { it.planet },
                 houses = occupiedHouses,
-                description = "All planets in non-angular houses (panapharas and apoklimas)",
-                effects = "Like a well (vapi) - person is capable of accumulating wealth, hoarding tendency, enjoys comforts but may lack visibility. Wealth comes through supporting roles.",
+                description = "Every planet avoids the four corners, so your strength is held rather than " +
+                    "displayed.",
+                effects = "You accumulate — money, skill, comfort — and you do it without being the " +
+                    "visible one, which is exactly why it accumulates. The supporting roles suit " +
+                    "you and pay better than the front-facing ones would. The cost is " +
+                    "recognition: this configuration builds real depth and almost never gets " +
+                    "credited for it.",
                 strength = YogaStrength.MODERATE,
                 strengthPercentage = 65.0,
                 isAuspicious = true,
-                activationPeriod = "Wealth accumulates steadily",
-                cancellationFactors = listOf("No angular strength but supportive houses active", "Background success rather than fame")
+                activationPeriod = "Wealth builds steadily here rather than arriving in one visible period.",
+                cancellationFactors = listOf(
+                    "No corner strength, but the supporting houses are active — this is quiet success rather than none.",
+                    "Recognition has to be asked for in this configuration; it does not arrive."
+                )
             ))
         }
 
@@ -655,13 +847,22 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NABHASA_YOGA,
                 planets = beneficsInKendras.map { it.planet },
                 houses = beneficsInKendras.map { it.house }.distinct(),
-                description = "Multiple benefics (${beneficsInKendras.size}) in kendras",
-                effects = "Like a garland (mala) - person is always happy, has vehicles, clothes, food, good spouse. Life adorned with benefic influences. Comfortable existence.",
+                description = "${beneficsInKendras.size} benefics hold the corners of your chart, strung " +
+                    "across it like a garland.",
+                effects = "Comfort is structural here rather than earned: vehicles, clothes, food, a " +
+                    "good marriage, and a general absence of the emergencies other people spend " +
+                    "their twenties on. It is a pleasant chart to live in. The risk is exactly " +
+                    "that — you have had less practice at difficulty than your peers, and the " +
+                    "first real one lands hard.",
                 strength = YogaStrength.VERY_STRONG,
                 strengthPercentage = 85.0,
                 isAuspicious = true,
-                activationPeriod = "Benefic dashas bring happiness",
-                cancellationFactors = listOf("Benefics in angles is highly auspicious", "Garland of blessings")
+                activationPeriod = "The periods of the benefics in your corners are when the comfort is most " +
+                    "obvious.",
+                cancellationFactors = listOf(
+                    "Benefics in the corners is among the most favourable placements there is.",
+                    "What this does not build is tolerance for difficulty."
+                )
             ))
         }
 
@@ -677,13 +878,22 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NABHASA_YOGA,
                 planets = maleficsInKendras.map { it.planet },
                 houses = maleficsInKendras.map { it.house }.distinct(),
-                description = "Multiple malefics (${maleficsInKendras.size}) in kendras",
-                effects = "Like a serpent (sarpa) - person is poor, miserable, cruel, depends on others for food. Life has many challenges and obstacles. Requires strong will.",
+                description = "${maleficsInKendras.size} malefics hold the corners of your chart, so the " +
+                    "structure itself is hostile.",
+                effects = "The classics are unsparing about this one, and the honest reading is that " +
+                    "the four houses that usually provide a floor are instead providing pressure " +
+                    "— you depend on other people more than you want to, and the obstacles are " +
+                    "structural rather than episodic. What it builds in the people who get " +
+                    "through it is a will that nothing later can dent. Jupiter's involvement is " +
+                    "the thing to look for.",
                 strength = YogaStrength.WEAK,
                 strengthPercentage = 40.0,
                 isAuspicious = false,
-                activationPeriod = "Malefic periods bring challenges",
-                cancellationFactors = listOf("Malefics in angles create difficulties", "Jupiter's aspect provides relief")
+                activationPeriod = "The periods of the malefics in your corners are the demanding stretches.",
+                cancellationFactors = listOf(
+                    "Jupiter's aspect on the corners is the single biggest relief available here.",
+                    "Malefics in the corners also produce endurance — this is not only a cost."
+                )
             ))
         }
 
@@ -724,13 +934,22 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                     ZodiacSign.fromLongitude(it.longitude) in movableSigns
                 }.map { it.planet },
                 houses = emptyList(),
-                description = "Majority of planets ($inMovable) in movable signs with lagna/Moon also movable",
-                effects = "Mobile fortune - person travels for wealth, adaptable, initiates new ventures. Quick to act, restless energy brings varied experiences.",
+                description = "Most of your planets, your ascendant and your Moon are all in movable signs: " +
+                    "you move for a living.",
+                effects = "Fortune here follows movement — new places, new ventures, new starts — and " +
+                    "staying put costs you money rather than saving it. You act before you have " +
+                    "finished thinking and you are usually right. The cost is the count of " +
+                    "unfinished things behind you, some of which would have worked with another " +
+                    "six months.",
                 strength = YogaStrength.MODERATE,
                 strengthPercentage = 70.0,
                 isAuspicious = true,
-                activationPeriod = "Movement brings fortune",
-                cancellationFactors = listOf("Cardinal energy dominant", "Travel and change favored")
+                activationPeriod = "Movement is what opens things up here, so the periods that look disruptive " +
+                    "are the productive ones.",
+                cancellationFactors = listOf(
+                    "Cardinal energy dominates the chart — travel and change genuinely favour you.",
+                    "What is missing is follow-through, and only an external commitment supplies it."
+                )
             ))
         }
 
@@ -744,13 +963,21 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                     ZodiacSign.fromLongitude(it.longitude) in fixedSigns
                 }.map { it.planet },
                 houses = emptyList(),
-                description = "Majority of planets ($inFixed) in fixed signs with lagna/Moon also fixed",
-                effects = "Stable fortune - person accumulates wealth slowly but surely. Determined, persistent, builds lasting foundations.",
+                description = "Most of your planets, your ascendant and your Moon are all in fixed signs: " +
+                    "you build slowly.",
+                effects = "Wealth arrives here by accumulation rather than in events, and the " +
+                    "foundations you lay outlast the people who laid faster ones. Determination " +
+                    "is not something you have to summon. The cost is timing: you will hold a " +
+                    "position past the point where holding it helps, because letting go feels " +
+                    "like losing.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = 75.0,
                 isAuspicious = true,
-                activationPeriod = "Patience brings lasting results",
-                cancellationFactors = listOf("Fixed energy dominant", "Stability and persistence rewarded")
+                activationPeriod = "Patience is what releases this — the returns are late and they hold.",
+                cancellationFactors = listOf(
+                    "Fixed energy dominates the chart, so persistence is genuinely rewarded here.",
+                    "Knowing when to stop is the one thing this configuration does not supply."
+                )
             ))
         }
 
@@ -764,13 +991,21 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
                     ZodiacSign.fromLongitude(it.longitude) in dualSigns
                 }.map { it.planet },
                 houses = emptyList(),
-                description = "Majority of planets ($inDual) in dual signs with lagna/Moon also dual",
-                effects = "Versatile fortune - person adapts to circumstances, multiple skills, fluctuating fortunes. Flexible and resourceful nature.",
+                description = "Most of your planets, your ascendant and your Moon are all in dual signs: " +
+                    "you change shape to fit.",
+                effects = "Several skills, several directions and a fortune that rises and falls with " +
+                    "which one you are currently pursuing — that is the pattern here. You are " +
+                    "genuinely resourceful and hard to corner. What it costs is accumulation: " +
+                    "nothing compounds because nothing runs long enough, and that is the only " +
+                    "thing worth fixing.",
                 strength = YogaStrength.MODERATE,
                 strengthPercentage = 70.0,
                 isAuspicious = true,
-                activationPeriod = "Adaptability brings fortune",
-                cancellationFactors = listOf("Mutable energy dominant", "Versatility is key strength")
+                activationPeriod = "Adaptability is what opens things up here, period by period.",
+                cancellationFactors = listOf(
+                    "Mutable energy dominates the chart, so versatility is the real strength.",
+                    "Picking one thing for five years would change the whole reading."
+                )
             ))
         }
 

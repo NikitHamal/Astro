@@ -1,6 +1,7 @@
 package com.jyotish.sakha.ui.screen.tarabala
 
-import android.content.Context
+import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.KitTag
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
@@ -9,12 +10,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -27,14 +25,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAnalysis
@@ -45,12 +39,11 @@ import com.jyotish.sakha.ephemeris.TarabalaCalculator
 import com.jyotish.sakha.ui.screen.EmptyChartScreen
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import java.time.format.DateTimeFormatter
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.BorderStroke
+import com.jyotish.sakha.ui.theme.JyotishMotion
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.components.common.KitCard
 
 /**
  * Tarabala & Chandrabala Analysis Screen
@@ -127,7 +120,7 @@ fun TarabalaScreen(
             ) {
                 Text(
                     stringResource(StringKeyAnalysis.TARABALA_UNABLE_CALCULATE),
-                    fontFamily = PoppinsFontFamily,
+                    style = JyotishTypeScale.BodyLarge,
                     color = AppTheme.TextMuted
                 )
             }
@@ -275,14 +268,12 @@ private fun DailyStrengthScoreCard(
         border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
     ) {
         Column(
-            modifier = Modifier.padding(24.dp),
+            modifier = Modifier.padding(JyotishTokens.CardPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 stringResource(StringKeyAnalysis.TARABALA_TODAY_STRENGTH),
-                fontFamily = CinzelDecorativeFamily,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextMuted
             )
 
@@ -307,9 +298,7 @@ private fun DailyStrengthScoreCard(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         "${todayStrength.overallScore}%",
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = 32.sp,
-                        fontWeight = FontWeight.Bold,
+                        style = JyotishTypeScale.PageTitle,
                         color = scoreColor
                     )
                 }
@@ -324,9 +313,7 @@ private fun DailyStrengthScoreCard(
                 Text(
                     todayStrength.combinedStrength.getLocalizedName(language),
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                    fontFamily = SpaceGroteskFamily,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = scoreColor,
                     maxLines = 1,
                     softWrap = false
@@ -341,11 +328,9 @@ private fun DailyStrengthScoreCard(
 
             Text(
                 todayStrength.generalAdvice,
-                fontFamily = PoppinsFontFamily,
-                style = MaterialTheme.typography.bodyMedium,
+                style = JyotishTypeScale.Body,
                 color = AppTheme.TextSecondary,
-                textAlign = TextAlign.Center,
-                lineHeight = 22.sp
+                textAlign = TextAlign.Center
             )
         }
     }
@@ -359,11 +344,9 @@ private fun TarabalaDetailCard(
 ) {
     val taraColor = if (tarabala.isFavorable) AppTheme.SuccessColor else AppTheme.WarningColor
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -383,24 +366,21 @@ private fun TarabalaDetailCard(
                             Icons.Filled.Star,
                             contentDescription = null,
                             tint = AppTheme.AccentGold,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
                             stringResource(StringKeyAnalysis.TARABALA_LABEL),
-                            fontFamily = CinzelDecorativeFamily,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.RowTitle,
                             color = AppTheme.TextPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             stringResource(StringKeyAnalysis.TARABALA_STAR_STRENGTH),
-                            fontFamily = PoppinsFontFamily,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -418,9 +398,7 @@ private fun TarabalaDetailCard(
                         else
                             stringResource(StringKeyAnalysis.TARABALA_CHALLENGING),
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        fontFamily = SpaceGroteskFamily,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.StatusLabel,
                         color = taraColor,
                         maxLines = 1,
                         softWrap = false
@@ -458,16 +436,15 @@ private fun TarabalaDetailCard(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(stringResource(StringKeyAnalysis.TARABALA_TARA_TYPE), modifier = Modifier.weight(1f, fill = false),
-                            fontFamily = PoppinsFontFamily,
-                            style = MaterialTheme.typography.bodySmall,
+                        Text(
+                            stringResource(StringKeyAnalysis.TARABALA_TARA_TYPE),
+                            modifier = Modifier.weight(1f, fill = false),
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.TextMuted
                         )
                         Text(
                             "${tarabala.tara.getLocalizedName(language)} (${tarabala.tara.number}/9)",
-                            fontFamily = SpaceGroteskFamily,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.RowTitle,
                             color = taraColor
                         )
                     }
@@ -476,16 +453,15 @@ private fun TarabalaDetailCard(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(stringResource(StringKeyAnalysis.TARABALA_CYCLE), modifier = Modifier.weight(1f, fill = false),
-                            fontFamily = PoppinsFontFamily,
-                            style = MaterialTheme.typography.bodySmall,
+                        Text(
+                            stringResource(StringKeyAnalysis.TARABALA_CYCLE),
+                            modifier = Modifier.weight(1f, fill = false),
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.TextMuted
                         )
                         Text(
                             "${tarabala.cycle}/3",
-                            fontFamily = SpaceGroteskFamily,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
+                            style = JyotishTypeScale.DataValue,
                             color = AppTheme.TextPrimary
                         )
                     }
@@ -504,13 +480,12 @@ private fun TarabalaDetailCard(
                         if (tarabala.isFavorable) Icons.Filled.CheckCircle else Icons.Filled.Warning,
                         contentDescription = null,
                         tint = taraColor,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         rec,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -524,15 +499,12 @@ private fun TaraInfoChip(label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             label,
-            fontFamily = PoppinsFontFamily,
-            style = MaterialTheme.typography.labelMedium,
+            style = JyotishTypeScale.BodyCompact,
             color = AppTheme.TextSubtle
         )
         Text(
             value,
-            fontFamily = SpaceGroteskFamily,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
+            style = JyotishTypeScale.RowTitle,
             color = AppTheme.TextPrimary
         )
     }
@@ -551,11 +523,9 @@ private fun ChandrabalaDetailCard(
         TarabalaCalculator.ChandrabalaStrength.UNFAVORABLE -> AppTheme.ErrorColor
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -575,24 +545,21 @@ private fun ChandrabalaDetailCard(
                             Icons.Filled.Nightlight,
                             contentDescription = null,
                             tint = AppTheme.PlanetMoon,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
                             stringResource(StringKeyAnalysis.CHANDRABALA_LABEL),
-                            fontFamily = CinzelDecorativeFamily,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.RowTitle,
                             color = AppTheme.TextPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             stringResource(StringKeyAnalysis.CHANDRABALA_MOON_STRENGTH),
-                            fontFamily = PoppinsFontFamily,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -607,9 +574,7 @@ private fun ChandrabalaDetailCard(
                     Text(
                         chandrabala.strength.getLocalizedName(language),
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        fontFamily = SpaceGroteskFamily,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.StatusLabel,
                         color = strengthColor,
                         maxLines = 1,
                         softWrap = false
@@ -649,15 +614,13 @@ private fun ChandrabalaDetailCard(
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text(
                         stringResource(StringKeyAnalysis.CHANDRABALA_SIGNIFICATIONS),
-                        fontFamily = PoppinsFontFamily,
-                        style = MaterialTheme.typography.labelMedium,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextSubtle
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         chandrabala.significations,
-                        fontFamily = PoppinsFontFamily,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = JyotishTypeScale.Body,
                         color = AppTheme.TextPrimary
                     )
                 }
@@ -675,13 +638,12 @@ private fun ChandrabalaDetailCard(
                         Icons.Filled.LightMode,
                         contentDescription = null,
                         tint = strengthColor,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         rec,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -695,18 +657,14 @@ private fun ActivityRecommendationsCard(
     todayStrength: TarabalaCalculator.DailyStrengthResult,
     language: Language
 ) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 stringResource(StringKeyAnalysis.TARABALA_ACTIVITIES),
-                fontFamily = CinzelDecorativeFamily,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary
             )
 
@@ -716,8 +674,7 @@ private fun ActivityRecommendationsCard(
             if (todayStrength.favorableActivities.isNotEmpty()) {
                 Text(
                     stringResource(StringKeyAnalysis.TARABALA_FAVORABLE_ACTIVITIES),
-                    fontFamily = SpaceGroteskFamily,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.SuccessColor,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
@@ -736,8 +693,7 @@ private fun ActivityRecommendationsCard(
 
                 Text(
                     stringResource(StringKeyAnalysis.TARABALA_AVOID_ACTIVITIES),
-                    fontFamily = SpaceGroteskFamily,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.WarningColor,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
@@ -775,21 +731,18 @@ private fun ActivityItem(
                 if (isPositive) Icons.Filled.CheckCircle else Icons.Filled.Cancel,
                 contentDescription = null,
                 tint = color,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     activity.activity,
-                    fontFamily = PoppinsFontFamily,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
+                    style = JyotishTypeScale.DataValue,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     activity.reason,
-                    fontFamily = PoppinsFontFamily,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextMuted
                 )
             }
@@ -820,9 +773,7 @@ private fun TarabalaWeeklyTab(
         // Daily breakdown
         Text(
             stringResource(StringKeyAnalysis.TARABALA_DAILY_BREAKDOWN),
-            fontFamily = CinzelDecorativeFamily,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            style = JyotishTypeScale.RowTitle,
             color = AppTheme.TextPrimary,
             modifier = Modifier.padding(bottom = 12.dp)
         )
@@ -850,18 +801,14 @@ private fun WeeklySummaryCard(
     weeklyForecast: TarabalaCalculator.WeeklyForecast,
     language: Language
 ) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 stringResource(StringKeyAnalysis.TARABALA_WEEKLY_OVERVIEW),
-                fontFamily = CinzelDecorativeFamily,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary
             )
 
@@ -896,10 +843,8 @@ private fun WeeklySummaryCard(
 
             Text(
                 weeklyForecast.weeklyAdvice,
-                fontFamily = PoppinsFontFamily,
-                style = MaterialTheme.typography.bodySmall,
-                color = AppTheme.TextSecondary,
-                lineHeight = 20.sp
+                style = JyotishTypeScale.BodyCompact,
+                color = AppTheme.TextSecondary
             )
         }
     }
@@ -922,21 +867,17 @@ private fun DayHighlightChip(
         ) {
             Text(
                 label,
-                fontFamily = PoppinsFontFamily,
-                style = MaterialTheme.typography.labelMedium,
+                style = JyotishTypeScale.BodyCompact,
                 color = color.copy(alpha = 0.8f)
             )
             Text(
                 dayName,
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.SectionTitle,
                 color = color
             )
             Text(
                 "$score%",
-                fontFamily = SpaceGroteskFamily,
-                style = MaterialTheme.typography.bodySmall,
+                style = JyotishTypeScale.Meta,
                 color = color.copy(alpha = 0.8f)
             )
         }
@@ -954,7 +895,7 @@ private fun DailyStrengthCard(
 ) {
     val rotationAngle by animateFloatAsState(
         targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = tween(300),
+        animationSpec = JyotishMotion.standard(),
         label = "rotation"
     )
 
@@ -999,17 +940,14 @@ private fun DailyStrengthCard(
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 dailyStrength.date.dayOfWeek.name.take(3),
-                                fontFamily = SpaceGroteskFamily,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
+                                style = JyotishTypeScale.StatusLabel,
                                 color = if (isBestDay) AppTheme.SuccessColor
                                 else if (isWorstDay) AppTheme.WarningColor
                                 else AppTheme.TextPrimary
                             )
                             Text(
                                 "${dailyStrength.date.dayOfMonth}",
-                                fontFamily = SpaceGroteskFamily,
-                                style = MaterialTheme.typography.bodySmall,
+                                style = JyotishTypeScale.Meta,
                                 color = AppTheme.TextMuted
                             )
                         }
@@ -1021,9 +959,7 @@ private fun DailyStrengthCard(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 dailyStrength.combinedStrength.getLocalizedName(language),
-                                fontFamily = PoppinsFontFamily,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
+                                style = JyotishTypeScale.RowTitle,
                                 color = AppTheme.TextPrimary
                             )
                             if (isBestDay) {
@@ -1035,8 +971,7 @@ private fun DailyStrengthCard(
                                     Text(
                                         stringResource(StringKeyAnalysis.TARABALA_BEST_LABEL),
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                        fontFamily = SpaceGroteskFamily,
-                                        style = MaterialTheme.typography.labelSmall,
+                                        style = JyotishTypeScale.Meta,
                                         color = AppTheme.SuccessColor,
                                         maxLines = 1,
                                         softWrap = false
@@ -1046,8 +981,7 @@ private fun DailyStrengthCard(
                         }
                         Text(
                             "${dailyStrength.tarabala.tara.sanskritName} + ${dailyStrength.chandrabala.houseFromMoon}H",
-                            fontFamily = PoppinsFontFamily,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.TextMuted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -1064,9 +998,7 @@ private fun DailyStrengthCard(
                         Text(
                             "${dailyStrength.overallScore}%",
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                            fontFamily = SpaceGroteskFamily,
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Bold,
+                            style = JyotishTypeScale.StatusLabel,
                             color = scoreColor,
                             maxLines = 1,
                             softWrap = false
@@ -1080,7 +1012,7 @@ private fun DailyStrengthCard(
                         contentDescription = null,
                         tint = AppTheme.TextMuted,
                         modifier = Modifier
-                            .size(24.dp)
+                            .size(18.dp)
                             .rotate(rotationAngle)
                     )
                 }
@@ -1093,10 +1025,8 @@ private fun DailyStrengthCard(
 
                     Text(
                         dailyStrength.generalAdvice,
-                        fontFamily = PoppinsFontFamily,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 18.sp
+                        style = JyotishTypeScale.BodyCompact,
+                        color = AppTheme.TextSecondary
                     )
                 }
             }
@@ -1116,8 +1046,7 @@ private fun TarabalaAllNakshatrasTab(
     Column(modifier = Modifier.padding(16.dp)) {
         Text(
             stringResource(StringKeyAnalysis.TARABALA_ALL_27_DESC),
-            fontFamily = PoppinsFontFamily,
-            style = MaterialTheme.typography.bodySmall,
+            style = JyotishTypeScale.BodyCompact,
             color = AppTheme.TextMuted,
             modifier = Modifier.padding(bottom = 16.dp)
         )
@@ -1168,9 +1097,7 @@ private fun TaraGroupCard(
                     ) {
                         Text(
                             "${tara.number}",
-                            fontFamily = SpaceGroteskFamily,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = JyotishTypeScale.RowTitle,
                             color = taraColor
                         )
                     }
@@ -1178,17 +1105,14 @@ private fun TaraGroupCard(
                     Column {
                         Text(
                             tara.getLocalizedName(language),
-                            fontFamily = CinzelDecorativeFamily,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.RowTitle,
                             color = AppTheme.TextPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             tara.englishMeaning,
-                            fontFamily = PoppinsFontFamily,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -1203,7 +1127,7 @@ private fun TaraGroupCard(
                             Icons.Filled.Star,
                             contentDescription = null,
                             tint = taraColor,
-                            modifier = Modifier.size(14.dp)
+                            modifier = Modifier.size(12.dp)
                         )
                     }
                 }
@@ -1212,22 +1136,9 @@ private fun TaraGroupCard(
             Spacer(modifier = Modifier.height(10.dp))
 
             // Nakshatra chips
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                items(nakshatras) { nak ->
-                    Surface(
-                        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.ElementCornerRadius),
-                        color = AppTheme.CardBackgroundElevated
-                    ) {
-                        Text(
-                            nak.targetNakshatra.getLocalizedName(language),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            fontFamily = PoppinsFontFamily,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = AppTheme.TextSecondary,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                    }
+            ChipFlowRow {
+                nakshatras.forEach { nak ->
+                    KitTag(text = nak.targetNakshatra.getLocalizedName(language))
                 }
             }
         }
@@ -1245,36 +1156,30 @@ private fun TarabalaInfoDialog(onDismiss: () -> Unit) {
         title = {
             Text(
                 stringResource(StringKeyAnalysis.TARABALA_WHAT_IS),
-                fontFamily = CinzelDecorativeFamily,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.SectionTitle,
                 color = AppTheme.TextPrimary,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18
+                overflow = TextOverflow.Ellipsis
             )
         },
         text = {
             Column {
                 Text(
                     stringResource(StringKeyAnalysis.TARABALA_EXPLANATION),
-                    fontFamily = PoppinsFontFamily,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = AppTheme.TextSecondary,
-                    lineHeight = 22.sp
+                    style = JyotishTypeScale.Body,
+                    color = AppTheme.TextSecondary
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
                     stringResource(StringKeyAnalysis.CHANDRABALA_EXPLANATION),
-                    fontFamily = PoppinsFontFamily,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = AppTheme.TextSecondary,
-                    lineHeight = 22.sp
+                    style = JyotishTypeScale.Body,
+                    color = AppTheme.TextSecondary
                 )
             }
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(StringKey.BTN_CLOSE), fontFamily = SpaceGroteskFamily, color = AppTheme.AccentGold)
+                Text(stringResource(StringKey.BTN_CLOSE), style = JyotishTypeScale.DataValue, color = AppTheme.AccentGold)
             }
         },
         containerColor = AppTheme.CardBackground

@@ -41,11 +41,11 @@ class MahapurushaYogaEvaluator : YogaEvaluator {
                 planets = listOf(detailedYoga.planet),
                 houses = listOf(detailedYoga.house),
                 description = detailedYoga.type.description,
-                effects = detailedYoga.effects.careerIndications + ". " + detailedYoga.effects.manifestationStrength,
+                effects = meaningOf(detailedYoga.type) + " " + detailedYoga.effects.manifestationStrength,
                 strength = YogaHelpers.strengthFromPercentage(detailedYoga.strength.toDouble()),
                 strengthPercentage = detailedYoga.strength.toDouble(),
                 isAuspicious = true,
-                activationPeriod = detailedYoga.planet.displayName + " periods",
+                activationPeriod = YogaVoice.window(detailedYoga.planet, "the whole pattern is at its most visible"),
                 cancellationFactors = emptyList(), // Detailed calculator doesn't currently provide explicit cancellations, but handles strength
                 detailedResult = detailedYoga,
                 
@@ -55,4 +55,49 @@ class MahapurushaYogaEvaluator : YogaEvaluator {
             )
         }
     }
+
+    /**
+     * The five Mahapurusha yogas each describe a whole temperament, not a list of
+     * traits. The detailed calculator carries the classical attributes — build,
+     * complexion, gemstone, deity — which belong in the detail view. What belongs
+     * here is what it is like to live with, including the part that costs you.
+     */
+    private fun meaningOf(type: PanchMahapurushaYogaCalculator.MahapurushaYogaType): String =
+        when (type) {
+            PanchMahapurushaYogaCalculator.MahapurushaYogaType.RUCHAKA ->
+                "A great deal of this life runs on physical courage and the willingness to go " +
+                    "first: you are direct, you recover from conflict quickly, and competitive " +
+                    "work suits you — anything with an opponent in it. People read you as " +
+                    "someone in charge before you have said anything. The cost is that the same " +
+                    "force does not scale down, so you bring full pressure to small problems " +
+                    "and damage relationships that were never opposing you."
+            PanchMahapurushaYogaCalculator.MahapurushaYogaType.BHADRA ->
+                "Intelligence here is practical rather than ornamental: you explain things well, " +
+                    "you find the flaw in an argument early, and commerce, writing, teaching and " +
+                    "analysis all pay you. You stay youthful in manner longer than the people " +
+                    "around you. The cost is that the mind moves faster than the commitment — " +
+                    "you can argue any side, so working out which one you actually hold takes " +
+                    "you longer than it should."
+            PanchMahapurushaYogaCalculator.MahapurushaYogaType.HAMSA ->
+                "Judgement is the gift. People bring you their decisions, you take the long view " +
+                    "without being asked to, and law, teaching, finance and counsel all fit. " +
+                    "There is a real moral centre here and others can feel it. The cost is the " +
+                    "certainty that grows on top of it: you become the one who advises and stop " +
+                    "being advised, and the blind spot that develops is invisible precisely " +
+                    "because everyone defers."
+            PanchMahapurushaYogaCalculator.MahapurushaYogaType.MALAVYA ->
+                "Comfort, taste and relationship are structural in this life rather than " +
+                    "decorative: you attract what you need, you make things pleasant for the " +
+                    "people around you, and art, design, hospitality and luxury reward you " +
+                    "properly. Marriage usually goes well. The cost is a low tolerance for " +
+                    "ugliness of any kind, including the necessary kind, so you put off the " +
+                    "hard conversation and pay for having put it off."
+            PanchMahapurushaYogaCalculator.MahapurushaYogaType.SASHA ->
+                "This is the endurance yoga: you outlast people, you build things that hold, and " +
+                    "authority arrives through accumulated work rather than charm — government, " +
+                    "construction, management, anything where time favours whoever keeps " +
+                    "showing up. The cost is that it is paid for out of the early years, which " +
+                    "are colder and lonelier than they needed to be, and the discipline that got " +
+                    "you here has no idea how to stop."
+        }
 }

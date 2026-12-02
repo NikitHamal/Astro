@@ -65,9 +65,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAnalysis
@@ -82,14 +80,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.style.TextOverflow
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.JyotishEmptyState
 import androidx.compose.foundation.BorderStroke
 import com.jyotish.sakha.core.common.getLocalizedName
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.components.common.KitCard
 
 /**
  * Nitya Yoga Screen
@@ -110,7 +107,7 @@ fun NityaYogaScreen(
     var showInfoDialog by remember { mutableStateOf(false) }
 
     val tabs = listOf(
-        stringResource(StringKeyAnalysis.PANCHANGA_BIRTH_INSIGHT),
+        stringResource(StringKeyAnalysis.UI_TAB_BIRTH_INSIGHT),
         stringResource(StringKeyAnalysis.PANCHANGA_FAVORABLE_ACTIVITIES),
         stringResource(StringKeyAnalysis.UI_TIMING_GUIDANCE),
         stringResource(StringKeyAnalysis.ANALYSIS_TAB_YOGAS)
@@ -247,11 +244,10 @@ private fun CurrentYogaCard(analysis: NityaYogaCalculator.NityaYogaAnalysis) {
     val yoga = analysis.yoga
     val auspiciousnessColor = getAuspiciousnessColor(yoga.auspiciousness)
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = auspiciousnessColor.copy(alpha = 0.1f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        background = auspiciousnessColor.copy(alpha = 0.1f),
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -279,18 +275,14 @@ private fun CurrentYogaCard(analysis: NityaYogaCalculator.NityaYogaAnalysis) {
 
             Text(
                 text = yoga.displayName,
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S21,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.SectionTitle,
                 color = auspiciousnessColor
             )
 
             Text(
                 text = "\"${yoga.meaning}\"",
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                color = AppTheme.TextSecondary,
-                fontWeight = FontWeight.Medium
+                style = JyotishTypeScale.DataValue,
+                color = AppTheme.TextSecondary
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -302,9 +294,7 @@ private fun CurrentYogaCard(analysis: NityaYogaCalculator.NityaYogaAnalysis) {
             ) {
                 Text(
                     text = yoga.auspiciousness.displayName,
-                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.StatusLabel,
                     color = auspiciousnessColor,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                     maxLines = 1,
@@ -321,24 +311,21 @@ private fun CurrentYogaCard(analysis: NityaYogaCalculator.NityaYogaAnalysis) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = stringResource(StringKeyDosha.NITYA_YOGA_NUM, analysis.yogaIndex),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.Meta,
                         color = AppTheme.TextMuted
                     )
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = stringResource(StringKeyDosha.NITYA_RULING, yoga.rulingPlanet.getLocalizedName(language)),
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.Meta,
                         color = AppTheme.TextMuted
                     )
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = analysis.strength.displayName,
-                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.Meta,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -381,11 +368,9 @@ private fun NityaStatCard(
     color: Color,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    KitCard(
         modifier = modifier,
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -395,16 +380,13 @@ private fun NityaStatCard(
         ) {
             Text(
                 text = value,
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S17,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.RowTitle,
                 color = color
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = title,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted
             )
         }
@@ -413,11 +395,9 @@ private fun NityaStatCard(
 
 @Composable
 private fun NextYogaProgressCard(analysis: NityaYogaCalculator.NityaYogaAnalysis) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -428,16 +408,12 @@ private fun NextYogaProgressCard(analysis: NityaYogaCalculator.NityaYogaAnalysis
                 Text(
                     modifier = Modifier.weight(1f, fill = false),
                     text = stringResource(StringKeyDosha.NITYA_CURRENT_PROGRESS),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = "${analysis.percentComplete.toInt()}%",
-                    fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                    fontWeight = FontWeight.Bold,
+                    style = JyotishTypeScale.StatusLabel,
                     color = AppTheme.AccentGold
                 )
             }
@@ -465,14 +441,12 @@ private fun NextYogaProgressCard(analysis: NityaYogaCalculator.NityaYogaAnalysis
                     Text(
                         modifier = Modifier.weight(1f, fill = false),
                         text = "${stringResource(StringKeyDosha.NITYA_NEXT)} ${nextYoga.displayName}",
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextSecondary
                     )
                     Text(
                         text = "${String.format("%.1f", analysis.degreesToNextYoga)}\u00B0 ${stringResource(StringKeyDosha.NITYA_REMAINING)}",
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -483,11 +457,9 @@ private fun NextYogaProgressCard(analysis: NityaYogaCalculator.NityaYogaAnalysis
 
 @Composable
 private fun NityaInterpretationCard(analysis: NityaYogaCalculator.NityaYogaAnalysis) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -498,23 +470,19 @@ private fun NityaInterpretationCard(analysis: NityaYogaCalculator.NityaYogaAnaly
                     imageVector = Icons.Outlined.Lightbulb,
                     contentDescription = null,
                     tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyDosha.UI_INTERPRETATION),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = analysis.yoga.description,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                color = AppTheme.TextSecondary,
-                lineHeight = 24.sp
+                style = JyotishTypeScale.Body,
+                color = AppTheme.TextSecondary
             )
         }
     }
@@ -572,11 +540,9 @@ private fun EffectCard(
     content: String,
     color: Color
 ) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -587,23 +553,19 @@ private fun EffectCard(
                     imageVector = icon,
                     contentDescription = null,
                     tint = color,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = title,
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = content,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                color = AppTheme.TextSecondary,
-                lineHeight = 22.sp
+                style = JyotishTypeScale.Body,
+                color = AppTheme.TextSecondary
             )
         }
     }
@@ -621,12 +583,11 @@ private fun NityaActivitiesSection(analysis: NityaYogaCalculator.NityaYogaAnalys
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // Suitable Activities
-        Surface(
+        KitCard(
             modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.SuccessColor.copy(alpha = 0.08f),
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
+            background = AppTheme.SuccessColor.copy(alpha = 0.08f),
+            padding = 0.dp
+        ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -636,13 +597,11 @@ private fun NityaActivitiesSection(analysis: NityaYogaCalculator.NityaYogaAnalys
                         imageVector = Icons.Outlined.CheckCircle,
                         contentDescription = null,
                         tint = AppTheme.SuccessColor,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = stringResource(StringKeyDosha.NITYA_SUITABLE),
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                 }
@@ -658,8 +617,7 @@ private fun NityaActivitiesSection(analysis: NityaYogaCalculator.NityaYogaAnalys
                         ) {
                             Text(
                                 text = activity,
-                                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                style = JyotishTypeScale.BodyCompact,
                                 color = AppTheme.SuccessColor,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                 maxLines = 1,
@@ -672,12 +630,11 @@ private fun NityaActivitiesSection(analysis: NityaYogaCalculator.NityaYogaAnalys
         }
 
         // Unsuitable Activities
-        Surface(
+        KitCard(
             modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.ErrorColor.copy(alpha = 0.08f),
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
+            background = AppTheme.ErrorColor.copy(alpha = 0.08f),
+            padding = 0.dp
+        ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -687,13 +644,11 @@ private fun NityaActivitiesSection(analysis: NityaYogaCalculator.NityaYogaAnalys
                         imageVector = Icons.Outlined.Block,
                         contentDescription = null,
                         tint = AppTheme.ErrorColor,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = stringResource(StringKeyDosha.NITYA_AVOID),
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                 }
@@ -709,8 +664,7 @@ private fun NityaActivitiesSection(analysis: NityaYogaCalculator.NityaYogaAnalys
                         ) {
                             Text(
                                 text = activity,
-                                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                style = JyotishTypeScale.BodyCompact,
                                 color = AppTheme.ErrorColor,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                 maxLines = 1,
@@ -723,18 +677,14 @@ private fun NityaActivitiesSection(analysis: NityaYogaCalculator.NityaYogaAnalys
         }
 
         // Recommendations
-        Surface(
+        KitCard(
             modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
+            padding = 0.dp
+        ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     text = stringResource(StringKeyDosha.UI_RECOMMENDATIONS),
-                    fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -758,8 +708,7 @@ private fun NityaActivitiesSection(analysis: NityaYogaCalculator.NityaYogaAnalys
                                 ) {
                                     Text(
                                         text = recommendation.category.displayName,
-                                        fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                        style = JyotishTypeScale.Meta,
                                         color = AppTheme.AccentGold,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                         maxLines = 1,
@@ -770,21 +719,17 @@ private fun NityaActivitiesSection(analysis: NityaYogaCalculator.NityaYogaAnalys
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = recommendation.action,
-                                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                                fontWeight = FontWeight.Medium,
+                                style = JyotishTypeScale.DataValue,
                                 color = AppTheme.TextPrimary
                             )
                             Text(
                                 text = recommendation.benefit,
-                                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                style = JyotishTypeScale.BodyCompact,
                                 color = AppTheme.TextMuted
                             )
                             Text(
                                 text = stringResource(StringKeyDosha.NITYA_TIMING_LABEL, recommendation.timing),
-                                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                style = JyotishTypeScale.Meta,
                                 color = AppTheme.TextSecondary
                             )
                         }
@@ -806,12 +751,10 @@ private fun NityaTimingSection(analysis: NityaYogaCalculator.NityaYogaAnalysis) 
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // General Timing
-        Surface(
+        KitCard(
             modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
+            padding = 0.dp
+        ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -821,34 +764,29 @@ private fun NityaTimingSection(analysis: NityaYogaCalculator.NityaYogaAnalysis) 
                         imageVector = Icons.Outlined.Schedule,
                         contentDescription = null,
                         tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = stringResource(StringKeyAnalysis.UI_TIMING_GUIDANCE),
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                 }
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = timing.generalTiming,
-                    fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                    color = AppTheme.TextSecondary,
-                    lineHeight = 22.sp
+                    style = JyotishTypeScale.Body,
+                    color = AppTheme.TextSecondary
                 )
             }
         }
 
         // Best Hours
-        Surface(
+        KitCard(
             modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.SuccessColor.copy(alpha = 0.08f),
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
+            background = AppTheme.SuccessColor.copy(alpha = 0.08f),
+            padding = 0.dp
+        ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -858,13 +796,11 @@ private fun NityaTimingSection(analysis: NityaYogaCalculator.NityaYogaAnalysis) 
                         imageVector = Icons.Outlined.AccessTime,
                         contentDescription = null,
                         tint = AppTheme.SuccessColor,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = stringResource(StringKeyAnalysis.UI_BEST_HOURS),
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                 }
@@ -877,12 +813,11 @@ private fun NityaTimingSection(analysis: NityaYogaCalculator.NityaYogaAnalysis) 
                         Text(
                             text = "\u2022",
                             color = AppTheme.SuccessColor,
-                            fontWeight = FontWeight.Bold
+                            style = JyotishTypeScale.RowTitle
                         )
                         Text(
                             text = hour,
-                            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                            style = JyotishTypeScale.Body,
                             color = AppTheme.TextSecondary
                         )
                     }
@@ -891,12 +826,11 @@ private fun NityaTimingSection(analysis: NityaYogaCalculator.NityaYogaAnalysis) 
         }
 
         // Avoid Hours
-        Surface(
+        KitCard(
             modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.ErrorColor.copy(alpha = 0.08f),
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
-    ) {
+            background = AppTheme.ErrorColor.copy(alpha = 0.08f),
+            padding = 0.dp
+        ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -906,13 +840,11 @@ private fun NityaTimingSection(analysis: NityaYogaCalculator.NityaYogaAnalysis) 
                         imageVector = Icons.Outlined.Block,
                         contentDescription = null,
                         tint = AppTheme.ErrorColor,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = stringResource(StringKeyAnalysis.UI_HOURS_TO_AVOID),
-                        fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                 }
@@ -925,12 +857,11 @@ private fun NityaTimingSection(analysis: NityaYogaCalculator.NityaYogaAnalysis) 
                         Text(
                             text = "\u2022",
                             color = AppTheme.ErrorColor,
-                            fontWeight = FontWeight.Bold
+                            style = JyotishTypeScale.RowTitle
                         )
                         Text(
                             text = hour,
-                            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                            style = JyotishTypeScale.Body,
                             color = AppTheme.TextSecondary
                         )
                     }
@@ -950,9 +881,7 @@ private fun AllYogasSection() {
     ) {
         Text(
             text = stringResource(StringKeyDosha.NITYA_ALL_YOGAS_TITLE),
-            fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S15,
-            fontWeight = FontWeight.SemiBold,
+            style = JyotishTypeScale.RowTitle,
             color = AppTheme.TextPrimary,
             modifier = Modifier.padding(bottom = 8.dp)
         )
@@ -968,13 +897,11 @@ private fun YogaListItem(yoga: NityaYogaCalculator.NityaYogaType) {
     var expanded by remember { mutableStateOf(false) }
     val color = getAuspiciousnessColor(yoga.auspiciousness)
 
-    Surface(
+    KitCard(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -999,9 +926,7 @@ private fun YogaListItem(yoga: NityaYogaCalculator.NityaYogaType) {
                         Box(contentAlignment = Alignment.Center) {
                             Text(
                                 text = "${yoga.index}",
-                                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                                fontWeight = FontWeight.Bold,
+                                style = JyotishTypeScale.StatusLabel,
                                 color = color
                             )
                         }
@@ -1009,17 +934,14 @@ private fun YogaListItem(yoga: NityaYogaCalculator.NityaYogaType) {
                     Column {
                         Text(
                             text = yoga.displayName,
-                            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.RowTitle,
                             color = AppTheme.TextPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = yoga.meaning,
-                            fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -1036,8 +958,7 @@ private fun YogaListItem(yoga: NityaYogaCalculator.NityaYogaType) {
                     ) {
                         Text(
                             text = yoga.auspiciousness.displayName.take(10),
-                            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.Meta,
                             color = color,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                             maxLines = 1,
@@ -1062,10 +983,8 @@ private fun YogaListItem(yoga: NityaYogaCalculator.NityaYogaType) {
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = yoga.description,
-                        fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 20.sp
+                        style = JyotishTypeScale.BodyCompact,
+                        color = AppTheme.TextSecondary
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(
@@ -1074,14 +993,12 @@ private fun YogaListItem(yoga: NityaYogaCalculator.NityaYogaType) {
                         val language = LocalLanguage.current
                         Text(
                             text = stringResource(StringKeyDosha.NITYA_RULER, yoga.rulingPlanet.getLocalizedName(language)),
-                            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.Meta,
                             color = AppTheme.TextMuted
                         )
                         Text(
                             text = "${stringResource(StringKeyDosha.NITYA_NATURE)} ${yoga.nature}",
-                            fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.Meta,
                             color = AppTheme.TextMuted
                         )
                     }
@@ -1123,20 +1040,16 @@ private fun NityaInfoDialog(onDismiss: () -> Unit) {
         title = {
             Text(
                 text = stringResource(StringKeyDosha.NITYA_ABOUT_TITLE),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S17,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Ellipsis
             )
         },
         text = {
             Text(
                 text = stringResource(StringKeyDosha.NITYA_ABOUT_DESC),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                color = AppTheme.TextSecondary,
-                lineHeight = 22.sp
+                style = JyotishTypeScale.Body,
+                color = AppTheme.TextSecondary
             )
         },
         confirmButton = {

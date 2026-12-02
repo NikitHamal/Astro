@@ -19,55 +19,45 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.outlined.Analytics
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.TrendingDown
 import androidx.compose.material.icons.outlined.TrendingUp
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import com.jyotish.sakha.ui.components.common.JyotishLabelTabs
 import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.core.common.StringKeyDosha
 import com.jyotish.sakha.core.common.getLocalizedName
@@ -77,14 +67,14 @@ import com.jyotish.sakha.ephemeris.IshtaKashtaPhalaCalculator
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.displayCaps
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.BorderStroke
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.caps
+import com.jyotish.sakha.ui.components.common.KitCard
 
 /**
  * Ishta Kashta Phala Screen
@@ -164,9 +154,9 @@ fun IshtaKashtaPhalaScreen(
                     contentPadding = PaddingValues(bottom = 32.dp)
                 ) {
                     item {
-                        IshtaKashtaTabSelector(
+                        JyotishLabelTabs(
                             tabs = tabs,
-                            selectedTab = selectedTab,
+                            selectedIndex = selectedTab,
                             onTabSelected = { selectedTab = it }
                         )
                     }
@@ -187,46 +177,6 @@ fun IshtaKashtaPhalaScreen(
     }
 }
 
-@Composable
-private fun IshtaKashtaTabSelector(
-    tabs: List<String>,
-    selectedTab: Int,
-    onTabSelected: (Int) -> Unit
-) {
-    LazyRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        items(tabs.size) { index ->
-            com.jyotish.sakha.ui.components.common.JyotishChoicePill(
-                selected = selectedTab == index,
-                onClick = { onTabSelected(index) },
-                label = {
-                    Text(
-                        text = tabs[index],
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                        fontWeight = if (selectedTab == index) FontWeight.SemiBold else FontWeight.Normal
-                    )
-                },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = AppTheme.AccentPrimary.copy(alpha = 0.15f),
-                    selectedLabelColor = AppTheme.AccentPrimary,
-                    containerColor = AppTheme.CardBackground,
-                    labelColor = AppTheme.TextSecondary
-                ),
-                border = FilterChipDefaults.filterChipBorder(
-                    borderColor = AppTheme.BorderColor,
-                    selectedBorderColor = AppTheme.AccentPrimary.copy(alpha = 0.3f),
-                    enabled = true,
-                    selected = selectedTab == index
-                )
-            )
-        }
-    }
-}
 
 @Composable
 private fun IshtaKashtaOverviewSection(analysis: IshtaKashtaPhalaCalculator.IshtaKashtaAnalysis) {
@@ -247,11 +197,10 @@ private fun OverallDispositionCard(analysis: IshtaKashtaPhalaCalculator.IshtaKas
     val categoryColor = getPhalaColor(analysis.overallCategory)
     val isBenefic = analysis.overallNetScore > 0
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = categoryColor.copy(alpha = 0.1f),
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        background = categoryColor.copy(alpha = 0.1f),
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -276,16 +225,13 @@ private fun OverallDispositionCard(analysis: IshtaKashtaPhalaCalculator.IshtaKas
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = analysis.overallCategory.displayName,
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.SectionTitle,
                 color = categoryColor
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = analysis.overallCategory.description,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                style = JyotishTypeScale.Body,
                 color = AppTheme.TextSecondary,
                 textAlign = TextAlign.Center
             )
@@ -299,21 +245,15 @@ private fun OverallDispositionCard(analysis: IshtaKashtaPhalaCalculator.IshtaKas
                 Text(
                     modifier = Modifier.weight(1f, fill = false),
                     text = displayCaps(stringResource(StringKeyDosha.ISHTA_KASHTA_ISHTA)),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                    letterSpacing = 1.sp,
+                    style = JyotishTypeScale.MonoStandfirst.caps(),
                     color = AppTheme.SuccessColor,
-                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     softWrap = false
                 )
                 Text(
                     text = displayCaps(stringResource(StringKeyDosha.ISHTA_KASHTA_KASHTA)),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                    letterSpacing = 1.sp,
+                    style = JyotishTypeScale.MonoStandfirst.caps(),
                     color = AppTheme.ErrorColor,
-                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     softWrap = false
                 )
@@ -344,14 +284,12 @@ private fun OverallDispositionCard(analysis: IshtaKashtaPhalaCalculator.IshtaKas
                 Text(
                     modifier = Modifier.weight(1f, fill = false),
                     text = String.format("%.1f", analysis.overallIshtaScore),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted
                 )
                 Text(
                     text = String.format("%.1f", analysis.overallKashtaScore),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted
                 )
             }
@@ -393,11 +331,9 @@ private fun IshtaKashtaStatCard(
     color: Color,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    KitCard(
         modifier = modifier,
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -407,16 +343,13 @@ private fun IshtaKashtaStatCard(
         ) {
             Text(
                 text = value,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.SectionTitle,
                 color = color
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = title,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                style = JyotishTypeScale.BodyCompact,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -426,11 +359,9 @@ private fun IshtaKashtaStatCard(
 
 @Composable
 private fun IshtaKashtaSummaryCard(analysis: IshtaKashtaPhalaCalculator.IshtaKashtaAnalysis) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.BorderWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -441,23 +372,19 @@ private fun IshtaKashtaSummaryCard(analysis: IshtaKashtaPhalaCalculator.IshtaKas
                     imageVector = Icons.Outlined.Psychology,
                     contentDescription = null,
                     tint = AppTheme.AccentPrimary,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyDosha.UI_INTERPRETATION),
-                    fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = analysis.summary,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                color = AppTheme.TextSecondary,
-                lineHeight = 24.sp
+                style = JyotishTypeScale.Body,
+                color = AppTheme.TextSecondary
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -477,14 +404,12 @@ private fun IshtaKashtaSummaryCard(analysis: IshtaKashtaPhalaCalculator.IshtaKas
                     ) {
                         Text(
                             text = analysis.mostBeneficPlanet.symbol,
-                            fontFamily = CinzelDecorativeFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
+                            style = JyotishTypeScale.DisplayTitle,
                             color = AppTheme.SuccessColor
                         )
                         Text(
                             text = displayCaps(stringResource(StringKeyDosha.ISHTA_KASHTA_MOST_BENEFIC)),
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.Eyebrow.caps(),
                             color = AppTheme.SuccessColor,
                             textAlign = TextAlign.Center
                         )
@@ -502,14 +427,12 @@ private fun IshtaKashtaSummaryCard(analysis: IshtaKashtaPhalaCalculator.IshtaKas
                     ) {
                         Text(
                             text = analysis.mostMaleficPlanet.symbol,
-                            fontFamily = CinzelDecorativeFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
+                            style = JyotishTypeScale.DisplayTitle,
                             color = AppTheme.ErrorColor
                         )
                         Text(
                             text = displayCaps(stringResource(StringKeyDosha.ISHTA_KASHTA_MOST_MALEFIC)),
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.Eyebrow.caps(),
                             color = AppTheme.ErrorColor,
                             textAlign = TextAlign.Center
                         )
@@ -540,13 +463,11 @@ private fun PlanetPhalaCard(phala: IshtaKashtaPhalaCalculator.PlanetaryPhala) {
     var expanded by remember { mutableStateOf(false) }
     val categoryColor = getPhalaColor(phala.category)
 
-    Surface(
+    KitCard(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -569,8 +490,7 @@ private fun PlanetPhalaCard(phala: IshtaKashtaPhalaCalculator.PlanetaryPhala) {
                     ) {
                         Text(
                             text = phala.planet.symbol,
-                            fontFamily = CinzelDecorativeFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
+                            style = JyotishTypeScale.DisplayTitle,
                             color = categoryColor
                         )
                     }
@@ -581,9 +501,7 @@ private fun PlanetPhalaCard(phala: IshtaKashtaPhalaCalculator.PlanetaryPhala) {
                         ) {
                             Text(
                                 text = phala.planet.displayName,
-                                fontFamily = CinzelDecorativeFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                                fontWeight = FontWeight.SemiBold,
+                                style = JyotishTypeScale.RowTitle,
                                 color = AppTheme.TextPrimary
                             )
                             if (phala.isExalted) {
@@ -593,8 +511,7 @@ private fun PlanetPhalaCard(phala: IshtaKashtaPhalaCalculator.PlanetaryPhala) {
                                 ) {
                                     Text(
                                         text = "\u2191",
-                                        fontFamily = SpaceGroteskFamily,
-                                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                        style = JyotishTypeScale.Meta,
                                         color = AppTheme.SuccessColor,
                                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
                                         maxLines = 1,
@@ -609,8 +526,7 @@ private fun PlanetPhalaCard(phala: IshtaKashtaPhalaCalculator.PlanetaryPhala) {
                                 ) {
                                     Text(
                                         text = "\u2193",
-                                        fontFamily = SpaceGroteskFamily,
-                                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                        style = JyotishTypeScale.Meta,
                                         color = AppTheme.ErrorColor,
                                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
                                         maxLines = 1,
@@ -625,8 +541,7 @@ private fun PlanetPhalaCard(phala: IshtaKashtaPhalaCalculator.PlanetaryPhala) {
                                 ) {
                                     Text(
                                         text = "R",
-                                        fontFamily = SpaceGroteskFamily,
-                                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                        style = JyotishTypeScale.Meta,
                                         color = AppTheme.AccentPrimary,
                                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
                                         maxLines = 1,
@@ -637,8 +552,7 @@ private fun PlanetPhalaCard(phala: IshtaKashtaPhalaCalculator.PlanetaryPhala) {
                         }
                         Text(
                             text = "${phala.sign.getLocalizedName(language)} \u2022 H${phala.house}",
-                            fontFamily = PoppinsFontFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.TextMuted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -655,9 +569,7 @@ private fun PlanetPhalaCard(phala: IshtaKashtaPhalaCalculator.PlanetaryPhala) {
                     ) {
                         Text(
                             text = phala.getFormattedNet(),
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.StatusLabel,
                             color = categoryColor,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             maxLines = 1,
@@ -681,8 +593,7 @@ private fun PlanetPhalaCard(phala: IshtaKashtaPhalaCalculator.PlanetaryPhala) {
             ) {
                 Text(
                     text = "I: ${phala.getFormattedIshta()}",
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.SuccessColor
                 )
                 Box(
@@ -702,8 +613,7 @@ private fun PlanetPhalaCard(phala: IshtaKashtaPhalaCalculator.PlanetaryPhala) {
                 }
                 Text(
                     text = "K: ${phala.getFormattedKashta()}",
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.ErrorColor
                 )
             }
@@ -733,15 +643,12 @@ private fun PlanetPhalaCard(phala: IshtaKashtaPhalaCalculator.PlanetaryPhala) {
                             ) {
                                 Text(
                                     text = displayCaps(stringResource(StringKeyDosha.ISHTA_KASHTA_UCCHA_BALA)),
-                                    fontFamily = SpaceGroteskFamily,
-                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                    style = JyotishTypeScale.Eyebrow.caps(),
                                     color = AppTheme.TextMuted
                                 )
                                 Text(
                                     text = String.format("%.1f", phala.ucchaBala),
-                                    fontFamily = SpaceGroteskFamily,
-                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                                    fontWeight = FontWeight.SemiBold,
+                                    style = JyotishTypeScale.RowTitle,
                                     color = AppTheme.TextPrimary
                                 )
                             }
@@ -757,15 +664,12 @@ private fun PlanetPhalaCard(phala: IshtaKashtaPhalaCalculator.PlanetaryPhala) {
                             ) {
                                 Text(
                                     text = displayCaps(stringResource(StringKeyDosha.ISHTA_KASHTA_CHESTA_BALA)),
-                                    fontFamily = SpaceGroteskFamily,
-                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                    style = JyotishTypeScale.Eyebrow.caps(),
                                     color = AppTheme.TextMuted
                                 )
                                 Text(
                                     text = String.format("%.1f", phala.chestaBala),
-                                    fontFamily = SpaceGroteskFamily,
-                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                                    fontWeight = FontWeight.SemiBold,
+                                    style = JyotishTypeScale.RowTitle,
                                     color = AppTheme.TextPrimary
                                 )
                             }
@@ -775,19 +679,15 @@ private fun PlanetPhalaCard(phala: IshtaKashtaPhalaCalculator.PlanetaryPhala) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = phala.interpretation,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 20.sp
+                        style = JyotishTypeScale.BodyCompact,
+                        color = AppTheme.TextSecondary
                     )
 
                     if (phala.affectedAreas.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = displayCaps(stringResource(StringKeyDosha.ISHTA_KASHTA_AFFECTS)),
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.MonoStandfirst.caps(),
                             color = AppTheme.TextPrimary
                         )
                         Row(
@@ -801,8 +701,7 @@ private fun PlanetPhalaCard(phala: IshtaKashtaPhalaCalculator.PlanetaryPhala) {
                                 ) {
                                     Text(
                                         text = area.displayName,
-                                        fontFamily = PoppinsFontFamily,
-                                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                        style = JyotishTypeScale.BodyCompact,
                                         color = categoryColor,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                         maxLines = 1,
@@ -826,11 +725,9 @@ private fun LifeAreaImpactSection(analysis: IshtaKashtaPhalaCalculator.IshtaKash
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Surface(
+        KitCard(
             modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-            border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+            padding = 0.dp
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -841,13 +738,11 @@ private fun LifeAreaImpactSection(analysis: IshtaKashtaPhalaCalculator.IshtaKash
                         imageVector = Icons.Outlined.BarChart,
                         contentDescription = null,
                         tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = stringResource(StringKeyDosha.ISHTA_KASHTA_LIFE_AREAS),
-                        fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                 }
@@ -895,9 +790,7 @@ private fun LifeAreaImpactRow(impact: IshtaKashtaPhalaCalculator.LifeAreaImpact)
             ) {
                 Text(
                     text = impact.area.displayName,
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                    fontWeight = FontWeight.Medium,
+                    style = JyotishTypeScale.DataValue,
                     color = AppTheme.TextPrimary,
                     modifier = Modifier.weight(1f)
                 )
@@ -911,9 +804,7 @@ private fun LifeAreaImpactRow(impact: IshtaKashtaPhalaCalculator.LifeAreaImpact)
                     ) {
                         Text(
                             text = String.format("%+.1f", impact.netScore),
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.StatusLabel,
                             color = scoreColor,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             maxLines = 1,
@@ -924,7 +815,7 @@ private fun LifeAreaImpactRow(impact: IshtaKashtaPhalaCalculator.LifeAreaImpact)
                         imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                         contentDescription = null,
                         tint = AppTheme.TextMuted,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                 }
             }
@@ -945,8 +836,7 @@ private fun LifeAreaImpactRow(impact: IshtaKashtaPhalaCalculator.LifeAreaImpact)
                 Column(modifier = Modifier.padding(top = 8.dp)) {
                     Text(
                         text = impact.prediction,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextSecondary
                     )
                     if (impact.dominantPlanets.isNotEmpty()) {
@@ -954,15 +844,13 @@ private fun LifeAreaImpactRow(impact: IshtaKashtaPhalaCalculator.LifeAreaImpact)
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
                                 text = displayCaps(stringResource(StringKeyDosha.ISHTA_KASHTA_INFLUENCED_BY)),
-                                fontFamily = SpaceGroteskFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                style = JyotishTypeScale.Eyebrow.caps(),
                                 color = AppTheme.TextMuted
                             )
                             impact.dominantPlanets.take(3).forEach { planet ->
                                 Text(
                                     text = planet.symbol,
-                                    fontFamily = CinzelDecorativeFamily,
-                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                                    style = JyotishTypeScale.RowTitle,
                                     color = scoreColor
                                 )
                             }
@@ -982,11 +870,9 @@ private fun PeriodPredictionSection(analysis: IshtaKashtaPhalaCalculator.IshtaKa
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Surface(
+        KitCard(
             modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-            border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+            padding = 0.dp
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -997,13 +883,11 @@ private fun PeriodPredictionSection(analysis: IshtaKashtaPhalaCalculator.IshtaKa
                         imageVector = Icons.Outlined.Schedule,
                         contentDescription = null,
                         tint = AppTheme.AccentGold,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = stringResource(StringKeyDosha.ISHTA_KASHTA_PERIOD_PREDICTIONS),
-                        fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                 }
@@ -1055,24 +939,20 @@ private fun PeriodPredictionCard(period: IshtaKashtaPhalaCalculator.PhalaPeriod)
                 ) {
                     Text(
                         text = period.planet.symbol,
-                        fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
+                        style = JyotishTypeScale.SectionTitle,
                         color = trendColor
                     )
                     Column {
                         Text(
                             text = period.periodName,
-                            fontFamily = PoppinsFontFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                            fontWeight = FontWeight.Medium,
+                            style = JyotishTypeScale.DataValue,
                             color = AppTheme.TextPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = displayCaps(period.overallTendency),
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.Eyebrow.caps(),
                             color = AppTheme.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -1094,16 +974,13 @@ private fun PeriodPredictionCard(period: IshtaKashtaPhalaCalculator.PhalaPeriod)
                     if (period.expectedBenefits.isNotEmpty()) {
                         Text(
                             text = displayCaps(stringResource(StringKeyDosha.ISHTA_KASHTA_BENEFITS)),
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.MonoStandfirst.caps(),
                             color = AppTheme.SuccessColor
                         )
                         period.expectedBenefits.forEach { benefit ->
                             Text(
                                 text = "\u2022 $benefit",
-                                fontFamily = PoppinsFontFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                style = JyotishTypeScale.BodyCompact,
                                 color = AppTheme.TextSecondary
                             )
                         }
@@ -1113,16 +990,13 @@ private fun PeriodPredictionCard(period: IshtaKashtaPhalaCalculator.PhalaPeriod)
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = displayCaps(stringResource(StringKeyDosha.ISHTA_KASHTA_CHALLENGES)),
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.MonoStandfirst.caps(),
                             color = AppTheme.WarningColor
                         )
                         period.expectedChallenges.forEach { challenge ->
                             Text(
                                 text = "\u2022 $challenge",
-                                fontFamily = PoppinsFontFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                style = JyotishTypeScale.BodyCompact,
                                 color = AppTheme.TextSecondary
                             )
                         }
@@ -1141,11 +1015,9 @@ private fun RecommendationsSection(analysis: IshtaKashtaPhalaCalculator.IshtaKas
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Surface(
+        KitCard(
             modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(com.jyotish.sakha.ui.theme.JyotishTokens.CardCornerRadius),
-            border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+            padding = 0.dp
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -1156,13 +1028,11 @@ private fun RecommendationsSection(analysis: IshtaKashtaPhalaCalculator.IshtaKas
                         imageVector = Icons.Outlined.Lightbulb,
                         contentDescription = null,
                         tint = AppTheme.AccentGold,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = stringResource(StringKeyDosha.UI_RECOMMENDATIONS),
-                        fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                 }
@@ -1190,16 +1060,13 @@ private fun RecommendationsSection(analysis: IshtaKashtaPhalaCalculator.IshtaKas
                             ) {
                                 Text(
                                     text = "${index + 1}",
-                                    fontFamily = SpaceGroteskFamily,
-                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                                    fontWeight = FontWeight.Bold,
+                                    style = JyotishTypeScale.StatusLabel,
                                     color = AppTheme.AccentGold
                                 )
                             }
                             Text(
                                 text = recommendation,
-                                fontFamily = PoppinsFontFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                style = JyotishTypeScale.BodyCompact,
                                 color = AppTheme.TextSecondary,
                                 modifier = Modifier.weight(1f)
                             )
@@ -1253,16 +1120,13 @@ private fun IshtaKashtaEmptyContent(modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = stringResource(StringKeyDosha.UI_NO_CHART_DATA),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(StringKeyDosha.ISHTA_KASHTA_NO_CHART_DESC),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                style = JyotishTypeScale.Body,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -1277,25 +1141,21 @@ private fun IshtaKashtaInfoDialog(onDismiss: () -> Unit) {
         title = {
             Text(
                 text = stringResource(StringKeyDosha.ISHTA_KASHTA_ABOUT_TITLE),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.SectionTitle,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Ellipsis
             )
         },
         text = {
             Text(
                 text = stringResource(StringKeyDosha.ISHTA_KASHTA_ABOUT_DESC),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                color = AppTheme.TextSecondary,
-                lineHeight = 22.sp
+                style = JyotishTypeScale.Body,
+                color = AppTheme.TextSecondary
             )
         },
         confirmButton = {
             androidx.compose.material3.TextButton(onClick = onDismiss) {
-                Text(stringResource(StringKeyDosha.BTN_GOT_IT), color = AppTheme.AccentPrimary, fontFamily = SpaceGroteskFamily)
+                Text(stringResource(StringKeyDosha.BTN_GOT_IT), color = AppTheme.AccentPrimary, style = JyotishTypeScale.DataValue)
             }
         },
         containerColor = AppTheme.CardBackground

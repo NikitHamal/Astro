@@ -1,6 +1,5 @@
 package com.jyotish.sakha.ui.screen
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,8 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Balance
@@ -38,7 +35,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -51,10 +47,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.Language
@@ -83,19 +77,23 @@ import com.jyotish.sakha.ephemeris.ArgalaCalculator.SignificantArgala
 import com.jyotish.sakha.ephemeris.ArgalaCalculator.SourceType
 import com.jyotish.sakha.ephemeris.ArgalaCalculator.VirodhaArgala
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.FilterOption
+import com.jyotish.sakha.ui.components.common.JyotishFilterBar
+import com.jyotish.sakha.ui.components.common.JyotishFilterSheet
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.KitTag
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -103,9 +101,8 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
-import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -229,9 +226,7 @@ fun ArgalaScreen(
                 ) {
                     Text(
                         text = stringResource(StringKeyAnalysis.ARGALA_FAILED),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = JyotishFontSizes.S15,
-                        lineHeight = JyotishFontSizes.S22,
+                        style = JyotishTypeScale.DataValue,
                         color = AppTheme.ErrorColor,
                         textAlign = TextAlign.Center
                     )
@@ -313,19 +308,14 @@ private fun ArgMeterRow(
         ) {
             Text(
                 text = label,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextSecondary,
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = value,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.RowTitle,
                 color = color,
                 textAlign = TextAlign.End
             )
@@ -352,38 +342,6 @@ private fun ArgSignedMeter(label: String, value: Double, scale: Double) {
     )
 }
 
-/** A planet, named in full, with its colour carried by a drawn dot. */
-@Composable
-private fun ArgPlanetChip(planet: Planet, language: Language) {
-    val tint = AppTheme.getPlanetColor(planet)
-    Surface(
-        color = tint.copy(alpha = 0.10f),
-        border = BorderStroke(JyotishTokens.HairlineWidth, tint.copy(alpha = 0.30f)),
-        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(tint)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = planet.getLocalizedName(language),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S18,
-                color = AppTheme.TextPrimary
-            )
-        }
-    }
-}
-
 /**
  * A wrapping row of planets. The old screen used a `LazyRow` here, nested
  * inside the vertical scroller: the chips past the fold could only be reached
@@ -396,7 +354,10 @@ private fun ArgPlanetChips(label: String, planets: List<Planet>, language: Langu
         KitFieldLabel(text = label)
         ChipFlowRow {
             planets.forEach { planet ->
-                ArgPlanetChip(planet = planet, language = language)
+                KitTag(
+                    text = planet.getLocalizedName(language),
+                    tone = AppTheme.getPlanetColor(planet)
+                )
             }
         }
     }
@@ -679,7 +640,7 @@ private fun LazyListScope.argOverviewTab(
         item(key = "arg_karma") {
             KitCard {
                 assessment.karmaPatterns.forEach { pattern ->
-                    KitBullet(text = pattern, markerColor = AppTheme.LifeAreaSpiritual)
+                    KitLine(text = pattern)
                 }
             }
         }
@@ -707,7 +668,7 @@ private fun LazyListScope.argOverviewTab(
         item(key = "arg_rec") {
             KitCard {
                 assessment.generalRecommendations.forEach { recommendation ->
-                    KitBullet(text = recommendation, icon = Icons.Outlined.Lightbulb)
+                    KitLine(text = recommendation)
                 }
             }
         }
@@ -726,7 +687,7 @@ private fun ArgTypeRow(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Top
     ) {
-        KitIconBadge(icon = icon, color = tint, size = 38.dp)
+        KitIconBadge(icon = icon, color = tint, size = 32.dp)
         Spacer(modifier = Modifier.width(14.dp))
         Column(
             modifier = Modifier.weight(1f),
@@ -734,17 +695,12 @@ private fun ArgTypeRow(
         ) {
             Text(
                 text = title,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S15,
-                lineHeight = JyotishFontSizes.S22,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary
             )
             Text(
                 text = description,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted
             )
         }
@@ -777,7 +733,7 @@ private fun ArgHighlightBlock(highlight: ArgHighlight, index: Int) {
                 tint = tint,
                 modifier = Modifier
                     .padding(top = 3.dp)
-                    .size(18.dp)
+                    .size(16.dp)
             )
             Spacer(modifier = Modifier.width(10.dp))
             Column(
@@ -786,17 +742,12 @@ private fun ArgHighlightBlock(highlight: ArgHighlight, index: Int) {
             ) {
                 Text(
                     text = houseName(highlight.house),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S15,
-                    lineHeight = JyotishFontSizes.S22,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = houseSignification(highlight.house),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S13,
-                    lineHeight = JyotishFontSizes.S20,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted
                 )
             }
@@ -989,15 +940,12 @@ private fun ArgHouseTile(
     modifier: Modifier = Modifier
 ) {
     val tone = netTone(net)
-    Surface(
+    KitCard(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        color = if (selected) AppTheme.AccentPrimary.copy(alpha = 0.16f) else AppTheme.ChipBackground,
-        border = BorderStroke(
-            if (selected) JyotishTokens.BorderWidth else JyotishTokens.HairlineWidth,
-            if (selected) AppTheme.AccentPrimary else AppTheme.BorderColor
-        )
+        background = if (selected) AppTheme.AccentPrimary.copy(alpha = 0.16f) else AppTheme.ChipBackground,
+        border = if (selected) AppTheme.AccentPrimary else AppTheme.BorderColor,
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -1009,19 +957,13 @@ private fun ArgHouseTile(
         ) {
             Text(
                 text = house.localized(),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                fontSize = JyotishFontSizes.S18,
-                lineHeight = JyotishFontSizes.S22,
+                style = if (selected) JyotishTypeScale.Subheading.emphasized() else JyotishTypeScale.Subheading,
                 color = if (selected) AppTheme.AccentPrimary else AppTheme.TextPrimary,
                 textAlign = TextAlign.Center
             )
             Text(
                 text = signedText(net),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = JyotishFontSizes.S11,
-                lineHeight = JyotishFontSizes.S14,
+                style = JyotishTypeScale.Meta,
                 color = tone,
                 textAlign = TextAlign.Center
             )
@@ -1247,15 +1189,34 @@ private fun LazyListScope.argPlanetsTab(
     argSection("arg_planet_label", StringKeyDosha.ARGALA_PLANET_CAUSES, count = planets.size)
 
     item(key = "arg_planet_picker") {
-        ChipFlowRow {
-            planets.forEach { planet ->
-                ArgPlanetSelectChip(
-                    planet = planet,
-                    selected = planet == active,
-                    onClick = { onSelectPlanet(planet) },
-                    language = language
-                )
-            }
+        // Nine planets wrapped to three lines of pills before any argala was
+        // visible. One button, and the choice lives in a sheet.
+        var sheetOpen by remember { mutableStateOf(false) }
+
+        JyotishFilterBar(
+            summary = active.getLocalizedName(language),
+            active = true,
+            onOpenFilters = { sheetOpen = true }
+        )
+
+        if (sheetOpen) {
+            JyotishFilterSheet(
+                title = stringResource(StringKeyUIExtra.SHO_SELECT_PLANET),
+                options = planets.map { planet ->
+                    FilterOption(
+                        value = planet,
+                        label = planet.getLocalizedName(language),
+                        tint = AppTheme.getPlanetColor(planet)
+                    )
+                },
+                selected = active,
+                onSelect = { planet ->
+                    planet?.let(onSelectPlanet)
+                    sheetOpen = false
+                },
+                onDismiss = { sheetOpen = false },
+                allowAll = false
+            )
         }
     }
 
@@ -1315,46 +1276,6 @@ private fun LazyListScope.argPlanetsTab(
  * own colour says the same thing and always renders.
  */
 @Composable
-private fun ArgPlanetSelectChip(
-    planet: Planet,
-    selected: Boolean,
-    onClick: () -> Unit,
-    language: Language
-) {
-    val tint = AppTheme.getPlanetColor(planet)
-    Surface(
-        onClick = onClick,
-        color = if (selected) tint.copy(alpha = 0.16f) else AppTheme.ChipBackground,
-        border = BorderStroke(
-            if (selected) JyotishTokens.BorderWidth else JyotishTokens.HairlineWidth,
-            if (selected) tint else AppTheme.BorderColor
-        ),
-        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(tint)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = planet.getLocalizedName(language),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S20,
-                color = if (selected) tint else AppTheme.TextSecondary
-            )
-        }
-    }
-}
-
-@Composable
 private fun ArgPlanetHeaderCard(
     planet: Planet,
     result: PlanetArgalaResult,
@@ -1401,10 +1322,7 @@ private fun ArgalaInfoDialog(onDismiss: () -> Unit) {
         title = {
             Text(
                 text = stringResource(StringKeyDosha.ARGALA_ABOUT),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S22,
-                lineHeight = JyotishFontSizes.S28,
+                style = JyotishTypeScale.SectionTitle,
                 color = AppTheme.TextPrimary
             )
         },
@@ -1417,12 +1335,12 @@ private fun ArgalaInfoDialog(onDismiss: () -> Unit) {
             ) {
                 KitBody(text = stringResource(StringKeyDosha.ARGALA_ABOUT_DESC))
                 KitFieldLabel(text = stringResource(StringKeyUIExtra.ARGALA_KEY_CONCEPTS))
-                KitBullet(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_1))
-                KitBullet(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_2))
-                KitBullet(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_3))
-                KitBullet(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_4))
-                KitBullet(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_5))
-                KitBullet(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_6))
+                KitLine(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_1))
+                KitLine(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_2))
+                KitLine(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_3))
+                KitLine(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_4))
+                KitLine(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_5))
+                KitLine(text = stringResource(StringKeyUIExtra.ARGALA_CONCEPT_6))
                 KitNote(
                     text = stringResource(StringKeyUIExtra.ARGALA_REFERENCE),
                     icon = Icons.Outlined.MenuBook
@@ -1433,9 +1351,7 @@ private fun ArgalaInfoDialog(onDismiss: () -> Unit) {
             TextButton(onClick = onDismiss) {
                 Text(
                     text = stringResource(StringKey.BTN_CLOSE),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S14,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.AccentGold
                 )
             }

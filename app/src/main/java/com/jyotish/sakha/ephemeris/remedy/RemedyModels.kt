@@ -184,7 +184,7 @@ data class RemediesResult(
         }
         if (weakestPlanets.isNotEmpty()) {
             appendLine("$planetsAttentionTitle")
-            weakestPlanets.forEach { appendLine("  • ${it.getLocalizedName(language)}") }
+            weakestPlanets.forEach { appendLine("   ${it.getLocalizedName(language)}") }
         }
         appendLine()
         appendLine("─────────────────────────────────────────────────────────")
@@ -204,7 +204,7 @@ data class RemediesResult(
         appendLine("─────────────────────────────────────────────────────────")
         appendLine("                  $generalRecommendationsTitle")
         appendLine("─────────────────────────────────────────────────────────")
-        generalRecommendations.forEach { appendLine("• $it") }
+        generalRecommendations.forEach { appendLine("$it") }
         appendLine()
         appendLine("─────────────────────────────────────────────────────────")
         appendLine("                        $summaryTitle")

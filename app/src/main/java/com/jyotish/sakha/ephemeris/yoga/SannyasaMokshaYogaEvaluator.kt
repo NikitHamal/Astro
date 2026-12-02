@@ -97,13 +97,24 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.SPECIAL_YOGA,
                         planets = planetNames,
                         houses = listOf(house),
-                        description = "${planets.size} planets including 10th lord in house $house",
-                        effects = "Strong inclination toward renunciation, may take formal sannyasa, detachment from worldly pursuits, spiritual seeking dominates life, monastic tendencies, philosophical nature",
+                        description = "${planets.size} planets including your career lord sit in one house: " +
+                            "your work is a calling or nothing.",
+                        effects = "The classical reading of this is formal renunciation, and in most " +
+                            "modern lives it arrives as something adjacent — work you cannot " +
+                            "treat as a job, a real indifference to what things pay, and a " +
+                            "philosophical turn that your family did not see coming. Worldly " +
+                            "pursuits do not so much fail here as stop mattering. The risk is " +
+                            "using detachment to avoid an ordinary obligation and calling it a " +
+                            "vocation.",
                         strength = YogaStrength.VERY_STRONG,
                         strengthPercentage = 85.0,
                         isAuspicious = true,
-                        activationPeriod = "Especially during Rahu or Saturn dasha",
-                        cancellationFactors = listOf("Strong 2nd/7th lords may delay", "Benefic aspects may keep in world while spiritual")
+                        activationPeriod = "Rahu and Saturn periods are when the pull away from ordinary life is " +
+                            "strongest.",
+                        cancellationFactors = listOf(
+                            "Strong second and seventh lords hold you in the world — this is usually what delays it.",
+                            "Benefic aspects keep you in ordinary life with the inner orientation intact, which is the common outcome."
+                        )
                     ))
                 }
 
@@ -115,13 +126,22 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.SPECIAL_YOGA,
                         planets = planetNames,
                         houses = listOf(house),
-                        description = "${planets.size} planets conjunct in house $house forming stellium",
-                        effects = "Focused life purpose, potential for renunciation, intense concentration of energy in ${getHouseSignifications(house)}, may pursue spiritual path through this house's themes",
+                        description = "${planets.size} planets sit together in one house: your life has one " +
+                            "subject.",
+                        effects = "Concentration this narrow gives unusual focus and very little " +
+                            "breadth — ${getHouseSignifications(house)} takes almost everything " +
+                            "you have, and the spiritual turn in this pattern, when it comes, " +
+                            "comes through that same door rather than away from it. What it costs " +
+                            "is the rest of the chart: areas with nothing in them get borrowed " +
+                            "attention at best.",
                         strength = YogaStrength.STRONG,
                         strengthPercentage = 75.0,
                         isAuspicious = true,
-                        activationPeriod = "Dashas of conjunct planets",
-                        cancellationFactors = listOf("Material planets may redirect toward worldly achievements", "Benefic influences modify expression")
+                        activationPeriod = YogaVoice.window(planetNames, "that one subject takes over completely"),
+                        cancellationFactors = listOf(
+                            "Material planets in the group redirect this toward worldly achievement rather than withdrawal.",
+                            "Benefics among them soften how the concentration is experienced."
+                        )
                     ))
                 }
             }
@@ -143,13 +163,21 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(Planet.MOON, Planet.SATURN, Planet.MARS),
                     houses = listOf(moonPos.house, marsPos.house),
-                    description = "Moon conjunct Saturn with Mars aspect - classical wandering ascetic combination",
-                    effects = "Wandering nature, detachment from home, ascetic tendencies, may leave family for spiritual pursuits, simple living, pilgrim nature, solitary path",
+                    description = "Moon with Saturn under Mars's aspect — the classical wandering-ascetic " +
+                        "combination.",
+                    effects = "What this describes is someone who cannot be held by a place: home does " +
+                        "not hold, family ties loosen, and simplicity is a preference rather than " +
+                        "a sacrifice. Journeys in this pattern are the point rather than the " +
+                        "interruption. The honest caution is that leaving is easier for you than " +
+                        "staying, and not every departure is a spiritual one.",
                     strength = YogaStrength.STRONG,
                     strengthPercentage = 75.0,
                     isAuspicious = true,
-                    activationPeriod = "Saturn and Moon dashas trigger renunciation",
-                    cancellationFactors = listOf("Jupiter aspect may give teaching role instead", "Venus keeps some worldly attachments")
+                    activationPeriod = YogaVoice.window(Planet.SATURN, Planet.MOON, "the pull to leave is strongest"),
+                    cancellationFactors = listOf(
+                        "Jupiter's aspect turns this into teaching rather than departure.",
+                        "A strong Venus keeps enough attachment to hold you in ordinary life."
+                    )
                 ))
             }
         }
@@ -191,13 +219,22 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOfNotNull(lord4, lord8, lord12).distinct(),
                     houses = listOf(4, 8, 12),
-                    description = "Moksha trikona lords (4th, 8th, 12th) in connection",
-                    effects = "Strong spiritual orientation, liberation-seeking soul, deep meditation capacity, understanding of life-death-liberation cycle, potential for enlightenment, yogic practices",
+                    description = "The lords of your three liberation houses are linked: the question of " +
+                        "what it is all for is not optional for you.",
+                    effects = "Home, transformation and dissolution all connected gives real capacity " +
+                        "for the inward work — you go deeper in meditation than most people " +
+                        "reach, and the arc from life through loss to release is something you " +
+                        "understand rather than fear. The warning attached to it is specific: " +
+                        "without an actual practice, the same wiring produces anxiety instead of " +
+                        "depth.",
                     strength = YogaStrength.VERY_STRONG,
                     strengthPercentage = 85.0,
                     isAuspicious = true,
-                    activationPeriod = "12th lord dasha for spiritual culmination",
-                    cancellationFactors = listOf("Must pursue spiritual practice", "Without sadhana, gives anxiety instead")
+                    activationPeriod = YogaVoice.window(lord12!!, "the inward work comes to a head"),
+                    cancellationFactors = listOf(
+                        "This pattern requires a practice — that is not advice here, it is the condition.",
+                        "Without one it turns inward as anxiety rather than depth."
+                    )
                 ))
             }
         }
@@ -216,13 +253,22 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOfNotNull(Planet.KETU, if (jupiterAspect) Planet.JUPITER else null),
                 houses = listOf(12),
-                description = "Ketu in 12th house of liberation${if (jupiterAspect) " with Jupiter's aspect" else ""}",
-                effects = "Natural inclination toward moksha, past-life spiritual evolution, intuitive wisdom, detachment from material world, meditation comes naturally, may have visions, spiritual inheritance",
+                description = "Ketu sits in your house of release${if (jupiterAspect) " with Jupiter watching it" else ""}: " +
+                    "you are already halfway out.",
+                effects = "This is one of the most genuinely spiritual placements in the chart — " +
+                    "meditation comes without being taught, intuition arrives without reasoning, " +
+                    "and the material world holds noticeably less grip on you than on the people " +
+                    "around you. Something here feels remembered rather than learned. The " +
+                    "exposure is meaninglessness: ordinary life goes flat in this placement " +
+                    "unless it is pointed at something.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Ketu dasha intensifies spiritual seeking",
-                cancellationFactors = listOf("One of the most spiritual placements", "Material life may feel meaningless without spiritual purpose")
+                activationPeriod = YogaVoice.window(Planet.KETU, "the seeking intensifies"),
+                cancellationFactors = listOf(
+                    "One of the most spiritual placements there is — little offsets it.",
+                    "Ordinary life feels thin here without something to aim the detachment at."
+                )
             ))
         }
 
@@ -237,13 +283,21 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.JUPITER, lord10!!),
                 houses = listOf(9, lord10Pos.house),
-                description = "Jupiter in 9th with 10th lord in trikona",
-                effects = "Liberation through righteous action (karma yoga), dharmic career leads to moksha, guru's guidance crucial, religious profession, teaching spiritual truths, pilgrimage brings realization",
+                description = "Jupiter sits in your fortune house with your career lord well placed: the " +
+                    "work is the practice.",
+                effects = "Liberation here comes through action rather than withdrawal — what you do " +
+                    "for a living carries the whole thing, and the career and the conscience are " +
+                    "the same project. A teacher matters in this pattern, usually one who arrives " +
+                    "rather than one you sought. What it will not survive is work you cannot " +
+                    "defend; the mechanism is conditional on that.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = 80.0,
                 isAuspicious = true,
-                activationPeriod = "Jupiter dasha for spiritual elevation",
-                cancellationFactors = listOf("Must follow dharmic path", "Adharmic actions block moksha")
+                activationPeriod = YogaVoice.window(Planet.JUPITER, "the work and the meaning line up"),
+                cancellationFactors = listOf(
+                    "This is conditional on the work being defensible — that is the whole mechanism.",
+                    "Work you have to justify blocks it rather than delaying it."
+                )
             ))
         }
 
@@ -261,13 +315,21 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOfNotNull(lord9, lord12).distinct(),
                     houses = listOf(lord9Pos.house, lord12Pos.house).distinct(),
-                    description = "9th lord and 12th lord in ${if (exchange) "exchange" else "conjunction"}",
-                    effects = "Fortune through spiritual pursuits, guru leads to liberation, overseas spiritual journey, ashram life favorable, fortunate for meditation, past merit supporting moksha",
+                    description = "Your fortune lord and your release lord are joined: luck runs through " +
+                        "letting go.",
+                    effects = "Fortune here does not arrive by holding on — it comes through journeys, " +
+                        "through retreat, through spending on things that return nothing " +
+                        "measurable. Ashram life and long travel suit you literally. Meditation " +
+                        "is favoured in a way that is unusual to see in a chart. The limit is " +
+                        "worldly: this pattern does not much reward accumulation.",
                     strength = YogaStrength.STRONG,
                     strengthPercentage = 80.0,
                     isAuspicious = true,
-                    activationPeriod = "9th and 12th lord dashas for spiritual progress",
-                    cancellationFactors = listOf("Very auspicious for spiritual life", "Must engage in sadhana")
+                    activationPeriod = YogaVoice.window(lord9!!, lord12!!, "the fortune and the withdrawal arrive together"),
+                    cancellationFactors = listOf(
+                        "Among the most favourable patterns for an inner life.",
+                        "It requires actual practice to deliver — the placement alone does nothing."
+                    )
                 ))
             }
         }
@@ -299,13 +361,21 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(Planet.MOON, Planet.SATURN),
                     houses = listOf(moonPos.house, saturnPos.house),
-                    description = "Moon in last drekkana of sign with Saturn's aspect",
-                    effects = "Emotional detachment develops, renunciation after disappointments, spiritual seeking through emotional suffering, may leave family late in life, monastic tendencies",
+                    description = "Your Moon sits in the last third of its sign with Saturn watching: " +
+                        "detachment arrives by disappointment.",
+                    effects = "The emotional withdrawal in this pattern is earned rather than chosen — " +
+                        "something does not work out, and what is left afterwards is a steadiness " +
+                        "you would not have built voluntarily. It tends to arrive late rather " +
+                        "than early. The reading worth keeping is that the suffering is the " +
+                        "mechanism here, not the punishment.",
                     strength = YogaStrength.MODERATE,
                     strengthPercentage = 65.0,
                     isAuspicious = true,
-                    activationPeriod = "Saturn or Moon dasha may trigger renunciation",
-                    cancellationFactors = listOf("Jupiter aspect may give teaching instead of full renunciation", "Strong Venus keeps worldly ties")
+                    activationPeriod = YogaVoice.window(Planet.SATURN, Planet.MOON, "the detachment sets in"),
+                    cancellationFactors = listOf(
+                        "Jupiter's aspect turns this into teaching rather than withdrawal.",
+                        "A strong Venus keeps the worldly ties intact."
+                    )
                 ))
             }
         }
@@ -327,13 +397,22 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.SPECIAL_YOGA,
                         planets = listOf(moonSignLord, Planet.SATURN, Planet.MARS),
                         houses = listOf(moonSignLordPos.house),
-                        description = "Moon's sign lord conjunct Saturn with Mars aspect",
-                        effects = "Mind's lord under malefic influence, emotional detachment forced, suffering leads to wisdom, may renounce after crisis, austere nature develops",
+                        description = "The lord of your Moon's sign sits with Saturn under Mars's aspect: " +
+                            "your mind was disciplined by force.",
+                        effects = "What governs your emotional life is under pressure here, so the " +
+                            "detachment is not a choice you made — it was installed by " +
+                            "circumstance, usually a hard one. What comes out of it is genuine " +
+                            "austerity and a wisdom that is hard to argue with. The order " +
+                            "matters: this is difficult first and useful afterwards, and the gap " +
+                            "between the two can be years.",
                         strength = YogaStrength.MODERATE,
                         strengthPercentage = 60.0,
                         isAuspicious = true,
-                        activationPeriod = "Dasha of Moon's sign lord",
-                        cancellationFactors = listOf("Can be difficult before becoming liberating", "Jupiter's influence helps processing")
+                        activationPeriod = "The periods of your Moon's sign lord are when this is most active.",
+                        cancellationFactors = listOf(
+                            "This is difficult before it is liberating — the sequence is the mechanism.",
+                            "Jupiter's influence makes the processing survivable."
+                        )
                     ))
                 }
             }
@@ -355,13 +434,22 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(Planet.SUN, Planet.MOON, Planet.SATURN, Planet.MARS),
                     houses = listOf(sunPos.house),
-                    description = "Sun, Moon, Saturn, and Mars conjunct in house ${sunPos.house}",
-                    effects = "Ascetic nature, capacity for intense tapas (austerities), burning karma through discipline, powerful meditation ability, may live simply, spiritual warrior nature",
+                    description = "Sun, Moon, Saturn and Mars all in one house: everything in you is " +
+                        "pointed at the same fire.",
+                    effects = "Four planets including both malefics in one place gives a genuine " +
+                        "capacity for austerity — you can put yourself through things other " +
+                        "people cannot, and the discipline burns off more than it costs. " +
+                        "Meditation here is powerful rather than pleasant. The warning is " +
+                        "unambiguous: this much concentrated heat with nowhere to go turns " +
+                        "destructive, usually inward.",
                     strength = YogaStrength.VERY_STRONG,
                     strengthPercentage = 85.0,
                     isAuspicious = true,
-                    activationPeriod = "Saturn or Mars dasha for intense spiritual practice",
-                    cancellationFactors = listOf("Requires channeling through spiritual practice", "Without discipline can be destructive energy")
+                    activationPeriod = YogaVoice.window(Planet.SATURN, Planet.MARS, "the capacity for hard practice is at its highest"),
+                    cancellationFactors = listOf(
+                        "This needs a demanding practice to run through — it does not idle.",
+                        "Without discipline the same energy turns destructive."
+                    )
                 ))
             }
         }
@@ -392,13 +480,21 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(Planet.KETU, Planet.JUPITER),
                     houses = listOf(ketuPos.house),
-                    description = "Ketu conjunct dignified Jupiter",
-                    effects = "Deep spiritual wisdom, obstacle-removing grace, intuitive knowledge of scriptures, may be a spiritual teacher, removes blockages on spiritual path, Ganesha's blessings",
+                    description = "Ketu sits with a dignified Jupiter: you understand things you were never " +
+                        "taught.",
+                    effects = "Obstacles clear ahead of you in this combination, often just before you " +
+                        "were going to give up, and the understanding of texts and traditions " +
+                        "arrives faster than the study accounts for. Teaching tends to find you. " +
+                        "It is a genuinely powerful spiritual combination, and the only thing " +
+                        "that spoils it is using the insight for something small.",
                     strength = YogaStrength.VERY_STRONG,
                     strengthPercentage = 85.0,
                     isAuspicious = true,
-                    activationPeriod = "Jupiter and Ketu dashas for spiritual breakthroughs",
-                    cancellationFactors = listOf("Very powerful spiritual combination", "Must use wisdom for dharma")
+                    activationPeriod = YogaVoice.window(Planet.JUPITER, Planet.KETU, "the understanding breaks open"),
+                    cancellationFactors = listOf(
+                        "A strong combination on its own terms — check Jupiter's dignity to read the strength.",
+                        "It is conditional on what the insight gets used for."
+                    )
                 ))
             } else {
                 yogas.add(Yoga(
@@ -407,13 +503,21 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(Planet.KETU, Planet.JUPITER),
                     houses = listOf(ketuPos.house),
-                    description = "Ketu conjunct Jupiter - unconventional wisdom",
-                    effects = "Unconventional spiritual path, questions traditional teachings, may follow non-mainstream guru, spiritual rebels, reform orthodox traditions, unique philosophical views",
+                    description = "Ketu sits with Jupiter: you do not accept a teaching because it is the " +
+                        "teaching.",
+                    effects = "This is the combination behind genuine religious dissent — you question " +
+                        "the orthodox version, follow teachers your community would not choose, " +
+                        "and sometimes end up reforming the thing you were raised in. The " +
+                        "scepticism is honest rather than lazy. The cost is dismissing structure " +
+                        "that would have saved you a decade of working it out yourself.",
                     strength = YogaStrength.MODERATE,
                     strengthPercentage = 65.0,
                     isAuspicious = true,
-                    activationPeriod = "Jupiter-Ketu or Ketu-Jupiter periods",
-                    cancellationFactors = listOf("Results depend on house and sign", "Can be spiritually liberating through questioning")
+                    activationPeriod = YogaVoice.window(Planet.JUPITER, Planet.KETU, "the questioning does its work"),
+                    cancellationFactors = listOf(
+                        "Which house and sign this falls in changes it considerably — read those before judging it.",
+                        "The questioning is what liberates here, provided it does not stop at questioning."
+                    )
                 ))
             }
         }
@@ -426,13 +530,20 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.KETU),
                 houses = listOf(9),
-                description = "Ketu in 9th house of dharma and higher knowledge",
-                effects = "Past-life spiritual seeker, intuitive understanding of dharma, may reject family religion for personal truth, pilgrimage brings realizations, guru appears unexpectedly",
+                description = "Ketu sits in your house of belief: you had to find your own answers.",
+                effects = "The religion you were raised in does not hold you here, and the one you " +
+                    "arrive at is reconstructed from your own experience — pilgrimage and travel " +
+                    "do more for you than doctrine. A teacher usually appears unannounced. Your " +
+                    "father is often distant in this pattern, or present in a way that is hard to " +
+                    "use.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = 75.0,
                 isAuspicious = true,
-                activationPeriod = "Ketu dasha deepens spiritual seeking",
-                cancellationFactors = listOf("May have unconventional religious views", "Father relationship may be distant or spiritual")
+                activationPeriod = YogaVoice.window(Planet.KETU, "the search stops being theoretical"),
+                cancellationFactors = listOf(
+                    "Unconventional religious views are the norm here rather than a deviation.",
+                    "The distance from your father is part of the same pattern."
+                )
             ))
         }
 
@@ -444,13 +555,20 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.KETU),
                 houses = listOf(4),
-                description = "Ketu in 4th house of home and heart",
-                effects = "Detachment from domestic life, peace through renunciation of comforts, may live away from homeland, inner peace independent of external circumstances, meditation practice essential",
+                description = "Ketu sits in your house of home: where you are from does not hold you.",
+                effects = "Domestic life is oddly weightless here — you can be comfortable anywhere and " +
+                    "attached to nowhere, and living away from where you started is common. The " +
+                    "advantage is real: your peace of mind does not depend on your circumstances. " +
+                    "The failure mode is rootlessness, and the only thing that distinguishes the " +
+                    "two is whether you have a practice.",
                 strength = YogaStrength.MODERATE,
                 strengthPercentage = 65.0,
                 isAuspicious = true,
-                activationPeriod = "Ketu dasha may bring physical or emotional distance from home",
-                cancellationFactors = listOf("Without spiritual practice can feel rootless", "Jupiter aspect gives inner contentment")
+                activationPeriod = YogaVoice.window(Planet.KETU, "the distance from home opens up, physically or otherwise"),
+                cancellationFactors = listOf(
+                    "Without a practice this reads as rootlessness rather than freedom.",
+                    "Jupiter's aspect supplies the contentment this needs."
+                )
             ))
         }
 
@@ -462,13 +580,21 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.KETU, Planet.MOON),
                 houses = listOf(ketuPos.house),
-                description = "Ketu conjunct Moon - dissolution of emotional patterns",
-                effects = "Deep intuition, psychic sensitivity, past-life memories possible, emotional detachment develops, meditation essential for mental peace, can access subtle realms",
+                description = "Ketu sits with your Moon: your emotional patterns keep dissolving before " +
+                    "they set.",
+                effects = "Sensitivity here goes well past the ordinary — you pick up what is in a " +
+                    "room, you dream vividly, and some of what surfaces feels older than this " +
+                    "life. Attachment does not stick. That openness is a real gift and it is also " +
+                    "why a practice is not optional: without one, the same wiring leaves you " +
+                    "ungrounded rather than perceptive.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = 75.0,
                 isAuspicious = true,
-                activationPeriod = "Ketu or Moon dasha for spiritual sensitivity",
-                cancellationFactors = listOf("Must ground through spiritual practice", "Jupiter aspect stabilizes")
+                activationPeriod = YogaVoice.window(Planet.KETU, Planet.MOON, "the sensitivity is at its highest and most in need of grounding"),
+                cancellationFactors = listOf(
+                    "This requires grounding — a daily practice is the load-bearing part.",
+                    "Jupiter's aspect steadies it considerably."
+                )
             ))
         }
 
@@ -499,13 +625,21 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.JUPITER),
                 houses = listOf(12),
-                description = "Jupiter in 12th house of liberation${if (isStrong) " in dignity" else ""}",
-                effects = "Divine grace for liberation, expenditure on spiritual pursuits, foreign spiritual connections, charitable nature, guru's blessings, meditation comes naturally, protected in solitude",
+                description = "Jupiter sits in your house of release${if (isStrong) " and does it in dignity" else ""}: " +
+                    "solitude is where you are looked after.",
+                effects = "This is the best thing that can happen to the twelfth house — what leaves " +
+                    "goes somewhere worth going, the money you spend on retreat and charity comes " +
+                    "back as something other than money, and you are protected specifically when " +
+                    "alone. Foreign and spiritual connections run together. It removes most of " +
+                    "what the twelfth house otherwise costs.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Jupiter dasha for spiritual culmination",
-                cancellationFactors = listOf("One of the best 12th house placements", "Protects from negative 12th house effects")
+                activationPeriod = YogaVoice.window(Planet.JUPITER, "the solitude becomes productive rather than empty"),
+                cancellationFactors = listOf(
+                    "One of the best twelfth-house placements there is.",
+                    "It protects against the ordinary twelfth-house losses rather than merely balancing them."
+                )
             ))
         }
 
@@ -518,13 +652,20 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.VENUS),
                 houses = listOf(12),
-                description = "Venus in 12th house",
-                effects = "Devotional (bhakti) nature strong, pleasure through retreat, artistic expression in solitude, may spend on comforts, spiritual love transcending physical, foreign romantic connections",
+                description = "Venus sits in your house of retreat: you love things you cannot hold.",
+                effects = "Devotion is the natural mode here — feeling directed at something that does " +
+                    "not answer back, which is what bhakti means and also what a great deal of " +
+                    "art comes out of. Pleasure taken in private suits you better than pleasure " +
+                    "taken publicly. Relationships across distance recur. The cost is spending on " +
+                    "comfort as a substitute for the thing itself.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = 75.0,
                 isAuspicious = true,
-                activationPeriod = "Venus dasha for devotional and romantic experiences",
-                cancellationFactors = listOf("Good for bhakti yoga", "May exhaust through pleasures if not channeled spiritually")
+                activationPeriod = YogaVoice.window(Planet.VENUS, "the devotional and romantic life both come forward"),
+                cancellationFactors = listOf(
+                    "Strong for devotional practice specifically.",
+                    "Unaimed, the same appetite exhausts itself on comfort."
+                )
             ))
         }
 
@@ -536,13 +677,22 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = planetsIn12.map { it.planet },
                 houses = listOf(12),
-                description = "${planetsIn12.size} planets in 12th house: ${planetsIn12.joinToString { it.planet.displayName }}",
-                effects = "Strong 12th house focus - expenditure, foreign lands, spiritual pursuits, hospitals/ashrams, isolation/meditation, past-life karmas prominent, liberation-oriented life",
+                description = "${planetsIn12.size} planets sit in your house of release: much of your life " +
+                    "happens out of sight.",
+                effects = "The twelfth house takes things away and gives back in a currency that is " +
+                    "hard to count — foreign places, hospitals and ashrams, solitude, and karma " +
+                    "that predates you. This much weight there means a life genuinely oriented " +
+                    "away from accumulation. Aimed, it is depth; unaimed, it is loss and " +
+                    "confusion, and the chart does not choose which.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = 75.0,
                 isAuspicious = true,
-                activationPeriod = "Dashas of 12th house planets bring major spiritual events",
-                cancellationFactors = listOf("Channel energy toward moksha", "Without direction, can be losses and confusion")
+                activationPeriod = "The periods of the planets in your twelfth house bring the major turnings of " +
+                    "the inner life.",
+                cancellationFactors = listOf(
+                    "Aimed at something, this is depth; unaimed, it is straightforward loss.",
+                    "What you choose to do with the solitude decides which."
+                )
             ))
         }
 
@@ -554,13 +704,20 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(lord12!!),
                 houses = listOf(9),
-                description = "12th lord ${lord12.displayName} in 9th house",
-                effects = "Fortune through spiritual pursuits, ashram life brings luck, foreign pilgrimage, guru guides to liberation, righteous spending, charitable deeds bring merit",
+                description = "Your release lord sits in your fortune house: giving things up is what " +
+                    "brings you luck.",
+                effects = "The fortune in this pattern runs through spending rather than saving — " +
+                    "charity, pilgrimage, the money put behind something with no return. Teachers " +
+                    "arrive. Living abroad or in a community suits you. It is genuinely " +
+                    "favourable and it will not produce a balance sheet you can show anybody.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = 75.0,
                 isAuspicious = true,
-                activationPeriod = "12th lord dasha for spiritual fortune",
-                cancellationFactors = listOf("Excellent for spiritual life", "May spend on dharmic causes")
+                activationPeriod = YogaVoice.window(lord12, "the fortune arrives through what you let go of"),
+                cancellationFactors = listOf(
+                    "Strong for an inner life and indifferent to accumulation.",
+                    "The spending here is the mechanism rather than the leak."
+                )
             ))
         }
 
@@ -589,15 +746,20 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MOON, Planet.SATURN),
                 houses = listOf(moonPos.house),
-                description = "Moon conjunct Saturn - classical detachment combination",
-                effects = "Emotional detachment, serious mind, depression becomes wisdom, suffering leads to renunciation, may lose mother early or have distant relationship, philosophical outlook on emotions",
+                description = "Moon with Saturn — the classical detachment pairing.",
+                effects = "Feeling is disciplined here before it is expressed, so you are serious, " +
+                    "reliable, and hard to reach on an ordinary day. Low moods run long and turn " +
+                    "into understanding rather than damage, which is the whole point of this " +
+                    "combination. Your mother was often distant, unwell or lost early. The " +
+                    "philosophical calm at the end of it is real and it is expensive.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = 75.0,
                 isAuspicious = true,
-                activationPeriod = "Saturn and Moon dashas bring detachment experiences",
+                activationPeriod = YogaVoice.window(Planet.SATURN, Planet.MOON, "the detachment is at its most active"),
                 cancellationFactors = listOf(
-                    if (jupiterAspect) "Jupiter aspect provides wisdom and protection" else "Jupiter aspect would help processing",
-                    "Spiritual practice transforms suffering"
+                    if (jupiterAspect) "Jupiter aspects this, which supplies both the perspective and the protection."
+                    else "Jupiter's aspect is what this is missing — without it the processing takes much longer.",
+                    "A practice is what turns the suffering into something usable."
                 )
             ))
         }
@@ -610,13 +772,21 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.SATURN, Planet.MOON),
                 houses = listOf(moonPos.house, saturnPos.house),
-                description = "Saturn aspects Moon from house ${saturnPos.house}",
-                effects = "Emotional discipline, seriousness about feelings, delayed emotional fulfillment, maturity in relationships, responsibility weighs on mind, structured emotional life",
+                description = "Saturn watches your Moon from a distance: feeling is managed rather than " +
+                    "expressed.",
+                effects = "There is real discipline in your emotional life here — you take feelings " +
+                    "seriously, you do not act on them quickly, and satisfaction arrives late " +
+                    "rather than not at all. Responsibility sits heavily. That same structure is " +
+                    "exactly what makes long meditation practicable for you, which is the upside " +
+                    "of the same wiring.",
                 strength = YogaStrength.MODERATE,
                 strengthPercentage = 60.0,
                 isAuspicious = true,
-                activationPeriod = "Saturn dasha affecting emotional patterns",
-                cancellationFactors = listOf("Less intense than conjunction", "Gives emotional discipline useful for meditation")
+                activationPeriod = YogaVoice.window(Planet.SATURN, "the emotional discipline is most tested and most useful"),
+                cancellationFactors = listOf(
+                    "An aspect is milder than a conjunction, so read this at lower intensity.",
+                    "The discipline it gives is directly useful for practice."
+                )
             ))
         }
 
@@ -631,13 +801,21 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MOON),
                 houses = listOf(moonPos.house),
-                description = "Moon in Saturn's sign ${moonSign.displayName}${if (isDebilitated) " (debilitated)" else ""}",
-                effects = "Practical emotional nature, detachment develops naturally, serious mind, responsibility for others' emotions, public service inclinations, structured inner life",
+                description = "Your Moon sits in one of Saturn's signs${if (isDebilitated) ", and debilitated there" else ""}: " +
+                    "you feel practically.",
+                effects = "Emotion here comes out as duty rather than as expression — you carry other " +
+                    "people's feelings competently and rarely announce your own. Detachment " +
+                    "develops on its own, without needing a philosophy behind it. Public service " +
+                    "suits you. The cost is that nobody asks how you are, because you have never " +
+                    "given them a reason to.",
                 strength = if (isDebilitated) YogaStrength.WEAK else YogaStrength.MODERATE,
                 strengthPercentage = if (isDebilitated) 40.0 else 60.0,
                 isAuspicious = !isDebilitated,
-                activationPeriod = "Moon dasha brings Saturnian emotional experiences",
-                cancellationFactors = listOf("Check for Neecha Bhanga if debilitated", "Saturn's position modifies results")
+                activationPeriod = YogaVoice.window(Planet.MOON, "the practical, unsentimental side of you does the work"),
+                cancellationFactors = listOf(
+                    "If the Moon is debilitated here, check Neecha Bhanga before reading it as weak.",
+                    "Where Saturn itself sits modifies this considerably."
+                )
             ))
         }
 
@@ -665,13 +843,21 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.JUPITER),
                 houses = listOf(5),
-                description = "Jupiter in 5th house of past merit${if (isStrong) " in dignity" else ""}",
-                effects = "Strong past-life spiritual merit, natural wisdom, devotional children, mantra siddhi, intuitive knowledge, blessed intellect, divine grace through creativity",
+                description = "Jupiter sits in your house of merit${if (isStrong) " in dignity" else ""}: " +
+                    "some of this was paid for in advance.",
+                effects = "Understanding arrives here faster than the study accounts for, mantra and " +
+                    "practice actually take, and the intelligence has judgement built into it " +
+                    "rather than bolted on. Children in this pattern are often the spiritual " +
+                    "ones. The risk is assuming the grace is permanent — it responds to being " +
+                    "used and thins when it is not.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Jupiter dasha activates past-life merit",
-                cancellationFactors = listOf("Excellent spiritual placement", "Children may be spiritually inclined")
+                activationPeriod = YogaVoice.window(Planet.JUPITER, "the past merit comes forward"),
+                cancellationFactors = listOf(
+                    "A strong placement for practice and for children alike.",
+                    "It responds to being used and thins when it is not."
+                )
             ))
         }
 
@@ -686,13 +872,21 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.JUPITER),
                 houses = listOf(9),
-                description = "Jupiter in 9th house of dharma${if (isStrong) " in dignity" else ""}",
-                effects = "Blessed by guru, dharmic fortune, religious wisdom, pilgrimage transforms, teaching abilities, righteous nature brings luck, philosophical depth, higher education success",
+                description = "Jupiter sits in its own house of belief${if (isStrong) " in dignity" else ""}: " +
+                    "teachers find you.",
+                effects = "This is Jupiter at home — fortune through doing the right thing, real " +
+                    "religious understanding rather than inherited opinion, and pilgrimages that " +
+                    "actually change something. Higher study goes well and teaching comes " +
+                    "naturally. The failure mode is moralising, which this placement is unusually " +
+                    "prone to and unusually bad at noticing.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Jupiter dasha brings spiritual teachers and fortune",
-                cancellationFactors = listOf("Jupiter in own house of dharma", "Most auspicious 9th house placement")
+                activationPeriod = YogaVoice.window(Planet.JUPITER, "the teachers and the fortune both arrive"),
+                cancellationFactors = listOf(
+                    "Jupiter in its own house of dharma is the most favourable ninth-house placement there is.",
+                    "What it does not supply is doubt."
+                )
             ))
         }
 
@@ -710,13 +904,21 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.JUPITER),
                 houses = listOf(jupiterPos.house) + jupiterAspects,
-                description = "Jupiter aspects multiple spiritual houses (${jupiterAspects.joinToString()})",
-                effects = "Divine protection on spiritual path, wisdom reaches multiple life areas, grace in meditation, blessed purva punya and dharma, liberation supported",
+                description = "Jupiter watches several of your spiritual houses at once: the inner life is " +
+                    "protected from more than one side.",
+                effects = "Jupiter reaching multiple houses spreads its protection rather than " +
+                    "concentrating it — practice, belief and release all get some, which is why " +
+                    "the inner work in this pattern rarely goes badly wrong. Grace here is " +
+                    "diffuse and reliable. It will not produce a breakthrough on its own; it " +
+                    "keeps the road open.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = 75.0,
                 isAuspicious = true,
-                activationPeriod = "Jupiter dasha enhances all spiritual significations",
-                cancellationFactors = listOf("Jupiter's aspects are always beneficial", "Protects spiritual houses")
+                activationPeriod = YogaVoice.window(Planet.JUPITER, "all of this is supported at once"),
+                cancellationFactors = listOf(
+                    "Jupiter's aspects are favourable wherever they land — check its dignity to read the strength.",
+                    "It keeps the road open rather than moving you along it."
+                )
             ))
         }
 
@@ -743,15 +945,21 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.RAHU),
                 houses = listOf(12),
-                description = "Rahu in 12th house of liberation",
-                effects = "Unconventional spiritual path, foreign spiritual practices, tantra/occult interests, breaking free from conditioned mind, liberation through intense experiences, may live abroad for spiritual reasons",
+                description = "Rahu sits in your house of release: you go looking, and not where you were " +
+                    "told to.",
+                effects = "The search here is genuine and unorthodox — tantra, the occult, foreign " +
+                    "practices, anything that promises to break the conditioning rather than " +
+                    "reinforce it. Intensity is the route, and living abroad for the purpose is " +
+                    "common. The danger is real and specific: this appetite without guidance " +
+                    "finds teachers who should not have students.",
                 strength = if (jupiterAspect) YogaStrength.STRONG else YogaStrength.MODERATE,
                 strengthPercentage = if (jupiterAspect) 75.0 else 60.0,
                 isAuspicious = jupiterAspect,
-                activationPeriod = "Rahu dasha brings intense spiritual seeking",
+                activationPeriod = YogaVoice.window(Planet.RAHU, "the seeking is at its most intense"),
                 cancellationFactors = listOf(
-                    if (jupiterAspect) "Jupiter aspect sanctifies and protects" else "Jupiter aspect needed for positive results",
-                    "Can go astray without proper guidance"
+                    if (jupiterAspect) "Jupiter aspects this, which is what keeps the search from going wrong."
+                    else "Jupiter's aspect is what this is missing — without proper guidance it goes astray.",
+                    "Who you learn from matters more here than what you practise."
                 )
             ))
         }
@@ -777,13 +985,21 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOfNotNull(lord4, lord8, lord12).distinct(),
                 houses = listOf(lord4Pos.house, lord8Pos.house, lord12Pos.house).distinct(),
-                description = "All moksha trikona lords (4th, 8th, 12th) well-placed in kendras/trikonas",
-                effects = "Excellent spiritual configuration, peace of mind, transformative wisdom leads to liberation, supported journey to moksha, meditation bears fruit, death peaceful",
+                description = "All three of your liberation-house lords are strongly placed — a rare " +
+                    "configuration.",
+                effects = "Home, transformation and release all working means the inward arc is " +
+                    "supported at every stage: peace of mind, wisdom that comes out of upheaval, " +
+                    "and a practice that bears something. The classics also say the death is " +
+                    "peaceful, which is the kind of claim worth reporting rather than dressing " +
+                    "up. None of it operates without practice.",
                 strength = YogaStrength.VERY_STRONG,
                 strengthPercentage = 85.0,
                 isAuspicious = true,
-                activationPeriod = "12th lord dasha for final liberation aspects",
-                cancellationFactors = listOf("Rare and powerful yoga", "Must engage in spiritual practice")
+                activationPeriod = YogaVoice.window(lord12!!, "the final stretch of this comes into view"),
+                cancellationFactors = listOf(
+                    "Rare and powerful — verify each lord's placement before reading it at full strength.",
+                    "It requires practice to deliver; the configuration alone does nothing."
+                )
             ))
         }
 
@@ -798,13 +1014,22 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(atmakaraka),
                     houses = listOf(12),
-                    description = "Atmakaraka ${atmakaraka.displayName} in 12th house",
-                    effects = "Soul's deepest desire is liberation, spiritual seeking is primary life purpose, renunciation natural, may live in foreign land or ashram, karma directed toward moksha",
+                    description = "Your Atmakaraka sits in the house of release: what you most want is to " +
+                        "be done.",
+                    effects = "The Atmakaraka shows the direction the soul is pulling, and in the " +
+                        "twelfth house it is pulling out — which is why worldly success in this " +
+                        "pattern tends to feel beside the point even when it arrives. " +
+                        "Renunciation is natural rather than heroic. Foreign countries and " +
+                        "communities recur. The trap is treating ordinary obligations as beneath " +
+                        "the project.",
                     strength = YogaStrength.VERY_STRONG,
                     strengthPercentage = 85.0,
                     isAuspicious = true,
-                    activationPeriod = "${atmakaraka.displayName} dasha intensifies moksha seeking",
-                    cancellationFactors = listOf("Atmakaraka shows soul's evolution direction", "Liberation is soul's destination")
+                    activationPeriod = YogaVoice.window(atmakaraka, "the pull is strongest"),
+                    cancellationFactors = listOf(
+                        "The Atmakaraka shows direction rather than outcome — read it as a pull, not a promise.",
+                        "Ordinary obligations are not exempted by it."
+                    )
                 ))
             }
         }

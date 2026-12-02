@@ -14,10 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChildCare
 import androidx.compose.material.icons.filled.Elderly
 import androidx.compose.material.icons.filled.Face
@@ -35,7 +32,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -47,13 +43,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyDosha
@@ -73,9 +66,10 @@ import com.jyotish.sakha.ephemeris.LalKitabRemediesCalculator
 import com.jyotish.sakha.ephemeris.LalKitabRemedy
 import com.jyotish.sakha.ephemeris.PlanetaryAffliction
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
@@ -83,10 +77,10 @@ import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.KitTag
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -94,9 +88,7 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
-import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 /**
@@ -201,10 +193,7 @@ fun LalKitabRemediesScreen(
             title = {
                 Text(
                     text = stringResource(StringKeyDosha.LAL_KITAB_SCREEN_ABOUT),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S18,
-                    lineHeight = JyotishFontSizes.S24,
+                    style = JyotishTypeScale.SectionTitle,
                     color = AppTheme.TextPrimary
                 )
             },
@@ -222,8 +211,7 @@ fun LalKitabRemediesScreen(
                 TextButton(onClick = { showInfoDialog = false }) {
                     Text(
                         text = stringResource(StringKey.BTN_CLOSE),
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.Medium,
+                        style = JyotishTypeScale.DataValue,
                         color = AppTheme.AccentPrimary
                     )
                 }
@@ -266,9 +254,7 @@ private fun LalKitabError(paddingValues: PaddingValues, message: String) {
             )
             Text(
                 text = message,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S22,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextMuted,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
@@ -297,8 +283,7 @@ private fun LalKitabOverview(analysis: LalKitabAnalysis, language: Language) {
             item(key = "afflictions_label") {
                 SectionLabel(
                     title = stringResource(StringKeyDosha.LAL_KITAB_SCREEN_PLANETARY_AFFLICTIONS),
-                    count = analysis.planetaryAfflictions.size,
-                    accent = AppTheme.WarningColor
+                    count = analysis.planetaryAfflictions.size
                 )
             }
             items(afflictions, key = { "affliction_${it.planet.name}_${it.house}" }) { affliction ->
@@ -310,8 +295,7 @@ private fun LalKitabOverview(analysis: LalKitabAnalysis, language: Language) {
             item(key = "remedies_label") {
                 SectionLabel(
                     title = stringResource(StringKeyDosha.LAL_KITAB_RECOMMENDED_REMEDIES),
-                    count = analysis.remedies.size,
-                    accent = AppTheme.SuccessColor
+                    count = analysis.remedies.size
                 )
             }
             items(remedies) { remedy ->
@@ -320,14 +304,13 @@ private fun LalKitabOverview(analysis: LalKitabAnalysis, language: Language) {
         }
         item(key = "general_label") {
             SectionLabel(
-                title = stringResource(StringKeyDosha.LAL_KITAB_GENERAL_PRINCIPLES),
-                accent = AppTheme.AccentGold
+                title = stringResource(StringKeyDosha.LAL_KITAB_GENERAL_PRINCIPLES)
             )
         }
         item(key = "general_body") {
             KitCard {
                 analysis.generalRecommendations.forEach { line ->
-                    KitBullet(text = line, markerColor = AppTheme.AccentGold)
+                    KitLine(text = line)
                 }
             }
         }
@@ -372,7 +355,7 @@ private fun AfflictionCard(affliction: PlanetaryAffliction, language: Language) 
     KitCard(onClick = { expanded = !expanded }) {
         KitCardHeader(
             title = affliction.planet.getLocalizedName(language),
-            meta = "$houseLabel ${affliction.house} · $afflictionTypeName",
+            meta = "$houseLabel ${affliction.house}   $afflictionTypeName",
             badge = {
                 KitBadge(
                     text = affliction.planet.getLocalizedName(language).take(2),
@@ -385,7 +368,7 @@ private fun AfflictionCard(affliction: PlanetaryAffliction, language: Language) 
                     imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
                     contentDescription = null,
                     tint = AppTheme.TextMuted,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(18.dp)
                 )
             }
         )
@@ -398,7 +381,7 @@ private fun AfflictionCard(affliction: PlanetaryAffliction, language: Language) 
                     color = AppTheme.WarningColor
                 )
                 affliction.effects.forEach { effect ->
-                    KitBullet(text = effect, markerColor = AppTheme.WarningColor)
+                    KitLine(text = effect)
                 }
             }
             if (affliction.remedies.isNotEmpty()) {
@@ -407,11 +390,7 @@ private fun AfflictionCard(affliction: PlanetaryAffliction, language: Language) 
                     color = AppTheme.SuccessColor
                 )
                 affliction.remedies.forEach { remedy ->
-                    KitBullet(
-                        text = remedy,
-                        icon = Icons.Filled.Check,
-                        markerColor = AppTheme.SuccessColor
-                    )
+                    KitLine(text = remedy)
                 }
             }
         }
@@ -427,10 +406,7 @@ private fun RemedyCard(remedy: LalKitabRemedy) {
         // as a wrapping headline rather than sitting beside an icon.
         Text(
             text = remedy.remedy,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S16,
-            lineHeight = JyotishFontSizes.S24,
+            style = JyotishTypeScale.RowTitle,
             color = AppTheme.TextPrimary
         )
         if (remedy.method.isNotBlank()) {
@@ -479,10 +455,7 @@ private fun LalKitabKarmicDebts(analysis: LalKitabAnalysis, language: Language) 
             ) {
                 Text(
                     text = stringResource(StringKeyDosha.LAL_KITAB_RIN_TITLE),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S17,
-                    lineHeight = JyotishFontSizes.S24,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
                 KitBody(stringResource(StringKeyDosha.LAL_KITAB_RIN_DESC))
@@ -492,8 +465,7 @@ private fun LalKitabKarmicDebts(analysis: LalKitabAnalysis, language: Language) 
             item(key = "debts_label") {
                 SectionLabel(
                     title = stringResource(StringKeyDosha.LAL_KITAB_SCREEN_KARMIC_DEBTS),
-                    count = analysis.karmicDebts.size,
-                    accent = AppTheme.AccentGold
+                    count = analysis.karmicDebts.size
                 )
             }
             items(analysis.karmicDebts, key = { "debt_${it.type.name}" }) { debt ->
@@ -566,7 +538,7 @@ private fun KarmicDebtCard(debt: KarmicDebt) {
                     imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
                     contentDescription = null,
                     tint = AppTheme.TextMuted,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(18.dp)
                 )
             }
         )
@@ -575,11 +547,7 @@ private fun KarmicDebtCard(debt: KarmicDebt) {
             if (debt.indicators.isNotEmpty()) {
                 KitFieldLabel(text = stringResource(StringKeyDosha.LAL_KITAB_INDICATORS))
                 debt.indicators.forEach { indicator ->
-                    KitBullet(
-                        text = indicator,
-                        icon = Icons.Outlined.Info,
-                        markerColor = AppTheme.InfoColor
-                    )
+                    KitLine(text = indicator)
                 }
             }
             if (debt.effects.isNotEmpty()) {
@@ -588,7 +556,7 @@ private fun KarmicDebtCard(debt: KarmicDebt) {
                     color = AppTheme.WarningColor
                 )
                 debt.effects.forEach { effect ->
-                    KitBullet(text = effect, markerColor = AppTheme.WarningColor)
+                    KitLine(text = effect)
                 }
             }
             if (debt.remedies.isNotEmpty()) {
@@ -597,11 +565,7 @@ private fun KarmicDebtCard(debt: KarmicDebt) {
                     color = AppTheme.SuccessColor
                 )
                 debt.remedies.forEach { remedy ->
-                    KitBullet(
-                        text = remedy,
-                        icon = Icons.Filled.Check,
-                        markerColor = AppTheme.SuccessColor
-                    )
+                    KitLine(text = remedy)
                 }
             }
         }
@@ -634,31 +598,18 @@ private fun DebtTypesReference() {
     KitCard {
         debtTypes.forEachIndexed { index, (name, description, color) ->
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                Box(
-                    modifier = Modifier
-                        .padding(top = 6.dp)
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(color)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
                 // Previously this Column had no weight, so a long description
                 // overran the card edge instead of wrapping inside it.
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = name,
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = JyotishFontSizes.S14,
-                        lineHeight = JyotishFontSizes.S20,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = description,
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = JyotishFontSizes.S13,
-                        lineHeight = JyotishFontSizes.S19,
+                        style = JyotishTypeScale.Meta,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -715,7 +666,7 @@ private fun DailyRemedyCard(entry: AnnualRemedyEntry, language: Language) {
             KitInnerDivider()
             Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
                 entry.remedies.forEach { remedy ->
-                    KitBullet(text = remedy, markerColor = planetColor)
+                    KitLine(text = remedy)
                 }
             }
         }
@@ -734,8 +685,7 @@ private fun LalKitabColorAndDirection(analysis: LalKitabAnalysis, language: Lang
         item(key = "color_label") {
             SectionLabel(
                 title = stringResource(StringKeyDosha.LAL_KITAB_COLOR_THERAPY),
-                count = analysis.colorRemedies.size,
-                accent = AppTheme.AccentPrimary
+                count = analysis.colorRemedies.size
             )
         }
         items(analysis.colorRemedies, key = { "color_${it.planet.name}" }) { remedy ->
@@ -744,8 +694,7 @@ private fun LalKitabColorAndDirection(analysis: LalKitabAnalysis, language: Lang
         item(key = "direction_label") {
             SectionLabel(
                 title = stringResource(StringKeyDosha.LAL_KITAB_DIRECTION_GUIDANCE),
-                count = analysis.directionRemedies.size,
-                accent = AppTheme.AccentTeal
+                count = analysis.directionRemedies.size
             )
         }
         items(analysis.directionRemedies, key = { "dir_${it.planet.name}" }) { remedy ->
@@ -759,7 +708,7 @@ private fun ColorRemedyCard(remedy: ColorRemedy, language: Language) {
     KitCard {
         KitCardHeader(
             title = remedy.planet.getLocalizedName(language),
-            badge = { KitIconBadge(icon = Icons.Outlined.Palette, color = planetColor, size = 40.dp) }
+            badge = { KitIconBadge(icon = Icons.Outlined.Palette, color = planetColor, size = 34.dp) }
         )
         // The two colour lists used to be side-by-side LazyRows, each confined
         // to half the card, so any name past the first was clipped off-screen.
@@ -772,7 +721,7 @@ private fun ColorRemedyCard(remedy: ColorRemedy, language: Language) {
                 )
                 ChipFlowRow(horizontalSpacing = 6.dp, verticalSpacing = 6.dp) {
                     remedy.favorableColors.forEach { name ->
-                        SwatchChip(name, AppTheme.SuccessColor)
+                        KitTag(text = name, tone = AppTheme.SuccessColor)
                     }
                 }
             }
@@ -785,7 +734,7 @@ private fun ColorRemedyCard(remedy: ColorRemedy, language: Language) {
                 )
                 ChipFlowRow(horizontalSpacing = 6.dp, verticalSpacing = 6.dp) {
                     remedy.avoidColors.forEach { name ->
-                        SwatchChip(name, AppTheme.ErrorColor)
+                        KitTag(text = name, tone = AppTheme.ErrorColor)
                     }
                 }
             }
@@ -794,36 +743,11 @@ private fun ColorRemedyCard(remedy: ColorRemedy, language: Language) {
             KitInnerDivider()
             Text(
                 text = remedy.application,
-                fontFamily = SpaceGroteskFamily,
+                style = JyotishTypeScale.Meta,
                 fontStyle = FontStyle.Italic,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S20,
                 color = AppTheme.TextMuted
             )
         }
-    }
-}
-@Composable
-private fun SwatchChip(label: String, tone: Color) {
-    Surface(
-        color = tone.copy(alpha = 0.10f),
-        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(
-            JyotishTokens.HairlineWidth,
-            tone.copy(alpha = 0.28f)
-        )
-    ) {
-        Text(
-            text = label,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
-            letterSpacing = 0.sp,
-            color = AppTheme.TextPrimary,
-            maxLines = 1
-        )
     }
 }
 @Composable
@@ -835,7 +759,7 @@ private fun DirectionRemedyCard(remedy: DirectionRemedy, language: Language) {
                 KitIconBadge(
                     icon = Icons.Outlined.Explore,
                     color = AppTheme.AccentTeal,
-                    size = 40.dp
+                    size = 34.dp
                 )
             }
         )

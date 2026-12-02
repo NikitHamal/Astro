@@ -1,6 +1,5 @@
 package com.jyotish.sakha.ui.screen
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.StringKey
@@ -52,19 +50,20 @@ import com.jyotish.sakha.ephemeris.StrengthLevel
 import com.jyotish.sakha.ephemeris.SudarshanaChakraDashaCalculator
 import com.jyotish.sakha.ephemeris.SudarshanaChakraResult
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishEmptyState
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.KitTag
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -72,10 +71,8 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -93,7 +90,8 @@ import kotlinx.coroutines.withContext
  * until the new one is ready, so the layout never collapses mid-scroll.
  */
 
-private const val DOT_SEPARATOR = "  ·  "
+/** The gap that tells two facts apart on a meta line. There is no glyph in it. */
+private const val META_GAP = "   "
 private const val MIN_YEAR = 1
 private const val MAX_YEAR = 100
 private const val TIMELINE_BACK = 5
@@ -355,16 +353,13 @@ private fun LabelValueRow(
         Text(
             text = label,
             modifier = Modifier.weight(1f),
-            fontFamily = PoppinsFontFamily,
-            fontSize = JyotishFontSizes.S13,
+            style = JyotishTypeScale.BodyCompact,
             color = AppTheme.TextMuted
         )
         Text(
             text = value,
             modifier = Modifier.weight(1f, fill = false),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S14,
+            style = JyotishTypeScale.RowTitle,
             color = valueColor,
             textAlign = TextAlign.End
         )
@@ -391,20 +386,6 @@ private fun MeterRow(
     }
 }
 
-@Composable
-private fun ThemeChip(text: String) {
-    Text(
-        text = text,
-        modifier = Modifier
-            .clip(RoundedCornerShape(JyotishTokens.ChipCornerRadius))
-            .background(AppTheme.ChipBackground)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        fontFamily = PoppinsFontFamily,
-        fontSize = JyotishFontSizes.S13,
-        color = AppTheme.TextSecondary
-    )
-}
-
 /** A text-labelled step button. Nothing here depends on an icon to be read. */
 @Composable
 private fun StepButton(
@@ -421,8 +402,7 @@ private fun StepButton(
     ) {
         Text(
             text = label,
-            fontFamily = PoppinsFontFamily,
-            fontSize = JyotishFontSizes.S13,
+            style = JyotishTypeScale.BodyCompact,
             color = if (enabled) AppTheme.TextPrimary else AppTheme.TextSubtle,
             textAlign = TextAlign.Center
         )
@@ -501,8 +481,7 @@ private fun YearCard(
             ) {
                 Text(
                     text = stringResource(StringKeyUIExtra.SUD_GO_TO_CURRENT),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = JyotishFontSizes.S13,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.AccentPrimary,
                     textAlign = TextAlign.Center
                 )
@@ -631,13 +610,13 @@ private fun ChakraCard(
             KitInnerDivider()
             KitFieldLabel(text = stringResource(StringKeyDosha.SUDARSHANA_HOUSE_THEMES))
             chakra.houseSignificance.primaryThemes.forEach { theme ->
-                KitBullet(text = theme)
+                KitLine(text = theme)
             }
             if (chakra.houseSignificance.secondaryThemes.isNotEmpty()) {
                 KitFieldLabel(text = stringResource(StringKeyUIExtra.SUD_SECONDARY_THEMES))
                 ChipFlowRow {
                     chakra.houseSignificance.secondaryThemes.forEach { theme ->
-                        ThemeChip(text = theme)
+                        KitTag(text = theme)
                     }
                 }
             }
@@ -645,7 +624,7 @@ private fun ChakraCard(
                 KitFieldLabel(text = stringResource(StringKeyUIExtra.SUD_KARAKAS))
                 ChipFlowRow {
                     chakra.houseSignificance.karakas.forEach { karaka ->
-                        ThemeChip(text = stringResource(karaka.stringKey))
+                        KitTag(text = stringResource(karaka.stringKey))
                     }
                 }
             }
@@ -656,7 +635,7 @@ private fun ChakraCard(
                 LabelValueRow(
                     label = stringResource(StringKeyUIExtra.SUD_LORD_PLACEMENT),
                     value = houseLabel(lordPosition.house) +
-                        DOT_SEPARATOR +
+                        META_GAP +
                         lordPosition.sign.localizedName()
                 )
             }
@@ -667,7 +646,7 @@ private fun ChakraCard(
             } else {
                 chakra.planetsInSign.forEach { position ->
                     val retrograde = if (position.isRetrograde) {
-                        DOT_SEPARATOR + stringResource(StringKey.PLANET_RETROGRADE)
+                        META_GAP + stringResource(StringKey.PLANET_RETROGRADE)
                     } else {
                         ""
                     }
@@ -692,8 +671,8 @@ private fun ChakraCard(
                     LabelValueRow(
                         label = stringResource(aspect.planet.stringKey),
                         value = aspect.fromSign.localizedName() +
-                            DOT_SEPARATOR + quality +
-                            DOT_SEPARATOR + percentLabel(aspect.aspectStrength.toFloat()),
+                            META_GAP + quality +
+                            META_GAP + percentLabel(aspect.aspectStrength.toFloat()),
                         valueColor = if (aspect.isBenefic) {
                             AppTheme.SuccessColor
                         } else {
@@ -718,20 +697,20 @@ private fun ChakraCard(
                 value = chakra.planetaryInfluences.maleficCount.localized()
             )
             chakra.planetaryInfluences.effects.forEach { effect ->
-                KitBullet(text = effect)
+                KitLine(text = effect)
             }
 
             if (chakra.signEffects.isNotEmpty()) {
                 KitFieldLabel(text = stringResource(StringKeyUIExtra.SUD_SIGN_EFFECTS))
                 chakra.signEffects.forEach { effect ->
-                    KitBullet(text = effect)
+                    KitLine(text = effect)
                 }
             }
 
             if (chakra.strength.factors.isNotEmpty()) {
                 KitFieldLabel(text = stringResource(StringKeyUIExtra.SUD_STRENGTH_FACTORS))
                 chakra.strength.factors.forEach { factor ->
-                    KitBullet(text = factor)
+                    KitLine(text = factor)
                 }
             }
         }
@@ -839,15 +818,15 @@ private fun TimelineYearCard(
         )
         LabelValueRow(
             label = stringResource(StringKeyDosha.LAGNA_LABEL),
-            value = entry.lagnaSign.localizedName() + DOT_SEPARATOR + houseLabel(entry.lagnaHouse)
+            value = entry.lagnaSign.localizedName() + META_GAP + houseLabel(entry.lagnaHouse)
         )
         LabelValueRow(
             label = stringResource(StringKeyDosha.MOON_LABEL),
-            value = entry.moonSign.localizedName() + DOT_SEPARATOR + houseLabel(entry.moonHouse)
+            value = entry.moonSign.localizedName() + META_GAP + houseLabel(entry.moonHouse)
         )
         LabelValueRow(
             label = stringResource(StringKeyDosha.SUN_LABEL),
-            value = entry.sunSign.localizedName() + DOT_SEPARATOR + houseLabel(entry.sunHouse)
+            value = entry.sunSign.localizedName() + META_GAP + houseLabel(entry.sunHouse)
         )
     }
 }
@@ -887,7 +866,7 @@ private fun LazyListScope.interpretationItems(
         item(key = "recommendations") {
             KitCard {
                 result.recommendations.forEach { recommendation ->
-                    KitBullet(text = recommendation)
+                    KitLine(text = recommendation)
                 }
             }
         }
@@ -922,7 +901,7 @@ private fun ThemesCard(result: SudarshanaChakraResult) {
             KitNote(text = stringResource(StringKeyUICommon.NO_DATA))
         } else {
             common.forEach { theme ->
-                KitBullet(text = theme, markerColor = AppTheme.SuccessColor)
+                KitLine(text = theme)
             }
         }
 
@@ -932,7 +911,7 @@ private fun ThemesCard(result: SudarshanaChakraResult) {
             KitNote(text = stringResource(StringKeyUICommon.NO_DATA))
         } else {
             conflicting.forEach { theme ->
-                KitBullet(text = theme, markerColor = AppTheme.WarningColor)
+                KitLine(text = theme)
             }
         }
     }

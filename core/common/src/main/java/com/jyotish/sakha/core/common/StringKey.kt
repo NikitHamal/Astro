@@ -640,6 +640,15 @@ enum class StringKey(override val en: String, override val ne: String) : StringK
     SETTINGS_OUTER_PLANET_MODE("Outer Planet Policy", "बाह्य ग्रह नीति"),
     SETTINGS_OUTER_PLANET_CLASSICAL("Classical only (default)", "केवल शास्त्रीय (पूर्वनिर्धारित)"),
     SETTINGS_OUTER_PLANET_EXTENDED("Include in extended analysis", "विस्तारित विश्लेषणमा समावेश"),
+    // Short forms for the collapsed settings row. The keys above are the
+    // option list's wording and stay as they are; a row that has to fit a
+    // title and a value on one line cannot carry a parenthetical.
+    SETTINGS_SHORT_SAVANA("Savana", "सावन"),
+    SETTINGS_SHORT_TROPICAL("Tropical", "ट्रपिकल"),
+    SETTINGS_SHORT_DETERMINISTIC("Deterministic", "नियत"),
+    SETTINGS_SHORT_CLASSIC_RANDOM("Classic throw", "परम्परागत फाल"),
+    SETTINGS_SHORT_CLASSICAL_ONLY("Classical", "शास्त्रीय"),
+    SETTINGS_SHORT_EXTENDED("Extended", "विस्तारित"),
 
     // Theme options
     THEME_LIGHT("Light", "उज्यालो"),
@@ -678,6 +687,7 @@ enum class StringKey(override val en: String, override val ne: String) : StringK
     INPUT_IDENTITY("Identity", "पहिचान"),
     INPUT_DATE_TIME("Date & Time", "मिति र समय"),
     INPUT_COORDINATES("Coordinates", "निर्देशांकहरू"),
+    INPUT_YOUR_SENTENCE("Your sentence", "तपाईंको वाक्य"),
 
     INPUT_FULL_NAME("Full name", "पूरा नाम"),
     INPUT_GENDER("Gender", "लिङ्ग"),
@@ -833,7 +843,7 @@ enum class StringKey(override val en: String, override val ne: String) : StringK
     // ============================================
     YOGA_ANALYSIS_SUMMARY("Yoga Analysis Summary", "योग विश्लेषण सारांश"),
     YOGA_OVERALL_STRENGTH("Overall Yoga Strength", "समग्र योग बल"),
-    YOGA_TOTAL("Total Yogas", "कुल योगहरू"),
+    YOGA_TOTAL("Total", "कुल"),
     YOGA_AUSPICIOUS("Auspicious", "शुभ"),
     YOGA_CHALLENGING("Challenging", "चुनौतीपूर्ण"),
     YOGA_ALL("All", "सबै"),
@@ -963,16 +973,16 @@ enum class StringKey(override val en: String, override val ne: String) : StringK
     ONBOARDING_FEATURES_OVERVIEW_TITLE("What JyotishSakha Offers", "ज्योतिष सखा ले के प्रदान गर्दछ"),
 
     ONBOARDING_FEATURE_CAT_CHART("Complete Chart Analysis", "पूर्ण कुण्डली विश्लेषण"),
-    ONBOARDING_FEATURE_CAT_CHART_ITEMS("Rashi & Divisional Charts • Shadbala & Ashtakavarga • All 16 Vargas", "राशि र विभागीय कुण्डलीहरू • षड्बल र अष्टकवर्ग • सबै १६ वर्गहरू"),
+    ONBOARDING_FEATURE_CAT_CHART_ITEMS("Rashi & Divisional Charts, Shadbala & Ashtakavarga, All 16 Vargas", "राशि र विभागीय कुण्डलीहरू, षड्बल र अष्टकवर्ग, सबै १६ वर्गहरू"),
 
     ONBOARDING_FEATURE_CAT_DASHA("Dasha Systems", "दशा प्रणालीहरू"),
-    ONBOARDING_FEATURE_CAT_DASHA_ITEMS("Vimshottari & Yogini • Ashtottari & Chara • Kalachakra Dasha", "विम्शोत्तरी र योगिनी • अष्टोत्तरी र चर • कालचक्र दशा"),
+    ONBOARDING_FEATURE_CAT_DASHA_ITEMS("Vimshottari & Yogini, Ashtottari & Chara, Kalachakra Dasha", "विम्शोत्तरी र योगिनी, अष्टोत्तरी र चर, कालचक्र दशा"),
 
     ONBOARDING_FEATURE_CAT_PREDICTION("Predictions & Yogas", "भविष्यवाणी र योगहरू"),
-    ONBOARDING_FEATURE_CAT_PREDICTION_ITEMS("200+ Yoga Calculations • Transit Analysis • Matchmaking (Kundali Milan)", "२००+ योग गणनाहरू • गोचर विश्लेषण • कुण्डली मिलान"),
+    ONBOARDING_FEATURE_CAT_PREDICTION_ITEMS("200+ Yoga Calculations, Transit Analysis, Matchmaking (Kundali Milan)", "२००+ योग गणनाहरू, गोचर विश्लेषण, कुण्डली मिलान"),
 
     ONBOARDING_FEATURE_CAT_REMEDY("Remedies & Muhurta", "उपाय र मुहूर्त"),
-    ONBOARDING_FEATURE_CAT_REMEDY_ITEMS("Vedic & Lal Kitab Remedies • Auspicious Timing • Panchanga", "वैदिक र लाल किताब उपायहरू • शुभ समय • पञ्चाङ्ग"),
+    ONBOARDING_FEATURE_CAT_REMEDY_ITEMS("Vedic & Lal Kitab Remedies, Auspicious Timing, Panchanga", "वैदिक र लाल किताब उपायहरू, शुभ समय, पञ्चाङ्ग"),
 
     ONBOARDING_QUICK_START_TITLE("You'll need:", "तपाईंलाई आवश्यक पर्नेछ:"),
     ONBOARDING_QUICK_START_1("Birth date & time", "जन्म मिति र समय"),

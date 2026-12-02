@@ -68,11 +68,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
@@ -87,13 +85,13 @@ import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailColors
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.jyotish.sakha.ui.theme.JyotishMotion
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.components.common.KitCard
 
 private fun gocharaLocale(language: Language): Locale =
     if (language == Language.NEPALI) Locale.forLanguageTag("ne-NP") else Locale.ENGLISH
@@ -275,11 +273,9 @@ private fun TransitScoreCard(
     favorable: Int,
     obstructed: Int
 ) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -289,9 +285,7 @@ private fun TransitScoreCard(
         ) {
             Text(
                 text = stringResource(StringKeyDosha.GOCHARA_SCORE),
-                fontFamily = CinzelDecorativeFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary
             )
 
@@ -304,7 +298,7 @@ private fun TransitScoreCard(
             ) {
                 val progress by animateFloatAsState(
                     targetValue = score / 100f,
-                    animationSpec = tween(1000),
+                    animationSpec = JyotishMotion.data(),
                     label = "transitProgress"
                 )
                 CircularProgressIndicator(
@@ -318,15 +312,12 @@ private fun TransitScoreCard(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = "$score%",
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = 32.sp,
-                        fontWeight = FontWeight.Bold,
+                        style = JyotishTypeScale.PageTitle,
                         color = getTransitScoreColor(score)
                     )
                     Text(
                         text = getTransitScoreLabel(score),
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -345,21 +336,18 @@ private fun TransitScoreCard(
                             imageVector = Icons.Default.CheckCircle,
                             contentDescription = null,
                             tint = AppTheme.SuccessColor,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(14.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = "$favorable",
-                            fontFamily = SpaceGroteskFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
+                            style = JyotishTypeScale.RowTitle,
                             color = AppTheme.SuccessColor
                         )
                     }
                     Text(
                         text = stringResource(StringKeyDosha.GOCHARA_FAVORABLE),
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -369,21 +357,18 @@ private fun TransitScoreCard(
                             imageVector = Icons.Default.Block,
                             contentDescription = null,
                             tint = AppTheme.ErrorColor,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(14.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = "$obstructed",
-                            fontFamily = SpaceGroteskFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
+                            style = JyotishTypeScale.RowTitle,
                             color = AppTheme.ErrorColor
                         )
                     }
                     Text(
                         text = stringResource(StringKeyDosha.GOCHARA_OBSTRUCTED),
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -394,11 +379,9 @@ private fun TransitScoreCard(
 
 @Composable
 private fun MoonSignCard(moonSign: String) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Row(
             modifier = Modifier
@@ -416,22 +399,19 @@ private fun MoonSignCard(moonSign: String) {
             ) {
                 Text(
                     text = "\u263D",
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
+                    style = JyotishTypeScale.BodyLarge,
                     color = AppTheme.PlanetMoon
                 )
             }
             Column {
                 Text(
                     text = stringResource(StringKeyDosha.GOCHARA_MOON_SIGN),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextMuted
                 )
                 Text(
                     text = moonSign,
-                    fontFamily = CinzelDecorativeFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
             }
@@ -470,11 +450,9 @@ private fun VedhaStatCard(
     color: Color,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    KitCard(
         modifier = modifier,
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -484,21 +462,17 @@ private fun VedhaStatCard(
         ) {
             Text(
                 text = title,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                style = JyotishTypeScale.BodyCompact,
                 color = AppTheme.TextMuted
             )
             Text(
                 text = value,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
+                style = JyotishTypeScale.SectionTitle,
                 color = color
             )
             Text(
                 text = subtitle,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                style = JyotishTypeScale.BodyCompact,
                 color = AppTheme.TextMuted
             )
         }
@@ -507,11 +481,9 @@ private fun VedhaStatCard(
 
 @Composable
 private fun KeyInsightsCard(insights: List<String>) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -522,13 +494,11 @@ private fun KeyInsightsCard(insights: List<String>) {
                     imageVector = Icons.Outlined.TipsAndUpdates,
                     contentDescription = null,
                     tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyDosha.UI_KEY_INSIGHTS),
-                    fontFamily = CinzelDecorativeFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
             }
@@ -541,14 +511,12 @@ private fun KeyInsightsCard(insights: List<String>) {
                     Text(
                         text = "\u2022",
                         color = AppTheme.AccentGold,
-                        fontWeight = FontWeight.Bold
+                        style = JyotishTypeScale.RowTitle
                     )
                     Text(
                         text = insight,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 22.sp
+                        style = JyotishTypeScale.Body,
+                        color = AppTheme.TextSecondary
                     )
                 }
             }
@@ -558,11 +526,11 @@ private fun KeyInsightsCard(insights: List<String>) {
 
 @Composable
 private fun RecommendationsCard(recommendations: List<String>) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.AccentPrimary.copy(alpha = 0.08f),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(JyotishTokens.ThinBorderWidth, AppTheme.AccentPrimary.copy(alpha = 0.2f))
+        background = AppTheme.AccentPrimary.copy(alpha = 0.08f),
+        border = AppTheme.AccentPrimary.copy(alpha = 0.2f),
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -573,13 +541,11 @@ private fun RecommendationsCard(recommendations: List<String>) {
                     imageVector = Icons.Outlined.TrendingUp,
                     contentDescription = null,
                     tint = AppTheme.AccentPrimary,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyDosha.UI_RECOMMENDATIONS),
-                    fontFamily = CinzelDecorativeFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
             }
@@ -592,14 +558,12 @@ private fun RecommendationsCard(recommendations: List<String>) {
                     Text(
                         text = "\u2192",
                         color = AppTheme.AccentPrimary,
-                        fontWeight = FontWeight.Bold
+                        style = JyotishTypeScale.RowTitle
                     )
                     Text(
                         text = recommendation,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 22.sp
+                        style = JyotishTypeScale.Body,
+                        color = AppTheme.TextSecondary
                     )
                 }
             }
@@ -618,9 +582,7 @@ private fun TransitsSection(analysis: GocharaVedhaCalculator.CompleteVedhaAnalys
     ) {
         Text(
             text = stringResource(StringKeyDosha.GOCHARA_CURRENT_TRANSITS),
-            fontFamily = CinzelDecorativeFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
+            style = JyotishTypeScale.RowTitle,
             color = AppTheme.TextPrimary,
             modifier = Modifier.padding(vertical = 8.dp)
         )
@@ -637,13 +599,11 @@ private fun TransitCard(transit: GocharaVedhaCalculator.PlanetTransitVedha) {
     var expanded by remember { mutableStateOf(false) }
     val planetColor = ChartDetailColors.getPlanetColor(transit.planet)
 
-    Surface(
+    KitCard(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -667,25 +627,21 @@ private fun TransitCard(transit: GocharaVedhaCalculator.PlanetTransitVedha) {
                     ) {
                         Text(
                             text = transit.planet.symbol,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
-                            fontWeight = FontWeight.Bold,
+                            style = JyotishTypeScale.SectionTitle,
                             color = planetColor
                         )
                     }
                     Column {
                         Text(
                             text = transit.planet.getLocalizedName(language),
-                            fontFamily = CinzelDecorativeFamily,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
+                            style = JyotishTypeScale.RowTitle,
                             color = AppTheme.TextPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = "in ${transit.transitSign.getLocalizedName(language)} (${transit.houseFromMoon}H from Moon)",
-                            fontFamily = PoppinsFontFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -703,9 +659,7 @@ private fun TransitCard(transit: GocharaVedhaCalculator.PlanetTransitVedha) {
                     ) {
                         Text(
                             text = "${transit.effectiveStrength.score * 20}%",
-                            fontFamily = SpaceGroteskFamily,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.StatusLabel,
                             color = getEffectivenessColor(transit.effectiveStrength),
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             maxLines = 1,
@@ -730,12 +684,11 @@ private fun TransitCard(transit: GocharaVedhaCalculator.PlanetTransitVedha) {
                     imageVector = if (transit.isNaturallyFavorable) Icons.Default.CheckCircle else Icons.Default.Block,
                     contentDescription = null,
                     tint = if (transit.isNaturallyFavorable) AppTheme.SuccessColor else AppTheme.WarningColor,
-                    modifier = Modifier.size(14.dp)
+                    modifier = Modifier.size(12.dp)
                 )
                 Text(
                     text = if (transit.isNaturallyFavorable) stringResource(StringKeyDosha.GOCHARA_NATURALLY_FAVORABLE) else stringResource(StringKeyDosha.GOCHARA_NATURALLY_UNFAVORABLE),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextMuted
                 )
                 if (transit.hasVedha) {
@@ -746,9 +699,7 @@ private fun TransitCard(transit: GocharaVedhaCalculator.PlanetTransitVedha) {
                     ) {
                         Text(
                             text = stringResource(StringKeyDosha.GOCHARA_VEDHA_LABEL),
-                            fontFamily = SpaceGroteskFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.StatusLabel,
                             color = AppTheme.ErrorColor,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                             maxLines = 1,
@@ -771,17 +722,14 @@ private fun TransitCard(transit: GocharaVedhaCalculator.PlanetTransitVedha) {
                     // Transit effects
                     Text(
                         text = stringResource(StringKeyDosha.GOCHARA_TRANSIT_EFFECTS),
-                        fontFamily = CinzelDecorativeFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     transit.significations.forEach { effect ->
                         Text(
                             text = "\u2022 $effect",
-                            fontFamily = PoppinsFontFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.TextSecondary,
                             modifier = Modifier.padding(vertical = 2.dp)
                         )
@@ -798,28 +746,23 @@ private fun TransitCard(transit: GocharaVedhaCalculator.PlanetTransitVedha) {
                             Column(modifier = Modifier.padding(12.dp)) {
                                 Text(
                                     text = stringResource(StringKeyDosha.GOCHARA_VEDHA_OBSTRUCTION),
-                                    fontFamily = CinzelDecorativeFamily,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                                    style = JyotishTypeScale.RowTitle,
                                     color = AppTheme.ErrorColor
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
                                     text = "${stringResource(StringKeyDosha.GOCHARA_FROM)} ${transit.vedhaSourcePlanets.joinToString { it.getLocalizedName(language) }}",
-                                    fontFamily = PoppinsFontFamily,
-                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                    style = JyotishTypeScale.BodyCompact,
                                     color = AppTheme.TextSecondary
                                 )
                                 Text(
                                     text = "${stringResource(StringKeyDosha.GOCHARA_SEVERITY)} ${transit.vedhaSeverity.displayName}",
-                                    fontFamily = PoppinsFontFamily,
-                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                    style = JyotishTypeScale.BodyCompact,
                                     color = AppTheme.TextSecondary
                                 )
                                 Text(
                                     text = "Reduction: ${transit.vedhaSeverity.reductionPercent}%",
-                                    fontFamily = PoppinsFontFamily,
-                                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                    style = JyotishTypeScale.BodyCompact,
                                     color = AppTheme.TextSecondary
                                 )
                             }
@@ -842,16 +785,16 @@ private fun ActiveVedhasSection(analysis: GocharaVedhaCalculator.CompleteVedhaAn
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (analysis.activeVedhas.isEmpty()) {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.SuccessColor.copy(alpha = 0.1f),
-                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-                border = androidx.compose.foundation.BorderStroke(JyotishTokens.ThinBorderWidth, AppTheme.SuccessColor.copy(alpha = 0.2f))
+                background = AppTheme.SuccessColor.copy(alpha = 0.1f),
+                border = AppTheme.SuccessColor.copy(alpha = 0.2f),
+                padding = 0.dp
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(24.dp),
+                        .padding(JyotishTokens.CardPadding),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Icon(
@@ -863,16 +806,13 @@ private fun ActiveVedhasSection(analysis: GocharaVedhaCalculator.CompleteVedhaAn
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = stringResource(StringKeyDosha.GOCHARA_NO_VEDHAS_TITLE),
-                        fontFamily = CinzelDecorativeFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
+                        style = JyotishTypeScale.SectionTitle,
                         color = AppTheme.SuccessColor
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = stringResource(StringKeyDosha.GOCHARA_NO_VEDHAS_DESC),
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                        style = JyotishTypeScale.Body,
                         color = AppTheme.TextMuted,
                         textAlign = TextAlign.Center
                     )
@@ -881,9 +821,7 @@ private fun ActiveVedhasSection(analysis: GocharaVedhaCalculator.CompleteVedhaAn
         } else {
             Text(
                 text = stringResource(StringKeyDosha.GOCHARA_ACTIVE_OBSTRUCTIONS),
-                fontFamily = CinzelDecorativeFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary,
                 modifier = Modifier.padding(vertical = 8.dp)
             )
@@ -899,11 +837,11 @@ private fun ActiveVedhasSection(analysis: GocharaVedhaCalculator.CompleteVedhaAn
 private fun VedhaInteractionCard(vedha: GocharaVedhaCalculator.VedhaInteraction) {
     val language = LocalLanguage.current
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = getVedhaSeverityColor(vedha.severity).copy(alpha = 0.08f),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(JyotishTokens.ThinBorderWidth, getVedhaSeverityColor(vedha.severity).copy(alpha = 0.2f))
+        background = getVedhaSeverityColor(vedha.severity).copy(alpha = 0.08f),
+        border = getVedhaSeverityColor(vedha.severity).copy(alpha = 0.2f),
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -914,16 +852,13 @@ private fun VedhaInteractionCard(vedha: GocharaVedhaCalculator.VedhaInteraction)
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "${vedha.obstructedPlanet.getLocalizedName(language)} obstructed by ${vedha.obstructingPlanet.getLocalizedName(language)}",
-                        fontFamily = CinzelDecorativeFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "Vedha from ${vedha.obstructingHouse}H to ${vedha.obstructedHouse}H",
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -933,9 +868,7 @@ private fun VedhaInteractionCard(vedha: GocharaVedhaCalculator.VedhaInteraction)
                 ) {
                     Text(
                         text = vedha.severity.displayName,
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.StatusLabel,
                         color = getVedhaSeverityColor(vedha.severity),
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         maxLines = 1,
@@ -953,8 +886,7 @@ private fun VedhaInteractionCard(vedha: GocharaVedhaCalculator.VedhaInteraction)
             ) {
                 Text(
                     text = stringResource(StringKeyDosha.GOCHARA_EFFECT_REDUCTION),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextMuted
                 )
                 LinearProgressIndicator(
@@ -968,9 +900,7 @@ private fun VedhaInteractionCard(vedha: GocharaVedhaCalculator.VedhaInteraction)
                 )
                 Text(
                     text = "${vedha.severity.reductionPercent}%",
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.StatusLabel,
                     color = getVedhaSeverityColor(vedha.severity)
                 )
             }
@@ -980,10 +910,8 @@ private fun VedhaInteractionCard(vedha: GocharaVedhaCalculator.VedhaInteraction)
             // Description
             Text(
                 text = vedha.interpretation,
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                color = AppTheme.TextSecondary,
-                lineHeight = 20.sp
+                style = JyotishTypeScale.Body,
+                color = AppTheme.TextSecondary
             )
         }
     }
@@ -999,16 +927,14 @@ private fun ForecastSection(analysis: GocharaVedhaCalculator.CompleteVedhaAnalys
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Weekly overview would go here
-        Surface(
+        KitCard(
             modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.CardBackground,
-            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-            border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+            padding = 0.dp
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(24.dp),
+                    .padding(JyotishTokens.CardPadding),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Icon(
@@ -1020,16 +946,13 @@ private fun ForecastSection(analysis: GocharaVedhaCalculator.CompleteVedhaAnalys
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
                     text = stringResource(StringKeyDosha.GOCHARA_FORECAST_ANALYSIS),
-                    fontFamily = CinzelDecorativeFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
+                    style = JyotishTypeScale.SectionTitle,
                     color = AppTheme.TextPrimary
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = "${stringResource(StringKeyAnalysis.EXPORT_GENERATED)} ${analysis.analysisDate.format(gocharaFullDateFormatter(language))}",
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextMuted,
                     textAlign = TextAlign.Center
                 )
@@ -1057,9 +980,7 @@ private fun ForecastSection(analysis: GocharaVedhaCalculator.CompleteVedhaAnalys
         // Transit summary for each planet
         Text(
             text = stringResource(StringKeyDosha.GOCHARA_PLANET_SUMMARY),
-            fontFamily = CinzelDecorativeFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
+            style = JyotishTypeScale.RowTitle,
             color = AppTheme.TextPrimary,
             modifier = Modifier.padding(vertical = 8.dp)
         )
@@ -1079,15 +1000,12 @@ private fun ForecastStatItem(
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = value,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S20,
+            style = JyotishTypeScale.SectionTitle,
             color = color
         )
         Text(
             text = label,
-            fontFamily = PoppinsFontFamily,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+            style = JyotishTypeScale.BodyCompact,
             color = AppTheme.TextMuted
         )
     }
@@ -1098,11 +1016,9 @@ private fun PlanetTransitSummaryCard(transit: GocharaVedhaCalculator.PlanetTrans
     val language = LocalLanguage.current
     val planetColor = ChartDetailColors.getPlanetColor(transit.planet)
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Row(
             modifier = Modifier
@@ -1120,9 +1036,7 @@ private fun PlanetTransitSummaryCard(transit: GocharaVedhaCalculator.PlanetTrans
             ) {
                 Text(
                     text = transit.planet.symbol,
-                    fontFamily = CinzelDecorativeFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
+                    style = JyotishTypeScale.RowTitle,
                     color = planetColor
                 )
             }
@@ -1130,15 +1044,12 @@ private fun PlanetTransitSummaryCard(transit: GocharaVedhaCalculator.PlanetTrans
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = transit.planet.getLocalizedName(language),
-                    fontFamily = PoppinsFontFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                    style = JyotishTypeScale.DataValue,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = "${transit.transitSign.getLocalizedName(language)} \u2022 ${transit.houseFromMoon}H",
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted
                 )
             }
@@ -1146,15 +1057,12 @@ private fun PlanetTransitSummaryCard(transit: GocharaVedhaCalculator.PlanetTrans
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = "${transit.effectiveStrength.score * 20}%",
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
+                    style = JyotishTypeScale.RowTitle,
                     color = getEffectivenessColor(transit.effectiveStrength)
                 )
                 Text(
                     text = transit.effectiveStrength.name.replace("_", " "),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextMuted
                 )
             }
@@ -1179,25 +1087,21 @@ private fun VedhaInfoDialog(onDismiss: () -> Unit) {
         title = {
             Text(
                 text = stringResource(StringKeyDosha.GOCHARA_ABOUT_TITLE),
-                fontFamily = CinzelDecorativeFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
+                style = JyotishTypeScale.SectionTitle,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Ellipsis
             )
         },
         text = {
             Text(
                 text = stringResource(StringKeyDosha.GOCHARA_ABOUT_DESC),
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                color = AppTheme.TextSecondary,
-                lineHeight = 22.sp
+                style = JyotishTypeScale.Body,
+                color = AppTheme.TextSecondary
             )
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(StringKeyDosha.BTN_GOT_IT), color = AppTheme.AccentPrimary, fontFamily = SpaceGroteskFamily)
+                Text(stringResource(StringKeyDosha.BTN_GOT_IT), color = AppTheme.AccentPrimary, style = JyotishTypeScale.DataValue)
             }
         },
         containerColor = AppTheme.CardBackground

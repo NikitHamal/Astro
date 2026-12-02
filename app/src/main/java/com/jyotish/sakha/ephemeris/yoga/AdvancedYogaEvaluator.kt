@@ -55,12 +55,17 @@ class AdvancedYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.DHANA_YOGA,
                 planets = listOf(lagnaLord, lord9),
                 houses = listOf(lagnaLordPos.house, lord9Pos.house),
-                description = "Lagna lord strong and 9th lord in Kendra in own/exalted sign",
-                effects = "Wealthy, handsome, learned, noble, high status, blessed by Goddess Lakshmi",
+                description = "Your ascendant lord is strong and your fortune lord holds a corner in " +
+                    "dignity.",
+                effects = "The two planets that decide who you are and what comes to you are both " +
+                    "working properly, which is why this reads as the settled version of good " +
+                    "fortune: money, standing, learning, and a bearing people respond to. It " +
+                    "arrives without much struggle. The cost of that is a poor instinct for how " +
+                    "hard things are for other people.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Lagna or 9th lord periods",
+                activationPeriod = YogaVoice.window(lagnaLord, lord9, "the standing and the wealth both arrive"),
                 cancellationFactors = emptyList()
             )
         }
@@ -83,12 +88,15 @@ class AdvancedYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(lord9, Planet.MOON),
                 houses = listOf(lord9Pos.house, moonPos.house),
-                description = "9th lord in Kendra/Trikona from Moon and strong",
-                effects = "Beautiful, religious, wealthy, famous, blessed with a good family",
+                description = "Your fortune lord is strong and well placed counted from the Moon.",
+                effects = "Measured from the Moon, this is fortune that feels like fortune rather than " +
+                    "merely being it — a family that works, faith that steadies you, and enough " +
+                    "money for it not to be the question. Appearance and reputation both benefit. " +
+                    "What it does not build is drive, because nothing here is missing.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "9th lord or Moon periods",
+                activationPeriod = YogaVoice.window(lord9, Planet.MOON, "the good fortune is most obvious"),
                 cancellationFactors = emptyList()
             )
         }
@@ -120,12 +128,16 @@ class AdvancedYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(lord2, lord5, lord9, Planet.JUPITER),
                 houses = listOf(lord2Pos.house, lord5Pos.house, lord9Pos.house),
-                description = "Lords of 2, 5, 9 in Kendra and Jupiter strong",
-                effects = "Exceptional intelligence, scholarship, fame, wealth, religious nature",
+                description = "Your money, learning and fortune lords all hold corners with Jupiter strong.",
+                effects = "Four favourable factors at once produces the scholar who is also " +
+                    "comfortable: unusual intelligence, real learning, recognition for it, and " +
+                    "money that follows rather than has to be chased. Belief runs through all of " +
+                    "it. The failure mode is pronouncement — this much support rarely produces " +
+                    "someone who checks themselves.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Jupiter or house lord periods",
+                activationPeriod = YogaVoice.window(Planet.JUPITER, "the learning and the recognition both arrive"),
                 cancellationFactors = emptyList()
             )
         }
@@ -153,12 +165,16 @@ class AdvancedYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.RAJA_YOGA,
                 planets = listOf(lord4, lord10, lagnaLord),
                 houses = listOf(lord4Pos.house, lord10Pos.house),
-                description = "Exchange of 4th and 10th lords with strong Lagna lord",
-                effects = "High status in government or military, authority, wealth, property",
+                description = "Your home and career lords have swapped places with a strong ascendant lord.",
+                effects = "Position in this pattern comes with something solid attached — a title in " +
+                    "government or the forces, property, and authority that is recorded rather " +
+                    "than informal. Home and work are structurally linked, which is efficient and " +
+                    "leaves no firebreak between them. Keeping one separate from the other is the " +
+                    "single piece of maintenance this needs.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "4th or 10th lord periods",
+                activationPeriod = YogaVoice.window(lord4, lord10, "the position and the property both arrive"),
                 cancellationFactors = emptyList()
             )
         }
@@ -183,12 +199,17 @@ class AdvancedYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(lord7, lord9, lord10),
                 houses = listOf(10),
-                description = "7th lord in 10th house, and 9th & 10th lords conjunct",
-                effects = "Splendorous life, wealthy, famous, religious, blessed by Lord Vishnu",
+                description = "Your seventh lord is at the top of the chart with fortune and career lords " +
+                    "together.",
+                effects = "Wealth, standing and belief all arriving through the same door — usually a " +
+                    "partner, a public, or a client base — is what makes this one of the larger " +
+                    "configurations in the classical list. The life it produces is visible. The " +
+                    "dependency is total: it needs the relationship or the audience to hold in " +
+                    "order to work at all.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Lord 7, 9, or 10 periods",
+                activationPeriod = YogaVoice.window(listOf(lord7, lord9, lord10), "the partnership and the career peak together"),
                 cancellationFactors = emptyList()
             )
         }

@@ -151,12 +151,17 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MOON),
                 houses = listOf(moonPos.house),
-                description = "Moon in Ashwini Nakshatra (ruled by Ketu, deity: Ashwini Kumaras)",
-                effects = "Natural healing abilities, quick recovery from illness, interest in medicine and alternative healing, youthful appearance, swift action, good for starting new ventures",
+                description = "Your Moon is in Ashwini, the star of the divine physicians: you heal fast " +
+                    "and you start fast.",
+                effects = "Recovery is unusually quick here, physically and otherwise — you bounce " +
+                    "where other people bruise, and you keep looking younger than you are. " +
+                    "Medicine, healing and anything alternative draw you. The same speed makes " +
+                    "you a brilliant starter and an unreliable finisher, because by the time the " +
+                    "thing needs maintaining you have found something else.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Moon and Ketu periods",
+                activationPeriod = YogaVoice.window(Planet.MOON, Planet.KETU, "the instinct to begin something is strongest"),
                 cancellationFactors = emptyList()
             ))
         }
@@ -170,12 +175,17 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MOON),
                 houses = listOf(moonPos.house),
-                description = "Moon in Rohini Nakshatra (ruled by Moon, deity: Brahma)",
-                effects = "Beautiful appearance, creative talents, material prosperity, agricultural success, artistic abilities, fertile imagination, romantic nature",
+                description = "Your Moon is in Rohini, its own favourite star: you make things that people " +
+                    "want.",
+                effects = "This is the most fertile of the lunar stars — beauty, imagination, romance, " +
+                    "and a real ability to grow something from very little, sometimes literally " +
+                    "in soil. Material comfort follows the creative work rather than competing " +
+                    "with it. The cost is appetite: this star wants what it wants and does not " +
+                    "much enjoy being told no.",
                 strength = YogaHelpers.strengthFromPercentage(strength.coerceIn(10.0, 100.0)),
                 strengthPercentage = strength.coerceIn(10.0, 100.0),
                 isAuspicious = true,
-                activationPeriod = "Moon periods bring greatest benefits",
+                activationPeriod = YogaVoice.window(Planet.MOON, "the creative and material life both open up"),
                 cancellationFactors = emptyList()
             ))
         }
@@ -189,12 +199,17 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MOON),
                 houses = listOf(moonPos.house),
-                description = "Moon in Pushya Nakshatra (ruled by Saturn, deity: Brihaspati)",
-                effects = "Most auspicious birth star, nourishing nature, spiritual inclinations, wise and generous, respected in society, good for spiritual pursuits, blessed by Jupiter",
+                description = "Your Moon is in Pushya, which the classics call the most auspicious birth " +
+                    "star there is.",
+                effects = "What this star gives is the instinct to nourish — people come to you to be " +
+                    "steadied, and you are trusted with things rather than chosen for them. " +
+                    "Generosity and a genuine interest in what matters run through it. The Saturn " +
+                    "rulership is the price: nothing here is quick, and you will be asked to " +
+                    "carry more than your share before anyone notices.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Saturn periods bring spiritual growth",
+                activationPeriod = YogaVoice.window(Planet.SATURN, "the nourishing side of you does its real work"),
                 cancellationFactors = emptyList()
             ))
         }
@@ -208,12 +223,17 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MOON),
                 houses = listOf(moonPos.house),
-                description = "Moon in Magha Nakshatra (ruled by Ketu, deity: Pitris)",
-                effects = "Royal bearing, strong ancestral connections, leadership qualities, interest in genealogy and traditions, may receive inheritance, authoritative personality",
+                description = "Your Moon is in Magha, the star of the ancestors: you carry something that " +
+                    "started before you.",
+                effects = "There is a natural seniority here — you hold yourself like someone with a " +
+                    "lineage behind them, and often there literally is one, including what it " +
+                    "leaves you. Tradition, family history and inherited obligation all matter to " +
+                    "you more than they do to your peers. The risk is living on borrowed standing " +
+                    "instead of building your own.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Ketu periods activate ancestral karma",
+                activationPeriod = YogaVoice.window(Planet.KETU, "the ancestral business comes due"),
                 cancellationFactors = emptyList()
             ))
         }
@@ -227,13 +247,21 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MOON),
                 houses = listOf(moonPos.house),
-                description = "Moon in Mula Nakshatra (ruled by Ketu, deity: Nirriti)",
-                effects = "Deep investigative nature, seeks root causes, transformative life experiences, may face early challenges, research abilities, interest in occult and hidden knowledge",
+                description = "Your Moon is in Mula, the root star: you cannot leave a thing until you know " +
+                    "what is under it.",
+                effects = "This star digs — you go for the cause rather than the symptom, which makes " +
+                    "you excellent at research and difficult in ordinary conversation. Early life " +
+                    "usually included an uprooting of some kind, and that is where the appetite " +
+                    "comes from. What it costs is peace: a mind built to find the root does not " +
+                    "stop when there is nothing wrong.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Ketu periods bring transformation",
-                cancellationFactors = listOf("First pada may indicate challenges to father", "Remedies recommended for first birth in family")
+                activationPeriod = YogaVoice.window(Planet.KETU, "the digging and the upheaval both intensify"),
+                cancellationFactors = listOf(
+                    "The first pada carries a specific classical warning about the father — check the pada before reading it.",
+                    "Traditional handling is Mula Shanti, particularly for a first child."
+                )
             ))
         }
 
@@ -246,12 +274,17 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MOON),
                 houses = listOf(moonPos.house),
-                description = "Moon in Shravana Nakshatra (ruled by Moon, deity: Vishnu)",
-                effects = "Excellent listening and learning abilities, scholarly pursuits, devotion to Vishnu, good hearing, success through knowledge, teaching abilities, preservation of traditions",
+                description = "Your Moon is in Shravana, the star of listening: you learn by hearing rather " +
+                    "than reading.",
+                effects = "Attention is the gift here — you remember what people said and how they said " +
+                    "it, which makes you a natural student and eventually a natural teacher. " +
+                    "Traditions get preserved through people like you. The limitation is " +
+                    "originality: this star transmits beautifully and does not much want to " +
+                    "invent.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Moon periods enhance learning",
+                activationPeriod = YogaVoice.window(Planet.MOON, "the learning and the teaching both open up"),
                 cancellationFactors = emptyList()
             ))
         }
@@ -265,12 +298,17 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MOON),
                 houses = listOf(moonPos.house),
-                description = "Moon in Revati Nakshatra (ruled by Mercury, deity: Pushan)",
-                effects = "Protective and nurturing nature, interest in animals, completion of cycles, spiritual culmination, travel to foreign lands, prosperity through journeys, gentle disposition",
+                description = "Your Moon is in Revati, the last star: you are the one who sees things " +
+                    "safely to the end.",
+                effects = "Protection is the instinct here — animals, children, travellers, anyone " +
+                    "mid-journey — and completion is the theme, so you finish what others " +
+                    "abandon. Foreign places and long journeys recur, often profitably. Being the " +
+                    "last star, it also carries a real readiness to let go, which reads as " +
+                    "gentleness and is sometimes just detachment.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Mercury periods bring journeys and knowledge",
+                activationPeriod = YogaVoice.window(Planet.MERCURY, "the journeys and the endings both arrive"),
                 cancellationFactors = emptyList()
             ))
         }
@@ -296,13 +334,23 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.NEGATIVE_YOGA,
                     planets = listOf(Planet.MOON),
                     houses = listOf(moonPos.house),
-                    description = "Moon in first pada of Mula Nakshatra",
-                    effects = "Traditional texts warn of challenges to father or in-laws, requires Mula Shanti puja, transformation through difficulties, ultimate spiritual growth",
+                    description = "Your Moon is in the first quarter of Mula, the stretch classical texts " +
+                        "single out for caution.",
+                    effects = "The traditional warning attaches to the father or the in-laws, and the " +
+                        "honest reading is that something in the family structure is under strain " +
+                        "around your birth rather than caused by it. What this position reliably " +
+                        "produces is growth through difficulty — the depth is real and it is paid " +
+                        "for. Mula Shanti is the classical handling and it is worth doing for the " +
+                        "family's sake as much as your own.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = false,
-                    activationPeriod = "Early life and Ketu periods",
-                    cancellationFactors = listOf("Jupiter's aspect mitigates effects", "Strong 9th lord helps father", "Mula Shanti puja recommended")
+                    activationPeriod = YogaVoice.window(Planet.KETU, "this is most live, alongside the earliest years"),
+                    cancellationFactors = listOf(
+                        "Jupiter's aspect takes much of this off.",
+                        "A strong ninth lord protects the father specifically.",
+                        "Mula Shanti is the traditional remedy here."
+                    )
                 ))
             }
         }
@@ -317,13 +365,21 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(Planet.MOON),
                 houses = listOf(moonPos.house),
-                description = "Moon in ${janmaNakshatra.displayName} (Ganda Nakshatra)",
-                effects = "Complex personality, potential for manipulation or being manipulated, sharp intellect but need to channel positively, intense emotions, secretive nature",
+                description = "Your Moon is in a knot star, where two signs meet: your inner life has a " +
+                    "seam in it.",
+                effects = "Ganda stars produce sharp, layered people — you read situations several " +
+                    "moves ahead and you keep most of it to yourself. That combination can be " +
+                    "used to steer other people or can leave you steered by them, and which " +
+                    "happens depends largely on whether you are being honest about your own " +
+                    "motives. The intelligence is not in question; the openness is.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = false,
-                activationPeriod = "Mercury periods for both nakshatras",
-                cancellationFactors = listOf("Jupiter aspect brings wisdom", "Spiritual practices help channel energy positively")
+                activationPeriod = "Mercury periods are when the sharpness and the secrecy both come forward.",
+                cancellationFactors = listOf(
+                    "Jupiter's aspect converts the sharpness into judgement.",
+                    "A regular practice gives the intensity somewhere to go besides other people."
+                )
             ))
         }
 
@@ -342,12 +398,18 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MOON),
                 houses = listOf(moonPos.house),
-                description = "Waxing Moon in auspicious nakshatra ${janmaNakshatra.displayName}",
-                effects = "Generally fortunate life, good character, positive relationships, beneficial karma, auspicious undertakings succeed, peaceful mind",
+                description = "You were born under a waxing Moon in a favourable star: the baseline of your " +
+                    "life is kind.",
+                effects = "Things tend to go well here without dramatic intervention — decent " +
+                    "character, relationships that hold, and an absence of the crises that shape " +
+                    "other people's twenties. What you start generally finishes. It is a quiet " +
+                    "advantage, and the cost of a quiet advantage is that you will underestimate " +
+                    "how much of your steadiness was given rather than built.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Moon periods and nakshatra lord periods",
+                activationPeriod = "Moon periods and the periods of your birth star's lord are when this is most " +
+                    "obvious.",
                 cancellationFactors = emptyList()
             ))
         }
@@ -375,12 +437,16 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MOON, nakshatraLord),
                 houses = listOf(moonPos.house, lordPos.house),
-                description = "Janma Nakshatra lord ${nakshatraLord.displayName} in Kendra house ${lordPos.house}",
-                effects = "Strong support for mental and emotional well-being, successful endeavors, protection of fortune, stable life foundation",
+                description = "The lord of your birth star holds one of the chart's four corners: your mind " +
+                    "has a floor under it.",
+                effects = "Emotional steadiness here is structural rather than achieved — what you " +
+                    "undertake tends to hold, and your peace of mind is not the first thing to go " +
+                    "when circumstances turn. That stability is the whole gift. What it does not " +
+                    "supply is urgency, since nothing is pressing you from underneath.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "${nakshatraLord.displayName} Dasha periods",
+                activationPeriod = YogaVoice.window(nakshatraLord, "the steadiness pays off most visibly"),
                 cancellationFactors = emptyList()
             ))
         }
@@ -394,12 +460,17 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MOON, nakshatraLord),
                 houses = listOf(moonPos.house, lordPos.house),
-                description = "Janma Nakshatra lord ${nakshatraLord.displayName} in Trikona house ${lordPos.house}",
-                effects = "Good fortune through nakshatra significations, dharmic support, children/education favored (5th) or fortune/guru blessings (9th)",
+                description = "The lord of your birth star sits in a fortune house: your instincts are " +
+                    "pointed the right way.",
+                effects = "Good fortune here arrives through the qualities your birth star already " +
+                    "gives you rather than despite them — education and children if it is the " +
+                    "fifth house, teachers and belief if it is the ninth. It is luck that fits, " +
+                    "which is rarer than luck. The limit is reach: this supports what you already " +
+                    "are instead of expanding it.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "${nakshatraLord.displayName} Dasha periods",
+                activationPeriod = YogaVoice.window(nakshatraLord, "the fortune reaches you"),
                 cancellationFactors = emptyList()
             ))
         }
@@ -413,13 +484,21 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(Planet.MOON, nakshatraLord),
                 houses = listOf(lordPos.house),
-                description = "Janma Nakshatra lord ${nakshatraLord.displayName} debilitated in ${lordPos.sign.displayName}",
-                effects = "Emotional challenges, need to work harder for mental peace, nakshatra significations require extra effort to manifest",
+                description = "The lord of your birth star is debilitated, so peace of mind is work rather " +
+                    "than a given.",
+                effects = "Whatever your birth star promises still arrives here, it just charges more — " +
+                    "the emotional baseline runs lower, and the qualities that should come " +
+                    "naturally have to be practised instead. What that builds is a mind you can " +
+                    "actually trust, because none of it was inherited. Reading the difficulty as " +
+                    "a verdict on yourself is the only real trap.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = false,
-                activationPeriod = "${nakshatraLord.displayName} Dasha periods may be challenging",
-                cancellationFactors = listOf("Neecha Bhanga if present helps", "Jupiter aspect mitigates")
+                activationPeriod = YogaVoice.window(nakshatraLord, "the extra effort is required rather than optional"),
+                cancellationFactors = listOf(
+                    "If Neecha Bhanga applies, this cancels — check the sign lord before accepting the reading.",
+                    "Jupiter's aspect takes much of the weight off."
+                )
             ))
         }
 
@@ -432,12 +511,16 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MOON, nakshatraLord),
                 houses = listOf(lordPos.house),
-                description = "Janma Nakshatra lord ${nakshatraLord.displayName} exalted in ${lordPos.sign.displayName}",
-                effects = "Excellent mental fortitude, nakshatra significations highly activated, emotional wisdom, prosperity through nakshatra-related activities",
+                description = "The lord of your birth star is exalted: your instincts run at full strength.",
+                effects = "Emotional resilience here is unusual — you hold up under things that flatten " +
+                    "other people, and the qualities your birth star gives arrive fully formed " +
+                    "rather than needing development. Prosperity tends to follow the star's own " +
+                    "significations. The exposure is that you will assume other people have the " +
+                    "same reserves and be impatient when they do not.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "${nakshatraLord.displayName} Dasha periods bring exceptional results",
+                activationPeriod = YogaVoice.window(nakshatraLord, "this delivers at its best"),
                 cancellationFactors = emptyList()
             ))
         }
@@ -451,12 +534,17 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MOON, nakshatraLord),
                 houses = listOf(moonPos.house),
-                description = "Moon conjunct its Nakshatra lord ${nakshatraLord.displayName}",
-                effects = "Strong emotional alignment with nakshatra qualities, enhanced intuition, nakshatra deity blessings, cohesive personality",
+                description = "Your Moon sits with the ruler of its own star, so nothing in you is pulling " +
+                    "in two directions.",
+                effects = "This is coherence: what you feel, what you want and how you act all come " +
+                    "from the same place, and the intuition that results is hard to argue with. " +
+                    "The star's own qualities come through undiluted. The cost of having no " +
+                    "internal opposition is that you rarely question the first instinct, and it " +
+                    "is not always right.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Moon-${nakshatraLord.displayName} periods",
+                activationPeriod = YogaVoice.window(Planet.MOON, nakshatraLord, "the intuition is at its clearest"),
                 cancellationFactors = emptyList()
             ))
         }
@@ -515,17 +603,23 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.NEGATIVE_YOGA,
                         planets = listOf(pos.planet),
                         houses = listOf(pos.house),
-                        description = "${pos.planet.displayName} at ${String.format("%.2f", degreeInSign)}° ${sign.displayName} in $junctionName Gandanta zone",
-                        effects = "Karmic knot requiring resolution, transformative experiences through ${pos.planet.displayName} significations, potential difficulties followed by growth, past life karma manifesting",
+                        description = "${pos.planet.displayName} sits exactly on a seam between two signs — " +
+                            "a knot rather than a position.",
+                        effects = "Gandanta is the junction where one sign has ended and the next has " +
+                            "not begun, and a planet caught there carries something unresolved: " +
+                            "whatever ${pos.planet.displayName} governs in your life arrives as a " +
+                            "knot to be untied rather than a trait to be used. The difficulty " +
+                            "comes first and the growth comes out of it, reliably enough that the " +
+                            "classics treat the pair as one thing.",
                         strength = YogaHelpers.strengthFromPercentage(baseStrength),
                         strengthPercentage = baseStrength,
                         isAuspicious = false,
-                        activationPeriod = "${pos.planet.displayName} Dasha periods require awareness",
+                        activationPeriod = YogaVoice.window(pos.planet, "the knot wants untying rather than enduring"),
                         cancellationFactors = listOf(
-                            "Severity: $severity",
-                            "Jupiter aspect reduces negative effects",
-                            "Gandanta Shanti puja recommended for Moon",
-                            "Spiritual practices help resolve karmic knots"
+                            "Severity here is rated $severity, which depends mostly on which planet is caught.",
+                            "Jupiter's aspect reduces this considerably.",
+                            "Gandanta Shanti is the classical handling, particularly when it is the Moon.",
+                            "A regular practice does more for this than a single remedy."
                         )
                     ))
                 }
@@ -557,12 +651,18 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MOON),
                 houses = listOf(moonPos.house),
-                description = "Moon in Pushkara Nakshatra ${moonPos.nakshatra.displayName}",
-                effects = "Blessed birth, $quality, nourishing and supportive environment, activities initiated during Moon periods tend to flourish",
+                description = "Your Moon is in a Pushkara star: things you begin under it tend to take " +
+                    "root.",
+                effects = "Pushkara means nourishing, and $quality is the specific quality it carries " +
+                    "here. What it gives is an environment that supports you rather than tests " +
+                    "you, and a knack for starting things at the moment they will actually " +
+                    "survive. It is quiet luck — you notice it mostly in how rarely things " +
+                    "collapse.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Moon periods and nakshatra lord periods",
+                activationPeriod = "Moon periods and the periods of your birth star's lord are the best windows " +
+                    "to begin things.",
                 cancellationFactors = emptyList()
             ))
         }
@@ -586,12 +686,17 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(pos.planet),
                     houses = listOf(pos.house),
-                    description = "${pos.planet.displayName} in its own nakshatra ${nakshatra.displayName}",
-                    effects = "${pos.planet.displayName} highly empowered, gives excellent results in its significations, comfortable and natural expression, enhanced planetary strength",
+                    description = "${pos.planet.displayName} sits in its own star, so it acts without " +
+                        "translation.",
+                    effects = "A planet in its own nakshatra is at home: whatever " +
+                        "${pos.planet.displayName} governs in your chart comes out naturally, " +
+                        "consistently and recognisably as yours. Read anything this planet " +
+                        "signifies with more confidence than the rest of the chart. That includes " +
+                        "the parts of it you would rather were diluted.",
                     strength = YogaHelpers.strengthFromPercentage(strength.coerceIn(10.0, 100.0)),
                     strengthPercentage = strength.coerceIn(10.0, 100.0),
                     isAuspicious = true,
-                    activationPeriod = "${pos.planet.displayName} Dasha periods",
+                    activationPeriod = YogaVoice.window(pos.planet, "it delivers at full strength"),
                     cancellationFactors = emptyList()
                 ))
             }
@@ -613,12 +718,16 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = beneficsInDeva.map { it.planet },
                 houses = beneficsInDeva.map { it.house }.distinct(),
-                description = "${beneficsInDeva.size} benefics in Deva (divine) nakshatras",
-                effects = "Divine blessings, righteous nature, success through ethical means, protected from major troubles, pleasant personality",
+                description = "${beneficsInDeva.size} of your benefics sit in the divine-natured stars.",
+                effects = "What this gives is an instinct for the decent option and enough charm to " +
+                    "make it work — success here genuinely comes through straight dealing rather " +
+                    "than in spite of it, and serious trouble tends to get diverted before it " +
+                    "reaches you. It is pleasant to be around. What it does not build is the " +
+                    "hardness you need when someone is not playing fair.",
                 strength = YogaHelpers.strengthFromPercentage(strength.coerceIn(10.0, 100.0)),
                 strengthPercentage = strength.coerceIn(10.0, 100.0),
                 isAuspicious = true,
-                activationPeriod = "Periods of benefics in Deva nakshatras",
+                activationPeriod = "The periods of those benefics are when the protection is most obvious.",
                 cancellationFactors = emptyList()
             ))
         }
@@ -633,12 +742,17 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.SUN),
                 houses = listOf(sunPos.house),
-                description = "Sun in Krittika Nakshatra (ruled by Sun, deity: Agni)",
-                effects = "Sharp intellect, purifying nature, ability to cut through obstacles, cooking/culinary skills, transformative leadership, fame and recognition",
+                description = "Your Sun is in Krittika, the star of fire: you cut through things rather " +
+                    "than negotiate with them.",
+                effects = "This star burns off what is not needed — you see the flaw immediately and " +
+                    "say so, which makes you formidable and exhausting in roughly equal measure. " +
+                    "Leadership here works by clarification. Fire recurs literally, in cooking " +
+                    "and in anything refined by heat. Recognition comes; so does a reputation for " +
+                    "being sharp.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Sun Dasha periods",
+                activationPeriod = YogaVoice.window(Planet.SUN, "the clarity and the recognition both arrive"),
                 cancellationFactors = emptyList()
             ))
         }
@@ -653,12 +767,17 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.JUPITER),
                 houses = listOf(jupiterPos.house),
-                description = "Jupiter in Punarvasu Nakshatra (ruled by Jupiter, deity: Aditi)",
-                effects = "Restoration of fortune, infinite possibilities, maternal blessings, recovery from setbacks, expansive opportunities, teaching abilities",
+                description = "Jupiter is in Punarvasu, the star of return: whatever you lose here comes " +
+                    "back.",
+                effects = "Recovery is the theme — setbacks in this pattern are genuinely temporary, " +
+                    "and the second attempt usually works where the first did not. Jupiter in its " +
+                    "own star gives real teaching ability and a sense that the possibilities have " +
+                    "not run out. The cost is that knowing things return makes you slower to " +
+                    "fight for them the first time.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Jupiter Dasha periods",
+                activationPeriod = YogaVoice.window(Planet.JUPITER, "the recovery and the opportunity both arrive"),
                 cancellationFactors = emptyList()
             ))
         }
@@ -673,12 +792,17 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.VENUS),
                 houses = listOf(venusPos.house),
-                description = "Venus in Purva Phalguni Nakshatra (ruled by Venus, deity: Bhaga)",
-                effects = "Enjoyment of life's pleasures, creative talents, romantic success, artistic abilities, marriage blessings, wealth through entertainment",
+                description = "Venus is in Purva Phalguni, its own star of enjoyment: pleasure is not " +
+                    "something you apologise for.",
+                effects = "Venus at home in the star of delight gives real creative talent, ease in " +
+                    "romance, and a marriage that is usually one of the better things in the " +
+                    "life. Money comes through entertainment and beauty. What it will not do is " +
+                    "push — this combination is comfortable, and comfortable is the ceiling " +
+                    "unless something else in the chart supplies ambition.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Venus Dasha periods",
+                activationPeriod = YogaVoice.window(Planet.VENUS, "the pleasure, the creative work and the money all line up"),
                 cancellationFactors = emptyList()
             ))
         }
@@ -713,12 +837,17 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = emptyList(),
                 houses = emptyList(),
-                description = "${ganaCount["Deva"]} planets in Deva (divine) Gana nakshatras",
-                effects = "Divine temperament, refined nature, interest in higher knowledge, spiritual inclinations, helpful and charitable, attracted to sattvic lifestyle",
+                description = "${ganaCount["Deva"]} of your planets sit in the divine-natured stars, which " +
+                    "sets your whole temperament.",
+                effects = "The prevailing tone here is refinement — you are drawn to higher questions, " +
+                    "you give away more than you need to, and coarseness genuinely bothers you. A " +
+                    "lighter, cleaner way of living suits you and you notice quickly when it " +
+                    "slips. The blind spot is people who do not share the refinement and are not " +
+                    "going to be persuaded into it.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Throughout life, especially in spiritual pursuits",
+                activationPeriod = YogaVoice.alwaysOn("this is the standing temperament of the chart, most visible in what you choose to pursue"),
                 cancellationFactors = emptyList()
             ))
         }
@@ -732,13 +861,21 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = emptyList(),
                 houses = emptyList(),
-                description = "${ganaCount["Rakshasa"]} planets in Rakshasa Gana nakshatras",
-                effects = "Intense and powerful nature, independent thinking, unconventional approach, strong survival instincts, can be challenging for others to understand, transforms obstacles into opportunities",
+                description = "${ganaCount["Rakshasa"]} of your planets sit in the fierce-natured stars, " +
+                    "which sets your whole temperament.",
+                effects = "Intensity is the baseline here — you think independently, you do not need " +
+                    "permission, and you survive situations that break other people. Obstacles " +
+                    "genuinely become material for you rather than stopping you. The cost is " +
+                    "legibility: people find you hard to read and occasionally hard to be near, " +
+                    "and you tend to discover that late.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Throughout life, especially in competitive situations",
-                cancellationFactors = listOf("Channel intensity into constructive pursuits", "Spiritual practices help balance energy")
+                activationPeriod = YogaVoice.alwaysOn("this is the standing temperament of the chart, loudest wherever there is competition"),
+                cancellationFactors = listOf(
+                    "The intensity does not reduce — it needs somewhere demanding to go.",
+                    "A regular practice noticeably steadies it."
+                )
             ))
         }
 
@@ -764,12 +901,17 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MOON),
                 houses = listOf(moonPos.house),
-                description = "Moon in $deity-ruled nakshatra ${moonPos.nakshatra.displayName}",
-                effects = "Protected by Vishnu energy, preserving and sustaining nature, success through patience, long-term achievements, organizational abilities",
+                description = "Your Moon is in a $deity-ruled star: you keep things going rather than start " +
+                    "them.",
+                effects = "Preservation is the instinct here — you are the one who maintains what " +
+                    "others built and notices when it is about to fail. Patience is not a virtue " +
+                    "you cultivate, it is how you operate, and the achievements are consequently " +
+                    "long rather than sudden. The limitation is initiation: this star is not what " +
+                    "makes anyone begin.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Moon periods bring Vishnu blessings",
+                activationPeriod = YogaVoice.window(Planet.MOON, "the long, patient work pays"),
                 cancellationFactors = emptyList()
             ))
         }
@@ -784,13 +926,19 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MOON),
                 houses = listOf(moonPos.house),
-                description = "Moon in Shiva/Rudra-influenced nakshatra ${moonPos.nakshatra.displayName}",
-                effects = "Transformative experiences, destruction of obstacles, intensity and depth, research abilities, interest in occult, healing through crisis",
+                description = "Your Moon is in a Rudra star: things in your life end properly rather than " +
+                    "fade.",
+                effects = "Transformation here is not gentle — obstacles get demolished rather than " +
+                    "negotiated, and the healing you are capable of comes out of crises you went " +
+                    "through yourself. Research and hidden subjects draw you. The pattern is " +
+                    "reliable: it is hard first, and the depth is real afterwards.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Moon periods bring transformative experiences",
-                cancellationFactors = listOf("Initial challenges lead to growth")
+                activationPeriod = YogaVoice.window(Planet.MOON, "the transformative stretch runs"),
+                cancellationFactors = listOf(
+                    "The difficulty comes first here and the growth comes out of it — that order is the mechanism."
+                )
             ))
         }
 
@@ -833,12 +981,15 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.SPECIAL_YOGA,
                 planets = listOf(Planet.MOON),
                 houses = listOf(moonPos.house),
-                description = "Most planets in auspicious Taras from Janma Nakshatra",
-                effects = "Generally supportive planetary configuration, smoother life journey, challenges more easily overcome, good timing for initiatives",
+                description = "Most of your planets fall in favourable stars counted from your birth star.",
+                effects = "Tara counting measures how the rest of the chart sits relative to your Moon, " +
+                    "and a favourable spread means the planets are working with your instincts " +
+                    "rather than against them. Things go more smoothly than the individual " +
+                    "placements suggest, and your timing tends to be right without calculation.",
                 strength = YogaHelpers.strengthFromPercentage(strength.coerceIn(10.0, 100.0)),
                 strengthPercentage = strength.coerceIn(10.0, 100.0),
                 isAuspicious = true,
-                activationPeriod = "Throughout life",
+                activationPeriod = YogaVoice.alwaysOn("this is a fixed relationship in the chart rather than a phase"),
                 cancellationFactors = emptyList()
             ))
         }
@@ -851,13 +1002,22 @@ class NakshatraYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.NEGATIVE_YOGA,
                 planets = listOf(Planet.MOON),
                 houses = listOf(moonPos.house),
-                description = "Multiple planets in challenging Taras from Janma Nakshatra",
-                effects = "More obstacles to overcome, requires extra effort for success, timing awareness important, remedies through nakshatra worship beneficial",
+                description = "Several of your planets fall in the difficult stars counted from your birth " +
+                    "star.",
+                effects = "Tara counting measures the rest of the chart against your Moon, and an " +
+                    "unfavourable spread means the planets work slightly against your instincts — " +
+                    "so things take more effort than the individual placements would suggest. " +
+                    "Timing matters more for you than for most people, which is a usable fact " +
+                    "rather than a complaint.",
                 strength = YogaHelpers.strengthFromPercentage(strength.coerceIn(10.0, 100.0)),
                 strengthPercentage = strength.coerceIn(10.0, 100.0),
                 isAuspicious = false,
-                activationPeriod = "Periods of planets in Vipat/Pratyak/Naidhana taras",
-                cancellationFactors = listOf("Choose auspicious timings for important activities", "Nakshatra remedies help")
+                activationPeriod = "The periods of the planets in the difficult taras are when the friction " +
+                    "shows.",
+                cancellationFactors = listOf(
+                    "Choosing the timing deliberately for anything important offsets most of this.",
+                    "Nakshatra remedies are the traditional handling."
+                )
             ))
         }
 

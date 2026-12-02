@@ -19,13 +19,11 @@ data class NativeAnalysisResult(
     val keyChallenges: List<TraitInfo>,
     val overallScore: Double,
     val temporalPatterns: List<TemporalPattern> = emptyList(),
-    val evidenceHighlights: List<String> = emptyList(),
     val contradictions: List<ContradictionInsight> = emptyList(),
     val styleProfile: NarrativeStyleProfile = NarrativeStyleProfile(),
     val karmicDebt: KarmicDebtProfile = KarmicDebtProfile(),
     val planetRegulation: List<PlanetRegulation> = emptyList(),
     val roadmap: LifeRoadmap = LifeRoadmap(),
-    val remedyPlan: List<RemedyMechanismPlan> = emptyList(),
     val whatNotToForceNow: List<String> = emptyList()
 )
 
@@ -183,7 +181,9 @@ data class TemporalPattern(
     val motif: String,
     val supportingWindows: List<String>,
     val strength: Int,
-    val summary: String
+    val summary: String,
+    val motifNe: String = "",
+    val summaryNe: String = ""
 )
 
 data class ContradictionInsight(
@@ -213,29 +213,19 @@ data class PlanetRegulation(
     val corrective: String
 )
 
-enum class RemedyIntent(val displayName: String, val displayNameNe: String) {
-    PACIFY_AFFLICTION("Pacify affliction", "पीडा शान्त पार्नु"),
-    STRENGTHEN_WEAK_BENEFIC("Strengthen weak benefic", "कमजोर शुभ ग्रह बलियो बनाउनु"),
-    REGULATE_ELEMENTAL_EXCESS("Regulate elemental excess", "तत्त्व असन्तुलन मिलाउनु"),
-    STABILIZE_MIND("Stabilize mind", "मन स्थिर बनाउनु"),
-    IMPROVE_DISCIPLINE("Improve discipline", "अनुशासन बढाउनु"),
-    INCREASE_SATTVA("Increase sattva", "सत्त्व बढाउनु")
-}
-
-data class RemedyMechanismPlan(
-    val intent: RemedyIntent,
-    val target: String,
-    val reason: String,
-    val recommendations: List<String>
-)
-
+/**
+ * The overview's closing card. It summarises; it does not re-print.
+ *
+ * `recurringObstacles` and `stopRepeating` were dropped: the first was never
+ * read, and the second was the What-not-to-force list concatenated with every
+ * contradiction's growth path — both of which the same screen already prints
+ * in full a card or two above.
+ */
 data class LifeRoadmap(
     val corePattern: String = "",
-    val recurringObstacles: List<String> = emptyList(),
     val growthMechanism: String = "",
     val currentTiming: String = "",
     val leanInto: List<String> = emptyList(),
-    val stopRepeating: List<String> = emptyList(),
     val ripeningNext: List<String> = emptyList()
 )
 

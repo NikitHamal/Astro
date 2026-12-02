@@ -228,7 +228,7 @@ class TransitAnalyzer @Inject constructor(
             val line = "═".repeat(title.length + 10)
             
             appendLine(line)
-            appendLine("     $title     ")
+            appendLine(",   $title,   ")
             appendLine(line)
             appendLine()
             appendLine(StringResources.get(StringKeyTransit.REPORT_DATE_LABEL, language, transitDateTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))))

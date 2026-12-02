@@ -35,8 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAnalysis
@@ -70,10 +68,9 @@ import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 /**
  * Avastha — the four classical state systems for each planet.
@@ -253,19 +250,14 @@ private fun AvasthaInfoDialog(onDismiss: () -> Unit) {
             // dialog that had the whole width available to it.
             Text(
                 text = stringResource(StringKeyDosha.AVASTHA_ABOUT_TITLE),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S24,
-                lineHeight = JyotishFontSizes.S30,
+                style = JyotishTypeScale.DisplayTitle,
                 color = AppTheme.TextPrimary
             )
         },
         text = {
             Text(
                 text = stringResource(StringKeyDosha.AVASTHA_ABOUT_DESC),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S15,
-                lineHeight = JyotishFontSizes.S24,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextSecondary
             )
         },
@@ -273,9 +265,7 @@ private fun AvasthaInfoDialog(onDismiss: () -> Unit) {
             TextButton(onClick = onDismiss) {
                 Text(
                     text = stringResource(StringKeyDosha.BTN_GOT_IT),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S14,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.AccentPrimary
                 )
             }
@@ -450,7 +440,7 @@ private fun AvPlanetHeader(
         // `planet.displayName` and `sign.displayName` were English enum
         // labels; the separator was a hardcoded English "at".
         title = avastha.planet.getLocalizedName(language),
-        meta = avastha.sign.getLocalizedName(language) + "  ·  " +
+        meta = avastha.sign.getLocalizedName(language) + "   " +
             avastha.degree.localized(1) + "°",
         badge = {
             KitBadge(
@@ -468,11 +458,7 @@ private fun AvExpandHint(expanded: Boolean) {
         if (expanded) StringKey.BTN_CLOSE else StringKeyUIExtra.AVS_SHOW_DETAIL
     Text(
         text = stringResource(key),
-        fontFamily = SpaceGroteskFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = JyotishFontSizes.S12,
-        lineHeight = JyotishFontSizes.S18,
-        letterSpacing = 1.2.sp,
+        style = JyotishTypeScale.Eyebrow,
         color = AppTheme.TextMuted
     )
 }

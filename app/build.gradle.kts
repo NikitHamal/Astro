@@ -73,6 +73,18 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // Material 3 Expressive is still gated behind opt-in annotations. The design
+    // system is built on it wholesale — motion scheme, shapes, the flexible app
+    // bars — so the opt-in belongs here once rather than on ~80 screens.
+    kotlin {
+        compilerOptions {
+            freeCompilerArgs.addAll(
+                "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
+                "-opt-in=androidx.compose.material3.ExperimentalMaterial3ExpressiveApi"
+            )
+        }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -100,7 +112,11 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
-    implementation("androidx.compose.material3:material3")
+    // Material 3 Expressive. Pinned ahead of the BOM (which still ships the 1.4.0
+    // stable line) so this app and NEB share one expressive baseline: motionScheme
+    // springs, MaterialShapes, ButtonGroup, LoadingIndicator, the flexible app bars
+    // and the *Emphasized type styles all come from here.
+    implementation("androidx.compose.material3:material3:1.5.0-alpha10")
     implementation("androidx.compose.material:material-icons-extended")
 
     implementation("androidx.navigation:navigation-compose:2.8.9")

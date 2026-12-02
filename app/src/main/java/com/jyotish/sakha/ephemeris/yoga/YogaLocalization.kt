@@ -2,6 +2,7 @@ package com.jyotish.sakha.ephemeris.yoga
 
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKeyMatch
+import com.jyotish.sakha.core.common.StringKeyYogaDesc
 import com.jyotish.sakha.core.common.StringKeyYogaExpanded
 import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.core.model.Planet
@@ -76,24 +77,42 @@ object YogaLocalization {
      * Get localized yoga description
      */
     fun getLocalizedYogaDescription(yoga: Yoga, language: Language): String {
+        if (usesSourceEnglish(language) && yoga.description.isNotBlank()) return yoga.description
         yoga.descriptionKey?.let { return StringResources.get(it, language) }
-        return yoga.description // Fallback to original English
+        // Most yogas carry no descriptionKey, so without the name table below a Nepali
+        // reader would be handed the evaluator's English sentence.
+        return getLocalizedYogaDescription(yoga.name, language).ifEmpty { yoga.description }
     }
 
     /**
      * Get localized yoga effects
      */
     fun getLocalizedYogaEffects(yoga: Yoga, language: Language): String {
+        if (usesSourceEnglish(language) && yoga.effects.isNotBlank()) return yoga.effects
         yoga.effectsKey?.let { key ->
             if (yoga.category == YogaCategory.BHAVA_YOGA && yoga.houses.isNotEmpty()) {
-                val lordHouse = "House ${getHouseFromLord(yoga.planets.firstOrNull(), yoga.name)}"
-                val houseName = "House ${yoga.houses.first()}"
+                val lordHouse = StringResources.get(
+                    StringKeyMatch.HOUSE_LABEL,
+                    language,
+                    getHouseFromLord(yoga.planets.firstOrNull(), yoga.name)
+                )
+                val houseName = StringResources.get(StringKeyMatch.HOUSE_LABEL, language, yoga.houses.first())
                 return StringResources.get(key, language, lordHouse, houseName)
             }
             return StringResources.get(key, language)
         }
         return getLocalizedYogaEffects(yoga.name, language).ifEmpty { yoga.effects }
     }
+
+    /**
+     * The evaluators write the English interpretation themselves, at the point where
+     * they know the chart: which planets, which houses, whether the yoga is cancelled.
+     * The string keys below are a translation table, and a lossy one — they were written
+     * as keyword lists and they cannot see the chart at all. So for English we read what
+     * the evaluator wrote and leave the table to do the job it is actually for.
+     */
+    private fun usesSourceEnglish(language: Language): Boolean =
+        language == Language.ENGLISH
 
     private fun getLordKey(planet: Planet?): com.jyotish.sakha.core.common.StringKeyInterface {
         return when (planet) {
@@ -266,6 +285,153 @@ object YogaLocalization {
             englishName.contains("Lord of") -> return englishName
             englishName.contains("Conjunction of") -> return englishName
             else -> return englishName // Fallback to English name
+        }
+        return StringResources.get(key, language)
+    }
+
+    /**
+     * Get a localized yoga description by name.
+     *
+     * Mirrors the effects matcher family for family: same names, same order, same
+     * precedence, so a yoga that resolves an effect here also resolves a description.
+     */
+    fun getLocalizedYogaDescription(yogaName: String, language: Language): String {
+        val key = when {
+            yogaName.contains("Ruchaka") -> StringKeyYogaDesc.DESC_RUCHAKA
+            yogaName.contains("Bhadra") -> StringKeyYogaDesc.DESC_BHADRA
+            yogaName.contains("Hamsa") -> StringKeyYogaDesc.DESC_HAMSA
+            yogaName.contains("Malavya") -> StringKeyYogaDesc.DESC_MALAVYA
+            yogaName.contains("Sasa") -> StringKeyYogaDesc.DESC_SASA
+            yogaName.contains("Gaja-Kesari") -> StringKeyYogaDesc.DESC_GAJA_KESARI
+            yogaName.contains("Sunafa") -> StringKeyYogaDesc.DESC_SUNAFA
+            yogaName.contains("Anafa") -> StringKeyYogaDesc.DESC_ANAFA
+            yogaName.contains("Durudhara") -> StringKeyYogaDesc.DESC_DURUDHARA
+            yogaName.contains("Adhi") -> StringKeyYogaDesc.DESC_ADHI
+            yogaName.contains("Budha-Aditya") -> StringKeyYogaDesc.DESC_BUDHA_ADITYA
+            yogaName.contains("Saraswati") -> StringKeyYogaDesc.DESC_SARASWATI
+            yogaName.contains("Parvata") -> StringKeyYogaDesc.DESC_PARVATA
+            yogaName.contains("Lakshmi") -> StringKeyYogaDesc.DESC_LAKSHMI
+            yogaName.contains("Maha Raja") -> StringKeyYogaDesc.DESC_MAHA_RAJA
+            yogaName.contains("Kendra-Trikona") -> StringKeyYogaDesc.DESC_KENDRA_TRIKONA
+            yogaName.contains("Parivartana") -> StringKeyYogaDesc.DESC_PARIVARTANA
+            yogaName.contains("Viparita") -> StringKeyYogaDesc.DESC_VIPARITA
+            yogaName.contains("Neecha Bhanga") -> StringKeyYogaDesc.DESC_NEECHA_BHANGA
+            yogaName.contains("Kemadruma") -> StringKeyYogaDesc.DESC_KEMADRUMA
+            yogaName.contains("Daridra") -> StringKeyYogaDesc.DESC_DARIDRA
+            yogaName.contains("Shakata") -> StringKeyYogaDesc.DESC_SHAKATA
+            yogaName.contains("Guru-Chandal") -> StringKeyYogaDesc.DESC_GURU_CHANDAL
+            yogaName.contains("Vesi") -> StringKeyYogaDesc.DESC_VESI
+            yogaName.contains("Vosi") -> StringKeyYogaDesc.DESC_VOSI
+            yogaName.contains("Ubhayachari") -> StringKeyYogaDesc.DESC_UBHAYACHARI
+            yogaName.contains("Labha") -> StringKeyYogaDesc.DESC_LABHA
+            yogaName.contains("Kubera") -> StringKeyYogaDesc.DESC_KUBERA
+            yogaName.contains("Chandra-Mangala") -> StringKeyYogaDesc.DESC_CHANDRA_MANGALA
+            yogaName.contains("Dasa-Mula") -> StringKeyYogaDesc.DESC_DASA_MULA
+            yogaName.contains("Kahala") -> StringKeyYogaDesc.DESC_KAHALA
+            yogaName.contains("Yava") -> StringKeyYogaDesc.DESC_YAVA
+            yogaName.contains("Shringataka") -> StringKeyYogaDesc.DESC_SHRINGATAKA
+            yogaName.contains("Gada") -> StringKeyYogaDesc.DESC_GADA
+            yogaName.contains("Rajju") -> StringKeyYogaDesc.DESC_RAJJU
+            yogaName.contains("Musala") -> StringKeyYogaDesc.DESC_MUSALA
+            yogaName.contains("Nala") -> StringKeyYogaDesc.DESC_NALA
+            yogaName.contains("Kedara") -> StringKeyYogaDesc.DESC_KEDARA
+            yogaName.contains("Shoola") -> StringKeyYogaDesc.DESC_SHOOLA
+            yogaName.contains("Yuga") -> StringKeyYogaDesc.DESC_YUGA
+            yogaName.contains("Gola") -> StringKeyYogaDesc.DESC_GOLA
+            yogaName.contains("Veena") -> StringKeyYogaDesc.DESC_VEENA
+            // Grahan and Nodal yogas
+            yogaName.contains("Surya Grahan") && !yogaName.contains("Ketu") -> StringKeyYogaDesc.DESC_SURYA_GRAHAN
+            yogaName.contains("Surya-Ketu Grahan") -> StringKeyYogaDesc.DESC_SURYA_KETU_GRAHAN
+            yogaName.contains("Chandra Grahan") -> StringKeyYogaDesc.DESC_CHANDRA_GRAHAN
+            yogaName.contains("Chandra-Ketu") -> StringKeyYogaDesc.DESC_CHANDRA_KETU
+            yogaName.contains("Angarak") -> StringKeyYogaDesc.DESC_ANGARAK
+            yogaName.contains("Shrapit") -> StringKeyYogaDesc.DESC_SHRAPIT
+            yogaName.contains("Kala Sarpa") -> StringKeyYogaDesc.DESC_KALA_SARPA
+            yogaName.contains("Papakartari") -> StringKeyYogaDesc.DESC_PAPAKARTARI
+            yogaName.contains("Shubhakartari") -> StringKeyYogaDesc.DESC_SHUBHAKARTARI
+            yogaName.contains("Sanyasa") -> StringKeyYogaDesc.DESC_SANYASA
+            yogaName.contains("Chamara") -> StringKeyYogaDesc.DESC_CHAMARA
+            yogaName.contains("Dharma-Karmadhipati") -> StringKeyYogaDesc.DESC_DHARMA_KARMADHIPATI
+            yogaName.contains("Maha Bhagya") -> StringKeyYogaDesc.DESC_MAHA_BHAGYA
+            yogaName.contains("Pushkala") -> StringKeyYogaDesc.DESC_PUSHAKALA
+            yogaName.contains("Akhanda Samrajya") -> StringKeyYogaDesc.DESC_AKHANDA_SAMRAJYA
+            yogaName.contains("Vasumathi") -> StringKeyYogaDesc.DESC_VASUMATHI
+            yogaName.contains("Mahalaxmi") -> StringKeyYogaDesc.DESC_MAHALAXMI
+            yogaName.contains("Parijata") -> StringKeyYogaDesc.DESC_PARIJATA
+            yogaName.contains("Kusuma") -> StringKeyYogaDesc.DESC_KUSUMA
+            yogaName.contains("Indu Lagna") -> StringKeyYogaDesc.DESC_INDU_LAGNA
+            yogaName.contains("Sakata") -> StringKeyYogaDesc.DESC_SAKATA
+            yogaName.contains("Kemadruma Bhanga") -> StringKeyYogaDesc.DESC_KEMADRUMA_BHANGA
+            yogaName.contains("Vallaki") -> StringKeyYogaDesc.DESC_SANKHYA_VALLAKI
+            yogaName.contains("Damini") -> StringKeyYogaDesc.DESC_SANKHYA_DAMINI
+            yogaName.contains("Pasa") -> StringKeyYogaDesc.DESC_SANKHYA_PASA
+            yogaName.contains("Kedara") -> StringKeyYogaDesc.DESC_SANKHYA_KEDARA
+            yogaName.contains("Shoola") && yogaName.contains("Sankhya") -> StringKeyYogaDesc.DESC_SANKHYA_SHOOLA
+            yogaName.contains("Yuga") && yogaName.contains("Sankhya") -> StringKeyYogaDesc.DESC_SANKHYA_YUGA
+            yogaName.contains("Gola") && yogaName.contains("Sankhya") -> StringKeyYogaDesc.DESC_SANKHYA_GOLA
+            // Expanded families
+            yogaName.contains("Bheri") -> StringKeyYogaDesc.DESC_BHERI
+            yogaName.contains("Sreenatha") -> StringKeyYogaDesc.DESC_SREENATHA
+            yogaName.contains("Khadga") -> StringKeyYogaDesc.DESC_KHADGA
+            yogaName.contains("Kalanidhi") -> StringKeyYogaDesc.DESC_KALANIDHI
+
+            // Extended Raja Yogas
+            yogaName.contains("Simhasana") -> StringKeyYogaDesc.DESC_SIMHASANA
+            yogaName.contains("Chatussagara") -> StringKeyYogaDesc.DESC_CHATUSSAGARA
+            yogaName.contains("Digbala Raja") -> StringKeyYogaDesc.DESC_DIGBALA_RAJA
+
+            // Extended Dhana Yogas
+            yogaName.contains("Mahalakshmi") -> StringKeyYogaDesc.DESC_MAHALAKSHMI
+            yogaName.contains("Dhana Karaka") -> StringKeyYogaDesc.DESC_DHANA_KARAKA
+            yogaName.contains("Business") -> StringKeyYogaDesc.DESC_BUSINESS
+            yogaName.contains("Property") -> StringKeyYogaDesc.DESC_PROPERTY
+            yogaName.contains("Inheritance") -> StringKeyYogaDesc.DESC_INHERITANCE
+
+            // Arishta Yogas
+            yogaName.contains("Balarishta") -> StringKeyYogaDesc.DESC_BALARISHTA
+            yogaName.contains("Rogaishta") -> StringKeyYogaDesc.DESC_ROGAISHTA
+            yogaName.contains("Bandhana") -> StringKeyYogaDesc.DESC_BANDHANA
+            yogaName.contains("Duryoga") -> StringKeyYogaDesc.DESC_DURYOGA
+            yogaName.contains("Combustion") -> StringKeyYogaDesc.DESC_COMBUSTION
+
+            // Sannyasa & Moksha Yogas
+            yogaName.contains("Sannyasa") -> StringKeyYogaDesc.DESC_SANNYASA
+            yogaName.contains("Moksha Trikona") -> StringKeyYogaDesc.DESC_MOKSHA_TRIKONA
+            yogaName.contains("Moksha") -> StringKeyYogaDesc.DESC_MOKSHA
+            yogaName.contains("Pravrajya") -> StringKeyYogaDesc.DESC_PRAVRAJYA
+            yogaName.contains("Ketu Moksha") -> StringKeyYogaDesc.DESC_KETU_MOKSHA
+
+            // Lagna Yogas
+            yogaName.contains("Lagnesh Strength") -> StringKeyYogaDesc.DESC_LAGNESH_STRENGTH
+            yogaName.contains("Lagna Adhi") -> StringKeyYogaDesc.DESC_LAGNA_ADHI
+            yogaName.contains("Subhakartari Lagna") -> StringKeyYogaDesc.DESC_SUBHAKARTARI_LAGNA
+            yogaName.contains("Papakartari Lagna") -> StringKeyYogaDesc.DESC_PAPAKARTARI_LAGNA
+            yogaName.contains("Vargottama Lagna") -> StringKeyYogaDesc.DESC_VARGOTTAMA_LAGNA
+
+            // Parivarttana Yogas
+            yogaName.contains("Maha Parivarttana") -> StringKeyYogaDesc.DESC_MAHA_PARIVARTTANA
+            yogaName.contains("Khala Parivarttana") -> StringKeyYogaDesc.DESC_KHALA_PARIVARTTANA
+            yogaName.contains("Dainya Parivarttana") -> StringKeyYogaDesc.DESC_DAINYA_PARIVARTTANA
+
+            // Nakshatra Yogas
+            yogaName.contains("Pushya Nakshatra") -> StringKeyYogaDesc.DESC_PUSHYA_NAKSHATRA
+            yogaName.contains("Gandanta") -> StringKeyYogaDesc.DESC_GANDANTA
+            yogaName.contains("Deva Nakshatra") -> StringKeyYogaDesc.DESC_NAKSHATRA_DEVA
+            yogaName.contains("Manushya Nakshatra") -> StringKeyYogaDesc.DESC_NAKSHATRA_MANUSHYA
+            yogaName.contains("Rakshasa Nakshatra") -> StringKeyYogaDesc.DESC_NAKSHATRA_RAKSHASA
+
+            // Classical Nabhasa Yogas
+            yogaName.contains("Kamala") -> StringKeyYogaDesc.DESC_KAMALA
+            yogaName.contains("Vapi") -> StringKeyYogaDesc.DESC_VAPI
+            yogaName.contains("Yupa") -> StringKeyYogaDesc.DESC_YUPA
+            yogaName.contains("Shara") -> StringKeyYogaDesc.DESC_SHARA
+            yogaName.contains("Shakti") -> StringKeyYogaDesc.DESC_SHAKTI
+            yogaName.contains("Danda") -> StringKeyYogaDesc.DESC_DANDA
+            yogaName.contains("Nauka") -> StringKeyYogaDesc.DESC_NAUKA
+            yogaName.contains("Kuta") -> StringKeyYogaDesc.DESC_KUTA
+            yogaName.contains("Vajra") -> StringKeyYogaDesc.DESC_VAJRA
+
+            else -> return "" // Unknown yoga: the caller keeps the evaluator's own line
         }
         return StringResources.get(key, language)
     }

@@ -32,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.StringKey
@@ -56,36 +55,35 @@ import com.jyotish.sakha.ephemeris.AshtottariInterpretation
 import com.jyotish.sakha.ephemeris.AshtottariMahadasha
 import com.jyotish.sakha.ephemeris.PlanetRelationship
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishEmptyState
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.KitTag
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 /**
  * Ashtottari Dasha - the 108-year conditional cycle.
@@ -113,8 +111,8 @@ private val ASHTOTTARI_ORDER: List<Pair<Planet, Int>> = listOf(
 private val KENDRA_HOUSES = listOf(1, 4, 7, 10)
 private val TRIKONA_HOUSES = listOf(1, 5, 9)
 
-/** Separator that renders in every bundled font, unlike an en-dash or arrow. */
-private const val DOT_SEPARATOR = "  ·  "
+/** The gap that tells two facts apart on a meta line. There is no glyph in it. */
+private const val META_GAP = "   "
 
 private data class AshtottariActivePeriod(
     val mahadasha: AshtottariMahadasha?,
@@ -333,16 +331,13 @@ private fun LabelValueRow(
         Text(
             text = label,
             modifier = Modifier.weight(1f),
-            fontFamily = PoppinsFontFamily,
-            fontSize = JyotishFontSizes.S13,
+            style = JyotishTypeScale.BodyCompact,
             color = AppTheme.TextMuted
         )
         Text(
             text = value,
             modifier = Modifier.weight(1f, fill = false),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S14,
+            style = JyotishTypeScale.RowTitle,
             color = valueColor,
             textAlign = TextAlign.End
         )
@@ -367,20 +362,6 @@ private fun MeterRow(
         LabelValueRow(label = label, value = value, valueColor = color)
         KitMeter(fraction = fraction, color = color, modifier = Modifier.fillMaxWidth())
     }
-}
-
-@Composable
-private fun ThemeChip(text: String) {
-    Text(
-        text = text,
-        modifier = Modifier
-            .clip(RoundedCornerShape(JyotishTokens.ChipCornerRadius))
-            .background(AppTheme.ChipBackground)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        fontFamily = PoppinsFontFamily,
-        fontSize = JyotishFontSizes.S13,
-        color = AppTheme.TextSecondary
-    )
 }
 
 // --------------------------------------------------------------- about tab
@@ -662,7 +643,7 @@ private fun MahadashaCard(
         stringResource(StringKeyUIExtra.ASH_TAP_COLLAPSE)
     } else {
         stringResource(StringKeyUIExtra.ASH_SUB_PERIODS_FMT, antardashas.size.localized()) +
-            DOT_SEPARATOR + stringResource(StringKeyUIExtra.ASH_TAP_EXPAND)
+            META_GAP + stringResource(StringKeyUIExtra.ASH_TAP_EXPAND)
     }
 
     KitCard(
@@ -735,8 +716,7 @@ private fun AntardashaRow(
         )
         Text(
             text = dateRange(antardasha.startDate, antardasha.endDate),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S12,
+            style = JyotishTypeScale.Meta,
             color = AppTheme.TextSubtle
         )
         if (isCurrent) {
@@ -775,7 +755,7 @@ private fun LazyListScope.interpretationItems(interpretation: AshtottariInterpre
                 KitCardHeader(title = stringResource(StringKeyDosha.KEY_THEMES))
                 ChipFlowRow {
                     interpretation.keyThemes.forEach { theme ->
-                        ThemeChip(text = theme)
+                        KitTag(text = theme)
                     }
                 }
             }
@@ -814,11 +794,7 @@ private fun LazyListScope.interpretationItems(interpretation: AshtottariInterpre
             KitCard {
                 KitCardHeader(title = stringResource(StringKeyDosha.SCREEN_RECOMMENDATIONS))
                 interpretation.recommendations.forEachIndexed { index, recommendation ->
-                    KitBullet(
-                        text = recommendation,
-                        marker = (index + 1).localized() + ".",
-                        markerColor = AppTheme.SuccessColor
-                    )
+                    KitLine(text = recommendation)
                 }
             }
         }
@@ -830,7 +806,7 @@ private fun EffectsCard(title: String, effects: List<String>) {
     KitCard {
         KitCardHeader(title = title)
         effects.forEach { effect ->
-            KitBullet(text = effect)
+            KitLine(text = effect)
         }
     }
 }

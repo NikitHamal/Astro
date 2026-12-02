@@ -49,7 +49,7 @@ enum class StringKeyAnalysis(override val en: String, override val ne: String) :
     // ============================================
     PANCHANGA_AT_BIRTH("Panchanga at Birth", "जन्मको समयको पञ्चाङ्ग"),
     PANCHANGA_ABOUT("About Panchanga", "पञ्चाङ्गको बारेमा"),
-    PANCHANGA_ABOUT_INTRO("पञ्चाङ्ग परिचय", "पञ्चाङ्ग परिचय"),
+    PANCHANGA_ABOUT_INTRO("About Panchanga", "पञ्चाङ्ग परिचय"),
     PANCHANGA_SANSKRIT("पञ्चाङ्ग", "पञ्चाङ्ग"),
     PANCHANGA_LUNAR_DAY("Lunar Day", "चन्द्र दिन"),
     PANCHANGA_LUNAR_DAY_SANSKRIT("तिथि", "तिथि"),
@@ -81,15 +81,15 @@ enum class StringKeyAnalysis(override val en: String, override val ne: String) :
     PANCHANGA_EFFECTS("Effects", "प्रभावहरू"),
     PANCHANGA_FAVORABLE_ACTIVITIES("Favorable Activities", "अनुकूल गतिविधिहरू"),
     PANCHANGA_AVOID("Activities to Avoid", "टाढा रहनु पर्ने गतिविधिहरू"),
-    PANCHANGA_TITHI_SUBTITLE("Lunar Day • तिथि", "चन्द्र दिन • तिथि"),
-    PANCHANGA_NAKSHATRA_SUBTITLE("Lunar Mansion • नक्षत्र", "चन्द्र नक्षत्र • नक्षत्र"),
-    PANCHANGA_YOGA_SUBTITLE("Luni-Solar Combination • योग", "चन्द्र-सूर्य संयोजन • योग"),
-    PANCHANGA_KARANA_SUBTITLE("Half Lunar Day • करण", "अर्ध चन्द्र दिन • करण"),
-    PANCHANGA_VARA_SUBTITLE("Weekday • वार", "वार • वार"),
+    PANCHANGA_TITHI_SUBTITLE("Lunar Day   तिथि", "चन्द्र दिन   तिथि"),
+    PANCHANGA_NAKSHATRA_SUBTITLE("Lunar Mansion   नक्षत्र", "नक्षत्र"),
+    PANCHANGA_YOGA_SUBTITLE("Luni-Solar Combination   योग", "चन्द्र-सूर्य संयोजन   योग"),
+    PANCHANGA_KARANA_SUBTITLE("Half Lunar Day   करण", "अर्ध चन्द्र दिन   करण"),
+    PANCHANGA_VARA_SUBTITLE("Weekday   वार", "वार"),
     PANCHANGA_SANSKRIT_LABEL("Sanskrit", "संस्कृत"),
     PANCHANGA_PADA("Pada", "पद"),
     PANCHANGA_RULER("Ruler", "स्वामी"),
-    PANCHANGA_ABOUT_SUBTITLE("पञ्चाङ्ग परिचय", "पञ्चाङ्ग परिचय"),
+    PANCHANGA_ABOUT_SUBTITLE("The five limbs of the day", "दिनका पाँच अंग"),
     PANCHANGA_ABOUT_DESCRIPTION("Panchanga (Sanskrit: पञ्चाङ्ग, \"five limbs\") is the traditional Hindu calendar and almanac. It tracks five fundamental elements of Vedic time-keeping, essential for determining auspicious moments (muhurta) for important activities.", "पञ्चाङ्ग (संस्कृत: पञ्चाङ्ग, \"पाँच अंग\") परम्परागत हिन्दू पात्रो र पंचांग हो। यसले वैदिक समय-गणनाको पाँच मौलिक तत्वहरूको ट्र्याक गर्दछ, जुन महत्त्वपूर्ण कार्यहरूको लागि शुभ क्षण (मुहूर्त) निर्धारण गर्न आवश्यक छ।"),
     PANCHANGA_TITHI_DESC("Based on the angular distance between Sun and Moon. Each tithi spans 12° of lunar elongation. There are 30 tithis in a lunar month.", "सूर्य र चन्द्रमाबीचको कोणीय दूरीमा आधारित। प्रत्येक तिथि १२° चन्द्र विस्तार समेट्छ। एक चान्द्र महिनामा ३० तिथि हुन्छन्।"),
     PANCHANGA_NAKSHATRA_DESC("The Moon's position among 27 stellar constellations, each spanning 13°20'. Determines the Moon's influence on consciousness.", "२७ नक्षत्र तारामण्डलहरू बीच चन्द्रमाको स्थिति, प्रत्येक १३°२०' समेट्छ। चेतनामा चन्द्रमाको प्रभाव निर्धारण गर्दछ।"),
@@ -101,6 +101,10 @@ enum class StringKeyAnalysis(override val en: String, override val ne: String) :
 
     // Common UI Labels
     UI_KEY_INSIGHTS("Key Insights", "मुख्य अन्तर्दृष्टि"),
+    // A tab label, not the paragraph. PANCHANGA_BIRTH_INSIGHT is the
+    // explanatory body text and was being used as the tab caption, which put a
+    // full sentence inside a pill.
+    UI_TAB_BIRTH_INSIGHT("Birth Insight", "जन्म अन्तर्दृष्टि"),
     UI_OVERVIEW("Overview", "सिंहावलोकन"),
     UI_DETAILS("Details", "विवरण"),
     UI_ANALYSIS_ERROR("Analysis Error", "विश्लेषण त्रुटि"),
@@ -328,7 +332,7 @@ enum class StringKeyAnalysis(override val en: String, override val ne: String) :
     VARSHA_FORMAT_DATE_SHORT("MMM d", "MMM d"),
     VARSHA_COORD_FORMAT("%.1f°", "%.1f°"),
     VARSHA_SIGN_DEGREE_FORMAT("%1\$s %2\$.1f°", "%1\$s %2\$.1f°"),
-    VARSHA_MUNTHA_POS_FORMAT("House %1\$d • %2\$.1f°", "भाव %1\$d • %2\$.1f°"),
+    VARSHA_MUNTHA_POS_FORMAT("House %1\$d   %2\$.1f°", "भाव %1\$d   %2\$.1f°"),
     VARSHAPHALA_YEAR_RANGE("%d - %d", "%d - %d"),
 
     // Nakshatra Dialog
@@ -2224,7 +2228,7 @@ enum class StringKeyAnalysis(override val en: String, override val ne: String) :
     PRASHNA_REC_AWARENESS("Proceed with awareness. Minor adjustments may improve outcomes.", "सचेतताका साथ अगाडि बढ्नुहोस्। साना समायोजनहरूले नतिजाहरू सुधार्न सक्छन्।"),
     PRASHNA_REC_PATIENCE("Exercise patience. Wait for clearer signs before major action.", "धैर्य धारण गर्नुहोस्। ठूलो कदम चाल्नु अघि स्पष्ट संकेतहरूको प्रतीक्षा गर्नुहोस्।"),
     PRASHNA_REC_GUIDANCE("Seek additional guidance or information before proceeding.", "अगाडि बढ्नु अघि थप मार्गदर्शन वा जानकारी खोज्नुहोस्।"),
-    PRASHNA_REC_VOID_MOON("The matter requires better timing. Moon is void of course.", "विषयको लागि राम्रो समय चाहिन्छ। चन्द्रमा शून्य (Void) छ।"),
+    PRASHNA_REC_VOID_MOON("The matter requires better timing. Moon is void of course.", "यो विषयलाई अझ राम्रो समय चाहिन्छ। चन्द्रमा अहिले कुनै पनि ग्रहसँग सम्बन्ध नबनाई राशि छोड्ने अवस्थामा छ।"),
     PRASHNA_REC_OBSTACLES("Expect obstacles. Success through struggle is possible but not guaranteed.", "बाधाहरूको अपेक्षा गर्नुहोस्। संघर्ष मार्फत सफलता सम्भव छ तर ग्यारेन्टी छैन।"),
     PRASHNA_REC_UNFAVORABLE("Unfavorable conditions. Reconsider your objectives or approach.", "अतुलनीय परिस्थितिहरू। आफ्ना उद्देश्यहरू वा दृष्टिकोण पुनर्विचार गर्नुहोस्।"),
     PRASHNA_REC_MUSARIPHA("The matter is already decided or opportunity has passed (Musaripha).", "विषय पहिले नै तय भइसकेको छ वा अवसर गुमेको छ (मुसरिफ)।"),

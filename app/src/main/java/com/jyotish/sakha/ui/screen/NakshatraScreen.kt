@@ -1,6 +1,5 @@
 package com.jyotish.sakha.ui.screen
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -26,16 +24,12 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.TrendingDown
-import androidx.compose.material.icons.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.Warning
-import androidx.compose.material.icons.outlined.Work
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -48,10 +42,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAnalysis
@@ -71,9 +63,11 @@ import com.jyotish.sakha.data.localization.localized
 import com.jyotish.sakha.data.localization.localizedAbbr
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBadge
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
@@ -81,20 +75,18 @@ import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishEmptyState
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.KitTag
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
-import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
 
 /**
  * Nakshatra analysis — hand-redesigned.
@@ -234,10 +226,7 @@ private fun NakshatraInfoDialog(onDismiss: () -> Unit) {
             // Clamped to one line before, which cut the Nepali heading short.
             Text(
                 text = stringResource(StringKeyDosha.NAKSHATRA_INFO_TITLE),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S22,
-                lineHeight = JyotishFontSizes.S28,
+                style = JyotishTypeScale.SectionTitle,
                 color = AppTheme.TextPrimary
             )
         },
@@ -246,9 +235,7 @@ private fun NakshatraInfoDialog(onDismiss: () -> Unit) {
             TextButton(onClick = onDismiss) {
                 Text(
                     text = stringResource(StringKeyDosha.BTN_GOT_IT),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S14,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.AccentPrimary
                 )
             }
@@ -292,18 +279,13 @@ private fun NakMeterRow(
         ) {
             Text(
                 text = label,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S18,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted,
                 modifier = Modifier.weight(1f)
             )
             Text(
                 text = value,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.RowTitle,
                 color = color,
                 textAlign = TextAlign.End
             )
@@ -320,24 +302,13 @@ private fun NakChip(
     tone: Color,
     emphasised: Boolean = false
 ) {
-    Surface(
-        color = if (emphasised) tone.copy(alpha = 0.12f) else AppTheme.ChipBackground,
-        border = BorderStroke(
-            JyotishTokens.HairlineWidth,
-            if (emphasised) tone.copy(alpha = 0.45f) else AppTheme.BorderColor
-        ),
-        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
-    ) {
-        Text(
-            text = text,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = if (emphasised) FontWeight.SemiBold else FontWeight.Normal,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
-            color = if (emphasised) tone else AppTheme.TextSecondary,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
-        )
-    }
+    // The screen's own rule: a quality is neutral until it is the one that
+    // applies to this reader, and then it takes the nakshatra's colour.
+    KitTag(
+        text = text,
+        tone = if (emphasised) tone else Color.Unspecified,
+        emphasized = emphasised
+    )
 }
 
 /** Expand affordance with a word next to it, not a bare rotating chevron. */
@@ -348,11 +319,7 @@ private fun NakExpandHint(expanded: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = stringResource(key),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S12,
-            lineHeight = JyotishFontSizes.S16,
-            letterSpacing = 0.8.sp,
+            style = JyotishTypeScale.MonoStandfirst,
             color = AppTheme.TextMuted
         )
         Spacer(modifier = Modifier.width(ScreenSpacing.HairGap))
@@ -360,7 +327,7 @@ private fun NakExpandHint(expanded: Boolean) {
             imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
             contentDescription = null,
             tint = AppTheme.TextMuted,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(16.dp)
         )
     }
 }
@@ -1023,7 +990,7 @@ private fun LazyListScope.nakOverviewTab(details: NakshatraDetails, language: La
         item(key = "nak-qual") {
             KitCard {
                 details.qualities.forEach { quality ->
-                    KitBullet(text = quality)
+                    KitLine(text = quality)
                 }
             }
         }
@@ -1033,18 +1000,13 @@ private fun LazyListScope.nakOverviewTab(details: NakshatraDetails, language: La
         item(key = "nak-str-label") {
             SectionLabel(
                 title = stringResource(StringKeyDosha.NAKSHATRA_STRENGTHS),
-                count = details.strengths.size,
-                accent = AppTheme.SuccessColor
+                count = details.strengths.size
             )
         }
         item(key = "nak-str") {
             KitCard {
                 details.strengths.forEach { strength ->
-                    KitBullet(
-                        text = strength,
-                        icon = Icons.Outlined.TrendingUp,
-                        markerColor = AppTheme.SuccessColor
-                    )
+                    KitLine(text = strength)
                 }
             }
         }
@@ -1054,18 +1016,13 @@ private fun LazyListScope.nakOverviewTab(details: NakshatraDetails, language: La
         item(key = "nak-weak-label") {
             SectionLabel(
                 title = stringResource(StringKeyDosha.NAKSHATRA_WEAKNESSES),
-                count = details.weaknesses.size,
-                accent = AppTheme.WarningColor
+                count = details.weaknesses.size
             )
         }
         item(key = "nak-weak") {
             KitCard {
                 details.weaknesses.forEach { weakness ->
-                    KitBullet(
-                        text = weakness,
-                        icon = Icons.Outlined.TrendingDown,
-                        markerColor = AppTheme.WarningColor
-                    )
+                    KitLine(text = weakness)
                 }
             }
         }
@@ -1161,11 +1118,7 @@ private fun LazyListScope.nakDetailsTab(details: NakshatraDetails, language: Lan
         item(key = "nak-career") {
             KitCard {
                 details.careerAptitudes.forEach { career ->
-                    KitBullet(
-                        text = career,
-                        icon = Icons.Outlined.Work,
-                        markerColor = AppTheme.AccentTeal
-                    )
+                    KitLine(text = career)
                 }
             }
         }
@@ -1334,8 +1287,7 @@ private fun LazyListScope.nakTarabalaTab(
     item(key = "nak-vedha-label") {
         SectionLabel(
             title = stringResource(StringKeyDosha.NAKSHATRA_VEDHA_PAIRS),
-            count = compat.vedhaPartners.size,
-            accent = AppTheme.WarningColor
+            count = compat.vedhaPartners.size
         )
     }
     item(key = "nak-vedha") {
@@ -1454,10 +1406,7 @@ private fun LazyListScope.nakRemediesTab(
             // both edges. Ranged left it reads as a line of verse.
             Text(
                 text = remedy.mantra,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S22,
-                lineHeight = JyotishFontSizes.S32,
+                style = JyotishTypeScale.SectionTitle,
                 color = AppTheme.AccentGold,
                 modifier = Modifier.fillMaxWidth()
             )

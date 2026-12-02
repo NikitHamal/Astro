@@ -19,57 +19,42 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.RemoveRedEye
-import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import com.jyotish.sakha.ui.components.common.JyotishLabelTabs
 import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.core.common.StringKeyShadbala
-import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringKeyUICommon
 import com.jyotish.sakha.core.common.Language
@@ -82,13 +67,12 @@ import com.jyotish.sakha.ephemeris.DrigBalaCalculator
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
 import com.jyotish.sakha.ui.theme.displayCaps
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import androidx.compose.foundation.BorderStroke
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.caps
+import com.jyotish.sakha.ui.components.common.KitCard
 
 /**
  * Drig Bala Screen
@@ -163,9 +147,9 @@ fun DrigBalaScreen(
                     contentPadding = PaddingValues(bottom = 32.dp)
                 ) {
                     item {
-                        DrigBalaTabSelector(
+                        JyotishLabelTabs(
                             tabs = tabs,
-                            selectedTab = selectedTab,
+                            selectedIndex = selectedTab,
                             onTabSelected = { selectedTab = it }
                         )
                     }
@@ -185,46 +169,6 @@ fun DrigBalaScreen(
     }
 }
 
-@Composable
-private fun DrigBalaTabSelector(
-    tabs: List<String>,
-    selectedTab: Int,
-    onTabSelected: (Int) -> Unit
-) {
-    LazyRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        items(tabs.size) { index ->
-            com.jyotish.sakha.ui.components.common.JyotishChoicePill(
-                selected = selectedTab == index,
-                onClick = { onTabSelected(index) },
-                label = {
-                    Text(
-                        text = tabs[index],
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                        fontWeight = if (selectedTab == index) FontWeight.SemiBold else FontWeight.Normal
-                    )
-                },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = AppTheme.AccentPrimary.copy(alpha = 0.15f),
-                    selectedLabelColor = AppTheme.AccentPrimary,
-                    containerColor = AppTheme.CardBackground,
-                    labelColor = AppTheme.TextSecondary
-                ),
-                border = FilterChipDefaults.filterChipBorder(
-                    borderColor = AppTheme.BorderColor,
-                    selectedBorderColor = AppTheme.AccentPrimary.copy(alpha = 0.3f),
-                    enabled = true,
-                    selected = selectedTab == index
-                )
-            )
-        }
-    }
-}
 
 @Composable
 private fun DrigBalaOverviewSection(analysis: DrigBalaCalculator.DrigBalaAnalysis) {
@@ -254,11 +198,9 @@ private fun OverallScoreCard(analysis: DrigBalaCalculator.DrigBalaAnalysis) {
         else -> AppTheme.ErrorColor
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -268,9 +210,7 @@ private fun OverallScoreCard(analysis: DrigBalaCalculator.DrigBalaAnalysis) {
         ) {
             Text(
                 text = displayCaps(stringResource(StringKeyShadbala.DRIG_TOTAL_SCORE)),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                letterSpacing = 1.sp,
+                style = JyotishTypeScale.Eyebrow.caps(),
                 color = AppTheme.TextMuted,
                 maxLines = 1,
                 softWrap = false
@@ -278,15 +218,14 @@ private fun OverallScoreCard(analysis: DrigBalaCalculator.DrigBalaAnalysis) {
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = String.format("%.0f", analysis.overallScore),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = 32.sp, // S32 fixed
+                style = JyotishTypeScale.PageTitle,
+                // S32 fixed
                 fontWeight = FontWeight.Bold,
                 color = scoreColor
             )
             Text(
                 text = stringResource(StringKeyUIExtra.SLASH) + "100",
-                fontFamily = PoppinsFontFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                style = JyotishTypeScale.BodyCompact,
                 color = AppTheme.TextMuted
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -311,11 +250,11 @@ private fun StrongestWeakestRow(analysis: DrigBalaCalculator.DrigBalaAnalysis) {
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // Strongest Planet
-        Surface(
+        KitCard(
             modifier = Modifier.weight(1f),
-            color = AppTheme.SuccessColor.copy(alpha = 0.06f),
-            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-            border = BorderStroke(JyotishTokens.ThinBorderWidth, AppTheme.SuccessColor.copy(alpha = 0.2f))
+            background = AppTheme.SuccessColor.copy(alpha = 0.06f),
+            border = AppTheme.SuccessColor.copy(alpha = 0.2f),
+            padding = 0.dp
         ) {
             Column(
                 modifier = Modifier
@@ -325,9 +264,7 @@ private fun StrongestWeakestRow(analysis: DrigBalaCalculator.DrigBalaAnalysis) {
             ) {
                 Text(
                     text = displayCaps(stringResource(StringKeyShadbala.DRIG_POSITIVE)),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                    letterSpacing = 1.sp,
+                    style = JyotishTypeScale.Eyebrow.caps(),
                     color = AppTheme.SuccessColor,
                     maxLines = 1,
                     softWrap = false
@@ -335,23 +272,19 @@ private fun StrongestWeakestRow(analysis: DrigBalaCalculator.DrigBalaAnalysis) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = analysis.strongestPlanet.localizedAbbr(),
-                    fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
+                    style = JyotishTypeScale.DisplayTitle,
                     color = AppTheme.SuccessColor
                 )
                 Text(
                     text = analysis.strongestPlanet.displayName,
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                    fontWeight = FontWeight.Medium,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextPrimary
                 )
                 val strongestBala = analysis.planetaryDrigBala[analysis.strongestPlanet]
                 strongestBala?.let {
                     Text(
                         text = "+${String.format("%.1f", it.netDrigBala)} ${stringResource(StringKeyShadbala.DRIG_VIRUPAS)}",
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.Meta,
                         color = AppTheme.SuccessColor
                     )
                 }
@@ -359,11 +292,11 @@ private fun StrongestWeakestRow(analysis: DrigBalaCalculator.DrigBalaAnalysis) {
         }
 
         // Weakest Planet
-        Surface(
+        KitCard(
             modifier = Modifier.weight(1f),
-            color = AppTheme.ErrorColor.copy(alpha = 0.06f),
-            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-            border = BorderStroke(JyotishTokens.ThinBorderWidth, AppTheme.ErrorColor.copy(alpha = 0.2f))
+            background = AppTheme.ErrorColor.copy(alpha = 0.06f),
+            border = AppTheme.ErrorColor.copy(alpha = 0.2f),
+            padding = 0.dp
         ) {
             Column(
                 modifier = Modifier
@@ -373,9 +306,7 @@ private fun StrongestWeakestRow(analysis: DrigBalaCalculator.DrigBalaAnalysis) {
             ) {
                 Text(
                     text = displayCaps(stringResource(StringKeyShadbala.DRIG_NEGATIVE)),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                    letterSpacing = 1.sp,
+                    style = JyotishTypeScale.Eyebrow.caps(),
                     color = AppTheme.ErrorColor,
                     maxLines = 1,
                     softWrap = false
@@ -383,23 +314,19 @@ private fun StrongestWeakestRow(analysis: DrigBalaCalculator.DrigBalaAnalysis) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = analysis.weakestPlanet.localizedAbbr(),
-                    fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S24,
+                    style = JyotishTypeScale.DisplayTitle,
                     color = AppTheme.ErrorColor
                 )
                 Text(
                     text = analysis.weakestPlanet.displayName,
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                    fontWeight = FontWeight.Medium,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextPrimary
                 )
                 val weakestBala = analysis.planetaryDrigBala[analysis.weakestPlanet]
                 weakestBala?.let {
                     Text(
                         text = "${String.format("%.1f", it.netDrigBala)} ${stringResource(StringKeyShadbala.DRIG_VIRUPAS)}",
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.Meta,
                         color = AppTheme.ErrorColor
                     )
                 }
@@ -412,11 +339,9 @@ private fun StrongestWeakestRow(analysis: DrigBalaCalculator.DrigBalaAnalysis) {
 private fun DrigBalaInsightsCard(analysis: DrigBalaCalculator.DrigBalaAnalysis) {
     if (analysis.keyInsights.isEmpty()) return
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -427,13 +352,11 @@ private fun DrigBalaInsightsCard(analysis: DrigBalaCalculator.DrigBalaAnalysis) 
                     imageVector = Icons.Outlined.Lightbulb,
                     contentDescription = null,
                     tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyAnalysis.UI_KEY_INSIGHTS),
-                    fontFamily = CinzelDecorativeFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
             }
@@ -446,12 +369,11 @@ private fun DrigBalaInsightsCard(analysis: DrigBalaCalculator.DrigBalaAnalysis) 
                     Text(
                         text = stringResource(StringKeyUICommon.BULLET),
                         color = AppTheme.AccentGold,
-                        fontWeight = FontWeight.Bold
+                        style = JyotishTypeScale.RowTitle
                     )
                     Text(
                         text = insight,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -464,18 +386,16 @@ private fun DrigBalaInsightsCard(analysis: DrigBalaCalculator.DrigBalaAnalysis) 
 private fun DrigBalaRecommendationsCard(analysis: DrigBalaCalculator.DrigBalaAnalysis) {
     if (analysis.recommendations.isEmpty()) return
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.AccentPrimary.copy(alpha = 0.06f),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.ThinBorderWidth, AppTheme.AccentPrimary.copy(alpha = 0.2f))
+        background = AppTheme.AccentPrimary.copy(alpha = 0.06f),
+        border = AppTheme.AccentPrimary.copy(alpha = 0.2f),
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = stringResource(StringKeyUICommon.REMEDIES),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.AccentPrimary
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -487,12 +407,11 @@ private fun DrigBalaRecommendationsCard(analysis: DrigBalaCalculator.DrigBalaAna
                     Text(
                         text = stringResource(StringKeyUIExtra.ARROW),
                         color = AppTheme.AccentPrimary,
-                        fontWeight = FontWeight.Bold
+                        style = JyotishTypeScale.RowTitle
                     )
                     Text(
                         text = rec,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -511,10 +430,7 @@ private fun DrigBalaAspectsSection(analysis: DrigBalaCalculator.DrigBalaAnalysis
     ) {
         Text(
             text = displayCaps(stringResource(StringKeyShadbala.DRIG_TAB_ASPECTS)),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-            letterSpacing = 2.sp,
-            fontWeight = FontWeight.SemiBold,
+            style = JyotishTypeScale.MonoStandfirst.caps(),
             color = AppTheme.TextMuted,
             modifier = Modifier.padding(bottom = 4.dp),
             maxLines = 1,
@@ -535,13 +451,11 @@ private fun AspectGroupCard(planet: Planet, aspects: List<DrigBalaCalculator.Asp
     val language = LocalLanguage.current
     var expanded by remember { mutableStateOf(false) }
 
-    Surface(
+    KitCard(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
@@ -564,17 +478,14 @@ private fun AspectGroupCard(planet: Planet, aspects: List<DrigBalaCalculator.Asp
                     ) {
                         Text(
                             text = planet.localizedAbbr(),
-                            fontFamily = CinzelDecorativeFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
+                            style = JyotishTypeScale.SectionTitle,
                             color = AppTheme.AccentPrimary
                         )
                     }
                     Column {
                         Text(
                             text = planet.displayName,
-                            fontFamily = PoppinsFontFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                            fontWeight = FontWeight.Medium,
+                            style = JyotishTypeScale.DataValue,
                             color = AppTheme.TextPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -582,8 +493,7 @@ private fun AspectGroupCard(planet: Planet, aspects: List<DrigBalaCalculator.Asp
                         val aspectsCount = if (language == Language.NEPALI) com.jyotish.sakha.core.common.BikramSambatConverter.toNepaliNumerals(aspects.size) else aspects.size.toString()
                         Text(
                             text = stringResource(StringKeyAnalysis.TRANSIT_ASPECTS_TO_NATAL) + " " + stringResource(StringKeyUIExtra.PAREN_START) + aspectsCount + stringResource(StringKeyUIExtra.PAREN_END),
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.Meta,
                             color = AppTheme.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -635,23 +545,20 @@ private fun AspectDetailRow(aspect: DrigBalaCalculator.AspectInfo) {
         ) {
             Text(
                 text = aspect.aspectedPlanet?.localizedAbbr() ?: "H",
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary
             )
             Column {
                 Text(
                     text = aspect.aspectedPlanet?.displayName ?: stringResource(StringKeyAnalysis.TRANSIT_HOUSE_LABEL),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = aspect.aspectType.displayName,
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextMuted,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -661,16 +568,13 @@ private fun AspectDetailRow(aspect: DrigBalaCalculator.AspectInfo) {
         Column(horizontalAlignment = Alignment.End) {
             Text(
                 text = "${if (aspect.aspectEffect == DrigBalaCalculator.AspectEffect.BENEFIC) "+" else "-"}${String.format("%.1f", aspect.virupas)}",
-                fontFamily = SpaceGroteskFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                fontWeight = FontWeight.Medium,
+                style = JyotishTypeScale.Meta,
                 color = effectColor
             )
             if (aspect.isSpecialAspect) {
                 Text(
                     text = displayCaps(stringResource(StringKeyShadbala.DRIG_SPECIAL_ASPECT)),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.Eyebrow.caps(),
                     color = AppTheme.AccentGold
                 )
             }
@@ -705,13 +609,11 @@ private fun PlanetDrigBalaCard(planetBala: DrigBalaCalculator.PlanetDrigBala) {
         else -> AppTheme.ErrorColor
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
@@ -734,25 +636,21 @@ private fun PlanetDrigBalaCard(planetBala: DrigBalaCalculator.PlanetDrigBala) {
                     ) {
                         Text(
                             text = planetBala.planet.symbol,
-                            fontFamily = CinzelDecorativeFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S22,
+                            style = JyotishTypeScale.SectionTitle,
                             color = netColor
                         )
                     }
                     Column {
                         Text(
                             text = planetBala.planet.displayName,
-                            fontFamily = CinzelDecorativeFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.RowTitle,
                             color = AppTheme.TextPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = planetBala.strengthRating,
-                            fontFamily = PoppinsFontFamily,
-                            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                            style = JyotishTypeScale.BodyCompact,
                             color = netColor,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -763,15 +661,12 @@ private fun PlanetDrigBalaCard(planetBala: DrigBalaCalculator.PlanetDrigBala) {
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = "${if (planetBala.isPositive) "+" else ""}${String.format("%.1f", planetBala.netDrigBala)}",
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                        fontWeight = FontWeight.Bold,
+                        style = JyotishTypeScale.RowTitle,
                         color = netColor
                     )
                     Text(
                         text = stringResource(StringKeyShadbala.DRIG_VIRUPAS),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.Meta,
                         color = AppTheme.TextMuted
                     )
                 }
@@ -794,45 +689,36 @@ private fun PlanetDrigBalaCard(planetBala: DrigBalaCalculator.PlanetDrigBala) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = displayCaps(stringResource(StringKeyShadbala.DRIG_BENEFIC_ASPECTS)),
-                                fontFamily = SpaceGroteskFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                style = JyotishTypeScale.Eyebrow.caps(),
                                 color = AppTheme.TextMuted
                             )
                             Text(
                                 text = "+${String.format("%.1f", planetBala.beneficVirupas)}",
-                                fontFamily = SpaceGroteskFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                                fontWeight = FontWeight.Medium,
+                                style = JyotishTypeScale.DataValue,
                                 color = AppTheme.SuccessColor
                             )
                         }
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = displayCaps(stringResource(StringKeyShadbala.DRIG_MALEFIC_ASPECTS)),
-                                fontFamily = SpaceGroteskFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                style = JyotishTypeScale.Eyebrow.caps(),
                                 color = AppTheme.TextMuted
                             )
                             Text(
                                 text = "-${String.format("%.1f", planetBala.maleficVirupas)}",
-                                fontFamily = SpaceGroteskFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                                fontWeight = FontWeight.Medium,
+                                style = JyotishTypeScale.DataValue,
                                 color = AppTheme.ErrorColor
                             )
                         }
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = displayCaps(stringResource(StringKeyShadbala.DRIG_NET_STRENGTH)),
-                                fontFamily = SpaceGroteskFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                                style = JyotishTypeScale.Eyebrow.caps(),
                                 color = AppTheme.TextMuted
                             )
                             Text(
                                 text = String.format("%.1f", planetBala.netDrigBala),
-                                fontFamily = SpaceGroteskFamily,
-                                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                                fontWeight = FontWeight.Medium,
+                                style = JyotishTypeScale.DataValue,
                                 color = netColor
                             )
                         }
@@ -841,8 +727,7 @@ private fun PlanetDrigBalaCard(planetBala: DrigBalaCalculator.PlanetDrigBala) {
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = planetBala.interpretation,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.BodyCompact,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -856,7 +741,7 @@ private fun PlanetDrigBalaCard(planetBala: DrigBalaCalculator.PlanetDrigBala) {
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
                         .padding(top = 4.dp)
-                        .size(16.dp)
+                        .size(14.dp)
                 )
             }
         }
@@ -873,10 +758,7 @@ private fun DrigBalaHousesSection(analysis: DrigBalaCalculator.DrigBalaAnalysis)
     ) {
         Text(
             text = displayCaps(stringResource(StringKeyShadbala.DRIG_TAB_HOUSES)),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-            letterSpacing = 2.sp,
-            fontWeight = FontWeight.SemiBold,
+            style = JyotishTypeScale.MonoStandfirst.caps(),
             color = AppTheme.TextMuted,
             modifier = Modifier.padding(bottom = 4.dp),
             maxLines = 1,
@@ -898,11 +780,9 @@ private fun HouseAspectCard(houseAspect: DrigBalaCalculator.HouseAspects) {
         DrigBalaCalculator.AspectEffect.NEUTRAL -> AppTheme.TextMuted
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        border = BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+        padding = 0.dp
     ) {
         Row(
             modifier = Modifier
@@ -925,26 +805,21 @@ private fun HouseAspectCard(houseAspect: DrigBalaCalculator.HouseAspects) {
                 ) {
                     Text(
                         text = houseNum,
-                        fontFamily = CinzelDecorativeFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                        fontWeight = FontWeight.Bold,
+                        style = JyotishTypeScale.RowTitle,
                         color = netColor
                     )
                 }
                 Column {
                     Text(
                         text = stringResource(StringKeyAnalysis.TRANSIT_HOUSE_LABEL) + " $houseNum",
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                        fontWeight = FontWeight.Medium,
+                        style = JyotishTypeScale.DataValue,
                         color = AppTheme.TextPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = houseAspect.netEffect.displayName,
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.Meta,
                         color = netColor,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
@@ -956,30 +831,24 @@ private fun HouseAspectCard(houseAspect: DrigBalaCalculator.HouseAspects) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = "${houseAspect.beneficCount}",
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                        fontWeight = FontWeight.Medium,
+                        style = JyotishTypeScale.DataValue,
                         color = AppTheme.SuccessColor
                     )
                     Text(
                         text = displayCaps(stringResource(StringKeyShadbala.SARVATOBHADRA_BENEFIC)),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.Eyebrow.caps(),
                         color = AppTheme.TextMuted
                     )
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = "${houseAspect.maleficCount}",
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                        fontWeight = FontWeight.Medium,
+                        style = JyotishTypeScale.DataValue,
                         color = AppTheme.ErrorColor
                     )
                     Text(
                         text = displayCaps(stringResource(StringKeyShadbala.SARVATOBHADRA_MALEFIC)),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                        style = JyotishTypeScale.Eyebrow.caps(),
                         color = AppTheme.TextMuted
                     )
                 }
@@ -1017,9 +886,7 @@ private fun DrigBalaEmptyContent(modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = stringResource(StringKeyShadbala.DRIG_UNABLE),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S16,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 color = AppTheme.TextPrimary
             )
         }
@@ -1033,27 +900,22 @@ private fun DrigBalaInfoDialog(onDismiss: () -> Unit) {
         title = {
             Text(
                 text = stringResource(StringKeyShadbala.DRIG_INFO_TITLE),
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.SectionTitle,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Ellipsis
             )
         },
         text = {
             Column {
                 Text(
                     text = stringResource(StringKeyShadbala.DRIG_INFO_DESC),
-                    fontFamily = PoppinsFontFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S14,
-                    color = AppTheme.TextSecondary,
-                    lineHeight = 22.sp
+                    style = JyotishTypeScale.Body,
+                    color = AppTheme.TextSecondary
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = stringResource(StringKeyShadbala.DRIG_VEDIC_REF),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted,
                     fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
                 )
@@ -1061,7 +923,7 @@ private fun DrigBalaInfoDialog(onDismiss: () -> Unit) {
         },
         confirmButton = {
             androidx.compose.material3.TextButton(onClick = onDismiss) {
-                Text(stringResource(StringKeyShadbala.COMMON_GOT_IT), color = AppTheme.AccentPrimary, fontFamily = SpaceGroteskFamily)
+                Text(stringResource(StringKeyShadbala.COMMON_GOT_IT), color = AppTheme.AccentPrimary, style = JyotishTypeScale.DataValue)
             }
         },
         containerColor = AppTheme.CardBackground

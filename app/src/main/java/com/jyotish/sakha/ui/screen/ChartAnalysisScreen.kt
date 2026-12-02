@@ -23,10 +23,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringKeyMatch
@@ -53,6 +51,8 @@ import com.jyotish.sakha.ui.screen.main.InsightFeature
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.viewmodel.ChartViewModel
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
 
 /**
  * Chart Analysis Screen - Clean Navigation for Chart Details
@@ -238,8 +238,7 @@ private fun AnalysisTabBar(
                 label = {
                     Text(
                         text = tab.localizedTitle(),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+                        style = if (isSelected) JyotishTypeScale.Meta.emphasized() else JyotishTypeScale.Meta
                     )
                 },
                 leadingIcon = {

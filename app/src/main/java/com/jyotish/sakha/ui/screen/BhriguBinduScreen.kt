@@ -18,7 +18,6 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.AttachMoney
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Flight
@@ -36,7 +35,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -52,7 +50,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.Language
@@ -82,8 +79,9 @@ import com.jyotish.sakha.ephemeris.BhriguBinduCalculator.TransitSignificance
 import com.jyotish.sakha.ephemeris.BhriguBinduCalculator.TransitType
 import com.jyotish.sakha.ephemeris.SwissEphemerisEngine
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
@@ -91,10 +89,10 @@ import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.KitTag
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
@@ -103,7 +101,7 @@ import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.util.TimezoneSanitizer
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -304,7 +302,7 @@ private fun BBPointCard(
         KitCardHeader(
             title = degreeText(analysis.bhriguBindu),
             meta = stringResource(StringKeyDosha.BHRIGU_BINDU_LONGITUDE),
-            badge = { KitIconBadge(icon = Icons.Outlined.Explore, color = AppTheme.AccentGold, size = 52.dp) },
+            badge = { KitIconBadge(icon = Icons.Outlined.Explore, color = AppTheme.AccentGold, size = 40.dp) },
             status = {
                 StatusLine(
                     label = stringResource(StringKeyDosha.BB_DESTINY_POINT),
@@ -367,7 +365,7 @@ private fun BBStrengthCard(assessment: BhriguBinduCalculator.StrengthAssessment)
         KitCardHeader(
             title = strengthName(assessment.overallStrength),
             meta = stringResource(StringKeyDosha.BHRIGU_BINDU_STRENGTH),
-            badge = { KitIconBadge(icon = strengthIcon(assessment.overallStrength), color = tone, size = 52.dp) }
+            badge = { KitIconBadge(icon = strengthIcon(assessment.overallStrength), color = tone, size = 40.dp) }
         )
         KitInnerDivider()
         BBMeterRow(
@@ -432,7 +430,10 @@ private fun BBConjunctCard(planets: List<Planet>, language: Language) {
         // 8dp Spacer; a flow row fits them on as few lines as they need.
         ChipFlowRow {
             planets.forEach { planet ->
-                BBPlanetChip(planet = planet, language = language)
+                KitTag(
+                    text = planet.getLocalizedName(language),
+                    tone = AppTheme.getPlanetColor(planet)
+                )
             }
         }
     }
@@ -810,7 +811,7 @@ private fun LazyListScope.bbRemediesTab(
                 // check icon in a fixed 32dp box, so a two-line item pushed
                 // the icon off its own baseline.
                 interpretation.recommendations.forEach { recommendation ->
-                    KitBullet(text = recommendation, icon = Icons.Outlined.CheckCircle)
+                    KitLine(text = recommendation)
                 }
             }
         }
@@ -826,7 +827,7 @@ private fun LazyListScope.bbRemediesTab(
                 )
                 ChipFlowRow {
                     interpretation.auspiciousDays.forEach { day ->
-                        BBChip(text = day)
+                        KitTag(text = day)
                     }
                 }
             }
@@ -912,19 +913,14 @@ private fun BBMeterRow(
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Text(
                 text = label,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextSecondary,
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = value,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.RowTitle,
                 color = color,
                 textAlign = TextAlign.End
             )
@@ -941,27 +937,9 @@ private fun BBChevron(rotation: Float) {
         tint = AppTheme.TextMuted,
         modifier = Modifier
             .padding(top = 10.dp)
-            .size(24.dp)
+            .size(18.dp)
             .rotate(rotation)
     )
-}
-
-@Composable
-private fun BBChip(text: String) {
-    Surface(
-        color = AppTheme.ChipBackground,
-        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
-    ) {
-        Text(
-            text = text,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
-            color = AppTheme.TextSecondary,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
-        )
-    }
 }
 
 /** A planet, named — not a fallback glyph. */
@@ -972,25 +950,6 @@ private fun BBPlanetRow(label: String, planet: Planet, language: Language) {
         value = planet.getLocalizedName(language),
         valueColor = AppTheme.getPlanetColor(planet)
     )
-}
-
-@Composable
-private fun BBPlanetChip(planet: Planet, language: Language) {
-    val tone = AppTheme.getPlanetColor(planet)
-    Surface(
-        color = tone.copy(alpha = 0.10f),
-        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
-    ) {
-        Text(
-            text = planet.getLocalizedName(language),
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
-            color = tone,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
-        )
-    }
 }
 
 @Composable
@@ -1261,10 +1220,7 @@ private fun BhriguBinduInfoDialog(onDismiss: () -> Unit) {
         title = {
             Text(
                 text = stringResource(StringKeyDosha.BHRIGU_BINDU_ABOUT),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S24,
-                lineHeight = JyotishFontSizes.S30,
+                style = JyotishTypeScale.DisplayTitle,
                 color = AppTheme.TextPrimary
             )
         },
@@ -1272,16 +1228,12 @@ private fun BhriguBinduInfoDialog(onDismiss: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)) {
                 Text(
                     text = stringResource(StringKeyDosha.BHRIGU_BINDU_ABOUT_DESC),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S15,
-                    lineHeight = JyotishFontSizes.S22,
+                    style = JyotishTypeScale.DataValue,
                     color = AppTheme.TextSecondary
                 )
                 Text(
                     text = stringResource(StringKeyDosha.BB_MIDPOINT_NOTE),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S15,
-                    lineHeight = JyotishFontSizes.S22,
+                    style = JyotishTypeScale.DataValue,
                     color = AppTheme.TextMuted
                 )
             }
@@ -1290,9 +1242,7 @@ private fun BhriguBinduInfoDialog(onDismiss: () -> Unit) {
             TextButton(onClick = onDismiss) {
                 Text(
                     text = stringResource(StringKeyDosha.BTN_GOT_IT),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S15,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.AccentPrimary
                 )
             }

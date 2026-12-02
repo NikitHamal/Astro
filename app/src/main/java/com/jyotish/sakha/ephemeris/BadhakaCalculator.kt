@@ -1084,16 +1084,16 @@ object BadhakaCalculator {
         sb.appendLine("ASCENDANT ANALYSIS:")
         sb.appendLine("Rising Sign: ${ascendant.displayName}")
         sb.appendLine("Sign Nature: ${modality.displayName}")
-        sb.appendLine("• ${modality.description}")
+        sb.appendLine("${modality.description}")
         sb.appendLine()
 
         // Badhaka Sthana
         sb.appendLine("BADHAKA STHANA (OBSTRUCTION HOUSE):")
         sb.appendLine("The ${badhakaHouse}th house is the Badhaka Sthana for ${modality.displayName} ascendants.")
         when (badhakaHouse) {
-            11 -> sb.appendLine("• Obstacles may come through gains, elder siblings, or large organizations")
-            9 -> sb.appendLine("• Obstacles may relate to father, fortune, religion, or long journeys")
-            7 -> sb.appendLine("• Obstacles may manifest through partnerships, marriage, or business")
+            11 -> sb.appendLine("Obstacles may come through gains, elder siblings, or large organizations")
+            9 -> sb.appendLine("Obstacles may relate to father, fortune, religion, or long journeys")
+            7 -> sb.appendLine("Obstacles may manifest through partnerships, marriage, or business")
         }
         sb.appendLine()
 
@@ -1107,7 +1107,7 @@ object BadhakaCalculator {
         if (planetsInBadhaka.isNotEmpty()) {
             sb.appendLine("PLANETS IN BADHAKA HOUSE:")
             planetsInBadhaka.forEach { planet ->
-                sb.appendLine("• ${planet.planet.displayName}: ${planet.interpretation}")
+                sb.appendLine("${planet.planet.displayName}: ${planet.interpretation}")
             }
             sb.appendLine()
         }
@@ -1115,7 +1115,7 @@ object BadhakaCalculator {
         // Primary Obstacles
         sb.appendLine("PRIMARY AREAS OF OBSTRUCTION:")
         obstacles.forEach { obstacle ->
-            sb.appendLine("• ${obstacle.displayName}: ${obstacle.description}")
+            sb.appendLine("${obstacle.displayName}: ${obstacle.description}")
         }
         sb.appendLine()
 

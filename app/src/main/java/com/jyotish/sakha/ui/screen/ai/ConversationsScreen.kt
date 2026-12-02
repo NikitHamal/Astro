@@ -82,7 +82,7 @@ fun ConversationsScreen(
                         Icon(
                             Icons.Filled.Add,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
                         Text(
@@ -131,14 +131,14 @@ fun ConversationsScreen(
             title = {
                 Text(
                     text = "Delete conversation",
-                    style = MaterialTheme.typography.headlineSmall
+                    style = JyotishTypeScale.CardTitle
                 )
             },
             text = {
                 Text(
                     text = "This removes the conversation and everything in it. " +
                         "It cannot be undone.",
-                    style = MaterialTheme.typography.bodyMedium
+                    style = JyotishTypeScale.Body
                 )
             },
             confirmButton = {
@@ -179,7 +179,7 @@ private fun ConversationCard(
             Icon(
                 Icons.Outlined.ChatBubbleOutline,
                 contentDescription = null,
-                modifier = Modifier.size(22.dp),
+                modifier = Modifier.size(18.dp),
                 tint = AppTheme.TextMuted
             )
             Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
@@ -194,7 +194,7 @@ private fun ConversationCard(
                 Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXS))
                 Text(
                     text = formatTimestamp(conversation.updatedAt),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = JyotishTypeScale.BodyCompact,
                     color = AppTheme.TextMuted
                 )
             }
@@ -202,7 +202,7 @@ private fun ConversationCard(
                 Icon(
                     Icons.Outlined.Delete,
                     contentDescription = "Delete",
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(16.dp),
                     tint = AppTheme.TextMuted
                 )
             }

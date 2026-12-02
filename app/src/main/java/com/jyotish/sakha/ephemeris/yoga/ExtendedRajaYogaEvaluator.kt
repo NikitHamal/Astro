@@ -123,13 +123,21 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                 houses = rajaYogaPlanets.mapNotNull { planet ->
                     chart.planetPositions.find { it.planet == planet }?.house
                 }.distinct(),
-                description = "$rajaYogaCount separate kendra-trikona lord combinations formed",
-                effects = "Multiple Raja Yogas grant exceptional authority, recognition in multiple fields, lasting fame, wealth accompanies power, respected leadership, multiple achievements",
+                description = "$rajaYogaCount separate authority combinations run in your chart, not one.",
+                effects = "Raja Yogas stacking is different from one being strong: it means you rise " +
+                    "more than once, in more than one field, and the recognition from each " +
+                    "carries into the next. Money follows the position rather than the other way " +
+                    "round. What it asks for is a decision — this many openings will scatter you " +
+                    "unless you pick.",
                 strength = YogaHelpers.strengthFromPercentage(strength.coerceAtMost(98.0)),
                 strengthPercentage = strength.coerceAtMost(98.0),
                 isAuspicious = true,
-                activationPeriod = "Dashas of involved planets bring successive rises",
-                cancellationFactors = listOf("More combinations = more powerful", "Results multiply not just add")
+                activationPeriod = "The periods of the planets involved each bring their own rise, one after " +
+                    "another.",
+                cancellationFactors = listOf(
+                    "Several of these in one chart compound rather than merely add.",
+                    "Check each combination for dignity before reading this at full strength."
+                )
             ))
         }
 
@@ -149,13 +157,21 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.RAJA_YOGA,
                 planets = listOfNotNull(lord5, lord10).distinct(),
                 houses = listOf(5, 10),
-                description = "5th lord and 10th lord in ${if (isExchange) "mutual exchange" else "each other's houses"}",
-                effects = "Creative intelligence leads to powerful position, children support career, fame through intellectual pursuits, political success, administrative authority through wisdom",
+                description = "Your fifth and tenth lords occupy each other's ground: what you think " +
+                    "becomes what you do.",
+                effects = "Intelligence converts directly into position here — the career is built out " +
+                    "of ideas rather than out of service, and the recognition is for judgement " +
+                    "rather than effort. Children and creative work often figure in it. Politics " +
+                    "and administration both suit you. The cost is that the work has to keep " +
+                    "being interesting or you will abandon a good position out of boredom.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "5th and 10th lord dashas for authority",
-                cancellationFactors = listOf("Very powerful yoga for recognition", "Intelligence translates to power")
+                activationPeriod = YogaVoice.window(lord5!!, lord10!!, "the idea turns into the position"),
+                cancellationFactors = listOf(
+                    "One of the stronger recognition combinations — intelligence translates into power directly.",
+                    "The exchange is stronger than a one-way placement, so check which you have."
+                )
             ))
         }
 
@@ -173,13 +189,22 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.RAJA_YOGA,
                 planets = listOfNotNull(lord9, lord10).distinct(),
                 houses = listOf(9, 10),
-                description = "9th and 10th lords ${if (isExchange) "exchange" else "in each other's houses"}",
-                effects = "Most powerful Raja Yoga - righteous action leads to highest authority, career serves dharma, father supports profession, lasting fame, king-maker position, ethical leadership",
+                description = "Your fortune lord and your career lord occupy each other's ground — the " +
+                    "strongest combination there is.",
+                effects = "This is the one the classics rank highest, and the reason is simple: your " +
+                    "work and your principles point the same way, so the position you reach does " +
+                    "not cost you anything to hold. Your father usually helps the career " +
+                    "directly. It makes you the person who puts others in power as often as it " +
+                    "makes you powerful. The only thing that undoes it is using the position for " +
+                    "something you do not believe in.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "9th-10th lord dashas bring peak authority",
-                cancellationFactors = listOf("Classical most powerful yoga", "Fortune and karma unite")
+                activationPeriod = YogaVoice.window(lord9!!, lord10!!, "the career and the conviction peak together"),
+                cancellationFactors = listOf(
+                    "Classically the most powerful yoga in the chart — fortune and work are united.",
+                    "It is conditional on the work staying honest; that is the whole mechanism."
+                )
             ))
         }
 
@@ -211,13 +236,22 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.RAJA_YOGA,
                 planets = beneficsInSimhasana.map { it.planet },
                 houses = beneficsInSimhasana.map { it.house }.distinct(),
-                description = "${beneficsInSimhasana.size} benefics in houses 2, 6, 8, 12 from Lagna",
-                effects = "Entitled to throne, royal authority, king-like status, commands respect, protected from enemies, wealth supports position, leadership abilities",
+                description = "${beneficsInSimhasana.size} benefics hold the difficult houses, which is " +
+                    "what makes them a throne.",
+                effects = "The houses that usually cost you are instead working for you — opposition " +
+                    "dissolves, hidden things favour you, and losses turn out to have been " +
+                    "investments. You get treated as senior before you have earned it. Official " +
+                    "and government dealings go your way. What it does not build is the " +
+                    "resilience of someone who had to fight.",
                 strength = YogaStrength.VERY_STRONG,
                 strengthPercentage = 85.0,
                 isAuspicious = true,
-                activationPeriod = "Benefic planet dashas for royal treatment",
-                cancellationFactors = listOf("Classical throne yoga", "Government favor likely")
+                activationPeriod = "The periods of those benefics are when you get treated like the senior " +
+                    "person in the room.",
+                cancellationFactors = listOf(
+                    "This is the classical throne configuration — official favour is the usual form.",
+                    "Protection this smooth leaves you underpractised at difficulty."
+                )
             ))
         }
 
@@ -243,13 +277,21 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.RAJA_YOGA,
                     planets = listOfNotNull(Planet.VENUS, Planet.JUPITER, lord9),
                     houses = listOf(venusPos.house, jupiterPos.house, lord9Pos?.house ?: 0).filter { it > 0 }.distinct(),
-                    description = "Venus and Jupiter in kendras with strong 9th lord",
-                    effects = "Like a king with drums announcing presence, authority with grace, wealth and wisdom combined, religious inclination in power, protected leadership",
+                    description = "Venus and Jupiter hold corners of your chart with a strong fortune lord: " +
+                        "authority arrives gracefully.",
+                    effects = "Power here does not have to be seized — taste, judgement and good " +
+                        "fortune do the announcing, and people hand you standing because you are " +
+                        "pleasant to give it to. Wealth and wisdom run together. The classical " +
+                        "name is the royal drum, and the modern equivalent is a reputation that " +
+                        "precedes you into rooms. Watch the assumption that being liked is the " +
+                        "same as being effective.",
                     strength = YogaStrength.VERY_STRONG,
                     strengthPercentage = 85.0,
                     isAuspicious = true,
-                    activationPeriod = "Jupiter and Venus dashas for recognition",
-                    cancellationFactors = listOf("Named after royal drums (bheri)", "Graceful authority")
+                    activationPeriod = YogaVoice.window(Planet.JUPITER, Planet.VENUS, "the recognition arrives without being chased"),
+                    cancellationFactors = listOf(
+                        "Named for the drums that announce a king — the authority here is granted rather than taken."
+                    )
                 ))
             }
         }
@@ -266,13 +308,20 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.RAJA_YOGA,
                 planets = planetsInKendraTrikona.map { it.planet },
                 houses = kendraTrikonas,
-                description = "Most planets concentrated in kendras and trikonas",
-                effects = "Like drums (mridanga) announcing royalty, widespread fame, authority in multiple domains, celebrated life, power with prosperity, lasting dynasty/legacy",
+                description = "Most of your planets sit in the chart's strong houses: the whole structure " +
+                    "works.",
+                effects = "When the corner and fortune houses hold the majority of the chart, authority " +
+                    "is not a single achievement but the default state — several domains at once, " +
+                    "over a long time, with the reputation outlasting the work. This is a rare " +
+                    "shape. The risk it carries is scale: a life this well-supported rarely stops " +
+                    "to ask whether it wanted any of this.",
                 strength = YogaStrength.VERY_STRONG,
                 strengthPercentage = 90.0,
                 isAuspicious = true,
-                activationPeriod = "Throughout life, enhanced in good dashas",
-                cancellationFactors = listOf("Extremely rare configuration", "Fame spreads far")
+                activationPeriod = YogaVoice.alwaysOn("the structure holds throughout, and good periods simply make it louder"),
+                cancellationFactors = listOf(
+                    "An unusually rare configuration — read the individual planets before assuming the strength."
+                )
             ))
         }
 
@@ -302,13 +351,20 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.RAJA_YOGA,
                 planets = kendraplanets.map { it.planet },
                 houses = kendras,
-                description = "All four kendras (1, 4, 7, 10) occupied by planets",
-                effects = "Sovereignty like four oceans, universal authority, fame spreads in all directions, stable power base, support from all quarters, lasting success",
+                description = "All four corners of your chart are occupied: you are supported from every " +
+                    "direction.",
+                effects = "The classical image is four oceans around a continent, and what it means " +
+                    "practically is that no part of your structure is unmanned — self, home, " +
+                    "partnership and career all have something working in them. Support comes " +
+                    "from quarters you did not cultivate. It is stability rather than speed: " +
+                    "nothing here rises fast, and nothing falls over.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Continuous throughout life",
-                cancellationFactors = listOf("Named after four oceans surrounding continent", "Benefics in kendras enhance greatly")
+                activationPeriod = YogaVoice.alwaysOn("all four corners stay occupied for life, so this never switches off"),
+                cancellationFactors = listOf(
+                    "Whether benefics or malefics hold the corners changes this substantially — check before reading it as fortunate."
+                )
             ))
         }
 
@@ -321,13 +377,20 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.RAJA_YOGA,
                 planets = listOf(Planet.JUPITER),
                 houses = listOf(jupiterPos.house),
-                description = "Jupiter in house ${jupiterPos.house} (lagna/4th/10th)",
-                effects = "Bold and daring, strong army/support system, energetic leadership, courageous actions, protected in conflicts, military/strategic success",
+                description = "Jupiter holds one of your strongest houses, so nerve and judgement arrive " +
+                    "together.",
+                effects = "This is boldness with something behind it — you take the risk and you have " +
+                    "thought about it, which is why the people around you follow rather than " +
+                    "object. Support systems build easily. Conflict tends to protect you rather " +
+                    "than expose you. What it will not do is move fast: Jupiter deliberates even " +
+                    "when the moment does not allow for it.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = 75.0,
                 isAuspicious = true,
-                activationPeriod = "Jupiter dasha brings leadership opportunities",
-                cancellationFactors = listOf("Jupiter's benefic influence on angles", "Gives both courage and wisdom")
+                activationPeriod = YogaVoice.window(Planet.JUPITER, "the chance to lead something arrives"),
+                cancellationFactors = listOf(
+                    "Jupiter on a corner gives both courage and judgement, which is the rarer pairing."
+                )
             ))
         }
 
@@ -355,13 +418,21 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.RAJA_YOGA,
                 planets = listOf(Planet.SUN),
                 houses = listOf(10),
-                description = "Sun in 10th house with directional strength${if (isExalted) " and exalted" else ""}",
-                effects = "Government authority, king-like status, powerful career, father influential, administrative success, recognized leader, authoritative presence",
+                description = "Your Sun stands at the top of the chart at full directional strength: " +
+                    "leading is the natural state.",
+                effects = "Authority here is structural rather than earned — institutions, government, " +
+                    "anything with a hierarchy reads you as belonging at the top of it, and your " +
+                    "father's position often opens the first door. You are recognised on sight. " +
+                    "The cost is a real inability to work under someone you do not respect, which " +
+                    "narrows the available jobs considerably.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Sun dasha brings peak authority",
-                cancellationFactors = listOf("Sun gets digbala in 10th", "Natural significator of government")
+                activationPeriod = YogaVoice.window(Planet.SUN, "the authority reaches its peak"),
+                cancellationFactors = listOf(
+                    "The Sun is at maximum directional strength in the tenth house, so this operates at full force.",
+                    "It governs official and institutional standing specifically."
+                )
             ))
         }
 
@@ -377,13 +448,21 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.RAJA_YOGA,
                 planets = listOf(Planet.JUPITER),
                 houses = listOf(1),
-                description = "Jupiter in Lagna with directional strength${if (isStrong) " in dignity" else ""}",
-                effects = "Wise ruler, respected authority, ethical leadership, teacher-like presence, children bring honor, dharmic power, protected from enemies",
+                description = "Jupiter sits in your first house at full directional strength: you are " +
+                    "trusted before you speak.",
+                effects = "This is the wise-authority placement — people defer to your judgement, you " +
+                    "are treated as a teacher whether or not you set out to be, and the ethics " +
+                    "come first rather than being retrofitted. Children bring you credit. Jupiter " +
+                    "here protects the whole chart, which is worth more than any single strength. " +
+                    "The temptation is to pronounce rather than ask.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Jupiter dasha brings recognition and authority",
-                cancellationFactors = listOf("Jupiter gets digbala in 1st", "Protects the entire chart")
+                activationPeriod = YogaVoice.window(Planet.JUPITER, "the standing and the trust both arrive"),
+                cancellationFactors = listOf(
+                    "Jupiter is at maximum directional strength in the first house.",
+                    "It protects every other placement in the chart from here, which is the larger effect."
+                )
             ))
         }
 
@@ -404,13 +483,20 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.RAJA_YOGA,
                 planets = listOf(Planet.MARS),
                 houses = listOf(10),
-                description = "Mars in 10th house with directional strength${if (isYogakaraka) " as Yogakaraka" else ""}",
-                effects = "Military/executive authority, bold leadership, achievement through action, engineering/technical success, sports fame, courageous decisions",
+                description = "Mars stands at the top of your chart at full directional strength: you get " +
+                    "there by doing.",
+                effects = "Execution is your authority — engineering, the forces, surgery, sport, " +
+                    "anything where the result is measurable and immediate. You decide fast and " +
+                    "you are usually right. What it costs is patience with process, and a " +
+                    "tendency to solve a political problem with a technical answer.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Mars dasha brings executive authority",
-                cancellationFactors = listOf("Mars gets digbala in 10th", "Action-oriented success")
+                activationPeriod = YogaVoice.window(Planet.MARS, "the executive position opens up"),
+                cancellationFactors = listOf(
+                    "Mars is at maximum directional strength in the tenth house.",
+                    "The success here is action-based, so it stalls in roles that are mostly waiting."
+                )
             ))
         }
 
@@ -432,13 +518,21 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.RAJA_YOGA,
                     planets = listOf(Planet.SATURN),
                     houses = listOf(7),
-                    description = "Saturn in 7th with directional strength${if (isYogakaraka) " as Yogakaraka" else ""}",
-                    effects = "Authority through partnerships, democratic leadership, slow but steady rise, lasting power, public service, authority in later life",
+                    description = "Saturn sits in your seventh house at full directional strength: you lead " +
+                        "by consent.",
+                    effects = "Authority here comes through other people agreeing to it — partnerships, " +
+                        "committees, public service, the slow kind of power that cannot be taken " +
+                        "back. It arrives late and then holds for the rest of your life. The " +
+                        "trade is your thirties: almost nothing in this pattern pays before then, " +
+                        "and it is genuinely hard to sit through.",
                     strength = YogaHelpers.strengthFromPercentage(strength),
                     strengthPercentage = strength,
                     isAuspicious = true,
-                    activationPeriod = "Saturn dasha (after 36) brings authority",
-                    cancellationFactors = listOf("Saturn gets digbala in 7th", "Partnership-based success")
+                    activationPeriod = YogaVoice.window(Planet.SATURN, "the authority arrives, mostly after thirty-six"),
+                    cancellationFactors = listOf(
+                        "Saturn is at maximum directional strength in the seventh house.",
+                        "The power here is granted by others, so it is slow and it is durable."
+                    )
                 ))
             }
         }
@@ -470,15 +564,19 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.RAJA_YOGA,
                 planets = listOfNotNull(Planet.RAHU, if (jupiterAspect) Planet.JUPITER else null),
                 houses = listOf(10),
-                description = "Rahu in 10th house of career${if (jupiterAspect) " with Jupiter's aspect" else ""}",
-                effects = "Unusual rise to power, authority through unconventional means, foreign connections in career, technology/research leadership, sudden prominence",
+                description = "Rahu sits at the top of your chart${if (jupiterAspect) " with Jupiter watching it" else ""}: " +
+                    "the rise is unusual and fast.",
+                effects = "Careers in this pattern do not follow the normal ladder — technology, " +
+                    "research, foreign work, anything that did not exist long enough to have " +
+                    "gatekeepers. Prominence arrives suddenly. ${if (jupiterAspect) "Jupiter watching it supplies the judgement, which is what turns a spike into a career." else "Without Jupiter involved, the ambition runs ahead of the judgement, and what rises this fast can fall the same way."}",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = jupiterAspect,
-                activationPeriod = "Rahu dasha brings rapid rise",
+                activationPeriod = YogaVoice.window(Planet.RAHU, "the rise happens, quickly and out of order"),
                 cancellationFactors = listOf(
-                    if (jupiterAspect) "Jupiter sanctifies Rahu's energy" else "Jupiter aspect would stabilize",
-                    "May involve foreign elements"
+                    if (jupiterAspect) "Jupiter watching Rahu is what keeps the ambition honest here."
+                    else "Jupiter's aspect is what this is missing — bank the gains early, because the speed cuts both ways.",
+                    "Foreign and technology work is the usual shape of it."
                 )
             ))
         }
@@ -497,13 +595,21 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.RAJA_YOGA,
                     planets = listOf(Planet.RAHU, lord9!!),
                     houses = listOf(rahuPos.house),
-                    description = "Rahu conjunct 9th lord ${lord9.displayName}",
-                    effects = "Fortune through unconventional paths, foreign luck, technology brings fortune, spiritual seeking through unusual means, amplified luck",
+                    description = "Rahu sits with your fortune lord: your luck runs through the " +
+                        "unconventional door.",
+                    effects = "Fortune here does not arrive through the respectable channel — it comes " +
+                        "from abroad, from technology, or from a belief system nobody in your " +
+                        "family held. Rahu amplifies whatever the ninth lord was already doing, " +
+                        "in both directions. The seeking is genuine; the risk is mistaking " +
+                        "novelty for depth.",
                     strength = YogaStrength.STRONG,
                     strengthPercentage = 75.0,
                     isAuspicious = true,
-                    activationPeriod = "Rahu dasha or 9th lord antardasha",
-                    cancellationFactors = listOf("Rahu amplifies 9th lord", "May involve foreign elements")
+                    activationPeriod = YogaVoice.window(Planet.RAHU, lord9, "the unorthodox fortune opens"),
+                    cancellationFactors = listOf(
+                        "Rahu magnifies the ninth lord rather than changing it — read that planet closely.",
+                        "Foreign elements are usually part of how this arrives."
+                    )
                 ))
             }
 
@@ -514,13 +620,22 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.RAJA_YOGA,
                     planets = listOf(Planet.RAHU, lord10!!),
                     houses = listOf(rahuPos.house),
-                    description = "Rahu conjunct 10th lord ${lord10.displayName}",
-                    effects = "Worldly ambition amplified, unusual career path, technology/foreign career, sudden rise possible, research/occult profession, unconventional authority",
+                    description = "Rahu sits with your career lord: the ambition is enormous and the path " +
+                        "is not standard.",
+                    effects = "Career here is the appetite rather than the plan — technology, foreign " +
+                        "work, research, anything hidden — and the rise, when it comes, is sudden " +
+                        "rather than earned in stages. Rahu on the career lord also attracts " +
+                        "controversy, which is sometimes the price of being early and sometimes " +
+                        "just the price. The useful question is whether the ambition is yours or " +
+                        "inherited.",
                     strength = YogaStrength.STRONG,
                     strengthPercentage = 75.0,
                     isAuspicious = true,
-                    activationPeriod = "Rahu and 10th lord periods bring career leap",
-                    cancellationFactors = listOf("Rahu amplifies career karma", "May involve controversy")
+                    activationPeriod = YogaVoice.window(Planet.RAHU, lord10, "the career takes its leap"),
+                    cancellationFactors = listOf(
+                        "Rahu magnifies career karma rather than redirecting it.",
+                        "Controversy tends to come with this, so keep the record defensible."
+                    )
                 ))
             }
         }
@@ -536,13 +651,20 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.RAJA_YOGA,
                 planets = listOf(Planet.KETU, lord5!!),
                 houses = listOf(ketuPos.house),
-                description = "Ketu conjunct 5th lord ${lord5.displayName}",
-                effects = "Spiritual intelligence, intuitive creativity, past-life merit activating, may guide others through wisdom, authority through insight, non-conventional teaching",
+                description = "Ketu sits with your fifth lord: you know things you were not taught.",
+                effects = "Intelligence here is intuitive rather than trained — you arrive at the " +
+                    "answer and reconstruct the reasoning afterwards, which works brilliantly and " +
+                    "is impossible to defend in an argument. Teaching happens through insight " +
+                    "rather than method. The cost is impatience with the ordinary route, " +
+                    "including the parts of it you needed.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = 75.0,
                 isAuspicious = true,
-                activationPeriod = "Ketu dasha activates purva punya",
-                cancellationFactors = listOf("Ketu brings past-life intelligence", "Spiritual authority possible")
+                activationPeriod = YogaVoice.window(Planet.KETU, "the intuitive knowing comes forward"),
+                cancellationFactors = listOf(
+                    "Ketu supplies intelligence you cannot account for, which is a strength and an argument you will lose.",
+                    "Spiritual rather than institutional authority is the usual form."
+                )
             ))
         }
 
@@ -578,13 +700,21 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                         category = YogaCategory.RAJA_YOGA,
                         planets = listOf(kendraLord, trikonaLord),
                         houses = listOf(kendra, trikona),
-                        description = "${kendra}th lord ${kendraLord.displayName} exchanges with ${trikona}th lord ${trikonaLord.displayName}",
-                        effects = "Powerful mutual support between houses, both significations enhanced, lasting success in both areas, karmic connection between themes",
+                        description = "Two of your strongest house lords have swapped places, so each is " +
+                            "working the other's ground.",
+                        effects = "An exchange binds two areas of life together permanently — what " +
+                            "happens in one shows up in the other, in both directions. Both sets " +
+                            "of significations get stronger for it, and both become harder to " +
+                            "separate. Success here is durable because it is doubly rooted; " +
+                            "failure in one area is felt twice for the same reason.",
                         strength = YogaStrength.VERY_STRONG,
                         strengthPercentage = 85.0,
                         isAuspicious = true,
-                        activationPeriod = "Both lords' dashas bring combined results",
-                        cancellationFactors = listOf("Exchange is like two planets in each other's house", "Very powerful combination")
+                        activationPeriod = YogaVoice.window(kendraLord, trikonaLord, "both areas of life move together"),
+                        cancellationFactors = listOf(
+                            "An exchange works like each planet standing in the other's house — it is stronger than a simple aspect.",
+                            "The link runs both ways, so trouble in one house is felt in the other."
+                        )
                     ))
                 }
             }
@@ -603,13 +733,21 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.RAJA_YOGA,
                 planets = listOf(lord1!!, lord10!!),
                 houses = listOf(1, 10),
-                description = "Lagna lord ${lord1.displayName} exchanges with 10th lord ${lord10.displayName}",
-                effects = "Self and career perfectly aligned, profession reflects true self, exceptional authority, recognized leader, karma and identity unite, lasting legacy",
+                description = "Your ascendant lord and career lord have swapped places: the job and the " +
+                    "person are the same thing.",
+                effects = "There is no separation here between who you are and what you do, which is " +
+                    "why the achievement is unusually large and unusually consuming. The work " +
+                    "reflects you accurately and people recognise it as yours. The exposure is " +
+                    "total: losing the position reads as losing yourself, and nothing in this " +
+                    "pattern gives you a life outside it unless you build one deliberately.",
                 strength = YogaStrength.EXTREMELY_STRONG,
                 strengthPercentage = 95.0,
                 isAuspicious = true,
-                activationPeriod = "Both lords' dashas - peak of life",
-                cancellationFactors = listOf("Extremely powerful exchange", "Career becomes identity")
+                activationPeriod = YogaVoice.window(lord1, lord10, "the work and the identity reach their peak together"),
+                cancellationFactors = listOf(
+                    "An exceptionally strong exchange — the career becomes the identity.",
+                    "Build something outside the work early; this pattern will not do it for you."
+                )
             ))
         }
 
@@ -639,13 +777,20 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.RAJA_YOGA,
                     planets = listOf(Planet.SUN, Planet.JUPITER),
                     houses = if (conjunct) listOf(sunPos.house) else listOf(sunPos.house, jupiterPos.house),
-                    description = "Sun and Jupiter ${if (conjunct) "conjunct" else "in mutual aspect"}",
-                    effects = "King and minister combination, wise authority, ethical governance, government success, father figure, teaching with authority, religious leadership",
+                    description = "Sun and Jupiter work together: authority and counsel in the same person.",
+                    effects = "The classical reading is king and minister — you hold the position and " +
+                        "you also have the judgement to use it, which is the pairing most " +
+                        "powerful people are missing. Government, teaching and religious " +
+                        "institutions all suit. Your father is usually significant. The cost is " +
+                        "certainty: this combination is rarely wrong and does not handle being " +
+                        "wrong well.",
                     strength = YogaStrength.VERY_STRONG,
                     strengthPercentage = 85.0,
                     isAuspicious = true,
-                    activationPeriod = "Sun and Jupiter dashas for recognition",
-                    cancellationFactors = listOf("Natural karakas for authority", "Righteous power")
+                    activationPeriod = YogaVoice.window(Planet.SUN, Planet.JUPITER, "the position and the judgement arrive together"),
+                    cancellationFactors = listOf(
+                        "These are the two natural significators of authority — the combination works without support."
+                    )
                 ))
             }
         }
@@ -666,13 +811,20 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.RAJA_YOGA,
                     planets = listOf(Planet.MOON, Planet.VENUS),
                     houses = listOf(moonPos.house),
-                    description = "Moon and Venus conjunct in auspicious house ${moonPos.house}",
-                    effects = "Queen-like status, luxurious life, fame through arts/beauty, public adoration, emotional fulfillment with luxury, feminine power, creative authority",
+                    description = "Moon and Venus sit together in a strong house: comfort, beauty and " +
+                        "public affection.",
+                    effects = "People are drawn to you and the life reflects it — luxury, recognition " +
+                        "through art or appearance, and an emotional life that is actually " +
+                        "satisfying rather than merely busy. Creative authority comes easily. The " +
+                        "risk is that being adored is pleasant enough to become the point, and " +
+                        "this combination does not warn you when that has happened.",
                     strength = YogaStrength.STRONG,
                     strengthPercentage = 80.0,
                     isAuspicious = true,
-                    activationPeriod = "Moon and Venus dashas bring recognition",
-                    cancellationFactors = listOf("Natural karakas for comfort and fame", "Good for public appeal")
+                    activationPeriod = YogaVoice.window(Planet.MOON, Planet.VENUS, "the recognition and the comfort both arrive"),
+                    cancellationFactors = listOf(
+                        "The two natural significators of comfort and appeal together — strong for anything public."
+                    )
                 ))
             }
         }
@@ -704,13 +856,20 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.RAJA_YOGA,
                 planets = listOf(lord9!!, lord10!!),
                 houses = listOf(lord9Pos.house, lord10Pos.house),
-                description = "9th lord ${lord9.displayName} aspects 10th lord ${lord10.displayName}",
-                effects = "Fortune supports career, dharmic profession, father helps career, religious work, guru guides profession, ethical success",
+                description = "Your fortune lord watches your career lord: luck backs the work from a " +
+                    "distance.",
+                effects = "The work and the principle are connected here, though not fused — your " +
+                    "father, a teacher or a belief helps the career along, and the profession " +
+                    "ends up serving something beyond itself. An aspect is weaker than a " +
+                    "conjunction and it lasts longer. The limitation is that the support has to " +
+                    "be accepted; it does not force itself on you.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = 75.0,
                 isAuspicious = true,
-                activationPeriod = "9th lord dasha benefits career",
-                cancellationFactors = listOf("Aspect also creates connection", "Less powerful than conjunction but significant")
+                activationPeriod = YogaVoice.window(lord9, "the fortune reaches the career"),
+                cancellationFactors = listOf(
+                    "An aspect creates the connection more loosely than a conjunction does — real, and less forceful."
+                )
             ))
         }
 
@@ -722,13 +881,21 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.RAJA_YOGA,
                 planets = listOf(lord5!!, lord9!!),
                 houses = listOf(lord5Pos.house, lord9Pos.house),
-                description = "5th lord ${lord5.displayName} aspects 9th lord ${lord9.displayName}",
-                effects = "Intelligence supports fortune, children bring luck, creative dharma, mantra siddhi, past merit activates luck",
+                description = "Your fifth and ninth lords watch each other: what you understand turns into " +
+                    "what you are given.",
+                effects = "Intelligence and fortune reinforcing each other is the classical merit " +
+                    "pattern — practices work, children bring luck, and the creative line is also " +
+                    "the ethical one. Mantra and ritual actually take here. The catch is that it " +
+                    "operates on what you have already done rather than what you intend, so " +
+                    "nothing about it can be rushed.",
                 strength = YogaStrength.STRONG,
                 strengthPercentage = 75.0,
                 isAuspicious = true,
-                activationPeriod = "5th and 9th lord periods mutually support",
-                cancellationFactors = listOf("Trikona lords are always beneficial", "Creative fortune combination")
+                activationPeriod = YogaVoice.window(lord5, lord9, "the merit and the fortune support each other"),
+                cancellationFactors = listOf(
+                    "The fortune-house lords are reliably favourable, which is why this needs little support.",
+                    "It runs on past effort rather than present intention."
+                )
             ))
         }
 
@@ -762,13 +929,20 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.RAJA_YOGA,
                     planets = listOf(lord1!!, Planet.MOON),
                     houses = listOf(lord1Pos.house, moonPos.house),
-                    description = "Strong lagna lord with Moon joined by benefics",
-                    effects = "Nourished by fortune, abundant resources, honored by rulers, eloquent speech, famous and wealthy, leadership through goodness",
+                    description = "A strong ascendant lord and a Moon with benefics around it: you are well " +
+                        "supplied.",
+                    effects = "The name means nourished, and that is the accurate reading — resources " +
+                        "arrive, people in authority take to you, and you speak well enough that " +
+                        "the goodwill compounds. Leadership here comes from being decent rather " +
+                        "than from being formidable. What it lacks is edge: nothing in this " +
+                        "pattern prepares you for someone who is not playing fair.",
                     strength = YogaStrength.VERY_STRONG,
                     strengthPercentage = 85.0,
                     isAuspicious = true,
-                    activationPeriod = "Lagna lord and Moon dashas for recognition",
-                    cancellationFactors = listOf("Pushkala means nourished/abundant", "Very beneficial yoga")
+                    activationPeriod = YogaVoice.window(lord1, Planet.MOON, "the resources and the recognition both arrive"),
+                    cancellationFactors = listOf(
+                        "Pushkala means nourished, and the reading is literal — this supplies rather than pushes."
+                    )
                 ))
             }
         }
@@ -785,13 +959,20 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.RAJA_YOGA,
                 planets = if (isOddChakra) oddHousePlanets.map { it.planet } else evenHousePlanets.map { it.planet },
                 houses = if (isOddChakra) listOf(1, 3, 5, 7, 9, 11) else listOf(2, 4, 6, 8, 10, 12),
-                description = "Most planets in ${if (isOddChakra) "odd" else "even"} houses forming wheel pattern",
-                effects = "Like a chakra (wheel) of authority, universal sovereignty, commands far and wide, military success, administrative genius, emperor-like status",
+                description = "Most of your planets fall in an alternating pattern across the chart, like " +
+                    "the spokes of a wheel.",
+                effects = "The classical image is the wheel of sovereignty, and what the shape gives is " +
+                    "reach — authority that extends further than your actual position warrants, " +
+                    "across domains that do not obviously connect. Administration and strategy " +
+                    "both suit you. It is a rare configuration and a diffuse one: the reach is " +
+                    "wide and thin unless you concentrate it deliberately.",
                 strength = YogaStrength.VERY_STRONG,
                 strengthPercentage = 85.0,
                 isAuspicious = true,
-                activationPeriod = "Throughout life with enhancing dashas",
-                cancellationFactors = listOf("Named after chakra/wheel of sovereignty", "Rare and powerful configuration")
+                activationPeriod = YogaVoice.alwaysOn("the pattern is fixed in the chart; strong periods simply widen the reach"),
+                cancellationFactors = listOf(
+                    "Named for the wheel of sovereignty — rare, and diffuse unless deliberately focused."
+                )
             ))
         }
 
@@ -830,13 +1011,20 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.RAJA_YOGA,
                     planets = listOf(Planet.JUPITER, Planet.MOON),
                     houses = listOf(jupiterPos.house, moonPos.house),
-                    description = "Jupiter in ${jupiterPos.house} with wealth lords in kendras from Moon",
-                    effects = "Undivided empire, lasting sovereignty, dynasty founder, tremendous wealth with power, unbroken authority, legendary status",
+                    description = "Jupiter is well placed with your wealth lords strong from the Moon — the " +
+                        "undivided-empire pattern.",
+                    effects = "This is the top of the classical list: authority and wealth arriving " +
+                        "together and staying, with enough behind it to outlast you. Dynasty and " +
+                        "legacy are the words the texts use and they are not metaphors here. It " +
+                        "is genuinely rare. What it asks is a decision about what the whole thing " +
+                        "is for, because it will not answer that on its own.",
                     strength = YogaStrength.EXTREMELY_STRONG,
                     strengthPercentage = 95.0,
                     isAuspicious = true,
-                    activationPeriod = "Jupiter dasha brings empire-level success",
-                    cancellationFactors = listOf("One of the most powerful yogas", "Creates lasting legacy")
+                    activationPeriod = YogaVoice.window(Planet.JUPITER, "the scale of this becomes obvious"),
+                    cancellationFactors = listOf(
+                        "Among the most powerful configurations in the classical list — verify each condition before reading it at full strength."
+                    )
                 ))
             }
         }
@@ -856,13 +1044,21 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                 category = YogaCategory.RAJA_YOGA,
                 planets = beneficsInUpachaya.map { it.planet },
                 houses = beneficsInUpachaya.map { it.house }.distinct(),
-                description = "${beneficsInUpachaya.size} benefics in upachaya houses (3, 6, 10, 11)",
-                effects = "Tremendous wealth, victory over enemies, career success, gains increase over time, competitive success with ethical means, growing fortune",
+                description = "${beneficsInUpachaya.size} benefics sit in the growing houses: everything " +
+                    "here improves with time.",
+                effects = "The upachaya houses pay more each decade rather than peaking — so wealth, " +
+                    "competitive success and career all read better at fifty than at twenty-five, " +
+                    "and the wins come without having to cut corners. Opposition loses interest " +
+                    "before you do. The only cost is patience: nothing in this pattern is " +
+                    "available early.",
                 strength = YogaStrength.VERY_STRONG,
                 strengthPercentage = 85.0,
                 isAuspicious = true,
-                activationPeriod = "Benefic planet dashas bring growing wealth",
-                cancellationFactors = listOf("Vasumati means wealthy/prosperous", "Upachayas give increasing results")
+                activationPeriod = "The periods of those benefics each bring a step up, and the steps do not " +
+                    "reverse.",
+                cancellationFactors = listOf(
+                    "Vasumati means prosperous, and the upachaya houses give increasing rather than immediate results."
+                )
             ))
         }
 
@@ -881,13 +1077,21 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.RAJA_YOGA,
                     planets = listOf(lord1!!, dispositor),
                     houses = listOf(lord1Pos.house, dispositorPos.house),
-                    description = "Lagna lord in kendra/trikona, its dispositor also well-placed",
-                    effects = "Celestial tree of wishes, desires fulfilled, respected like royalty, comfortable middle age, surrounded by loved ones, lasting happiness",
+                    description = "Your ascendant lord is strong and the planet hosting it is strong too — " +
+                        "the chain holds.",
+                    effects = "A strength that survives being traced back a step is different from a " +
+                        "single well-placed planet: it means the support is real rather than " +
+                        "borrowed. What you want tends to arrive, you are treated with more " +
+                        "respect than you ask for, and middle age is comfortable. People stay. " +
+                        "The limit is drive — a wish-fulfilling pattern rarely produces urgency.",
                     strength = YogaStrength.STRONG,
                     strengthPercentage = 80.0,
                     isAuspicious = true,
-                    activationPeriod = "Lagna lord and dispositor periods bring fulfillment",
-                    cancellationFactors = listOf("Parijata is celestial wish-fulfilling tree", "Dispositor chain creates strength")
+                    activationPeriod = YogaVoice.window(lord1, "the things you have been waiting for arrive"),
+                    cancellationFactors = listOf(
+                        "Parijata is the wish-granting tree, and the strength here comes from the dispositor chain holding up.",
+                        "Trace the chain one more step before reading this at full strength."
+                    )
                 ))
             }
         }
@@ -909,13 +1113,20 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
                     category = YogaCategory.RAJA_YOGA,
                     planets = listOf(lord7!!, lord10!!),
                     houses = listOf(10, 9),
-                    description = "7th lord exalted in 10th with 10th lord in 9th",
-                    effects = "Lord of prosperity, tremendous wealth through career, spouse supports success, partnership brings authority, dharmic profession, lasting legacy",
+                    description = "Your seventh lord is exalted at the top of the chart with the career " +
+                        "lord in a fortune house.",
+                    effects = "Wealth here comes through the career and the career comes through other " +
+                        "people — a partner, a client base, a public. The name means lord of " +
+                        "prosperity and the classical claim is large. Your spouse is usually " +
+                        "central to the success rather than adjacent to it. The dependency is the " +
+                        "exposure: this pattern needs the relationship to work in order to work.",
                     strength = YogaStrength.EXTREMELY_STRONG,
                     strengthPercentage = 95.0,
                     isAuspicious = true,
-                    activationPeriod = "7th and 10th lord dashas for peak success",
-                    cancellationFactors = listOf("Sreenatha means Lord of Prosperity", "Very rare and powerful")
+                    activationPeriod = YogaVoice.window(lord7, lord10, "the partnership and the career peak together"),
+                    cancellationFactors = listOf(
+                        "Sreenatha means lord of prosperity — rare, and conditional on the partnership holding."
+                    )
                 ))
             }
         }

@@ -47,7 +47,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -83,11 +82,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.BikramSambatConverter
 import com.jyotish.sakha.core.common.BikramSambatConverter.BSDate
 import com.jyotish.sakha.core.common.BikramSambatConverter.BSMonth
@@ -100,6 +97,10 @@ import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.components.common.JyotishCard
 import java.time.LocalDate
+import com.jyotish.sakha.ui.theme.JyotishMotion
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.emphasized
+import com.jyotish.sakha.ui.theme.JyotishTokens
 
 @Immutable
 data class BSDatePickerColors(
@@ -315,7 +316,7 @@ fun BSDatePickerDialog(
                 Text(
                     text = stringResource(StringKey.BTN_OK),
                     color = colors.accentColor,
-                    fontWeight = FontWeight.SemiBold
+                    style = JyotishTypeScale.RowTitle
                 )
             }
         },
@@ -327,7 +328,7 @@ fun BSDatePickerDialog(
                 )
             }
         },
-        shape = RoundedCornerShape(20.dp)
+        shape = RoundedCornerShape(JyotishTokens.SheetCornerRadius)
     )
 }
 
@@ -345,14 +346,13 @@ private fun BSDatePickerHeader(
         Text(
             modifier = Modifier.weight(1f, fill = false),
             text = stringResource(StringKeyMatch.BS_DATE_PICKER_TITLE),
-            fontWeight = FontWeight.SemiBold,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S18
+            style = JyotishTypeScale.SectionTitle
         )
 
         val goToTodayDesc = stringResource(StringKeyMatch.BS_GO_TO_TODAY)
         Surface(
             onClick = onTodayClick,
-            shape = RoundedCornerShape(8.dp),
+            shape = RoundedCornerShape(JyotishTokens.PillCornerRadius),
             color = colors.accentColor.copy(alpha = 0.1f),
             modifier = Modifier.semantics {
                 role = Role.Button
@@ -367,13 +367,12 @@ private fun BSDatePickerHeader(
                     imageVector = Icons.Default.CalendarToday,
                     contentDescription = null,
                     tint = colors.accentColor,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(14.dp)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = stringResource(StringKeyMatch.BS_TODAY),
-                    fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S12,
-                    fontWeight = FontWeight.Medium,
+                    style = JyotishTypeScale.Meta,
                     color = colors.accentColor
                 )
             }
@@ -535,7 +534,7 @@ private fun MonthYearNavigator(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                 contentDescription = null,
                 tint = if (canGoPrevious) colors.textPrimary else colors.textMuted,
-                modifier = Modifier.size(28.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
 
@@ -551,15 +550,14 @@ private fun MonthYearNavigator(
                     targetState.second < initialState.second -> -1
                     else -> 1
                 }
-                (slideInHorizontally(tween(300)) { width -> direction * width } + fadeIn(tween(300))) togetherWith
-                        (slideOutHorizontally(tween(300)) { width -> -direction * width } + fadeOut(tween(200)))
+                (slideInHorizontally(JyotishMotion.enter()) { width -> direction * width } + fadeIn(JyotishMotion.effects())) togetherWith
+                        (slideOutHorizontally(JyotishMotion.exit()) { width -> -direction * width } + fadeOut(JyotishMotion.fastEffects()))
             },
             label = "month_year_animation"
         ) { (_, _, text) ->
             Text(
                 text = text,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.RowTitle,
                 color = colors.textPrimary,
                 modifier = Modifier.semantics {
                     contentDescription = text
@@ -581,7 +579,7 @@ private fun MonthYearNavigator(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
                 tint = if (canGoNext) colors.textPrimary else colors.textMuted,
-                modifier = Modifier.size(28.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
     }
@@ -628,7 +626,7 @@ private fun SelectedDateDisplay(
             if (weekdayText.isNotEmpty()) {
                 Text(
                     text = weekdayText,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = JyotishTypeScale.MonoStandfirst,
                     color = colors.accentColor.copy(alpha = 0.8f)
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -636,8 +634,7 @@ private fun SelectedDateDisplay(
 
             Text(
                 text = displayDate,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.RowTitle,
                 color = colors.accentColor
             )
 
@@ -645,7 +642,7 @@ private fun SelectedDateDisplay(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = it,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = JyotishTypeScale.BodyCompact,
                     color = colors.textMuted
                 )
             }
@@ -678,7 +675,7 @@ private fun YearSelector(
     Column(modifier = modifier) {
         Text(
             text = stringResource(StringKeyMatch.BS_YEAR),
-            style = MaterialTheme.typography.labelMedium,
+            style = JyotishTypeScale.Eyebrow,
             color = colors.textMuted,
             modifier = Modifier.padding(bottom = 4.dp)
         )
@@ -740,7 +737,7 @@ private fun MonthSelector(
     Column(modifier = modifier) {
         Text(
             text = stringResource(StringKeyMatch.BS_MONTH),
-            style = MaterialTheme.typography.labelMedium,
+            style = JyotishTypeScale.Eyebrow,
             color = colors.textMuted,
             modifier = Modifier.padding(bottom = 4.dp)
         )
@@ -795,7 +792,7 @@ private fun DropdownSelector(
 ) {
     val rotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
-        animationSpec = tween(300),
+        animationSpec = JyotishMotion.standard(),
         label = "dropdown_rotation"
     )
 
@@ -808,7 +805,7 @@ private fun DropdownSelector(
                     role = Role.DropdownList
                     this.contentDescription = contentDescription
                 },
-            shape = RoundedCornerShape(10.dp),
+            shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
             color = colors.chipBackground,
             border = androidx.compose.foundation.BorderStroke(
                 1.dp,
@@ -825,8 +822,7 @@ private fun DropdownSelector(
                 Text(
                     modifier = Modifier.weight(1f, fill = false),
                     text = text,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
+                    style = JyotishTypeScale.DataValue,
                     color = colors.textPrimary
                 )
                 Icon(
@@ -834,7 +830,7 @@ private fun DropdownSelector(
                     contentDescription = null,
                     tint = colors.textMuted,
                     modifier = Modifier
-                        .size(20.dp)
+                        .size(16.dp)
                         .graphicsLayer { rotationZ = rotation }
                 )
             }
@@ -842,8 +838,8 @@ private fun DropdownSelector(
 
         AnimatedVisibility(
             visible = expanded,
-            enter = fadeIn(tween(200)) + expandVertically(tween(300)),
-            exit = fadeOut(tween(150)) + shrinkVertically(tween(200))
+            enter = fadeIn(JyotishMotion.effects()) + expandVertically(JyotishMotion.enter()),
+            exit = fadeOut(JyotishMotion.fastEffects()) + shrinkVertically(JyotishMotion.exit())
         ) {
             JyotishCard(
                 modifier = Modifier
@@ -876,8 +872,7 @@ private fun DropdownItem(
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+            style = if (isSelected) JyotishTypeScale.Body.emphasized() else JyotishTypeScale.Body,
             color = if (isSelected) colors.accentColor else colors.textPrimary,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             maxLines = 1,
@@ -905,7 +900,7 @@ private fun CalendarGrid(
     Column {
         Text(
             text = stringResource(StringKeyMatch.BS_DAY),
-            style = MaterialTheme.typography.labelMedium,
+            style = JyotishTypeScale.Eyebrow,
             color = colors.textMuted,
             modifier = Modifier.padding(bottom = 8.dp)
         )
@@ -960,8 +955,7 @@ private fun WeekdayHeader(
             val isSaturday = weekday == BSWeekday.SATURDAY
             Text(
                 text = weekday.getName(language, short = true),
-                fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13,
-                fontWeight = FontWeight.Medium,
+                style = JyotishTypeScale.Meta,
                 color = if (isSaturday) colors.saturdayColor else colors.textMuted,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
@@ -1056,11 +1050,9 @@ private fun DayCell(
     ) {
         Text(
             text = displayDay,
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = if (isSelected || isToday) FontWeight.Bold else FontWeight.Normal,
+            style = if (isSelected || isToday) JyotishTypeScale.BodyCompact.emphasized() else JyotishTypeScale.BodyCompact,
             color = textColor,
-            textAlign = TextAlign.Center,
-            fontSize = com.jyotish.sakha.ui.theme.JyotishFontSizes.S13
+            textAlign = TextAlign.Center
         )
     }
 }
@@ -1096,7 +1088,7 @@ fun BSDateSelector(
             role = Role.Button
             contentDescription = dateSelectorDesc
         },
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
         color = colors.chipBackground,
         border = androidx.compose.foundation.BorderStroke(1.dp, colors.dividerColor)
     ) {
@@ -1110,14 +1102,13 @@ fun BSDateSelector(
             Column(modifier = Modifier.weight(1f, fill = false)) {
                 Text(
                     text = displayText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
+                    style = JyotishTypeScale.DataValue,
                     color = if (enabled) colors.textPrimary else colors.textMuted
                 )
                 weekdayText?.let { weekday ->
                     Text(
                         text = weekday,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = JyotishTypeScale.BodyCompact,
                         color = colors.textMuted
                     )
                 }
@@ -1126,7 +1117,7 @@ fun BSDateSelector(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
                 tint = colors.textMuted,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(16.dp)
             )
         }
     }

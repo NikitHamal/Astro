@@ -19,14 +19,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Warning
@@ -38,37 +34,31 @@ import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import com.jyotish.sakha.ui.components.common.JyotishLabelTabs
 import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringKeyRemedy
@@ -83,10 +73,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.style.TextOverflow
 
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.JyotishTokens
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.components.common.KitCard
 
 /**
  * Maraka Analysis Screen
@@ -162,9 +151,9 @@ fun MarakaScreen(
                     contentPadding = PaddingValues(bottom = 32.dp)
                 ) {
                     item {
-                        MarakaTabSelector(
+                        JyotishLabelTabs(
                             tabs = tabs,
-                            selectedTab = selectedTab,
+                            selectedIndex = selectedTab,
                             onTabSelected = { selectedTab = it }
                         )
                     }
@@ -185,46 +174,6 @@ fun MarakaScreen(
     }
 }
 
-@Composable
-private fun MarakaTabSelector(
-    tabs: List<String>,
-    selectedTab: Int,
-    onTabSelected: (Int) -> Unit
-) {
-    LazyRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        items(tabs.size) { index ->
-            com.jyotish.sakha.ui.components.common.JyotishChoicePill(
-                selected = selectedTab == index,
-                onClick = { onTabSelected(index) },
-                label = {
-                    Text(
-                        text = tabs[index],
-                        fontSize = 13.sp,
-                        fontFamily = PoppinsFontFamily,
-                        fontWeight = if (selectedTab == index) FontWeight.SemiBold else FontWeight.Normal
-                    )
-                },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = AppTheme.WarningColor.copy(alpha = 0.15f),
-                    selectedLabelColor = AppTheme.WarningColor,
-                    containerColor = AppTheme.CardBackground,
-                    labelColor = AppTheme.TextSecondary
-                ),
-                border = FilterChipDefaults.filterChipBorder(
-                    borderColor = AppTheme.BorderColor,
-                    selectedBorderColor = AppTheme.WarningColor.copy(alpha = 0.3f),
-                    enabled = true,
-                    selected = selectedTab == index
-                )
-            )
-        }
-    }
-}
 
 @Composable
 private fun MarakaOverviewSection(analysis: MarakaCalculator.MarakaAnalysis) {
@@ -250,11 +199,11 @@ private fun LongevityStatusCard(longevity: MarakaCalculator.LongevityAnalysis) {
         MarakaCalculator.LongevityCategory.BALARISHTA -> AppTheme.ErrorColor
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = statusColor.copy(alpha = 0.1f),
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, statusColor.copy(alpha = 0.2f)),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        background = statusColor.copy(alpha = 0.1f),
+        border = statusColor.copy(alpha = 0.2f),
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -279,23 +228,19 @@ private fun LongevityStatusCard(longevity: MarakaCalculator.LongevityAnalysis) {
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = longevity.category.displayName,
-                fontSize = 24.sp,
-                fontFamily = CinzelDecorativeFamily,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.DisplayTitle,
                 color = statusColor
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = longevity.category.yearsRange,
-                fontSize = 16.sp,
-                fontFamily = PoppinsFontFamily,
+                style = JyotishTypeScale.BodyLarge,
                 color = AppTheme.TextSecondary
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = longevity.interpretation,
-                fontSize = 14.sp,
-                fontFamily = PoppinsFontFamily,
+                style = JyotishTypeScale.Body,
                 color = AppTheme.TextSecondary,
                 textAlign = TextAlign.Center
             )
@@ -312,8 +257,7 @@ private fun LongevityStatusCard(longevity: MarakaCalculator.LongevityAnalysis) {
             )
             Text(
                 text = "${stringResource(StringKeyDosha.MARAKA_LONGEVITY_SCORE)}: ${longevity.overallScore}%",
-                fontSize = 12.sp,
-                fontFamily = SpaceGroteskFamily,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted,
                 modifier = Modifier.padding(top = 4.dp)
             )
@@ -355,11 +299,9 @@ private fun MarakaStatCard(
     color: Color,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    KitCard(
         modifier = modifier,
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        padding = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -369,16 +311,13 @@ private fun MarakaStatCard(
         ) {
             Text(
                 text = value,
-                fontSize = 24.sp,
-                fontFamily = CinzelDecorativeFamily,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.DisplayTitle,
                 color = color
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = title,
-                fontSize = 12.sp,
-                fontFamily = SpaceGroteskFamily,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -388,11 +327,9 @@ private fun MarakaStatCard(
 
 @Composable
 private fun MarakaInterpretationCard(analysis: MarakaCalculator.MarakaAnalysis) {
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -403,31 +340,25 @@ private fun MarakaInterpretationCard(analysis: MarakaCalculator.MarakaAnalysis) 
                     imageVector = Icons.Outlined.Psychology,
                     contentDescription = null,
                     tint = AppTheme.AccentGold,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(StringKeyDosha.UI_INTERPRETATION),
-                    fontSize = 16.sp,
-                    fontFamily = CinzelDecorativeFamily,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = analysis.summary,
-                fontSize = 14.sp,
-                fontFamily = PoppinsFontFamily,
-                color = AppTheme.TextSecondary,
-                lineHeight = 24.sp
+                style = JyotishTypeScale.Body,
+                color = AppTheme.TextSecondary
             )
             if (analysis.protectiveFactors.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = stringResource(StringKeyDosha.MARAKA_PROTECTIVE),
-                    fontSize = 12.sp,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.StatusLabel,
                     color = AppTheme.SuccessColor
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -436,11 +367,10 @@ private fun MarakaInterpretationCard(analysis: MarakaCalculator.MarakaAnalysis) 
                         modifier = Modifier.padding(vertical = 2.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("\u2713", color = AppTheme.SuccessColor, fontWeight = FontWeight.Bold)
+                        Text("\u2713", color = AppTheme.SuccessColor, style = JyotishTypeScale.RowTitle)
                         Text(
                             text = factor,
-                            fontSize = 14.sp,
-                            fontFamily = PoppinsFontFamily,
+                            style = JyotishTypeScale.Body,
                             color = AppTheme.TextSecondary
                         )
                     }
@@ -460,16 +390,16 @@ private fun MarakaPlanetsSection(analysis: MarakaCalculator.MarakaAnalysis) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (analysis.primaryMarakas.isEmpty() && analysis.secondaryMarakas.isEmpty()) {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.SuccessColor.copy(alpha = 0.1f),
-                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.SuccessColor.copy(alpha = 0.2f)),
-                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+                background = AppTheme.SuccessColor.copy(alpha = 0.1f),
+                border = AppTheme.SuccessColor.copy(alpha = 0.2f),
+                padding = 0.dp
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(24.dp),
+                        .padding(JyotishTokens.CardPadding),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Icon(
@@ -481,9 +411,7 @@ private fun MarakaPlanetsSection(analysis: MarakaCalculator.MarakaAnalysis) {
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = stringResource(StringKeyDosha.MARAKA_NO_SIGNIFICANT),
-                        fontSize = 16.sp,
-                        fontFamily = CinzelDecorativeFamily,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary,
                         textAlign = TextAlign.Center
                     )
@@ -493,9 +421,7 @@ private fun MarakaPlanetsSection(analysis: MarakaCalculator.MarakaAnalysis) {
             if (analysis.primaryMarakas.isNotEmpty()) {
                 Text(
                     text = stringResource(StringKeyDosha.MARAKA_PRIMARY_TITLE),
-                    fontSize = 14.sp,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.ErrorColor
                 )
                 analysis.primaryMarakas.forEach { maraka ->
@@ -506,9 +432,7 @@ private fun MarakaPlanetsSection(analysis: MarakaCalculator.MarakaAnalysis) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = stringResource(StringKeyDosha.MARAKA_SECONDARY_TITLE),
-                    fontSize = 14.sp,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.WarningColor
                 )
                 analysis.secondaryMarakas.forEach { maraka ->
@@ -535,13 +459,11 @@ private fun MarakaPlanetCard(
         MarakaCalculator.MarakaSeverity.NONE -> AppTheme.TextMuted
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -564,24 +486,21 @@ private fun MarakaPlanetCard(
                     ) {
                         Text(
                             text = maraka.planet.symbol,
-                            fontSize = 22.sp,
+                            style = JyotishTypeScale.BodyLarge,
                             color = severityColor
                         )
                     }
                     Column {
                         Text(
                             text = maraka.planet.displayName,
-                            fontSize = 16.sp,
-                            fontFamily = CinzelDecorativeFamily,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.RowTitle,
                             color = AppTheme.TextPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = "${maraka.position.sign.getLocalizedName(language)} \u2022 H${maraka.position.house}",
-                            fontSize = 12.sp,
-                            fontFamily = PoppinsFontFamily,
+                            style = JyotishTypeScale.BodyCompact,
                             color = AppTheme.TextMuted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -598,9 +517,7 @@ private fun MarakaPlanetCard(
                     ) {
                         Text(
                             text = maraka.severity.displayName,
-                            fontSize = 12.sp,
-                            fontFamily = SpaceGroteskFamily,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.StatusLabel,
                             color = severityColor,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             maxLines = 1,
@@ -632,8 +549,7 @@ private fun MarakaPlanetCard(
                     ) {
                         Text(
                             text = maraka.marakaType.displayName,
-                            fontSize = 12.sp,
-                            fontFamily = SpaceGroteskFamily,
+                            style = JyotishTypeScale.Meta,
                             color = AppTheme.TextSecondary,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             maxLines = 1,
@@ -644,10 +560,8 @@ private fun MarakaPlanetCard(
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = maraka.interpretation,
-                        fontSize = 14.sp,
-                        fontFamily = PoppinsFontFamily,
-                        color = AppTheme.TextSecondary,
-                        lineHeight = 20.sp
+                        style = JyotishTypeScale.Body,
+                        color = AppTheme.TextSecondary
                     )
                 }
             }
@@ -665,11 +579,9 @@ private fun LongevitySection(analysis: MarakaCalculator.MarakaAnalysis) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // Longevity Methods Card
-        Surface(
+        KitCard(
             modifier = Modifier.fillMaxWidth(),
-            color = AppTheme.CardBackground,
-            border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-            shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+            padding = 0.dp
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -680,13 +592,11 @@ private fun LongevitySection(analysis: MarakaCalculator.MarakaAnalysis) {
                         imageVector = Icons.Outlined.HealthAndSafety,
                         contentDescription = null,
                         tint = AppTheme.AccentPrimary,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = stringResource(StringKeyDosha.MARAKA_METHODS),
-                        fontSize = 16.sp,
-                        fontFamily = CinzelDecorativeFamily,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                 }
@@ -701,18 +611,14 @@ private fun LongevitySection(analysis: MarakaCalculator.MarakaAnalysis) {
         }
 
         if (longevity.supportingFactors.isNotEmpty() || longevity.challengingFactors.isNotEmpty()) {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+                padding = 0.dp
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         text = stringResource(StringKeyDosha.MARAKA_FACTORS),
-                        fontSize = 16.sp,
-                        fontFamily = CinzelDecorativeFamily,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary
                     )
                     Spacer(modifier = Modifier.height(12.dp))
@@ -720,8 +626,7 @@ private fun LongevitySection(analysis: MarakaCalculator.MarakaAnalysis) {
                     if (longevity.supportingFactors.isNotEmpty()) {
                         Text(
                             text = stringResource(StringKeyDosha.MARAKA_POSITIVE),
-                            fontSize = 12.sp,
-                            fontFamily = SpaceGroteskFamily,
+                            style = JyotishTypeScale.Meta,
                             color = AppTheme.SuccessColor
                         )
                         longevity.supportingFactors.take(4).forEach { factor ->
@@ -729,11 +634,10 @@ private fun LongevitySection(analysis: MarakaCalculator.MarakaAnalysis) {
                                 modifier = Modifier.padding(vertical = 2.dp),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Text("\u2713", color = AppTheme.SuccessColor, fontSize = 12.sp)
+                                Text("\u2713", color = AppTheme.SuccessColor, style = JyotishTypeScale.Meta)
                                 Text(
                                     text = factor,
-                                    fontSize = 14.sp,
-                                    fontFamily = PoppinsFontFamily,
+                                    style = JyotishTypeScale.Body,
                                     color = AppTheme.TextSecondary
                                 )
                             }
@@ -744,8 +648,7 @@ private fun LongevitySection(analysis: MarakaCalculator.MarakaAnalysis) {
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = stringResource(StringKeyDosha.MARAKA_NEGATIVE),
-                            fontSize = 12.sp,
-                            fontFamily = SpaceGroteskFamily,
+                            style = JyotishTypeScale.Meta,
                             color = AppTheme.WarningColor
                         )
                         longevity.challengingFactors.take(4).forEach { factor ->
@@ -753,11 +656,10 @@ private fun LongevitySection(analysis: MarakaCalculator.MarakaAnalysis) {
                                 modifier = Modifier.padding(vertical = 2.dp),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Text("\u26A0", color = AppTheme.WarningColor, fontSize = 12.sp)
+                                Text("\u26A0", color = AppTheme.WarningColor, style = JyotishTypeScale.Meta)
                                 Text(
                                     text = factor,
-                                    fontSize = 14.sp,
-                                    fontFamily = PoppinsFontFamily,
+                                    style = JyotishTypeScale.Body,
                                     color = AppTheme.TextSecondary
                                 )
                             }
@@ -795,15 +697,12 @@ private fun LongevityMethodRow(method: String, result: String, score: Int) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = method,
-                    fontSize = 14.sp,
-                    fontFamily = PoppinsFontFamily,
-                    fontWeight = FontWeight.Medium,
+                    style = JyotishTypeScale.DataValue,
                     color = AppTheme.TextPrimary
                 )
                 Text(
                     text = result,
-                    fontSize = 12.sp,
-                    fontFamily = SpaceGroteskFamily,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted
                 )
             }
@@ -813,9 +712,7 @@ private fun LongevityMethodRow(method: String, result: String, score: Int) {
             ) {
                 Text(
                     text = "$score%",
-                    fontSize = 12.sp,
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
+                    style = JyotishTypeScale.StatusLabel,
                     color = scoreColor,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     maxLines = 1,
@@ -835,16 +732,16 @@ private fun MarakaDashaSection(analysis: MarakaCalculator.MarakaAnalysis) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (analysis.dashaPeriods.isEmpty()) {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.SuccessColor.copy(alpha = 0.1f),
-                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.SuccessColor.copy(alpha = 0.2f)),
-                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+                background = AppTheme.SuccessColor.copy(alpha = 0.1f),
+                border = AppTheme.SuccessColor.copy(alpha = 0.2f),
+                padding = 0.dp
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(24.dp),
+                        .padding(JyotishTokens.CardPadding),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Icon(
@@ -856,20 +753,16 @@ private fun MarakaDashaSection(analysis: MarakaCalculator.MarakaAnalysis) {
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = stringResource(StringKeyDosha.MARAKA_NO_CRITICAL),
-                        fontSize = 16.sp,
-                        fontFamily = CinzelDecorativeFamily,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.RowTitle,
                         color = AppTheme.TextPrimary,
                         textAlign = TextAlign.Center
                     )
                 }
             }
         } else {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+                padding = 0.dp
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
@@ -880,13 +773,11 @@ private fun MarakaDashaSection(analysis: MarakaCalculator.MarakaAnalysis) {
                             imageVector = Icons.Outlined.AccessTime,
                             contentDescription = null,
                             tint = AppTheme.WarningColor,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = stringResource(StringKeyDosha.MARAKA_CRITICAL_PERIODS),
-                            fontSize = 16.sp,
-                            fontFamily = CinzelDecorativeFamily,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.RowTitle,
                             color = AppTheme.TextPrimary
                         )
                     }
@@ -928,9 +819,7 @@ private fun MarakaDashaPeriodRow(period: MarakaCalculator.MarakaDashaPeriod) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(StringKeyDosha.MARAKA_PERIOD_FMT, period.planet.getLocalizedName(language)),
-                    fontSize = 14.sp,
-                    fontFamily = PoppinsFontFamily,
-                    fontWeight = FontWeight.Medium,
+                    style = JyotishTypeScale.DataValue,
                     color = AppTheme.TextPrimary
                 )
             }
@@ -953,9 +842,7 @@ private fun MarakaDashaPeriodRow(period: MarakaCalculator.MarakaDashaPeriod) {
                     }
                     Text(
                         text = "${period.riskLevel.level * 20}%",
-                        fontSize = 12.sp,
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
+                        style = JyotishTypeScale.StatusLabel,
                         color = riskColor
                     )
                 }
@@ -973,16 +860,14 @@ private fun MarakaRemediesSection(analysis: MarakaCalculator.MarakaAnalysis) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (analysis.remedies.isEmpty()) {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+                padding = 0.dp
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(24.dp),
+                        .padding(JyotishTokens.CardPadding),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Icon(
@@ -994,8 +879,7 @@ private fun MarakaRemediesSection(analysis: MarakaCalculator.MarakaAnalysis) {
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = stringResource(StringKeyDosha.MARAKA_NO_REMEDIES),
-                        fontSize = 14.sp,
-                        fontFamily = PoppinsFontFamily,
+                        style = JyotishTypeScale.Body,
                         color = AppTheme.TextMuted,
                         textAlign = TextAlign.Center
                     )
@@ -1034,11 +918,9 @@ private fun MarakaRemedyCard(remedy: MarakaCalculator.MarakaRemedy) {
         else -> remedy.remedyType
     }
 
-    Surface(
+    KitCard(
         modifier = Modifier.fillMaxWidth(),
-        color = AppTheme.CardBackground,
-        border = androidx.compose.foundation.BorderStroke(com.jyotish.sakha.ui.theme.JyotishTokens.HairlineWidth, AppTheme.BorderColor),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius)
+        padding = 0.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -1051,8 +933,7 @@ private fun MarakaRemedyCard(remedy: MarakaCalculator.MarakaRemedy) {
                 ) {
                     Text(
                         text = categoryName,
-                        fontSize = 12.sp,
-                        fontFamily = SpaceGroteskFamily,
+                        style = JyotishTypeScale.Meta,
                         color = categoryColor,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         maxLines = 1,
@@ -1061,30 +942,25 @@ private fun MarakaRemedyCard(remedy: MarakaCalculator.MarakaRemedy) {
                 }
                 Text(
                     text = remedy.planet?.getLocalizedName(language) ?: stringResource(StringKeyAnalysis.TRANSIT_QUALITY_UNKNOWN),
-                    fontSize = 12.sp,
-                    fontFamily = SpaceGroteskFamily,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = remedy.description,
-                fontSize = 14.sp,
-                fontFamily = PoppinsFontFamily,
-                fontWeight = FontWeight.Medium,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextPrimary
             )
             Text(
                 text = remedy.mantra ?: remedy.charity ?: "",
-                fontSize = 14.sp,
-                fontFamily = PoppinsFontFamily,
+                style = JyotishTypeScale.Body,
                 color = AppTheme.TextSecondary
             )
             if (!remedy.fasting.isNullOrEmpty()) {
                 Text(
                     text = "${stringResource(StringKeyDosha.UI_TIMING)}: ${remedy.fasting}",
-                    fontSize = 12.sp,
-                    fontFamily = SpaceGroteskFamily,
+                    style = JyotishTypeScale.Meta,
                     color = AppTheme.TextMuted,
                     modifier = Modifier.padding(top = 4.dp)
                 )
@@ -1122,16 +998,13 @@ private fun EmptyContent(modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = stringResource(StringKeyDosha.UI_NO_CHART_DATA),
-                fontSize = 18.sp,
-                fontFamily = CinzelDecorativeFamily,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.SectionTitle,
                 color = AppTheme.TextPrimary
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(StringKeyDosha.MARAKA_NO_CHART_DESC),
-                fontSize = 14.sp,
-                fontFamily = PoppinsFontFamily,
+                style = JyotishTypeScale.Body,
                 color = AppTheme.TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -1146,25 +1019,21 @@ private fun MarakaInfoDialog(onDismiss: () -> Unit) {
         title = {
             Text(
                 text = stringResource(StringKeyDosha.MARAKA_ABOUT_TITLE),
-                fontSize = 18.sp,
-                fontFamily = CinzelDecorativeFamily,
-                fontWeight = FontWeight.SemiBold,
+                style = JyotishTypeScale.SectionTitle,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Ellipsis
             )
         },
         text = {
             Text(
                 text = stringResource(StringKeyDosha.MARAKA_ABOUT_DESC),
-                fontSize = 14.sp,
-                fontFamily = PoppinsFontFamily,
-                color = AppTheme.TextSecondary,
-                lineHeight = 22.sp
+                style = JyotishTypeScale.Body,
+                color = AppTheme.TextSecondary
             )
         },
         confirmButton = {
             androidx.compose.material3.TextButton(onClick = onDismiss) {
-                Text(stringResource(StringKeyDosha.BTN_GOT_IT), color = AppTheme.AccentGold, fontFamily = SpaceGroteskFamily)
+                Text(stringResource(StringKeyDosha.BTN_GOT_IT), color = AppTheme.AccentGold, style = JyotishTypeScale.DataValue)
             }
         },
         containerColor = AppTheme.CardBackground

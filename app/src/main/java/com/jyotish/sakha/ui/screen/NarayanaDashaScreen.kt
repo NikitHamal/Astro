@@ -2,9 +2,7 @@ package com.jyotish.sakha.ui.screen
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -12,8 +10,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -39,20 +34,16 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material.icons.outlined.Timeline
-import androidx.compose.material3.ripple
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -62,24 +53,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
-import com.jyotish.sakha.core.common.StringKeyDosha
-import com.jyotish.sakha.core.common.StringResources
-import com.jyotish.sakha.core.common.getLocalizedName
 import com.jyotish.sakha.core.model.VedicChart
-import com.jyotish.sakha.core.model.ZodiacSign
 import com.jyotish.sakha.data.localization.DateFormat
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.data.localization.formatLocalized
-import com.jyotish.sakha.data.localization.localized
 import com.jyotish.sakha.data.localization.localizedName
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.NarayanaDashaCalculator
@@ -89,17 +72,20 @@ import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.PoppinsFontFamily
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
 import com.jyotish.sakha.ui.theme.displayCaps
 import com.jyotish.sakha.ui.viewmodel.NarayanaDashaUiState
 import com.jyotish.sakha.ui.viewmodel.NarayanaDashaViewModel
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.ZoneId
+import com.jyotish.sakha.ui.theme.JyotishMotion
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
+import com.jyotish.sakha.ui.theme.caps
+import com.jyotish.sakha.ui.theme.emphasized
+import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.components.common.JyotishStatusPill
+import androidx.compose.ui.res.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -144,8 +130,8 @@ fun NarayanaDashaScreen(
             AnimatedContent(
                 targetState = uiState,
                 transitionSpec = {
-                    fadeIn(animationSpec = tween(300)) togetherWith
-                            fadeOut(animationSpec = tween(200))
+                    fadeIn(animationSpec = JyotishMotion.effects()) togetherWith
+                            fadeOut(animationSpec = JyotishMotion.fastEffects())
                 },
                 label = "NarayanaDashaStateTransition"
             ) { state ->
@@ -239,7 +225,7 @@ private fun LoadingContent() {
 @Composable
 private fun ErrorContent(message: String, onRetry: () -> Unit) {
     Box(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
+        modifier = Modifier.fillMaxSize().padding(JyotishTokens.CardPadding),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -250,7 +236,7 @@ private fun ErrorContent(message: String, onRetry: () -> Unit) {
                 modifier = Modifier.size(48.dp)
             )
             Spacer(modifier = Modifier.height(16.dp))
-            Text(message, color = AppTheme.TextMuted, textAlign = TextAlign.Center, fontFamily = PoppinsFontFamily)
+            Text(message, color = AppTheme.TextMuted, textAlign = TextAlign.Center, style = JyotishTypeScale.BodyLarge)
         }
     }
 }
@@ -267,12 +253,10 @@ private fun OverviewTab(
         verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceMD)
     ) {
         item {
-            Surface(
+            KitCard(
                 modifier = Modifier
                     .fillMaxWidth(),
-                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-                color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+                padding = 0.dp
             ) {
                 Column(modifier = Modifier.padding(JyotishTokens.ScreenPadding)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -286,22 +270,19 @@ private fun OverviewTab(
                                 imageVector = Icons.Outlined.Timeline,
                                 contentDescription = null,
                                 tint = AppTheme.AccentGold,
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
                                 text = "Starting Sign Strength",
-                                fontFamily = CinzelDecorativeFamily,
-                                fontSize = JyotishFontSizes.S17,
-                                fontWeight = FontWeight.Bold,
+                                style = JyotishTypeScale.RowTitle,
                                 color = AppTheme.TextPrimary
                             )
                             Text(
                                 text = "Jaimini rule comparing 1st and 7th houses",
-                                fontFamily = PoppinsFontFamily,
-                                fontSize = JyotishFontSizes.S13,
+                                style = JyotishTypeScale.BodyCompact,
                                 color = AppTheme.TextMuted
                             )
                         }
@@ -325,10 +306,8 @@ private fun OverviewTab(
 
                     Text(
                         text = "The dasha starts from ${result.startingSign.localizedName()}, determined as the stronger of the ascendant and descendant signs according to Jaimini strength vectors (occupants, aspecting benefics, modality, and lord's degrees).",
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = JyotishFontSizes.S13,
-                        color = AppTheme.TextPrimary,
-                        lineHeight = 20.sp
+                        style = JyotishTypeScale.BodyCompact,
+                        color = AppTheme.TextPrimary
                     )
                 }
             }
@@ -336,36 +315,28 @@ private fun OverviewTab(
 
         result.currentMahadasha?.let { md ->
             item {
-                Surface(
+                KitCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-                    color = AppTheme.CardBackground,
-                    border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+                    padding = 0.dp
                 ) {
                     Column(modifier = Modifier.padding(JyotishTokens.ScreenPadding)) {
                         Text(
                             text = "ACTIVE TIMING INSIGHT",
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = JyotishFontSizes.S12,
-                            fontWeight = FontWeight.SemiBold,
+                            style = JyotishTypeScale.MonoStandfirst,
                             color = AppTheme.AccentGold,
-                            letterSpacing = 1.sp,
                             maxLines = 1,
                             softWrap = false
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = "Currently in ${md.sign.localizedName()} Mahadasha",
-                            fontFamily = CinzelDecorativeFamily,
-                            fontSize = JyotishFontSizes.S18,
-                            fontWeight = FontWeight.Bold,
+                            style = JyotishTypeScale.SectionTitle,
                             color = AppTheme.TextPrimary
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "${md.startDate.formatLocalized(DateFormat.MONTH_YEAR)} - ${md.endDate.formatLocalized(DateFormat.MONTH_YEAR)} (${md.durationYears} Years, Cycle ${md.cycle})",
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = JyotishFontSizes.S12,
+                            style = JyotishTypeScale.Meta,
                             color = AppTheme.TextSecondary
                         )
 
@@ -379,16 +350,13 @@ private fun OverviewTab(
                             Text(
                                 modifier = Modifier.weight(1f, fill = false),
                                 text = "Mahadasha Progress",
-                                fontFamily = SpaceGroteskFamily,
-                                color = AppTheme.TextMuted,
-                                fontSize = JyotishFontSizes.S13
+                                style = JyotishTypeScale.Meta,
+                                color = AppTheme.TextMuted
                             )
                             Text(
                                 text = "${progress.toInt()}%",
-                                fontFamily = SpaceGroteskFamily,
-                                color = AppTheme.AccentGold,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = JyotishFontSizes.S13
+                                style = JyotishTypeScale.StatusLabel,
+                                color = AppTheme.AccentGold
                             )
                         }
                         Spacer(modifier = Modifier.height(6.dp))
@@ -428,21 +396,16 @@ private fun TimelineTab(
             val isActive = md.isActiveOn(asOfDate)
             val rotation by animateFloatAsState(
                 targetValue = if (isExpanded) 180f else 0f,
-                animationSpec = tween(250),
+                animationSpec = JyotishMotion.standard(),
                 label = "rotation"
             )
 
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(JyotishTokens.CardCornerRadius))
-                    .clickable { expandedIndex = if (isExpanded) -1 else index },
-                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-                color = if (isActive) AppTheme.CardBackgroundElevated else AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(
-                    if (isActive) JyotishTokens.BorderWidth else JyotishTokens.ThinBorderWidth,
-                    if (isActive) AppTheme.AccentGold else AppTheme.BorderColor
-                )
+            KitCard(
+                onClick = { expandedIndex = if (isExpanded) -1 else index },
+                modifier = Modifier.fillMaxWidth(),
+                background = if (isActive) AppTheme.CardBackgroundElevated else AppTheme.CardBackground,
+                border = if (isActive) AppTheme.AccentGold else AppTheme.BorderColor,
+                padding = 0.dp
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
@@ -454,35 +417,22 @@ private fun TimelineTab(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     text = md.sign.localizedName(),
-                                    fontFamily = CinzelDecorativeFamily,
-                                    fontSize = JyotishFontSizes.S16,
-                                    fontWeight = FontWeight.Bold,
+                                    style = JyotishTypeScale.RowTitle,
                                     color = if (isActive) AppTheme.AccentGold else AppTheme.TextPrimary
                                 )
                                 if (isActive) {
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Surface(
-                                        shape = RoundedCornerShape(4.dp),
-                                        color = AppTheme.AccentGold.copy(alpha = 0.15f)
-                                    ) {
-                                        Text(
-                                            text = "ACTIVE",
-                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                            color = AppTheme.AccentGold,
-                                            fontFamily = SpaceGroteskFamily,
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            maxLines = 1,
-                                            softWrap = false
-                                        )
-                                    }
+                                    JyotishStatusPill(
+                                        text = stringResource(StringKey.DASHA_ACTIVE),
+                                        textColor = AppTheme.AccentGold,
+                                        containerColor = AppTheme.AccentGold.copy(alpha = 0.15f)
+                                    )
                                 }
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = "${md.startDate.formatLocalized(DateFormat.MONTH_YEAR)} - ${md.endDate.formatLocalized(DateFormat.MONTH_YEAR)}",
-                                fontFamily = SpaceGroteskFamily,
-                                fontSize = JyotishFontSizes.S12,
+                                style = JyotishTypeScale.Meta,
                                 color = AppTheme.TextSecondary
                             )
                         }
@@ -490,9 +440,7 @@ private fun TimelineTab(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = "${md.durationYears} Y",
-                                fontFamily = SpaceGroteskFamily,
-                                fontSize = JyotishFontSizes.S14,
-                                fontWeight = FontWeight.Bold,
+                                style = JyotishTypeScale.RowTitle,
                                 color = AppTheme.TextPrimary
                             )
                             Spacer(modifier = Modifier.width(8.dp))
@@ -519,11 +467,8 @@ private fun TimelineTab(
                             Spacer(modifier = Modifier.height(12.dp))
                             Text(
                                 text = "ANTARDASHAS (SUB-PERIODS)",
-                                fontFamily = SpaceGroteskFamily,
-                                fontSize = JyotishFontSizes.S12,
-                                fontWeight = FontWeight.SemiBold,
+                                style = JyotishTypeScale.MonoStandfirst,
                                 color = AppTheme.TextSecondary,
-                                letterSpacing = 1.sp,
                                 maxLines = 1,
                                 softWrap = false
                             )
@@ -545,22 +490,18 @@ private fun TimelineTab(
                                     Column(modifier = Modifier.weight(1f, fill = false)) {
                                         Text(
                                             text = ad.sign.localizedName(),
-                                            fontFamily = PoppinsFontFamily,
-                                            fontSize = JyotishFontSizes.S13,
-                                            fontWeight = if (isAdActive) FontWeight.Bold else FontWeight.Medium,
+                                            style = if (isAdActive) JyotishTypeScale.Meta.emphasized() else JyotishTypeScale.Meta,
                                             color = if (isAdActive) AppTheme.AccentGold else AppTheme.TextPrimary
                                         )
                                         Text(
                                             text = "${ad.startDate.formatLocalized(DateFormat.DAY_MONTH)} - ${ad.endDate.formatLocalized(DateFormat.DAY_MONTH)}",
-                                            fontFamily = SpaceGroteskFamily,
-                                            fontSize = JyotishFontSizes.S12,
+                                            style = JyotishTypeScale.Meta,
                                             color = AppTheme.TextMuted
                                         )
                                     }
                                     Text(
                                         text = "${ad.signLord.displayName}",
-                                        fontFamily = SpaceGroteskFamily,
-                                        fontSize = JyotishFontSizes.S12,
+                                        style = JyotishTypeScale.Meta,
                                         color = AppTheme.TextSecondary
                                     )
                                 }
@@ -584,11 +525,9 @@ private fun InterpretationTab(
         verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceMD)
     ) {
         item {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-                color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+                padding = 0.dp
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -596,35 +535,29 @@ private fun InterpretationTab(
                             imageVector = Icons.Outlined.Info,
                             contentDescription = null,
                             tint = AppTheme.AccentGold,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "SYSTEM OVERVIEW",
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = JyotishFontSizes.S12,
-                            fontWeight = FontWeight.Bold,
+                            style = JyotishTypeScale.StatusLabel,
                             color = AppTheme.AccentGold
                         )
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = result.interpretation.systemOverview,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = JyotishFontSizes.S13,
-                        color = AppTheme.TextPrimary,
-                        lineHeight = 20.sp
+                        style = JyotishTypeScale.BodyCompact,
+                        color = AppTheme.TextPrimary
                     )
                 }
             }
         }
 
         item {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-                color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+                padding = 0.dp
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -632,35 +565,29 @@ private fun InterpretationTab(
                             imageVector = Icons.Outlined.Schedule,
                             contentDescription = null,
                             tint = AppTheme.AccentGold,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "CURRENT PHASE EFFECTS",
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = JyotishFontSizes.S12,
-                            fontWeight = FontWeight.Bold,
+                            style = JyotishTypeScale.StatusLabel,
                             color = AppTheme.AccentGold
                         )
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = result.interpretation.currentPhaseAnalysis,
-                        fontFamily = PoppinsFontFamily,
-                        fontSize = JyotishFontSizes.S13,
-                        color = AppTheme.TextPrimary,
-                        lineHeight = 20.sp
+                        style = JyotishTypeScale.BodyCompact,
+                        color = AppTheme.TextPrimary
                     )
                 }
             }
         }
 
         item {
-            Surface(
+            KitCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-                color = AppTheme.CardBackground,
-                border = androidx.compose.foundation.BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor)
+                padding = 0.dp
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -668,38 +595,26 @@ private fun InterpretationTab(
                             imageVector = Icons.Outlined.SelfImprovement,
                             contentDescription = null,
                             tint = AppTheme.AccentGold,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "REMEDIES & GUIDANCE",
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = JyotishFontSizes.S12,
-                            fontWeight = FontWeight.Bold,
+                            style = JyotishTypeScale.StatusLabel,
                             color = AppTheme.AccentGold
                         )
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     
+                    // A gold bullet in front of each line is a marker glyph,
+                    // which this app does not use. The lines stand on their own.
                     result.interpretation.guidance.forEach { guidance ->
-                        Row(
-                            modifier = Modifier.padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.Top
-                        ) {
-                            Text(
-                                text = "•",
-                                color = AppTheme.AccentGold,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(end = 8.dp)
-                            )
-                            Text(
-                                text = guidance,
-                                fontFamily = PoppinsFontFamily,
-                                fontSize = JyotishFontSizes.S13,
-                                color = AppTheme.TextPrimary,
-                                lineHeight = 18.sp
-                            )
-                        }
+                        Text(
+                            text = guidance,
+                            style = JyotishTypeScale.BodyCompact,
+                            color = AppTheme.TextPrimary,
+                            modifier = Modifier.padding(vertical = 4.dp)
+                        )
                     }
                 }
             }
@@ -712,17 +627,13 @@ private fun InfoItem(label: String, value: String, color: Color) {
     Column {
         Text(
             text = displayCaps(label),
-            fontFamily = SpaceGroteskFamily,
-            fontSize = 12.sp,
-            color = AppTheme.TextMuted,
-            letterSpacing = 0.5.sp
+            style = JyotishTypeScale.Eyebrow.caps(),
+            color = AppTheme.TextMuted
         )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = value,
-            fontFamily = PoppinsFontFamily,
-            fontSize = JyotishFontSizes.S14,
-            fontWeight = FontWeight.Bold,
+            style = JyotishTypeScale.RowTitle,
             color = color
         )
     }

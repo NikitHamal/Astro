@@ -42,10 +42,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.BuildConfig
 import com.jyotish.sakha.R
 import com.jyotish.sakha.core.common.StringKey
@@ -55,10 +53,8 @@ import com.jyotish.sakha.ui.components.common.JyotishCard
 import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.pressableCard
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.CinzelDecorativeFamily
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
 @Composable
 fun AboutScreen(
@@ -122,11 +118,11 @@ fun AboutScreen(
                 .padding(horizontal = JyotishTokens.ScreenPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceLG))
 
             Box(
                 modifier = Modifier
-                    .size(108.dp)
+                    .size(88.dp)
                     .clip(CircleShape)
                     .background(AppTheme.CardBackgroundElevated)
                     .border(
@@ -136,11 +132,18 @@ fun AboutScreen(
                     ),
                 contentAlignment = Alignment.Center
             ) {
+                // The app icon, not the launcher icon. `R.mipmap.ic_launcher_round`
+                // resolves to mipmap-anydpi-v26/ic_launcher_round.xml on every
+                // device this app runs on (minSdk 26), and that file is an
+                // <adaptive-icon>. `painterResource` routes any .xml to the
+                // vector parser, which accepts <vector> and nothing else, so
+                // the call threw ResourceResolutionException the moment this
+                // screen composed — which is why About closed the app.
                 Image(
-                    painter = painterResource(id = R.mipmap.ic_launcher_round),
+                    painter = painterResource(id = R.drawable.ic_jyotishsakha),
                     contentDescription = "JyotishSakha Logo",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(92.dp).clip(CircleShape)
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(72.dp)
                 )
             }
 
@@ -148,17 +151,13 @@ fun AboutScreen(
 
             Text(
                 text = "JyotishSakha",
-                fontFamily = CinzelDecorativeFamily,
-                fontSize = 32.sp,
-                fontWeight = FontWeight.Bold,
+                style = JyotishTypeScale.PageTitle,
                 color = AppTheme.TextPrimary
             )
             Text(
                 text = stringResource(StringKey.SETTINGS_APP_TAGLINE),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
+                style = JyotishTypeScale.Eyebrow,
                 color = AppTheme.AccentGold,
-                letterSpacing = 1.6.sp,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 4.dp),
                 maxLines = 1,
@@ -175,26 +174,19 @@ fun AboutScreen(
                 ) {
                     Text(
                         text = "About The App",
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = JyotishFontSizes.S13,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 1.2.sp,
+                        style = JyotishTypeScale.MonoStandfirst,
                         color = AppTheme.AccentPrimary,
                         maxLines = 1,
                         softWrap = false
                     )
                     Text(
                         text = "JyotishSakha is a modern Vedic astrology workspace focused on practical clarity. It combines classical systems like Dashas, Yogas, Panchanga, transit layers and divisional analysis into one clean, high-speed interface.",
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = JyotishFontSizes.S13,
-                        lineHeight = 21.sp,
+                        style = JyotishTypeScale.Meta,
                         color = AppTheme.TextSecondary
                     )
                     Text(
                         text = "The design language follows a Neo-Vedic aesthetic: precise structure, balanced density, and calm visual hierarchy for daily interpretation and deeper study.",
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = JyotishFontSizes.S13,
-                        lineHeight = 21.sp,
+                        style = JyotishTypeScale.Meta,
                         color = AppTheme.TextSecondary
                     )
                 }
@@ -210,19 +202,14 @@ fun AboutScreen(
                 ) {
                     Text(
                         text = "Built By",
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = JyotishFontSizes.S13,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 1.2.sp,
+                        style = JyotishTypeScale.MonoStandfirst,
                         color = AppTheme.TextMuted,
                         maxLines = 1,
                         softWrap = false
                     )
                     Text(
                         text = "Nikit Hamal",
-                        fontFamily = CinzelDecorativeFamily,
-                        fontSize = JyotishFontSizes.S21,
-                        fontWeight = FontWeight.Bold,
+                        style = JyotishTypeScale.SectionTitle,
                         color = AppTheme.TextPrimary
                     )
 
@@ -234,10 +221,10 @@ fun AboutScreen(
                             .border(
                                 width = 1.5.dp,
                                 color = AppTheme.AccentGold.copy(alpha = 0.7f),
-                                shape = RoundedCornerShape(14.dp)
+                                shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius)
                             )
                             .padding(3.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(JyotishTokens.NestedCornerRadius))
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.developer),
@@ -259,10 +246,7 @@ fun AboutScreen(
                 ) {
                     Text(
                         text = "Connect",
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = JyotishFontSizes.S13,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 1.2.sp,
+                        style = JyotishTypeScale.MonoStandfirst,
                         color = AppTheme.TextMuted,
                         maxLines = 1,
                         softWrap = false
@@ -291,12 +275,11 @@ fun AboutScreen(
 
             Text(
                 text = stringResource(StringKeyMatch.SETTINGS_VERSION).replace("{0}", BuildConfig.VERSION_NAME),
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S12,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted
             )
 
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(JyotishTokens.SpaceXL))
         }
     }
 }
@@ -334,13 +317,12 @@ private fun SocialActionCard(
                     imageVector = action.icon,
                     contentDescription = action.label,
                     tint = action.accent,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
             Text(
                 text = action.label,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S11,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextPrimary,
                 textAlign = TextAlign.Center
             )

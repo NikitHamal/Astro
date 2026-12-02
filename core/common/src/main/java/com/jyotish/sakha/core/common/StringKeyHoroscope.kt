@@ -158,98 +158,35 @@ enum class StringKeyHoroscope(override val en: String, override val ne: String) 
     // LIFE AREA PREDICTIONS
     // ============================================
     // Career
-    PRED_CAREER_5("Excellent day for professional advancement. Your %s period brings recognition and success in work matters.", "व्यावसायिक उन्नतिका लागि उत्कृष्ट दिन। तपाईंको %s अवधिले कामको मामिलामा मान्यता र सफलता ल्याउँछ।"),
-    PRED_CAREER_4("Good energy for career activities. Focus on important projects and networking.", "करियर गतिविधिहरूको लागि राम्रो ऊर्जा। महत्त्वपूर्ण परियोजनाहरू र नेटवर्किङमा ध्यान दिनुहोस्।"),
-    PRED_CAREER_3("Steady progress in professional matters. Maintain consistency in your efforts.", "व्यावसायिक मामिलाहरूमा स्थिर प्रगति। आफ्नो प्रयासमा निरन्तरता कायम राख्नुहोस्।"),
-    PRED_CAREER_2("Some workplace challenges may arise. Stay patient and diplomatic.", "कार्यस्थलमा केही चुनौतीहरू आउन सक्छन्। धैर्यवान र कूटनीतिक रहनुहोस्।"),
-    PRED_CAREER_1("Career matters require extra attention. Avoid major decisions today.", "करियरका मामिलाहरूमा विशेष ध्यान आवश्यक छ। आज ठूला निर्णयहरू नगर्नुहोस्।"),
 
     // Love
-    PRED_LOVE_5("Romantic energy is at its peak. Deep connections and meaningful conversations await.", "रोमान्टिक ऊर्जा चरम सीमामा छ। गहिरो सम्बन्ध र अर्थपूर्ण कुराकानीहरू प्रतीक्षामा छन्।"),
-    PRED_LOVE_4("Favorable time for relationships. Express your feelings openly.", "सम्बन्धका लागि अनुकूल समय। आफ्ना भावनाहरू खुलेर व्यक्त गर्नुहोस्।"),
-    PRED_LOVE_3("Balanced energy in partnerships. Focus on understanding and compromise.", "साझेदारीमा सन्तुलित ऊर्जा। समझदारी र सम्झौतामा ध्यान दिनुहोस्।"),
-    PRED_LOVE_2("Minor misunderstandings possible. Practice patience with loved ones.", "सानोतिनो गलतफहमी हुन सक्छ। प्रियजनहरूसँग धैर्यताको अभ्यास गर्नुहोस्।"),
-    PRED_LOVE_1("Relationships need nurturing. Avoid conflicts and be extra considerate.", "सम्बन्धहरूलाई पोषण चाहिन्छ। द्वन्द्वबाट बच्नुहोस् र थप विचारशील हुनुहोस्।"),
 
     // Health
-    PRED_HEALTH_5("Vitality is strong. Great day for physical activities and wellness routines.", "जीवनशक्ति बलियो छ। शारीरिक गतिविधि र स्वास्थ्य दिनचर्याका लागि उत्कृष्ट दिन।"),
-    PRED_HEALTH_4("Good health energy. Maintain your wellness practices.", "राम्रो स्वास्थ्य ऊर्जा। आफ्नो स्वास्थ्य अभ्यासहरू कायम राख्नुहोस्।"),
-    PRED_HEALTH_3("Steady health. Focus on rest and balanced nutrition.", "स्थिर स्वास्थ्य। आराम र सन्तुलित पोषणमा ध्यान दिनुहोस्।"),
-    PRED_HEALTH_2("Energy may fluctuate. Prioritize adequate rest.", "ऊर्जा उतार-चढाव हुन सक्छ। पर्याप्त आरामलाई प्राथमिकता दिनुहोस्।"),
-    PRED_HEALTH_1("Health needs attention. Take it easy and avoid overexertion.", "स्वास्थ्यमा ध्यान दिनु आवश्यक छ। आराम गर्नुहोस् र बढी परिश्रम नगर्नुहोस्।"),
 
     // Finance
-    PRED_FINANCE_5("Excellent day for financial matters. Opportunities for gains are strong.", "वित्तीय मामिलाहरूको लागि उत्कृष्ट दिन। लाभको अवसरहरू बलियो छन्।"),
-    PRED_FINANCE_4("Positive financial energy. Good for planned investments.", "सकारात्मक वित्तीय ऊर्जा। योजनाबद्ध लगानीका लागि राम्रो।"),
-    PRED_FINANCE_3("Stable financial period. Stick to your budget.", "स्थिर वित्तीय अवधि। आफ्नो बजेटमा अडिग रहनुहोस्।"),
-    PRED_FINANCE_2("Be cautious with expenditures. Avoid impulsive purchases.", "खर्चमा सावधानी अपनाउनुहोस्। आवेगपूर्ण खरिदहरूबाट बच्नुहोस्।"),
-    PRED_FINANCE_1("Financial caution advised. Postpone major financial decisions.", "वित्तीय सावधानीको सल्लाह दिइन्छ। ठूला वित्तीय निर्णयहरू स्थगित गर्नुहोस्।"),
 
     // Family
-    PRED_FAMILY_5("Harmonious family energy. Celebrations and joyful gatherings are favored.", "सामञ्जस्यपूर्ण पारिवारिक ऊर्जा। उत्सव र रमाइलो जमघटहरू अनुकूल छन्।"),
-    PRED_FAMILY_4("Good time for family bonding. Support flows both ways.", "पारिवारिक बन्धनका लागि राम्रो समय। दुवै तर्फबाट सहयोग प्राप्त हुनेछ।"),
-    PRED_FAMILY_3("Steady domestic atmosphere. Focus on routine family matters.", "स्थिर घरेलु वातावरण। नियमित पारिवारिक मामिलाहरूमा ध्यान दिनुहोस्।"),
-    PRED_FAMILY_2("Minor family tensions possible. Practice understanding.", "सानोतिनो पारिवारिक तनाव हुन सक्छ। समझदारीको अभ्यास गर्नुहोस्।"),
-    PRED_FAMILY_1("Family dynamics need attention. Prioritize peace and harmony.", "पारिवारिक गतिशीलतामा ध्यान दिन आवश्यक छ। शान्ति र सद्भावलाई प्राथमिकता दिनुहोस्।"),
 
     // Spirituality
-    PRED_SPIRIT_5("Profound spiritual insights available. Meditation and reflection are highly beneficial.", "गहिरो आध्यात्मिक अन्तर्दृष्टि उपलब्ध छ। ध्यान र चिन्तन अत्यन्तै लाभदायक छ।"),
-    PRED_SPIRIT_4("Good day for spiritual practices. Inner guidance is strong.", "आध्यात्मिक अभ्यासका लागि राम्रो दिन। आन्तरिक मार्गदर्शन बलियो छ।"),
-    PRED_SPIRIT_3("Steady spiritual energy. Maintain your regular practices.", "स्थिर आध्यात्मिक ऊर्जा। आफ्नो नियमित अभ्यासहरू कायम राख्नुहोस्।"),
-    PRED_SPIRIT_2("Spiritual connection may feel distant. Keep faith.", "आध्यात्मिक सम्बन्ध टाढा महसुस हुन सक्छ। विश्वास राख्नुहोस्।"),
-    PRED_SPIRIT_1("Inner turbulence possible. Ground yourself through simple practices.", "आन्तरिक अशान्ति हुन सक्छ। सरल अभ्यासहरू मार्फत आफूलाई स्थिर राख्नुहोस्।"),
 
     // ============================================
     // WEEKLY HOROSCOPE
     // ============================================
-    WEEKLY_THEME_OPPORTUNITY("Week of Opportunities", "अवसरहरूको हप्ता"),
-    WEEKLY_THEME_PROGRESS("Steady Progress", "स्थिर प्रगति"),
-    WEEKLY_THEME_NAVIGATION("Mindful Navigation", "सावधानीपूर्वक यात्रा"),
 
     WEEKLY_OVERVIEW_PREFIX("This week under your %s Mahadasha brings ", "तपाईंको %s महादशा अन्तर्गत यो हप्ताले "),
     WEEKLY_OVERVIEW_HIGH("excellent opportunities for growth and success. ", "वृद्धि र सफलताका लागि उत्कृष्ट अवसरहरू ल्याउँछ। "),
     WEEKLY_OVERVIEW_MED("steady progress and balanced energy. ", "स्थिर प्रगति र सन्तुलित ऊर्जा ल्याउँछ। "),
     WEEKLY_OVERVIEW_LOW("challenges that, when navigated wisely, lead to growth. ", "चुनौतीहरू ल्याउँछ जसले, बुद्धिमानीपूर्वक सामना गर्दा वृद्धितर्फ लैजान्छ। "),
     WEEKLY_OVERVIEW_FAVORABLE("%s appears most favorable for important activities. ", "%s महत्त्वपूर्ण गतिविधिहरूको लागि सबैभन्दा अनुकूल देखिन्छ। "),
-    WEEKLY_OVERVIEW_CAUTION("%s may require extra patience and care. ", "%s मा थप धैर्य र सावधानी आवश्यक हुन सक्छ। "),
     WEEKLY_OVERVIEW_SUFFIX("Trust in your cosmic guidance and make the most of each day's unique energy.", "आफ्नो ब्रह्माण्डीय मार्गदर्शनमा विश्वास गर्नुहोस् र प्रत्येक दिनको अद्वितीय ऊर्जाको अधिकतम सदुपयोग गर्नुहोस्।"),
 
-    WEEKLY_ADVICE_PREFIX("During this %s period, ", "%s अवधिको समयमा, "),
-    WEEKLY_ADVICE_SUN("Let your light shine. Leadership roles and self-expression bring recognition.", "आफ्नो चमक फैलाउनुहोस्। नेतृत्व भूमिका र आत्म-अभिव्यक्तिले पहिचान ल्याउँछ।"),
-    WEEKLY_ADVICE_MOON("Honor your emotions and intuition. Nurturing activities bring fulfillment.", "आफ्नो भावना र अन्तर्ज्ञानको सम्मान गर्नुहोस्। पोषण गर्ने गतिविधिहरूले सन्तुष्टि ल्याउँछन्।"),
-    WEEKLY_ADVICE_MARS("Channel your energy into productive activities. Exercise and competition are favored.", "आफ्नो ऊर्जालाई उत्पादक गतिविधिहरूमा लगाउनुहोस्। व्यायाम र प्रतिस्पर्धा अनुकूल छन्।"),
-    WEEKLY_ADVICE_MERCURY("Prioritize communication, learning, and intellectual activities. Your mind is sharp.", "सञ्चार, सिकाइ र बौद्धिक गतिविधिहरूलाई प्राथमिकता दिनुहोस्। तपाईंको दिमाग तीक्ष्ण छ।"),
-    WEEKLY_ADVICE_JUPITER("Embrace opportunities for learning and expansion. Your wisdom and optimism attract positive outcomes.", "सिकाइ र विस्तारका अवसरहरूलाई अँगाल्नुहोस्। तपाईंको ज्ञान र आशावादले सकारात्मक परिणामहरू आकर्षित गर्दछ।"),
-    WEEKLY_ADVICE_VENUS("Focus on cultivating beauty, harmony, and meaningful relationships. Artistic pursuits are favored.", "सौन्दर्य, सद्भाव र अर्थपूर्ण सम्बन्धहरू विकास गर्नमा ध्यान दिनुहोस्। कलात्मक कार्यहरू अनुकूल छन्।"),
-    WEEKLY_ADVICE_SATURN("Embrace discipline and patience. Hard work now builds lasting foundations for the future.", "अनुशासन र धैर्यतालाई अँगाल्नुहोस्। अहिलेको कडा परिश्रमले भविष्यका लागि स्थायी आधार निर्माण गर्दछ।"),
-    WEEKLY_ADVICE_RAHU("Embrace transformation while staying grounded. Unconventional approaches may succeed.", "जमिनमा रहँदै रूपान्तरणलाई अँगाल्नुहोस्। अपरम्परागत दृष्टिकोणहरू सफल हुन सक्छन्।"),
-    WEEKLY_ADVICE_KETU("Focus on spiritual growth and letting go. Detachment brings peace.", "आध्यात्मिक वृद्धि र त्यागमा ध्यान दिनुहोस्। वैराग्यले शान्ति ल्याउँछ।"),
-    WEEKLY_ADVICE_DATE(" Mark %s for important initiatives.", " महत्त्वपूर्ण पहलहरूको लागि %s मार्क गर्नुहोस्।"),
 
     // Weekly area predictions
-    WEEKLY_CAREER_EXCELLENT("An exceptional week for career advancement. Your %s period supports professional recognition. Key meetings and projects will progress smoothly.", "करियर उन्नतिका लागि एक असाधारण हप्ता। तपाईंको %s अवधिले व्यावसायिक मान्यतालाई समर्थन गर्दछ। मुख्य बैठकहरू र परियोजनाहरू सुचारु रूपमा अगाडि बढ्नेछन्।"),
-    WEEKLY_CAREER_STEADY("Steady professional progress this week. Focus on completing pending tasks and building relationships with colleagues.", "यस हप्ता स्थिर व्यावसायिक प्रगति। बाँकी रहेका कार्यहरू पूरा गर्न र सहकर्मीहरूसँग सम्बन्ध निर्माणमा ध्यान दिनुहोस्।"),
-    WEEKLY_CAREER_CHALLENGING("Career matters may require extra effort this week. Stay patient and avoid major changes.", "यस हप्ता करियरका मामिलाहरूमा अतिरिक्त प्रयास आवश्यक हुन सक्छ। धैर्यवान रहनुहोस् र ठूला परिवर्तनहरूबाट बच्नुहोस्।"),
 
-    WEEKLY_LOVE_EXCELLENT("Romantic energy flows abundantly this week. Single or committed, relationships deepen. Express your feelings openly.", "यस हप्ता रोमान्टिक ऊर्जा प्रचुर मात्रामा प्रवाहित हुन्छ। अविवाहित होस् वा प्रतिबद्ध सम्बन्धमा, सम्बन्धहरू गहिरो हुनेछन्। आफ्ना भावनाहरू खुलेर व्यक्त गर्नुहोस्।"),
-    WEEKLY_LOVE_STEADY("Balanced relationship energy. Good for maintaining harmony and working through minor issues together.", "सन्तुलित सम्बन्ध ऊर्जा। सद्भाव कायम राख्न र सानातिना समस्याहरू मिलेर समाधान गर्न राम्रो।"),
-    WEEKLY_LOVE_CHALLENGING("Relationships need nurturing this week. Practice patience and understanding with your partner.", "यस हप्ता सम्बन्धहरूलाई पोषण आवश्यक छ। आफ्नो पार्टनरसँग धैर्यता र समझदारीको अभ्यास गर्नुहोस्।"),
 
-    WEEKLY_HEALTH_EXCELLENT("Excellent vitality this week! Great time to start new fitness routines or health practices. Energy levels are high.", "यस हप्ता उत्कृष्ट जीवनशक्ति! नयाँ फिटनेस दिनचर्या वा स्वास्थ्य अभ्यासहरू सुरु गर्नको लागि उत्कृष्ट समय। ऊर्जा स्तर उच्च छ।"),
-    WEEKLY_HEALTH_STEADY("Stable health week. Maintain your regular wellness routines and stay consistent with rest.", "स्थिर स्वास्थ्यको हप्ता। आफ्नो नियमित स्वास्थ्य दिनचर्या कायम राख्नुहोस् र आराममा निरन्तरता दिनुहोस्।"),
-    WEEKLY_HEALTH_CHALLENGING("Health vigilance needed this week. Prioritize rest, nutrition, and stress management.", "यस हप्ता स्वास्थ्य सचेतना आवश्यक छ। आराम, पोषण र तनाव व्यवस्थापनलाई प्राथमिकता दिनुहोस्।"),
 
-    WEEKLY_FINANCE_EXCELLENT("Prosperous week for finances. Opportunities for gains through investments or new income sources. Review financial plans.", "आर्थिक रूपमा समृद्ध हप्ता। लगानी वा नयाँ आय स्रोतहरू मार्फत लाभको अवसरहरू। वित्तीय योजनाहरूको समीक्षा गर्नुहोस्।"),
-    WEEKLY_FINANCE_STEADY("Stable financial week. Good for routine money management and planned purchases.", "स्थिर वित्तीय हप्ता। नियमित पैसा व्यवस्थापन र योजनाबद्ध खरिदका लागि राम्रो।"),
-    WEEKLY_FINANCE_CHALLENGING("Financial caution advised this week. Avoid impulsive spending and postpone major investments.", "यस हप्ता वित्तीय सावधानीको सल्लाह दिइन्छ। आवेगपूर्ण खर्चबाट बच्नुहोस् र ठूला लगानीहरू स्थगित गर्नुहोस्।"),
 
-    WEEKLY_FAMILY_EXCELLENT("Harmonious family week ahead. Celebrations, gatherings, and quality time strengthen bonds. Support flows both ways.", "सामञ्जस्यपूर्ण पारिवारिक हप्ता। उत्सव, जमघट र गुणस्तरीय समयले बन्धनलाई बलियो बनाउँछ। दुवै तर्फबाट सहयोग मिल्नेछ।"),
-    WEEKLY_FAMILY_STEADY("Good week for family matters. Focus on communication and shared activities.", "पारिवारिक मामिलाका लागि राम्रो हप्ता। सञ्चार र साझा गतिविधिहरूमा ध्यान दिनुहोस्।"),
-    WEEKLY_FAMILY_CHALLENGING("Family dynamics may be challenging this week. Choose understanding over confrontation.", "यस हप्ता पारिवारिक गतिशीलता चुनौतीपूर्ण हुन सक्छ। टकराव भन्दा समझदारी रोज्नुहोस्।"),
 
-    WEEKLY_SPIRITUALITY_EXCELLENT("Profound spiritual week. Meditation, reflection, and inner guidance are heightened. Seek meaningful experiences.", "गहिरो आध्यात्मिक हप्ता। ध्यान, चिन्तन र आन्तरिक मार्गदर्शन बढेको छ। अर्थपूर्ण अनुभवहरू खोज्नुहोस्।"),
-    WEEKLY_SPIRITUALITY_STEADY("Steady spiritual energy. Maintain your practices and stay connected to your inner self.", "स्थिर आध्यात्मिक ऊर्जा। आफ्नो अभ्यासहरू कायम राख्नुहोस् र आफ्नो आन्तरिक स्वयंसँग जोडिनुहोस्।"),
-    WEEKLY_SPIRITUALITY_CHALLENGING("Spiritual connection may feel elusive. Simple practices and patience will help restore balance.", "आध्यात्मिक सम्बन्ध टाढा महसुस हुन सक्छ। सरल अभ्यास र धैर्यताले सन्तुलन पुनर्स्थापित गर्न मद्दत गर्नेछ।"),
 
     // ============================================
     // GOCHARA EFFECTS (Planetary Influences)
@@ -395,17 +332,5 @@ enum class StringKeyHoroscope(override val en: String, override val ne: String) 
     LUNAR_COMPLETION("Emotional peak - completion energy", "भावनात्मक शिखर - पूर्णताको ऊर्जा"),
     
     DAY_JUPITER("Jupiter's day - auspicious for growth", "बृहस्पतिको दिन - वृद्धिको लागि शुभ"),
-    DAY_VENUS("Venus's day - favorable for relationships", "शुक्रको दिन - सम्बन्धका लागि अनुकूल"),
-    
-    REC_AREA_CAREER("Capitalize on favorable career energy today.", "आज अनुकूल करियर ऊर्जाको फाइदा उठाउनुहोस्।"),
-    REC_AREA_LOVE("Nurture your relationships with extra attention.", "आफ्नो सम्बन्धलाई अतिरिक्त ध्यान दिएर पोषण गर्नुहोस्।"),
-    REC_AREA_HEALTH("Make the most of your vibrant health energy.", "आफ्नो जीवन्त स्वास्थ्य ऊर्जाको अधिकतम सदुपयोग गर्नुहोस्।"),
-    REC_AREA_FINANCE("Take advantage of positive financial influences.", "सकारात्मक वित्तीय प्रभावहरूको फाइदा उठाउनुहोस्।"),
-    REC_AREA_FAMILY("Spend quality time with family members.", "परिवारका सदस्यहरूसँग गुणस्तरीय समय बिताउनुहोस्।"),
-    REC_AREA_SPIRITUALITY("Deepen your spiritual practices.", "आफ्नो आध्यात्मिक अभ्यासहरूलाई गहिरो बनाउनुहोस्।"),
-    
-    REC_ELEMENT_FIRE("Take bold action and express yourself confidently.", "साहसी कदम चाल्नुहोस् र आत्मविश्वासका साथ आफूलाई व्यक्त गर्नुहोस्।"),
-    REC_ELEMENT_EARTH("Focus on practical matters and material progress.", "व्यावहारिक मामिला र भौतिक प्रगतिमा ध्यान दिनुहोस्।"),
-    REC_ELEMENT_AIR("Engage in social activities and intellectual pursuits.", "सामाजिक गतिविधि र बौद्धिक कार्यहरूमा संलग्न हुनुहोस्।"),
-    REC_ELEMENT_WATER("Trust your intuition and honor your emotions.", "आफ्नो अन्तर्ज्ञानमा विश्वास गर्नुहोस् र आफ्ना भावनाहरूको सम्मान गर्नुहोस्।")
+    DAY_VENUS("Venus's day - favorable for relationships", "शुक्रको दिन - सम्बन्धका लागि अनुकूल")
 }

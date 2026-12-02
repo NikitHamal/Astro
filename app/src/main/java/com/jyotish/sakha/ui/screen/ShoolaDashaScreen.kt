@@ -31,7 +31,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,7 +49,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -82,8 +80,9 @@ import com.jyotish.sakha.ephemeris.shoola.ShoolaRemedy
 import com.jyotish.sakha.ephemeris.shoola.ShoolaRuleApplication
 import com.jyotish.sakha.ephemeris.shoola.TriMurtiAnalysis
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
+import com.jyotish.sakha.ui.components.common.JyotishTabRow
 import com.jyotish.sakha.ui.components.common.KitBody
-import com.jyotish.sakha.ui.components.common.KitBullet
 import com.jyotish.sakha.ui.components.common.KitCard
 import com.jyotish.sakha.ui.components.common.KitCardHeader
 import com.jyotish.sakha.ui.components.common.KitDataRow
@@ -91,30 +90,29 @@ import com.jyotish.sakha.ui.components.common.KitExpandable
 import com.jyotish.sakha.ui.components.common.KitFieldLabel
 import com.jyotish.sakha.ui.components.common.KitIconBadge
 import com.jyotish.sakha.ui.components.common.KitInnerDivider
+import com.jyotish.sakha.ui.components.common.KitLine
 import com.jyotish.sakha.ui.components.common.KitMeter
 import com.jyotish.sakha.ui.components.common.KitNote
-import com.jyotish.sakha.ui.components.common.JyotishTabRow
+import com.jyotish.sakha.ui.components.common.KitTag
 import com.jyotish.sakha.ui.components.common.ScreenSpacing
 import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
-import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
-import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
-import com.jyotish.sakha.ui.theme.SpaceGroteskFamily
+import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.theme.WarningDark
 import com.jyotish.sakha.ui.viewmodel.ShoolaDashaUiState
 import com.jyotish.sakha.ui.viewmodel.ShoolaDashaViewModel
 import com.jyotish.sakha.util.TimezoneSanitizer
-import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 private fun shoolaLocale(language: Language): Locale =
     if (language == Language.NEPALI) Locale.forLanguageTag("ne-NP") else Locale.ENGLISH
@@ -167,7 +165,7 @@ private fun resolveZoneId(timezone: String?): ZoneId =
  *    characters with no coverage in Poppins, Cinzel or Space Grotesk, so
  *    Android fell back per glyph. The direction now reads as words.
  *  * **`"✓"` and `"⚠"` bullets** in the longevity factor lists had the same
- *    problem. Replaced with `KitBullet` and real vector icons.
+ *    problem. Replaced with `KitLine` and real vector icons.
  *  * **Truncation as layout.** `startingSign.displayName.take(3)` and
  *    `period.sign.displayName.take(2)` cut sign names to fit a stat card and a
  *    44dp disc; on a Devanagari name `.take(2)` splits a consonant from its
@@ -347,7 +345,7 @@ private fun LongevityCard(longevity: LongevityAssessment, language: Language) {
         KitCardHeader(
             title = categoryName,
             meta = stringResource(StringKeyAdvanced.SHOOLA_LONGEVITY_CATEGORY),
-            badge = { KitIconBadge(icon = Icons.Outlined.Favorite, color = tone, size = 52.dp) }
+            badge = { KitIconBadge(icon = Icons.Outlined.Favorite, color = tone, size = 40.dp) }
         )
         KitInnerDivider()
         KitDataRow(
@@ -421,7 +419,7 @@ private fun CurrentPeriodCard(
         KitCardHeader(
             title = period.sign.getLocalizedName(language),
             meta = stringResource(StringKeyAdvanced.SHOOLA_CURRENT_PERIOD),
-            badge = { KitIconBadge(icon = Icons.Outlined.AccessTime, color = tone, size = 52.dp) },
+            badge = { KitIconBadge(icon = Icons.Outlined.AccessTime, color = tone, size = 40.dp) },
             status = { StatusLine(label = natureName, color = tone) }
         )
         KitInnerDivider()
@@ -487,19 +485,14 @@ private fun AntardashaCard(
                 ) {
                     Text(
                         text = antardasha.sign.getLocalizedName(language),
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = JyotishFontSizes.S18,
-                        lineHeight = JyotishFontSizes.S24,
+                        style = JyotishTypeScale.SectionTitle,
                         color = if (isCurrent) tone else AppTheme.TextPrimary,
                         modifier = Modifier.weight(1f)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = antardasha.startDate.format(formatter) + " — " + antardasha.endDate.format(formatter),
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = JyotishFontSizes.S13,
-                        lineHeight = JyotishFontSizes.S20,
+                        style = JyotishTypeScale.Meta,
                         color = AppTheme.TextMuted,
                         textAlign = TextAlign.End,
                         modifier = Modifier.weight(1f)
@@ -633,18 +626,13 @@ private fun TriMurtiBlock(
     Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
         Text(
             text = title,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S18,
-            lineHeight = JyotishFontSizes.S24,
+            style = JyotishTypeScale.SectionTitle,
             color = tone
         )
         if (!subtitle.isNullOrBlank()) {
             Text(
                 text = subtitle,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S13,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.Meta,
                 color = AppTheme.TextMuted
             )
         }
@@ -853,7 +841,7 @@ private fun ShoolaPeriodCard(
                 // drag most people never tried.
                 ChipFlowRow {
                     period.significantPlanets.forEach { planet ->
-                        ShoolaChip(text = planet.getLocalizedName(language))
+                        KitTag(text = planet.getLocalizedName(language))
                     }
                 }
             }
@@ -861,7 +849,7 @@ private fun ShoolaPeriodCard(
             if (concerns.isNotEmpty()) {
                 KitFieldLabel(stringResource(StringKeyAdvanced.SHOOLA_HEALTH_CONCERNS))
                 concerns.forEach { concern ->
-                    KitBullet(text = concern, markerColor = severityColor(period.healthSeverity))
+                    KitLine(text = concern)
                 }
             }
         }
@@ -890,7 +878,7 @@ private fun LazyListScope.healthTab(
             ) {
                 KitCardHeader(
                     title = stringResource(StringKeyAdvanced.SHOOLA_NO_CRITICAL),
-                    badge = { KitIconBadge(icon = Icons.Outlined.Shield, color = AppTheme.SuccessColor, size = 52.dp) }
+                    badge = { KitIconBadge(icon = Icons.Outlined.Shield, color = AppTheme.SuccessColor, size = 40.dp) }
                 )
                 KitBody(stringResource(StringKeyAdvanced.SHOOLA_NO_VULNERABILITIES_DESC))
             }
@@ -899,8 +887,7 @@ private fun LazyListScope.healthTab(
         item(key = "hl-vuln-label") {
             SectionLabel(
                 title = stringResource(StringKeyAdvanced.SHOOLA_ALL_VULNERABILITIES),
-                count = vulnerabilities.size,
-                accent = AppTheme.WarningColor
+                count = vulnerabilities.size
             )
         }
         // The old screen showed `upcomingCriticalPeriods.take(5)` and dropped
@@ -927,13 +914,13 @@ private fun HealthConcernsCard(period: ShoolaDashaPeriod, language: Language) {
         KitCardHeader(
             title = stringResource(StringKeyAdvanced.SHOOLA_HEALTH_CONCERNS),
             meta = period.sign.getLocalizedName(language),
-            badge = { KitIconBadge(icon = Icons.Outlined.HealthAndSafety, color = tone, size = 52.dp) },
+            badge = { KitIconBadge(icon = Icons.Outlined.HealthAndSafety, color = tone, size = 40.dp) },
             status = { StatusLine(label = severityName(period.healthSeverity, language), color = tone) }
         )
         if (concerns.isNotEmpty()) {
             KitInnerDivider()
             concerns.forEach { concern ->
-                KitBullet(text = concern, markerColor = tone)
+                KitLine(text = concern)
             }
         }
         if (precautions.isNotEmpty()) {
@@ -942,11 +929,7 @@ private fun HealthConcernsCard(period: ShoolaDashaPeriod, language: Language) {
             precautions.forEach { precaution ->
                 // Was a bare "✓" Text — a glyph none of the three app families
                 // cover, so it rendered from whatever fallback font was found.
-                KitBullet(
-                    text = precaution,
-                    icon = Icons.Outlined.CheckCircle,
-                    markerColor = AppTheme.AccentTeal
-                )
+                KitLine(text = precaution)
             }
         }
     }
@@ -1021,7 +1004,7 @@ private fun VulnerabilityCard(
                 KitFieldLabel(stringResource(StringKeyAdvanced.SHOOLA_BODY_PARTS))
                 ChipFlowRow {
                     bodyParts.forEach { part ->
-                        ShoolaChip(text = part)
+                        KitTag(text = part)
                     }
                 }
             }
@@ -1029,18 +1012,14 @@ private fun VulnerabilityCard(
                 KitInnerDivider()
                 KitFieldLabel(stringResource(StringKeyAdvanced.SHOOLA_CONCERNS))
                 concerns.forEach { concern ->
-                    KitBullet(text = concern, markerColor = tone)
+                    KitLine(text = concern)
                 }
             }
             if (recommendations.isNotEmpty()) {
                 KitInnerDivider()
                 KitFieldLabel(stringResource(StringKeyAdvanced.SHOOLA_RECOMMENDATIONS))
                 recommendations.forEach { recommendation ->
-                    KitBullet(
-                        text = recommendation,
-                        icon = Icons.Outlined.CheckCircle,
-                        markerColor = AppTheme.AccentTeal
-                    )
+                    KitLine(text = recommendation)
                 }
             }
         }
@@ -1069,22 +1048,14 @@ private fun LongevityFactorsCard(longevity: LongevityAssessment, language: Langu
             KitInnerDivider()
             KitFieldLabel(stringResource(StringKeyAdvanced.SHOOLA_SUPPORTING_FACTORS))
             supporting.forEach { factor ->
-                KitBullet(
-                    text = factor,
-                    icon = Icons.Outlined.CheckCircle,
-                    markerColor = AppTheme.SuccessColor
-                )
+                KitLine(text = factor)
             }
         }
         if (challenging.isNotEmpty()) {
             KitInnerDivider()
             KitFieldLabel(stringResource(StringKeyAdvanced.SHOOLA_CHALLENGING_FACTORS))
             challenging.forEach { factor ->
-                KitBullet(
-                    text = factor,
-                    icon = Icons.Default.Warning,
-                    markerColor = AppTheme.WarningColor
-                )
+                KitLine(text = factor)
             }
         }
     }
@@ -1112,19 +1083,14 @@ private fun AppliedRulesCard(rules: List<ShoolaRuleApplication>) {
                 Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
                     Text(
                         text = rule.ruleName,
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = JyotishFontSizes.S18,
-                        lineHeight = JyotishFontSizes.S24,
+                        style = JyotishTypeScale.SectionTitle,
                         color = AppTheme.TextPrimary
                     )
                     if (rule.sutraReference.isNotBlank()) {
                         Text(
                             text = rule.sutraReference,
-                            fontFamily = SpaceGroteskFamily,
+                            style = JyotishTypeScale.Meta,
                             fontStyle = FontStyle.Italic,
-                            fontSize = JyotishFontSizes.S13,
-                            lineHeight = JyotishFontSizes.S20,
                             color = AppTheme.TextMuted
                         )
                     }
@@ -1167,7 +1133,7 @@ private fun LazyListScope.remediesTab(result: ShoolaDashaResult, language: Langu
             KitCard {
                 KitCardHeader(
                     title = stringResource(StringKeyDosha.KEMA_NO_REMEDIES),
-                    badge = { KitIconBadge(icon = Icons.Outlined.Spa, color = AppTheme.TextMuted, size = 52.dp) }
+                    badge = { KitIconBadge(icon = Icons.Outlined.Spa, color = AppTheme.TextMuted, size = 40.dp) }
                 )
                 KitBody(stringResource(StringKeyAdvanced.SHOOLA_NO_REMEDIES_DESC))
             }
@@ -1180,8 +1146,7 @@ private fun LazyListScope.remediesTab(result: ShoolaDashaResult, language: Langu
         item(key = "rm-label-${type.name}") {
             SectionLabel(
                 title = if (language == Language.NEPALI) type.displayNameNe else type.displayName,
-                count = remedies.size,
-                accent = remedyColor(type)
+                count = remedies.size
             )
         }
         remedies.forEachIndexed { index, remedy ->
@@ -1260,10 +1225,7 @@ private fun ShoolaInfoDialog(onDismiss: () -> Unit) {
             // Was clamped to one line, so the title ellipsised in Nepali.
             Text(
                 text = stringResource(StringKeyAdvanced.SHOOLA_INFO_TITLE),
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S22,
-                lineHeight = JyotishFontSizes.S28,
+                style = JyotishTypeScale.SectionTitle,
                 color = AppTheme.TextPrimary
             )
         },
@@ -1271,17 +1233,13 @@ private fun ShoolaInfoDialog(onDismiss: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)) {
                 Text(
                     text = stringResource(StringKeyAdvanced.SHOOLA_INFO_DESC),
-                    fontFamily = SpaceGroteskFamily,
-                    fontSize = JyotishFontSizes.S14,
-                    lineHeight = JyotishFontSizes.S22,
+                    style = JyotishTypeScale.DataValue,
                     color = AppTheme.TextSecondary
                 )
                 Text(
                     text = stringResource(StringKeyAdvanced.SHOOLA_VEDIC_REF),
-                    fontFamily = SpaceGroteskFamily,
+                    style = JyotishTypeScale.Meta,
                     fontStyle = FontStyle.Italic,
-                    fontSize = JyotishFontSizes.S13,
-                    lineHeight = JyotishFontSizes.S20,
                     color = AppTheme.TextMuted
                 )
             }
@@ -1290,9 +1248,7 @@ private fun ShoolaInfoDialog(onDismiss: () -> Unit) {
             TextButton(onClick = onDismiss) {
                 Text(
                     text = stringResource(StringKey.BTN_OK),
-                    fontFamily = SpaceGroteskFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = JyotishFontSizes.S14,
+                    style = JyotishTypeScale.RowTitle,
                     color = AppTheme.AccentGold
                 )
             }
@@ -1321,42 +1277,19 @@ private fun ShoolaMeterRow(
         ) {
             Text(
                 text = label,
-                fontFamily = SpaceGroteskFamily,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextSecondary,
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = value,
-                fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = JyotishFontSizes.S14,
-                lineHeight = JyotishFontSizes.S20,
+                style = JyotishTypeScale.RowTitle,
                 color = color,
                 textAlign = TextAlign.End
             )
         }
         KitMeter(fraction = fraction, color = color, height = 6.dp)
-    }
-}
-
-@Composable
-private fun ShoolaChip(text: String) {
-    Surface(
-        color = AppTheme.ChipBackground,
-        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius)
-    ) {
-        Text(
-            text = text,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = JyotishFontSizes.S13,
-            lineHeight = JyotishFontSizes.S18,
-            color = AppTheme.TextSecondary,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
-        )
     }
 }
 
@@ -1368,7 +1301,7 @@ private fun ExpandChevron(rotation: Float) {
         tint = AppTheme.TextMuted,
         modifier = Modifier
             .padding(top = 10.dp)
-            .size(24.dp)
+            .size(18.dp)
             .rotate(rotation)
     )
 }
@@ -1398,19 +1331,14 @@ private fun ShoolaStateBlock(
         Spacer(modifier = Modifier.height(ScreenSpacing.SectionGap))
         Text(
             text = title,
-            fontFamily = SpaceGroteskFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = JyotishFontSizes.S24,
-            lineHeight = JyotishFontSizes.S30,
+            style = JyotishTypeScale.DisplayTitle,
             color = AppTheme.TextPrimary,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(ScreenSpacing.TightGap))
         Text(
             text = body,
-            fontFamily = SpaceGroteskFamily,
-            fontSize = JyotishFontSizes.S15,
-            lineHeight = JyotishFontSizes.S22,
+            style = JyotishTypeScale.DataValue,
             color = AppTheme.TextSecondary,
             textAlign = TextAlign.Center
         )

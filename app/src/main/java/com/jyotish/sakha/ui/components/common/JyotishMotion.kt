@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.Indication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -24,7 +25,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,6 +46,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTokens
@@ -114,30 +117,30 @@ fun StaggeredReveal(
         content()
         return
     }
-    // `visible` starts false and flips on first composition, so the item has a
-    // state to animate *from*. Keyed on Unit: a scroll back to this item must
-    // not replay the entrance.
+    // `visible` starts false and flips after this item's turn in the cascade,
+    // so the item has a state to animate *from*. The delay lives here rather
+    // than in the animation spec because the animation is now a spring, and a
+    // spring has no timeline to hang a `delayMillis` on. Waiting to *start* is
+    // also the better model: each item runs the identical spring, staggered,
+    // instead of N differently-parameterised tweens.
+    //
+    // Keyed on Unit: a scroll back to this item must not replay the entrance.
     var visible by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { visible = true }
+    val delayMs = (index.coerceAtMost(JyotishMotion.StaggerMaxItems)) *
+        JyotishMotion.StaggerStepMs
+    LaunchedEffect(Unit) {
+        if (delayMs > 0) delay(delayMs.toLong())
+        visible = true
+    }
 
-    val delay = (index.coerceAtMost(JyotishMotion.StaggerMaxItems)) * JyotishMotion.StaggerStepMs
     AnimatedVisibility(
         visible = visible,
         modifier = modifier,
-        enter = fadeIn(
-            animationSpec = tween(
-                durationMillis = JyotishMotion.Standard,
-                delayMillis = delay,
-                easing = JyotishMotion.Decelerate
+        enter = fadeIn(animationSpec = JyotishMotion.effects()) +
+            slideInVertically(
+                animationSpec = JyotishMotion.enter(),
+                initialOffsetY = { height -> height / 6 }
             )
-        ) + slideInVertically(
-            animationSpec = tween(
-                durationMillis = JyotishMotion.Standard,
-                delayMillis = delay,
-                easing = JyotishMotion.Decelerate
-            ),
-            initialOffsetY = { height -> height / 6 }
-        )
     ) {
         content()
     }
@@ -160,7 +163,7 @@ fun ShimmerBox(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1100, easing = JyotishMotion.Standard_),
+            animation = tween(JyotishMotion.ShimmerSweepMs, easing = JyotishMotion.Standard_),
             repeatMode = RepeatMode.Restart
         ),
         label = "shimmer-progress"
@@ -188,21 +191,42 @@ fun ShimmerBox(
     )
 }
 
-/** Loading state: a spinner centred in whatever space it is given. */
+/**
+ * Loading state, centred in whatever space it is given.
+ *
+ * Material 3 Expressive's [LoadingIndicator]: a shape that morphs through the
+ * shape family while it rotates, rather than an arc chasing its own tail. The
+ * difference is not decoration — a spinning arc is the single most generic
+ * thing an Android app can put on screen, and this app spends a lot of time
+ * computing ephemerides. What the user waits in front of should look like it
+ * belongs to the thing they are waiting for.
+ *
+ * @param contained Draw the indicator inside its own container. Use it when
+ *   the indicator sits over content rather than in empty space, where a bare
+ *   shape has nothing to read against.
+ */
 @Composable
 fun JyotishLoadingState(
     modifier: Modifier = Modifier,
-    size: Dp = 28.dp
+    size: Dp = 48.dp,
+    contained: Boolean = false
 ) {
     Box(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center
     ) {
-        CircularProgressIndicator(
-            modifier = Modifier.size(size),
-            color = AppTheme.AccentPrimary,
-            strokeWidth = 2.dp
-        )
+        if (contained) {
+            ContainedLoadingIndicator(
+                modifier = Modifier.size(size),
+                indicatorColor = AppTheme.AccentPrimary,
+                containerColor = AppTheme.ChipBackground
+            )
+        } else {
+            LoadingIndicator(
+                modifier = Modifier.size(size),
+                color = AppTheme.AccentPrimary
+            )
+        }
     }
 }
 
@@ -220,10 +244,15 @@ fun JyotishCardSkeleton(
             .fillMaxWidth()
             .clip(RoundedCornerShape(JyotishTokens.CardCornerRadius))
             .background(AppTheme.CardBackground)
+            .border(
+                JyotishTokens.HairlineWidth,
+                AppTheme.BorderColor,
+                RoundedCornerShape(JyotishTokens.CardCornerRadius)
+            )
             .padding(JyotishTokens.CardPadding),
         verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceSM)
     ) {
-        ShimmerBox(height = 18.dp, modifier = Modifier.fillMaxWidth(0.5f))
+        ShimmerBox(height = 20.dp, modifier = Modifier.fillMaxWidth(0.5f))
         repeat(lines) { line ->
             ShimmerBox(
                 height = 12.dp,
