@@ -186,3 +186,18 @@ enabled on the key or Android silently rides the fallback.
   `error` events; fix by re-porting from `F:/Neb`.
 - Places key in the APK is extractable: restrict it (Android app,
   `com.jyotish.sakha`) in Cloud Console.
+
+## Learnings (home overhaul)
+
+- **One search.** Every search in the app is `JyotishMorphSearch`
+  (`ui/components/common/`), a port of Stormy's `OroMorphTitleSearch`: title
+  plus a 48dp button that morphs into a pill, a dot when a query is active,
+  stays open on zero matches. Never add a `TextField` for searching.
+- **Home top is locked.** `HomeTopBar.kt` (connected profile/assistant pair)
+  and `HomeDashaCard.kt` (timeline arc, `PixelPlanet`, big-three tiles) match
+  the approved concept. Bottom-of-home variants live in `variants/` (Vite app,
+  deployed to GitHub Pages by `.github/workflows/pages.yml`); pick one there
+  before touching `HomeSections.kt`.
+- `HomeTab.kt` was split into `HomeKit`, `HomeSections`, `HomeEmptyState`,
+  `InsightFeature` to stay under 1,000 lines. `InsightsTab.kt`, `SettingsTab.kt`
+  and a few calculators/string tables are still over; split before editing.
