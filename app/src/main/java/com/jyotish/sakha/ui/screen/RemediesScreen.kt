@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
+import com.jyotish.sakha.ui.components.common.JyotishMorphSearch
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -94,7 +95,6 @@ fun RemediesScreen(
     var selectedCategory by remember { mutableStateOf<RemedyCategory?>(null) }
     var expandedRemedyId by remember { mutableStateOf<String?>(null) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
-    var isSearchVisible by rememberSaveable { mutableStateOf(false) }
 
     val tabs = listOf(
         stringResource(StringKeyMatch.TAB_OVERVIEW),
@@ -129,29 +129,8 @@ fun RemediesScreen(
             JyotishPageHeader(
                 title = stringResource(StringKeyMatch.REMEDY_TITLE),
                 onBack = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            if (isSearchVisible) {
-                                isSearchVisible = false
-                                searchQuery = ""
-                            } else {
-                                onBack()
-                            }
-                        },
-                actions = {
-                    if (selectedTab == 1 && !isSearchVisible) {
-                        IconButton(
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                isSearchVisible = true
-                            }
-                        ) {
-                            Icon(
-                                Icons.Outlined.Search,
-                                contentDescription = stringResource(StringKeyMatch.REMEDY_SEARCH),
-                                tint = AppTheme.TextPrimary
-                            )
-                        }
-                    }
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onBack()
                 }
             )
         },
@@ -208,22 +187,19 @@ fun RemediesScreen(
                         }
                     }
 
-                    // The search action toggled `isSearchVisible` and nothing
-                    // else happened: SearchTextField existed but was never
-                    // placed. Here it is, directly under the tabs it filters.
-                    AnimatedVisibility(visible = isSearchVisible && selectedTab == 1) {
-                        Box(
+                    // The shared morphing search, directly under the tabs it filters.
+                    if (selectedTab == 1) {
+                        JyotishMorphSearch(
+                            title = stringResource(StringKeyMatch.TAB_REMEDIES),
+                            query = searchQuery,
+                            onQueryChange = { searchQuery = it },
+                            placeholder = stringResource(StringKeyMatch.REMEDIES_SEARCH),
+                            clearDescription = stringResource(StringKeyMatch.ACTION_CLEAR_SEARCH),
                             modifier = Modifier.padding(
                                 horizontal = ScreenSpacing.ScreenHorizontal,
                                 vertical = ScreenSpacing.TightGap
                             )
-                        ) {
-                            SearchTextField(
-                                query = searchQuery,
-                                onQueryChange = { searchQuery = it },
-                                onClear = { searchQuery = "" }
-                            )
-                        }
+                        )
                     }
 
                     remediesResult?.let { result ->
@@ -273,70 +249,6 @@ fun RemediesScreen(
             }
         }
     }
-}
-
-@Composable
-private fun SearchTextField(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    onClear: () -> Unit
-) {
-    val keyboardController = LocalSoftwareKeyboardController.current
-    val focusRequester = remember { FocusRequester() }
-
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
-    }
-
-    OutlinedTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        placeholder = {
-            Text(
-                text = stringResource(StringKeyMatch.REMEDIES_SEARCH),
-                style = JyotishTypeScale.DataValue,
-                color = AppTheme.TextMuted
-            )
-        },
-        textStyle = JyotishTypeScale.DataValue.copy(
-            color = AppTheme.TextPrimary
-        ),
-        singleLine = true,
-        leadingIcon = {
-            Icon(
-                imageVector = Icons.Outlined.Search,
-                contentDescription = null,
-                tint = AppTheme.TextMuted,
-                modifier = Modifier.size(16.dp)
-            )
-        },
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = AppTheme.AccentPrimary.copy(alpha = 0.5f),
-            unfocusedBorderColor = AppTheme.BorderColor,
-            focusedContainerColor = AppTheme.CardBackground,
-            unfocusedContainerColor = AppTheme.CardBackground,
-            cursorColor = AppTheme.AccentPrimary
-        ),
-        trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = onClear) {
-                    Icon(
-                        imageVector = Icons.Filled.Close,
-                        contentDescription = stringResource(StringKeyMatch.ACTION_CLEAR_SEARCH),
-                        tint = AppTheme.TextMuted
-                    )
-                }
-            }
-        },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),
-        shape = RoundedCornerShape(JyotishTokens.CardCornerRadius),
-        // A hard `height(48.dp)` clipped the text at larger system font scales.
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 54.dp)
-            .focusRequester(focusRequester)
-    )
 }
 
 @Composable

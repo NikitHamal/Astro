@@ -98,5 +98,15 @@ enum class StringKeyDashboard(
     FINDER_EMPTY_HINT(
         "Try a planet, a house, or a word from what you are looking for.",
         "ग्रह, भाव, वा खोजिरहनुभएको कुराको कुनै शब्द प्रयास गर्नुहोस्।"
-    );
+    ),
+
+    // ============================================
+    // HOME TIMELINE CARD
+    // ============================================
+    DASHA_MAHA("Maha Dasha", "महा दशा"),
+    DASHA_LEFT("%1\$s%%, %2\$s left", "%1\$s%%, %2\$s बाँकी"),
+    DASHA_ENDING("%1\$s%%, ending", "%1\$s%%, सकिँदै"),
+    UNIT_YEAR_SHORT("y", "व"),
+    UNIT_MONTH_SHORT("m", "म"),
+    UNIT_DAY_SHORT("d", "दि");
 }

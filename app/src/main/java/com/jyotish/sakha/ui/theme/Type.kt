@@ -305,6 +305,37 @@ object JyotishTypeScale {
     val SectionTitleEmphasized: TextStyle =
         Typography.headlineLarge.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp)
 
+    // --- Timeline card (home). Poppins throughout: the card is a poster. ----
+    /** The ruling planet's name at the centre of the timeline arc. */
+    val TimelineHero: TextStyle = TextStyle(
+        fontFamily = PoppinsFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 34.sp,
+        lineHeight = 40.sp,
+        letterSpacing = (-0.6).sp
+    )
+    /** The dasha level and the arc's end dates. */
+    val TimelineCaption: TextStyle = TextStyle(
+        fontFamily = PoppinsFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 13.sp,
+        lineHeight = 18.sp
+    )
+    /** The percentage pill and the tile values. */
+    val TimelineValue: TextStyle = TextStyle(
+        fontFamily = PoppinsFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 15.sp,
+        lineHeight = 20.sp
+    )
+    /** The profile name in the top bar. */
+    val TopBarName: TextStyle = TextStyle(
+        fontFamily = PoppinsFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 15.sp,
+        lineHeight = 20.sp
+    )
+
     /** A single value the whole card exists to show — a score, a count. */
     val DataValueEmphasized: TextStyle = TextStyle(
         fontFamily = SpaceGroteskFamily,

@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Search
+import com.jyotish.sakha.ui.components.common.JyotishMorphSearch
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.rememberUpdatedState
@@ -109,54 +110,19 @@ fun LocationSearchField(
     }
 
     Column(modifier = modifier) {
-        JyotishTextField(
-            value = value,
-            onValueChange = onValueChange,
-            label = label,
-            placeholder = placeholder,
-            leadingIcon = Icons.Outlined.Search,
-            trailingIcon = {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(end = JyotishTokens.SpaceXXS)
-                ) {
-                    AnimatedVisibility(visible = searchState.isSearching) {
-                        CircularProgressIndicator(
-                            modifier = Modifier
-                                .size(20.dp)
-                                .padding(end = 8.dp),
-                            color = colors.AccentPrimary,
-                            strokeWidth = 2.dp
-                        )
-                    }
-                    AnimatedVisibility(visible = value.isNotEmpty() && !searchState.isSearching) {
-                        IconButton(
-                            onClick = {
-                                onValueChange("")
-                                searchState.clear()
-                            },
-                            modifier = Modifier.size(36.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Clear,
-                                contentDescription = clearSearchText,
-                                tint = colors.TextSecondary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    }
-                }
+        JyotishMorphSearch(
+            title = label,
+            query = value,
+            onQueryChange = {
+                onValueChange(it)
+                if (it.isEmpty()) searchState.clear()
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .onFocusChanged { focusState: FocusState ->
-                    hasFocus = focusState.isFocused
-                },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(
-                onSearch = { focusManager.clearFocus() }
-            )
+            placeholder = placeholder,
+            clearDescription = clearSearchText,
+            isSearching = searchState.isSearching,
+            hasResults = value.length < 3 || searchState.results.isNotEmpty() || searchState.errorType != SearchErrorType.NONE,
+            onExpandedChange = { hasFocus = it },
+            modifier = Modifier.fillMaxWidth()
         )
 
         AnimatedVisibility(visible = errorMessage != null) {
@@ -182,8 +148,6 @@ fun LocationSearchField(
                     .padding(top = JyotishTokens.SpaceXXS),
                 shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius),
                 color = colors.CardBackground,
-                shadowElevation = JyotishTokens.SurfaceElevation,
-                tonalElevation = JyotishTokens.SurfaceElevation,
                 border = BorderStroke(JyotishTokens.BorderWidth, colors.BorderColor)
             ) {
                 LazyColumn(

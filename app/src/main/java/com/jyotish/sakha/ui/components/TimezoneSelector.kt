@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import com.jyotish.sakha.ui.components.common.JyotishMorphSearch
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -140,7 +141,6 @@ fun TimezonePickerDialog(
     onTimezoneSelected: (String) -> Unit
 ) {
     val language = LocalLanguage.current
-    val searchFocusRequester = remember { FocusRequester() }
 
     var searchQuery by remember { mutableStateOf("") }
 
@@ -219,11 +219,6 @@ fun TimezonePickerDialog(
 
     val colors = LocalAppThemeColors.current
 
-    // Auto-focus search field
-    LaunchedEffect(Unit) {
-        searchFocusRequester.requestFocus()
-    }
-
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
@@ -243,21 +238,31 @@ fun TimezonePickerDialog(
             Column(
                 modifier = Modifier.fillMaxWidth()
             ) {
-                // Header
-                TimezoneDialogHeader(
-                    colors = colors,
-                    onDismiss = onDismiss
-                )
-
-                HorizontalDivider(color = colors.BorderColor)
-
-                // Search Field
-                TimezoneSearchField(
+                JyotishMorphSearch(
+                    title = stringResource(StringKeyUICommon.SELECT_TIMEZONE),
+                    titleStyle = JyotishTypeScale.RowTitle.copy(color = colors.TextPrimary),
                     query = searchQuery,
                     onQueryChange = { searchQuery = it },
-                    focusRequester = searchFocusRequester,
-                    onClear = { searchQuery = "" },
-                    colors = colors
+                    placeholder = stringResource(StringKeyUICommon.SEARCH_TIMEZONE),
+                    clearDescription = stringResource(StringKeyUICommon.CLEAR_SEARCH),
+                    openInitially = true,
+                    hasResults = searchQuery.isBlank() || filteredTimezones.isNotEmpty(),
+                    containerColor = colors.ChipBackground,
+                    modifier = Modifier.padding(
+                        start = JyotishTokens.ScreenPadding,
+                        end = JyotishTokens.SpaceXS,
+                        top = JyotishTokens.SpaceSM,
+                        bottom = JyotishTokens.SpaceSM
+                    ),
+                    trailingTools = {
+                        IconButton(onClick = onDismiss) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = stringResource(StringKey.BTN_CLOSE),
+                                tint = colors.TextSecondary
+                            )
+                        }
+                    }
                 )
 
                 HorizontalDivider(color = colors.BorderColor)
@@ -384,126 +389,6 @@ fun TimezonePickerDialog(
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun TimezoneDialogHeader(
-    colors: AppThemeColors,
-    onDismiss: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(JyotishTokens.ScreenPadding),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(modifier = Modifier.weight(1f, fill = false), 
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.Default.AccessTime,
-                contentDescription = null,
-                tint = colors.AccentPrimary,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = stringResource(StringKeyUICommon.SELECT_TIMEZONE),
-                style = JyotishTypeScale.RowTitle,
-                color = colors.TextPrimary
-            )
-        }
-
-        IconButton(onClick = onDismiss) {
-            Icon(
-                imageVector = Icons.Default.Close,
-                contentDescription = stringResource(StringKey.BTN_CLOSE),
-                tint = colors.TextSecondary
-            )
-        }
-    }
-}
-
-@Composable
-private fun TimezoneSearchField(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    focusRequester: FocusRequester,
-    onClear: () -> Unit,
-    colors: AppThemeColors
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                horizontal = JyotishTokens.SectionHorizontalPadding,
-                vertical = JyotishTokens.SpaceSM
-            )
-            .background(
-                color = colors.ChipBackground,
-                shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius)
-            )
-            .padding(
-                horizontal = JyotishTokens.SectionHorizontalPadding,
-                vertical = JyotishTokens.SpaceSM
-            ),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = Icons.Default.Search,
-            contentDescription = null,
-            tint = colors.TextSecondary,
-            modifier = Modifier.size(16.dp)
-        )
-
-        Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
-
-        BasicTextField(
-            value = query,
-            onValueChange = onQueryChange,
-            modifier = Modifier
-                .weight(1f)
-                .focusRequester(focusRequester),
-            textStyle = JyotishTypeScale.BodyLarge.copy(
-                color = colors.TextPrimary
-            ),
-            singleLine = true,
-            cursorBrush = SolidColor(colors.AccentPrimary),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { /* Already filtering as you type */ }),
-            decorationBox = { innerTextField ->
-                Box {
-                    if (query.isEmpty()) {
-                        Text(
-                            text = stringResource(StringKeyUICommon.SEARCH_TIMEZONE),
-                            style = JyotishTypeScale.Body,
-                            color = colors.TextSecondary
-                        )
-                    }
-                    innerTextField()
-                }
-            }
-        )
-
-        AnimatedVisibility(
-            visible = query.isNotEmpty(),
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically()
-        ) {
-            IconButton(
-                onClick = onClear,
-                modifier = Modifier.size(24.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Close,
-                    contentDescription = stringResource(StringKeyUICommon.CLEAR_SEARCH),
-                    tint = colors.TextSecondary,
-                    modifier = Modifier.size(16.dp)
-                )
             }
         }
     }

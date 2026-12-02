@@ -38,7 +38,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import com.jyotish.sakha.ui.components.common.JyotishIconAction
 import com.jyotish.sakha.ui.components.common.pressableCard
 import com.jyotish.sakha.ui.components.common.rememberSelectionShape
-import com.jyotish.sakha.ui.components.ProfileHeaderRow
 import com.jyotish.sakha.ui.components.ProfileSwitcherBottomSheet
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishMotion
@@ -373,82 +372,6 @@ fun MainScreen(
             onDismiss = { showProfileSwitcher = false },
             sheetState = profileSheetState
         )
-    }
-}
-
-// ============================================================================
-// TOP BAR
-//
-// Logotype on the left, the two things a reader reaches for on the right: the
-// profile they are reading a chart for, and the assistant. Flat surface, a
-// hairline underneath, no shadow — the bar is a rule, not a plane.
-// ============================================================================
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun JyotishTopBar(
-    currentChart: SavedChart?,
-    onProfileClick: () -> Unit,
-    onAiClick: () -> Unit
-) {
-    val colors = AppTheme.current
-    val borderColor = colors.BorderColor
-
-    Surface(
-        color = colors.ScreenBackground,
-        tonalElevation = JyotishTokens.SurfaceElevation,
-        shadowElevation = JyotishTokens.SurfaceElevation,
-        modifier = Modifier
-            .fillMaxWidth()
-            .drawBehind {
-                // Inset to the content margin, like every other rule in the
-                // app: a line that runs edge to edge reads as a seam between
-                // two surfaces, which is not what this is.
-                val inset = JyotishTokens.ScreenPadding.toPx()
-                drawLine(
-                    color = borderColor,
-                    start = Offset(inset, size.height),
-                    end = Offset(size.width - inset, size.height),
-                    strokeWidth = JyotishTokens.HairlineWidth.toPx()
-                )
-            }
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(
-                    start = JyotishTokens.ScreenPadding,
-                    end = JyotishTokens.TopBarHorizontalPadding,
-                    top = JyotishTokens.SpaceXS,
-                    bottom = JyotishTokens.SpaceXS
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            com.jyotish.sakha.ui.components.JyotishSakhaLogo(
-                size = 28.dp,
-                tint = colors.TextPrimary
-            )
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceXXS)
-            ) {
-                // The profile switcher, then the assistant. Two taps deep into
-                // any chart, these are the only two controls that still apply.
-                ProfileHeaderRow(
-                    currentChart = currentChart,
-                    onProfileClick = onProfileClick
-                )
-                JyotishIconAction(
-                    icon = Icons.Outlined.AutoAwesome,
-                    onClick = onAiClick,
-                    contentDescription = StringResources.get(StringKey.TAB_INSIGHTS, LocalLanguage.current),
-                    tint = colors.TextPrimary
-                )
-            }
-        }
     }
 }
 

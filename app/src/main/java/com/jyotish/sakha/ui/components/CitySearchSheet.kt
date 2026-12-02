@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Search
+import com.jyotish.sakha.ui.components.common.JyotishMorphSearch
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -110,89 +111,37 @@ fun CitySearchSheet(
                     vertical = JyotishTokens.SpaceLG
                 )
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    modifier = Modifier.weight(1f, fill = false),
-                    text = stringResource(StringKeyUIExtra.ONB_BIRTHPLACE),
-                    style = JyotishTypeScale.DisplayTitle,
-                    color = AppTheme.TextPrimary
-                )
-
-                IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.size(36.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = stringResource(StringKey.BTN_CLOSE),
-                        tint = AppTheme.TextSecondary
-                    )
-                }
+            // The offline catalogue answers while the network request is still
+            // out, so the list is never empty for a place that ships with the
+            // app — and stays useful with no connection at all.
+            val offlineMatches: List<OfflineLocationCatalog.OfflineLocation> = remember(query) {
+                if (query.isNotBlank()) OfflineLocationCatalog.search(query.trim(), 40) else emptyList()
             }
 
-            Spacer(modifier = Modifier.height(JyotishTokens.SpaceLG))
-
-            val placeholder = stringResource(StringKeyUIExtra.ONB_SEARCH_CITY)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
-                    .background(AppTheme.InputBackground)
-                    .border(
-                        JyotishTokens.HairlineWidth,
-                        AppTheme.BorderColor,
-                        RoundedCornerShape(JyotishTokens.ElementCornerRadius)
-                    )
-                    .padding(
-                        horizontal = JyotishTokens.SpaceMD,
-                        vertical = JyotishTokens.SpaceSM
-                    )
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Outlined.Search,
-                        contentDescription = null,
-                        tint = AppTheme.TextMuted,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
-                    BasicTextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        textStyle = JyotishTypeScale.BodyLarge.copy(color = AppTheme.TextPrimary),
-                        singleLine = true,
-                        cursorBrush = SolidColor(AppTheme.TextPrimary),
-                        modifier = Modifier.weight(1f),
-                        decorationBox = { innerTextField ->
-                            if (query.isEmpty()) {
-                                Text(
-                                    text = placeholder,
-                                    style = JyotishTypeScale.BodyLarge,
-                                    color = AppTheme.TextSubtle
-                                )
-                            }
-                            innerTextField()
-                        }
-                    )
-                    if (query.isNotEmpty()) {
-                        IconButton(
-                            onClick = { query = "" },
-                            modifier = Modifier.size(24.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = stringResource(StringKey.LOCATION_CLEAR),
-                                tint = AppTheme.TextMuted,
-                                modifier = Modifier.size(14.dp)
-                            )
-                        }
+            JyotishMorphSearch(
+                title = stringResource(StringKeyUIExtra.ONB_BIRTHPLACE),
+                titleStyle = JyotishTypeScale.DisplayTitle.copy(color = AppTheme.TextPrimary),
+                query = query,
+                onQueryChange = { query = it },
+                placeholder = stringResource(StringKeyUIExtra.ONB_SEARCH_CITY),
+                openInitially = true,
+                hasResults = query.isBlank() || searchResults.isNotEmpty() || offlineMatches.isNotEmpty(),
+                isSearching = isSearching,
+                containerColor = AppTheme.InputBackground,
+                modifier = Modifier.fillMaxWidth(),
+                trailingTools = {
+                    IconButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.size(JyotishTokens.ButtonHeight)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = stringResource(StringKey.BTN_CLOSE),
+                            tint = AppTheme.TextSecondary
+                        )
                     }
                 }
-            }
+            )
 
             Spacer(modifier = Modifier.height(JyotishTokens.SpaceXXL))
 
@@ -211,13 +160,6 @@ fun CitySearchSheet(
             )
 
             Spacer(modifier = Modifier.height(JyotishTokens.SpaceSM))
-
-            // The offline catalogue answers while the network request is still
-            // out, so the list is never empty for a place that ships with the
-            // app — and stays useful with no connection at all.
-            val offlineMatches: List<OfflineLocationCatalog.OfflineLocation> = remember(query) {
-                if (query.isNotBlank()) OfflineLocationCatalog.search(query.trim(), 40) else emptyList()
-            }
 
             LazyColumn(
                 modifier = Modifier
