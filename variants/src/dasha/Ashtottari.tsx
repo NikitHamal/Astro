@@ -1,3 +1,4 @@
+import { Extras } from "./Extras";
 import { useMemo, useState } from "react";
 import { PixelPlanet } from "../components/PixelPlanet";
 import { Card, Label, Pair, Shell, fullDate } from "./Kit";
@@ -44,6 +45,7 @@ export function Ashtottari() {
       <div key={sel} className="rise">
         <RowCard segs={subs} span={seg.end - seg.start} />
       </div>
+      <Extras id="ashtottari" sel={sel} />
     </Shell>
   );
 }

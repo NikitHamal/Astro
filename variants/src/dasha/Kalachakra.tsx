@@ -1,3 +1,4 @@
+import { Extras } from "./Extras";
 import { Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Card, Label, Pair, Seg, Shell, fullDate } from "./Kit";
@@ -71,6 +72,7 @@ export function Kalachakra() {
       <div key={`${mode}-${seg.key}`} className="rise">
         <RowCard segs={subs} span={seg.end - seg.start} />
       </div>
+      <Extras id="kalachakra" sel={seg.label} />
     </Shell>
   );
 }

@@ -1,3 +1,4 @@
+import { Extras } from "./Extras";
 import { Pause, Play } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Card, Shell, fullDate } from "./Kit";
@@ -70,6 +71,7 @@ export function Narayana() {
       <div key={seg.key} className="rise">
         <RowCard segs={divide(seg, NARAYANA_ITEMS)} span={seg.end - seg.start} />
       </div>
+      <Extras id="narayana" sel={seg.label} />
     </Shell>
   );
 }

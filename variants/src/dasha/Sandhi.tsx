@@ -1,3 +1,4 @@
+import { Extras } from "./Extras";
 import { useState } from "react";
 import { PixelPlanet, type PlanetName } from "../components/PixelPlanet";
 import { START_MONTH, subPeriods, totalMonths } from "../data";
@@ -92,6 +93,7 @@ export function Sandhi() {
           </button>
         ))}
       </Card>
+      <Extras id="sandhi" sel={""} />
     </Shell>
   );
 }

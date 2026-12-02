@@ -1,3 +1,4 @@
+import { Extras } from "./Extras";
 import { useState } from "react";
 import { PLACEMENTS } from "../data";
 import { arc, polar } from "../lib/geo";
@@ -99,6 +100,7 @@ export function Sudarshana() {
       <div className="rounded-2xl dp-13 text-[12.5px] font-medium" style={{ background: score > 0 ? "var(--pos-wash)" : score < 0 ? "var(--neg-wash)" : "var(--chip)" }}>
         {score > 0 ? "A supportive year" : score < 0 ? "A testing year" : "A steady year"}
       </div>
+      <Extras id="sudarshana" sel={String(age)} />
     </Shell>
   );
 }

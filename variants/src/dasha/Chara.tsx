@@ -1,3 +1,4 @@
+import { Extras } from "./Extras";
 import { useMemo, useState } from "react";
 import { Dial } from "./Dial";
 import { Card, Label, Pair, Shell, fullDate } from "./Kit";
@@ -36,6 +37,7 @@ export function Chara() {
       <div key={seg.key} className="rise">
         <RowCard segs={subs} span={seg.end - seg.start} />
       </div>
+      <Extras id="chara" sel={seg.key} />
     </Shell>
   );
 }

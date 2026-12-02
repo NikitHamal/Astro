@@ -1,3 +1,4 @@
+import { Extras } from "./Extras";
 import { useState } from "react";
 import { PLACEMENTS } from "../data";
 import { polar } from "../lib/geo";
@@ -98,6 +99,7 @@ export function Drig() {
           </div>
         ))}
       </div>
+      <Extras id="drig" sel={SIGN_NAMES[sel]} />
     </Shell>
   );
 }

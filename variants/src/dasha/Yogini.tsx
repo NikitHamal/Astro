@@ -1,3 +1,4 @@
+import { Extras } from "./Extras";
 import { useMemo, useState } from "react";
 import { PixelPlanet } from "../components/PixelPlanet";
 import { Dial } from "./Dial";
@@ -37,6 +38,7 @@ export function Yogini() {
       <div key={sel} className="rise">
         <RowCard segs={subs} span={seg.end - seg.start} />
       </div>
+      <Extras id="yogini" sel={sel} />
     </Shell>
   );
 }

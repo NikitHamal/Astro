@@ -1,3 +1,4 @@
+import { Extras } from "./Extras";
 import { useMemo, useState } from "react";
 import { PixelPlanet, type PlanetName } from "../components/PixelPlanet";
 import { DASHA_YEARS, START_MONTH, subPeriods, type Period } from "../data";
@@ -127,6 +128,7 @@ export function Vimshottari() {
           <RowCard segs={antars} span={maha.end - maha.start} onPick={(s) => setAi(antars.indexOf(s))} />
         )}
       </div>
+      <Extras id="vimshottari" sel={maha.label} />
     </Shell>
   );
 }

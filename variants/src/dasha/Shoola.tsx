@@ -1,3 +1,4 @@
+import { Extras } from "./Extras";
 import { useMemo, useState } from "react";
 import { Card, Label, Pair, Shell, fullDate } from "./Kit";
 import { RowCard } from "./Rows";
@@ -56,6 +57,7 @@ export function Shoola() {
       <div key={seg.key} className="rise">
         <RowCard segs={subs} span={seg.end - seg.start} />
       </div>
+      <Extras id="shoola" sel={seg.label} />
     </Shell>
   );
 }
