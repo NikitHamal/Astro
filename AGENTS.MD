@@ -201,3 +201,21 @@ enabled on the key or Android silently rides the fallback.
 - `HomeTab.kt` was split into `HomeKit`, `HomeSections`, `HomeEmptyState`,
   `InsightFeature` to stay under 1,000 lines. `InsightsTab.kt`, `SettingsTab.kt`
   and a few calculators/string tables are still over; split before editing.
+
+## Learnings (gallery, dashas, profile sheet)
+
+- **Gallery has three spaces** (`variants/src/variants/registry.tsx`): Home
+  (locked top bar and timeline card over eight bottoms), Dashas (hub plus ten
+  redesigned dasha screens), Lab (fun components and screens). Hash routing is
+  `#space/id`; add a screen by writing the component and one registry line.
+  Dasha data is mocked in `variants/src/dasha/systems.ts`, nothing there is
+  an ephemeris result. The Android dasha screens are NOT redesigned yet; the
+  web previews are the brief.
+- **Home is compact** (web and Android agree): timeline hero 28sp, arc 126dp,
+  top bar controls 44dp, quick actions 88dp. Do not scale it back up.
+- **Profile switcher** is `ProfileSwitcherBottomSheet.kt`: `SheetSurface`
+  (darker than the page) with `SheetItem` cards on it, connected list shapes,
+  the chosen card inverts to ink and opens Edit/Delete in place, search is
+  `JyotishMorphSearch` once there are more than four profiles. Mirror of the
+  web `ProfileSheet.tsx`.
+- No local Gradle builds. Push and watch CI (`/actions` API if `gh` is absent).
