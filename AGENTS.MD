@@ -219,3 +219,12 @@ enabled on the key or Android silently rides the fallback.
   `JyotishMorphSearch` once there are more than four profiles. Mirror of the
   web `ProfileSheet.tsx`.
 - No local Gradle builds. Push and watch CI (`/actions` API if `gh` is absent).
+
+### Dasha kit (`ui/components/dasha/DashaKit.kt`)
+
+Shared shapes for the dasha screens, mirrored from the gallery in `variants/src/dasha`:
+`DashaNowCard` (inked running-period card, tiles switch the level), `DashaLifeBar`
+(proportional life strip), `DashaRow` (connected period list) and `DashaGauge`
+(half-dial). They take pre-formatted strings, never calculate, and never draw a shadow.
+Wired into Vimsottari, Yogini, Ashtottari, Chara, Drig, Kalachakra, Shoola and Sandhi.
+Narayana and Sudarshana still use the older cards; move them onto the kit next.

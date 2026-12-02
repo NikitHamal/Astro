@@ -1,5 +1,7 @@
 package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.dasha.DashaLifeBar
+import com.jyotish.sakha.ui.components.dasha.LifeSegment
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -594,6 +596,24 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
                     )
                 }
             }
+        }
+
+        item(key = "life_bar") {
+            val keys = timeline.mahadashas.map { "${it.planet.symbol}_${it.startDate.toLocalDate().toEpochDay()}" }
+            val chosen = keys.indexOfFirst { it in expandedMahadashaKeys }.takeIf { it >= 0 }
+                ?: timeline.mahadashas.indexOf(currentMahadasha).coerceAtLeast(0)
+            DashaLifeBar(
+                segments = timeline.mahadashas.map {
+                    LifeSegment(
+                        label = it.planet.getLocalizedName(language),
+                        weight = ChronoUnit.DAYS.between(it.startDate.toLocalDate(), it.endDate.toLocalDate()).toFloat(),
+                        running = it == currentMahadasha,
+                        planet = it.planet
+                    )
+                },
+                selected = chosen,
+                onSelect = { i -> expandedMahadashaKeys = setOf(keys[i]) }
+            )
         }
 
         itemsIndexed(
