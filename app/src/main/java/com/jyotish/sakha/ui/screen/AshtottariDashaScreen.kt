@@ -77,6 +77,8 @@ import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
+import com.jyotish.sakha.ui.components.dasha.DashaDockSection
+import com.jyotish.sakha.ui.components.dasha.rememberAshtottariSegs
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
@@ -187,8 +189,7 @@ fun AshtottariDashaScreen(
     val zoneId = remember(chart.birthData.timezone) { resolveZoneId(chart.birthData.timezone) }
     val asOf = rememberZonedNow(zoneId)
 
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
-    var expandedIndex by rememberSaveable { mutableIntStateOf(-1) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(1) }
     var outcome by remember { mutableStateOf<Result<AshtottariDashaResult>?>(null) }
 
     LaunchedEffect(chart) {
@@ -258,15 +259,7 @@ fun AshtottariDashaScreen(
                         ) {
                             when (selectedTab) {
                                 0 -> aboutItems(result, activePeriod, asOf)
-                                1 -> timelineItems(
-                                    result = result,
-                                    activePeriod = activePeriod,
-                                    asOf = asOf,
-                                    expandedIndex = expandedIndex,
-                                    onToggle = { index ->
-                                        expandedIndex = if (expandedIndex == index) -1 else index
-                                    }
-                                )
+                                1 -> timelineItems(result = result, asOf = asOf)
                                 else -> interpretationItems(result.interpretation)
                             }
                         }
@@ -620,148 +613,10 @@ private fun AboutCard() {
 
 private fun LazyListScope.timelineItems(
     result: AshtottariDashaResult,
-    activePeriod: AshtottariActivePeriod?,
-    asOf: LocalDateTime,
-    expandedIndex: Int,
-    onToggle: (Int) -> Unit
-) {
-    item(key = "timeline-note") {
-        KitCard {
-            KitCardHeader(
-                title = stringResource(StringKeyDosha.ASHTOTTARI_TIMELINE_TITLE),
-                meta = stringResource(StringKeyDosha.ASHTOTTARI_TIMELINE_DESC)
-            )
-            KitNote(text = stringResource(StringKeyUIExtra.ASH_TIMELINE_NOTE))
-        }
-    }
-
-    val mahadashas = result.mahadashas
-    val current = activePeriod?.mahadasha
-    val currentAntardashaLord = activePeriod?.antardasha?.antardashaLord
-
-    items(count = mahadashas.size, key = { index -> "md-" + index }) { index ->
-        val mahadasha = mahadashas[index]
-        val isCurrent = mahadasha == current
-        MahadashaCard(
-            mahadasha = mahadasha,
-            isCurrent = isCurrent,
-            currentAntardashaLord = if (isCurrent) currentAntardashaLord else null,
-            expanded = expandedIndex == index,
-            onToggle = { onToggle(index) },
-            asOf = asOf
-        )
-    }
-}
-
-@Composable
-private fun MahadashaCard(
-    mahadasha: AshtottariMahadasha,
-    isCurrent: Boolean,
-    currentAntardashaLord: Planet?,
-    expanded: Boolean,
-    onToggle: () -> Unit,
     asOf: LocalDateTime
 ) {
-    val language = LocalLanguage.current
-    // Keyed on the mahadasha alone: the antardasha boundaries never move, and
-    // the running one is identified by its lord rather than by list equality.
-    val antardashas = remember(mahadasha) {
-        AshtottariDashaCalculator.calculateAntardashas(mahadasha, mahadasha.startDate)
-    }
-    val fraction = periodFraction(mahadasha.startDate, mahadasha.endDate, asOf)
-    val planetColor = AppTheme.getPlanetColor(mahadasha.planet)
-    val currentLabel = stringResource(StringKeyDosha.CURRENT_LABEL)
-    val statusSlot: (@Composable () -> Unit)? = if (isCurrent) {
-        { StatusLine(label = currentLabel, color = AppTheme.SuccessColor) }
-    } else {
-        null
-    }
-    val hint = if (expanded) {
-        stringResource(StringKeyUIExtra.ASH_TAP_COLLAPSE)
-    } else {
-        stringResource(StringKeyUIExtra.ASH_SUB_PERIODS_FMT, antardashas.size.localized()) +
-            META_GAP + stringResource(StringKeyUIExtra.ASH_TAP_EXPAND)
-    }
-
-    KitCard(
-        onClick = onToggle,
-        border = if (isCurrent) AppTheme.AccentPrimary else AppTheme.BorderColor
-    ) {
-        KitCardHeader(
-            title = mahadasha.planet.getLocalizedName(language),
-            meta = yearsLabel(mahadasha.actualYears),
-            badge = { KitBadge(text = mahadasha.planet.localizedAbbr(), color = planetColor) },
-            status = statusSlot
-        )
-        LabelValueRow(
-            label = stringResource(StringKeyUIExtra.ASH_STARTS),
-            value = mahadasha.startDate.formatLocalized(DateFormat.FULL)
-        )
-        LabelValueRow(
-            label = stringResource(StringKeyUIExtra.ASH_ENDS),
-            value = mahadasha.endDate.formatLocalized(DateFormat.FULL)
-        )
-
-        if (isCurrent) {
-            MeterRow(
-                label = stringResource(StringKey.DASHA_PROGRESS),
-                value = percentLabel(fraction),
-                fraction = fraction,
-                color = AppTheme.AccentPrimary
-            )
-        }
-
-        KitNote(text = hint)
-
-        KitExpandable(expanded = expanded) {
-            KitInnerDivider()
-            KitFieldLabel(text = stringResource(StringKeyDosha.ASHTOTTARI_ANTARDASHAS_TITLE))
-            KitNote(text = stringResource(StringKeyUIExtra.ASH_RELATION_NOTE))
-            antardashas.forEach { antardasha ->
-                AntardashaRow(
-                    antardasha = antardasha,
-                    isCurrent = antardasha.antardashaLord == currentAntardashaLord
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun AntardashaRow(
-    antardasha: AshtottariAntardasha,
-    isCurrent: Boolean
-) {
-    val language = LocalLanguage.current
-    val tone = relationshipTone(antardasha.relationship)
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
-            .background(if (isCurrent) AppTheme.ChipBackground else Color.Transparent)
-            .padding(
-                horizontal = if (isCurrent) 10.dp else 0.dp,
-                vertical = ScreenSpacing.TightGap
-            ),
-        verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
-    ) {
-        LabelValueRow(
-            label = antardasha.antardashaLord.getLocalizedName(language),
-            value = relationshipLabel(antardasha.relationship),
-            valueColor = tone
-        )
-        Text(
-            text = dateRange(antardasha.startDate, antardasha.endDate),
-            style = JyotishTypeScale.Meta,
-            color = AppTheme.TextSubtle
-        )
-        if (isCurrent) {
-            StatusLine(
-                label = stringResource(StringKeyDosha.CURRENT_LABEL),
-                color = AppTheme.SuccessColor
-            )
-        }
+    item(key = "ash-dock") {
+        DashaDockSection(segs = rememberAshtottariSegs(result, asOf.toLocalDate()))
     }
 }
 

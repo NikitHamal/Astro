@@ -2,6 +2,8 @@ package com.jyotish.sakha.ui.screen
 
 import com.jyotish.sakha.ui.components.dasha.DashaNowCard
 import com.jyotish.sakha.ui.components.dasha.DashaLevel
+import com.jyotish.sakha.ui.components.dasha.DashaDialSection
+import com.jyotish.sakha.ui.components.dasha.rememberYoginiSegs
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -175,7 +177,7 @@ fun YoginiDashaScreen(
         }
     }
 
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(1) }
 
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
@@ -869,21 +871,12 @@ private fun TimelineYoginiTab(
         contentPadding = screenContentPadding(),
         verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
-        item(key = "timeline_header") {
-            TimelineHeaderCard(result = result, language = language)
+        item(key = "yogini_dial") {
+            DashaDialSection(segs = rememberYoginiSegs(result, asOfDate), equalWeight = false)
         }
 
-        items(
-            items = result.mahadashas,
-            key = { mahadasha -> "${mahadasha.yogini.ordinal}_${mahadasha.startDate.toEpochDay()}" }
-        ) { mahadasha ->
-            YoginiMahadashaCard(
-                mahadasha = mahadasha,
-                isCurrent = mahadasha == activePeriod?.mahadasha,
-                currentAntardasha = if (mahadasha == activePeriod?.mahadasha) activePeriod.antardasha else null,
-                language = language,
-                asOfDate = asOfDate
-            )
+        item(key = "timeline_header") {
+            TimelineHeaderCard(result = result, language = language)
         }
     }
 }
@@ -918,181 +911,6 @@ private fun TimelineHeaderCard(
             value = result.startingYogini.getLocalizedName(language),
             valueColor = getYoginiColor(result.startingYogini)
         )
-    }
-}
-
-/**
- * A mahadasha in the timeline.
- *
- * The old card hung off a hand-drawn rail whose connector was a literal
- * `height(60.dp)` — its own comment conceded the height should follow the
- * content — so the line stopped halfway down any expanded card and floated
- * past any short one. The rail is gone; the card carries its own state through
- * a tinted background, a border and a `StatusLine`, and the `ACTIVE` badge no
- * longer shares a row with the period name.
- */
-@Composable
-private fun YoginiMahadashaCard(
-    mahadasha: YoginiDashaCalculator.YoginiMahadasha,
-    isCurrent: Boolean,
-    currentAntardasha: YoginiDashaCalculator.YoginiAntardasha?,
-    language: Language,
-    asOfDate: LocalDate
-) {
-    var isExpanded by rememberSaveable(
-        key = "yogini_md_${mahadasha.yogini.ordinal}_${mahadasha.startDate.toEpochDay()}"
-    ) { mutableStateOf(isCurrent) }
-    val rotation by animateFloatAsState(
-        targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = JyotishMotion.standard(),
-        label = "yogini-mahadasha-rotation"
-    )
-
-    val color = getYoginiColor(mahadasha.yogini)
-    val isPast = mahadasha.endDate.isBefore(asOfDate)
-    val statusLabel = when {
-        isCurrent -> stringResource(StringKey.DASHA_ACTIVE)
-        isPast -> stringResource(StringKeyAnalysis.KEYWORD_PAST)
-        else -> stringResource(StringKeyDosha.UI_UPCOMING)
-    }
-    val statusColor = when {
-        isCurrent -> color
-        isPast -> AppTheme.TextSubtle
-        else -> AppTheme.TextMuted
-    }
-
-    KitCard(
-        onClick = { isExpanded = !isExpanded },
-        background = if (isCurrent) color.copy(alpha = 0.06f) else AppTheme.CardBackground,
-        border = if (isCurrent) color.copy(alpha = 0.30f) else AppTheme.BorderColor
-    ) {
-        KitCardHeader(
-            title = mahadasha.yogini.getLocalizedName(language),
-            meta = "${mahadasha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} – ${mahadasha.endDate.formatLocalized(DateFormat.MONTH_YEAR)}   ${formatYearsLocalized(mahadasha.durationYears, language)}",
-            badge = {
-                KitBadge(
-                    text = mahadasha.yogini.planet.localizedAbbr(),
-                    color = color,
-                    size = 46.dp
-                )
-            },
-            status = { StatusLine(label = statusLabel, color = statusColor) },
-            trailing = { ExpandChevron(rotation = rotation) }
-        )
-
-        if (isCurrent) {
-            KitMeter(
-                fraction = (mahadasha.getProgressPercent(asOfDate) / 100.0).toFloat(),
-                color = color,
-                height = 8.dp
-            )
-        }
-
-        KitExpandable(expanded = isExpanded) {
-            KitInnerDivider()
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
-            ) {
-                mahadasha.antardashas.forEach { antardasha ->
-                    YoginiAntardashaRow(
-                        antardasha = antardasha,
-                        isCurrent = antardasha == currentAntardasha,
-                        language = language,
-                        asOfDate = asOfDate
-                    )
-                }
-            }
-        }
-    }
-}
-
-/**
- * One antardasha.
- *
- * Previously a weighted start block fought an unweighted end column under
- * `SpaceBetween`, and the live percentage was wedged in beside the name. Now
- * the dates and the duration live in the same growing column as the name, and
- * only the percentage — a value of fixed width — sits to the right.
- */
-@Composable
-private fun YoginiAntardashaRow(
-    antardasha: YoginiDashaCalculator.YoginiAntardasha,
-    isCurrent: Boolean,
-    language: Language,
-    asOfDate: LocalDate
-) {
-    val color = getYoginiColor(antardasha.yogini)
-    val isPast = antardasha.endDate.isBefore(asOfDate)
-    val nameColor = when {
-        isCurrent -> color
-        isPast -> AppTheme.TextMuted
-        else -> AppTheme.TextPrimary
-    }
-    val remaining = if (isCurrent) {
-        formatRemainingDaysLocalized(antardasha.getRemainingDays(asOfDate), language)
-    } else {
-        ""
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                color = if (isCurrent) color.copy(alpha = 0.10f) else Color.Transparent,
-                shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius)
-            )
-            .padding(horizontal = 10.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.Top
-    ) {
-        Box(
-            modifier = Modifier
-                .size(32.dp)
-                .background(
-                    color = if (isPast) color.copy(alpha = 0.35f) else color,
-                    shape = CircleShape
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = antardasha.yogini.planet.localizedAbbr(),
-                style = JyotishTypeScale.StatusLabel,
-                color = Color.White
-            )
-        }
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = antardasha.yogini.getLocalizedName(language),
-                style = if (isCurrent) JyotishTypeScale.DataValue.emphasized() else JyotishTypeScale.DataValue,
-                color = nameColor
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = "${antardasha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} – ${antardasha.endDate.formatLocalized(DateFormat.MONTH_YEAR)}   ${formatMonthsLocalized(antardasha.durationMonths, language)}",
-                style = JyotishTypeScale.Meta,
-                color = AppTheme.TextMuted
-            )
-            if (remaining.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
-                Text(
-                    text = remaining,
-                    style = JyotishTypeScale.Meta,
-                    color = AppTheme.AccentTeal
-                )
-            }
-        }
-
-        if (isCurrent) {
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = formatPercentLocalized(antardasha.getProgressPercent(asOfDate), language),
-                style = JyotishTypeScale.RowTitle,
-                color = color
-            )
-        }
     }
 }
 

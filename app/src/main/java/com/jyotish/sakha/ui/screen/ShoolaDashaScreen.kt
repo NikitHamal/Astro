@@ -102,6 +102,7 @@ import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
+import com.jyotish.sakha.ui.components.dasha.DashaShoolaGrid
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
@@ -200,7 +201,7 @@ fun ShoolaDashaScreen(
     val uiState by viewModel.uiState.collectAsState()
     val zoneId = remember(chart?.birthData?.timezone) { resolveZoneId(chart?.birthData?.timezone) }
     val asOf = rememberZonedNow(zoneId)
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(1) }
     var showInfoDialog by rememberSaveable { mutableStateOf(false) }
 
     val tabs = listOf(
@@ -740,19 +741,8 @@ private fun LazyListScope.periodsTab(
     language: Language,
     asOf: LocalDateTime
 ) {
-    item(key = "pd-label") {
-        SectionLabel(
-            title = stringResource(StringKeyAdvanced.SHOOLA_ALL_PERIODS),
-            count = result.mahadashas.size
-        )
-    }
-    // Keyed by index: the same sign can recur across a long life.
-    items(count = result.mahadashas.size, key = { index -> "pd-$index" }) { index ->
-        ShoolaPeriodCard(
-            period = result.mahadashas[index],
-            language = language,
-            asOf = asOf
-        )
+    item(key = "shoola_grid") {
+        DashaShoolaGrid(result = result, asOf = asOf)
     }
 }
 

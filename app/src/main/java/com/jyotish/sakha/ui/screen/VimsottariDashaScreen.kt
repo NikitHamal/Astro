@@ -82,6 +82,9 @@ import com.jyotish.sakha.ui.components.common.JyotishEmptyState
 import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailColors
+import com.jyotish.sakha.ui.components.dasha.DashaTimeTravelSection
+import com.jyotish.sakha.ui.components.dasha.rememberVimshottariSegs
+import com.jyotish.sakha.data.localization.formatDate
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.displayCaps
@@ -133,7 +136,7 @@ fun VimsottariDashaScreen(
 ) {
     val language = LocalLanguage.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(1) }
     var showInfoDialog by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(chart) { viewModel.loadDashaTimeline(chart) }
@@ -566,242 +569,23 @@ private fun VimsottariTimelineTab(timeline: DashaCalculator.DashaTimeline) {
     val language = LocalLanguage.current
     val dateSystem = LocalDateSystem.current
     val now = rememberTimelineNow(timeline)
-    val currentPeriod = remember(timeline, now) { timeline.getDashaAtDate(now) }
-    val currentMahadasha = currentPeriod.mahadasha
-    val currentAntardasha = currentPeriod.antardasha
-    val currentPratyantardasha = currentPeriod.pratyantardasha
-    var expandedMahadashaKeys by rememberSaveable { mutableStateOf(setOf<String>()) }
+    val today = now.toLocalDate()
+    val segs = rememberVimshottariSegs(timeline, today)
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(JyotishTokens.ScreenPadding),
         verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceMD)
     ) {
-        item {
-            KitCard(
-                modifier = Modifier.fillMaxWidth(),
-                padding = 0.dp
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = stringResource(StringKeyDosha.DASHA_TITLE_VIMSOTTARI),
-                        style = JyotishTypeScale.RowTitle,
-                        color = AppTheme.TextPrimary
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "120-year cycle with Mahadasha -> Antardasha -> Pratyantardasha.",
-                        style = JyotishTypeScale.BodyCompact,
-                        color = AppTheme.TextSecondary
-                    )
+        item(key = "vimshottari_time_travel") {
+            DashaTimeTravelSection(
+                mahadashas = segs,
+                birthDay = timeline.birthDate.toLocalDate().toEpochDay(),
+                todayDay = today.toEpochDay(),
+                formatDay = { d ->
+                    formatDate(java.time.LocalDate.ofEpochDay(d), dateSystem, language, DateFormat.MONTH_YEAR)
                 }
-            }
-        }
-
-        item(key = "life_bar") {
-            val keys = timeline.mahadashas.map { "${it.planet.symbol}_${it.startDate.toLocalDate().toEpochDay()}" }
-            val chosen = keys.indexOfFirst { it in expandedMahadashaKeys }.takeIf { it >= 0 }
-                ?: timeline.mahadashas.indexOf(currentMahadasha).coerceAtLeast(0)
-            DashaLifeBar(
-                segments = timeline.mahadashas.map {
-                    LifeSegment(
-                        label = it.planet.getLocalizedName(language),
-                        weight = ChronoUnit.DAYS.between(it.startDate.toLocalDate(), it.endDate.toLocalDate()).toFloat(),
-                        running = it == currentMahadasha,
-                        planet = it.planet
-                    )
-                },
-                selected = chosen,
-                onSelect = { i -> expandedMahadashaKeys = setOf(keys[i]) }
             )
-        }
-
-        itemsIndexed(
-            items = timeline.mahadashas,
-            key = { index, mahadasha ->
-                "mahadasha_${mahadasha.planet.symbol}_${mahadasha.startDate.toLocalDate().toEpochDay()}_$index"
-            }
-        ) { _, mahadasha ->
-            val cardKey = "${mahadasha.planet.symbol}_${mahadasha.startDate.toLocalDate().toEpochDay()}"
-            val isExpanded = cardKey in expandedMahadashaKeys
-            val isCurrent = mahadasha == currentMahadasha
-            val activeAntardasha = if (isCurrent) currentAntardasha else null
-            val activePratyantardasha = if (isCurrent) currentPratyantardasha else null
-            val expandRotation by animateFloatAsState(
-                targetValue = if (isExpanded) 180f else 0f,
-                animationSpec = JyotishMotion.standard(),
-                label = "vimsottari_expand_rotation"
-            )
-            val planetColor = ChartDetailColors.getPlanetColor(mahadasha.planet)
-
-            KitCard(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                background = if (isCurrent) AppTheme.AccentPrimary.copy(alpha = 0.05f) else AppTheme.CardBackground,
-                border = if (isCurrent) AppTheme.AccentPrimary.copy(alpha = 0.5f) else AppTheme.BorderColor,
-                padding = 0.dp
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = ripple(),
-                            onClick = {
-                                expandedMahadashaKeys = if (isExpanded) {
-                                    expandedMahadashaKeys - cardKey
-                                } else {
-                                    expandedMahadashaKeys + cardKey
-                                }
-                            }
-                        )
-                        .animateContentSize()
-                        .padding(16.dp)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                         Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .background(planetColor.copy(alpha = 0.2f), CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = mahadasha.planet.symbol,
-                                style = JyotishTypeScale.RowTitle,
-                                color = planetColor
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = mahadasha.planet.getLocalizedName(language),
-                                    style = JyotishTypeScale.RowTitle,
-                                    color = AppTheme.TextPrimary
-                                )
-                                if (isCurrent) {
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Surface(
-                                        shape = RoundedCornerShape(JyotishTokens.ChipCornerRadius),
-                                        color = AppTheme.AccentPrimary.copy(alpha = 0.15f)
-                                    ) {
-                                        Text(
-                                            text = displayCaps(stringResource(StringKeyMatch.MISC_CURRENT)),
-                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                            style = JyotishTypeScale.MonoStandfirst.caps(),
-                                            color = AppTheme.AccentPrimary,
-                                            maxLines = 1,
-                                            softWrap = false
-                                        )
-                                    }
-                                }
-                            }
-                            Text(
-                                text = "${formatDurationYearsMonths(mahadasha.durationYears)} | ${formatDate(mahadasha.startDate.toLocalDate(), dateSystem, language, DateFormat.MONTH_YEAR)} - ${formatDate(mahadasha.endDate.toLocalDate(), dateSystem, language, DateFormat.MONTH_YEAR)}",
-                                style = JyotishTypeScale.Meta,
-                                color = AppTheme.TextMuted
-                            )
-                        }
-                        
-                        Icon(
-                            imageVector = Icons.Filled.ExpandMore,
-                            contentDescription = null,
-                            tint = AppTheme.TextSecondary,
-                            modifier = Modifier.rotate(expandRotation)
-                        )
-                    }
-
-                    if (isCurrent) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        LinearProgressIndicator(
-                            progress = { mahadasha.getProgressPercent(now).toFloat() / 100f },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius)),
-                            color = AppTheme.AccentPrimary,
-                            trackColor = AppTheme.DividerColor
-                        )
-                    }
-
-                    if (isExpanded) {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        HorizontalDivider(color = AppTheme.DividerColor)
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        mahadasha.antardashas.forEach { antardasha ->
-                            val isCurrentAntardasha = antardasha == activeAntardasha
-                            val adPlanetColor = ChartDetailColors.getPlanetColor(antardasha.planet)
-                            
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(bottom = 12.dp),
-                                verticalAlignment = Alignment.Top
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            modifier = Modifier.weight(1f, fill = false),
-                                            text = antardasha.planet.getLocalizedName(language),
-                                            style = if (isCurrentAntardasha) JyotishTypeScale.DataValue.emphasized() else JyotishTypeScale.DataValue,
-                                            color = if (isCurrentAntardasha) AppTheme.TextPrimary else AppTheme.TextSecondary
-                                        )
-                                        
-                                        Text(
-                                            text = "${formatDate(antardasha.startDate.toLocalDate(), dateSystem, language, DateFormat.MONTH_YEAR)} - ${formatDate(antardasha.endDate.toLocalDate(), dateSystem, language, DateFormat.MONTH_YEAR)}",
-                                            style = JyotishTypeScale.Meta,
-                                            color = AppTheme.TextMuted
-                                        )
-                                    }
-
-                                    if (isCurrentAntardasha) {
-                                        Spacer(modifier = Modifier.height(6.dp))
-                                        LinearProgressIndicator(
-                                            progress = { antardasha.getProgressPercent(now).toFloat() / 100f },
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(4.dp)
-                                                .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius)),
-                                            color = AppTheme.AccentTeal,
-                                            trackColor = AppTheme.DividerColor
-                                        )
-
-                                        if (antardasha.pratyantardashas.isNotEmpty()) {
-                                            Spacer(modifier = Modifier.height(12.dp))
-                                            antardasha.pratyantardashas.forEach { praty ->
-                                                val isCurrentPraty = praty == activePratyantardasha
-                                                Row(
-                                                    modifier = Modifier.padding(start = 8.dp, bottom = 4.dp),
-                                                    verticalAlignment = Alignment.CenterVertically
-                                                ) {
-                                                    Text(
-                                                        text = "${praty.planet.getLocalizedName(language)} | ${formatDate(praty.startDate.toLocalDate(), dateSystem, language, DateFormat.DAY_MONTH)} - ${formatDate(praty.endDate.toLocalDate(), dateSystem, language, DateFormat.DAY_MONTH)}",
-                                                        style = JyotishTypeScale.Meta,
-                                                        color = if (isCurrentPraty) AppTheme.AccentGold else AppTheme.TextMuted
-                                                    )
-                                                    if (isCurrentPraty) {
-                                                        Spacer(modifier = Modifier.width(6.dp))
-                                                        JyotishStatusPill(
-                                                            text = stringResource(StringKey.DASHA_ACTIVE),
-                                                            textColor = AppTheme.AccentGold,
-                                                            containerColor = AppTheme.AccentGold.copy(alpha = 0.15f)
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
         }
     }
 }

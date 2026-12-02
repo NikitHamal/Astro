@@ -95,6 +95,8 @@ import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
+import com.jyotish.sakha.ui.components.dasha.DashaDialSection
+import com.jyotish.sakha.ui.components.dasha.rememberCharaSegs
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishFontSizes
 import com.jyotish.sakha.ui.theme.JyotishTokens
@@ -186,7 +188,7 @@ fun CharaDashaScreen(
     val asOfDate = rememberZonedDate(zoneId)
     val errorString = stringResource(StringKeyAnalysis.CHARA_DASHA_CALC_ERROR)
 
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(2) }
     var expandedIds by rememberSaveable { mutableStateOf(setOf<String>()) }
     var isCalculating by remember { mutableStateOf(true) }
     var failure by remember { mutableStateOf<String?>(null) }
@@ -945,125 +947,7 @@ private fun LazyListScope.chaTimelineTab(
         }
     }
 
-    val mahadashas = result.mahadashas
-    chaSection("sec_sequence", StringKeyDosha.CHARA_DASHA_SEQUENCE, count = mahadashas.size)
-
-    items(
-        count = mahadashas.size,
-        key = { index ->
-            val maha = mahadashas[index]
-            "maha_" + maha.sign.name + "_" + maha.startDate.toEpochDay() + "_" + index
-        }
-    ) { index ->
-        val maha = mahadashas[index]
-        val id = maha.sign.name + "_" + maha.startDate.toEpochDay()
-        ChaMahadashaCard(
-            mahadasha = maha,
-            ordinal = index + 1,
-            isCurrent = maha.isActiveOn(asOfDate),
-            isExpanded = id in expandedIds,
-            activeAntardasha = active?.antardasha,
-            asOfDate = asOfDate,
-            language = language,
-            onToggle = { onToggle(id) }
-        )
-    }
-}
-
-/**
- * One mahadasha in the sequence, collapsed by default.
- *
- * The old card carried a `softWrap = false` "CURRENT" pill wedged beside the
- * sign name, a one-line meta line that ellipsised the lord, and a
- * `take(12)` on the antardashas. Here the current marker is a status line of
- * its own, the meta wraps, and every antardasha is listed with the
- * interpretation the calculator wrote for it.
- */
-@Composable
-private fun ChaMahadashaCard(
-    mahadasha: CharaMahadasha,
-    ordinal: Int,
-    isCurrent: Boolean,
-    isExpanded: Boolean,
-    activeAntardasha: CharaAntardasha?,
-    asOfDate: LocalDate,
-    language: Language,
-    onToggle: () -> Unit
-) {
-    val accent = if (isCurrent) AppTheme.AccentGold else AppTheme.TextMuted
-    val status: (@Composable () -> Unit)? = if (isCurrent) {
-        {
-            StatusLine(
-                label = stringResource(StringKeyMatch.MISC_CURRENT),
-                color = AppTheme.AccentGold,
-                detail = chaPercentText(mahadasha.getProgressPercent(asOfDate))
-            )
-        }
-    } else {
-        null
-    }
-
-    KitCard(
-        onClick = onToggle,
-        background = if (isCurrent) AppTheme.CardBackgroundElevated else AppTheme.CardBackground,
-        border = if (isCurrent) AppTheme.AccentGold.copy(alpha = 0.4f) else AppTheme.BorderColor
-    ) {
-        KitCardHeader(
-            title = mahadasha.sign.getLocalizedName(language),
-            meta = mahadasha.signLord.getLocalizedName(language) + "   " +
-                    chaYearsText(mahadasha.durationYears),
-            badge = { KitBadge(text = ordinal.localized(), color = accent) },
-            status = status
-        )
-        KitDataRow(
-            label = stringResource(StringKeyUIExtra.CHARA_PERIOD_WINDOW),
-            value = formatDateRange(mahadasha.startDate, mahadasha.endDate)
-        )
-        if (isCurrent) {
-            KitMeter(
-                fraction = (mahadasha.getProgressPercent(asOfDate) / 100.0)
-                    .coerceIn(0.0, 1.0).toFloat(),
-                color = AppTheme.AccentGold
-            )
-        }
-
-        KitExpandable(expanded = isExpanded) {
-            KitInnerDivider()
-            if (mahadasha.specialSignificance.isNotBlank()) {
-                ChaProse(
-                    label = stringResource(StringKeyUIExtra.CHARA_SPECIAL_SIGNIFICANCE),
-                    body = mahadasha.specialSignificance
-                )
-            }
-            ChaProse(
-                label = stringResource(StringKeyMatch.INTERPRETATION_GENERAL),
-                body = mahadasha.interpretation.generalEffects
-            )
-            ChaProse(
-                label = stringResource(StringKeyMatch.INTERPRETATION_LORD_EFFECTS),
-                body = mahadasha.interpretation.signLordEffects
-            )
-            ChaBullets(
-                label = stringResource(StringKeyMatch.INTERPRETATION_FAVORABLE),
-                items = mahadasha.interpretation.favorableAreas
-            )
-            ChaBullets(
-                label = stringResource(StringKeyMatch.INTERPRETATION_CHALLENGES),
-                items = mahadasha.interpretation.challengingAreas
-            )
-
-            if (mahadasha.antardashas.isNotEmpty()) {
-                KitInnerDivider()
-                KitFieldLabel(text = stringResource(StringKeyMatch.DASHA_LEVEL_ANTARDASHAS))
-                KitNote(text = stringResource(StringKeyUIExtra.CHARA_ANTARDASHA_SUB))
-                mahadasha.antardashas.forEach { antar ->
-                    ChaAntardashaBlock(
-                        antardasha = antar,
-                        isCurrent = antar == activeAntardasha,
-                        language = language
-                    )
-                }
-            }
-        }
+    item(key = "chara_dial") {
+        DashaDialSection(segs = rememberCharaSegs(result, asOfDate), equalWeight = true)
     }
 }

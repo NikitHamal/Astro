@@ -71,6 +71,8 @@ import com.jyotish.sakha.ui.components.common.JyotishEmptyState
 import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.illustration.CalculatingState
+import com.jyotish.sakha.ui.components.dasha.DashaBoardSection
+import com.jyotish.sakha.ui.components.dasha.rememberNarayanaSegs
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.displayCaps
@@ -109,7 +111,7 @@ fun NarayanaDashaScreen(
         viewModel.loadNarayanaDasha(chart)
     }
 
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(1) }
 
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
@@ -382,134 +384,14 @@ private fun TimelineTab(
     language: Language,
     asOfDate: LocalDate
 ) {
-    val listState = rememberLazyListState()
-    var expandedIndex by remember { mutableIntStateOf(-1) }
-
     LazyColumn(
-        state = listState,
+        state = rememberLazyListState(),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(JyotishTokens.ScreenPadding),
         verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceMD)
     ) {
-        itemsIndexed(result.mahadashas) { index, md ->
-            val isExpanded = expandedIndex == index
-            val isActive = md.isActiveOn(asOfDate)
-            val rotation by animateFloatAsState(
-                targetValue = if (isExpanded) 180f else 0f,
-                animationSpec = JyotishMotion.standard(),
-                label = "rotation"
-            )
-
-            KitCard(
-                onClick = { expandedIndex = if (isExpanded) -1 else index },
-                modifier = Modifier.fillMaxWidth(),
-                background = if (isActive) AppTheme.CardBackgroundElevated else AppTheme.CardBackground,
-                border = if (isActive) AppTheme.AccentGold else AppTheme.BorderColor,
-                padding = 0.dp
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = md.sign.localizedName(),
-                                    style = JyotishTypeScale.RowTitle,
-                                    color = if (isActive) AppTheme.AccentGold else AppTheme.TextPrimary
-                                )
-                                if (isActive) {
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    JyotishStatusPill(
-                                        text = stringResource(StringKey.DASHA_ACTIVE),
-                                        textColor = AppTheme.AccentGold,
-                                        containerColor = AppTheme.AccentGold.copy(alpha = 0.15f)
-                                    )
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = "${md.startDate.formatLocalized(DateFormat.MONTH_YEAR)} - ${md.endDate.formatLocalized(DateFormat.MONTH_YEAR)}",
-                                style = JyotishTypeScale.Meta,
-                                color = AppTheme.TextSecondary
-                            )
-                        }
-
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = "${md.durationYears} Y",
-                                style = JyotishTypeScale.RowTitle,
-                                color = AppTheme.TextPrimary
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Icon(
-                                imageVector = Icons.Filled.ExpandMore,
-                                contentDescription = null,
-                                tint = AppTheme.TextMuted,
-                                modifier = Modifier.rotate(rotation)
-                            )
-                        }
-                    }
-
-                    AnimatedVisibility(
-                        visible = isExpanded,
-                        enter = fadeIn() + expandVertically(),
-                        exit = fadeOut() + shrinkVertically()
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 16.dp)
-                        ) {
-                            HorizontalDivider(color = AppTheme.DividerColor)
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Text(
-                                text = "ANTARDASHAS (SUB-PERIODS)",
-                                style = JyotishTypeScale.MonoStandfirst,
-                                color = AppTheme.TextSecondary,
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            
-                            md.antardashas.forEach { ad ->
-                                val isAdActive = ad.isActiveOn(asOfDate)
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .background(
-                                            if (isAdActive) AppTheme.AccentGold.copy(alpha = 0.08f) else Color.Transparent,
-                                            RoundedCornerShape(JyotishTokens.ElementCornerRadius)
-                                        )
-                                        .padding(horizontal = 8.dp, vertical = 6.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column(modifier = Modifier.weight(1f, fill = false)) {
-                                        Text(
-                                            text = ad.sign.localizedName(),
-                                            style = if (isAdActive) JyotishTypeScale.Meta.emphasized() else JyotishTypeScale.Meta,
-                                            color = if (isAdActive) AppTheme.AccentGold else AppTheme.TextPrimary
-                                        )
-                                        Text(
-                                            text = "${ad.startDate.formatLocalized(DateFormat.DAY_MONTH)} - ${ad.endDate.formatLocalized(DateFormat.DAY_MONTH)}",
-                                            style = JyotishTypeScale.Meta,
-                                            color = AppTheme.TextMuted
-                                        )
-                                    }
-                                    Text(
-                                        text = "${ad.signLord.displayName}",
-                                        style = JyotishTypeScale.Meta,
-                                        color = AppTheme.TextSecondary
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+        item(key = "narayana_board") {
+            DashaBoardSection(segs = rememberNarayanaSegs(result, asOfDate))
         }
     }
 }

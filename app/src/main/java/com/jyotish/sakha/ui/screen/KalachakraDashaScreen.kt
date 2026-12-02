@@ -99,6 +99,8 @@ import com.jyotish.sakha.ui.components.common.SectionLabel
 import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
+import com.jyotish.sakha.ui.components.dasha.DashaSnakeSection
+import com.jyotish.sakha.ui.components.dasha.rememberKalachakraSegs
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTokens
@@ -159,7 +161,7 @@ fun KalachakraDashaScreen(
         extractCurrentPeriodInfo(uiState, language, activePeriod)
     }
 
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(2) }
 
     Scaffold(
         containerColor = AppTheme.ScreenBackground,
@@ -959,231 +961,14 @@ private fun TimelineTab(
         contentPadding = screenContentPadding(),
         verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
-        item(key = "timeline_header") {
-            SectionLabel(
-                title = stringResource(StringKeyDosha.KALACHAKRA_TIMELINE),
-                count = result.mahadashas.size
-            )
-        }
-
-        items(
-            items = result.mahadashas,
-            key = { mahadasha -> "${mahadasha.sign.ordinal}_${mahadasha.startDate.toEpochDay()}" }
-        ) { mahadasha ->
-            MahadashaCard(
-                mahadasha = mahadasha,
-                isCurrent = mahadasha == activePeriod?.mahadasha,
-                currentAntardasha = if (mahadasha == activePeriod?.mahadasha) activePeriod.antardasha else null,
-                dehaRashi = result.dehaRashi,
-                jeevaRashi = result.jeevaRashi,
-                language = language,
-                asOfDate = asOfDate
+        item(key = "kalachakra_snake") {
+            DashaSnakeSection(
+                segs = rememberKalachakraSegs(result, asOfDate),
+                modeLabel = result.nakshatraGroup.getLocalizedName(language)
             )
         }
     }
 }
-
-/**
- * One mahadasha in the timeline.
- *
- * The card sat beside a decorative connector rail whose line was pinned to
- * 60dp regardless of the card's height, so it never reached the next dot once
- * a card expanded. The card also added its own screen-padding on top of the
- * list's, insetting the timeline by 32dp. Both are gone; the sign glyph that
- * no bundled font covers is gone with them, and the ACTIVE pill that carried
- * `softWrap = false` is a StatusLine on its own baseline.
- */
-@Composable
-private fun MahadashaCard(
-    mahadasha: KalachakraDashaCalculator.KalachakraMahadasha,
-    isCurrent: Boolean,
-    currentAntardasha: KalachakraDashaCalculator.KalachakraAntardasha?,
-    dehaRashi: ZodiacSign,
-    jeevaRashi: ZodiacSign,
-    language: Language,
-    asOfDate: LocalDate
-) {
-    var isExpanded by rememberSaveable { mutableStateOf(isCurrent) }
-    val rotation by animateFloatAsState(
-        targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = JyotishMotion.standard(),
-        label = "expand_rotation"
-    )
-
-    val signColor = AppTheme.getSignColor(mahadasha.sign)
-    val healthColor = getHealthColor(mahadasha.healthIndicator)
-
-    KitCard(
-        onClick = { isExpanded = !isExpanded },
-        background = if (isCurrent) signColor.copy(alpha = 0.05f) else AppTheme.CardBackground,
-        border = if (isCurrent) signColor.copy(alpha = 0.34f) else AppTheme.BorderColor
-    ) {
-        KitCardHeader(
-            title = mahadasha.sign.localizedName(),
-            meta = "${mahadasha.startDate.formatLocalized(DateFormat.YEAR_ONLY)} - ${mahadasha.endDate.formatLocalized(DateFormat.YEAR_ONLY)}",
-            badge = {
-                KitIconBadge(
-                    icon = Icons.Outlined.Timeline,
-                    color = signColor,
-                    size = 42.dp
-                )
-            },
-            status = if (isCurrent) {
-                {
-                    StatusLine(
-                        label = stringResource(StringKey.DASHA_ACTIVE),
-                        color = signColor
-                    )
-                }
-            } else {
-                null
-            },
-            trailing = {
-                Icon(
-                    imageVector = Icons.Default.ExpandMore,
-                    contentDescription = null,
-                    tint = AppTheme.TextMuted,
-                    modifier = Modifier
-                        .size(18.dp)
-                        .rotate(rotation)
-                )
-            }
-        )
-
-        KitExpandable(expanded = isExpanded) {
-            KitInnerDivider()
-
-            StatusLine(
-                label = getHealthLocalizedName(mahadasha.healthIndicator, language),
-                color = healthColor
-            )
-
-            KitBody(mahadasha.interpretation.generalEffects)
-
-            KitFieldLabel(text = stringResource(StringKey.DASHA_ANTARDASHA))
-
-            Column(verticalArrangement = Arrangement.spacedBy(ScreenSpacing.TightGap)) {
-                mahadasha.antardashas.forEach { antardasha ->
-                    AntardashaRow(
-                        antardasha = antardasha,
-                        isCurrent = antardasha == currentAntardasha,
-                        dehaRashi = dehaRashi,
-                        jeevaRashi = jeevaRashi,
-                        language = language,
-                        asOfDate = asOfDate
-                    )
-                }
-            }
-        }
-    }
-}
-
-/**
- * One antardasha inside an expanded mahadasha.
- *
- * Name, progress, two `softWrap = false` Deha/Jeeva tags, a date range and a
- * duration were all competing inside one `SpaceBetween` row at 11-13sp. The
- * row is a small stacked block now: name and dates on one line, duration and
- * progress beneath, tags wrapping below that.
- */
-@Composable
-private fun AntardashaRow(
-    antardasha: KalachakraDashaCalculator.KalachakraAntardasha,
-    isCurrent: Boolean,
-    dehaRashi: ZodiacSign,
-    jeevaRashi: ZodiacSign,
-    language: Language,
-    asOfDate: LocalDate
-) {
-    val signColor = AppTheme.getSignColor(antardasha.sign)
-    val isPast = antardasha.endDate.isBefore(asOfDate)
-    val nameColor = when {
-        isCurrent -> signColor
-        isPast -> AppTheme.TextMuted
-        else -> AppTheme.TextPrimary
-    }
-
-    KitCard(
-        modifier = Modifier.fillMaxWidth(),
-        background = if (isCurrent) signColor.copy(alpha = 0.10f) else Color.Transparent,
-        border = if (isCurrent) signColor.copy(alpha = 0.34f) else AppTheme.BorderColor,
-        padding = 0.dp
-    ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(ScreenSpacing.HairGap)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(ScreenSpacing.RowGap)
-            ) {
-                Text(
-                    text = antardasha.sign.localizedName(),
-                    modifier = Modifier.weight(1f),
-                    style = if (isCurrent) JyotishTypeScale.DataValue.emphasized() else JyotishTypeScale.DataValue,
-                    color = nameColor
-                )
-                Text(
-                    text = "${antardasha.startDate.formatLocalized(DateFormat.MONTH_YEAR)} \u2013 ${antardasha.endDate.formatLocalized(DateFormat.MONTH_YEAR)}",
-                    style = JyotishTypeScale.Meta,
-                    color = AppTheme.TextMuted
-                )
-            }
-
-            Text(
-                text = if (isCurrent) {
-                    "${antardasha.durationMonths.localized(1)} ${stringResource(StringKey.UNIT_MONTHS)} \u00b7 ${antardasha.getProgressPercent(asOfDate).toInt().localized()}%"
-                } else {
-                    "${antardasha.durationMonths.localized(1)} ${stringResource(StringKey.UNIT_MONTHS)}"
-                },
-                style = JyotishTypeScale.Meta,
-                color = if (isCurrent) signColor else AppTheme.TextMuted
-            )
-
-            if (antardasha.isDehaSign || antardasha.isJeevaSign) {
-                Spacer(modifier = Modifier.height(ScreenSpacing.HairGap))
-                ChipFlowRow(horizontalSpacing = 6.dp, verticalSpacing = 6.dp) {
-                    if (antardasha.isDehaSign) {
-                        AntardashaTag(
-                            text = stringResource(StringKeyDosha.KALACHAKRA_DEHA),
-                            color = AppTheme.SuccessColor
-                        )
-                    }
-                    if (antardasha.isJeevaSign) {
-                        AntardashaTag(
-                            text = stringResource(StringKeyDosha.KALACHAKRA_JEEVA),
-                            color = AppTheme.InfoColor
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun AntardashaTag(text: String, color: Color) {
-    Surface(
-        color = color.copy(alpha = 0.12f),
-        border = androidx.compose.foundation.BorderStroke(
-            JyotishTokens.HairlineWidth,
-            color.copy(alpha = 0.30f)
-        ),
-        shape = RoundedCornerShape(JyotishTokens.ElementCornerRadius)
-    ) {
-        Text(
-            text = text,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            style = JyotishTypeScale.Meta,
-            color = color
-        )
-    }
-}
-
-// ============================================
-// COMMON COMPONENTS
-// ============================================
 
 @Composable
 private fun LoadingContent() {
