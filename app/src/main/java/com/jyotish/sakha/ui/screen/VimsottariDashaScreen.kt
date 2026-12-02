@@ -196,7 +196,7 @@ fun VimsottariDashaScreen(
             }
 
             is DashaUiState.Success -> {
-                DashaPage() {
+                DashaPage(modifier = Modifier.padding(paddingValues)) {
 VimsottariTimelineTab(timeline = state.timeline)
 DashaReading(listOf(stringResource(StringKeyDosha.SCREEN_INTERPRETATION))) { i ->
 when (i) {

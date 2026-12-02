@@ -247,8 +247,14 @@ viz. Strings live in `StringKeyDashaViz`. The gallery's reading tabs live in `va
   `DashaDial` is the shared wheel for Yogini and Chara: slices carry a short label only; the
   facts live in the centre and the pair tiles.
 - Planets screen is a grid of flip cards (`PlanetsScreen.kt`), same as the gallery's Graha cards.
-- Home: `WisdomCard` (draw a card) sits under the timeline card. Lines of wisdom live in
-  `variants/src/lab/quotes.txt` (`text|source`, one per line). After editing it run
-  `node tools/gen-quotes.mjs` to regenerate `WisdomQuotes.kt`. Never hand-edit the Kotlin file.
+- Draw a card: its own screen, `ui/screen/DrawCardScreen.kt` (route `draw_card`). Home carries one compact row,
+  `HomeDrawCard`, under the timeline card: an invitation until a card is drawn today, the day's line after.
+  Today's draw is kept by `WisdomStore` (`ui/components/wisdom/WisdomDraw.kt`).
+- Wisdom lines are Vedic teachings in the voice of a nakshatra, graha, rashi or theme, never quotes from real
+  people. They live in `variants/src/lab/quotes/*.txt` (`Tag|text`, one per line; a tag is a nakshatra, graha,
+  rashi or theme name). After editing run `node tools/gen-quotes.mjs` to regenerate `WisdomQuotes.kt`; never
+  hand-edit the Kotlin file. `WisdomDraw.pickQuote` favours the drawn nakshatra, then its ruler, rashi and themes.
+- Dasha life strip (`DashaLife.kt`) is a sideways-scrolling row of fixed-size period cards. Screens that sit in a
+  `Scaffold` must hand `paddingValues` to `DashaPage`, or the first card hides under the top bar.
 - Gallery defaults to Tight corners (`--rs: 0.6`). Guna Milan, Muhurta, Tithi, Strength and Japa were
   rebuilt; shared Milan helpers live in `lab/guna/ui.tsx`.

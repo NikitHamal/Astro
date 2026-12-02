@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PixelPlanet } from "../components/PixelPlanet";
 import { rs } from "../lib/rs";
 import { DECK } from "./deck";
-import { QUOTES } from "./quotes";
+import { drawQuote, type Quote } from "./quotes";
 import { Card, LabShell } from "./Kit";
 
 /* ---------- geometry ---------- */
@@ -327,10 +327,10 @@ export function Oracle() {
   };
 
   /* ---------- typewriter ---------- */
-  const qIdx = useMemo(() => Math.floor(Math.random() * QUOTES.length), [drawn?.id]);
+  const quote: Quote | null = useMemo(() => (drawn ? drawQuote(DECK[drawn.pick][0], DECK[drawn.pick][1], drawn.pick) : null), [drawn?.id]);
   useEffect(() => {
-    if (phase !== "shown" || !drawn) return;
-    const msg = QUOTES[qIdx].text;
+    if (phase !== "shown" || !drawn || !quote) return;
+    const msg = quote.text;
     let i = 0;
     const t = window.setInterval(() => {
       i += 1;
@@ -338,7 +338,7 @@ export function Oracle() {
       if (i >= msg.length) window.clearInterval(t);
     }, 14);
     return () => window.clearInterval(t);
-  }, [phase, drawn, qIdx]);
+  }, [phase, drawn, quote]);
 
   const working = phase === "shuffling" || phase === "drawing" || phase === "returning";
   const c = drawn ? DECK[drawn.pick] : null;
@@ -405,7 +405,7 @@ export function Oracle() {
         <div className="flex flex-col items-center dgap-8 dpx-16 dpb-14">
           <div className="flex min-h-[96px] max-w-[310px] flex-col items-center justify-start dgap-6 text-center">
             <div className="text-[13.5px] font-medium leading-[20px]">{phase === "shown" || typed ? typed : ""}</div>
-            {drawn && typed.length >= QUOTES[qIdx].text.length && <div className="rise font-grotesk text-[10px] font-medium caps text-muted">{QUOTES[qIdx].by}</div>}
+            {drawn && quote && typed.length >= quote.text.length && <div className="rise font-grotesk text-[10px] font-medium caps text-muted">{quote.by}</div>}
           </div>
           <div className="flex w-full dgap-3">
             <button

@@ -643,48 +643,16 @@ fun DashaTimeTravelSection(
         }
 
         DashaVizLabel(stringResource(StringKeyDashaViz.LIFE))
-        Row(Modifier.fillMaxWidth().height(68.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            mahas.forEachIndexed { i, m ->
-                val on = i == mi
-                val run = todayDay >= m.startDay && todayDay < m.endDay
-                val corner by animateDpAsState(if (on) 18.dp else 10.dp, tween(260), label = "life-r")
-                val span = max(1L, m.endDay - max(m.startDay, birthDay)).toFloat()
-                Box(
-                    modifier = Modifier
-                        .weight(span)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(corner))
-                        .background(if (on) ink else AppTheme.ChipBackground)
-                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-                            mi = i
-                            ai = -1
-                            t = max(m.startDay, birthDay).toFloat()
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        if (m.planet != null) PixelPlanet(planet = m.planet, size = 22.dp, color = if (on) paper else ink)
-                        Text(
-                            m.label.take(3),
-                            style = JyotishTypeScale.Meta.copy(fontSize = 9.5.sp, fontWeight = FontWeight.Medium),
-                            color = if (on) paper else ink,
-                            maxLines = 1
-                        )
-                    }
-                    if (run) {
-                        Box(
-                            Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(bottom = 4.dp)
-                                .width(20.dp)
-                                .height(3.dp)
-                                .clip(CircleShape)
-                                .background(if (on) paper else ink)
-                        )
-                    }
-                }
+        DashaLifeStrip(
+            periods = mahas,
+            selected = mi,
+            todayDay = todayDay,
+            onSelect = { i ->
+                mi = i
+                ai = -1
+                t = max(mahas[i].startDay, birthDay).toFloat()
             }
-        }
+        )
 
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(

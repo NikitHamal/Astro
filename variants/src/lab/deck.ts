@@ -24,7 +24,7 @@ export const DECK: [string, PlanetName, string, string][] = [
   ["Purva Ashadha", "Venus", "Apas", "Wash off yesterday."],
   ["Uttara Ashadha", "Sun", "Vishvadevas", "Slow wins hold."],
   ["Shravana", "Moon", "Vishnu", "Listen before you answer."],
-  ["Dhanishta", "Mars", "Vasus", "Find the rhythm and ride it."],
+  ["Dhanishtha", "Mars", "Vasus", "Find the rhythm and ride it."],
   ["Shatabhisha", "Rahu", "Varuna", "A hundred small cures."],
   ["Purva Bhadrapada", "Jupiter", "Aja Ekapada", "Burn bright, burn briefly."],
   ["Uttara Bhadrapada", "Saturn", "Ahir Budhnya", "Go deep, stay quiet."],

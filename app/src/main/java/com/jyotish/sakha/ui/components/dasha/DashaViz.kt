@@ -33,6 +33,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -457,8 +459,8 @@ fun DashaDockSection(segs: List<DashaSeg>, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(7.dp)) {
         DashaVizCard(padding = 13.dp) {
             Row(
-                modifier = Modifier.fillMaxWidth().height(210.dp),
-                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                modifier = Modifier.fillMaxWidth().height(210.dp).horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.Bottom
             ) {
                 segs.forEach { s ->
@@ -470,7 +472,7 @@ fun DashaDockSection(segs: List<DashaSeg>, modifier: Modifier = Modifier) {
                     val icon by animateDpAsState(if (on) 30.dp else 24.dp, tween(300), label = "dock-i")
                     Column(
                         modifier = Modifier
-                            .weight(1f)
+                            .width(56.dp)
                             .height(h)
                             .clip(shape)
                             .background(if (on) ink else AppTheme.ChipBackground)

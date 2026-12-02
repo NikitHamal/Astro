@@ -306,6 +306,7 @@ sealed class Screen(val route: String) {
     }
 
     object About : Screen("about")
+    object DrawCard : Screen("draw_card")
 
     // AI Astrologer screens
     object AiConversations : Screen("ai_conversations")
@@ -393,6 +394,7 @@ fun JyotishSakhaNavigation(
                     }
                 },
                 onNavigateToMatchmaking = { navigateToFeature(Screen.Matchmaking.route) },
+                onNavigateToDrawCard = { navigateToFeature(Screen.DrawCard.route) },
                 onNavigateToMuhurta = { navigateToFeature(Screen.Muhurta.route) },
                 onNavigateToRemedies = { navigateWithId(Screen.Remedies) },
                 onNavigateToVarshaphala = { navigateWithId(Screen.Varshaphala) },
@@ -541,6 +543,13 @@ fun JyotishSakhaNavigation(
         composable(Screen.Muhurta.route) {
             MuhurtaScreen(
                 chart = currentChart,
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        // Draw a card
+        composable(Screen.DrawCard.route) {
+            com.jyotish.sakha.ui.screen.DrawCardScreen(
                 onBack = { navController.popBackStack() }
             )
         }

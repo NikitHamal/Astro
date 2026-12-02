@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -111,8 +110,7 @@ fun DashaPage(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 12.dp)
-            .padding(top = 4.dp, bottom = 28.dp)
-            .navigationBarsPadding(),
+            .padding(top = 4.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         content = content
     )

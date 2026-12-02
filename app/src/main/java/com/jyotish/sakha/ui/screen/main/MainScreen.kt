@@ -71,6 +71,7 @@ fun MainScreen(
     onAddNewChart: () -> Unit,
     onNavigateToChartAnalysis: (InsightFeature) -> Unit,
     onNavigateToMatchmaking: () -> Unit = {},
+    onNavigateToDrawCard: () -> Unit = {},
     onNavigateToMuhurta: () -> Unit = {},
     onNavigateToRemedies: () -> Unit = {},
     onNavigateToVarshaphala: () -> Unit = {},
@@ -304,7 +305,8 @@ fun MainScreen(
                         HomeTab(
                             chart = currentChart,
                             onAddNewChart = onAddNewChart,
-                            onFeatureClick = onFeatureClick
+                            onFeatureClick = onFeatureClick,
+                            onDrawCard = onNavigateToDrawCard
                         )
                     }
                     MainTab.DASHBOARD -> {
