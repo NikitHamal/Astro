@@ -94,3 +94,10 @@ kotlinc/
 Benchmark.jar
 reference/
 .kotlin/
+
+# Python / tooling junk
+__pycache__/
+*.pyc
+*.zip
+node_modules/
+.DS_Store
