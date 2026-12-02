@@ -12,7 +12,7 @@ export type Settings = {
   ratio: number;
 };
 
-export const DEFAULTS: Settings = { dark: false, corners: 1, gap: 10, planet: "Saturn", ratio: 80 / 225 };
+export const DEFAULTS: Settings = { dark: false, corners: 0.6, gap: 10, planet: "Saturn", ratio: 80 / 225 };
 
 /** Density drives padding and gaps (--d) and control heights (--dh). */
 export const densityVars = (gap: number) => ({ d: gap / 10, dh: 1 + (gap - 10) * 0.025 });

@@ -2,7 +2,7 @@ import { Activity, CircleDot, Link2Off, Scale, ShieldAlert, ShieldCheck, Star, S
 import { useEffect, useState } from "react";
 import { PixelPlanet } from "../../components/PixelPlanet";
 import { joined, rs } from "../../lib/rs";
-import { Chip, Sect, col, wash, type Tone } from "../GunaMilan";
+import { Chip, Sect, col, wash, type Tone } from "./ui";
 import { RASHI, ord, type Manglik, type Person, type Result } from "./data";
 
 const gap = { gap: "var(--gap)" };

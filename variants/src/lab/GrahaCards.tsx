@@ -4,7 +4,7 @@ import { PixelPlanet, type PlanetName } from "../components/PixelPlanet";
 import { Sheet } from "../components/Sheet";
 import { PLACEMENTS, type Placement } from "../data";
 import { rs } from "../lib/rs";
-import { Chip, col, toneOf, wash, type Tone } from "./GunaMilan";
+import { Chip, col, toneOf, wash, type Tone } from "./guna/ui";
 import { LabShell, Seg } from "./Kit";
 
 const DIGNITY: Record<string, string> = {
