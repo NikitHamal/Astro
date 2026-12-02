@@ -37,11 +37,11 @@ export function Hub() {
     ["Pratyantar", praty.planet, praty.start, praty.end],
   ];
   return (
-    <div className="flex min-h-full flex-col dpb-36">
-      <header className="dpx-14 dpb-10 pt-[calc(env(safe-area-inset-top)+14px)]">
-        <h2 className="text-[24px] font-semibold tracking-[-0.6px]">Dashas</h2>
+    <div className="flex min-h-full flex-col dpb-32">
+      <header className="dpx-13 dpb-9 pt-[calc(env(safe-area-inset-top)+14px)]">
+        <h2 className="text-[21.5px] font-semibold tracking-[-0.6px]">Dashas</h2>
       </header>
-      <div className="flex flex-col dpx-14" style={{ gap: "var(--gap)" }}>
+      <div className="flex flex-col dpx-13" style={{ gap: "var(--gap)" }}>
         <button type="button" onClick={() => go("dasha", "vimshottari")} className="press w-full text-left">
           <div className="flex flex-col gap-[3px]">
             {rows.map(([k, planet, s, e], i) => {
@@ -51,20 +51,20 @@ export function Hub() {
               return (
                 <div
                   key={k}
-                  className={`flex items-center dgap-10 dpx-14 dpy-10 ${first ? "bg-ink text-paper" : "bg-chip text-ink"}`}
+                  className={`flex items-center dgap-9 dpx-13 dpy-9 ${first ? "bg-ink text-paper" : "bg-chip text-ink"}`}
                   style={{ borderRadius: `${rs(first ? big : 8)} ${rs(first ? big : 8)} ${rs(last ? big : 8)} ${rs(last ? big : 8)}` }}
                 >
                   <PixelPlanet planet={planet} size={first ? 40 : 30} />
                   <div className="min-w-0 flex-1">
-                    <div className={`${first ? "text-[17px]" : "text-[15px]"} font-semibold leading-5`}>{planet}</div>
-                    <div className={`text-[11px] ${first ? "text-paper/65" : "text-muted"}`}>{k}</div>
+                    <div className={`${first ? "text-[15.5px]" : "text-[13.5px]"} font-semibold leading-5`}>{planet}</div>
+                    <div className={`text-[10px] ${first ? "text-paper/65" : "text-muted"}`}>{k}</div>
                   </div>
-                  <div className={`text-right text-[11px] tnum ${first ? "text-paper/75" : "text-muted"}`}>
+                  <div className={`text-right text-[10px] tnum ${first ? "text-paper/75" : "text-muted"}`}>
                     {fullDate(s)}
                     <br />
                     {fullDate(e)}
                   </div>
-                  {first && <ChevronRight size={18} className="text-paper/70" />}
+                  {first && <ChevronRight size={16} className="text-paper/70" />}
                 </div>
               );
             })}
@@ -82,18 +82,18 @@ export function Hub() {
                 key={t.id}
                 type="button"
                 onClick={() => go("dasha", t.id)}
-                className="press flex flex-col items-start bg-card dp-12 text-left hair"
+                className="press flex flex-col items-start bg-card dp-11 text-left hair"
                 style={{
                   borderRadius: `${rs(i < 2 ? (col === 0 ? r : 8) : 8)} ${rs(i < 2 ? (col === 1 ? r : 8) : 8)} ${rs(lastRow && col === 1 ? r : 8)} ${rs(lastRow && col === 0 ? r : 8)}`,
                   gridColumn: i === TILES.length - 1 && TILES.length % 2 === 1 ? "1 / span 2" : undefined,
                 }}
               >
-                <div className="text-[11px] text-muted">{t.title}</div>
-                <div className="dmt-2 truncate text-[15px] font-semibold leading-5">{t.now}</div>
-                <div className="dmt-8 h-1.5 w-full overflow-hidden rounded-full bg-chip">
+                <div className="text-[10px] text-muted">{t.title}</div>
+                <div className="dmt-2 truncate text-[13.5px] font-semibold leading-5">{t.now}</div>
+                <div className="dmt-7 h-1.5 w-full overflow-hidden rounded-full bg-chip">
                   <div className="h-full rounded-full bg-ink" style={{ width: `${Math.round(t.progress * 100)}%` }} />
                 </div>
-                <div className="dmt-6 text-[11px] text-muted tnum">{t.until}</div>
+                <div className="dmt-6 text-[10px] text-muted tnum">{t.until}</div>
               </button>
             );
           })}

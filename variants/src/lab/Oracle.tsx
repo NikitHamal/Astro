@@ -53,7 +53,7 @@ export function Oracle() {
 
   return (
     <LabShell title="Daily card">
-      <Card className="flex flex-col items-center dpy-22">
+      <Card className="flex flex-col items-center dpy-20">
         <div key={shuffling ? "s" : "r"} className={`aspect-[3/4] w-[62%] max-w-[240px] [perspective:900px] ${shuffling ? "shuffle" : ""}`}>
           <div className="flip relative size-full" style={{ transform: c ? "rotateY(180deg)" : "none" }}>
             <div className="face absolute inset-0 flex items-center justify-center rounded-[calc(24px*var(--rs))] bg-ink">
@@ -64,14 +64,14 @@ export function Oracle() {
                 </svg>
               </div>
             </div>
-            <div className="face hair absolute inset-0 flex flex-col items-center justify-between rounded-[calc(24px*var(--rs))] bg-card dp-18 text-center" style={{ transform: "rotateY(180deg)" }}>
+            <div className="face hair absolute inset-0 flex flex-col items-center justify-between rounded-[calc(24px*var(--rs))] bg-card dp-16 text-center" style={{ transform: "rotateY(180deg)" }}>
               {c && (
                 <>
                   <span className="self-start font-grotesk text-[10px] font-bold text-muted tnum">{String((pick ?? 0) + 1).padStart(2, "0")} / 27</span>
-                  <PixelPlanet planet={c[1]} size={72} />
+                  <PixelPlanet planet={c[1]} size={65} />
                   <div>
-                    <div className="text-[17px] font-semibold leading-5 tracking-[-0.3px]">{c[0]}</div>
-                    <div className="text-[11px] text-muted">
+                    <div className="text-[15.5px] font-semibold leading-5 tracking-[-0.3px]">{c[0]}</div>
+                    <div className="text-[10px] text-muted">
                       {c[1]}, {c[2]}
                     </div>
                   </div>
@@ -80,8 +80,8 @@ export function Oracle() {
             </div>
           </div>
         </div>
-        <div className="dmt-18 min-h-[48px] max-w-[280px] text-center text-[15px] font-medium leading-5">{c ? c[3] : ""}</div>
-        <button type="button" onClick={draw} disabled={shuffling} className="press dmt-10 dh-44 r-pill bg-ink dpx-28 text-[14px] font-medium text-paper disabled:opacity-60">
+        <div className="dmt-16 min-h-[48px] max-w-[280px] text-center text-[13.5px] font-medium leading-5">{c ? c[3] : ""}</div>
+        <button type="button" onClick={draw} disabled={shuffling} className="press dmt-9 dh-40 r-pill bg-ink dpx-25 text-[12.5px] font-medium text-paper disabled:opacity-60">
           {n === 0 ? "Draw a card" : "Draw again"}
         </button>
       </Card>

@@ -33,7 +33,7 @@ export function Kalachakra() {
           { value: "apasavya", label: "Apasavya" },
         ]}
       />
-      <Card className="dp-8">
+      <Card className="dp-7">
         <div className="relative">
           <svg viewBox="0 0 300 300" preserveAspectRatio="none" className="absolute inset-0 size-full">
             <polyline points={line} fill="none" stroke="var(--line)" strokeWidth={3} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
@@ -52,8 +52,8 @@ export function Kalachakra() {
                     style={{ borderRadius: rs(on ? 28 : 16), outline: run && !on ? "2px solid var(--ink)" : "none", outlineOffset: -2 }}
                   >
                     <span className={`absolute left-2.5 top-1.5 font-grotesk text-[10px] font-bold ${on ? "text-paper/60" : "text-muted"}`}>{i + 1}</span>
-                    <span className="text-[13px] font-medium">{s.label.slice(0, 3)}</span>
-                    <span className={`text-[11px] tnum ${on ? "text-paper/70" : "text-muted"}`}>{s.years}y</span>
+                    <span className="text-[11.5px] font-medium">{s.label.slice(0, 3)}</span>
+                    <span className={`text-[10px] tnum ${on ? "text-paper/70" : "text-muted"}`}>{s.years}y</span>
                     {run && <Sparkles size={13} className="absolute right-2 top-2" fill="currentColor" />}
                   </button>
                 </div>
@@ -61,7 +61,7 @@ export function Kalachakra() {
             })}
           </div>
         </div>
-        <div className="dmt-4 flex dgap-6 dp-8">
+        <div className="dmt-4 flex dgap-6 dp-7">
           <Pair k="Sign" v={seg.label} />
           <Pair k="Starts" v={fullDate(seg.start)} />
           <Pair k="Length" v={yearsLabel(seg.end - seg.start)} />

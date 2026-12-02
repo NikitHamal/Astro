@@ -35,25 +35,25 @@ export function Japa() {
     <LabShell
       title="Japa"
       trail={
-        <button type="button" onClick={() => { setN(0); setRounds(0); }} className="press flex dsz-40 items-center justify-center r-pill bg-chip" aria-label="Reset">
-          <RotateCcw size={18} />
+        <button type="button" onClick={() => { setN(0); setRounds(0); }} className="press flex dsz-36 items-center justify-center r-pill bg-chip" aria-label="Reset">
+          <RotateCcw size={16} />
         </button>
       }
     >
-      <div className="noscroll -mx-4 flex dgap-6 overflow-x-auto dpx-14">
+      <div className="noscroll -mx-4 flex dgap-6 overflow-x-auto dpx-13">
         {MANTRAS.map((x, i) => (
           <button
             key={x.planet}
             type="button"
             onClick={() => { setM(i); setN(0); }}
-            className={`press flex shrink-0 items-center dgap-8 r-pill dpy-6 dpl-8 dpr-14 text-[12px] font-medium transition-colors ${i === m ? "bg-ink text-paper" : "bg-chip"}`}
+            className={`press flex shrink-0 items-center dgap-7 r-pill dpy-6 dpl-7 dpr-13 text-[11px] font-medium transition-colors ${i === m ? "bg-ink text-paper" : "bg-chip"}`}
           >
-            <PixelPlanet planet={x.planet} size={22} />
+            <PixelPlanet planet={x.planet} size={20} />
             {x.planet}
           </button>
         ))}
       </div>
-      <Card className="flex flex-col items-center dpy-14">
+      <Card className="flex flex-col items-center dpy-13">
         <div className="relative w-full max-w-[320px]">
           <svg viewBox={`0 0 ${S} ${S}`} className="block w-full">
             {Array.from({ length: 108 }, (_, i) => {
@@ -64,11 +64,11 @@ export function Japa() {
             })}
           </svg>
           <button type="button" onClick={tap} className="absolute inset-[16%] flex flex-col items-center justify-center r-pill bg-ink text-paper transition-transform active:scale-[0.96]" aria-label="Count">
-            <span className="text-[56px] font-semibold leading-none tracking-[-2px] tnum">{n}</span>
-            <span className="dmt-4 text-[13px] text-paper/65 tnum">Round {rounds + 1}</span>
+            <span className="text-[50.5px] font-semibold leading-none tracking-[-2px] tnum">{n}</span>
+            <span className="dmt-4 text-[11.5px] text-paper/65 tnum">Round {rounds + 1}</span>
           </button>
         </div>
-        <div className="dmt-8 dpx-14 text-center text-[14px] font-medium leading-5">{MANTRAS[m].text}</div>
+        <div className="dmt-7 dpx-13 text-center text-[12.5px] font-medium leading-5">{MANTRAS[m].text}</div>
       </Card>
     </LabShell>
   );

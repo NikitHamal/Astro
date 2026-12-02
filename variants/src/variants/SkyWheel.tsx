@@ -19,9 +19,9 @@ export function SkyWheel() {
   const chosen = sel === null ? null : PLACEMENTS[sel];
 
   return (
-    <div className="flex flex-col dgap-18 dpb-28">
-      <section className="dpx-14">
-        <div className="hair r-lg bg-card dp-8">
+    <div className="flex flex-col dgap-16 dpb-25">
+      <section className="dpx-13">
+        <div className="hair r-lg bg-card dp-7">
           <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="mx-auto block w-full max-w-[360px]">
             <circle cx={C} cy={C} r={R_OUT} fill="none" stroke="var(--line)" strokeWidth={1} />
             <circle cx={C} cy={C} r={R_IN} fill="none" stroke="var(--line)" strokeWidth={1} />
@@ -53,7 +53,7 @@ export function SkyWheel() {
               return (
                 <g key={p.planet} onClick={() => setSel(on ? null : i)} className="cursor-pointer">
                   {on && <circle cx={x} cy={y} r={17} fill="var(--ink)" />}
-                  <PixelPlanet planet={p.planet} size={28} x={x - 14} y={y - 14} color={on ? "var(--bg)" : "var(--ink)"} />
+                  <PixelPlanet planet={p.planet} size={25} x={x - 14} y={y - 14} color={on ? "var(--bg)" : "var(--ink)"} />
                 </g>
               );
             })}
@@ -70,10 +70,10 @@ export function SkyWheel() {
       <Section title="Ingresses">
         <div className="hair r-card overflow-hidden bg-card">
           {TRANSITS.map((t, i) => (
-            <div key={t.planet + t.on} className={`flex items-center dgap-10 dpx-14 dpy-10 ${i < TRANSITS.length - 1 ? "border-b border-line" : ""}`}>
-              <PixelPlanet planet={t.planet} size={28} />
-              <span className="flex-1 text-[13px] font-medium">{t.planet} to {t.to}</span>
-              <span className="text-[12px] text-body tnum">{t.on}</span>
+            <div key={t.planet + t.on} className={`flex items-center dgap-9 dpx-13 dpy-9 ${i < TRANSITS.length - 1 ? "border-b border-line" : ""}`}>
+              <PixelPlanet planet={t.planet} size={25} />
+              <span className="flex-1 text-[11.5px] font-medium">{t.planet} to {t.to}</span>
+              <span className="text-[11px] text-body tnum">{t.on}</span>
             </div>
           ))}
         </div>

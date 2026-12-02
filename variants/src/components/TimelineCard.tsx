@@ -3,11 +3,11 @@ import { PixelPlanet, type PlanetName } from "./PixelPlanet";
 import { PROFILE, START_MONTH, leftLabel, monthLabel, totalMonths } from "../data";
 import { rs } from "../lib/rs";
 
-const HEIGHT = 126;
-const BASE = 102;
-const RISE = 82;
-const INSET = 18;
-const PLANET = 36;
+const HEIGHT0 = 116;
+const BASE0 = 94;
+const RISE0 = 74;
+const INSET = 16;
+const PLANET0 = 32;
 const STEPS = 180;
 
 /** Eases a value toward its target so the planet glides in on first paint. */
@@ -33,16 +33,20 @@ function useGlide(target: number, ms = 900) {
 }
 
 const arcX = (cx: number, r: number, s: number) => cx - r * Math.cos(Math.PI * s);
-const arcY = (s: number) => BASE - RISE * Math.sin(Math.PI * s);
+const arcY = (s: number, base: number, rise: number) => base - rise * Math.sin(Math.PI * s);
 
-type Props = { planet: PlanetName; ratio: number; dark: boolean };
+type Props = { planet: PlanetName; ratio: number; dark: boolean; d: number; dh: number };
 
 /**
  * Locked timeline card. Same geometry as HomeDashaCard.kt: an arc from the
  * first month of the maha dasha to the last, the graha riding it at the
  * elapsed share, and the big three as a connected row of tiles.
  */
-export function TimelineCard({ planet, ratio, dark }: Props) {
+export function TimelineCard({ planet, ratio, dark, dh }: Props) {
+  const HEIGHT = Math.round(HEIGHT0 * dh);
+  const BASE = BASE0 * dh;
+  const RISE = RISE0 * dh;
+  const PLANET = Math.round(PLANET0 * dh);
   const wrap = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(340);
   useEffect(() => {
@@ -74,7 +78,7 @@ export function TimelineCard({ planet, ratio, dark }: Props) {
     const len: number[] = [0];
     for (let i = 0; i <= STEPS; i++) {
       xs.push(arcX(cx, r, i / STEPS));
-      ys.push(arcY(i / STEPS));
+      ys.push(arcY(i / STEPS, BASE, RISE));
       if (i > 0) len.push(len[i - 1] + Math.hypot(xs[i] - xs[i - 1], ys[i] - ys[i - 1]));
     }
     const at = (l: number) => {
@@ -86,7 +90,7 @@ export function TimelineCard({ planet, ratio, dark }: Props) {
       return [xs[i - 1] + (xs[i] - xs[i - 1]) * t, ys[i - 1] + (ys[i] - ys[i - 1]) * t] as const;
     };
     return { xs, ys, len, at, total: len[STEPS] };
-  }, [cx, r]);
+  }, [cx, r, BASE, RISE]);
 
   const planetLen = geo.len[Math.min(STEPS, Math.max(0, Math.floor(s * STEPS)))];
   const lineEnd = planetLen - 17;
@@ -101,13 +105,13 @@ export function TimelineCard({ planet, ratio, dark }: Props) {
   for (let l = geo.total - 15; l > planetLen + 20; l -= 9) dots.push(geo.at(l));
 
   const px = arcX(cx, r, s);
-  const py = arcY(s);
+  const py = arcY(s, BASE, RISE);
   const left = leftLabel(total - elapsed);
 
   return (
     <section
-      className="timeline-card dmx-14 p-[5px] dpt-14"
-      style={{ background: card, color: ink, borderRadius: rs(28), border: dark ? "1px solid var(--line)" : undefined }}
+      className="timeline-card dmx-14 p-[5px] dpt-13"
+      style={{ background: card, color: ink, borderRadius: rs(24), border: dark ? "1px solid var(--line)" : undefined }}
     >
       <div ref={wrap} className="relative" style={{ height: HEIGHT }}>
         <svg width={width} height={HEIGHT} className="absolute inset-0">
@@ -120,26 +124,26 @@ export function TimelineCard({ planet, ratio, dark }: Props) {
           <PixelPlanet planet={planet} size={PLANET} color={ink} x={px - PLANET / 2} y={py - PLANET / 2} />
         </svg>
 
-        <div className="absolute inset-x-0 top-[44px] flex flex-col items-center">
-          <div className="text-[24px] font-medium leading-[34px] tracking-[-0.5px]">{planet}</div>
-          <div className="text-[11px] leading-4" style={{ color: soft }}>
+        <div className="absolute inset-x-0 flex flex-col items-center" style={{ top: 38 * dh }}>
+          <div className="text-[21px] font-medium leading-[30px] tracking-[-0.5px]">{planet}</div>
+          <div className="text-[10px] leading-4" style={{ color: soft }}>
             Maha Dasha
           </div>
           <div
-            className="dmt-2 flex h-6 items-center r-pill dpx-10 text-[12px] font-medium tnum"
+            className="dmt-2 flex dh-22 items-center r-pill dpx-9 text-[11px] font-medium tnum"
             style={{ background: ink, color: card }}
           >
             {pct}%, {left} left
           </div>
         </div>
 
-        <div className="absolute inset-x-0 bottom-0 flex justify-between dpx-12 text-[11px] leading-4" style={{ color: soft }}>
+        <div className="absolute inset-x-0 bottom-0 flex justify-between dpx-11 text-[10px] leading-4" style={{ color: soft }}>
           <span>{monthLabel(START_MONTH)}</span>
           <span>{monthLabel(START_MONTH + total)}</span>
         </div>
       </div>
 
-      <div className="dmt-8 flex gap-[3px]">
+      <div className="dmt-7 flex gap-[3px]">
         {[
           ["Sun", PROFILE.sun],
           ["Moon", PROFILE.moon],
@@ -147,16 +151,16 @@ export function TimelineCard({ planet, ratio, dark }: Props) {
         ].map(([label, value], i) => (
           <div
             key={label}
-            className="min-w-0 flex-1 dpx-6 py-[7px] text-center"
+            className="min-w-0 flex-1 dpx-6 dpy-6 text-center"
             style={{
               background: tile,
-              borderRadius: `${rs(i === 0 ? 22 : 8)} ${rs(i === 2 ? 22 : 8)} ${rs(i === 2 ? 22 : 8)} ${rs(i === 0 ? 22 : 8)}`,
+              borderRadius: `${rs(i === 0 ? 18 : 7)} ${rs(i === 2 ? 18 : 7)} ${rs(i === 2 ? 18 : 7)} ${rs(i === 0 ? 18 : 7)}`,
             }}
           >
-            <div className="truncate text-[11px] leading-4" style={{ color: soft }}>
+            <div className="truncate text-[10px] leading-4" style={{ color: soft }}>
               {label}
             </div>
-            <div className="truncate text-[12px] font-medium leading-[18px]">{value}</div>
+            <div className="truncate text-[11px] font-medium leading-[18px]">{value}</div>
           </div>
         ))}
       </div>

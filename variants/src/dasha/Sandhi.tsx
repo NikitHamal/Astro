@@ -30,25 +30,25 @@ export function Sandhi() {
   return (
     <Shell title="Dasha Sandhi">
       <Card pad={false} className="overflow-hidden">
-        <div className="dp-14 transition-colors duration-300" style={{ background: active ? "var(--neg-wash)" : "transparent" }}>
-          <div className="flex items-center dgap-10">
+        <div className="dp-13 transition-colors duration-300" style={{ background: active ? "var(--neg-wash)" : "transparent" }}>
+          <div className="flex items-center dgap-9">
             <div className="flex dgap-4">
-              <PixelPlanet planet={(active ?? next).from} size={34} />
-              <PixelPlanet planet={(active ?? next).to} size={34} />
+              <PixelPlanet planet={(active ?? next).from} size={31} />
+              <PixelPlanet planet={(active ?? next).to} size={31} />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-[15px] font-semibold leading-5">
+              <div className="text-[13.5px] font-semibold leading-5">
                 {(active ?? next).from} to {(active ?? next).to}
               </div>
-              <div className="text-[12px] text-body tnum">
+              <div className="text-[11px] text-body tnum">
                 {(active ?? next).level} sandhi, {fullDate((active ?? next).t)}
               </div>
             </div>
           </div>
-          <div className="dmt-10 text-[26px] font-semibold leading-7 tracking-[-0.6px] tnum">
+          <div className="dmt-9 text-[23.5px] font-semibold leading-7 tracking-[-0.6px] tnum">
             {active ? (active.t >= t ? `In ${when(active.t - t)}` : `${when(t - active.t)} past`) : `In ${when(next.t - t)}`}
           </div>
-          <div className="dmt-10 h-2 overflow-hidden rounded-full bg-chip">
+          <div className="dmt-9 h-2 overflow-hidden rounded-full bg-chip">
             <div className="h-full rounded-full transition-[width] duration-300" style={{ width: `${strength * 100}%`, background: "var(--neg)" }} />
           </div>
         </div>
@@ -56,7 +56,7 @@ export function Sandhi() {
 
       <div>
         <Label right={<span className="normal-case tracking-normal tnum">{fullDate(t)}</span>}>Time travel</Label>
-        <div className="hair r-card relative dh-52 overflow-hidden bg-card">
+        <div className="hair r-card relative dh-47 overflow-hidden bg-card">
           {EVENTS.filter((e) => e.t > LO && e.t < HI).map((e) => (
             <div key={e.t} className="absolute inset-y-0" style={{ left: `${pct(e.t - e.win)}%`, width: `${(e.win * 2 * 100) / (HI - LO)}%`, background: e.level === "Maha" ? "var(--neg-wash)" : "var(--warn-wash)" }}>
               <div className="absolute inset-y-0 left-1/2 w-0.5" style={{ background: e.level === "Maha" ? "var(--neg)" : "var(--warn)" }} />
@@ -74,19 +74,19 @@ export function Sandhi() {
             key={e.t}
             type="button"
             onClick={() => setT(e.t - e.win * 0.4)}
-            className={`press flex w-full items-center dgap-10 dpx-14 dpy-10 text-left ${i < upcoming.length - 1 ? "border-b border-line" : ""}`}
+            className={`press flex w-full items-center dgap-9 dpx-13 dpy-9 text-left ${i < upcoming.length - 1 ? "border-b border-line" : ""}`}
           >
             <div className="flex -space-x-1.5">
-              <PixelPlanet planet={e.from} size={26} />
-              <PixelPlanet planet={e.to} size={26} />
+              <PixelPlanet planet={e.from} size={23} />
+              <PixelPlanet planet={e.to} size={23} />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-[13px] font-medium">
+              <div className="text-[11.5px] font-medium">
                 {e.from} to {e.to}
               </div>
-              <div className="text-[11px] text-muted tnum">{fullDate(e.t)}</div>
+              <div className="text-[10px] text-muted tnum">{fullDate(e.t)}</div>
             </div>
-            <span className="r-pill dpx-8 dpy-4 text-[11px] font-medium" style={{ background: e.level === "Maha" ? "var(--neg-wash)" : "var(--warn-wash)", color: e.level === "Maha" ? "var(--neg)" : "var(--warn)" }}>
+            <span className="r-pill dpx-7 dpy-4 text-[10px] font-medium" style={{ background: e.level === "Maha" ? "var(--neg-wash)" : "var(--warn-wash)", color: e.level === "Maha" ? "var(--neg)" : "var(--warn)" }}>
               {e.level}
             </span>
           </button>

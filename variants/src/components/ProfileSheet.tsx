@@ -22,7 +22,7 @@ function Actions({ onDelete, canDelete }: { onDelete: () => void; canDelete: boo
           type="button"
           disabled={off}
           onClick={run}
-          className="press flex dh-36 flex-1 items-center justify-center dgap-6 bg-paper/14 text-[12px] font-medium disabled:opacity-35"
+          className="press flex dh-32 flex-1 items-center justify-center dgap-6 bg-paper/14 text-[11px] font-medium disabled:opacity-35"
           style={{ borderRadius: joined(i, items.length, 18, 6) }}
         >
           <Icon size={15} />
@@ -61,32 +61,32 @@ export function ProfileSheet({ open, onClose, fixed = false }: { open: boolean; 
       label="Profiles"
       fixed={fixed}
       header={
-        <div className="dpx-18 dpt-4 dpb-4">
+        <div className="dpx-16 dpt-4 dpb-4">
           <MorphSearch title="Profiles" query={q} onQuery={setQ} placeholder="Search profiles" hasResults={others.length > 0} />
         </div>
       }
       footer={
         <div className="flex gap-[3px]">
-          <button type="button" className="press flex dh-44 flex-1 items-center justify-center dgap-8 bg-ink text-[14px] font-medium text-paper" style={{ borderRadius: joined(0, 2, 22, 7) }}>
-            <Plus size={18} strokeWidth={2.4} />
+          <button type="button" className="press flex dh-40 flex-1 items-center justify-center dgap-7 bg-ink text-[12.5px] font-medium text-paper" style={{ borderRadius: joined(0, 2, 22, 7) }}>
+            <Plus size={16} strokeWidth={2.4} />
             New profile
           </button>
-          <button type="button" className="press flex dh-44 w-14 items-center justify-center bg-item text-ink" style={{ borderRadius: joined(1, 2, 22, 7) }} aria-label="Import">
-            <Download size={18} />
+          <button type="button" className="press flex dh-40 w-14 items-center justify-center bg-item text-ink" style={{ borderRadius: joined(1, 2, 22, 7) }} aria-label="Import">
+            <Download size={16} />
           </button>
         </div>
       }
     >
-      <div className="flex flex-col dgap-8">
+      <div className="flex flex-col dgap-7">
         {current && (
-          <div key={current.id} className="rise flex flex-col dgap-8 bg-ink dp-10 text-paper" style={{ borderRadius: rs(24) }}>
-            <div className="flex items-center dgap-10">
-              <span className="flex dsz-44 shrink-0 items-center justify-center bg-paper text-[15px] font-semibold text-ink" style={{ borderRadius: rs(18) }}>
+          <div key={current.id} className="rise flex flex-col dgap-7 bg-ink dp-9 text-paper" style={{ borderRadius: rs(24) }}>
+            <div className="flex items-center dgap-9">
+              <span className="flex dsz-40 shrink-0 items-center justify-center bg-paper text-[13.5px] font-semibold text-ink" style={{ borderRadius: rs(18) }}>
                 {current.initials}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-semibold leading-5">{current.name}</span>
-                <span className="block truncate text-[11px] text-paper/65 tnum">
+                <span className="block truncate text-[13.5px] font-semibold leading-5">{current.name}</span>
+                <span className="block truncate text-[10px] text-paper/65 tnum">
                   {current.born} · {current.place}
                 </span>
               </span>
@@ -98,7 +98,7 @@ export function ProfileSheet({ open, onClose, fixed = false }: { open: boolean; 
               {[["Sun", current.sun], ["Moon", current.moon], ["Asc", current.asc]].map(([k, v], i) => (
                 <div key={k} className="min-w-0 flex-1 bg-paper/14 dpy-6 text-center" style={{ borderRadius: joined(i, 3, 18, 6) }}>
                   <div className="text-[10px] text-paper/60">{k}</div>
-                  <div className="text-[12px] font-medium">{v}</div>
+                  <div className="text-[11px] font-medium">{v}</div>
                 </div>
               ))}
             </div>
@@ -115,27 +115,27 @@ export function ProfileSheet({ open, onClose, fixed = false }: { open: boolean; 
                   key={p.id}
                   type="button"
                   onClick={() => setActive(p.id)}
-                  className="press flex w-full items-center dgap-10 bg-item dp-8 text-left text-ink"
+                  className="press flex w-full items-center dgap-9 bg-item dp-7 text-left text-ink"
                   style={{ borderRadius: joined(i, others.length, 20, 7) }}
                 >
-                  <span className="flex dsz-40 shrink-0 items-center justify-center text-[13px] font-semibold" style={{ borderRadius: rs(14), background: t.bg, color: t.fg }}>
+                  <span className="flex dsz-36 shrink-0 items-center justify-center text-[11.5px] font-semibold" style={{ borderRadius: rs(14), background: t.bg, color: t.fg }}>
                     {p.initials}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14px] font-medium leading-5">{p.name}</span>
-                    <span className="block truncate text-[11px] text-muted tnum">
+                    <span className="block truncate text-[12.5px] font-medium leading-5">{p.name}</span>
+                    <span className="block truncate text-[10px] text-muted tnum">
                       {p.sun} / {p.moon} / {p.asc}
                     </span>
                   </span>
-                  <ChevronRight size={16} className="text-muted" />
+                  <ChevronRight size={14} className="text-muted" />
                 </button>
               );
             })}
           </div>
         ) : (
-          <div className="flex flex-col items-center dgap-6 bg-item dpy-18 text-muted" style={{ borderRadius: rs(20) }}>
-            <UserX size={22} />
-            <span className="text-[12px]">No profile named "{q}"</span>
+          <div className="flex flex-col items-center dgap-6 bg-item dpy-16 text-muted" style={{ borderRadius: rs(20) }}>
+            <UserX size={20} />
+            <span className="text-[11px]">No profile named "{q}"</span>
           </div>
         )}
       </div>

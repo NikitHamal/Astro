@@ -23,10 +23,10 @@ function Wavy({ value }: { value: number }) {
 /** M3E slider: the handle is a bar with a gap either side, the track splits around it. */
 function GapSlider({ value, onChange }: { value: number; onChange: (v: number) => void }) {
   return (
-    <div className="relative dh-44">
+    <div className="relative dh-40">
       <div className="absolute inset-x-0 top-1/2 flex h-4 -translate-y-1/2 items-center">
         <div className="h-full rounded-l-full rounded-r-[calc(4px*var(--rs))] bg-ink" style={{ width: `calc(${value}% - 8px)` }} />
-        <div className="dmx-4 dh-44 w-1 shrink-0 rounded-full bg-ink" />
+        <div className="dmx-4 dh-40 w-1 shrink-0 rounded-full bg-ink" />
         <div className="h-full flex-1 rounded-l-[calc(4px*var(--rs))] rounded-r-full bg-chip" />
       </div>
       <input type="range" min={0} max={100} value={value} onChange={(e) => onChange(Number(e.target.value))} className="absolute inset-0 opacity-0" aria-label="Slider" />
@@ -67,7 +67,7 @@ export function KitShelf() {
               key={c}
               type="button"
               onClick={() => setChips((p) => (sel ? p.filter((x) => x !== c) : [...p, c]))}
-              className={`press flex dh-36 items-center dgap-6 text-[13px] font-medium transition-[background-color,padding,border-radius] duration-200 ${sel ? "bg-ink dpl-10 dpr-14 text-paper" : "bg-chip dpx-14"}`}
+              className={`press flex dh-32 items-center dgap-6 text-[11.5px] font-medium transition-[background-color,padding,border-radius] duration-200 ${sel ? "bg-ink dpl-9 dpr-13 text-paper" : "bg-chip dpx-13"}`}
               style={{ borderRadius: rs(sel ? 14 : 20) }}
             >
               {sel && <Check size={15} strokeWidth={2.6} />}
@@ -80,17 +80,17 @@ export function KitShelf() {
       <Label>Split button</Label>
       <div className="relative">
         <div className="flex gap-[3px]">
-          <button type="button" className="press flex dh-44 flex-1 items-center justify-center dgap-8 bg-ink text-[14px] font-medium text-paper" style={{ borderRadius: "24px 6px 6px 24px" }}>
-            <Save size={18} /> Save chart
+          <button type="button" className="press flex dh-40 flex-1 items-center justify-center dgap-7 bg-ink text-[12.5px] font-medium text-paper" style={{ borderRadius: "24px 6px 6px 24px" }}>
+            <Save size={16} /> Save chart
           </button>
-          <button type="button" onClick={() => setSplit((s) => !s)} className="press flex dh-44 w-14 items-center justify-center bg-ink text-paper transition-[border-radius] duration-200" style={{ borderRadius: split ? rs(24) : `${rs(6)} ${rs(24)} ${rs(24)} ${rs(6)}` }} aria-label="More">
-            <ChevronDown size={20} className="transition-transform duration-200" style={{ transform: split ? "rotate(180deg)" : "none" }} />
+          <button type="button" onClick={() => setSplit((s) => !s)} className="press flex dh-40 w-14 items-center justify-center bg-ink text-paper transition-[border-radius] duration-200" style={{ borderRadius: split ? rs(24) : `${rs(6)} ${rs(24)} ${rs(24)} ${rs(6)}` }} aria-label="More">
+            <ChevronDown size={18} className="transition-transform duration-200" style={{ transform: split ? "rotate(180deg)" : "none" }} />
           </button>
         </div>
         {split && (
           <div className="rise hair r-md absolute left-0 right-0 top-14 z-10 overflow-hidden bg-card">
             {["Save as PDF", "Save as image", "Duplicate"].map((t) => (
-              <button key={t} type="button" onClick={() => setSplit(false)} className="press block w-full border-b border-line dpx-14 dpy-10 text-left text-[13px] last:border-0">
+              <button key={t} type="button" onClick={() => setSplit(false)} className="press block w-full border-b border-line dpx-13 dpy-9 text-left text-[11.5px] last:border-0">
                 {t}
               </button>
             ))}
@@ -99,37 +99,37 @@ export function KitShelf() {
       </div>
 
       <Label>FAB menu</Label>
-      <Card className="flex h-[210px] flex-col items-end justify-end dgap-8">
+      <Card className="flex h-[210px] flex-col items-end justify-end dgap-7">
         {fab &&
           [[Share2, "Share"], [Star, "Favourite"], [Save, "Save"]].map(([Icon, label], i) => {
             const I = Icon as typeof Save;
             return (
-              <button key={label as string} type="button" className="rise press flex dh-44 items-center dgap-8 r-pill bg-chip dpl-14 dpr-18 text-[13px] font-medium" style={{ animationDelay: `${(2 - i) * 40}ms` }}>
-                <I size={18} /> {label as string}
+              <button key={label as string} type="button" className="rise press flex dh-40 items-center dgap-7 r-pill bg-chip dpl-13 dpr-16 text-[11.5px] font-medium" style={{ animationDelay: `${(2 - i) * 40}ms` }}>
+                <I size={16} /> {label as string}
               </button>
             );
           })}
-        <button type="button" onClick={() => setFab((f) => !f)} className="press flex dsz-52 items-center justify-center bg-ink text-paper transition-[border-radius] duration-300" style={{ borderRadius: rs(fab ? 28 : 18) }} aria-label="Actions">
-          {fab ? <X size={24} /> : <Plus size={24} />}
+        <button type="button" onClick={() => setFab((f) => !f)} className="press flex dsz-47 items-center justify-center bg-ink text-paper transition-[border-radius] duration-300" style={{ borderRadius: rs(fab ? 28 : 18) }} aria-label="Actions">
+          {fab ? <X size={22} /> : <Plus size={22} />}
         </button>
       </Card>
 
       <Label>Progress</Label>
-      <Card className="flex flex-col dgap-10">
+      <Card className="flex flex-col dgap-9">
         <Wavy value={prog} />
         <GapSlider value={prog} onChange={setProg} />
-        <div className="flex items-center dgap-14">
-          <div className="morph dsz-44 bg-ink" />
-          <div className="morph dsz-32 bg-muted" style={{ animationDelay: "-0.8s" }} />
+        <div className="flex items-center dgap-13">
+          <div className="morph dsz-40 bg-ink" />
+          <div className="morph dsz-29 bg-muted" style={{ animationDelay: "-0.8s" }} />
           <div className="morph size-6 bg-chip" style={{ animationDelay: "-1.6s" }} />
         </div>
       </Card>
 
       <Label>Slider, switch, rating</Label>
-      <Card className="flex flex-col dgap-8">
+      <Card className="flex flex-col dgap-7">
         <GapSlider value={vol} onChange={setVol} />
         <div className="flex items-center justify-between">
-          <span className="text-[14px] font-medium">Notifications</span>
+          <span className="text-[12.5px] font-medium">Notifications</span>
           <button type="button" onClick={() => setOn((o) => !o)} className={`relative h-8 w-14 r-pill transition-colors ${on ? "bg-ink" : "bg-chip"}`} aria-pressed={on}>
             <span className="absolute top-1 flex size-6 items-center justify-center rounded-full transition-all duration-300" style={{ left: on ? 28 : 4, background: on ? "var(--bg)" : "var(--muted)", color: on ? "var(--ink)" : "var(--bg)" }}>
               {on && <Check size={14} strokeWidth={3} />}
@@ -138,8 +138,8 @@ export function KitShelf() {
         </div>
         <div className="flex dgap-4">
           {[1, 2, 3, 4, 5].map((n) => (
-            <button key={n} type="button" onClick={() => setStars(n)} className="press flex dsz-40 items-center justify-center rounded-2xl bg-chip" aria-label={`${n} stars`}>
-              <Star size={20} fill={n <= stars ? "currentColor" : "none"} />
+            <button key={n} type="button" onClick={() => setStars(n)} className="press flex dsz-36 items-center justify-center rounded-2xl bg-chip" aria-label={`${n} stars`}>
+              <Star size={18} fill={n <= stars ? "currentColor" : "none"} />
             </button>
           ))}
         </div>

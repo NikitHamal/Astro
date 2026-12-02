@@ -25,16 +25,16 @@ export function Ashtottari() {
                 key={s.key}
                 type="button"
                 onClick={() => setSel(s.key)}
-                className={`press flex min-w-0 flex-1 flex-col items-center justify-between dpb-8 dpt-8 transition-[height,background-color,border-radius] duration-500 ${on ? "bg-ink text-paper" : "bg-chip text-ink"}`}
+                className={`press flex min-w-0 flex-1 flex-col items-center justify-between dpb-7 dpt-7 transition-[height,background-color,border-radius] duration-500 ${on ? "bg-ink text-paper" : "bg-chip text-ink"}`}
                 style={{ height: `${(s.years / max) * 100}%`, minHeight: 64, borderRadius: rs(on ? 22 : 12), outline: run && !on ? "2px solid var(--ink)" : "none", outlineOffset: -2 }}
               >
-                <span className="font-grotesk text-[12px] font-bold tnum">{s.years}</span>
+                <span className="font-grotesk text-[11px] font-bold tnum">{s.years}</span>
                 <PixelPlanet planet={s.planet!} size={on ? 30 : 24} className="transition-all" />
               </button>
             );
           })}
         </div>
-        <div className="dmt-10 flex dgap-6">
+        <div className="dmt-9 flex dgap-6">
           <Pair k="Planet" v={seg.label} />
           <Pair k="Starts" v={fullDate(seg.start)} />
           <Pair k="Length" v={yearsLabel(seg.end - seg.start)} />

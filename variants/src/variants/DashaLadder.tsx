@@ -31,7 +31,7 @@ export function DashaLadder({ planet }: VariantProps) {
   const curPraty = pratyantars.find((a) => now >= a.start && now < a.end) ?? pratyantars[0];
 
   return (
-    <div className="flex flex-col dgap-18 dpb-28">
+    <div className="flex flex-col dgap-16 dpb-25">
       <Section title="Now">
         <div className="hair r-lg overflow-hidden bg-card">
           {[
@@ -39,13 +39,13 @@ export function DashaLadder({ planet }: VariantProps) {
             ["Antar", curAntar.planet],
             ["Pratyantar", curPraty.planet],
           ].map(([k, p], i) => (
-            <div key={k} className={`flex items-center dgap-10 dpx-14 dpy-12 ${i < 2 ? "border-b border-line" : ""}`} style={{ paddingLeft: 16 + i * 14 }}>
-              <PixelPlanet planet={p as typeof planet} size={30} />
+            <div key={k} className={`flex items-center dgap-9 dpx-13 dpy-11 ${i < 2 ? "border-b border-line" : ""}`} style={{ paddingLeft: 16 + i * 14 }}>
+              <PixelPlanet planet={p as typeof planet} size={27} />
               <div className="flex-1">
-                <div className="text-[14px] font-medium leading-5">{p}</div>
-                <div className="text-[11px] text-muted">{k}</div>
+                <div className="text-[12.5px] font-medium leading-5">{p}</div>
+                <div className="text-[10px] text-muted">{k}</div>
               </div>
-              <div className="text-[12px] text-body tnum">
+              <div className="text-[11px] text-body tnum">
                 {monthLabel(Math.floor(i === 0 ? maha.start : i === 1 ? curAntar.start : curPraty.start))}
               </div>
             </div>
@@ -58,11 +58,11 @@ export function DashaLadder({ planet }: VariantProps) {
           {antars.map((a, i) => {
             const live = a === curAntar;
             return (
-              <div key={a.planet} className={`dpx-14 dpy-10 ${i < antars.length - 1 ? "border-b border-line" : ""} ${live ? "bg-chip" : ""}`}>
-                <div className="dmb-8 flex items-center dgap-8">
-                  <PixelPlanet planet={a.planet} size={22} />
-                  <span className={`flex-1 text-[13px] ${live ? "font-semibold" : "font-medium"}`}>{a.planet}</span>
-                  <span className="text-[11px] text-body tnum">
+              <div key={a.planet} className={`dpx-13 dpy-9 ${i < antars.length - 1 ? "border-b border-line" : ""} ${live ? "bg-chip" : ""}`}>
+                <div className="dmb-7 flex items-center dgap-7">
+                  <PixelPlanet planet={a.planet} size={20} />
+                  <span className={`flex-1 text-[11.5px] ${live ? "font-semibold" : "font-medium"}`}>{a.planet}</span>
+                  <span className="text-[10px] text-body tnum">
                     {monthLabel(Math.floor(a.start))} - {monthLabel(Math.floor(a.end))}
                   </span>
                 </div>
@@ -74,8 +74,8 @@ export function DashaLadder({ planet }: VariantProps) {
       </Section>
 
       <Section title={`${curAntar.planet} pratyantars`}>
-        <div className="hair r-card bg-card dp-14">
-          <div className="flex dh-36 gap-[3px]">
+        <div className="hair r-card bg-card dp-13">
+          <div className="flex dh-32 gap-[3px]">
             {pratyantars.map((p) => {
               const live = p === curPraty;
               return (

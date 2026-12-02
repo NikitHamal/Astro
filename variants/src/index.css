@@ -60,6 +60,7 @@
   --color-warn-wash: var(--warn-wash);
   --color-sheet: var(--sheet);
   --color-item: var(--item);
+  --spacing: calc(0.25rem * var(--d));
   --radius-sm: calc(6px * var(--rs));
   --radius-md: calc(8px * var(--rs));
   --radius-lg: calc(10px * var(--rs));
@@ -214,3 +215,11 @@ input[type="range"]::-moz-range-thumb { height: 14px; width: 14px; border-radius
 .face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* Sheet content enters in sequence. */
+.sheet-body > * > * { animation: rise 420ms cubic-bezier(0.2, 0, 0, 1) both; }
+.sheet-body > * > *:nth-child(2) { animation-delay: 50ms; }
+.sheet-body > * > *:nth-child(3) { animation-delay: 100ms; }
+.sheet-body > * > *:nth-child(4) { animation-delay: 150ms; }
+.sheet-body > * > *:nth-child(5) { animation-delay: 200ms; }
+.sheet-body > * > *:nth-child(n+6) { animation-delay: 240ms; }

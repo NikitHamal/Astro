@@ -31,9 +31,9 @@ export function MorphSearch({ title, query, onQuery, placeholder, hasResults = t
   const expanded = open || pinned;
 
   return (
-    <div className={`relative flex dh-44 items-center ${className ?? ""}`}>
+    <div className={`relative flex dh-40 items-center ${className ?? ""}`}>
       <div
-        className="min-w-0 flex-1 truncate font-grotesk text-[17px] font-semibold tracking-[-0.3px] text-ink transition-all duration-300"
+        className="min-w-0 flex-1 truncate font-grotesk text-[15.5px] font-semibold tracking-[-0.3px] text-ink transition-all duration-300"
         style={{ opacity: expanded ? 0 : 1, transform: expanded ? "translateX(-14px)" : "none" }}
       >
         {title}
@@ -60,7 +60,7 @@ export function MorphSearch({ title, query, onQuery, placeholder, hasResults = t
           }}
           placeholder={placeholder}
           enterKeyHint="search"
-          className="min-w-0 flex-1 bg-transparent dpl-8 dpr-8 text-[14px] text-ink outline-none placeholder:text-muted"
+          className="min-w-0 flex-1 bg-transparent dpl-7 dpr-7 text-[12.5px] text-ink outline-none placeholder:text-muted"
           style={{ opacity: expanded ? 1 : 0, transition: "opacity 200ms 100ms" }}
         />
         {query && expanded && (
@@ -80,7 +80,7 @@ export function MorphSearch({ title, query, onQuery, placeholder, hasResults = t
         )}
         {query && !expanded && <span className="absolute right-[9px] top-[9px] size-2 rounded-full bg-ink" />}
       </div>
-      {trailing && !expanded && <div className="relative z-10 dml-8 flex items-center dgap-8" style={{ marginRight: 56 }}>{trailing}</div>}
+      {trailing && !expanded && <div className="relative z-10 dml-8 flex items-center dgap-7" style={{ marginRight: 56 }}>{trailing}</div>}
     </div>
   );
 }

@@ -13,8 +13,8 @@ export function Eyebrow({ children, className }: { children: ReactNode; classNam
 
 export function Section({ title, right, children }: { title: string; right?: ReactNode; children: ReactNode }) {
   return (
-    <section className="dpx-14">
-      <div className="dmb-8 flex items-center justify-between">
+    <section className="dpx-13">
+      <div className="dmb-7 flex items-center justify-between">
         <Eyebrow>{title}</Eyebrow>
         {right}
       </div>
@@ -39,11 +39,11 @@ export function FeatureRow({ feature, last }: { feature: Feature; last?: boolean
   return (
     <button
       type="button"
-      className={`press flex w-full items-center dgap-10 dpx-12 dpy-10 text-left ${last ? "" : "border-b border-line"}`}
+      className={`press flex w-full items-center dgap-9 dpx-11 dpy-9 text-left ${last ? "" : "border-b border-line"}`}
     >
-      <Badge icon={feature.icon} size={36} />
-      <span className="flex-1 text-[13px] font-medium text-ink">{feature.title}</span>
-      <ChevronRight size={16} className="text-muted" />
+      <Badge icon={feature.icon} size={32} />
+      <span className="flex-1 text-[11.5px] font-medium text-ink">{feature.title}</span>
+      <ChevronRight size={14} className="text-muted" />
     </button>
   );
 }

@@ -37,8 +37,8 @@ export function MuhurtaHeat() {
   return (
     <LabShell title="Muhurta">
       <Seg value={act} onChange={(n) => { setAct(n); setSel(null); }} small options={ACTS.map((a, i) => ({ value: i, label: a }))} />
-      <Card className="dpx-10">
-        <div className="dmb-6 flex dpl-32 text-[9.5px] text-muted tnum">
+      <Card className="dpx-9">
+        <div className="dmb-6 flex dpl-29 text-[9.5px] text-muted tnum">
           {[0, 3, 6, 9].map((s) => (
             <span key={s} style={{ width: `${(3 / 12) * 100}%` }}>
               {hour(s)}
@@ -48,7 +48,7 @@ export function MuhurtaHeat() {
         <div className="flex flex-col gap-[3px]">
           {grid.map((row, d) => (
             <div key={DAYS[d]} className="flex items-center dgap-6">
-              <span className="w-7 text-[11px] text-muted">{DAYS[d]}</span>
+              <span className="w-7 text-[10px] text-muted">{DAYS[d]}</span>
               <div className="grid flex-1 grid-cols-12 gap-[3px]">
                 {row.map((val, s) => {
                   const on = cur[0] === d && cur[1] === s;
@@ -57,7 +57,7 @@ export function MuhurtaHeat() {
                       key={s}
                       type="button"
                       onClick={() => setSel([d, s])}
-                      className="dh-32 transition-[border-radius,transform] duration-200"
+                      className="dh-29 transition-[border-radius,transform] duration-200"
                       style={{ background: tint(val), borderRadius: rs(on ? 12 : 5), outline: on ? "2px solid var(--ink)" : "none", outlineOffset: 1, transform: on ? "scale(1.12)" : "none" }}
                       aria-label={`${DAYS[d]} ${hour(s)}, ${val}`}
                     />
@@ -68,17 +68,17 @@ export function MuhurtaHeat() {
           ))}
         </div>
       </Card>
-      <Card className="flex items-center dgap-14">
-        <div className="flex size-16 items-center justify-center rounded-[calc(18px*var(--rs))] text-[21px] font-semibold tnum" style={{ background: tint(v), color: v >= 60 ? "var(--bg)" : "var(--ink)" }}>
+      <Card className="flex items-center dgap-13">
+        <div className="flex size-16 items-center justify-center rounded-[calc(18px*var(--rs))] text-[19px] font-semibold tnum" style={{ background: tint(v), color: v >= 60 ? "var(--bg)" : "var(--ink)" }}>
           {v}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="text-[15px] font-semibold">
+          <div className="text-[13.5px] font-semibold">
             {DAYS[cur[0]]}, {hour(cur[1])} to {hour(cur[1] + 1)}
           </div>
-          <div className="text-[12px] text-muted">{cur[1] === RAHU[cur[0]] ? "Rahu kaal falls here" : v >= 60 ? "A favourable window" : v <= 28 ? "Better avoided" : "Acceptable"}</div>
+          <div className="text-[11px] text-muted">{cur[1] === RAHU[cur[0]] ? "Rahu kaal falls here" : v >= 60 ? "A favourable window" : v <= 28 ? "Better avoided" : "Acceptable"}</div>
         </div>
-        <button type="button" onClick={() => setSel([best.d, best.s])} className="press dh-36 r-pill bg-ink dpx-14 text-[12px] font-medium text-paper">
+        <button type="button" onClick={() => setSel([best.d, best.s])} className="press dh-32 r-pill bg-ink dpx-13 text-[11px] font-medium text-paper">
           Best
         </button>
       </Card>

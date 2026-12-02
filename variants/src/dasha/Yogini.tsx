@@ -13,7 +13,7 @@ export function Yogini() {
 
   return (
     <Shell title="Yogini Dasha">
-      <Card className="dpy-18">
+      <Card className="dpy-16">
         <Dial
           items={YOGINI.map((s) => ({ key: s.key, label: s.label, weight: s.years, sub: `${s.years}y` }))}
           sel={sel}
@@ -21,13 +21,13 @@ export function Yogini() {
           onSel={setSel}
           center={
             <>
-              <PixelPlanet planet={seg.planet!} size={36} />
-              <div className="dmt-4 text-[15px] font-semibold leading-5">{seg.label}</div>
-              <div className="text-[11px] text-muted">{seg.planet}</div>
+              <PixelPlanet planet={seg.planet!} size={32} />
+              <div className="dmt-4 text-[13.5px] font-semibold leading-5">{seg.label}</div>
+              <div className="text-[10px] text-muted">{seg.planet}</div>
             </>
           }
         />
-        <div className="dmt-14 flex dgap-6">
+        <div className="dmt-13 flex dgap-6">
           <Pair k="Starts" v={fullDate(seg.start)} />
           <Pair k="Ends" v={fullDate(seg.end)} />
           <Pair k="Length" v={yearsLabel(seg.end - seg.start)} />

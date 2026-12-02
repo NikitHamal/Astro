@@ -21,8 +21,8 @@ export function Shoola() {
             const bad = SHOOLA_SIGNS.includes(s.label);
             const on = row === sel;
             return (
-              <button key={s.key} type="button" onClick={() => setSel(row)} className="press flex items-center dgap-8 text-left">
-                <span className={`w-9 shrink-0 text-[11px] ${on ? "font-semibold text-ink" : "text-muted"}`}>{s.label.slice(0, 3)}</span>
+              <button key={s.key} type="button" onClick={() => setSel(row)} className="press flex items-center dgap-7 text-left">
+                <span className={`w-9 shrink-0 text-[10px] ${on ? "font-semibold text-ink" : "text-muted"}`}>{s.label.slice(0, 3)}</span>
                 <span className="grid flex-1 grid-cols-9 gap-[3px]">
                   {Array.from({ length: 9 }, (_, k) => {
                     const age = row * 9 + k;
@@ -47,7 +47,7 @@ export function Shoola() {
             );
           })}
         </div>
-        <div className="dmt-10 flex dgap-6">
+        <div className="dmt-9 flex dgap-6">
           <Pair k="Age" v={AGE} />
           <Pair k="Next shoola" v={next ? `${next.label.slice(0, 3)}, age ${Math.floor((next.start - BIRTH) / 12)}` : "None"} />
         </div>

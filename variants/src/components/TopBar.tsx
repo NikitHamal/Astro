@@ -21,24 +21,24 @@ function Mark({ size = 34 }: { size?: number }) {
  */
 export function TopBar({ onProfile }: { onProfile?: () => void }) {
   return (
-    <header className="flex items-center justify-between dpx-14 dpy-4">
+    <header className="flex items-center justify-between dpx-13 dpy-4">
       <Mark />
       <div className="flex gap-[3px]">
         <button
           type="button"
           onClick={onProfile}
-          className="pill-profile flex dh-40 items-center bg-chip pl-[5px] dpr-8"
+          className="pill-profile flex dh-36 items-center bg-chip pl-[5px] dpr-7"
           aria-label={`Profile ${PROFILE.name}`}
         >
-          <span className="flex size-[34px] items-center justify-center rounded-full bg-ink text-[13px] font-medium text-paper">
+          <span className="flex size-[34px] items-center justify-center rounded-full bg-ink text-[11.5px] font-medium text-paper">
             {PROFILE.initials}
           </span>
-          <span className="dml-8 max-w-[112px] truncate text-[13px] font-medium text-ink">{PROFILE.name}</span>
+          <span className="dml-8 max-w-[112px] truncate text-[11.5px] font-medium text-ink">{PROFILE.name}</span>
           <ChevronDown className="dml-6 size-4 text-ink" strokeWidth={2.2} />
         </button>
         <button
           type="button"
-          className="pill-ai flex dh-40 w-12 items-center justify-center bg-ink text-paper"
+          className="pill-ai flex dh-36 w-12 items-center justify-center bg-ink text-paper"
           aria-label="Assistant"
         >
           <Sparkles className="size-5" fill="currentColor" strokeWidth={1.5} />

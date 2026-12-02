@@ -21,7 +21,7 @@ function Pick({ value, onChange, other }: { value: number; onChange: (n: number)
           type="button"
           disabled={i === other}
           onClick={() => onChange(i)}
-          className={`press flex shrink-0 items-center dgap-8 r-pill dpy-4 dpl-4 dpr-10 text-[12px] font-medium transition-colors disabled:opacity-35 ${i === value ? "bg-ink text-paper" : "bg-chip"}`}
+          className={`press flex shrink-0 items-center dgap-7 r-pill dpy-4 dpl-4 dpr-9 text-[11px] font-medium transition-colors disabled:opacity-35 ${i === value ? "bg-ink text-paper" : "bg-chip"}`}
         >
           <span className="flex size-7 items-center justify-center rounded-full text-[10px] font-semibold" style={{ background: i === value ? "var(--bg)" : TONES[i].bg, color: i === value ? "var(--ink)" : TONES[i].fg }}>
             {p.initials}
@@ -43,9 +43,9 @@ export function GunaMilan() {
 
   return (
     <LabShell title="Guna Milan">
-      <Card className="flex flex-col dgap-8">
+      <Card className="flex flex-col dgap-7">
         <Pick value={a} onChange={setA} other={b} />
-        <div className="flex items-center dgap-8">
+        <div className="flex items-center dgap-7">
           <div className="h-px flex-1 bg-line" />
           <button
             type="button"
@@ -53,34 +53,34 @@ export function GunaMilan() {
               setA(b);
               setB(a);
             }}
-            className="press flex dsz-36 items-center justify-center r-pill bg-chip"
+            className="press flex dsz-32 items-center justify-center r-pill bg-chip"
             aria-label="Swap"
           >
-            <ArrowLeftRight size={16} className="rotate-90" />
+            <ArrowLeftRight size={14} className="rotate-90" />
           </button>
           <div className="h-px flex-1 bg-line" />
         </div>
         <Pick value={b} onChange={setB} other={a} />
       </Card>
 
-      <Card className="flex flex-col items-center dpy-22">
+      <Card className="flex flex-col items-center dpy-20">
         <div className="relative">
           <svg viewBox="-90 -90 180 180" width={210} height={210} className="-rotate-90">
             <circle r={R} fill="none" stroke="var(--chip)" strokeWidth={16} />
             <circle r={R} fill="none" stroke="var(--ink)" strokeWidth={16} strokeLinecap="round" strokeDasharray={`${(total / 36) * L} ${L}`} style={{ transition: "stroke-dasharray 700ms cubic-bezier(0.2,0,0,1)" }} />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <div className="text-[38px] font-semibold leading-none tracking-[-1px] tnum">{total}</div>
-            <div className="text-[13px] text-muted">of 36</div>
+            <div className="text-[34px] font-semibold leading-none tracking-[-1px] tnum">{total}</div>
+            <div className="text-[11.5px] text-muted">of 36</div>
           </div>
         </div>
-        <div className="dmt-10 r-pill bg-ink dpx-14 dpy-6 text-[13px] font-medium text-paper">{verdict(total)}</div>
+        <div className="dmt-9 r-pill bg-ink dpx-13 dpy-6 text-[11.5px] font-medium text-paper">{verdict(total)}</div>
       </Card>
 
       <Card pad={false} className="overflow-hidden">
         {KOOTAS.map(([name, max], i) => (
-          <div key={name} className={`dpx-14 dpy-8 ${i < KOOTAS.length - 1 ? "border-b border-line" : ""}`}>
-            <div className="dmb-6 flex justify-between text-[13px]">
+          <div key={name} className={`dpx-13 dpy-7 ${i < KOOTAS.length - 1 ? "border-b border-line" : ""}`}>
+            <div className="dmb-6 flex justify-between text-[11.5px]">
               <span className="font-medium">{name}</span>
               <span className="text-muted tnum">
                 {sc[i]} / {max}

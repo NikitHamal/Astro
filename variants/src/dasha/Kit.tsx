@@ -6,20 +6,20 @@ import { joined, rs } from "../lib/rs";
 /** Screen chrome shared by every redesigned dasha screen: back, title, optional trailing action. */
 export function Shell({ title, trail, children, back = ["dasha", "hub"] }: { title: string; trail?: ReactNode; children: ReactNode; back?: [string, string] }) {
   return (
-    <div className="flex min-h-full flex-col dpb-36">
-      <header className="sticky top-0 z-20 flex items-center dgap-10 bg-paper dpx-14 dpb-8 pt-[calc(env(safe-area-inset-top)+10px)]">
+    <div className="flex min-h-full flex-col dpb-32">
+      <header className="sticky top-0 z-20 flex items-center dgap-9 bg-paper dpx-13 dpb-7 pt-[calc(env(safe-area-inset-top)+10px)]">
         <button
           type="button"
           onClick={() => go(back[0], back[1])}
-          className="press flex dsz-40 items-center justify-center r-pill bg-chip"
+          className="press flex dsz-36 items-center justify-center r-pill bg-chip"
           aria-label="Back"
         >
-          <ArrowLeft size={20} />
+          <ArrowLeft size={18} />
         </button>
-        <h2 className="min-w-0 flex-1 truncate text-[19px] font-semibold tracking-[-0.4px]">{title}</h2>
+        <h2 className="min-w-0 flex-1 truncate text-[17px] font-semibold tracking-[-0.4px]">{title}</h2>
         {trail}
       </header>
-      <div className="flex flex-col dpx-14" style={{ gap: "var(--gap)" }}>
+      <div className="flex flex-col dpx-13" style={{ gap: "var(--gap)" }}>
         {children}
       </div>
     </div>
@@ -27,12 +27,12 @@ export function Shell({ title, trail, children, back = ["dasha", "hub"] }: { tit
 }
 
 export function Card({ children, className = "", pad = true }: { children: ReactNode; className?: string; pad?: boolean }) {
-  return <div className={`hair r-card bg-card ${pad ? "dp-14" : ""} ${className}`}>{children}</div>;
+  return <div className={`hair r-card bg-card ${pad ? "dp-13" : ""} ${className}`}>{children}</div>;
 }
 
 export function Label({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
-    <div className="dmb-8 flex items-center justify-between font-grotesk text-[10px] font-medium caps text-muted">
+    <div className="dmb-7 flex items-center justify-between font-grotesk text-[10px] font-medium caps text-muted">
       <span>{children}</span>
       {right}
     </div>
@@ -62,7 +62,7 @@ export function Seg<T extends string | number | boolean>({
             key={String(o.value)}
             type="button"
             onClick={() => onChange(o.value)}
-            className={`flex flex-1 items-center justify-center dgap-6 dpx-8 text-[12px] font-medium transition-[background-color,border-radius] duration-200 ${on ? "bg-ink text-paper" : "bg-chip text-ink"}`}
+            className={`flex flex-1 items-center justify-center dgap-6 dpx-7 text-[11px] font-medium transition-[background-color,border-radius] duration-200 ${on ? "bg-ink text-paper" : "bg-chip text-ink"}`}
             style={{
               height: `calc(${h}px * var(--dh))`,
               borderRadius: on ? rs(big) : joined(i, options.length, big),
@@ -78,9 +78,9 @@ export function Seg<T extends string | number | boolean>({
 
 export function Pair({ k, v }: { k: string; v: ReactNode }) {
   return (
-    <div className="min-w-0 flex-1 rounded-xl bg-chip dpx-10 dpy-8">
-      <div className="truncate text-[11px] text-muted">{k}</div>
-      <div className="truncate text-[14px] font-medium tnum">{v}</div>
+    <div className="min-w-0 flex-1 rounded-xl bg-chip dpx-9 dpy-7">
+      <div className="truncate text-[10px] text-muted">{k}</div>
+      <div className="truncate text-[12.5px] font-medium tnum">{v}</div>
     </div>
   );
 }

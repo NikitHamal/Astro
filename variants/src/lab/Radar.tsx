@@ -26,7 +26,7 @@ export function Radar() {
   return (
     <LabShell title="Strength radar">
       <Seg value={key} onChange={setKey} small options={(Object.keys(SETS) as Key[]).map((k) => ({ value: k, label: SETS[k].name }))} />
-      <Card className="dp-8">
+      <Card className="dp-7">
         <svg viewBox={`0 0 ${S} ${S}`} className="mx-auto block w-full max-w-[340px]">
           {[0.25, 0.5, 0.75, 1].map((f) => (
             <polygon key={f} points={PLANETS.map((_, i) => polar(C, C, R * f, (i * 360) / 7).join(",")).join(" ")} fill="none" stroke="var(--line)" />
@@ -49,13 +49,13 @@ export function Radar() {
           })}
         </svg>
       </Card>
-      <Card className="flex items-center dgap-14">
-        <PixelPlanet planet={PLANETS[sel]} size={44} />
+      <Card className="flex items-center dgap-13">
+        <PixelPlanet planet={PLANETS[sel]} size={40} />
         <div className="flex-1">
-          <div className="text-[15px] font-semibold">{PLANETS[sel]}</div>
-          <div className="text-[12px] text-muted">Needs {set.need.toFixed(2)}</div>
+          <div className="text-[13.5px] font-semibold">{PLANETS[sel]}</div>
+          <div className="text-[11px] text-muted">Needs {set.need.toFixed(2)}</div>
         </div>
-        <div className="text-[24px] font-semibold tracking-[-0.5px] tnum" style={{ color: set.v[sel] >= set.need ? "var(--pos)" : "var(--neg)" }}>
+        <div className="text-[21.5px] font-semibold tracking-[-0.5px] tnum" style={{ color: set.v[sel] >= set.need ? "var(--pos)" : "var(--neg)" }}>
           {set.v[sel].toFixed(2)}
         </div>
       </Card>

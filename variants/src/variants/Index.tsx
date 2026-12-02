@@ -14,12 +14,12 @@ export function Index() {
   const shown = GROUPS.filter((g) => matches.some((f) => f.group === g));
 
   return (
-    <div className="flex flex-col dgap-14 dpb-28">
-      <div className="dpx-14">
+    <div className="flex flex-col dgap-13 dpb-25">
+      <div className="dpx-13">
         <MorphSearch title="Chart analysis" query={q} onQuery={setQ} placeholder={`Search ${FEATURES.length} tools`} hasResults={matches.length > 0} />
       </div>
 
-      <div className="noscroll flex dgap-6 overflow-x-auto dpx-14">
+      <div className="noscroll flex dgap-6 overflow-x-auto dpx-13">
         {(["All", ...GROUPS] as const).map((g) => {
           const on = g === group;
           return (
@@ -27,7 +27,7 @@ export function Index() {
               key={g}
               type="button"
               onClick={() => setGroup(g)}
-              className={`press dh-32 shrink-0 r-pill dpx-14 text-[12px] font-medium transition-colors ${on ? "bg-ink text-paper" : "bg-chip text-ink"}`}
+              className={`press dh-29 shrink-0 r-pill dpx-13 text-[11px] font-medium transition-colors ${on ? "bg-ink text-paper" : "bg-chip text-ink"}`}
             >
               {g}
             </button>
@@ -35,15 +35,15 @@ export function Index() {
         })}
       </div>
 
-      {matches.length === 0 && <div className="dpx-14 text-[13px] font-medium">Nothing matches "{q}".</div>}
+      {matches.length === 0 && <div className="dpx-13 text-[11.5px] font-medium">Nothing matches "{q}".</div>}
 
       {shown.map((g) => {
         const rows = matches.filter((f) => f.group === g);
         return (
-          <section key={g} className="rise dpx-14">
-            <div className="dmb-8 flex items-center justify-between">
+          <section key={g} className="rise dpx-13">
+            <div className="dmb-7 flex items-center justify-between">
               <Eyebrow>{g}</Eyebrow>
-              <span className="flex h-6 min-w-6 items-center justify-center r-pill bg-chip dpx-8 text-[11px] font-medium tnum">{rows.length}</span>
+              <span className="flex h-6 min-w-6 items-center justify-center r-pill bg-chip dpx-7 text-[10px] font-medium tnum">{rows.length}</span>
             </div>
             <div className="hair r-card overflow-hidden bg-card">
               {rows.map((f, i) => (

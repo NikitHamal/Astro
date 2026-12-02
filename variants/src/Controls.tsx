@@ -43,7 +43,7 @@ function Tiles<T extends number | boolean>({ value, options, onChange }: { value
             type="button"
             aria-pressed={on}
             onClick={() => onChange(o.value)}
-            className={`press flex flex-1 flex-col items-center dgap-4 dpy-8 text-[11px] font-medium transition-[background-color,border-radius,color] duration-200 ${on ? "bg-ink text-paper" : "bg-chip text-ink"}`}
+            className={`press flex flex-1 flex-col items-center dgap-4 dpy-7 text-[10px] font-medium transition-[background-color,border-radius,color] duration-200 ${on ? "bg-ink text-paper" : "bg-chip text-ink"}`}
             style={{ borderRadius: on ? rs(16) : joined(i, options.length, 16, 6) }}
           >
             {o.glyph}
@@ -83,12 +83,12 @@ const Half = ({ dark }: { dark: boolean }) => (
 /** Everything that can be bent: theme, corner scale, density, and the timeline card's inputs. */
 export function Controls({ s, set, onReset }: { s: Settings; set: (patch: Partial<Settings>) => void; onReset?: () => void }) {
   return (
-    <div className="flex flex-col dgap-12">
+    <div className="flex flex-col dgap-11">
       <Group
         label="Appearance"
         right={
           onReset && (
-            <button type="button" onClick={onReset} className="press flex items-center dgap-4 text-[11px] normal-case tracking-normal text-ink">
+            <button type="button" onClick={onReset} className="press flex items-center dgap-4 text-[10px] normal-case tracking-normal text-ink">
               <RotateCcw size={12} />
               Reset
             </button>
@@ -135,10 +135,10 @@ export function Controls({ s, set, onReset }: { s: Settings; set: (patch: Partia
                 key={p}
                 type="button"
                 onClick={() => set({ planet: p })}
-                className={`press flex dsz-44 shrink-0 flex-col items-center justify-center gap-0.5 transition-[background-color,border-radius] duration-200 ${on ? "bg-ink text-paper" : "bg-chip text-ink"}`}
+                className={`press flex dsz-40 shrink-0 flex-col items-center justify-center gap-0.5 transition-[background-color,border-radius] duration-200 ${on ? "bg-ink text-paper" : "bg-chip text-ink"}`}
                 style={{ borderRadius: rs(on ? 18 : 12) }}
               >
-                <PixelPlanet planet={p} size={22} />
+                <PixelPlanet planet={p} size={20} />
                 <span className="text-[9px] font-medium">{p}</span>
               </button>
             );

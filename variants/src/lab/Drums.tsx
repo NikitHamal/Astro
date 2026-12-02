@@ -35,7 +35,7 @@ function Drum({ items, index, onIndex, width }: { items: string[]; index: number
         {items.map((it, i) => {
           const d = Math.abs(i - index);
           return (
-            <div key={it} className="flex snap-center items-center justify-center text-[17px] tnum transition-all duration-150" style={{ height: ITEM, opacity: d === 0 ? 1 : d === 1 ? 0.45 : 0.2, fontWeight: d === 0 ? 600 : 400, transform: `scale(${d === 0 ? 1 : 0.9})` }}>
+            <div key={it} className="flex snap-center items-center justify-center text-[15.5px] tnum transition-all duration-150" style={{ height: ITEM, opacity: d === 0 ? 1 : d === 1 ? 0.45 : 0.2, fontWeight: d === 0 ? 600 : 400, transform: `scale(${d === 0 ? 1 : 0.9})` }}>
               {it}
             </div>
           );
@@ -60,7 +60,7 @@ export function Drums() {
   return (
     <LabShell title="Birth moment">
       <Card className="flex flex-col items-center dgap-4">
-        <div className="dmb-8 text-[23px] font-semibold tracking-[-0.5px] tnum">
+        <div className="dmb-7 text-[20.5px] font-semibold tracking-[-0.5px] tnum">
           {d + 1} {MONTHS[m]} {YEARS[y]}
         </div>
         <div className="flex w-full justify-center dgap-4">
@@ -70,7 +70,7 @@ export function Drums() {
         </div>
       </Card>
       <Card className="flex flex-col items-center dgap-4">
-        <div className="dmb-8 text-[23px] font-semibold tracking-[-0.5px] tnum">
+        <div className="dmb-7 text-[20.5px] font-semibold tracking-[-0.5px] tnum">
           {hh + 1}:{pad(mm)} {ap === 0 ? "AM" : "PM"}
         </div>
         <div className="flex w-full justify-center dgap-4">

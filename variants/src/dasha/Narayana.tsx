@@ -27,7 +27,7 @@ export function Narayana() {
 
   return (
     <Shell title="Narayana Dasha">
-      <Card className="dp-8">
+      <Card className="dp-7">
         <div className="grid grid-cols-4 grid-rows-4 dgap-4">
           {NARAYANA.map((s, n) => {
             const [r, c] = POS[s.label];
@@ -45,23 +45,23 @@ export function Narayana() {
                 style={{ gridRow: r + 1, gridColumn: c + 1, borderRadius: rs(on ? 26 : 14), outline: run && !on ? "2px solid var(--ink)" : "none", outlineOffset: -2 }}
               >
                 <span className={`absolute left-2 top-1.5 font-grotesk text-[10px] font-bold ${on ? "text-paper/60" : "text-muted"}`}>{n + 1}</span>
-                <span className="text-[13px] font-medium">{s.label.slice(0, 3)}</span>
-                <span className={`text-[11px] tnum ${on ? "text-paper/70" : "text-muted"}`}>{s.years}y</span>
+                <span className="text-[11.5px] font-medium">{s.label.slice(0, 3)}</span>
+                <span className={`text-[10px] tnum ${on ? "text-paper/70" : "text-muted"}`}>{s.years}y</span>
               </button>
             );
           })}
-          <div className="flex flex-col items-center justify-center rounded-[calc(18px*var(--rs))] bg-card dp-8 text-center" style={{ gridRow: "2 / span 2", gridColumn: "2 / span 2" }}>
-            <div className="text-[19px] font-semibold leading-6 tracking-[-0.3px]">{seg.label}</div>
-            <div className="text-[12px] text-muted tnum">
+          <div className="flex flex-col items-center justify-center rounded-[calc(18px*var(--rs))] bg-card dp-7 text-center" style={{ gridRow: "2 / span 2", gridColumn: "2 / span 2" }}>
+            <div className="text-[17px] font-semibold leading-6 tracking-[-0.3px]">{seg.label}</div>
+            <div className="text-[11px] text-muted tnum">
               {fullDate(seg.start)} - {fullDate(seg.end)}
             </div>
-            <div className="dmt-2 text-[12px] font-medium tnum">{yearsLabel(seg.end - seg.start)}</div>
+            <div className="dmt-2 text-[11px] font-medium tnum">{yearsLabel(seg.end - seg.start)}</div>
             <button
               type="button"
               onClick={() => setPlay((p) => !p)}
-              className="press dmt-8 flex dh-36 items-center dgap-6 r-pill bg-ink dpx-18 text-[13px] font-medium text-paper"
+              className="press dmt-7 flex dh-32 items-center dgap-6 r-pill bg-ink dpx-16 text-[11.5px] font-medium text-paper"
             >
-              {play ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
+              {play ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
               {play ? "Pause" : "Play"}
             </button>
           </div>
