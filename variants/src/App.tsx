@@ -64,17 +64,16 @@ export default function App() {
           <div className="font-grotesk text-[10px] font-medium caps text-muted">JyotishSakha</div>
           <h1 className="dmt-4 text-[19px] font-semibold tracking-[-0.4px]">Design gallery</h1>
         </div>
-        <div className="flex gap-[3px]">
-          {live.map((sp, i) => {
+        <div className="grid grid-cols-3 gap-[3px]">
+          {live.map((sp) => {
             const on = sp.id === space.id;
-            const last = i === live.length - 1;
             return (
               <button
                 key={sp.id}
                 type="button"
                 onClick={() => go(sp.id, sp.items[0].id)}
-                className={`flex dh-36 flex-1 items-center justify-center dgap-6 text-[11px] font-medium transition-[background-color,border-radius] ${on ? "bg-ink text-paper" : "bg-chip text-ink"}`}
-                style={{ borderRadius: on ? 22 : `${rs(i === 0 ? 22 : 8)} ${rs(last ? 22 : 8)} ${rs(last ? 22 : 8)} ${rs(i === 0 ? 22 : 8)}` }}
+                className={`flex dh-36 items-center justify-center dgap-6 text-[11px] font-medium transition-[background-color,border-radius] ${on ? "bg-ink text-paper" : "bg-chip text-ink"}`}
+                style={{ borderRadius: on ? 22 : rs(10) }}
               >
                 <sp.icon size={14} />
                 {sp.name}

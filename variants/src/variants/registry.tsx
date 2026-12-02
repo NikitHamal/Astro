@@ -11,6 +11,17 @@ import { Shoola } from "../dasha/Shoola";
 import { Sudarshana } from "../dasha/Sudarshana";
 import { Vimshottari } from "../dasha/Vimshottari";
 import { Yogini } from "../dasha/Yogini";
+import { Hub2 } from "../dasha2/Hub";
+import { Vimshottari2 } from "../dasha2/Vimshottari";
+import { Yogini2 } from "../dasha2/Yogini";
+import { Ashtottari2 } from "../dasha2/Ashtottari";
+import { Chara2 } from "../dasha2/Chara";
+import { Narayana2 } from "../dasha2/Narayana";
+import { Kalachakra2 } from "../dasha2/Kalachakra";
+import { Shoola2 } from "../dasha2/Shoola";
+import { Drig2 } from "../dasha2/Drig";
+import { Sudarshana2 } from "../dasha2/Sudarshana";
+import { Sandhi2 } from "../dasha2/Sandhi";
 import { LAB } from "../lab/registry";
 import { parseHash } from "../lib/nav";
 import { Bento } from "./Bento";
@@ -65,9 +76,24 @@ const DASHA: VariantDef[] = [
   { id: "sandhi", letter: "11", name: "Sandhi", blurb: "Radar of period junctions with a time slider.", Component: Sandhi },
 ];
 
+const DASHA2: VariantDef[] = [
+  { id: "hub", letter: "1", name: "Dashas hub", blurb: "", Component: Hub2 },
+  { id: "vimshottari", letter: "2", name: "Vimshottari", blurb: "", Component: Vimshottari2 },
+  { id: "yogini", letter: "3", name: "Yogini", blurb: "", Component: Yogini2 },
+  { id: "ashtottari", letter: "4", name: "Ashtottari", blurb: "", Component: Ashtottari2 },
+  { id: "chara", letter: "5", name: "Chara", blurb: "", Component: Chara2 },
+  { id: "narayana", letter: "6", name: "Narayana", blurb: "", Component: Narayana2 },
+  { id: "kalachakra", letter: "7", name: "Kalachakra", blurb: "", Component: Kalachakra2 },
+  { id: "shoola", letter: "8", name: "Shoola", blurb: "", Component: Shoola2 },
+  { id: "drig", letter: "9", name: "Drig", blurb: "", Component: Drig2 },
+  { id: "sudarshana", letter: "10", name: "Sudarshana", blurb: "", Component: Sudarshana2 },
+  { id: "sandhi", letter: "11", name: "Sandhi", blurb: "", Component: Sandhi2 },
+];
+
 export const SPACES: SpaceDef[] = [
   { id: "home", name: "Home", icon: House, locked: true, items: HOME },
-  { id: "dasha", name: "Dashas", icon: Hourglass, locked: false, items: DASHA },
+  { id: "dasha2", name: "Dashas", icon: Hourglass, locked: false, items: DASHA2 },
+  { id: "dasha", name: "Dashas v1", icon: Hourglass, locked: false, items: DASHA },
   { id: "lab", name: "Lab", icon: FlaskConical, locked: false, items: LAB },
 ];
 
