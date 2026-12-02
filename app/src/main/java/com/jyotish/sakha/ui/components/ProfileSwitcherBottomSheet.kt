@@ -5,6 +5,12 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
+import com.jyotish.sakha.ui.components.common.JyotishMorphSearch
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
@@ -91,14 +97,13 @@ private val SpringSpec = JyotishMotion.colorSpec
 private val SpringSpecDp: FiniteAnimationSpec<Dp> = JyotishMotion.indicatorSpec
 
 /**
- * Profile Switcher Bottom Sheet
+ * Profile switcher, Material 3 Expressive.
  *
- * A Material3 modal bottom sheet for switching between saved birth charts.
- * Features:
- * - Full expansion by default (no partial state)
- * - Deduplication of charts by ID
- * - Proper navigation bar padding
- * - Theme-aware colors
+ * The sheet is a darker surface than the page ([AppTheme.SheetSurface]) so the
+ * profile cards stand on it instead of dissolving into it. Cards are a
+ * connected list: round at the ends of the list, tight where they meet. The
+ * chosen card inverts to ink, rounds all the way, and opens its actions in
+ * place, so there is no row of icon buttons on every profile.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -113,40 +118,54 @@ fun ProfileSwitcherBottomSheet(
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 ) {
     val hapticFeedback = LocalHapticFeedback.current
-    val colors = AppTheme.current
 
-    // State for delete confirmation dialog
     var chartToDelete by remember { mutableStateOf<SavedChart?>(null) }
+    var query by remember { mutableStateOf("") }
 
     // Deduplicate charts by ID to prevent duplicate entries
-    val uniqueCharts = remember(savedCharts) {
-        savedCharts.distinctBy { it.id }
+    val uniqueCharts = remember(savedCharts) { savedCharts.distinctBy { it.id } }
+    val visible = remember(uniqueCharts, query) {
+        val q = query.trim()
+        if (q.isEmpty()) uniqueCharts
+        else uniqueCharts.filter { it.name.contains(q, ignoreCase = true) || it.location.contains(q, ignoreCase = true) }
     }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = colors.BottomSheetBackground,
-        contentColor = colors.TextPrimary,
-        shape = RoundedCornerShape(
-            topStart = JyotishTokens.SheetCornerRadius,
-            topEnd = JyotishTokens.SheetCornerRadius
-        ),
+        containerColor = AppTheme.SheetSurface,
+        contentColor = AppTheme.TextPrimary,
+        shape = RoundedCornerShape(topStart = SheetRadius, topEnd = SheetRadius),
         dragHandle = { ProfileSwitcherDragHandle() }
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(bottom = JyotishTokens.SpaceXS)
+                .padding(horizontal = JyotishTokens.SpaceSM)
+                .padding(bottom = JyotishTokens.SpaceSM)
         ) {
-            ProfileSwitcherHeader(count = uniqueCharts.size)
+            if (uniqueCharts.size > SearchThreshold) {
+                // The shared morph search: the title at rest, a field that grows over it in use.
+                JyotishMorphSearch(
+                    title = stringResource(StringKey.PROFILE_SWITCH),
+                    query = query,
+                    onQueryChange = { query = it },
+                    placeholder = stringResource(StringKey.PROFILE_SEARCH),
+                    hasResults = visible.isNotEmpty(),
+                    modifier = Modifier.padding(horizontal = JyotishTokens.SpaceXS, vertical = JyotishTokens.SpaceXS)
+                )
+            } else {
+                ProfileSwitcherHeader(count = uniqueCharts.size)
+            }
+
+            Spacer(Modifier.height(JyotishTokens.SpaceXS))
 
             if (uniqueCharts.isEmpty()) {
                 ProfileSwitcherEmptyState()
             } else {
                 ProfileChartsList(
-                    charts = uniqueCharts,
+                    charts = visible,
                     selectedChartId = selectedChartId,
                     onChartSelected = { chart ->
                         hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -169,13 +188,9 @@ fun ProfileSwitcherBottomSheet(
                     onAddNewChart()
                 }
             )
-
-            // Extra spacer for navigation bar area
-            Spacer(modifier = Modifier.height(JyotishTokens.SectionSpacing))
         }
     }
 
-    // Delete confirmation dialog
     chartToDelete?.let { chart ->
         DeleteChartConfirmationDialog(
             chartName = chart.name,
@@ -188,9 +203,11 @@ fun ProfileSwitcherBottomSheet(
     }
 }
 
-/**
- * Confirmation dialog for deleting a birth chart/profile
- */
+private val SheetRadius = 32.dp
+private val ListEndRadius = 28.dp
+private val ListJoinRadius = 10.dp
+private const val SearchThreshold = 4
+
 @Composable
 private fun DeleteChartConfirmationDialog(
     chartName: String,
@@ -244,22 +261,20 @@ private fun ProfileSwitcherDragHandle() {
             .width(32.dp)
             .height(4.dp)
             .clip(RoundedCornerShape(JyotishTokens.PillCornerRadius))
-            .background(AppTheme.BottomSheetHandle.copy(alpha = 0.4f))
+            .background(AppTheme.TextMuted.copy(alpha = 0.6f))
     )
 }
 
 @Composable
 private fun ProfileSwitcherHeader(count: Int) {
-    // The sheet's own title, with the number of profiles beside it rather than
-    // under it — a count is a fact about the list, not a subtitle.
     SectionLabel(
         title = stringResource(StringKey.PROFILE_SWITCH),
         count = if (count > 0) count else null,
         modifier = Modifier.padding(
-            start = JyotishTokens.SectionHorizontalPadding,
-            end = JyotishTokens.SectionHorizontalPadding,
+            start = JyotishTokens.SpaceXS,
+            end = JyotishTokens.SpaceXS,
             top = JyotishTokens.SpaceXS,
-            bottom = JyotishTokens.SpaceSM
+            bottom = JyotishTokens.SpaceXS
         )
     )
 }
@@ -269,20 +284,18 @@ private fun ProfileSwitcherEmptyState() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 52.dp),
+            .padding(vertical = 40.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceSM)
         ) {
-            // The same twelve-sided cookie the full-screen empty states use.
-            // A dead end should look the same wherever the reader hits it.
             Box(
                 modifier = Modifier
-                    .size(80.dp)
+                    .size(72.dp)
                     .clip(MaterialShapes.Cookie12Sided.toShape())
-                    .background(AppTheme.ChipBackground),
+                    .background(AppTheme.SheetItem),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -292,17 +305,10 @@ private fun ProfileSwitcherEmptyState() {
                     modifier = Modifier.size(24.dp)
                 )
             }
-
             Text(
                 text = stringResource(StringKey.PROFILE_NO_SAVED_CHARTS),
                 style = JyotishTypeScale.DataValue,
                 color = AppTheme.TextMuted
-            )
-
-            Text(
-                text = stringResource(StringKey.PROFILE_ADD_FIRST_CHART),
-                style = JyotishTypeScale.Body,
-                color = AppTheme.TextSubtle
             )
         }
     }
@@ -316,20 +322,25 @@ private fun ProfileChartsList(
     onEditChart: (SavedChart) -> Unit,
     onDeleteChart: (SavedChart) -> Unit
 ) {
+    // Avatar tones come from the theme's semantic colours, handed out by id so
+    // a profile keeps its colour for as long as it exists.
+    val tones = listOf(AppTheme.SuccessColor, AppTheme.WarningColor, AppTheme.ErrorColor, AppTheme.InfoColor)
     LazyColumn(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(max = 380.dp),
-        contentPadding = PaddingValues(horizontal = JyotishTokens.SpaceSM),
-        verticalArrangement = Arrangement.spacedBy(JyotishTokens.SpaceXXS)
+            .heightIn(max = 400.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
-        items(
+        itemsIndexed(
             items = charts,
-            key = { chart -> chart.id }
-        ) { chart ->
+            key = { _, chart -> chart.id }
+        ) { index, chart ->
             ProfileItem(
                 chart = chart,
                 isSelected = chart.id == selectedChartId,
+                first = index == 0,
+                last = index == charts.lastIndex,
+                tone = tones[Math.floorMod(chart.id, tones.size.toLong()).toInt()],
                 onClick = { onChartSelected(chart) },
                 onEdit = { onEditChart(chart) },
                 onDelete = { onDeleteChart(chart) }
@@ -342,37 +353,39 @@ private fun ProfileChartsList(
 private fun ProfileItem(
     chart: SavedChart,
     isSelected: Boolean,
+    first: Boolean,
+    last: Boolean,
+    tone: Color,
     onClick: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
-    // Selection is a container, not a tint on the text. The row grows a wash
-    // behind it and the wash is a rounded rectangle inset from the sheet edge —
-    // the same move the grouped rows make elsewhere, so a chosen profile reads
-    // as an object rather than as a highlighted line of a list.
-    val backgroundColor by animateColorAsState(
-        targetValue = if (isSelected) {
-            AppTheme.AccentPrimary.copy(alpha = 0.08f)
-        } else {
-            Color.Transparent
-        },
+    val container by animateColorAsState(
+        targetValue = if (isSelected) AppTheme.AccentPrimary else AppTheme.SheetItem,
         animationSpec = SpringSpec,
         label = "profile_item_bg"
     )
-    val containerShape = rememberSelectionShape(
-        selected = isSelected,
-        selectedRadius = JyotishTokens.GroupCornerRadius,
-        unselectedRadius = JyotishTokens.ElementCornerRadius
+    val content by animateColorAsState(
+        targetValue = if (isSelected) AppTheme.ButtonText else AppTheme.TextPrimary,
+        animationSpec = SpringSpec,
+        label = "profile_item_fg"
+    )
+    val top by animateDpAsState(
+        targetValue = if (isSelected || first) ListEndRadius else ListJoinRadius,
+        animationSpec = JyotishMotion.short(),
+        label = "profile_item_top"
+    )
+    val bottom by animateDpAsState(
+        targetValue = if (isSelected || last) ListEndRadius else ListJoinRadius,
+        animationSpec = JyotishMotion.short(),
+        label = "profile_item_bottom"
     )
 
     val birthChartFallback = stringResource(StringKey.PROFILE_BIRTH_CHART)
     val formattedDetails = remember(chart.dateTime, chart.location, birthChartFallback) {
         formatChartDetails(chart, birthChartFallback)
     }
-
-    val interactionSource = remember { MutableInteractionSource() }
     val selectedText = stringResource(StringKey.PROFILE_SELECTED)
-
     val accessibilityDesc = buildString {
         append(chart.name)
         append(", ")
@@ -380,108 +393,168 @@ private fun ProfileItem(
         if (isSelected) append(", $selectedText")
     }
 
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(containerShape)
-            .background(backgroundColor)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = ripple(color = AppTheme.AccentPrimary.copy(alpha = 0.12f)),
-                onClick = onClick,
-                role = Role.Button
-            )
-            .semantics {
-                contentDescription = accessibilityDesc
-                selected = isSelected
-                role = Role.Button
-            }
-            .padding(
-                start = JyotishTokens.SpaceSM,
-                end = JyotishTokens.SpaceXXS,
-                top = JyotishTokens.SpaceXS,
-                bottom = JyotishTokens.SpaceXS
-            ),
-        verticalAlignment = Alignment.CenterVertically
+            .clip(RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom))
+            .background(container)
     ) {
-        ProfileAvatar(
-            name = chart.name,
-            isSelected = isSelected,
-            size = 44.dp
-        )
-
-        Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
-
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(3.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = ripple(color = content.copy(alpha = 0.16f)),
+                    onClick = onClick,
+                    role = Role.Button
+                )
+                .semantics {
+                    contentDescription = accessibilityDesc
+                    selected = isSelected
+                    role = Role.Button
+                }
+                .padding(JyotishTokens.SpaceSM),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = chart.name,
-                style = if (isSelected) JyotishTypeScale.BodyLarge.emphasized() else JyotishTypeScale.BodyLarge,
-                color = if (isSelected) AppTheme.TextPrimary else AppTheme.TextSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            ProfileTile(name = chart.name, selected = isSelected, tone = tone)
 
-            Text(
-                text = formattedDetails,
-                style = JyotishTypeScale.BodyCompact,
-                color = AppTheme.TextMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = chart.name,
+                    style = JyotishTypeScale.BodyLarge.emphasized(),
+                    color = content,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = formattedDetails,
+                    style = JyotishTypeScale.BodyCompact,
+                    color = content.copy(alpha = 0.68f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            AnimatedVisibility(
+                visible = isSelected,
+                enter = fadeIn(JyotishMotion.effects()) +
+                        scaleIn(JyotishMotion.standard(), initialScale = 0.7f),
+                exit = fadeOut(JyotishMotion.fastEffects()) +
+                        scaleOut(JyotishMotion.exit(), targetScale = 0.7f)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(CircleShape)
+                        .background(AppTheme.ButtonText),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = null,
+                        tint = AppTheme.AccentPrimary,
+                        modifier = Modifier.size(JyotishTokens.IconRow)
+                    )
+                }
+            }
         }
 
-        // Selected checkmark
         AnimatedVisibility(
             visible = isSelected,
-            enter = fadeIn(JyotishMotion.effects()) +
-                    scaleIn(JyotishMotion.standard(), initialScale = 0.7f),
-            exit = fadeOut(JyotishMotion.fastEffects()) +
-                    scaleOut(JyotishMotion.exit(), targetScale = 0.7f)
+            enter = expandVertically() + fadeIn(JyotishMotion.effects()),
+            exit = shrinkVertically() + fadeOut(JyotishMotion.fastEffects())
         ) {
-            Box(
+            Row(
                 modifier = Modifier
-                    .size(24.dp)
-                    .clip(badgeShape(24.dp))
-                    .background(AppTheme.AccentPrimary),
-                contentAlignment = Alignment.Center
+                    .fillMaxWidth()
+                    .padding(start = JyotishTokens.SpaceSM, end = JyotishTokens.SpaceSM, bottom = JyotishTokens.SpaceSM),
+                horizontalArrangement = Arrangement.spacedBy(3.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = null,
+                ProfileAction(
+                    icon = Icons.Default.Edit,
+                    label = stringResource(StringKey.BTN_EDIT),
                     tint = AppTheme.ButtonText,
-                    modifier = Modifier.size(12.dp)
+                    shape = RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp, topEnd = 8.dp, bottomEnd = 8.dp),
+                    onClick = onEdit,
+                    modifier = Modifier.weight(1f)
+                )
+                ProfileAction(
+                    icon = Icons.Default.Delete,
+                    label = stringResource(StringKey.BTN_DELETE),
+                    tint = AppTheme.ButtonText,
+                    shape = RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 20.dp, bottomEnd = 20.dp),
+                    onClick = onDelete,
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
+    }
+}
 
-        // Edit button
-        IconButton(
-            onClick = onEdit,
-            modifier = Modifier.size(JyotishTokens.TopBarIconSize)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Edit,
-                contentDescription = stringResource(StringKey.BTN_EDIT),
-                tint = AppTheme.TextMuted,
-                modifier = Modifier.size(16.dp)
-            )
-        }
+/** The initials tile: a tonal squircle that rounds toward a circle when chosen. */
+@Composable
+private fun ProfileTile(name: String, selected: Boolean, tone: Color) {
+    val radius by animateDpAsState(
+        targetValue = if (selected) 24.dp else 16.dp,
+        animationSpec = JyotishMotion.short(),
+        label = "profile_tile_radius"
+    )
+    val background by animateColorAsState(
+        targetValue = if (selected) AppTheme.ButtonText else tone.copy(alpha = 0.16f),
+        animationSpec = SpringSpec,
+        label = "profile_tile_bg"
+    )
+    val foreground by animateColorAsState(
+        targetValue = if (selected) AppTheme.AccentPrimary else tone,
+        animationSpec = SpringSpec,
+        label = "profile_tile_fg"
+    )
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(RoundedCornerShape(radius))
+            .background(background),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = remember(name) { extractInitials(name) },
+            style = JyotishTypeScale.BadgeLabel.copy(fontSize = 17.sp),
+            color = foreground
+        )
+    }
+}
 
-        // Delete button
-        IconButton(
-            onClick = onDelete,
-            modifier = Modifier.size(JyotishTokens.TopBarIconSize)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Delete,
-                contentDescription = stringResource(StringKey.BTN_DELETE),
-                tint = AppTheme.ErrorColor.copy(alpha = 0.7f),
-                modifier = Modifier.size(16.dp)
-            )
-        }
+@Composable
+private fun ProfileAction(
+    icon: ImageVector,
+    label: String,
+    tint: Color,
+    shape: Shape,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .height(40.dp)
+            .clip(shape)
+            .background(tint.copy(alpha = 0.16f))
+            .clickable(onClick = onClick, role = Role.Button),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(JyotishTokens.IconRow)
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(text = label, style = JyotishTypeScale.BodyCompact, color = tint, maxLines = 1)
     }
 }
 
@@ -552,9 +625,6 @@ private fun AddNewChartButton(onClick: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
     val addNewChartDesc = stringResource(StringKey.PROFILE_ADD_NEW_CHART)
 
-    // This used to be a full-bleed row divided off from the list, which made
-    // adding a profile look like one more profile. As an inset pill it reads as
-    // the sheet's action, and it deforms under the finger like every other one.
     val shape = rememberPressShape(
         interactionSource = interactionSource,
         rest = JyotishTokens.PillCornerRadius,
@@ -565,44 +635,30 @@ private fun AddNewChartButton(onClick: () -> Unit) {
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(
-                start = JyotishTokens.SectionHorizontalPadding,
-                end = JyotishTokens.SectionHorizontalPadding,
-                top = JyotishTokens.SpaceSM
-            )
+            .padding(top = JyotishTokens.SpaceSM)
             .semantics { contentDescription = addNewChartDesc },
         shape = shape,
-        color = AppTheme.AccentPrimary.copy(alpha = 0.08f),
+        color = AppTheme.AccentPrimary,
         interactionSource = interactionSource
     ) {
         Row(
-            modifier = Modifier.padding(
-                horizontal = JyotishTokens.SpaceSM,
-                vertical = JyotishTokens.SpaceSM
-            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(JyotishTokens.PrimaryButtonHeight),
+            horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(badgeShape(36.dp))
-                    .background(AppTheme.AccentPrimary),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = null,
-                    tint = AppTheme.ButtonText,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.width(JyotishTokens.SpaceSM))
-
+            Icon(
+                imageVector = Icons.Default.Add,
+                contentDescription = null,
+                tint = AppTheme.ButtonText,
+                modifier = Modifier.size(JyotishTokens.IconCard)
+            )
+            Spacer(modifier = Modifier.width(JyotishTokens.SpaceXS))
             Text(
                 text = addNewChartDesc,
                 style = JyotishTypeScale.RowTitle,
-                color = AppTheme.TextPrimary
+                color = AppTheme.ButtonText
             )
         }
     }

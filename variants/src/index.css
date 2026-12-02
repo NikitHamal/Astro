@@ -97,12 +97,12 @@ body {
 
 /* Connected top bar pair: round outside, tight where they meet, tighter while held. */
 .pill-profile {
-  border-radius: 24px 8px 8px 24px;
+  border-radius: 22px 8px 8px 22px;
   transition: border-radius 160ms cubic-bezier(0.2, 0, 0, 1);
 }
 .pill-profile:active { border-radius: 16px 6px 6px 16px; }
 .pill-ai {
-  border-radius: 8px 24px 24px 8px;
+  border-radius: 8px 22px 22px 8px;
   transition: border-radius 160ms cubic-bezier(0.2, 0, 0, 1);
 }
 .pill-ai:active { border-radius: 6px 16px 16px 6px; }

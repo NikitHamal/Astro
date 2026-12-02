@@ -96,7 +96,7 @@ internal fun FeatureFinderResults(
             .padding(horizontal = HomeDesignTokens.ScreenPadding)
     ) {
         Column(
-            modifier = Modifier.padding(18.dp),
+            modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (matches.isEmpty()) {
@@ -137,7 +137,7 @@ internal fun QuickActionsSection(
 
     Column(
         modifier = Modifier.padding(horizontal = HomeDesignTokens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         SectionHeader(title = stringResource(StringKey.QUICK_ACTIONS))
 
@@ -187,8 +187,8 @@ private fun QuickActionItem(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             // A squircle, matching the badges and the icon actions. The bordered
             // circle read as a bullet point sitting on top of the tile.
@@ -237,7 +237,7 @@ internal fun TodaySnapshotSection(
 ) {
     Column(
         modifier = Modifier.padding(horizontal = HomeDesignTokens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         SectionHeader(title = stringResource(StringKey.TODAYS_SNAPSHOT))
 
@@ -298,7 +298,7 @@ private fun SnapshotCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -360,7 +360,7 @@ internal fun FeatureCategoryCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { isExpanded = !isExpanded }
-                    .padding(18.dp),
+                    .padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
@@ -370,7 +370,7 @@ internal fun FeatureCategoryCard(
                     modifier = Modifier.size(18.dp)
                 )
 
-                Spacer(modifier = Modifier.width(14.dp))
+                Spacer(modifier = Modifier.width(12.dp))
 
                 // Both lines were clamped to one line and the subtitle sat in
                 // TextSubtle at 13sp: the two longest category names and every
@@ -424,7 +424,7 @@ internal fun FeatureCategoryCard(
                 exit = JyotishMotion.collapseOut()
             ) {
                 Column(
-                    modifier = Modifier.padding(start = 18.dp, end = 18.dp, bottom = 18.dp),
+                    modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     HorizontalDivider(

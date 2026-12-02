@@ -938,6 +938,7 @@ enum class StringKey(override val en: String, override val ne: String) : StringK
     PROFILE_DELETE_TITLE("Delete Birth Chart", "जन्म कुण्डली मेट्नुहोस्"),
     PROFILE_DELETE_MESSAGE("Are you sure you want to delete \"{name}\"? This action cannot be undone and all associated data will be permanently removed.", "के तपाईं \"{name}\" मेट्न निश्चित हुनुहुन्छ? यो कार्य पूर्ववत गर्न सकिँदैन र सबै सम्बन्धित डाटा स्थायी रूपमा हटाइनेछ।"),
     PROFILE_EDIT_CHART("Edit Chart", "कुण्डली सम्पादन गर्नुहोस्"),
+    PROFILE_SEARCH("Search profiles", "प्रोफाइल खोज्नुहोस्"),
 
     // ============================================
     // TRANSITS SCREEN

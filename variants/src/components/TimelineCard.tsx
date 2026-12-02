@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { PixelPlanet, type PlanetName } from "./PixelPlanet";
 import { PROFILE, START_MONTH, leftLabel, monthLabel, totalMonths } from "../data";
 
-const HEIGHT = 150;
-const BASE = 122;
-const RISE = 100;
-const INSET = 20;
-const PLANET = 44;
+const HEIGHT = 126;
+const BASE = 102;
+const RISE = 82;
+const INSET = 18;
+const PLANET = 36;
 const STEPS = 180;
 
 /** Eases a value toward its target so the planet glides in on first paint. */
@@ -88,7 +88,7 @@ export function TimelineCard({ planet, ratio, dark }: Props) {
   }, [cx, r]);
 
   const planetLen = geo.len[Math.min(STEPS, Math.max(0, Math.floor(s * STEPS)))];
-  const lineEnd = planetLen - 20;
+  const lineEnd = planetLen - 17;
   let line = "";
   if (lineEnd > 2) {
     line = `M${geo.xs[0]},${geo.ys[0]}`;
@@ -97,7 +97,7 @@ export function TimelineCard({ planet, ratio, dark }: Props) {
     line += `L${ex},${ey}`;
   }
   const dots: (readonly [number, number])[] = [];
-  for (let l = geo.total - 15; l > planetLen + 24; l -= 9) dots.push(geo.at(l));
+  for (let l = geo.total - 15; l > planetLen + 20; l -= 9) dots.push(geo.at(l));
 
   const px = arcX(cx, r, s);
   const py = arcY(s);
@@ -105,7 +105,7 @@ export function TimelineCard({ planet, ratio, dark }: Props) {
 
   return (
     <section
-      className="timeline-card mx-4 p-1.5 pt-5"
+      className="timeline-card mx-4 p-[5px] pt-4"
       style={{ background: card, color: ink, borderRadius: 28, border: dark ? "1px solid var(--line)" : undefined }}
     >
       <div ref={wrap} className="relative" style={{ height: HEIGHT }}>
@@ -119,26 +119,26 @@ export function TimelineCard({ planet, ratio, dark }: Props) {
           <PixelPlanet planet={planet} size={PLANET} color={ink} x={px - PLANET / 2} y={py - PLANET / 2} />
         </svg>
 
-        <div className="absolute inset-x-0 top-[57px] flex flex-col items-center">
-          <div className="text-[34px] font-medium leading-[40px] tracking-[-0.6px]">{planet}</div>
-          <div className="text-[13px] leading-[18px]" style={{ color: soft }}>
+        <div className="absolute inset-x-0 top-[44px] flex flex-col items-center">
+          <div className="text-[28px] font-medium leading-[34px] tracking-[-0.5px]">{planet}</div>
+          <div className="text-[12px] leading-4" style={{ color: soft }}>
             Maha Dasha
           </div>
           <div
-            className="mt-0.5 flex h-7 items-center rounded-full px-3.5 text-[15px] font-medium tnum"
+            className="mt-0.5 flex h-6 items-center rounded-full px-3 text-[13px] font-medium tnum"
             style={{ background: ink, color: card }}
           >
             {pct}%, {left} left
           </div>
         </div>
 
-        <div className="absolute inset-x-0 bottom-0 flex justify-between px-3.5 text-[13px] leading-[18px]" style={{ color: soft }}>
+        <div className="absolute inset-x-0 bottom-0 flex justify-between px-3.5 text-[12px] leading-4" style={{ color: soft }}>
           <span>{monthLabel(START_MONTH)}</span>
           <span>{monthLabel(START_MONTH + total)}</span>
         </div>
       </div>
 
-      <div className="mt-3 flex gap-[3px]">
+      <div className="mt-2 flex gap-[3px]">
         {[
           ["Sun", PROFILE.sun],
           ["Moon", PROFILE.moon],
@@ -146,16 +146,16 @@ export function TimelineCard({ planet, ratio, dark }: Props) {
         ].map(([label, value], i) => (
           <div
             key={label}
-            className="min-w-0 flex-1 px-1.5 py-[9px] text-center"
+            className="min-w-0 flex-1 px-1.5 py-[7px] text-center"
             style={{
               background: tile,
               borderRadius: `${i === 0 ? 22 : 8}px ${i === 2 ? 22 : 8}px ${i === 2 ? 22 : 8}px ${i === 0 ? 22 : 8}px`,
             }}
           >
-            <div className="truncate text-[13px] leading-[18px]" style={{ color: soft }}>
+            <div className="truncate text-[12px] leading-4" style={{ color: soft }}>
               {label}
             </div>
-            <div className="truncate text-[15px] font-medium leading-5">{value}</div>
+            <div className="truncate text-[13px] font-medium leading-[18px]">{value}</div>
           </div>
         ))}
       </div>

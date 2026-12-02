@@ -104,7 +104,7 @@ fun HomeDashaCard(
         border = if (dark) BorderStroke(JyotishTokens.HairlineWidth, AppTheme.BorderColor) else null,
         interactionSource = interaction
     ) {
-        Column(modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 20.dp, bottom = 6.dp)) {
+        Column(modifier = Modifier.padding(start = 5.dp, end = 5.dp, top = 16.dp, bottom = 5.dp)) {
             TimelineArc(
                 dasha = currentDasha,
                 sweep = sweep,
@@ -114,7 +114,7 @@ fun HomeDashaCard(
                 paper = card,
                 modifier = Modifier.padding(horizontal = 0.dp)
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
             BigThreeTiles(
                 sun = sun,
                 moon = moon,
@@ -156,11 +156,11 @@ private fun remainingText(dasha: DashaCalculator.Mahadasha, today: LocalDate, pr
 }
 
 private object ArcGeometry {
-    val Height = 150.dp
-    val BaseY = 122.dp
-    val RiseY = 100.dp
-    val SideInset = 20.dp
-    val PlanetSize = 44.dp
+    val Height = 126.dp
+    val BaseY = 102.dp
+    val RiseY = 82.dp
+    val SideInset = 18.dp
+    val PlanetSize = 36.dp
     const val Steps = 180
 
     fun x(center: Float, radius: Float, s: Float) = center - radius * cos(PI.toFloat() * s)
@@ -207,7 +207,7 @@ private fun TimelineArc(
             }
 
             val planetLen = len[(sweep * n).toInt().coerceIn(0, n)]
-            val lineEnd = planetLen - 20.dp.toPx()
+            val lineEnd = planetLen - 17.dp.toPx()
             val strokeW = 3.dp.toPx()
             if (lineEnd > 2.dp.toPx()) {
                 val path = Path().apply {
@@ -227,7 +227,7 @@ private fun TimelineArc(
             val spacing = 9.dp.toPx()
             val dotR = 1.7.dp.toPx()
             var l = total - 15.dp.toPx()
-            val gate = planetLen + 24.dp.toPx()
+            val gate = planetLen + 20.dp.toPx()
             while (l > gate) {
                 drawCircle(dim, dotR, at(l))
                 l -= spacing
@@ -256,7 +256,7 @@ private fun TimelineArc(
         Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 57.dp),
+                .padding(top = 44.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             if (dasha != null) {
@@ -274,9 +274,9 @@ private fun TimelineArc(
                 Spacer(Modifier.height(2.dp))
                 Box(
                     modifier = Modifier
-                        .height(28.dp)
+                        .height(24.dp)
                         .background(ink, RoundedCornerShape(JyotishTokens.PillCornerRadius))
-                        .padding(horizontal = 14.dp),
+                        .padding(horizontal = 12.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -361,7 +361,7 @@ private fun BigThreeTiles(
                 modifier = Modifier
                     .weight(1f)
                     .background(tile, shape)
-                    .padding(horizontal = 6.dp, vertical = 9.dp),
+                    .padding(horizontal = 6.dp, vertical = 7.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(

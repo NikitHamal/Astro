@@ -81,6 +81,9 @@ data class AppThemeColors(
     // Bottom Sheet Colors
     val BottomSheetBackground: Color,
     val BottomSheetHandle: Color,
+    /** A sheet that holds raised cards (profile switcher): darker than the page so the cards read. */
+    val SheetSurface: Color,
+    val SheetItem: Color,
 
     // Prediction Card Colors
     val PredictionCardToday: Color,
@@ -177,6 +180,8 @@ val DarkAppThemeColors = AppThemeColors(
 
     BottomSheetBackground = NightSheet,
     BottomSheetHandle = NightLineStrong,
+    SheetSurface = NightSheet,
+    SheetItem = NightSheetRaised,
 
     PredictionCardToday = NightCard,
     PredictionCardTomorrow = NightCard,
@@ -269,6 +274,8 @@ val LightAppThemeColors = AppThemeColors(
 
     BottomSheetBackground = PaperCard,
     BottomSheetHandle = PaperLineStrong,
+    SheetSurface = PaperSheetWell,
+    SheetItem = PaperCard,
 
     PredictionCardToday = PaperCard,
     PredictionCardTomorrow = PaperCard,
@@ -522,6 +529,16 @@ object AppTheme {
         @Composable
         @ReadOnlyComposable
         get() = LocalAppThemeColors.current.BottomSheetBackground
+
+    val SheetSurface: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalAppThemeColors.current.SheetSurface
+
+    val SheetItem: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalAppThemeColors.current.SheetItem
 
     val BottomSheetHandle: Color
         @Composable

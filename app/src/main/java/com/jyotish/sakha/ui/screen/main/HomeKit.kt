@@ -87,13 +87,13 @@ import java.util.Locale
 // ============================================================================
 internal object HomeDesignTokens {
     val ScreenPadding = JyotishTokens.ScreenPadding
-    val SectionSpacing = JyotishTokens.SectionSpacing
-    val CardSpacing = JyotishTokens.CardSpacing
+    val SectionSpacing = 16.dp
+    val CardSpacing = 10.dp
     val CardCornerRadius = JyotishTokens.CardCornerRadius
-    val QuickActionCardHeight = 104.dp
-    val QuickActionIconContainer = 40.dp
-    val QuickActionIconSize = 21.dp
-    val SnapshotCardMinHeight = 136.dp
+    val QuickActionCardHeight = 88.dp
+    val QuickActionIconContainer = 34.dp
+    val QuickActionIconSize = 18.dp
+    val SnapshotCardMinHeight = 116.dp
     val BorderWidth = JyotishTokens.BorderWidth
 }
 

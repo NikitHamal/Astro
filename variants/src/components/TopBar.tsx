@@ -2,7 +2,7 @@ import { ChevronDown, Sparkles } from "lucide-react";
 import { PROFILE } from "../data";
 
 /** The mark: an ink disc, a four-point star above, a smile below. */
-function Mark({ size = 40 }: { size?: number }) {
+function Mark({ size = 34 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-label="JyotishSakha">
       <circle cx="20" cy="20" r="20" fill="var(--ink)" />
@@ -21,27 +21,27 @@ function Mark({ size = 40 }: { size?: number }) {
  */
 export function TopBar({ onProfile }: { onProfile?: () => void }) {
   return (
-    <header className="flex items-center justify-between px-4 py-2">
+    <header className="flex items-center justify-between px-4 py-1">
       <Mark />
       <div className="flex gap-[3px]">
         <button
           type="button"
           onClick={onProfile}
-          className="pill-profile flex h-12 items-center bg-chip pl-[5px] pr-3"
+          className="pill-profile flex h-11 items-center bg-chip pl-[5px] pr-2.5"
           aria-label={`Profile ${PROFILE.name}`}
         >
-          <span className="flex size-[38px] items-center justify-center rounded-full bg-ink text-[15px] font-medium text-paper">
+          <span className="flex size-[34px] items-center justify-center rounded-full bg-ink text-[14px] font-medium text-paper">
             {PROFILE.initials}
           </span>
-          <span className="ml-2.5 max-w-[112px] truncate text-[15px] font-medium text-ink">{PROFILE.name}</span>
-          <ChevronDown className="ml-1.5 size-[18px] text-ink" strokeWidth={2.2} />
+          <span className="ml-2 max-w-[112px] truncate text-[14px] font-medium text-ink">{PROFILE.name}</span>
+          <ChevronDown className="ml-1.5 size-4 text-ink" strokeWidth={2.2} />
         </button>
         <button
           type="button"
-          className="pill-ai flex h-12 w-[52px] items-center justify-center bg-ink text-paper"
+          className="pill-ai flex h-11 w-12 items-center justify-center bg-ink text-paper"
           aria-label="Assistant"
         >
-          <Sparkles className="size-[22px]" fill="currentColor" strokeWidth={1.5} />
+          <Sparkles className="size-5" fill="currentColor" strokeWidth={1.5} />
         </button>
       </div>
     </header>

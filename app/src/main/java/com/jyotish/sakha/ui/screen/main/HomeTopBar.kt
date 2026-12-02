@@ -48,7 +48,7 @@ import com.jyotish.sakha.ui.theme.JyotishMotion
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
 
-private val BarControlHeight = 48.dp
+private val BarControlHeight = 44.dp
 private val OuterRadius = BarControlHeight / 2
 private val InnerRadius = 8.dp
 
@@ -75,12 +75,12 @@ fun JyotishTopBar(
             .statusBarsPadding()
             .padding(
                 horizontal = JyotishTokens.ScreenPadding,
-                vertical = JyotishTokens.SpaceXS
+                vertical = JyotishTokens.SpaceXXS
             ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        JyotishSakhaLogo(size = 40.dp, tint = AppTheme.TextPrimary)
+        JyotishSakhaLogo(size = 34.dp, tint = AppTheme.TextPrimary)
         Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             ProfilePill(currentChart = currentChart, onClick = onProfileClick)
             AssistantButton(onClick = onAiClick)
@@ -135,12 +135,12 @@ private fun ProfilePill(
         interactionSource = source
     ) {
         Row(
-            modifier = Modifier.padding(start = 5.dp, end = 12.dp),
+            modifier = Modifier.padding(start = 5.dp, end = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(38.dp)
+                    .size(34.dp)
                     .clip(CircleShape)
                     .background(AppTheme.TextPrimary),
                 contentAlignment = Alignment.Center
@@ -152,7 +152,7 @@ private fun ProfilePill(
                     maxLines = 1
                 )
             }
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(8.dp))
             Text(
                 text = currentChart?.name ?: stringResource(StringKey.PROFILE_SELECT),
                 style = JyotishTypeScale.TopBarName,
@@ -166,7 +166,7 @@ private fun ProfilePill(
                 imageVector = Icons.Filled.KeyboardArrowDown,
                 contentDescription = null,
                 tint = AppTheme.TextPrimary,
-                modifier = Modifier.size(JyotishTokens.IconCard)
+                modifier = Modifier.size(JyotishTokens.IconRow + 2.dp)
             )
         }
     }
@@ -178,7 +178,7 @@ private fun AssistantButton(onClick: () -> Unit) {
     val shape = rememberConnectedShape(source, outerStart = false)
     Surface(
         onClick = onClick,
-        modifier = Modifier.size(width = 52.dp, height = BarControlHeight),
+        modifier = Modifier.size(width = 48.dp, height = BarControlHeight),
         shape = shape,
         color = AppTheme.TextPrimary,
         interactionSource = source
@@ -188,7 +188,7 @@ private fun AssistantButton(onClick: () -> Unit) {
                 imageVector = Icons.Filled.AutoAwesome,
                 contentDescription = StringResources.get(StringKey.TAB_INSIGHTS, LocalLanguage.current),
                 tint = AppTheme.ScreenBackground,
-                modifier = Modifier.size(JyotishTokens.IconHero)
+                modifier = Modifier.size(JyotishTokens.IconCard + 2.dp)
             )
         }
     }
