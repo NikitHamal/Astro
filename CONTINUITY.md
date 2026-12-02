@@ -7,7 +7,7 @@ compiles against a hand-rolled copy of a system rule.
 
 ## Constraints/Assumptions:
 - AGP 9.1.1 carries Kotlin itself — `org.jetbrains.kotlin.android` must NOT be
-  applied. Gradle 9.3.1, KSP 2.3.5, Hilt 2.60.1, compileSdk 37, minSdk 26,
+  applied. Gradle 9.9.3, KSP 2.3.5, Hilt 2.60.1, compileSdk 37, minSdk 26,
   Java 17.
 - `material3:1.5.0-alpha10` is pinned *ahead of* the Compose BOM (2026.09.00)
   to match NEB, with the `ExperimentalMaterial3Api` / `ExpressiveApi` opt-ins.

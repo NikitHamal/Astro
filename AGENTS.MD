@@ -17,7 +17,7 @@
 
 | Tool | Version | Notes |
 |---|---|---|
-| Gradle wrapper | 9.7.1 | `gradle/wrapper/gradle-wrapper.properties` |
+| Gradle wrapper | 9.9.3 | `gradle/wrapper/gradle-wrapper.properties` |
 | Android Gradle Plugin | 9.4.1 | Needs Gradle ≥ 9.6, JDK 17 |
 | Kotlin | AGP built-in (embedded KGP 2.2.10) | NEVER apply `org.jetbrains.kotlin.android` — it conflicts |
 | KSP | 2.3.12 | Decoupled from KGP since 2.3.0; needs ≥ 2.3.6 for AGP 9 |
