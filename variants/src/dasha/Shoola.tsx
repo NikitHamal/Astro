@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Card, Label, Pair, Shell, fullDate } from "./Kit";
 import { RowCard } from "./Rows";
 import { BIRTH, NOW, SHOOLA, SHOOLA_ITEMS, SHOOLA_SIGNS, divide } from "./systems";
+import { rs } from "../lib/rs";
 
 const AGE = Math.floor((NOW - BIRTH) / 12);
 
@@ -20,8 +21,8 @@ export function Shoola() {
             const bad = SHOOLA_SIGNS.includes(s.label);
             const on = row === sel;
             return (
-              <button key={s.key} type="button" onClick={() => setSel(row)} className="press flex items-center gap-2 text-left">
-                <span className={`w-9 shrink-0 text-[12px] ${on ? "font-semibold text-ink" : "text-muted"}`}>{s.label.slice(0, 3)}</span>
+              <button key={s.key} type="button" onClick={() => setSel(row)} className="press flex items-center dgap-8 text-left">
+                <span className={`w-9 shrink-0 text-[11px] ${on ? "font-semibold text-ink" : "text-muted"}`}>{s.label.slice(0, 3)}</span>
                 <span className="grid flex-1 grid-cols-9 gap-[3px]">
                   {Array.from({ length: 9 }, (_, k) => {
                     const age = row * 9 + k;
@@ -35,7 +36,7 @@ export function Shoola() {
                         style={{
                           background: here ? "var(--card)" : bg,
                           border: here ? "3px solid var(--ink)" : "none",
-                          borderRadius: on ? 9 : 5,
+                          borderRadius: rs(on ? 9 : 5),
                           opacity: on || sel === -1 ? 1 : 0.85,
                         }}
                       />
@@ -46,7 +47,7 @@ export function Shoola() {
             );
           })}
         </div>
-        <div className="mt-3 flex gap-1.5">
+        <div className="dmt-10 flex dgap-6">
           <Pair k="Age" v={AGE} />
           <Pair k="Next shoola" v={next ? `${next.label.slice(0, 3)}, age ${Math.floor((next.start - BIRTH) / 12)}` : "None"} />
         </div>

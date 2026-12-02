@@ -21,25 +21,25 @@ export function SearchLab() {
       <Label>Features</Label>
       <Card>
         <MorphSearch title="Tools" query={a} onQuery={setA} placeholder="Search tools" hasResults={feats.length > 0} />
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="dmt-10 flex flex-wrap dgap-6">
           {feats.slice(0, 10).map((f) => (
-            <span key={f.id} className="flex items-center gap-1.5 rounded-full bg-chip px-3 py-1.5 text-[13px] font-medium">
+            <span key={f.id} className="flex items-center dgap-6 r-pill bg-chip dpx-10 dpy-6 text-[12px] font-medium">
               <f.icon size={14} /> {f.title}
             </span>
           ))}
-          {feats.length === 0 && <span className="py-2 text-[14px] text-muted">Nothing matches</span>}
+          {feats.length === 0 && <span className="dpy-8 text-[13px] text-muted">Nothing matches</span>}
         </div>
       </Card>
 
       <Label>Grahas</Label>
       <Card>
         <MorphSearch title="Grahas" query={b} onQuery={setB} placeholder="Planet or nakshatra" hasResults={grahas.length > 0} />
-        <div className="mt-3 flex flex-col">
+        <div className="dmt-10 flex flex-col">
           {grahas.map((p) => (
-            <div key={p.planet} className="flex items-center gap-3 border-t border-line py-2 first:border-t-0">
+            <div key={p.planet} className="flex items-center dgap-10 border-t border-line dpy-8 first:border-t-0">
               <PixelPlanet planet={p.planet} size={26} />
-              <span className="flex-1 text-[14px] font-medium">{p.planet}</span>
-              <span className="text-[13px] text-muted">{p.nakshatra}</span>
+              <span className="flex-1 text-[13px] font-medium">{p.planet}</span>
+              <span className="text-[12px] text-muted">{p.nakshatra}</span>
             </div>
           ))}
         </div>
@@ -48,9 +48,9 @@ export function SearchLab() {
       <Label>Open, with a query</Label>
       <Card>
         <MorphSearch title="Birth place" query={c} onQuery={setC} placeholder="Search city" hasResults={cities.length > 0} openInitially />
-        <div className="mt-3 flex flex-col">
+        <div className="dmt-10 flex flex-col">
           {cities.map((x) => (
-            <div key={x} className="border-t border-line py-2.5 text-[15px] first:border-t-0">
+            <div key={x} className="border-t border-line dpy-8 text-[14px] first:border-t-0">
               {x}
             </div>
           ))}

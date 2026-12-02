@@ -30,37 +30,37 @@ export function MoonDial() {
 
   return (
     <LabShell title="Tithi">
-      <Card className="flex flex-col items-center py-6">
+      <Card className="flex flex-col items-center dpy-22">
         <Moon day={day} size={200} />
-        <div className="mt-4 text-[26px] font-semibold tracking-[-0.5px]">{tithiName(day)}</div>
-        <div className="text-[14px] text-muted">
+        <div className="dmt-14 text-[23px] font-semibold tracking-[-0.5px]">{tithiName(day)}</div>
+        <div className="text-[13px] text-muted">
           {waxing ? "Shukla paksha" : "Krishna paksha"}, {lit}% lit
         </div>
-        <div className="mt-4 flex w-full gap-1.5">
-          <div className="flex-1 rounded-xl bg-chip px-3 py-2">
-            <div className="text-[12px] text-muted">Nakshatra</div>
-            <div className="truncate text-[15px] font-medium">{NAK[(day + 16) % 27]}</div>
+        <div className="dmt-14 flex w-full dgap-6">
+          <div className="flex-1 rounded-xl bg-chip dpx-10 dpy-8">
+            <div className="text-[11px] text-muted">Nakshatra</div>
+            <div className="truncate text-[14px] font-medium">{NAK[(day + 16) % 27]}</div>
           </div>
-          <div className="flex-1 rounded-xl bg-chip px-3 py-2">
-            <div className="text-[12px] text-muted">Day</div>
-            <div className="text-[15px] font-medium tnum">{day + 1} of 30</div>
+          <div className="flex-1 rounded-xl bg-chip dpx-10 dpy-8">
+            <div className="text-[11px] text-muted">Day</div>
+            <div className="text-[14px] font-medium tnum">{day + 1} of 30</div>
           </div>
         </div>
-        <input type="range" min={0} max={29} value={day} onChange={(e) => setDay(Number(e.target.value))} className="mt-3" aria-label="Lunar day" />
+        <input type="range" min={0} max={29} value={day} onChange={(e) => setDay(Number(e.target.value))} className="dmt-10" aria-label="Lunar day" />
       </Card>
-      <div className="noscroll -mx-4 flex gap-1.5 overflow-x-auto px-4">
+      <div className="noscroll -mx-4 flex dgap-6 overflow-x-auto dpx-14">
         {Array.from({ length: 30 }, (_, d) => (
           <button
             key={d}
             type="button"
             onClick={() => setDay(d)}
-            className={`press flex shrink-0 flex-col items-center gap-1 rounded-2xl px-2 py-2 transition-colors ${d === day ? "bg-ink text-paper" : "bg-chip"}`}
+            className={`press flex shrink-0 flex-col items-center dgap-4 rounded-2xl dpx-8 dpy-8 transition-colors ${d === day ? "bg-ink text-paper" : "bg-chip"}`}
             aria-label={`Day ${d + 1}`}
           >
             <span className={d === day ? "rounded-full bg-paper" : ""}>
               <Moon day={d} size={30} />
             </span>
-            <span className="text-[11px] tnum">{d + 1}</span>
+            <span className="text-[10px] tnum">{d + 1}</span>
           </button>
         ))}
       </div>

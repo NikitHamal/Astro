@@ -35,7 +35,7 @@ function Drum({ items, index, onIndex, width }: { items: string[]; index: number
         {items.map((it, i) => {
           const d = Math.abs(i - index);
           return (
-            <div key={it} className="flex snap-center items-center justify-center text-[20px] tnum transition-all duration-150" style={{ height: ITEM, opacity: d === 0 ? 1 : d === 1 ? 0.45 : 0.2, fontWeight: d === 0 ? 600 : 400, transform: `scale(${d === 0 ? 1 : 0.9})` }}>
+            <div key={it} className="flex snap-center items-center justify-center text-[17px] tnum transition-all duration-150" style={{ height: ITEM, opacity: d === 0 ? 1 : d === 1 ? 0.45 : 0.2, fontWeight: d === 0 ? 600 : 400, transform: `scale(${d === 0 ? 1 : 0.9})` }}>
               {it}
             </div>
           );
@@ -59,21 +59,21 @@ export function Drums() {
 
   return (
     <LabShell title="Birth moment">
-      <Card className="flex flex-col items-center gap-1">
-        <div className="mb-2 text-[26px] font-semibold tracking-[-0.5px] tnum">
+      <Card className="flex flex-col items-center dgap-4">
+        <div className="dmb-8 text-[23px] font-semibold tracking-[-0.5px] tnum">
           {d + 1} {MONTHS[m]} {YEARS[y]}
         </div>
-        <div className="flex w-full justify-center gap-1">
+        <div className="flex w-full justify-center dgap-4">
           <Drum items={Array.from({ length: 31 }, (_, i) => pad(i + 1))} index={d} onIndex={setD} width="22%" />
           <Drum items={MONTHS} index={m} onIndex={setM} width="26%" />
           <Drum items={YEARS} index={y} onIndex={setY} width="30%" />
         </div>
       </Card>
-      <Card className="flex flex-col items-center gap-1">
-        <div className="mb-2 text-[26px] font-semibold tracking-[-0.5px] tnum">
+      <Card className="flex flex-col items-center dgap-4">
+        <div className="dmb-8 text-[23px] font-semibold tracking-[-0.5px] tnum">
           {hh + 1}:{pad(mm)} {ap === 0 ? "AM" : "PM"}
         </div>
-        <div className="flex w-full justify-center gap-1">
+        <div className="flex w-full justify-center dgap-4">
           <Drum items={Array.from({ length: 12 }, (_, i) => pad(i + 1))} index={hh} onIndex={setHh} width="26%" />
           <Drum items={Array.from({ length: 60 }, (_, i) => pad(i))} index={mm} onIndex={setMm} width="26%" />
           <Drum items={["AM", "PM"]} index={ap} onIndex={setAp} width="22%" />

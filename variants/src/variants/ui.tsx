@@ -2,18 +2,19 @@ import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import type { PlanetName } from "../components/PixelPlanet";
 import type { Feature } from "../data";
+import { rs } from "../lib/rs";
 
 export type VariantProps = { planet: PlanetName; dark: boolean };
 
 /** The tracked caps label that opens a section. */
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={`font-grotesk text-[11px] font-medium caps text-muted ${className ?? ""}`}>{children}</div>;
+  return <div className={`font-grotesk text-[10px] font-medium caps text-muted ${className ?? ""}`}>{children}</div>;
 }
 
 export function Section({ title, right, children }: { title: string; right?: ReactNode; children: ReactNode }) {
   return (
-    <section className="px-4">
-      <div className="mb-2.5 flex items-center justify-between">
+    <section className="dpx-14">
+      <div className="dmb-8 flex items-center justify-between">
         <Eyebrow>{title}</Eyebrow>
         {right}
       </div>
@@ -27,7 +28,7 @@ export function Badge({ icon: Icon, size = 40, inverted = false }: { icon: Featu
   return (
     <span
       className={`flex shrink-0 items-center justify-center ${inverted ? "bg-paper text-ink" : "bg-chip text-ink"}`}
-      style={{ width: size, height: size, borderRadius: size * 0.36 }}
+      style={{ width: size, height: size, borderRadius: rs(size * 0.36) }}
     >
       <Icon size={size * 0.5} strokeWidth={1.8} />
     </span>
@@ -38,10 +39,10 @@ export function FeatureRow({ feature, last }: { feature: Feature; last?: boolean
   return (
     <button
       type="button"
-      className={`press flex w-full items-center gap-3 px-3.5 py-3 text-left ${last ? "" : "border-b border-line"}`}
+      className={`press flex w-full items-center dgap-10 dpx-12 dpy-10 text-left ${last ? "" : "border-b border-line"}`}
     >
       <Badge icon={feature.icon} size={36} />
-      <span className="flex-1 text-[14px] font-medium text-ink">{feature.title}</span>
+      <span className="flex-1 text-[13px] font-medium text-ink">{feature.title}</span>
       <ChevronRight size={16} className="text-muted" />
     </button>
   );

@@ -1,11 +1,11 @@
-export type Profile = { id: string; name: string; initials: string; sun: string; moon: string; asc: string; place: string };
+export type Profile = { id: string; name: string; initials: string; sun: string; moon: string; asc: string; place: string; born: string };
 
 export const PROFILES: Profile[] = [
-  { id: "nh", name: "Nikit Hamal", initials: "NH", sun: "Sag", moon: "Lib", asc: "Pis", place: "Kathmandu" },
-  { id: "ah", name: "Asha Hamal", initials: "AH", sun: "Leo", moon: "Can", asc: "Vir", place: "Pokhara" },
-  { id: "rs", name: "Ravi Sharma", initials: "RS", sun: "Tau", moon: "Sco", asc: "Ari", place: "Lalitpur" },
-  { id: "mg", name: "Maya Gurung", initials: "MG", sun: "Aqu", moon: "Pis", asc: "Gem", place: "Biratnagar" },
-  { id: "sr", name: "Sita Rai", initials: "SR", sun: "Vir", moon: "Cap", asc: "Sag", place: "Dharan" },
+  { id: "nh", name: "Nikit Hamal", initials: "NH", sun: "Sag", moon: "Lib", asc: "Pis", place: "Kathmandu", born: "14 Dec 1998, 06:42" },
+  { id: "ah", name: "Asha Hamal", initials: "AH", sun: "Leo", moon: "Can", asc: "Vir", place: "Pokhara", born: "02 Aug 2001, 21:15" },
+  { id: "rs", name: "Ravi Sharma", initials: "RS", sun: "Tau", moon: "Sco", asc: "Ari", place: "Lalitpur", born: "09 May 1995, 04:08" },
+  { id: "mg", name: "Maya Gurung", initials: "MG", sun: "Aqu", moon: "Pis", asc: "Gem", place: "Biratnagar", born: "17 Feb 2003, 13:30" },
+  { id: "sr", name: "Sita Rai", initials: "SR", sun: "Vir", moon: "Cap", asc: "Sag", place: "Dharan", born: "23 Sep 1999, 18:55" },
 ];
 
 /** Tonal avatar pairs: wash behind, token colour on top. All four come from the theme. */

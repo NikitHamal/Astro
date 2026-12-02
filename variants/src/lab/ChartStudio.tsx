@@ -2,6 +2,7 @@ import { useState } from "react";
 import { PLACEMENTS, houseSign } from "../data";
 import { POS } from "../dasha/Narayana";
 import { Card, LabShell, Seg } from "./Kit";
+import { rs } from "../lib/rs";
 
 const A: [number, number] = [0, 0];
 const B: [number, number] = [300, 0];
@@ -41,7 +42,7 @@ export function ChartStudio() {
           { value: "south", label: "South Indian" },
         ]}
       />
-      <Card className="p-3">
+      <Card className="dp-10">
         {style === "north" ? (
           <svg viewBox="-4 -4 308 308" className="mx-auto block w-full max-w-[340px]">
             {NORTH.map((poly, i) => {
@@ -66,7 +67,7 @@ export function ChartStudio() {
             })}
           </svg>
         ) : (
-          <div className="grid grid-cols-4 grid-rows-4 gap-1">
+          <div className="grid grid-cols-4 grid-rows-4 dgap-4">
             {SIGN_ORDER.map((sign) => {
               const [r, c] = POS[sign];
               const h = ((SIGN_ORDER.indexOf(sign) - SIGN_ORDER.indexOf("Pisces") + 12) % 12) + 1;
@@ -78,27 +79,27 @@ export function ChartStudio() {
                   type="button"
                   onClick={() => setSel(h)}
                   className={`press relative flex aspect-square flex-col items-center justify-center transition-[background-color,border-radius] duration-300 ${on ? "bg-ink text-paper" : "bg-chip"}`}
-                  style={{ gridRow: r + 1, gridColumn: c + 1, borderRadius: on ? 24 : 12 }}
+                  style={{ gridRow: r + 1, gridColumn: c + 1, borderRadius: rs(on ? 24 : 12) }}
                 >
-                  <span className={`absolute left-2 top-1.5 text-[10px] ${on ? "text-paper/60" : "text-muted"}`}>{sign.slice(0, 3)}</span>
-                  <span className="px-1 text-center text-[12px] font-semibold leading-4">{ps.map((p) => p.abbr).join(" ")}</span>
-                  {h === 1 && <span className={`absolute bottom-1.5 right-2 text-[10px] font-bold ${on ? "text-paper" : "text-ink"}`}>Asc</span>}
+                  <span className={`absolute left-2 top-1.5 text-[9.5px] ${on ? "text-paper/60" : "text-muted"}`}>{sign.slice(0, 3)}</span>
+                  <span className="dpx-4 text-center text-[11px] font-semibold leading-4">{ps.map((p) => p.abbr).join(" ")}</span>
+                  {h === 1 && <span className={`absolute bottom-1.5 right-2 text-[9.5px] font-bold ${on ? "text-paper" : "text-ink"}`}>Asc</span>}
                 </button>
               );
             })}
-            <div className="flex items-center justify-center rounded-[20px] bg-card text-center text-[15px] font-semibold" style={{ gridRow: "2 / span 2", gridColumn: "2 / span 2" }}>
+            <div className="flex items-center justify-center rounded-[calc(16px*var(--rs))] bg-card text-center text-[14px] font-semibold" style={{ gridRow: "2 / span 2", gridColumn: "2 / span 2" }}>
               Rashi
             </div>
           </div>
         )}
       </Card>
-      <Card className="flex flex-col gap-1">
-        <div className="text-[17px] font-semibold">
+      <Card className="flex flex-col dgap-4">
+        <div className="text-[15px] font-semibold">
           House {sel}, {houseSign(sel)}
         </div>
-        {occ.length === 0 && <div className="text-[14px] text-muted">Empty</div>}
+        {occ.length === 0 && <div className="text-[13px] text-muted">Empty</div>}
         {occ.map((p) => (
-          <div key={p.planet} className="flex justify-between text-[14px]">
+          <div key={p.planet} className="flex justify-between text-[13px]">
             <span className="font-medium">{p.planet}{p.retro ? " (R)" : ""}</span>
             <span className="text-muted">{p.nakshatra}</span>
           </div>

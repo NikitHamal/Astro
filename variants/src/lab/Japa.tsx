@@ -35,25 +35,25 @@ export function Japa() {
     <LabShell
       title="Japa"
       trail={
-        <button type="button" onClick={() => { setN(0); setRounds(0); }} className="press flex size-11 items-center justify-center rounded-full bg-chip" aria-label="Reset">
+        <button type="button" onClick={() => { setN(0); setRounds(0); }} className="press flex dsz-40 items-center justify-center r-pill bg-chip" aria-label="Reset">
           <RotateCcw size={18} />
         </button>
       }
     >
-      <div className="noscroll -mx-4 flex gap-1.5 overflow-x-auto px-4">
+      <div className="noscroll -mx-4 flex dgap-6 overflow-x-auto dpx-14">
         {MANTRAS.map((x, i) => (
           <button
             key={x.planet}
             type="button"
             onClick={() => { setM(i); setN(0); }}
-            className={`press flex shrink-0 items-center gap-2 rounded-full py-1.5 pl-2 pr-4 text-[13px] font-medium transition-colors ${i === m ? "bg-ink text-paper" : "bg-chip"}`}
+            className={`press flex shrink-0 items-center dgap-8 r-pill dpy-6 dpl-8 dpr-14 text-[12px] font-medium transition-colors ${i === m ? "bg-ink text-paper" : "bg-chip"}`}
           >
             <PixelPlanet planet={x.planet} size={22} />
             {x.planet}
           </button>
         ))}
       </div>
-      <Card className="flex flex-col items-center py-4">
+      <Card className="flex flex-col items-center dpy-14">
         <div className="relative w-full max-w-[320px]">
           <svg viewBox={`0 0 ${S} ${S}`} className="block w-full">
             {Array.from({ length: 108 }, (_, i) => {
@@ -63,12 +63,12 @@ export function Japa() {
               return <circle key={i} cx={x} cy={y} r={head ? 5.2 : 3.6} fill={done ? "var(--ink)" : head ? "var(--ink)" : "var(--chip)"} style={{ transition: "all 150ms" }} />;
             })}
           </svg>
-          <button type="button" onClick={tap} className="absolute inset-[16%] flex flex-col items-center justify-center rounded-full bg-ink text-paper transition-transform active:scale-[0.96]" aria-label="Count">
-            <span className="text-[64px] font-semibold leading-none tracking-[-2px] tnum">{n}</span>
-            <span className="mt-1 text-[14px] text-paper/65 tnum">Round {rounds + 1}</span>
+          <button type="button" onClick={tap} className="absolute inset-[16%] flex flex-col items-center justify-center r-pill bg-ink text-paper transition-transform active:scale-[0.96]" aria-label="Count">
+            <span className="text-[56px] font-semibold leading-none tracking-[-2px] tnum">{n}</span>
+            <span className="dmt-4 text-[13px] text-paper/65 tnum">Round {rounds + 1}</span>
           </button>
         </div>
-        <div className="mt-2 px-4 text-center text-[15px] font-medium leading-6">{MANTRAS[m].text}</div>
+        <div className="dmt-8 dpx-14 text-center text-[14px] font-medium leading-5">{MANTRAS[m].text}</div>
       </Card>
     </LabShell>
   );

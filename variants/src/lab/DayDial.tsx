@@ -26,7 +26,7 @@ export function DayDial() {
 
   return (
     <LabShell title="Day dial">
-      <Card className="p-2">
+      <Card className="dp-8">
         <svg viewBox={`0 0 ${S} ${S}`} className="mx-auto block w-full max-w-[340px]">
           <circle cx={C} cy={C} r={130} fill="none" stroke="var(--chip)" strokeWidth={30} />
           <path d={arc(C, C, 115, 145, deg(rise), deg(set))} fill="var(--sunken)" />
@@ -51,28 +51,28 @@ export function DayDial() {
             {hit ? hit.label : day ? "Daylight" : "Night"}
           </text>
         </svg>
-        <input type="range" min={0} max={23.99} step={0.05} value={h} onChange={(e) => setH(Number(e.target.value))} className="px-2" aria-label="Time of day" />
+        <input type="range" min={0} max={23.99} step={0.05} value={h} onChange={(e) => setH(Number(e.target.value))} className="dpx-8" aria-label="Time of day" />
       </Card>
       <Card pad={false} className="overflow-hidden">
         {BANDS.map((b, i) => (
-          <button key={b.label} type="button" onClick={() => setH((b.from + b.to) / 2)} className={`press flex w-full items-center gap-3 px-4 py-3 text-left ${i < BANDS.length - 1 ? "border-b border-line" : ""}`}>
+          <button key={b.label} type="button" onClick={() => setH((b.from + b.to) / 2)} className={`press flex w-full items-center dgap-10 dpx-14 dpy-10 text-left ${i < BANDS.length - 1 ? "border-b border-line" : ""}`}>
             <span className="h-8 w-1.5 rounded-full" style={{ background: b.tone }} />
-            <span className="flex-1 text-[15px] font-medium">{b.label}</span>
-            <span className="text-[13px] text-muted tnum">
+            <span className="flex-1 text-[14px] font-medium">{b.label}</span>
+            <span className="text-[12px] text-muted tnum">
               {clock(b.from)} - {clock(b.to)}
             </span>
           </button>
         ))}
       </Card>
-      <div className="flex gap-1.5">
+      <div className="flex dgap-6">
         {[
           ["Tithi", PANCHANG.tithi],
           ["Nakshatra", PANCHANG.nakshatra],
           ["Yoga", PANCHANG.yoga],
         ].map(([k, v]) => (
-          <div key={k} className="min-w-0 flex-1 rounded-xl bg-chip px-3 py-2">
-            <div className="text-[12px] text-muted">{k}</div>
-            <div className="truncate text-[14px] font-medium">{v}</div>
+          <div key={k} className="min-w-0 flex-1 rounded-xl bg-chip dpx-10 dpy-8">
+            <div className="text-[11px] text-muted">{k}</div>
+            <div className="truncate text-[13px] font-medium">{v}</div>
           </div>
         ))}
       </div>

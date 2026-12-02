@@ -20,9 +20,9 @@ export function ChartPeek() {
   const ascIdx = SIGNS.indexOf("Pisces");
 
   return (
-    <div className="flex flex-col gap-5 pb-8">
-      <section className="px-4">
-        <div className="hair r-lg bg-card p-3">
+    <div className="flex flex-col dgap-18 dpb-28">
+      <section className="dpx-14">
+        <div className="hair r-lg bg-card dp-10">
           <svg viewBox={`0 0 ${S} ${S}`} className="mx-auto block w-full max-w-[340px]">
             <rect x={1} y={1} width={S - 2} height={S - 2} fill="none" stroke="var(--line)" strokeWidth={1.5} />
             <path d={`M1 1L${S - 1} ${S - 1}M${S - 1} 1L1 ${S - 1}M${M} 1L${S - 1} ${M}L${M} ${S - 1}L1 ${M}Z`} fill="none" stroke="var(--line)" strokeWidth={1.5} />
@@ -52,26 +52,26 @@ export function ChartPeek() {
       <Section title={`House ${house}, ${houseSign(house)}`}>
         <div className="hair r-card overflow-hidden bg-card">
           {inHouse.length === 0 ? (
-            <div className="px-4 py-3.5 text-[14px] text-body">Empty</div>
+            <div className="dpx-14 dpy-12 text-[13px] text-body">Empty</div>
           ) : (
             inHouse.map((p, i) => (
-              <div key={p.planet} className={`flex items-center gap-3 px-4 py-3 ${i < inHouse.length - 1 ? "border-b border-line" : ""}`}>
-                <span className="flex size-8 items-center justify-center rounded-full bg-chip font-grotesk text-[12px] font-bold">{p.abbr}</span>
-                <span className="flex-1 text-[14px] font-medium">{p.planet}{p.retro ? " (R)" : ""}</span>
-                <span className="text-[13px] text-body tnum">{p.deg.toFixed(1)}°</span>
+              <div key={p.planet} className={`flex items-center dgap-10 dpx-14 dpy-10 ${i < inHouse.length - 1 ? "border-b border-line" : ""}`}>
+                <span className="flex size-8 items-center justify-center rounded-full bg-chip font-grotesk text-[11px] font-bold">{p.abbr}</span>
+                <span className="flex-1 text-[13px] font-medium">{p.planet}{p.retro ? " (R)" : ""}</span>
+                <span className="text-[12px] text-body tnum">{p.deg.toFixed(1)}°</span>
               </div>
             ))
           )}
         </div>
       </Section>
 
-      <div className="noscroll flex gap-1.5 overflow-x-auto px-4">
+      <div className="noscroll flex dgap-6 overflow-x-auto dpx-14">
         {Array.from({ length: 12 }, (_, i) => i + 1).map((h) => (
           <button
             key={h}
             type="button"
             onClick={() => setHouse(h)}
-            className={`press flex size-10 shrink-0 items-center justify-center rounded-full text-[13px] font-medium tnum ${h === house ? "bg-ink text-paper" : "bg-chip text-ink"}`}
+            className={`press flex dsz-36 shrink-0 items-center justify-center r-pill text-[12px] font-medium tnum ${h === house ? "bg-ink text-paper" : "bg-chip text-ink"}`}
           >
             {h}
           </button>

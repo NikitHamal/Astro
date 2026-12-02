@@ -19,7 +19,9 @@
   --sheet: #e6e6ee;
   --item: #ffffff;
   --rs: 1;
-  --gap: 12px;
+  --gap: 10px;
+  --d: 1;
+  --dh: 1;
 }
 
 .dark {
@@ -58,6 +60,12 @@
   --color-warn-wash: var(--warn-wash);
   --color-sheet: var(--sheet);
   --color-item: var(--item);
+  --radius-sm: calc(6px * var(--rs));
+  --radius-md: calc(8px * var(--rs));
+  --radius-lg: calc(10px * var(--rs));
+  --radius-xl: calc(12px * var(--rs));
+  --radius-2xl: calc(16px * var(--rs));
+  --radius-3xl: calc(22px * var(--rs));
   --font-sans: "Poppins", system-ui, sans-serif;
   --font-grotesk: "Space Grotesk", "Poppins", system-ui, sans-serif;
 }
@@ -83,10 +91,33 @@ body {
 }
 
 /* Corner scale, driven by the customize sheet. */
-.r-lg { border-radius: calc(28px * var(--rs)); }
-.r-card { border-radius: calc(22px * var(--rs)); }
-.r-md { border-radius: calc(16px * var(--rs)); }
-.r-sm { border-radius: calc(12px * var(--rs)); }
+.r-lg { border-radius: calc(24px * var(--rs)); }
+.r-card { border-radius: calc(18px * var(--rs)); }
+.r-md { border-radius: calc(14px * var(--rs)); }
+.r-sm { border-radius: calc(10px * var(--rs)); }
+.r-xs { border-radius: calc(6px * var(--rs)); }
+/* Buttons and chips: a full pill at Expressive, a rounded square at Tight. */
+.r-pill { border-radius: calc(20px * var(--rs)); }
+
+/* Density: padding, gap, margin and control height all follow --d / --dh. */
+@utility dp-* { padding: calc(--value(integer) * 1px * var(--d)); }
+@utility dpx-* { padding-inline: calc(--value(integer) * 1px * var(--d)); }
+@utility dpy-* { padding-block: calc(--value(integer) * 1px * var(--d)); }
+@utility dpt-* { padding-top: calc(--value(integer) * 1px * var(--d)); }
+@utility dpb-* { padding-bottom: calc(--value(integer) * 1px * var(--d)); }
+@utility dpl-* { padding-left: calc(--value(integer) * 1px * var(--d)); }
+@utility dpr-* { padding-right: calc(--value(integer) * 1px * var(--d)); }
+@utility dgap-* { gap: calc(--value(integer) * 1px * var(--d)); }
+@utility dgapx-* { column-gap: calc(--value(integer) * 1px * var(--d)); }
+@utility dgapy-* { row-gap: calc(--value(integer) * 1px * var(--d)); }
+@utility dmt-* { margin-top: calc(--value(integer) * 1px * var(--d)); }
+@utility dmb-* { margin-bottom: calc(--value(integer) * 1px * var(--d)); }
+@utility dml-* { margin-left: calc(--value(integer) * 1px * var(--d)); }
+@utility dmr-* { margin-right: calc(--value(integer) * 1px * var(--d)); }
+@utility dmx-* { margin-inline: calc(--value(integer) * 1px * var(--d)); }
+@utility dmy-* { margin-block: calc(--value(integer) * 1px * var(--d)); }
+@utility dh-* { height: calc(--value(integer) * 1px * var(--dh)); }
+@utility dsz-* { width: calc(--value(integer) * 1px * var(--dh)); height: calc(--value(integer) * 1px * var(--dh)); }
 
 .hair { border: 1px solid var(--line); }
 .tnum { font-variant-numeric: tabular-nums; }
@@ -97,21 +128,21 @@ body {
 
 /* Connected top bar pair: round outside, tight where they meet, tighter while held. */
 .pill-profile {
-  border-radius: 22px 8px 8px 22px;
+  border-radius: calc(18px * var(--rs)) calc(7px * var(--rs)) calc(7px * var(--rs)) calc(18px * var(--rs));
   transition: border-radius 160ms cubic-bezier(0.2, 0, 0, 1);
 }
-.pill-profile:active { border-radius: 16px 6px 6px 16px; }
+.pill-profile:active { border-radius: calc(13px * var(--rs)) calc(5px * var(--rs)) calc(5px * var(--rs)) calc(13px * var(--rs)); }
 .pill-ai {
-  border-radius: 8px 22px 22px 8px;
+  border-radius: calc(7px * var(--rs)) calc(18px * var(--rs)) calc(18px * var(--rs)) calc(7px * var(--rs));
   transition: border-radius 160ms cubic-bezier(0.2, 0, 0, 1);
 }
-.pill-ai:active { border-radius: 6px 16px 16px 6px; }
+.pill-ai:active { border-radius: calc(5px * var(--rs)) calc(13px * var(--rs)) calc(13px * var(--rs)) calc(5px * var(--rs)); }
 
 .press { transition: transform 140ms cubic-bezier(0.2, 0, 0, 1); }
 .press:active { transform: scale(0.98); }
 
 .timeline-card { transition: border-radius 200ms cubic-bezier(0.2, 0, 0, 1); }
-.timeline-card:active { border-radius: 22px; }
+.timeline-card:active { border-radius: calc(18px * var(--rs)); }
 
 @keyframes rise {
   from { opacity: 0; transform: translateY(10px); }

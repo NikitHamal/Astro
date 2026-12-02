@@ -13,7 +13,7 @@ export function Chara() {
 
   return (
     <Shell title="Chara Dasha">
-      <Card className="py-5">
+      <Card className="dpy-18">
         <Dial
           items={CHARA.map((s) => ({ key: s.key, label: s.label, weight: 1, sub: `${s.years}y` }))}
           sel={seg.key}
@@ -21,12 +21,12 @@ export function Chara() {
           onSel={setSel}
           center={
             <>
-              <div className="text-[19px] font-semibold leading-6">{seg.label}</div>
-              <div className="text-[13px] text-muted tnum">{seg.years} years</div>
+              <div className="text-[17px] font-semibold leading-5">{seg.label}</div>
+              <div className="text-[12px] text-muted tnum">{seg.years} years</div>
             </>
           }
         />
-        <div className="mt-4 flex gap-1.5">
+        <div className="dmt-14 flex dgap-6">
           <Pair k="Starts" v={fullDate(seg.start)} />
           <Pair k="Ends" v={fullDate(seg.end)} />
           <Pair k="Length" v={yearsLabel(seg.end - seg.start)} />

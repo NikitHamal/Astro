@@ -4,6 +4,7 @@ import { DASHA_YEARS, START_MONTH, subPeriods, type Period } from "../data";
 import { Card, Label, Shell, fullDate } from "./Kit";
 import { RowCard } from "./Rows";
 import { BIRTH, NOW, type Seg } from "./systems";
+import { rs } from "../lib/rs";
 
 const FIRST = START_MONTH - 34 * 12;
 const SEQ: PlanetName[] = ["Rahu", "Jupiter", "Saturn", "Mercury", "Ketu", "Venus"];
@@ -42,7 +43,7 @@ export function Vimshottari() {
     <Shell title="Vimshottari">
       <Card>
         <div className="flex items-center justify-between">
-          <div className="text-[22px] font-semibold tracking-[-0.4px] tnum">{fullDate(t)}</div>
+          <div className="text-[19px] font-semibold tracking-[-0.4px] tnum">{fullDate(t)}</div>
           <button
             type="button"
             onClick={() => {
@@ -50,21 +51,21 @@ export function Vimshottari() {
               setMi(mahas.findIndex((m) => NOW >= m.start && NOW < m.end));
               setAi(null);
             }}
-            className="press h-9 rounded-full bg-chip px-4 text-[13px] font-medium"
+            className="press dh-32 r-pill bg-chip dpx-14 text-[12px] font-medium"
           >
             Today
           </button>
         </div>
-        <div className="mt-3 flex gap-[3px]">
+        <div className="dmt-10 flex gap-[3px]">
           {[tm, ta, tp].map((s, i) => (
             <div
               key={i}
-              className="flex min-w-0 flex-1 flex-col items-center gap-1 bg-chip py-2.5"
-              style={{ borderRadius: `${i === 0 ? 20 : 8}px ${i === 2 ? 20 : 8}px ${i === 2 ? 20 : 8}px ${i === 0 ? 20 : 8}px` }}
+              className="flex min-w-0 flex-1 flex-col items-center dgap-4 bg-chip dpy-8"
+              style={{ borderRadius: `${rs(i === 0 ? 20 : 8)} ${rs(i === 2 ? 20 : 8)} ${rs(i === 2 ? 20 : 8)} ${rs(i === 0 ? 20 : 8)}` }}
             >
               <PixelPlanet planet={s.planet!} size={30} />
-              <div className="text-[14px] font-medium leading-4">{s.label}</div>
-              <div className="text-[11px] text-muted">{["Maha", "Antar", "Pratyantar"][i]}</div>
+              <div className="text-[13px] font-medium leading-4">{s.label}</div>
+              <div className="text-[10px] text-muted">{["Maha", "Antar", "Pratyantar"][i]}</div>
             </div>
           ))}
         </div>
@@ -75,10 +76,10 @@ export function Vimshottari() {
           step={1}
           value={t}
           onChange={(e) => setT(Number(e.target.value))}
-          className="mt-2"
+          className="dmt-8"
           aria-label="Time travel"
         />
-        <div className="flex justify-between text-[12px] text-muted tnum">
+        <div className="flex justify-between text-[11px] text-muted tnum">
           <span>{fullDate(BIRTH)}</span>
           <span>{fullDate(end)}</span>
         </div>
@@ -100,11 +101,11 @@ export function Vimshottari() {
                   setAi(null);
                   setT(Math.max(m.start, BIRTH));
                 }}
-                className={`press relative flex min-w-0 flex-col items-center justify-center gap-0.5 transition-colors ${on ? "bg-ink text-paper" : "bg-chip text-ink"}`}
-                style={{ flex: m.end - start, borderRadius: on ? 18 : 10 }}
+                className={`press relative flex min-w-0 flex-col items-center justify-center dgap-2 transition-colors ${on ? "bg-ink text-paper" : "bg-chip text-ink"}`}
+                style={{ flex: m.end - start, borderRadius: rs(on ? 18 : 10) }}
               >
                 <PixelPlanet planet={m.planet!} size={24} />
-                <span className="text-[10px] font-medium">{m.label.slice(0, 3)}</span>
+                <span className="text-[9.5px] font-medium">{m.label.slice(0, 3)}</span>
                 {run && <span className={`absolute bottom-1 h-[3px] w-5 rounded-full ${on ? "bg-paper" : "bg-ink"}`} />}
               </button>
             );
@@ -112,11 +113,11 @@ export function Vimshottari() {
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5">
-        <button type="button" onClick={() => setAi(null)} className={`h-9 rounded-full px-4 text-[13px] font-medium ${antar ? "bg-chip" : "bg-ink text-paper"}`}>
+      <div className="flex items-center dgap-6">
+        <button type="button" onClick={() => setAi(null)} className={`dh-32 r-pill dpx-14 text-[12px] font-medium ${antar ? "bg-chip" : "bg-ink text-paper"}`}>
           {maha.label} antars
         </button>
-        {antar && <span className="h-9 rounded-full bg-ink px-4 text-[13px] font-medium leading-9 text-paper">{antar.label} pratyantars</span>}
+        {antar && <span className="dh-32 r-pill bg-ink dpx-14 text-[12px] font-medium leading-8 text-paper">{antar.label} pratyantars</span>}
       </div>
 
       <div key={`${mi}-${ai}`} className="rise">

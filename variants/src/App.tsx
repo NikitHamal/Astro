@@ -1,13 +1,15 @@
-import { SlidersHorizontal, X } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { Controls, DEFAULTS, type Settings } from "./Controls";
+import { Controls, DEFAULTS, densityVars, type Settings } from "./Controls";
+import { Sheet } from "./components/Sheet";
 import { ProfileSheet } from "./components/ProfileSheet";
 import { TimelineCard } from "./components/TimelineCard";
 import { TopBar } from "./components/TopBar";
 import { go } from "./lib/nav";
 import { SPACES, resolve } from "./variants/registry";
+import { rs } from "./lib/rs";
 
-const STORE = "jyotish-variants-v2";
+const STORE = "jyotish-variants-v3";
 
 function load(): Settings {
   try {
@@ -29,7 +31,10 @@ export default function App() {
   useEffect(() => {
     document.documentElement.classList.toggle("dark", s.dark);
     document.documentElement.style.setProperty("--rs", String(s.corners));
+    const { d, dh } = densityVars(s.gap);
     document.documentElement.style.setProperty("--gap", `${s.gap}px`);
+    document.documentElement.style.setProperty("--d", String(d));
+    document.documentElement.style.setProperty("--dh", String(dh));
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", s.dark ? "#0E0E16" : "#F7F7F7");
     localStorage.setItem(STORE, JSON.stringify(s));
   }, [s]);
@@ -53,10 +58,10 @@ export default function App() {
   return (
     <div className="flex h-full bg-paper text-ink">
       {/* Gallery panel, wide screens only */}
-      <aside className="hidden w-[340px] shrink-0 flex-col gap-5 overflow-y-auto border-r border-line p-6 lg:flex">
+      <aside className="hidden w-[340px] shrink-0 flex-col dgap-18 overflow-y-auto border-r border-line dp-22 lg:flex">
         <div>
-          <div className="font-grotesk text-[11px] font-medium caps text-muted">JyotishSakha</div>
-          <h1 className="mt-1 text-[24px] font-semibold tracking-[-0.4px]">Design gallery</h1>
+          <div className="font-grotesk text-[10px] font-medium caps text-muted">JyotishSakha</div>
+          <h1 className="dmt-4 text-[21px] font-semibold tracking-[-0.4px]">Design gallery</h1>
         </div>
         <div className="flex gap-[3px]">
           {live.map((sp, i) => {
@@ -67,8 +72,8 @@ export default function App() {
                 key={sp.id}
                 type="button"
                 onClick={() => go(sp.id, sp.items[0].id)}
-                className={`flex h-11 flex-1 items-center justify-center gap-1.5 text-[13px] font-medium transition-[background-color,border-radius] ${on ? "bg-ink text-paper" : "bg-chip text-ink"}`}
-                style={{ borderRadius: on ? 22 : `${i === 0 ? 22 : 8}px ${last ? 22 : 8}px ${last ? 22 : 8}px ${i === 0 ? 22 : 8}px` }}
+                className={`flex dh-40 flex-1 items-center justify-center dgap-6 text-[12px] font-medium transition-[background-color,border-radius] ${on ? "bg-ink text-paper" : "bg-chip text-ink"}`}
+                style={{ borderRadius: on ? 22 : `${rs(i === 0 ? 22 : 8)} ${rs(last ? 22 : 8)} ${rs(last ? 22 : 8)} ${rs(i === 0 ? 22 : 8)}` }}
               >
                 <sp.icon size={16} />
                 {sp.name}
@@ -76,7 +81,7 @@ export default function App() {
             );
           })}
         </div>
-        <nav className="flex flex-col gap-1.5">
+        <nav className="flex flex-col dgap-6">
           {space.items.map((v) => {
             const on = v.id === item.id;
             return (
@@ -84,33 +89,33 @@ export default function App() {
                 key={v.id}
                 type="button"
                 onClick={() => go(space.id, v.id)}
-                className={`press flex items-center gap-3 rounded-2xl p-2.5 text-left transition-colors ${on ? "bg-ink text-paper" : "bg-chip text-ink"}`}
+                className={`press flex items-center dgap-10 rounded-2xl dp-8 text-left transition-colors ${on ? "bg-ink text-paper" : "bg-chip text-ink"}`}
               >
-                <span className={`flex size-9 shrink-0 items-center justify-center rounded-xl font-grotesk text-[13px] font-bold ${on ? "bg-paper text-ink" : "bg-card"}`}>{v.letter}</span>
+                <span className={`flex dsz-32 shrink-0 items-center justify-center rounded-xl font-grotesk text-[12px] font-bold ${on ? "bg-paper text-ink" : "bg-card"}`}>{v.letter}</span>
                 <span className="min-w-0">
-                  <span className="block text-[14px] font-medium">{v.name}</span>
-                  <span className={`block truncate text-[12px] ${on ? "text-paper/65" : "text-muted"}`}>{v.blurb}</span>
+                  <span className="block text-[13px] font-medium">{v.name}</span>
+                  <span className={`block truncate text-[11px] ${on ? "text-paper/65" : "text-muted"}`}>{v.blurb}</span>
                 </span>
               </button>
             );
           })}
         </nav>
-        <Controls s={s} set={set} />
+        <Controls s={s} set={set} onReset={() => set(DEFAULTS)} />
       </aside>
 
       {/* Device */}
       <main className="relative flex min-w-0 flex-1 items-start justify-center lg:items-center lg:bg-sunken">
-        <div className="relative h-full w-full overflow-hidden bg-paper lg:h-[844px] lg:max-h-[calc(100%-32px)] lg:w-[390px] lg:rounded-[44px] lg:border lg:border-line">
-          <div className="h-full overflow-y-auto pb-[132px] lg:pb-8" id="device">
+        <div className="relative h-full w-full overflow-hidden bg-paper lg:h-[844px] lg:max-h-[calc(100%-32px)] lg:w-[390px] lg:rounded-[calc(44px*var(--rs))] lg:border lg:border-line">
+          <div className="h-full overflow-y-auto pb-[132px] lg:dpb-28" id="device">
             {space.locked ? (
               <div className="flex min-h-full flex-col">
                 <div className="sticky top-0 z-20 bg-paper pt-[env(safe-area-inset-top)]">
                   <TopBar onProfile={() => setProfiles(true)} />
                 </div>
-                <div className="pt-2">
+                <div className="dpt-8">
                   <TimelineCard planet={s.planet} ratio={s.ratio} dark={s.dark} />
                 </div>
-                <div className="pt-5" key={item.id}>
+                <div className="dpt-18" key={item.id}>
                   <Body planet={s.planet} dark={s.dark} />
                 </div>
               </div>
@@ -125,9 +130,9 @@ export default function App() {
       </main>
 
       {/* Gallery dock, phones and tablets */}
-      <div className="fixed inset-x-3 bottom-3 z-30 flex flex-col gap-1.5 lg:hidden" style={{ marginBottom: "env(safe-area-inset-bottom)" }}>
-        <div className="flex items-center gap-2">
-          <div className="flex h-11 min-w-0 flex-1 gap-[3px] rounded-full bg-ink p-1">
+      <div className="fixed inset-x-3 bottom-3 z-30 flex flex-col dgap-6 lg:hidden" style={{ marginBottom: "env(safe-area-inset-bottom)" }}>
+        <div className="flex items-center dgap-8">
+          <div className="flex dh-40 min-w-0 flex-1 gap-[3px] rounded-full bg-ink dp-4">
             {live.map((sp) => {
               const on = sp.id === space.id;
               return (
@@ -135,7 +140,7 @@ export default function App() {
                   key={sp.id}
                   type="button"
                   onClick={() => go(sp.id, sp.items[0].id)}
-                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-full text-[13px] font-medium transition-colors ${on ? "bg-paper text-ink" : "text-paper/80"}`}
+                  className={`flex flex-1 items-center justify-center dgap-6 r-pill text-[12px] font-medium transition-colors ${on ? "bg-paper text-ink" : "text-paper/80"}`}
                 >
                   <sp.icon size={15} />
                   {sp.name}
@@ -143,11 +148,11 @@ export default function App() {
               );
             })}
           </div>
-          <button type="button" onClick={() => setSheet(true)} className="press flex size-11 shrink-0 items-center justify-center rounded-full bg-ink text-paper" aria-label="Customize">
+          <button type="button" onClick={() => setSheet(true)} className="press flex dsz-40 shrink-0 items-center justify-center r-pill bg-ink text-paper" aria-label="Customize">
             <SlidersHorizontal size={20} />
           </button>
         </div>
-        <nav className="noscroll flex h-14 items-center gap-1.5 overflow-x-auto rounded-full bg-ink p-1.5">
+        <nav className="noscroll flex dh-52 items-center dgap-6 overflow-x-auto rounded-full bg-ink dp-6">
           {space.items.map((v) => {
             const on = v.id === item.id;
             return (
@@ -155,10 +160,10 @@ export default function App() {
                 key={v.id}
                 type="button"
                 onClick={() => go(space.id, v.id)}
-                className={`flex h-11 shrink-0 items-center gap-2 rounded-full pl-1.5 pr-4 text-[13px] font-medium transition-colors ${on ? "bg-paper text-ink" : "text-paper/80"}`}
+                className={`flex dh-40 shrink-0 items-center dgap-8 r-pill dpl-6 dpr-14 text-[12px] font-medium transition-colors ${on ? "bg-paper text-ink" : "text-paper/80"}`}
                 aria-label={`${v.name}`}
               >
-                <span className={`flex size-8 items-center justify-center rounded-full font-grotesk text-[12px] font-bold ${on ? "bg-ink text-paper" : "bg-paper/15"}`}>{v.letter}</span>
+                <span className={`flex size-8 items-center justify-center rounded-full font-grotesk text-[11px] font-bold ${on ? "bg-ink text-paper" : "bg-paper/15"}`}>{v.letter}</span>
                 {v.name}
               </button>
             );
@@ -166,20 +171,14 @@ export default function App() {
         </nav>
       </div>
 
-      {sheet && (
-        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-label={`Customize ${item.name}`}>
-          <button type="button" className="fade absolute inset-0 bg-black/40" onClick={() => setSheet(false)} aria-label="Close" />
-          <div className="sheet absolute inset-x-0 bottom-0 max-h-[85%] overflow-y-auto rounded-t-[28px] bg-card p-5 pb-8">
-            <div className="mb-4 flex items-center justify-between">
-              <div className="text-[20px] font-semibold tracking-[-0.3px]">Customize</div>
-              <button type="button" onClick={() => setSheet(false)} className="flex size-10 items-center justify-center rounded-full bg-chip" aria-label="Close">
-                <X size={18} />
-              </button>
-            </div>
-            <Controls s={s} set={set} />
+      <Sheet open={sheet} onClose={() => setSheet(false)} label="Customize" fixed>
+        <div className="dpt-4 dpb-6">
+          <div className="dpx-4 dpb-10 text-[17px] font-semibold tracking-[-0.2px]">Customize</div>
+          <div className="bg-item dp-10" style={{ borderRadius: rs(22) }}>
+            <Controls s={s} set={set} onReset={() => set(DEFAULTS)} />
           </div>
         </div>
-      )}
+      </Sheet>
     </div>
   );
 }

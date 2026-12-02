@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PixelPlanet, type PlanetName } from "./PixelPlanet";
 import { PROFILE, START_MONTH, leftLabel, monthLabel, totalMonths } from "../data";
+import { rs } from "../lib/rs";
 
 const HEIGHT = 126;
 const BASE = 102;
@@ -105,8 +106,8 @@ export function TimelineCard({ planet, ratio, dark }: Props) {
 
   return (
     <section
-      className="timeline-card mx-4 p-[5px] pt-4"
-      style={{ background: card, color: ink, borderRadius: 28, border: dark ? "1px solid var(--line)" : undefined }}
+      className="timeline-card dmx-14 p-[5px] dpt-14"
+      style={{ background: card, color: ink, borderRadius: rs(28), border: dark ? "1px solid var(--line)" : undefined }}
     >
       <div ref={wrap} className="relative" style={{ height: HEIGHT }}>
         <svg width={width} height={HEIGHT} className="absolute inset-0">
@@ -120,25 +121,25 @@ export function TimelineCard({ planet, ratio, dark }: Props) {
         </svg>
 
         <div className="absolute inset-x-0 top-[44px] flex flex-col items-center">
-          <div className="text-[28px] font-medium leading-[34px] tracking-[-0.5px]">{planet}</div>
-          <div className="text-[12px] leading-4" style={{ color: soft }}>
+          <div className="text-[24px] font-medium leading-[34px] tracking-[-0.5px]">{planet}</div>
+          <div className="text-[11px] leading-4" style={{ color: soft }}>
             Maha Dasha
           </div>
           <div
-            className="mt-0.5 flex h-6 items-center rounded-full px-3 text-[13px] font-medium tnum"
+            className="dmt-2 flex h-6 items-center r-pill dpx-10 text-[12px] font-medium tnum"
             style={{ background: ink, color: card }}
           >
             {pct}%, {left} left
           </div>
         </div>
 
-        <div className="absolute inset-x-0 bottom-0 flex justify-between px-3.5 text-[12px] leading-4" style={{ color: soft }}>
+        <div className="absolute inset-x-0 bottom-0 flex justify-between dpx-12 text-[11px] leading-4" style={{ color: soft }}>
           <span>{monthLabel(START_MONTH)}</span>
           <span>{monthLabel(START_MONTH + total)}</span>
         </div>
       </div>
 
-      <div className="mt-2 flex gap-[3px]">
+      <div className="dmt-8 flex gap-[3px]">
         {[
           ["Sun", PROFILE.sun],
           ["Moon", PROFILE.moon],
@@ -146,16 +147,16 @@ export function TimelineCard({ planet, ratio, dark }: Props) {
         ].map(([label, value], i) => (
           <div
             key={label}
-            className="min-w-0 flex-1 px-1.5 py-[7px] text-center"
+            className="min-w-0 flex-1 dpx-6 py-[7px] text-center"
             style={{
               background: tile,
-              borderRadius: `${i === 0 ? 22 : 8}px ${i === 2 ? 22 : 8}px ${i === 2 ? 22 : 8}px ${i === 0 ? 22 : 8}px`,
+              borderRadius: `${rs(i === 0 ? 22 : 8)} ${rs(i === 2 ? 22 : 8)} ${rs(i === 2 ? 22 : 8)} ${rs(i === 0 ? 22 : 8)}`,
             }}
           >
-            <div className="truncate text-[12px] leading-4" style={{ color: soft }}>
+            <div className="truncate text-[11px] leading-4" style={{ color: soft }}>
               {label}
             </div>
-            <div className="truncate text-[13px] font-medium leading-[18px]">{value}</div>
+            <div className="truncate text-[12px] font-medium leading-[18px]">{value}</div>
           </div>
         ))}
       </div>

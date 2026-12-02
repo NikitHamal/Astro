@@ -19,9 +19,9 @@ export function SkyWheel() {
   const chosen = sel === null ? null : PLACEMENTS[sel];
 
   return (
-    <div className="flex flex-col gap-5 pb-8">
-      <section className="px-4">
-        <div className="hair r-lg bg-card p-2">
+    <div className="flex flex-col dgap-18 dpb-28">
+      <section className="dpx-14">
+        <div className="hair r-lg bg-card dp-8">
           <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="mx-auto block w-full max-w-[360px]">
             <circle cx={C} cy={C} r={R_OUT} fill="none" stroke="var(--line)" strokeWidth={1} />
             <circle cx={C} cy={C} r={R_IN} fill="none" stroke="var(--line)" strokeWidth={1} />
@@ -70,10 +70,10 @@ export function SkyWheel() {
       <Section title="Ingresses">
         <div className="hair r-card overflow-hidden bg-card">
           {TRANSITS.map((t, i) => (
-            <div key={t.planet + t.on} className={`flex items-center gap-3 px-4 py-3 ${i < TRANSITS.length - 1 ? "border-b border-line" : ""}`}>
+            <div key={t.planet + t.on} className={`flex items-center dgap-10 dpx-14 dpy-10 ${i < TRANSITS.length - 1 ? "border-b border-line" : ""}`}>
               <PixelPlanet planet={t.planet} size={28} />
-              <span className="flex-1 text-[14px] font-medium">{t.planet} to {t.to}</span>
-              <span className="text-[13px] text-body tnum">{t.on}</span>
+              <span className="flex-1 text-[13px] font-medium">{t.planet} to {t.to}</span>
+              <span className="text-[12px] text-body tnum">{t.on}</span>
             </div>
           ))}
         </div>

@@ -53,10 +53,10 @@ export function Oracle() {
 
   return (
     <LabShell title="Daily card">
-      <Card className="flex flex-col items-center py-6">
+      <Card className="flex flex-col items-center dpy-22">
         <div key={shuffling ? "s" : "r"} className={`aspect-[3/4] w-[62%] max-w-[240px] [perspective:900px] ${shuffling ? "shuffle" : ""}`}>
           <div className="flip relative size-full" style={{ transform: c ? "rotateY(180deg)" : "none" }}>
-            <div className="face absolute inset-0 flex items-center justify-center rounded-[28px] bg-ink">
+            <div className="face absolute inset-0 flex items-center justify-center rounded-[calc(24px*var(--rs))] bg-ink">
               <div className="flex size-20 items-center justify-center rounded-full border-2 border-paper/30">
                 <svg width="38" height="38" viewBox="0 0 40 40">
                   <path d="M20 4.5c.9 4.1 2.3 5.5 6.4 6.4-4.1.9-5.5 2.3-6.4 6.4-.9-4.1-2.3-5.5-6.4-6.4 4.1-.9 5.5-2.3 6.4-6.4Z" fill="var(--bg)" />
@@ -64,14 +64,14 @@ export function Oracle() {
                 </svg>
               </div>
             </div>
-            <div className="face hair absolute inset-0 flex flex-col items-center justify-between rounded-[28px] bg-card p-5 text-center" style={{ transform: "rotateY(180deg)" }}>
+            <div className="face hair absolute inset-0 flex flex-col items-center justify-between rounded-[calc(24px*var(--rs))] bg-card dp-18 text-center" style={{ transform: "rotateY(180deg)" }}>
               {c && (
                 <>
-                  <span className="self-start font-grotesk text-[11px] font-bold text-muted tnum">{String((pick ?? 0) + 1).padStart(2, "0")} / 27</span>
+                  <span className="self-start font-grotesk text-[10px] font-bold text-muted tnum">{String((pick ?? 0) + 1).padStart(2, "0")} / 27</span>
                   <PixelPlanet planet={c[1]} size={72} />
                   <div>
-                    <div className="text-[20px] font-semibold leading-6 tracking-[-0.3px]">{c[0]}</div>
-                    <div className="text-[12px] text-muted">
+                    <div className="text-[17px] font-semibold leading-5 tracking-[-0.3px]">{c[0]}</div>
+                    <div className="text-[11px] text-muted">
                       {c[1]}, {c[2]}
                     </div>
                   </div>
@@ -80,8 +80,8 @@ export function Oracle() {
             </div>
           </div>
         </div>
-        <div className="mt-5 min-h-[48px] max-w-[280px] text-center text-[17px] font-medium leading-6">{c ? c[3] : ""}</div>
-        <button type="button" onClick={draw} disabled={shuffling} className="press mt-3 h-12 rounded-full bg-ink px-8 text-[15px] font-medium text-paper disabled:opacity-60">
+        <div className="dmt-18 min-h-[48px] max-w-[280px] text-center text-[15px] font-medium leading-5">{c ? c[3] : ""}</div>
+        <button type="button" onClick={draw} disabled={shuffling} className="press dmt-10 dh-44 r-pill bg-ink dpx-28 text-[14px] font-medium text-paper disabled:opacity-60">
           {n === 0 ? "Draw a card" : "Draw again"}
         </button>
       </Card>

@@ -21,7 +21,7 @@ export function TransitMachine() {
 
   return (
     <LabShell title="Time machine">
-      <Card className="p-2">
+      <Card className="dp-8">
         <svg viewBox={`0 0 ${S} ${S}`} className="mx-auto block w-full max-w-[340px]">
           {SIGNS.map((s, i) => {
             const [lx, ly] = polar(C, C, 134, i * 30 + 15);
@@ -52,21 +52,21 @@ export function TransitMachine() {
             {label.slice(0, 6)}
           </text>
         </svg>
-        <input type="range" min={-3652} max={3652} step={1} value={days} onChange={(e) => setDays(Number(e.target.value))} className="mt-1 px-2" aria-label="Days from today" />
+        <input type="range" min={-3652} max={3652} step={1} value={days} onChange={(e) => setDays(Number(e.target.value))} className="dmt-4 dpx-8" aria-label="Days from today" />
       </Card>
-      <div className="flex gap-1">
+      <div className="flex dgap-4">
         {PRESETS.map(([t, d]) => (
-          <button key={t} type="button" onClick={() => setDays(d)} className={`press h-10 flex-1 rounded-full text-[12px] font-medium ${days === d ? "bg-ink text-paper" : "bg-chip"}`}>
+          <button key={t} type="button" onClick={() => setDays(d)} className={`press dh-36 flex-1 r-pill text-[11px] font-medium ${days === d ? "bg-ink text-paper" : "bg-chip"}`}>
             {t}
           </button>
         ))}
       </div>
       <Card pad={false} className="overflow-hidden">
-        {now.filter((x) => x.moved).length === 0 && <div className="px-4 py-3 text-[14px] text-muted">No planet has changed sign</div>}
+        {now.filter((x) => x.moved).length === 0 && <div className="dpx-14 dpy-10 text-[13px] text-muted">No planet has changed sign</div>}
         {now
           .filter((x) => x.moved)
           .map(({ p, lon }, i, arr) => (
-            <div key={p.planet} className={`flex items-center justify-between px-4 py-2.5 text-[14px] ${i < arr.length - 1 ? "border-b border-line" : ""}`}>
+            <div key={p.planet} className={`flex items-center justify-between dpx-14 dpy-8 text-[13px] ${i < arr.length - 1 ? "border-b border-line" : ""}`}>
               <span className="font-medium">{p.planet}</span>
               <span className="text-muted">
                 {p.sign} to <span className="font-medium text-ink">{SIGNS[Math.floor(lon / 30)]}</span>

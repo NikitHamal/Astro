@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Card, Label, Pair, Seg, Shell, fullDate } from "./Kit";
 import { RowCard } from "./Rows";
 import { APASAVYA, APASAVYA_ITEMS, NOW, SAVYA, SAVYA_ITEMS, at, divide, yearsLabel } from "./systems";
+import { rs } from "../lib/rs";
 
 /** Snake path through a 3 x 3 board: row, column for each step. */
 const PATH: [number, number][] = [[0, 0], [0, 1], [0, 2], [1, 2], [1, 1], [1, 0], [2, 0], [2, 1], [2, 2]];
@@ -32,7 +33,7 @@ export function Kalachakra() {
           { value: "apasavya", label: "Apasavya" },
         ]}
       />
-      <Card className="p-2">
+      <Card className="dp-8">
         <div className="relative">
           <svg viewBox="0 0 300 300" preserveAspectRatio="none" className="absolute inset-0 size-full">
             <polyline points={line} fill="none" stroke="var(--line)" strokeWidth={3} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
@@ -43,16 +44,16 @@ export function Kalachakra() {
               const on = s.key === seg.key;
               const run = s.key === now.key;
               return (
-                <div key={s.key} className="aspect-square p-1.5" style={{ gridRow: r + 1, gridColumn: c + 1 }}>
+                <div key={s.key} className="aspect-square dp-6" style={{ gridRow: r + 1, gridColumn: c + 1 }}>
                   <button
                     type="button"
                     onClick={() => setSel(s.key)}
                     className={`press relative flex size-full flex-col items-center justify-center transition-[background-color,border-radius] duration-300 ${on ? "bg-ink text-paper" : "bg-chip text-ink"}`}
-                    style={{ borderRadius: on ? 28 : 16, outline: run && !on ? "2px solid var(--ink)" : "none", outlineOffset: -2 }}
+                    style={{ borderRadius: rs(on ? 28 : 16), outline: run && !on ? "2px solid var(--ink)" : "none", outlineOffset: -2 }}
                   >
-                    <span className={`absolute left-2.5 top-1.5 font-grotesk text-[11px] font-bold ${on ? "text-paper/60" : "text-muted"}`}>{i + 1}</span>
-                    <span className="text-[14px] font-medium">{s.label.slice(0, 3)}</span>
-                    <span className={`text-[12px] tnum ${on ? "text-paper/70" : "text-muted"}`}>{s.years}y</span>
+                    <span className={`absolute left-2.5 top-1.5 font-grotesk text-[10px] font-bold ${on ? "text-paper/60" : "text-muted"}`}>{i + 1}</span>
+                    <span className="text-[13px] font-medium">{s.label.slice(0, 3)}</span>
+                    <span className={`text-[11px] tnum ${on ? "text-paper/70" : "text-muted"}`}>{s.years}y</span>
                     {run && <Sparkles size={13} className="absolute right-2 top-2" fill="currentColor" />}
                   </button>
                 </div>
@@ -60,7 +61,7 @@ export function Kalachakra() {
             })}
           </div>
         </div>
-        <div className="mt-1 flex gap-1.5 p-2">
+        <div className="dmt-4 flex dgap-6 dp-8">
           <Pair k="Sign" v={seg.label} />
           <Pair k="Starts" v={fullDate(seg.start)} />
           <Pair k="Length" v={yearsLabel(seg.end - seg.start)} />

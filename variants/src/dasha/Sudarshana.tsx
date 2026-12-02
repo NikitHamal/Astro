@@ -32,7 +32,7 @@ export function Sudarshana() {
 
   return (
     <Shell title="Sudarshana Chakra">
-      <Card className="p-2">
+      <Card className="dp-8">
         <svg viewBox={`0 0 ${S} ${S}`} className="mx-auto block w-full max-w-[340px]">
           {RINGS.map((r) =>
             Array.from({ length: 12 }, (_, i) => {
@@ -63,12 +63,12 @@ export function Sudarshana() {
             AGE
           </text>
         </svg>
-        <div className="flex items-center gap-2 px-2 pb-2">
-          <button type="button" onClick={() => setAge((a) => Math.max(0, a - 1))} className="press size-11 rounded-full bg-chip text-[20px]" aria-label="Younger">
+        <div className="flex items-center dgap-8 dpx-8 dpb-8">
+          <button type="button" onClick={() => setAge((a) => Math.max(0, a - 1))} className="press dsz-40 r-pill bg-chip text-[17px]" aria-label="Younger">
             -
           </button>
           <input type="range" min={0} max={95} value={age} onChange={(e) => setAge(Number(e.target.value))} aria-label="Age" />
-          <button type="button" onClick={() => setAge((a) => Math.min(95, a + 1))} className="press size-11 rounded-full bg-chip text-[20px]" aria-label="Older">
+          <button type="button" onClick={() => setAge((a) => Math.min(95, a + 1))} className="press dsz-40 r-pill bg-chip text-[17px]" aria-label="Older">
             +
           </button>
         </div>
@@ -76,16 +76,16 @@ export function Sudarshana() {
 
       <Card pad={false} className="overflow-hidden">
         {reading.map((r, i) => (
-          <div key={r.name} className={`flex items-center gap-3 px-4 py-3 ${i < 2 ? "border-b border-line" : ""}`}>
-            <div className="w-14 text-[13px] text-muted">{r.name}</div>
+          <div key={r.name} className={`flex items-center dgap-10 dpx-14 dpy-10 ${i < 2 ? "border-b border-line" : ""}`}>
+            <div className="w-14 text-[12px] text-muted">{r.name}</div>
             <div className="min-w-0 flex-1">
-              <div className="text-[15px] font-medium">
+              <div className="text-[14px] font-medium">
                 House {h + 1}, {SIGN_NAMES[r.sign]}
               </div>
-              <div className="truncate text-[12px] text-muted">{r.occ.length ? r.occ.map((p) => p.planet).join(", ") : "Empty"}</div>
+              <div className="truncate text-[11px] text-muted">{r.occ.length ? r.occ.map((p) => p.planet).join(", ") : "Empty"}</div>
             </div>
             <span
-              className="rounded-full px-2.5 py-1 text-[12px] font-medium"
+              className="r-pill dpx-8 dpy-4 text-[11px] font-medium"
               style={{
                 background: r.net > 0 ? "var(--pos-wash)" : r.net < 0 ? "var(--neg-wash)" : "var(--chip)",
                 color: r.net > 0 ? "var(--pos)" : r.net < 0 ? "var(--neg)" : "var(--ink)",
@@ -96,7 +96,7 @@ export function Sudarshana() {
           </div>
         ))}
       </Card>
-      <div className="rounded-2xl p-4 text-[15px] font-medium" style={{ background: score > 0 ? "var(--pos-wash)" : score < 0 ? "var(--neg-wash)" : "var(--chip)" }}>
+      <div className="rounded-2xl dp-14 text-[14px] font-medium" style={{ background: score > 0 ? "var(--pos-wash)" : score < 0 ? "var(--neg-wash)" : "var(--chip)" }}>
         {score > 0 ? "A supportive year" : score < 0 ? "A testing year" : "A steady year"}
       </div>
     </Shell>

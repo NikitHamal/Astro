@@ -12,24 +12,24 @@ export function SegRow({ seg, span, onClick, last }: { seg: Seg; span: number; o
       type="button"
       onClick={onClick}
       disabled={!onClick}
-      className={`press flex w-full items-center gap-3 px-4 py-3 text-left ${run ? "bg-ink text-paper" : ""} ${last ? "" : "border-b border-line"}`}
+      className={`press flex w-full items-center dgap-10 dpx-14 dpy-10 text-left ${run ? "bg-ink text-paper" : ""} ${last ? "" : "border-b border-line"}`}
     >
       {seg.planet ? (
         <PixelPlanet planet={seg.planet} size={30} />
       ) : (
-        <span className={`flex size-[30px] items-center justify-center rounded-lg font-grotesk text-[12px] font-bold ${run ? "bg-paper text-ink" : "bg-chip"}`}>
+        <span className={`flex size-[30px] items-center justify-center rounded-lg font-grotesk text-[11px] font-bold ${run ? "bg-paper text-ink" : "bg-chip"}`}>
           {seg.label.slice(0, 2)}
         </span>
       )}
       <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-2">
-          <span className="truncate text-[15px] font-medium">{seg.label}</span>
-          <span className={`text-[12px] tnum ${run ? "text-paper/70" : "text-muted"}`}>{yearsLabel(seg.end - seg.start)}</span>
+        <div className="flex items-baseline justify-between dgap-8">
+          <span className="truncate text-[14px] font-medium">{seg.label}</span>
+          <span className={`text-[11px] tnum ${run ? "text-paper/70" : "text-muted"}`}>{yearsLabel(seg.end - seg.start)}</span>
         </div>
-        <div className={`text-[12px] tnum ${run ? "text-paper/70" : "text-muted"}`}>
+        <div className={`text-[11px] tnum ${run ? "text-paper/70" : "text-muted"}`}>
           {fullDate(seg.start)} - {fullDate(seg.end)}
         </div>
-        <div className={`mt-1.5 h-1 overflow-hidden rounded-full ${run ? "bg-paper/25" : "bg-chip"}`}>
+        <div className={`dmt-6 h-1 overflow-hidden rounded-full ${run ? "bg-paper/25" : "bg-chip"}`}>
           <div className="h-full rounded-full" style={{ width: `${Math.max(share, 2)}%`, background: run ? "var(--bg)" : "var(--muted)" }} />
         </div>
       </div>

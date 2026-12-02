@@ -32,7 +32,7 @@ export function Drig() {
 
   return (
     <Shell title="Drig Dasha">
-      <div className="noscroll -mx-4 flex gap-1.5 overflow-x-auto px-4">
+      <div className="noscroll -mx-4 flex dgap-6 overflow-x-auto dpx-14">
         {CHARA.map((s) => {
           const on = SIGN_NAMES.indexOf(s.label) === sel;
           return (
@@ -40,14 +40,14 @@ export function Drig() {
               key={s.key}
               type="button"
               onClick={() => setSel(SIGN_NAMES.indexOf(s.label))}
-              className={`press shrink-0 rounded-full px-3.5 py-2 text-[13px] font-medium ${on ? "bg-ink text-paper" : s === now ? "bg-chip outline outline-2 -outline-offset-2 outline-ink" : "bg-chip"}`}
+              className={`press shrink-0 r-pill dpx-12 dpy-8 text-[12px] font-medium ${on ? "bg-ink text-paper" : s === now ? "bg-chip outline outline-2 -outline-offset-2 outline-ink" : "bg-chip"}`}
             >
               {s.label.slice(0, 3)} <span className="opacity-60 tnum">{s.years}</span>
             </button>
           );
         })}
       </div>
-      <Card className="p-2">
+      <Card className="dp-8">
         <svg viewBox={`0 0 ${S} ${S}`} className="mx-auto block w-full max-w-[340px]">
           <circle cx={C} cy={C} r={R} fill="none" stroke="var(--line)" />
           {sees.map((j) => {
@@ -81,16 +81,16 @@ export function Drig() {
           </text>
         </svg>
       </Card>
-      <div className="flex gap-1.5">
+      <div className="flex dgap-6">
         {[
           ["Sees", sees],
           ["Seen by", seenBy],
         ].map(([k, list]) => (
-          <div key={k as string} className="min-w-0 flex-1 rounded-2xl bg-chip p-3">
+          <div key={k as string} className="min-w-0 flex-1 rounded-2xl bg-chip dp-10">
             <Label>{k as string}</Label>
-            <div className="flex flex-wrap gap-1">
+            <div className="flex flex-wrap dgap-4">
               {(list as number[]).map((j) => (
-                <button key={j} type="button" onClick={() => setSel(j)} className="press rounded-full bg-card px-2.5 py-1 text-[12px] font-medium">
+                <button key={j} type="button" onClick={() => setSel(j)} className="press r-pill bg-card dpx-8 dpy-4 text-[11px] font-medium">
                   {SIGN_NAMES[j].slice(0, 3)}
                 </button>
               ))}
