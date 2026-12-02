@@ -381,10 +381,14 @@ fun DashaWheelsSection(
     signNames: List<String>,
     initialAge: Int,
     occupants: (Int) -> List<Triple<String, String, Boolean>>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onAgeChange: ((Int) -> Unit)? = null,
+    showReading: Boolean = true
 ) {
     if (baseSigns.size < 3 || signNames.size < 12) return
-    var age by rememberSaveable(initialAge) { mutableIntStateOf(initialAge.coerceIn(0, 95)) }
+    var localAge by rememberSaveable(initialAge) { mutableIntStateOf(initialAge.coerceIn(0, 95)) }
+    val age = if (onAgeChange != null) initialAge.coerceIn(0, 95) else localAge
+    val setAge: (Int) -> Unit = { v -> if (onAgeChange != null) onAgeChange(v) else localAge = v }
     val h = age % 12
     val ink = vizInk()
     val paper = vizPaper()
@@ -445,17 +449,17 @@ fun DashaWheelsSection(
                 drawText(small, color = muted, topLeft = Offset(c.x - small.size.width / 2f, c.y + 15f * k - small.size.height / 2f))
             }
             Row(Modifier.fillMaxWidth().padding(7.dp), verticalAlignment = Alignment.CenterVertically) {
-                StepButton("-") { age = max(0, age - 1) }
+                StepButton("-") { setAge(max(0, age - 1)) }
                 DashaSlider(
                     value = age.toFloat(),
                     range = 0f..95f,
-                    onChange = { age = it.roundToInt() },
+                    onChange = { setAge(it.roundToInt()) },
                     modifier = Modifier.weight(1f).padding(horizontal = 7.dp)
                 )
-                StepButton("+") { age = min(95, age + 1) }
+                StepButton("+") { setAge(min(95, age + 1)) }
             }
         }
-        DashaVizCard(padding = 0.dp) {
+        if (showReading) DashaVizCard(padding = 0.dp) {
             reading.forEachIndexed { i, r ->
                 val verdict = when {
                     r.occ.isEmpty() -> StringKeyDashaViz.NEUTRAL
@@ -495,7 +499,7 @@ fun DashaWheelsSection(
                 if (i < 2) Box(Modifier.fillMaxWidth().height(JyotishTokens.HairlineWidth).background(AppTheme.BorderColor))
             }
         }
-        Text(
+        if (showReading) Text(
             stringResource(if (score > 0) StringKeyDashaViz.YEAR_SUPPORTIVE else if (score < 0) StringKeyDashaViz.YEAR_TESTING else StringKeyDashaViz.YEAR_STEADY),
             modifier = Modifier
                 .fillMaxWidth()

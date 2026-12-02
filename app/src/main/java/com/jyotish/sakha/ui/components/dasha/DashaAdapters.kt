@@ -7,6 +7,7 @@ import com.jyotish.sakha.core.common.DateSystem
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKeyDashaViz
 import com.jyotish.sakha.core.model.Planet
+import com.jyotish.sakha.core.model.PlanetPosition
 import com.jyotish.sakha.core.model.ZodiacSign
 import com.jyotish.sakha.data.localization.DateFormat
 import com.jyotish.sakha.data.localization.LocalDateSystem
@@ -17,9 +18,11 @@ import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.AshtottariDashaResult
 import com.jyotish.sakha.ephemeris.CharaDashaCalculator
 import com.jyotish.sakha.ephemeris.DashaCalculator
+import com.jyotish.sakha.ephemeris.DashaSandhiAnalyzer
 import com.jyotish.sakha.ephemeris.KalachakraDashaCalculator
 import com.jyotish.sakha.ephemeris.NarayanaDashaCalculator
 import com.jyotish.sakha.ephemeris.YoginiDashaCalculator
+import com.jyotish.sakha.ephemeris.jaimini.DrigDashaCalculator
 import com.jyotish.sakha.ephemeris.shoola.ShoolaDashaResult
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -250,4 +253,87 @@ fun DashaShoolaGrid(result: ShoolaDashaResult, asOf: LocalDateTime) {
         "${f.sign(next.sign).take(3)}, $ageLabel ${f.num(at)}"
     } else none
     DashaYearGridSection(segs = segs, age = age, afflicted = afflicted, nextLabel = nextLabel)
+}
+
+/** Sudarshana's three wheels. [baseSigns] are the lagna, moon and sun chakra start signs (0 = Aries). */
+@Composable
+fun DashaSudarshanaWheels(
+    baseSigns: List<Int>,
+    positions: List<PlanetPosition>,
+    age: Int,
+    onAge: (Int) -> Unit
+) {
+    val f = rememberDashaFmt()
+    val names = remember(f) { ZodiacSign.entries.map { f.sign(it) } }
+    val bySign = remember(positions, f) {
+        positions.groupBy { it.sign.ordinal }.mapValues { (_, list) ->
+            list.map { Triple(it.planet.symbol, f.planet(it.planet), it.planet in BENEFICS) }
+        }
+    }
+    DashaWheelsSection(
+        baseSigns = baseSigns,
+        signNames = names,
+        initialAge = age,
+        occupants = { bySign[it] ?: emptyList() },
+        onAgeChange = onAge,
+        showReading = false
+    )
+}
+
+private val BENEFICS = setOf(Planet.JUPITER, Planet.VENUS, Planet.MERCURY, Planet.MOON)
+
+/** Drig's sign chords: chips follow the dasha order, occupants come from each period's own planets. */
+@Composable
+fun DashaDrigChords(periods: List<DrigDashaCalculator.DrigDashaPeriod>, asOf: LocalDateTime) {
+    val f = rememberDashaFmt()
+    val today = asOf.toLocalDate()
+    val names = remember(f) { ZodiacSign.entries.map { f.sign(it) } }
+    val segs = remember(periods, today, f) {
+        periods.map { p ->
+            dashaSeg(
+                f, "d${p.sign.ordinal}_${p.startDate.day().toEpochDay()}", f.sign(p.sign), p.durationYears.toFloat(),
+                p.startDate.day(), p.endDate.day(), today, null, sign = p.sign.ordinal
+            )
+        }
+    }
+    val occ = remember(periods) {
+        periods.associate { p -> p.sign.ordinal to p.planetsInSign.joinToString(" ") { it.symbol } }
+    }
+    val current = segs.firstOrNull { it.running }?.sign ?: segs.firstOrNull()?.sign ?: 0
+    DashaChordSection(chips = segs, signNames = names, currentSign = current, occupants = { occ[it] ?: "" })
+}
+
+/** Sandhi radar built from the analyzer's current, recent and upcoming junctions. */
+@Composable
+fun DashaSandhiRadar(analysis: DashaSandhiAnalyzer.CompleteSandhiAnalysis, asOf: LocalDate) {
+    val f = rememberDashaFmt()
+    val maha = stringResource(StringKeyDashaViz.MAHA)
+    val antar = stringResource(StringKeyDashaViz.ANTAR)
+    val praty = stringResource(StringKeyDashaViz.PRATYANTAR)
+    val today = asOf.toEpochDay().toFloat()
+    val junctions = remember(analysis, f, maha, antar, praty) {
+        (analysis.recentPastSandhis + listOfNotNull(analysis.currentSandhi) + analysis.upcomingSandhis)
+            .distinctBy { it.sandhi.transitionDate }
+            .map { a ->
+                val s = a.sandhi
+                val span = java.time.Duration.between(s.sandhiStartDate, s.sandhiEndDate).toHours() / 48f
+                DashaJunction(
+                    day = s.transitionDate.toLocalDate().toEpochDay().toFloat(),
+                    major = s.level == DashaCalculator.DashaLevel.MAHADASHA,
+                    from = s.fromPlanet,
+                    to = s.toPlanet,
+                    fromLabel = f.planet(s.fromPlanet),
+                    toLabel = f.planet(s.toPlanet),
+                    windowDays = span.coerceAtLeast(1f),
+                    dateLabel = f.date(s.transitionDate.toLocalDate()),
+                    levelLabel = when (s.level) {
+                        DashaCalculator.DashaLevel.MAHADASHA -> maha
+                        DashaCalculator.DashaLevel.ANTARDASHA -> antar
+                        else -> praty
+                    }
+                )
+            }
+            .sortedBy { it.day }
+    }
+    DashaRadarSection(junctions = junctions, todayDay = today, loDay = today - 365f, hiDay = today + 730f)
 }

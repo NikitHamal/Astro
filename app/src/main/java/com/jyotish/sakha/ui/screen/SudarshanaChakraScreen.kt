@@ -70,6 +70,7 @@ import com.jyotish.sakha.ui.components.common.StatusLine
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.components.common.screenContentPadding
 import com.jyotish.sakha.ui.illustration.CalculatingState
+import com.jyotish.sakha.ui.components.dasha.DashaSudarshanaWheels
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
@@ -243,6 +244,7 @@ fun SudarshanaChakraScreen(
                         ) {
                             when (selectedTab) {
                                 0 -> tripleViewItems(
+                                    positions = chart.planetPositions,
                                     result = result,
                                     presentYear = presentYear,
                                     expandedChakra = expandedChakra,
@@ -494,12 +496,23 @@ private fun YearCard(
 
 private fun LazyListScope.tripleViewItems(
     result: SudarshanaChakraResult,
+    positions: List<com.jyotish.sakha.core.model.PlanetPosition>,
     presentYear: Int,
     expandedChakra: Int,
     onStep: (Int) -> Unit,
     onReturnToPresent: () -> Unit,
     onToggleChakra: (Int) -> Unit
 ) {
+    item(key = "wheels") {
+        fun base(c: ChakraAnalysis): Int = (((c.activeSign.ordinal - (c.activeHouse - 1)) % 12) + 12) % 12
+        DashaSudarshanaWheels(
+            baseSigns = listOf(base(result.lagnaChakra), base(result.chandraChakra), base(result.suryaChakra)),
+            positions = positions,
+            age = result.currentAge,
+            onAge = { target -> onStep(target.coerceAtLeast(1)) }
+        )
+    }
+
     item(key = "year") {
         YearCard(
             result = result,

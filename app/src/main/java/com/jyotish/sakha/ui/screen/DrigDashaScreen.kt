@@ -88,6 +88,7 @@ import com.jyotish.sakha.ui.components.common.JyotishEmptyState
 import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.illustration.CalculatingState
+import com.jyotish.sakha.ui.components.dasha.DashaDrigChords
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.theme.displayCaps
@@ -220,7 +221,7 @@ private fun DrigDashaContent(
     currentDasha: DrigDashaPeriod?,
     modifier: Modifier = Modifier
 ) {
-    var selectedTab by remember { mutableStateOf(0) }
+    var selectedTab by remember { mutableStateOf(1) }
     val overviewTabTitle = stringResource(StringKeyDosha.DRIG_TAB_OVERVIEW)
     val periodsTabTitle = stringResource(StringKeyDosha.DRIG_TAB_PERIODS)
     val marakaTabTitle = stringResource(StringKeyDosha.DRIG_TAB_MARAKA)
@@ -253,7 +254,7 @@ private fun DrigDashaContent(
         // Tab Content
         when (selectedTab) {
             0 -> OverviewTab(analysis, language, asOf, currentDasha)
-            1 -> DashaPeriodTab(analysis, language, currentDasha)
+            1 -> DashaPeriodTab(analysis, language, currentDasha, asOf)
             2 -> MarakaAnalysisTab(analysis, language)
             3 -> SthiraKarakasTab(analysis, language)
         }
@@ -719,7 +720,8 @@ private fun TrimurtiSignItem(
 private fun DashaPeriodTab(
     analysis: DrigDashaAnalysis,
     language: Language,
-    currentDasha: DrigDashaPeriod?
+    currentDasha: DrigDashaPeriod?,
+    asOf: LocalDateTime
 ) {
     val dateFormatter = remember(language) { drigMonthYearFormatter(language) }
     var expandedIndex by remember { mutableStateOf<Int?>(null) }
@@ -729,6 +731,10 @@ private fun DashaPeriodTab(
         contentPadding = PaddingValues(JyotishTokens.ScreenPadding),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        item(key = "drig_chords") {
+            DashaDrigChords(periods = analysis.drigDashaSequence, asOf = asOf)
+        }
+
         item {
             Text(
                 text = stringResource(StringKeyDosha.DRIG_DASHA_SEQUENCE),

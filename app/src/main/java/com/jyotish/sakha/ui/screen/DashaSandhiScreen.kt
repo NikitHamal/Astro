@@ -76,6 +76,7 @@ import com.jyotish.sakha.ui.components.common.JyotishEmptyState
 import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.TabItem
 import com.jyotish.sakha.ui.illustration.CalculatingState
+import com.jyotish.sakha.ui.components.dasha.DashaSandhiRadar
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import kotlinx.coroutines.Dispatchers
@@ -272,6 +273,8 @@ private fun OverviewSection(analysis: DashaSandhiAnalyzer.CompleteSandhiAnalysis
             .padding(horizontal = com.jyotish.sakha.ui.theme.JyotishTokens.ScreenPadding),
         verticalArrangement = Arrangement.spacedBy(com.jyotish.sakha.ui.theme.JyotishTokens.SpaceMD)
     ) {
+        DashaSandhiRadar(analysis = analysis, asOf = java.time.LocalDate.now())
+
         // Volatility Score Card
         VolatilityScoreCard(score = analysis.overallVolatilityScore)
 
