@@ -22,7 +22,7 @@ function Actions({ onDelete, canDelete }: { onDelete: () => void; canDelete: boo
           type="button"
           disabled={off}
           onClick={run}
-          className="press flex dh-32 flex-1 items-center justify-center dgap-6 bg-paper/14 text-[11px] font-medium disabled:opacity-35"
+          className="press flex dh-32 flex-1 items-center justify-center dgap-6 bg-black/10 text-[11px] font-medium disabled:opacity-35"
           style={{ borderRadius: joined(i, items.length, 18, 6) }}
         >
           <Icon size={15} />
@@ -79,25 +79,25 @@ export function ProfileSheet({ open, onClose, fixed = false }: { open: boolean; 
     >
       <div className="flex flex-col dgap-7">
         {current && (
-          <div key={current.id} className="rise flex flex-col dgap-7 bg-ink dp-9 text-paper" style={{ borderRadius: rs(24) }}>
+          <div key={current.id} className="rise flex flex-col dgap-7 dp-9" style={{ borderRadius: rs(24), background: "var(--hero)", color: "var(--hero-ink)" }}>
             <div className="flex items-center dgap-9">
-              <span className="flex dsz-40 shrink-0 items-center justify-center bg-paper text-[13.5px] font-semibold text-ink" style={{ borderRadius: rs(18) }}>
+              <span className="flex dsz-40 shrink-0 items-center justify-center text-[13.5px] font-semibold" style={{ borderRadius: rs(18), background: "var(--hero-ink)", color: "var(--hero)" }}>
                 {current.initials}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13.5px] font-semibold leading-5">{current.name}</span>
-                <span className="block truncate text-[10px] text-paper/65 tnum">
+                <span className="block truncate text-[10px] opacity-70 tnum">
                   {current.born} · {current.place}
                 </span>
               </span>
-              <span className="flex size-7 items-center justify-center rounded-full bg-paper text-ink">
+              <span className="flex size-7 items-center justify-center rounded-full" style={{ background: "var(--hero-ink)", color: "var(--hero)" }}>
                 <Check size={15} strokeWidth={2.8} />
               </span>
             </div>
             <div className="flex gap-[3px]">
               {[["Sun", current.sun], ["Moon", current.moon], ["Asc", current.asc]].map(([k, v], i) => (
-                <div key={k} className="min-w-0 flex-1 bg-paper/14 dpy-6 text-center" style={{ borderRadius: joined(i, 3, 18, 6) }}>
-                  <div className="text-[10px] text-paper/60">{k}</div>
+                <div key={k} className="min-w-0 flex-1 bg-black/10 dpy-6 text-center" style={{ borderRadius: joined(i, 3, 18, 6) }}>
+                  <div className="text-[10px] opacity-65">{k}</div>
                   <div className="text-[11px] font-medium">{v}</div>
                 </div>
               ))}

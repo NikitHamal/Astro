@@ -16,8 +16,10 @@
   --pos-wash: #e3f2ec;
   --neg-wash: #f9e6e9;
   --warn-wash: #f6ecd8;
-  --sheet: #e6e6ee;
+  --sheet: #dcdce6;
   --item: #ffffff;
+  --hero: #f2c14e;
+  --hero-ink: #1c1606;
   --rs: 1;
   --gap: 10px;
   --d: 1;
@@ -41,6 +43,8 @@
   --warn-wash: #342a16;
   --sheet: #12121c;
   --item: #262638;
+  --hero: #e6b84a;
+  --hero-ink: #1c1606;
 }
 
 @theme inline {

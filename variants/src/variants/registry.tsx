@@ -1,4 +1,4 @@
-import { Hourglass, House, FlaskConical, type LucideIcon } from "lucide-react";
+import { Bot, Gamepad2, Hourglass, House, FlaskConical, type LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 import { Ashtottari } from "../dasha/Ashtottari";
 import { Chara } from "../dasha/Chara";
@@ -22,6 +22,8 @@ import { Shoola2 } from "../dasha2/Shoola";
 import { Drig2 } from "../dasha2/Drig";
 import { Sudarshana2 } from "../dasha2/Sudarshana";
 import { Sandhi2 } from "../dasha2/Sandhi";
+import { FUN } from "../fun/registry";
+import { CHAT } from "../chat/registry";
 import { LAB } from "../lab/registry";
 import { parseHash } from "../lib/nav";
 import { Bento } from "./Bento";
@@ -93,6 +95,8 @@ const DASHA2: VariantDef[] = [
 export const SPACES: SpaceDef[] = [
   { id: "home", name: "Home", icon: House, locked: true, items: HOME },
   { id: "dasha2", name: "Dashas", icon: Hourglass, locked: false, items: DASHA2 },
+  { id: "fun", name: "Fun", icon: Gamepad2, locked: false, items: FUN },
+  { id: "chat", name: "AI", icon: Bot, locked: false, items: CHAT },
   { id: "dasha", name: "Dashas v1", icon: Hourglass, locked: false, items: DASHA },
   { id: "lab", name: "Lab", icon: FlaskConical, locked: false, items: LAB },
 ];
