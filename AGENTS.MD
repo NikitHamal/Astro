@@ -228,3 +228,12 @@ Shared shapes for the dasha screens, mirrored from the gallery in `variants/src/
 (half-dial). They take pre-formatted strings, never calculate, and never draw a shadow.
 Wired into Vimsottari, Yogini, Ashtottari, Chara, Drig, Kalachakra, Shoola and Sandhi.
 Narayana and Sudarshana still use the older cards; move them onto the kit next.
+
+### Dasha components (`ui/components/dasha/DashaViz*.kt`, `DashaAdapters.kt`)
+
+Compose ports of the gallery screens. `DashaViz.kt`: dial (Yogini, Chara), dock (Ashtottari),
+snake board (Kalachakra), year grid (Shoola), period list. `DashaViz2.kt`: sign board (Narayana),
+chord diagram (Drig), wheels (Sudarshana), time travel (Vimshottari), junction radar (Sandhi).
+Components draw and select only; `DashaAdapters.kt` turns each calculator result into `DashaSeg`s.
+Each screen keeps its tabs and calculators; the timeline tab (Overview on Sandhi) now opens on the
+viz. Strings live in `StringKeyDashaViz`. The gallery's reading tabs live in `variants/src/dasha/extras.ts`.
