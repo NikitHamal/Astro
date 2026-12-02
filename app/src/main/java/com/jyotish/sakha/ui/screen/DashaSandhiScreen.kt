@@ -1,5 +1,6 @@
 package com.jyotish.sakha.ui.screen
 
+import com.jyotish.sakha.ui.components.dasha.DashaGauge
 import com.jyotish.sakha.ui.components.common.KitTag
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -309,39 +310,14 @@ private fun VolatilityScoreCard(score: Int) {
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Circular progress indicator
-            Box(
-                modifier = Modifier.size(120.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                val progress by animateFloatAsState(
-                    targetValue = score / 100f,
-                    animationSpec = JyotishMotion.data(),
-                    label = "volatilityProgress"
-                )
-                CircularProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier.fillMaxSize(),
-                    color = getVolatilityColor(score),
-                    trackColor = AppTheme.DividerColor,
-                    strokeWidth = 10.dp,
-                    strokeCap = StrokeCap.Round
-                )
-                val language = LocalLanguage.current
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    val scoreText = if (language == Language.NEPALI) com.jyotish.sakha.core.common.BikramSambatConverter.toNepaliNumerals(score) else score.toString()
-                    Text(
-                        text = scoreText + stringResource(StringKeyUIExtra.PERCENT),
-                        style = JyotishTypeScale.PageTitle,
-                        color = getVolatilityColor(score)
-                    )
-                    Text(
-                        text = getVolatilityLabel(score),
-                        style = JyotishTypeScale.BodyCompact,
-                        color = AppTheme.TextMuted
-                    )
-                }
-            }
+            val language = LocalLanguage.current
+            val scoreText = if (language == Language.NEPALI) com.jyotish.sakha.core.common.BikramSambatConverter.toNepaliNumerals(score) else score.toString()
+            DashaGauge(
+                progress = score / 100f,
+                color = getVolatilityColor(score),
+                value = scoreText + stringResource(StringKeyUIExtra.PERCENT),
+                caption = getVolatilityLabel(score)
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 

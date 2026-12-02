@@ -4,6 +4,13 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -386,6 +393,96 @@ fun DashaRow(
                 style = JyotishTypeScale.Meta.copy(fontWeight = FontWeight.Medium),
                 color = sub,
                 maxLines = 1
+            )
+        }
+    }
+}
+
+/**
+ * A half-dial gauge that sweeps from empty to [progress], with a knob riding the end of the sweep.
+ * Three ticks mark the thirds so the reading has a scale without any helper text.
+ */
+@Composable
+fun DashaGauge(
+    progress: Float,
+    color: Color,
+    value: String,
+    caption: String,
+    modifier: Modifier = Modifier
+) {
+    val sweep by animateFloatAsState(
+        targetValue = progress.coerceIn(0f, 1f),
+        animationSpec = tween(1100, easing = FastOutSlowInEasing),
+        label = "gauge-sweep"
+    )
+    val track = AppTheme.DividerColor
+    val tick = AppTheme.TextMuted
+    val knobRing = AppTheme.CardBackground
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(132.dp),
+        contentAlignment = Alignment.BottomCenter
+    ) {
+        Canvas(modifier = Modifier.fillMaxWidth().height(132.dp)) {
+            val stroke = 14.dp.toPx()
+            val diameter = minOf(size.width - stroke, (size.height - stroke) * 2f)
+            val left = (size.width - diameter) / 2f
+            val top = stroke / 2f
+            val arcSize = Size(diameter, diameter)
+            drawArc(
+                color = track,
+                startAngle = 180f,
+                sweepAngle = 180f,
+                useCenter = false,
+                topLeft = Offset(left, top),
+                size = arcSize,
+                style = Stroke(width = stroke, cap = StrokeCap.Round)
+            )
+            if (sweep > 0.001f) {
+                drawArc(
+                    color = color,
+                    startAngle = 180f,
+                    sweepAngle = 180f * sweep,
+                    useCenter = false,
+                    topLeft = Offset(left, top),
+                    size = arcSize,
+                    style = Stroke(width = stroke, cap = StrokeCap.Round)
+                )
+            }
+            val cx = size.width / 2f
+            val cy = top + diameter / 2f
+            val r = diameter / 2f
+            for (t in 1..2) {
+                val a = Math.PI * (1.0 + t / 3.0)
+                val inner = r - stroke * 0.9f
+                val outer = r + stroke * 0.9f
+                drawLine(
+                    color = tick.copy(alpha = 0.5f),
+                    start = Offset(cx + (inner * cos(a)).toFloat(), cy + (inner * sin(a)).toFloat()),
+                    end = Offset(cx + (outer * cos(a)).toFloat(), cy + (outer * sin(a)).toFloat()),
+                    strokeWidth = 1.5.dp.toPx()
+                )
+            }
+            val ka = Math.PI * (1.0 + sweep)
+            val kx = cx + (r * cos(ka)).toFloat()
+            val ky = cy + (r * sin(ka)).toFloat()
+            drawCircle(color = knobRing, radius = stroke * 0.62f, center = Offset(kx, ky))
+            drawCircle(color = color, radius = stroke * 0.38f, center = Offset(kx, ky))
+        }
+        Column(
+            modifier = Modifier.padding(bottom = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = value,
+                style = JyotishTypeScale.PageTitle,
+                color = color
+            )
+            Text(
+                text = caption,
+                style = JyotishTypeScale.BodyCompact,
+                color = AppTheme.TextMuted
             )
         }
     }
