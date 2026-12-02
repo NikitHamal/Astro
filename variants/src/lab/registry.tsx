@@ -1,6 +1,9 @@
 import type { ComponentType } from "react";
 import type { VariantProps } from "../variants/ui";
 import { ChartStudio } from "./ChartStudio";
+import { DayDial } from "./DayDial";
+import { Drums } from "./Drums";
+import { PixelStudio } from "./PixelStudio";
 import { GrahaCards } from "./GrahaCards";
 import { GunaMilan } from "./GunaMilan";
 import { Japa } from "./Japa";
@@ -28,4 +31,7 @@ export const LAB: Def[] = [
   { id: "chart", letter: "10", name: "Chart studio", blurb: "North and South Indian charts, tap a house.", Component: ChartStudio },
   { id: "time", letter: "11", name: "Time machine", blurb: "Drag ten years either way across the sky.", Component: TransitMachine },
   { id: "oracle", letter: "12", name: "Daily card", blurb: "Shuffle and turn a nakshatra card.", Component: Oracle },
+  { id: "day", letter: "13", name: "Day dial", blurb: "24-hour ring with muhurta bands and a hand.", Component: DayDial },
+  { id: "drums", letter: "14", name: "Birth moment", blurb: "Snap-scroll drums for date and time.", Component: Drums },
+  { id: "pixel", letter: "15", name: "Pixel studio", blurb: "Resize, tint and turn the nine grahas.", Component: PixelStudio },
 ];
