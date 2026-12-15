@@ -38,7 +38,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -181,8 +184,23 @@ fun YogasContent(
     var expandedYogaKeys by rememberSaveable { mutableStateOf(setOf<String>()) }
     var filterOpen by remember { mutableStateOf(false) }
 
-    val yogaAnalysis = remember(chart) {
-        chart?.let { runCatching { YogaCalculator.calculateYogas(it) }.getOrNull() }
+    val cachedYogaAnalysis = remember(chart) {
+        chart?.let { YogaCalculator.getCachedYogas(it) }
+    }
+    val yogaAnalysis by produceState(initialValue = cachedYogaAnalysis, key1 = chart) {
+        val currentChart = chart
+        if (currentChart == null) {
+            value = null
+            return@produceState
+        }
+        val cached = YogaCalculator.getCachedYogas(currentChart)
+        if (cached != null) {
+            value = cached
+            return@produceState
+        }
+        value = withContext(Dispatchers.Default) {
+            runCatching { YogaCalculator.calculateYogas(currentChart) }.getOrNull()
+        }
     }
 
     val categoryStats = remember(yogaAnalysis) {
@@ -195,7 +213,8 @@ fun YogasContent(
         scoped.sortedByDescending { it.strengthPercentage }
     }
 
-    if (chart == null || yogaAnalysis == null || yogaAnalysis.allYogas.isEmpty()) {
+    val currentYogaAnalysis = yogaAnalysis
+    if (chart == null || currentYogaAnalysis == null || currentYogaAnalysis.allYogas.isEmpty()) {
         Box(
             modifier = modifier
                 .fillMaxSize()
@@ -219,7 +238,7 @@ fun YogasContent(
         verticalArrangement = Arrangement.spacedBy(ScreenSpacing.CardGap)
     ) {
         item(key = "summary") {
-            YogaSummaryCard(analysis = yogaAnalysis)
+            YogaSummaryCard(analysis = currentYogaAnalysis)
         }
 
         item(key = "filter") {
@@ -288,7 +307,7 @@ fun YogasContent(
                 filterOpen = false
             },
             onDismiss = { filterOpen = false },
-            allCount = yogaAnalysis.allYogas.size
+            allCount = currentYogaAnalysis.allYogas.size
         )
     }
 }

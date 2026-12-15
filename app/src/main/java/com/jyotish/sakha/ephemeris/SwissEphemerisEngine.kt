@@ -528,16 +528,33 @@ class SwissEphemerisEngine internal constructor(
         val nodeSweId = nodeSweId(astroSettings.nodeMode.value)
         val planetFlags = planetCalculationFlags(isSidereal)
 
+        // Compute Rahu once and derive Ketu directly (180° offset, identical node speed/lat/dist)
+        // to avoid a duplicate swe_calc_ut(julianDay, nodeSweId) call on every chart.
+        var cachedNodeRaw: DoubleArray? = null
         val planetPositions = Planet.ALL_PLANETS.map { planet ->
-            calculatePlanetPositionInternal(
-                planet = planet,
-                julianDay = julianDay,
-                houseCusps = houseCusps,
-                houseSystem = houseSystem,
-                ascendant = ascendant,
-                nodeSweId = nodeSweId,
-                planetFlags = planetFlags
-            )
+            if (planet == Planet.KETU && cachedNodeRaw != null) {
+                buildPlanetPositionFromBuffer(
+                    planet = planet,
+                    rawBuffer = cachedNodeRaw!!,
+                    houseCusps = houseCusps,
+                    houseSystem = houseSystem,
+                    ascendant = ascendant
+                )
+            } else {
+                val pos = calculatePlanetPositionInternal(
+                    planet = planet,
+                    julianDay = julianDay,
+                    houseCusps = houseCusps,
+                    houseSystem = houseSystem,
+                    ascendant = ascendant,
+                    nodeSweId = nodeSweId,
+                    planetFlags = planetFlags
+                )
+                if (planet == Planet.RAHU) {
+                    cachedNodeRaw = planetResultBuffer.copyOf()
+                }
+                pos
+            }
         }
 
         return VedicChart(
@@ -625,10 +642,26 @@ class SwissEphemerisEngine internal constructor(
             )
         }
 
-        var rawLongitude = planetResultBuffer[0]
-        val latitude = planetResultBuffer[1]
-        val distance = planetResultBuffer[2]
-        var speed = planetResultBuffer[3]
+        return buildPlanetPositionFromBuffer(
+            planet = planet,
+            rawBuffer = planetResultBuffer,
+            houseCusps = houseCusps,
+            houseSystem = houseSystem,
+            ascendant = ascendant
+        )
+    }
+
+    private fun buildPlanetPositionFromBuffer(
+        planet: Planet,
+        rawBuffer: DoubleArray,
+        houseCusps: DoubleArray,
+        houseSystem: HouseSystem,
+        ascendant: Double
+    ): PlanetPosition {
+        var rawLongitude = rawBuffer[0]
+        val latitude = rawBuffer[1]
+        val distance = rawBuffer[2]
+        val speed = rawBuffer[3]
 
         if (planet == Planet.KETU) {
             // Ketu is calculated as 180° offset from Rahu (North Node).

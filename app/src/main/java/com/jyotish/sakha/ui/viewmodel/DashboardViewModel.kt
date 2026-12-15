@@ -19,6 +19,8 @@ import com.jyotish.sakha.util.TimezoneSanitizer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -95,98 +97,112 @@ class DashboardViewModel @Inject constructor(
         load(chart)
     }
 
-    private fun build(chart: VedicChart): DashboardSummary {
+    private suspend fun build(chart: VedicChart): DashboardSummary = coroutineScope {
         val zone = TimezoneSanitizer.resolveZoneId(chart.birthData.timezone)
         val now = LocalDateTime.now(zone)
 
-        val period = runCatching {
-            val timeline = DashaCalculator.calculateDashaTimeline(chart)
-            val at = timeline.getDashaAtDate(now)
-            val maha = at.mahadasha ?: return@runCatching null
-            val span = java.time.Duration.between(maha.startDate, maha.endDate).seconds
-            val done = java.time.Duration.between(maha.startDate, now).seconds
-            DashboardPeriod(
-                mahadasha = maha.planet,
-                mahadashaStart = maha.startDate,
-                mahadashaEnd = maha.endDate,
-                antardasha = at.antardasha?.planet,
-                antardashaEnd = at.antardasha?.endDate,
-                pratyantardasha = at.pratyantardasha?.planet,
-                pratyantardashaEnd = at.pratyantardasha?.endDate,
-                elapsedFraction = if (span > 0L) (done.toFloat() / span.toFloat()).coerceIn(0f, 1f) else 0f
-            )
-        }.getOrNull()
+        val periodDeferred = async(Dispatchers.Default) {
+            runCatching {
+                val timeline = DashaCalculator.calculateDashaTimeline(chart)
+                val at = timeline.getDashaAtDate(now)
+                val maha = at.mahadasha ?: return@runCatching null
+                val span = java.time.Duration.between(maha.startDate, maha.endDate).seconds
+                val done = java.time.Duration.between(maha.startDate, now).seconds
+                DashboardPeriod(
+                    mahadasha = maha.planet,
+                    mahadashaStart = maha.startDate,
+                    mahadashaEnd = maha.endDate,
+                    antardasha = at.antardasha?.planet,
+                    antardashaEnd = at.antardasha?.endDate,
+                    pratyantardasha = at.pratyantardasha?.planet,
+                    pratyantardashaEnd = at.pratyantardasha?.endDate,
+                    elapsedFraction = if (span > 0L) (done.toFloat() / span.toFloat()).coerceIn(0f, 1f) else 0f
+                )
+            }.getOrNull()
+        }
 
-        val yogas = runCatching {
-            val analysis = YogaCalculator.calculateYogas(chart)
-            DashboardYogas(
-                total = analysis.allYogas.size,
-                supportive = analysis.allYogas.count { it.isAuspicious },
-                challenging = analysis.allYogas.count { !it.isAuspicious },
-                overallStrength = (analysis.overallYogaStrength / 100.0).toFloat().coerceIn(0f, 1f),
-                strongest = analysis.allYogas.maxByOrNull { it.strengthPercentage }
-            )
-        }.getOrNull()
+        val yogasDeferred = async(Dispatchers.Default) {
+            runCatching {
+                val analysis = YogaCalculator.calculateYogas(chart)
+                DashboardYogas(
+                    total = analysis.allYogas.size,
+                    supportive = analysis.allYogas.count { it.isAuspicious },
+                    challenging = analysis.allYogas.count { !it.isAuspicious },
+                    overallStrength = (analysis.overallYogaStrength / 100.0).toFloat().coerceIn(0f, 1f),
+                    strongest = analysis.allYogas.maxByOrNull { it.strengthPercentage }
+                )
+            }.getOrNull()
+        }
 
-        val strength = runCatching {
-            val analysis = ShadbalaCalculator.calculateShadbala(appContext, chart)
-            DashboardStrength(
-                overallPercent = analysis.overallStrengthScore,
-                strongest = analysis.strongestPlanet,
-                weakest = analysis.weakestPlanet,
-                meetingRequirement = analysis.planetaryStrengths.values.count { it.isStrong },
-                planetCount = analysis.planetaryStrengths.size
-            )
-        }.getOrNull()
+        val strengthDeferred = async(Dispatchers.Default) {
+            runCatching {
+                val analysis = ShadbalaCalculator.calculateShadbala(appContext, chart)
+                DashboardStrength(
+                    overallPercent = analysis.overallStrengthScore,
+                    strongest = analysis.strongestPlanet,
+                    weakest = analysis.weakestPlanet,
+                    meetingRequirement = analysis.planetaryStrengths.values.count { it.isStrong },
+                    planetCount = analysis.planetaryStrengths.size
+                )
+            }.getOrNull()
+        }
 
-        val bindus = runCatching {
-            val sav = AshtakavargaCalculator.calculateAshtakavarga(chart).sarvashtakavarga
-            DashboardBindus(
-                total = sav.totalBindus,
-                bestSign = sav.strongestSign,
-                bestBindus = sav.getBindusForSign(sav.strongestSign),
-                weakestSign = sav.weakestSign,
-                weakestBindus = sav.getBindusForSign(sav.weakestSign)
-            )
-        }.getOrNull()
+        val bindusDeferred = async(Dispatchers.Default) {
+            runCatching {
+                val sav = AshtakavargaCalculator.calculateAshtakavarga(chart).sarvashtakavarga
+                DashboardBindus(
+                    total = sav.totalBindus,
+                    bestSign = sav.strongestSign,
+                    bestBindus = sav.getBindusForSign(sav.strongestSign),
+                    weakestSign = sav.weakestSign,
+                    weakestBindus = sav.getBindusForSign(sav.weakestSign)
+                )
+            }.getOrNull()
+        }
 
-        val manglik = runCatching {
-            val analysis = ManglikDoshaCalculator.calculateManglikDosha(chart)
-            val present = analysis.isManglik &&
-                analysis.effectiveLevel != ManglikDoshaCalculator.ManglikLevel.NONE
-            DashboardManglik(present = present, level = analysis.effectiveLevel)
-        }.getOrNull()
+        val manglikDeferred = async(Dispatchers.Default) {
+            runCatching {
+                val analysis = ManglikDoshaCalculator.calculateManglikDosha(chart)
+                val present = analysis.isManglik &&
+                    analysis.effectiveLevel != ManglikDoshaCalculator.ManglikLevel.NONE
+                DashboardManglik(present = present, level = analysis.effectiveLevel)
+            }.getOrNull()
+        }
 
-        val sadeSati = runCatching {
-            val saturn = transitAnalyzer
-                .getCurrentTransitPositions(chart.birthData.timezone)
-                .firstOrNull { it.planet == Planet.SATURN }
-                ?: return@runCatching null
-            val analysis = SadeSatiCalculator.calculateSadeSati(
-                natalChart = chart,
-                currentSaturnLongitude = saturn.longitude,
-                currentSaturnSpeed = saturn.speed
-            )
-            DashboardSadeSati(
-                active = analysis.isActive,
-                phase = analysis.currentPhase,
-                progress = analysis.progressInCurrentPhase.toFloat().coerceIn(0f, 1f)
-            )
-        }.getOrNull()
+        val sadeSatiDeferred = async(Dispatchers.Default) {
+            runCatching {
+                val saturn = transitAnalyzer
+                    .getCurrentTransitPositions(chart.birthData.timezone)
+                    .firstOrNull { it.planet == Planet.SATURN }
+                    ?: return@runCatching null
+                val analysis = SadeSatiCalculator.calculateSadeSati(
+                    natalChart = chart,
+                    currentSaturnLongitude = saturn.longitude,
+                    currentSaturnSpeed = saturn.speed
+                )
+                DashboardSadeSati(
+                    active = analysis.isActive,
+                    phase = analysis.currentPhase,
+                    progress = analysis.progressInCurrentPhase.toFloat().coerceIn(0f, 1f)
+                )
+            }.getOrNull()
+        }
 
-        val kaalSarpa = runCatching { YogaCalculator.hasKalaSarpaYoga(chart) }.getOrNull()
+        val kaalSarpaDeferred = async(Dispatchers.Default) {
+            runCatching { YogaCalculator.hasKalaSarpaYoga(chart) }.getOrNull()
+        }
 
-        return DashboardSummary(
-            period = period,
+        DashboardSummary(
+            period = periodDeferred.await(),
             ascendant = ZodiacSign.fromLongitude(chart.ascendant),
             moonPosition = chart.planetPositions.firstOrNull { it.planet == Planet.MOON },
             sunSign = chart.planetPositions.firstOrNull { it.planet == Planet.SUN }?.sign,
-            yogas = yogas,
-            strength = strength,
-            bindus = bindus,
-            manglik = manglik,
-            sadeSati = sadeSati,
-            kaalSarpa = kaalSarpa
+            yogas = yogasDeferred.await(),
+            strength = strengthDeferred.await(),
+            bindus = bindusDeferred.await(),
+            manglik = manglikDeferred.await(),
+            sadeSati = sadeSatiDeferred.await(),
+            kaalSarpa = kaalSarpaDeferred.await()
         )
     }
 }
