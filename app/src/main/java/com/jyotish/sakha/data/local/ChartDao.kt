@@ -8,8 +8,11 @@ import kotlinx.coroutines.flow.Flow
  */
 @Dao
 interface ChartDao {
-    @Query("SELECT * FROM charts ORDER BY createdAt DESC")
-    fun getAllCharts(): Flow<List<ChartEntity>>
+    @Query(
+        "SELECT id, name, dateTime, location, createdAt, latitude, longitude, timezone, gender " +
+            "FROM charts ORDER BY createdAt DESC"
+    )
+    fun getAllCharts(): Flow<List<ChartSummaryTuple>>
 
     @Query("SELECT * FROM charts WHERE id = :id")
     suspend fun getChartById(id: Long): ChartEntity?
@@ -26,6 +29,9 @@ interface ChartDao {
     @Query("SELECT COUNT(*) FROM charts")
     suspend fun getChartCount(): Int
 
-    @Query("SELECT * FROM charts WHERE name LIKE '%' || :query || '%' OR location LIKE '%' || :query || '%'")
-    fun searchCharts(query: String): Flow<List<ChartEntity>>
+    @Query(
+        "SELECT id, name, dateTime, location, createdAt, latitude, longitude, timezone, gender " +
+            "FROM charts WHERE name LIKE '%' || :query || '%' OR location LIKE '%' || :query || '%'"
+    )
+    fun searchCharts(query: String): Flow<List<ChartSummaryTuple>>
 }
