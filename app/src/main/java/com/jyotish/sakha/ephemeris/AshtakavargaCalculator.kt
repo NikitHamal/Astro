@@ -1,5 +1,8 @@
 package com.jyotish.sakha.ephemeris
 
+import android.util.LruCache
+import com.jyotish.sakha.util.ChartUtils
+
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyDosha
@@ -347,7 +350,16 @@ object AshtakavargaCalculator {
     /**
      * Calculate complete Ashtakavarga for a chart
      */
+    private val ashtakavargaCache = LruCache<String, AshtakavargaAnalysis>(16)
+
+    private fun cacheKey(chart: VedicChart): String =
+        ChartUtils.generateChartKey(chart) + "|" + chart.houseSystem.name
+
+    fun getCachedAshtakavarga(chart: VedicChart): AshtakavargaAnalysis? = ashtakavargaCache.get(cacheKey(chart))
+
     fun calculateAshtakavarga(chart: VedicChart): AshtakavargaAnalysis {
+        val key = cacheKey(chart)
+        ashtakavargaCache.get(key)?.let { return it }
         val bhinnashtakavarga = mutableMapOf<Planet, Bhinnashtakavarga>()
         val prastarashtakavarga = mutableMapOf<Planet, Prastarashtakavarga>()
 
@@ -366,7 +378,7 @@ object AshtakavargaCalculator {
             bhinnashtakavarga = bhinnashtakavarga,
             sarvashtakavarga = sarvashtakavarga,
             prastarashtakavarga = prastarashtakavarga
-        )
+        ).also { ashtakavargaCache.put(key, it) }
     }
 
     /**

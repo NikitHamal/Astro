@@ -1,5 +1,8 @@
 package com.jyotish.sakha.ephemeris
 
+import android.util.LruCache
+import com.jyotish.sakha.util.ChartUtils
+
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringKeyDosha
@@ -396,7 +399,16 @@ object ShadbalaCalculator {
         }
     }
 
+    private val shadbalaCache = LruCache<String, ShadbalaAnalysis>(16)
+
+    private fun cacheKey(chart: VedicChart): String =
+        ChartUtils.generateChartKey(chart) + "|" + chart.houseSystem.name
+
+    fun getCachedShadbala(chart: VedicChart): ShadbalaAnalysis? = shadbalaCache.get(cacheKey(chart))
+
     fun calculateShadbala(androidContext: android.content.Context, chart: VedicChart): ShadbalaAnalysis {
+        val key = cacheKey(chart)
+        shadbalaCache.get(key)?.let { return it }
         val context = ChartContext(androidContext, chart)
         val strengths = mutableMapOf<Planet, PlanetaryShadbala>()
 
@@ -417,7 +429,7 @@ object ShadbalaCalculator {
             strongestPlanet = sortedStrengths.first().planet,
             weakestPlanet = sortedStrengths.last().planet,
             overallStrengthScore = overallScore
-        )
+        ).also { shadbalaCache.put(key, it) }
     }
 
     fun calculatePlanetShadbala(
