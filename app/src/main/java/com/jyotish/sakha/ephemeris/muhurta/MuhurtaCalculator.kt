@@ -30,10 +30,11 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlin.math.abs
 
-class MuhurtaCalculator(context: Context) {
+class MuhurtaCalculator internal constructor(private val ephemerisPath: String) {
+
+    constructor(context: Context) : this(context.filesDir.absolutePath + "/ephe")
 
     private val swissEph = SwissEph()
-    private val ephemerisPath: String = context.filesDir.absolutePath + "/ephe"
 
     init {
         swissEph.swe_set_ephe_path(ephemerisPath)
@@ -43,12 +44,57 @@ class MuhurtaCalculator(context: Context) {
     fun calculateMuhurta(dateTime: LocalDateTime, latitude: Double, longitude: Double, timezone: String): MuhurtaDetails {
         val zoneId = resolveZoneId(timezone)
         val utc = ZonedDateTime.of(dateTime, zoneId).withZoneSameInstant(ZoneId.of("UTC")).toLocalDateTime()
-        val jd = calculateJulianDay(utc); val sunLong = getPlanetLongitude(SweConst.SE_SUN, jd, swissEph); val moonLong = getPlanetLongitude(SweConst.SE_MOON, jd, swissEph)
-        val (srJd, ssJd) = calculateSunriseSunsetJD(jd, latitude, longitude, swissEph); val sr = jdToLocalTime(srJd, zoneId); val ss = jdToLocalTime(ssJd, zoneId)
-        val v = calculateVara(dateTime.toLocalDate()); val t = calculateTithi(sunLong, moonLong); val n = calculateNakshatra(moonLong); val y = calculateYoga(sunLong, moonLong); val k = calculateKarana(sunLong, moonLong)
-        val c = calculateChoghadiya(dateTime.toLocalTime(), v, sr, ss); val h = calculateHora(dateTime.toLocalTime(), v, sr, ss); val ip = calculateInauspiciousPeriods(v, sr, ss); val am = calculateAbhijitMuhurta(sr, ss, dateTime.toLocalTime()); val sy = calculateSpecialYogas(v, t, n)
-        val (score, suit, avoid, rec) = evaluateMuhurta(v, t, n, y, k, c, h, dateTime.toLocalTime(), ip, am, sy, Language.ENGLISH)
-        return MuhurtaDetails(dateTime, v, t, n, y, k, c, h, ip, am, sr, ss, score, suit, avoid, rec, sy)
+        val jd = calculateJulianDay(utc)
+        val (srJd, ssJd) = calculateSunriseSunsetJD(jd, latitude, longitude, swissEph)
+        val sr = jdToLocalTime(srJd, zoneId)
+        val ss = jdToLocalTime(ssJd, zoneId)
+        val vara = calculateVara(dateTime.toLocalDate())
+        val inauspiciousPeriods = calculateInauspiciousPeriods(vara, sr, ss)
+        return calculateMuhurtaForSlot(
+            dateTime = dateTime,
+            zoneId = zoneId,
+            vara = vara,
+            sunrise = sr,
+            sunset = ss,
+            inauspiciousPeriods = inauspiciousPeriods,
+            includeGeneralEvaluation = true,
+            julianDay = jd
+        )
+    }
+
+    private fun calculateMuhurtaForSlot(
+        dateTime: LocalDateTime,
+        zoneId: ZoneId,
+        vara: Vara,
+        sunrise: LocalTime,
+        sunset: LocalTime,
+        inauspiciousPeriods: InauspiciousPeriods,
+        includeGeneralEvaluation: Boolean,
+        julianDay: Double? = null
+    ): MuhurtaDetails {
+        val jd = julianDay ?: calculateJulianDay(
+            ZonedDateTime.of(dateTime, zoneId).withZoneSameInstant(ZoneId.of("UTC")).toLocalDateTime()
+        )
+        val sunLong = getPlanetLongitude(SweConst.SE_SUN, jd, swissEph)
+        val moonLong = getPlanetLongitude(SweConst.SE_MOON, jd, swissEph)
+        val time = dateTime.toLocalTime()
+        val t = calculateTithi(sunLong, moonLong)
+        val n = calculateNakshatra(moonLong)
+        val y = calculateYoga(sunLong, moonLong)
+        val k = calculateKarana(sunLong, moonLong)
+        val c = calculateChoghadiya(time, vara, sunrise, sunset)
+        val h = calculateHora(time, vara, sunrise, sunset)
+        val am = calculateAbhijitMuhurta(sunrise, sunset, time)
+        val sy = calculateSpecialYogas(vara, t, n)
+        val (score, suit, avoid, rec) = if (includeGeneralEvaluation) {
+            evaluateMuhurta(vara, t, n, y, k, c, h, time, inauspiciousPeriods, am, sy, Language.ENGLISH)
+        } else {
+            MuhurtaEvaluator.Quadruple(0, emptyList(), emptyList(), emptyList())
+        }
+        return MuhurtaDetails(
+            dateTime, vara, t, n, y, k, c, h, inauspiciousPeriods, am, sunrise, sunset,
+            score, suit, avoid, rec, sy
+        )
     }
 
     private fun calculateVara(date: LocalDate): Vara = Vara.entries.find { it.dayNumber == date.dayOfWeek.value % 7 } ?: Vara.SUNDAY
@@ -56,19 +102,39 @@ class MuhurtaCalculator(context: Context) {
     fun findAuspiciousMuhurtas(activity: ActivityType, startDate: LocalDate, endDate: LocalDate, latitude: Double, longitude: Double, timezone: String, minScore: Int = 60): List<MuhurtaSearchResult> {
         require(!endDate.isBefore(startDate)) { "endDate ($endDate) must be on or after startDate ($startDate)" }
         val zoneId = resolveZoneId(timezone)
-        val results = mutableListOf<MuhurtaSearchResult>(); var current = startDate
+        val results = mutableListOf<MuhurtaSearchResult>()
+        var current = startDate
         while (!current.isAfter(endDate)) {
             val jd = calculateJulianDay(ZonedDateTime.of(current, LocalTime.of(6, 0), zoneId).withZoneSameInstant(ZoneId.of("UTC")).toLocalDateTime())
             val (srJd, ssJd) = calculateSunriseSunsetJD(jd, latitude, longitude, swissEph)
-            val sr = jdToLocalTime(srJd, zoneId); val ss = jdToLocalTime(ssJd, zoneId)
+            val sr = jdToLocalTime(srJd, zoneId)
+            val ss = jdToLocalTime(ssJd, zoneId)
             if (!ss.isAfter(sr)) {
                 throw IllegalStateException("Invalid daylight interval for $current at lat=$latitude lon=$longitude (sunrise=$sr sunset=$ss)")
             }
+            val vara = calculateVara(current)
+            val inauspiciousPeriods = calculateInauspiciousPeriods(vara, sr, ss)
             var time = sr
             while (time.isBefore(ss)) {
-                val m = calculateMuhurta(LocalDateTime.of(current, time), latitude, longitude, timezone)
+                val slotDateTime = LocalDateTime.of(current, time)
+                val m = calculateMuhurtaForSlot(
+                    dateTime = slotDateTime,
+                    zoneId = zoneId,
+                    vara = vara,
+                    sunrise = sr,
+                    sunset = ss,
+                    inauspiciousPeriods = inauspiciousPeriods,
+                    includeGeneralEvaluation = false
+                )
                 val (s, r, w) = evaluateForActivity(m, activity, Language.ENGLISH)
-                if (s >= minScore) results.add(MuhurtaSearchResult(LocalDateTime.of(current, time), s, m.vara, m.nakshatra.nakshatra, m.tithi.name, m.choghadiya.choghadiya, r, w, m.specialYogas))
+                if (s >= minScore) {
+                    results.add(
+                        MuhurtaSearchResult(
+                            slotDateTime, s, m.vara, m.nakshatra.nakshatra, m.tithi.name,
+                            m.choghadiya.choghadiya, r, w, m.specialYogas
+                        )
+                    )
+                }
                 time = time.plusMinutes(30)
             }
             current = current.plusDays(1)
