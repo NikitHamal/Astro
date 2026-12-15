@@ -64,6 +64,7 @@ class AstroAgent @Inject constructor(
             emit(StreamEvent(type = "step", step = stepCount))
 
             val streamedContent = StringBuilder()
+            val streamCleaner = IncrementalToolStreamCleaner()
             val streamedThinking = StringBuilder()
             val streamedToolCalls = mutableListOf<ToolCall>()
             var hadError = false
@@ -78,8 +79,9 @@ class AstroAgent @Inject constructor(
                 ).collect { event ->
                     when (event.type) {
                         "content" -> {
-                            streamedContent.append(event.text ?: "")
-                            val cleanStreaming = stripToolCode(streamedContent.toString())
+                            val chunk = event.text ?: ""
+                            streamedContent.append(chunk)
+                            val cleanStreaming = streamCleaner.append(chunk)
                             emit(StreamEvent(
                                 type = "content",
                                 text = event.text,
@@ -114,9 +116,17 @@ class AstroAgent @Inject constructor(
 
             if (hadError) return@flow
 
-            val rawContent = streamedContent.toString()
-            val (parsedContent, parsedToolCalls) = parseToolCallsFromText(rawContent)
-            val cleanContent = stripToolCode(rawContent).trim()
+            val cleanContent = streamCleaner.currentCleanContent()
+            val parsedContent: String
+            val parsedToolCalls: List<ToolCall>
+            if (!streamCleaner.sawToolMarker) {
+                parsedContent = cleanContent
+                parsedToolCalls = emptyList()
+            } else {
+                val (parsed, calls) = parseToolCallsFromText(streamedContent.toString())
+                parsedContent = parsed
+                parsedToolCalls = calls
+            }
 
             val finalToolCalls = if (parsedToolCalls.isNotEmpty()) parsedToolCalls else streamedToolCalls
 
@@ -303,53 +313,272 @@ class AstroAgent @Inject constructor(
         return "${value.take(maxChars)}... [truncated ${value.length - maxChars} chars]"
     }
 
-    private fun stripToolCode(content: String): String {
-        var cleaned = content
-        cleaned = cleaned.replace(Regex("<tool_code>[\\s\\S]*?</tool_code>"), "")
-        cleaned = cleaned.replace(Regex("<tool_code>[\\s\\S]*$"), "")
-        cleaned = cleaned.replace("</tool_code>", "")
-        cleaned = cleaned.replace(Regex("""««TOOL_CALL»»\s*\{[\s\S]*?\}\s*««/TOOL_CALL»»"""), "")
-        cleaned = cleaned.replace(Regex("""««TOOL_CALL»»[\s\S]*?««/TOOL_CALL»»"""), "")
-        cleaned = cleaned.replace(Regex("""««TOOL_CALL»»\s*\{[\s\S]+$"""), "")
-        cleaned = cleaned.replace("««/TOOL_CALL»»", "")
-        return cleaned.trim()
-    }
+    companion object {
+        private const val TOOL_CODE_OPEN = "<tool_code>"
+        private const val TOOL_CODE_CLOSE = "</tool_code>"
+        private const val TOOL_CALL_OPEN = "««TOOL_CALL»»"
+        private const val TOOL_CALL_CLOSE = "««/TOOL_CALL»»"
+        private val TOOL_MARKERS = arrayOf(
+            TOOL_CODE_OPEN,
+            TOOL_CODE_CLOSE,
+            TOOL_CALL_OPEN,
+            TOOL_CALL_CLOSE
+        )
+        private const val MAX_MARKER_PREFIX_LEN = TOOL_CALL_CLOSE.length - 1
 
-    private fun parseToolCallsFromText(text: String): Pair<String, List<ToolCall>> {
-        val toolCalls = mutableListOf<ToolCall>()
-        var clean = text
+        private val TOOL_CODE_BLOCK_REGEX = Regex("<tool_code>[\\s\\S]*?</tool_code>")
+        private val TOOL_CODE_UNCLOSED_REGEX = Regex("<tool_code>[\\s\\S]*$")
+        private val TOOL_CALL_JSON_BLOCK_REGEX = Regex("""««TOOL_CALL»»\s*\{[\s\S]*?\}\s*««/TOOL_CALL»»""")
+        private val TOOL_CALL_BLOCK_REGEX = Regex("""««TOOL_CALL»»[\s\S]*?««/TOOL_CALL»»""")
+        private val TOOL_CALL_UNCLOSED_REGEX = Regex("""««TOOL_CALL»»\s*\{[\s\S]+$""")
 
-        val toolCallRe = Regex("""««TOOL_CALL»»\s*(\{[\s\S]+?\})\s*««/TOOL_CALL»»""", RegexOption.DOT_MATCHES_ALL)
-        val toolCallOpenRe = Regex("""««TOOL_CALL»»\s*(\{[\s\S]+?\})\s*$""", RegexOption.MULTILINE)
-        val altToolCallRe = Regex("""<tool_code>\s*(\{[\s\S]+?\})\s*</tool_code>""", RegexOption.DOT_MATCHES_ALL)
+        private val PARSE_TOOL_CALL_REGEX = Regex("""««TOOL_CALL»»\s*(\{[\s\S]+?\})\s*««/TOOL_CALL»»""", RegexOption.DOT_MATCHES_ALL)
+        private val PARSE_TOOL_CALL_OPEN_REGEX = Regex("""««TOOL_CALL»»\s*(\{[\s\S]+?\})\s*$""", RegexOption.MULTILINE)
+        private val PARSE_ALT_TOOL_CALL_REGEX = Regex("""<tool_code>\s*(\{[\s\S]+?\})\s*</tool_code>""", RegexOption.DOT_MATCHES_ALL)
 
-        for (regex in listOf(toolCallRe, toolCallOpenRe, altToolCallRe)) {
-            clean = regex.replace(clean, "")
+        private fun hasToolStripMarker(content: String): Boolean {
+            if (content.indexOf('<') < 0 && content.indexOf('«') < 0) return false
+            return content.contains(TOOL_CODE_OPEN) ||
+                content.contains(TOOL_CODE_CLOSE) ||
+                content.contains(TOOL_CALL_OPEN) ||
+                content.contains(TOOL_CALL_CLOSE)
         }
 
-        for (regex in listOf(toolCallRe, toolCallOpenRe, altToolCallRe)) {
-            regex.findAll(text).forEach { match ->
-                val jsonStr = match.groupValues[1].trim()
-                    .removePrefix("```json").removePrefix("```")
-                    .removeSuffix("```").trim()
-                try {
-                    val payload = org.json.JSONObject(jsonStr)
-                    val name = payload.optString("name", payload.optString("tool_name", ""))
-                    val argsObj = payload.optJSONObject("arguments")
-                        ?: payload.optJSONObject("parameters")
-                        ?: payload.optJSONObject("args")
-                    val args = argsObj?.toString() ?: "{}"
-                    if (name.isNotEmpty()) {
-                        toolCalls.add(ToolCall(
-                            id = "call_${java.util.UUID.randomUUID().toString().take(8)}",
-                            name = name,
-                            arguments = args
-                        ))
+        private fun stripToolCodeUntrimmed(content: String): String {
+            if (!hasToolStripMarker(content)) return content
+            var cleaned = content
+            if (cleaned.contains(TOOL_CODE_OPEN)) {
+                cleaned = TOOL_CODE_BLOCK_REGEX.replace(cleaned, "")
+                if (cleaned.contains(TOOL_CODE_OPEN)) {
+                    cleaned = TOOL_CODE_UNCLOSED_REGEX.replace(cleaned, "")
+                }
+            }
+            if (cleaned.contains(TOOL_CODE_CLOSE)) {
+                cleaned = cleaned.replace(TOOL_CODE_CLOSE, "")
+            }
+            if (cleaned.contains(TOOL_CALL_OPEN)) {
+                cleaned = TOOL_CALL_JSON_BLOCK_REGEX.replace(cleaned, "")
+                if (cleaned.contains(TOOL_CALL_OPEN)) {
+                    cleaned = TOOL_CALL_BLOCK_REGEX.replace(cleaned, "")
+                }
+                if (cleaned.contains(TOOL_CALL_OPEN)) {
+                    cleaned = TOOL_CALL_UNCLOSED_REGEX.replace(cleaned, "")
+                }
+            }
+            if (cleaned.contains(TOOL_CALL_CLOSE)) {
+                cleaned = cleaned.replace(TOOL_CALL_CLOSE, "")
+            }
+            return cleaned
+        }
+
+        internal fun stripToolCode(content: String): String {
+            return stripToolCodeUntrimmed(content).trim()
+        }
+
+        internal fun parseToolCallsFromText(text: String): Pair<String, List<ToolCall>> {
+            if (!text.contains(TOOL_CODE_OPEN) && !text.contains(TOOL_CALL_OPEN)) {
+                return text.trim() to emptyList()
+            }
+
+            val toolCalls = mutableListOf<ToolCall>()
+            var clean = text
+
+            if (clean.contains(TOOL_CALL_OPEN)) {
+                clean = PARSE_TOOL_CALL_REGEX.replace(clean) { match ->
+                    extractToolCall(match.groupValues[1])?.let(toolCalls::add)
+                    ""
+                }
+                if (clean.contains(TOOL_CALL_OPEN)) {
+                    clean = PARSE_TOOL_CALL_OPEN_REGEX.replace(clean) { match ->
+                        extractToolCall(match.groupValues[1])?.let(toolCalls::add)
+                        ""
                     }
-                } catch (_: Exception) { }
+                }
+            }
+
+            if (clean.contains(TOOL_CODE_OPEN)) {
+                clean = PARSE_ALT_TOOL_CALL_REGEX.replace(clean) { match ->
+                    extractToolCall(match.groupValues[1])?.let(toolCalls::add)
+                    ""
+                }
+            }
+
+            return clean.trim() to toolCalls
+        }
+
+        private fun extractToolCall(rawJson: String): ToolCall? {
+            val jsonStr = rawJson.trim()
+                .removePrefix("```json").removePrefix("```")
+                .removeSuffix("```").trim()
+            return try {
+                val payload = org.json.JSONObject(jsonStr)
+                val name = payload.optString("name", payload.optString("tool_name", ""))
+                val argsObj = payload.optJSONObject("arguments")
+                    ?: payload.optJSONObject("parameters")
+                    ?: payload.optJSONObject("args")
+                val args = argsObj?.toString() ?: "{}"
+                if (name.isNotEmpty()) {
+                    ToolCall(
+                        id = "call_${java.util.UUID.randomUUID().toString().take(8)}",
+                        name = name,
+                        arguments = args
+                    )
+                } else {
+                    null
+                }
+            } catch (_: Exception) {
+                null
             }
         }
 
-        return clean.trim() to toolCalls
+        private fun findTrailingMarkerPrefixStart(text: String): Int {
+            val start = maxOf(0, text.length - MAX_MARKER_PREFIX_LEN)
+            for (i in start until text.length) {
+                val ch = text[i]
+                if (ch != '<' && ch != '«') continue
+                val suffixLen = text.length - i
+                for (marker in TOOL_MARKERS) {
+                    if (suffixLen < marker.length && marker.regionMatches(0, text, i, suffixLen)) {
+                        return i
+                    }
+                }
+            }
+            return -1
+        }
+
+        private fun trimmedString(committed: StringBuilder, extra: String = ""): String {
+            val committedLen = committed.length
+            val totalLen = committedLen + extra.length
+            if (totalLen == 0) return ""
+
+            var start = 0
+            while (start < totalLen) {
+                val ch = if (start < committedLen) committed[start] else extra[start - committedLen]
+                if (!ch.isWhitespace()) break
+                start++
+            }
+            if (start == totalLen) return ""
+
+            var end = totalLen
+            while (end > start) {
+                val idx = end - 1
+                val ch = if (idx < committedLen) committed[idx] else extra[idx - committedLen]
+                if (!ch.isWhitespace()) break
+                end--
+            }
+
+            if (extra.isEmpty() || end <= committedLen) {
+                return committed.substring(start, end)
+            }
+            if (start >= committedLen) {
+                return extra.substring(start - committedLen, end - committedLen)
+            }
+            val result = StringBuilder(end - start)
+            result.append(committed, start, committedLen)
+            result.append(extra, 0, end - committedLen)
+            return result.toString()
+        }
+    }
+
+    internal class IncrementalToolStreamCleaner {
+        private val committed = StringBuilder()
+        private val pending = StringBuilder()
+
+        var sawToolMarker: Boolean = false
+            private set
+
+        fun append(chunk: String): String {
+            if (chunk.isEmpty()) return currentCleanContent()
+
+            if (pending.isEmpty() && chunk.indexOf('<') < 0 && chunk.indexOf('«') < 0) {
+                committed.append(chunk)
+                return trimmedString(committed)
+            }
+
+            pending.append(chunk)
+            compactPending()
+            return currentCleanContent()
+        }
+
+        fun currentCleanContent(): String {
+            if (pending.isEmpty()) return trimmedString(committed)
+            val cleanedPending = stripToolCodeUntrimmed(pending.toString())
+            return if (cleanedPending.isEmpty()) {
+                trimmedString(committed)
+            } else {
+                trimmedString(committed, cleanedPending)
+            }
+        }
+
+        private fun compactPending() {
+            var p = pending.toString()
+
+            if (p.contains(TOOL_CODE_OPEN) && p.contains(TOOL_CODE_CLOSE)) {
+                val stripped = TOOL_CODE_BLOCK_REGEX.replace(p, "")
+                if (stripped.length != p.length) {
+                    sawToolMarker = true
+                    p = stripped
+                }
+            }
+
+            if (!p.contains(TOOL_CODE_OPEN)) {
+                if (p.contains(TOOL_CODE_CLOSE)) {
+                    sawToolMarker = true
+                    p = p.replace(TOOL_CODE_CLOSE, "")
+                }
+                if (p.contains(TOOL_CALL_OPEN) && p.contains(TOOL_CALL_CLOSE)) {
+                    val afterJson = TOOL_CALL_JSON_BLOCK_REGEX.replace(p, "")
+                    val afterBlock = if (afterJson.contains(TOOL_CALL_OPEN)) {
+                        TOOL_CALL_BLOCK_REGEX.replace(afterJson, "")
+                    } else {
+                        afterJson
+                    }
+                    if (afterBlock.length != p.length) {
+                        sawToolMarker = true
+                        p = afterBlock
+                    }
+                }
+                if (!p.contains(TOOL_CALL_OPEN) && p.contains(TOOL_CALL_CLOSE)) {
+                    sawToolMarker = true
+                    p = p.replace(TOOL_CALL_CLOSE, "")
+                }
+            }
+
+            var holdIndex = p.length
+            val openCodeIdx = p.indexOf(TOOL_CODE_OPEN)
+            if (openCodeIdx >= 0) {
+                sawToolMarker = true
+                holdIndex = minOf(holdIndex, openCodeIdx)
+            }
+            val openCallIdx = p.indexOf(TOOL_CALL_OPEN)
+            if (openCallIdx >= 0) {
+                sawToolMarker = true
+                holdIndex = minOf(holdIndex, openCallIdx)
+            }
+            if (holdIndex == p.length) {
+                val partialIdx = findTrailingMarkerPrefixStart(p)
+                if (partialIdx >= 0) {
+                    holdIndex = partialIdx
+                }
+            }
+
+            if (holdIndex > 0) {
+                var flushable = p.substring(0, holdIndex)
+                if (flushable.contains(TOOL_CODE_CLOSE)) {
+                    sawToolMarker = true
+                    flushable = flushable.replace(TOOL_CODE_CLOSE, "")
+                }
+                if (flushable.contains(TOOL_CALL_CLOSE)) {
+                    sawToolMarker = true
+                    flushable = flushable.replace(TOOL_CALL_CLOSE, "")
+                }
+                committed.append(flushable)
+            }
+
+            pending.setLength(0)
+            if (holdIndex < p.length) {
+                pending.append(p, holdIndex, p.length)
+            }
+        }
     }
 }
