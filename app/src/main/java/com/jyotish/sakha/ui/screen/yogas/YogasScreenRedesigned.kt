@@ -187,7 +187,7 @@ fun YogasContent(
     val cachedYogaAnalysis = remember(chart) {
         chart?.let { YogaCalculator.getCachedYogas(it) }
     }
-    val yogaAnalysis = produceState(initialValue = cachedYogaAnalysis, key1 = chart) {
+    val yogaAnalysisState by produceState(initialValue = cachedYogaAnalysis, key1 = chart) {
         val currentChart = chart
         if (currentChart == null) {
             value = null
@@ -201,7 +201,8 @@ fun YogasContent(
         value = withContext(Dispatchers.Default) {
             runCatching { YogaCalculator.calculateYogas(currentChart) }.getOrNull()
         }
-    }.value
+    }
+    val yogaAnalysis = yogaAnalysisState
 
     val categoryStats = remember(yogaAnalysis) {
         yogaAnalysis?.allYogas?.groupingBy { it.category }?.eachCount().orEmpty()
