@@ -6,13 +6,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flowOn
 import javax.inject.Inject
 import javax.inject.Singleton
 
 data class AgentConfig(
-    val maxSteps: Int = 14,
+    val maxSteps: Int = 12,
     val maxToolResultChars: Int = 24000,
     val maxToolStringChars: Int = 4000
 )
@@ -21,7 +20,7 @@ data class AgentConfig(
 class AstroAgent @Inject constructor(
     private val toolExecutor: AstroToolExecutor,
     private val conversationRepository: ConversationRepository,
-    private val qwenProvider: QwenProvider
+    private val providerStore: ProviderConfigStore
 ) {
     private val tools = AstroToolDefinitions.TOOLS
 
@@ -30,37 +29,53 @@ class AstroAgent @Inject constructor(
         providerId: String,
         model: String,
         config: AgentConfig = AgentConfig(),
-        existingQwenChatId: String? = null,
-        existingQwenParentId: String? = null,
         currentProfileId: Long? = null
     ): Flow<StreamEvent> = flow {
-        if (providerId == AiProvider.QWEN) {
-            qwenProvider.setSessionInfo(existingQwenChatId, existingQwenParentId)
+        val resolved = providerStore.resolveExecutor(providerId)
+        if (resolved == null) {
+            emit(StreamEvent(type = "error", error = "Selected AI provider is not available. Configure one in AI Providers."))
+            return@flow
+        }
+        val (provider, providerConfig) = resolved
+        val settings = providerStore.settings.value
+        if (providerConfig.requiresApiKey && providerConfig.apiKey.isBlank()) {
+            emit(StreamEvent(type = "error", error = "${providerConfig.name}: Add your API key in AI Providers to start chatting."))
+            return@flow
         }
 
+        val effectiveMaxSteps = settings.maxAgentSteps.coerceIn(1, 20)
         toolExecutor.setCurrentProfileId(currentProfileId)
 
         val currentProfileResult = try {
             toolExecutor.execute(ToolCall(id = "0", name = "get_current_profile", arguments = "{}"))
         } catch (_: Exception) { null }
 
-        val dossier = if (currentProfileResult?.get("profile") != null) buildDossier(currentProfileId, config) else null
-        val conversation = buildConversation(messages, currentProfileResult, dossier)
+        val dossier = if (settings.attachChartDossier && currentProfileResult?.get("profile") != null) {
+            buildDossier(currentProfileId, config)
+        } else {
+            null
+        }
+        val conversation = buildConversation(messages, currentProfileResult, dossier, settings.customSystemPrompt)
+        val activeTools = if (settings.enableTools) tools else null
         var stepCount = 0
 
-        while (stepCount < config.maxSteps) {
+        while (stepCount < effectiveMaxSteps) {
             stepCount++
             emit(StreamEvent(type = "step", step = stepCount))
 
-            val provider = getProvider(providerId)
-
-            var streamedContent = StringBuilder()
-            var streamedThinking = StringBuilder()
+            val streamedContent = StringBuilder()
+            val streamedThinking = StringBuilder()
             val streamedToolCalls = mutableListOf<ToolCall>()
             var hadError = false
 
             try {
-                provider.chatStream(conversation, model, null, tools).collect { event ->
+                provider.chatStream(
+                    messages = conversation,
+                    model = model,
+                    config = providerConfig,
+                    settings = settings,
+                    tools = activeTools
+                ).collect { event ->
                     when (event.type) {
                         "content" -> {
                             streamedContent.append(event.text ?: "")
@@ -105,7 +120,7 @@ class AstroAgent @Inject constructor(
 
             val finalToolCalls = if (parsedToolCalls.isNotEmpty()) parsedToolCalls else streamedToolCalls
 
-            if (finalToolCalls.isEmpty()) {
+            if (finalToolCalls.isEmpty() || !settings.enableTools) {
                 val finalText = cleanContent.ifBlank { parsedContent.ifBlank { streamedThinking.toString().ifBlank { "" } } }
                 emit(StreamEvent(
                     type = "done",
@@ -139,6 +154,7 @@ class AstroAgent @Inject constructor(
 
                 val serialized = serializeToolResult(result, config)
                 val toolResultContent = if (serialized is Map<*, *>) {
+                    @Suppress("UNCHECKED_CAST")
                     try { org.json.JSONObject(serialized as Map<String, Any?>).toString(2) } catch (_: Exception) { serialized.toString() }
                 } else {
                     serialized.toString()
@@ -161,10 +177,6 @@ class AstroAgent @Inject constructor(
 
         emit(StreamEvent(type = "done", text = "I reached the tool-calling step limit. Please ask a narrower question."))
     }.flowOn(Dispatchers.IO)
-
-    private fun getProvider(providerId: String): AiProvider {
-        return ProviderRegistry.get(providerId) ?: qwenProvider
-    }
 
     private val dossierCache = java.util.concurrent.ConcurrentHashMap<String, String>()
 
@@ -203,6 +215,7 @@ class AstroAgent @Inject constructor(
             }
             emit(StreamEvent(type = "tool_result", toolName = name, toolResult = result))
             val text = try {
+                @Suppress("UNCHECKED_CAST")
                 org.json.JSONObject(serializeToolResult(result, config.copy(maxToolStringChars = 600)) as Map<String, Any?>).toString()
             } catch (_: Exception) {
                 result.toString()
@@ -218,10 +231,17 @@ class AstroAgent @Inject constructor(
     private fun buildConversation(
         messages: List<AiMessage>,
         currentProfileResult: Map<String, Any?>?,
-        dossier: String?
+        dossier: String?,
+        customSystemPrompt: String
     ): MutableList<AiMessage> {
         val conversation = mutableListOf<AiMessage>()
-        conversation.add(AiMessage(role = "system", content = VedicPrompt.system(java.time.LocalDate.now().toString())))
+        val baseSystem = VedicPrompt.system(java.time.LocalDate.now().toString())
+        val systemContent = if (customSystemPrompt.isNotBlank()) {
+            "$baseSystem\n\nUSER CUSTOM INSTRUCTIONS:\n${customSystemPrompt.trim()}"
+        } else {
+            baseSystem
+        }
+        conversation.add(AiMessage(role = "system", content = systemContent))
         if (dossier != null) {
             conversation.add(AiMessage(
                 role = "system",

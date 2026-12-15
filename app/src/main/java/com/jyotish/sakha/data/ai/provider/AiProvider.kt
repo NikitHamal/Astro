@@ -1,45 +1,29 @@
 package com.jyotish.sakha.data.ai.provider
 
-import com.jyotish.sakha.data.ai.provider.ProviderConfig
+import kotlinx.coroutines.flow.Flow
 
 interface AiProvider {
-    val id: String
-    val name: String
-    val isStreamingSupported: Boolean
-    val isThinkingSupported: Boolean
-    val isToolCallSupported: Boolean
+    val protocol: ProviderProtocol
 
-    suspend fun getModels(): List<ProviderModel>
+    suspend fun fetchModels(config: ProviderConfig): Result<List<ProviderModel>>
 
-    suspend fun chat(
+    fun chatStream(
         messages: List<AiMessage>,
         model: String,
-        config: ProviderConfig? = null,
+        config: ProviderConfig,
+        settings: AiGenerationSettings = AiGenerationSettings(),
         tools: List<ToolDefinition>? = null
-    ): AiMessage
-
-    suspend fun chatStream(
-        messages: List<AiMessage>,
-        model: String,
-        config: ProviderConfig? = null,
-        tools: List<ToolDefinition>? = null
-): kotlinx.coroutines.flow.Flow<StreamEvent>
+    ): Flow<StreamEvent>
 
     companion object {
-        const val QWEN = "qwen"
-        const val QWENCLOUD = "qwencloud"
-        const val UNIKEY = "unikey"
-        const val ANTIGRAVITY = "antigravity"
-        const val GEMINI4 = "gemini4"
-        const val HFROUTER = "hfrouter"
-        const val TOGETHER = "together"
-        const val FREELLM = "freellm"
-        const val BRIDGE = "aibridge"
-        const val NIM = "nim"
-        const val BLOCKRUN = "blockrun"
-        const val ZEN = "opencodezen"
-        const val BYOK = "byok"
+        const val OPENAI = "openai"
+        const val ANTHROPIC = "anthropic"
         const val GEMINI = "gemini"
-        const val OPENAI_COMPATIBLE = "openai_compatible"
+        const val OPENROUTER = "openrouter"
+        const val DEEPSEEK = "deepseek"
+        const val XAI = "xai"
+        const val GROQ = "groq"
+        const val MISTRAL = "mistral"
+        const val OLLAMA = "ollama"
     }
 }

@@ -1,5 +1,16 @@
 package com.jyotish.sakha.data.ai.provider
 
+enum class ProviderProtocol(val id: String, val displayName: String) {
+    OPENAI_COMPATIBLE("openai", "OpenAI Compatible"),
+    ANTHROPIC("anthropic", "Anthropic Messages"),
+    GEMINI("gemini", "Google Gemini");
+
+    companion object {
+        fun fromId(id: String?): ProviderProtocol =
+            entries.firstOrNull { it.id.equals(id, ignoreCase = true) } ?: OPENAI_COMPATIBLE
+    }
+}
+
 data class AiMessage(
     val role: String,
     val content: String,
@@ -33,12 +44,37 @@ data class ProviderModel(
     val label: String,
     val providerId: String,
     val thinking: Boolean = false,
-    val nativeTools: Boolean = false,
+    val nativeTools: Boolean = true,
     val context: String = "",
-    /** Reasoning levels that map to an id suffix, lowest first. Empty when the model has one setting. */
-    val efforts: List<String> = emptyList(),
-    /** Id without the effort suffix; equals [id] when [efforts] is empty. */
-    val baseId: String = id
+    val isCustom: Boolean = false
+)
+
+data class ProviderConfig(
+    val id: String,
+    val name: String,
+    val description: String,
+    val protocol: ProviderProtocol,
+    val baseUrl: String,
+    val apiKey: String = "",
+    val isBuiltIn: Boolean = true,
+    val requiresApiKey: Boolean = true,
+    val enabled: Boolean = true,
+    val models: List<ProviderModel> = emptyList(),
+    val customHeaders: Map<String, String> = emptyMap()
+) {
+    val isConfigured: Boolean
+        get() = !requiresApiKey || apiKey.isNotBlank()
+}
+
+data class AiGenerationSettings(
+    val temperature: Float = 0.7f,
+    val topP: Float = 1.0f,
+    val maxTokens: Int = 8192,
+    val reasoningEffort: String = "medium", // "none", "low", "medium", "high"
+    val customSystemPrompt: String = "",
+    val attachChartDossier: Boolean = true,
+    val enableTools: Boolean = true,
+    val maxAgentSteps: Int = 12
 )
 
 data class StreamEvent(
@@ -62,36 +98,3 @@ data class TokenUsage(
     val completionTokens: Int = 0,
     val totalTokens: Int = 0
 )
-
-data class AgentResult(
-    val message: AiMessage,
-    val providerId: String,
-    val qwenChatId: String? = null,
-    val qwenParentId: String? = null
-)
-
-sealed class ProviderConfig {
-    data class QwenConfig(
-        val token: String? = null
-    ) : ProviderConfig()
-
-    data class QwenCloudConfig(
-        val token: String? = null
-    ) : ProviderConfig()
-
-    data class ByokConfig(
-        val apiKey: String,
-        val baseUrl: String = "https://api.paxsenix.org/v1"
-    ) : ProviderConfig()
-
-    data class GeminiConfig(
-        val apiKey: String,
-        val baseUrl: String = "https://generativelanguage.googleapis.com/v1beta/openai"
-    ) : ProviderConfig()
-
-    data class OpenAiCompatibleConfig(
-        val apiKey: String,
-        val baseUrl: String,
-        val name: String
-    ) : ProviderConfig()
-}

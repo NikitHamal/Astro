@@ -57,6 +57,7 @@ class SwissEphemerisEngine internal constructor(
     private val ephemerisPath: String,
     private val ayanamsaType: AyanamsaType,
     private val hasHighPrecisionEphemeris: Boolean,
+    private val hasJplEphemeris: Boolean,
     private val astroSettings: com.jyotish.sakha.data.preferences.AstrologySettingsManager
 ) : AutoCloseable {
 
@@ -69,10 +70,13 @@ class SwissEphemerisEngine internal constructor(
     private val ascMcBuffer = DoubleArray(ASC_MC_ARRAY_SIZE)
     private var lastSiderealMode: Int = -1
 
-    private val calculationFlags: Int = if (hasHighPrecisionEphemeris) {
-        BASE_CALC_FLAGS or SweConst.SEFLG_JPLEPH
-    } else {
-        BASE_CALC_FLAGS
+    // Only request SEFLG_JPLEPH when actual JPL .eph files are present.
+    // Requesting SEFLG_JPLEPH with Swiss .se1 files caused SwissEph to attempt
+    // opening de431.eph on disk and fall back on EVERY single swe_calc_ut call.
+    private val calculationFlags: Int = when {
+        hasJplEphemeris -> BASE_CALC_FLAGS or SweConst.SEFLG_JPLEPH
+        hasHighPrecisionEphemeris -> BASE_CALC_FLAGS or SweConst.SEFLG_SWIEPH
+        else -> BASE_CALC_FLAGS
     }
 
     // Charts are small and expensive to recompute; a size of 10 evicted as soon as a
@@ -151,9 +155,12 @@ class SwissEphemerisEngine internal constructor(
 
             copyEphemerisFilesFromAssets(context, ephemerisDir)
 
-            val hasHighPrecision = hasHighPrecisionEphemeris(ephemerisDir)
-            if (hasHighPrecision) {
-                Log.i(TAG, "High precision ephemeris files detected - using high precision mode")
+            val hasJpl = hasJplEphemeris(ephemerisDir)
+            val hasHighPrecision = hasJpl || hasSwissEphemeris(ephemerisDir)
+            if (hasJpl) {
+                Log.i(TAG, "JPL ephemeris files detected - using SEFLG_JPLEPH")
+            } else if (hasHighPrecision) {
+                Log.i(TAG, "Swiss Ephemeris .se1 files detected - using SEFLG_SWIEPH")
             } else {
                 Log.i(TAG, "Using built-in ephemeris")
             }
@@ -172,6 +179,7 @@ class SwissEphemerisEngine internal constructor(
                     ephemerisPath = ephemerisDir.absolutePath,
                     ayanamsaType = ayanamsaType,
                     hasHighPrecisionEphemeris = hasHighPrecision,
+                    hasJplEphemeris = hasJpl,
                     astroSettings = astroSettings
                 )
             } catch (e: Exception) {
@@ -228,11 +236,17 @@ class SwissEphemerisEngine internal constructor(
             Log.i(TAG, "Ephemeris files: $copiedCount copied, $skippedCount already present")
         }
 
-        private fun hasHighPrecisionEphemeris(ephemerisDir: File): Boolean {
+        private fun hasJplEphemeris(ephemerisDir: File): Boolean {
             if (!ephemerisDir.exists() || !ephemerisDir.isDirectory) return false
-
             return ephemerisDir.listFiles()?.any { file ->
-                file.isFile && (JPL_EPHEMERIS_PATTERN.matches(file.name) || SWISS_EPHEMERIS_PATTERN.matches(file.name))
+                file.isFile && JPL_EPHEMERIS_PATTERN.matches(file.name)
+            } == true
+        }
+
+        private fun hasSwissEphemeris(ephemerisDir: File): Boolean {
+            if (!ephemerisDir.exists() || !ephemerisDir.isDirectory) return false
+            return ephemerisDir.listFiles()?.any { file ->
+                file.isFile && SWISS_EPHEMERIS_PATTERN.matches(file.name)
             } == true
         }
 

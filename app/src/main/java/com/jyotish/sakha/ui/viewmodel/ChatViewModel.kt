@@ -25,8 +25,8 @@ data class ChatUiState(
     val error: String? = null,
     val conversationId: Long? = null,
     val conversationTitle: String = "",
-    val providerId: String = AiProvider.ANTIGRAVITY,
-    val modelId: String = "gemini-4-hydrogen-xhigh",
+    val providerId: String = AiProvider.OPENAI,
+    val modelId: String = "gpt-5",
     val steps: List<com.jyotish.sakha.ui.screen.ai.TimelineStep> = emptyList(),
     val streamText: String = "",
     val startedAt: Long = 0L
@@ -37,13 +37,21 @@ class ChatViewModel @Inject constructor(
     @ApplicationContext private val appContext: Context,
     private val agent: AstroAgent,
     private val conversationRepository: ConversationRepository,
-    private val qwenProvider: QwenProvider,
-    private val qwenCloudProvider: QwenCloudProvider,
+    private val providerStore: ProviderConfigStore,
     private val toolExecutor: AstroToolExecutor
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ChatUiState())
     val uiState: StateFlow<ChatUiState> = _uiState.asStateFlow()
+
+    val providerConfigs: StateFlow<List<ProviderConfig>> = providerStore.providers
+    val generationSettings: StateFlow<AiGenerationSettings> = providerStore.settings
+
+    private val _fetchingProviderId = MutableStateFlow<String?>(null)
+    val fetchingProviderId: StateFlow<String?> = _fetchingProviderId.asStateFlow()
+
+    private val _providerStatusMessage = MutableStateFlow<String?>(null)
+    val providerStatusMessage: StateFlow<String?> = _providerStatusMessage.asStateFlow()
 
     private val _conversations = MutableStateFlow<List<Conversation>>(emptyList())
     val conversations: StateFlow<List<Conversation>> = _conversations.asStateFlow()
@@ -53,14 +61,10 @@ class ChatViewModel @Inject constructor(
     private var currentProfileId: Long? = null
     private var activeJob: Job? = null
 
-    private val prefs = appContext.getSharedPreferences("ai_prefs", Context.MODE_PRIVATE)
-
     init {
-        val savedProvider = prefs.getString("provider", null)
-        val savedModel = prefs.getString("model", null)
-        if (savedProvider != null && savedModel != null && ProviderRegistry.get(savedProvider) != null) {
-            _uiState.update { it.copy(providerId = savedProvider, modelId = savedModel) }
-        }
+        val selectedProvider = providerStore.getSelectedProviderId()
+        val selectedModel = providerStore.getSelectedModelId(selectedProvider)
+        _uiState.update { it.copy(providerId = selectedProvider, modelId = selectedModel) }
         viewModelScope.launch {
             conversationRepository.getAllConversations().collect { convos ->
                 _conversations.value = convos
@@ -69,13 +73,107 @@ class ChatViewModel @Inject constructor(
     }
 
     fun selectProvider(providerId: String) {
-        _uiState.update { it.copy(providerId = providerId) }
-        prefs.edit().putString("provider", providerId).apply()
+        val cfg = providerStore.getProviderConfig(providerId) ?: return
+        val nextModel = if (cfg.models.any { it.id == _uiState.value.modelId }) {
+            _uiState.value.modelId
+        } else {
+            cfg.models.firstOrNull()?.id ?: _uiState.value.modelId
+        }
+        _uiState.update { it.copy(providerId = providerId, modelId = nextModel) }
+        providerStore.setSelected(providerId, nextModel)
     }
 
     fun selectModel(modelId: String) {
         _uiState.update { it.copy(modelId = modelId) }
-        prefs.edit().putString("model", modelId).apply()
+        providerStore.setSelected(_uiState.value.providerId, modelId)
+    }
+
+    fun selectProviderAndModel(providerId: String, modelId: String) {
+        _uiState.update { it.copy(providerId = providerId, modelId = modelId) }
+        providerStore.setSelected(providerId, modelId)
+    }
+
+    fun updateProvider(config: ProviderConfig) {
+        providerStore.updateProvider(config)
+    }
+
+    fun addCustomProvider(
+        name: String,
+        baseUrl: String,
+        apiKey: String,
+        protocol: ProviderProtocol,
+        initialModelId: String
+    ) {
+        val created = providerStore.addCustomProvider(
+            name = name,
+            baseUrl = baseUrl,
+            apiKey = apiKey,
+            protocol = protocol,
+            initialModelId = initialModelId,
+            requiresApiKey = apiKey.isNotBlank()
+        )
+        if (created.models.isNotEmpty()) {
+            selectProviderAndModel(created.id, created.models.first().id)
+        }
+        _providerStatusMessage.value = "Added ${created.name}"
+    }
+
+    fun deleteCustomProvider(providerId: String) {
+        providerStore.deleteCustomProvider(providerId)
+        if (_uiState.value.providerId == providerId) {
+            val fallbackProvider = providerStore.getSelectedProviderId()
+            val fallbackModel = providerStore.getSelectedModelId(fallbackProvider)
+            selectProviderAndModel(fallbackProvider, fallbackModel)
+        }
+    }
+
+    fun fetchModels(providerId: String) {
+        if (_fetchingProviderId.value != null) return
+        _fetchingProviderId.value = providerId
+        _providerStatusMessage.value = null
+        viewModelScope.launch {
+            val result = providerStore.fetchModelsForProvider(providerId)
+            _fetchingProviderId.value = null
+            result.onSuccess { list ->
+                _providerStatusMessage.value = if (list.isEmpty()) {
+                    "No chat models returned by endpoint"
+                } else {
+                    "Fetched ${list.size} models"
+                }
+            }.onFailure { err ->
+                _providerStatusMessage.value = "Fetch failed: ${err.message ?: "Unknown error"}"
+            }
+        }
+    }
+
+    fun addCustomModel(
+        providerId: String,
+        modelId: String,
+        label: String = "",
+        thinking: Boolean = false,
+        nativeTools: Boolean = true,
+        context: String = ""
+    ) {
+        providerStore.addCustomModel(providerId, modelId, label, thinking, nativeTools, context)
+        selectProviderAndModel(providerId, modelId.trim())
+        _providerStatusMessage.value = "Added model ${modelId.trim()}"
+    }
+
+    fun removeModel(providerId: String, modelId: String) {
+        providerStore.removeModel(providerId, modelId)
+    }
+
+    fun updateSettings(settings: AiGenerationSettings) {
+        providerStore.updateSettings(settings)
+    }
+
+    fun resetSettings() {
+        providerStore.resetSettings()
+        _providerStatusMessage.value = "Settings reset to defaults"
+    }
+
+    fun clearProviderStatusMessage() {
+        _providerStatusMessage.value = null
     }
 
     fun setCurrentProfileId(profileId: Long?) {
@@ -90,20 +188,20 @@ class ChatViewModel @Inject constructor(
             currentMessages.clear()
             currentMessages.addAll(messages)
 
+            val validProvider = providerStore.getProviderConfig(conversation.providerId)
+            val resolvedProviderId = validProvider?.id ?: _uiState.value.providerId
+            val resolvedModelId = if (validProvider != null) conversation.model else _uiState.value.modelId
+
             _uiState.update {
                 it.copy(
                     conversationId = conversationId,
                     conversationTitle = conversation.title,
                     messages = messages,
-                    providerId = conversation.providerId,
-                    modelId = conversation.model,
+                    providerId = resolvedProviderId,
+                    modelId = resolvedModelId,
                     error = null,
                     isProcessing = false
                 )
-            }
-
-            if (conversation.providerId == AiProvider.QWEN) {
-                qwenProvider.setSessionInfo(conversation.qwenChatId, conversation.qwenParentId)
             }
         }
     }
@@ -112,7 +210,6 @@ class ChatViewModel @Inject constructor(
         activeJob?.cancel()
         currentConversationId = null
         currentMessages.clear()
-        qwenProvider.resetSession()
 
         _uiState.update {
             it.copy(
@@ -203,13 +300,6 @@ class ChatViewModel @Inject constructor(
                 )
             }
 
-            val qwenChatId = if (_uiState.value.providerId == AiProvider.QWEN) {
-                qwenProvider.getSessionInfo().first
-            } else null
-            val qwenParentId = if (_uiState.value.providerId == AiProvider.QWEN) {
-                qwenProvider.getSessionInfo().second
-            } else null
-
             try {
                 var finalContent = ""
                 var finalThinking: String? = null
@@ -219,8 +309,6 @@ class ChatViewModel @Inject constructor(
                     messages = aiMessages,
                     providerId = _uiState.value.providerId,
                     model = _uiState.value.modelId,
-                    existingQwenChatId = qwenChatId,
-                    existingQwenParentId = qwenParentId,
                     currentProfileId = currentProfileId
                 ).collect { event ->
                     when (event.type) {
@@ -245,7 +333,7 @@ class ChatViewModel @Inject constructor(
                             _uiState.update { it.copy(streamText = finalContent) }
                         }
                         "thinking" -> {
-                            finalThinking = event.fullThinking ?: (finalThinking ?: "" + (event.text ?: ""))
+                            finalThinking = event.fullThinking ?: ((finalThinking ?: "") + (event.text ?: ""))
                         }
                         "tool_call" -> Unit
                         "tool_calls" -> {
@@ -279,16 +367,11 @@ class ChatViewModel @Inject constructor(
                             }
                         }
                         "finish" -> {
-                            _uiState.update {
-                                it.copy(processingStatus = "Finishing...")
-                            }
+                            _uiState.update { it.copy(processingStatus = "Finishing...") }
                         }
                         "error" -> {
                             _uiState.update {
-                                it.copy(
-                                    isProcessing = false,
-                                    error = event.error
-                                )
+                                it.copy(isProcessing = false, error = event.error)
                             }
                             AiChatService.stop(appContext)
                         }
@@ -346,8 +429,8 @@ class ChatViewModel @Inject constructor(
                                         createdAt = 0,
                                         updatedAt = System.currentTimeMillis(),
                                         pinned = false,
-                                        qwenChatId = qwenProvider.getSessionInfo().first,
-                                        qwenParentId = qwenProvider.getSessionInfo().second
+                                        qwenChatId = null,
+                                        qwenParentId = null
                                     )
                                 )
                             }
@@ -371,10 +454,7 @@ class ChatViewModel @Inject constructor(
                 }
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(
-                        isProcessing = false,
-                        error = "Error: ${e.message}"
-                    )
+                    it.copy(isProcessing = false, error = "Error: ${e.message}")
                 }
                 AiChatService.stop(appContext)
             }
@@ -406,8 +486,8 @@ class ChatViewModel @Inject constructor(
                     } else "New Chat",
                     providerId = _uiState.value.providerId,
                     model = _uiState.value.modelId,
-                    qwenChatId = qwenProvider.getSessionInfo().first,
-                    qwenParentId = qwenProvider.getSessionInfo().second
+                    qwenChatId = null,
+                    qwenParentId = null
                 )
                 currentConversationId = id
                 _uiState.update { it.copy(conversationId = id) }
@@ -420,25 +500,11 @@ class ChatViewModel @Inject constructor(
         _uiState.update { it.copy(error = null) }
     }
 
-    fun getAvailableProviders(): List<ProviderInfo> {
-        return ProviderRegistry.getAllProviders().map { (provider, info) -> info }
-    }
+    fun getAvailableProviders(): List<ProviderInfo> =
+        providerConfigs.value.map { ProviderInfo.fromConfig(it) }
 
-    fun getAvailableModels(providerId: String): List<ProviderModel> {
-        return ProviderRegistry.getInfo(providerId)?.models ?: emptyList()
-    }
-
-    private val _qwenCloudToken = MutableStateFlow("")
-    val qwenCloudToken: StateFlow<String> = _qwenCloudToken.asStateFlow()
-
-    fun loadQwenCloudToken() {
-        _qwenCloudToken.value = qwenCloudProvider.getRiskToken()
-    }
-
-    fun setQwenCloudToken(token: String) {
-        qwenCloudProvider.setRiskToken(token)
-        _qwenCloudToken.value = token.trim()
-    }
+    fun getAvailableModels(providerId: String): List<ProviderModel> =
+        providerConfigs.value.firstOrNull { it.id == providerId }?.models ?: emptyList()
 
     override fun onCleared() {
         super.onCleared()

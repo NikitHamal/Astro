@@ -52,10 +52,11 @@ class PanchangaCalculator(context: Context) : Closeable {
         val zoneId = resolveZoneId(timezone)
         val utc = ZonedDateTime.of(dateTime, zoneId).withZoneSameInstant(ZoneId.of("UTC")).toLocalDateTime()
         val jd = calculateJulianDay(utc.year, utc.monthValue, utc.dayOfMonth, utc.hour, utc.minute, utc.second)
+        val ayanamsa = swissEph.swe_get_ayanamsa_ut(jd)
         val sunSid = getPlanetLongitude(SweConst.SE_SUN, jd, true)
         val moonSid = getPlanetLongitude(SweConst.SE_MOON, jd, true)
-        val sunTrop = getPlanetLongitude(SweConst.SE_SUN, jd, false)
-        val moonTrop = getPlanetLongitude(SweConst.SE_MOON, jd, false)
+        val sunTrop = VedicAstrologyUtils.normalizeDegree(sunSid + ayanamsa)
+        val moonTrop = VedicAstrologyUtils.normalizeDegree(moonSid + ayanamsa)
         val tithi = calculateTithi(sunSid, moonSid)
         val localDate = dateTime.toLocalDate()
         val localNoonUtc = ZonedDateTime.of(localDate, LocalTime.NOON, zoneId).withZoneSameInstant(ZoneId.of("UTC")).toLocalDateTime()
@@ -76,7 +77,7 @@ class PanchangaCalculator(context: Context) : Closeable {
             formatLocalTime(srTime), formatLocalTime(ssTime),
             moonriseTime?.let { formatLocalTime(it) }, moonsetTime?.let { formatLocalTime(it) },
             srTime, ssTime, moonriseTime, moonsetTime, srJd, ssJd, moonriseJd, moonsetJd,
-            calculateMoonPhase(sunTrop, moonTrop), sunSid, moonSid, swissEph.swe_get_ayanamsa_ut(jd)
+            calculateMoonPhase(sunTrop, moonTrop), sunSid, moonSid, ayanamsa
         )
     }
 

@@ -3,13 +3,7 @@ package com.jyotish.sakha.di
 import android.content.Context
 import com.jyotish.sakha.data.ai.agent.AstroAgent
 import com.jyotish.sakha.data.ai.agent.AstroToolExecutor
-import com.jyotish.sakha.data.ai.provider.AiProvider
-import com.jyotish.sakha.data.ai.provider.ProviderInfo
-import com.jyotish.sakha.data.ai.provider.ProviderModel
-import com.jyotish.sakha.data.ai.provider.ProviderRegistry
-import com.jyotish.sakha.data.ai.provider.QwenCloudProvider
-import com.jyotish.sakha.data.ai.provider.QwenProvider
-import com.jyotish.sakha.data.ai.provider.UnikeyProvider
+import com.jyotish.sakha.data.ai.provider.ProviderConfigStore
 import com.jyotish.sakha.data.local.ChartDao
 import com.jyotish.sakha.data.local.ChartDatabase
 import com.jyotish.sakha.data.local.ConversationDao
@@ -54,82 +48,6 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideQwenProvider(): QwenProvider {
-        return QwenProvider()
-    }
-
-    @Provides
-    @Singleton
-    fun provideUnikeyProvider(): UnikeyProvider {
-        return UnikeyProvider()
-    }
-
-    @Provides
-    @Singleton
-    fun provideQwenCloudProvider(
-        @ApplicationContext context: Context
-    ): QwenCloudProvider {
-        return QwenCloudProvider(context)
-    }
-
-    @Provides
-    @Singleton
-    fun provideProviderRegistry(
-        qwenProvider: QwenProvider,
-        unikeyProvider: UnikeyProvider,
-        qwenCloudProvider: QwenCloudProvider
-    ): ProviderRegistry {
-        val registry = ProviderRegistry
-        registry.register(
-            provider = qwenProvider,
-            info = ProviderInfo(
-                id = AiProvider.QWEN,
-                name = "Qwen (Free)",
-                description = "Qwen AI - Free, no authentication required",
-                isOfficial = true,
-                isFree = true,
-                requiresApiKey = false,
-                models = QwenProvider.MODELS,
-                supportsStreaming = true,
-                supportsThinking = true,
-                supportsToolCalls = true
-            )
-        )
-        registry.register(
-            provider = unikeyProvider,
-            info = ProviderInfo(
-                id = AiProvider.UNIKEY,
-                name = "Unikey (Free trial)",
-                description = "GPT, Grok, DeepSeek, Claude via Unikey anonymous trial",
-                isOfficial = false,
-                isFree = true,
-                requiresApiKey = false,
-                models = UnikeyProvider.MODELS,
-                supportsStreaming = true,
-                supportsThinking = true,
-                supportsToolCalls = false
-            )
-        )
-        registry.register(
-            provider = qwenCloudProvider,
-            info = ProviderInfo(
-                id = AiProvider.QWENCLOUD,
-                name = "QwenCloud (Free)",
-                description = "Alibaba QwenCloud playground - needs a browser risk token, see model sheet",
-                isOfficial = false,
-                isFree = true,
-                requiresApiKey = false,
-                models = QwenCloudProvider.MODELS,
-                supportsStreaming = true,
-                supportsThinking = true,
-                supportsToolCalls = false
-            )
-        )
-        return registry
-    }
-
-    @Provides
-    @Singleton
     fun provideSwissEphemerisEngine(
         @ApplicationContext context: Context,
         astrologySettingsManager: AstrologySettingsManager
@@ -164,12 +82,12 @@ object AppModule {
     fun provideAstroAgent(
         toolExecutor: AstroToolExecutor,
         conversationRepository: ConversationRepository,
-        qwenProvider: QwenProvider
+        providerStore: ProviderConfigStore
     ): AstroAgent {
         return AstroAgent(
             toolExecutor = toolExecutor,
             conversationRepository = conversationRepository,
-            qwenProvider = qwenProvider
+            providerStore = providerStore
         )
     }
 

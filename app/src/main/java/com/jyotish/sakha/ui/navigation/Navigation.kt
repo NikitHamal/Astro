@@ -1553,12 +1553,19 @@ fun JyotishSakhaNavigation(
             val chatState by chatViewModel.uiState.collectAsState()
             val conversations by chatViewModel.conversations.collectAsState()
 
+            val providerConfigs by chatViewModel.providerConfigs.collectAsState()
+            val availableProviders = remember(providerConfigs) {
+                providerConfigs.map { com.jyotish.sakha.data.ai.provider.ProviderInfo.fromConfig(it) }
+            }
+            val availableModels = remember(providerConfigs, chatState.providerId) {
+                providerConfigs.firstOrNull { it.id == chatState.providerId }?.models ?: emptyList()
+            }
+
             LaunchedEffect(conversationId) {
                 if (conversationId > 0) {
                     chatViewModel.loadConversation(conversationId)
                 }
                 chatViewModel.setCurrentProfileId(selectedChartId)
-                chatViewModel.loadQwenCloudToken()
             }
 
             AiChatScreen(
@@ -1571,8 +1578,8 @@ fun JyotishSakhaNavigation(
                 conversationTitle = chatState.conversationTitle,
                 providerId = chatState.providerId,
                 modelId = chatState.modelId,
-                availableProviders = chatViewModel.getAvailableProviders(),
-                availableModels = chatViewModel.getAvailableModels(chatState.providerId),
+                availableProviders = availableProviders,
+                availableModels = availableModels,
                 onSendMessage = { text -> chatViewModel.sendMessage(text) },
                 onSelectProvider = { providerId -> chatViewModel.selectProvider(providerId) },
                 onSelectModel = { modelId -> chatViewModel.selectModel(modelId) },
@@ -1583,8 +1590,6 @@ fun JyotishSakhaNavigation(
                 },
                 onDismissError = { chatViewModel.clearError() },
                 onCancelProcessing = { chatViewModel.cancelProcessing() },
-                qwenCloudToken = chatViewModel.qwenCloudToken.collectAsState().value,
-                onQwenCloudTokenChange = { chatViewModel.setQwenCloudToken(it) },
                 steps = chatState.steps,
                 streamText = chatState.streamText,
                 startedAt = chatState.startedAt,
@@ -1596,14 +1601,31 @@ fun JyotishSakhaNavigation(
             val parent = remember(entry) { navController.getBackStackEntry(Screen.AiChat.route) }
             val chatViewModel: ChatViewModel = hiltViewModel(parent)
             val chatState by chatViewModel.uiState.collectAsState()
+            val providerConfigs by chatViewModel.providerConfigs.collectAsState()
+            val generationSettings by chatViewModel.generationSettings.collectAsState()
+            val fetchingProviderId by chatViewModel.fetchingProviderId.collectAsState()
+            val providerStatusMessage by chatViewModel.providerStatusMessage.collectAsState()
             com.jyotish.sakha.ui.screen.ai.AiModelsScreen(
-                providers = chatViewModel.getAvailableProviders(),
+                providers = providerConfigs,
                 currentProviderId = chatState.providerId,
                 currentModelId = chatState.modelId,
-                onSelect = { p, m ->
-                    chatViewModel.selectProvider(p)
-                    chatViewModel.selectModel(m)
+                settings = generationSettings,
+                fetchingProviderId = fetchingProviderId,
+                statusMessage = providerStatusMessage,
+                onSelect = { p, m -> chatViewModel.selectProviderAndModel(p, m) },
+                onUpdateProvider = { chatViewModel.updateProvider(it) },
+                onAddCustomProvider = { name, baseUrl, apiKey, protocol, initialModel ->
+                    chatViewModel.addCustomProvider(name, baseUrl, apiKey, protocol, initialModel)
                 },
+                onDeleteCustomProvider = { chatViewModel.deleteCustomProvider(it) },
+                onFetchModels = { chatViewModel.fetchModels(it) },
+                onAddCustomModel = { pId, mId, label, thinking, tools ->
+                    chatViewModel.addCustomModel(pId, mId, label, thinking, tools)
+                },
+                onRemoveModel = { pId, mId -> chatViewModel.removeModel(pId, mId) },
+                onUpdateSettings = { chatViewModel.updateSettings(it) },
+                onResetSettings = { chatViewModel.resetSettings() },
+                onDismissStatus = { chatViewModel.clearProviderStatusMessage() },
                 onBack = { navController.popBackStack() }
             )
         }

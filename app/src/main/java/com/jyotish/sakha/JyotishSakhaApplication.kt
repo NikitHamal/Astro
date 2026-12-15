@@ -2,7 +2,6 @@ package com.jyotish.sakha
 
 import android.app.Application
 import android.util.Log
-import com.jyotish.sakha.data.ai.provider.ProviderRegistry
 import com.jyotish.sakha.data.api.PlacesApi
 import com.jyotish.sakha.data.localization.LocalizationManager
 import com.jyotish.sakha.ephemeris.SwissEphemerisEngine
@@ -29,7 +28,6 @@ class JyotishSakhaApplication : Application() {
         try {
             localizationManager.migrateOldPreferences()
             PlacesApi.ensureInitialized(this)
-            ProviderRegistry.ensureQwenCloud(this)
             Log.i("JyotishSakhaApplication", "SwissEphemerisEngine initialized: $ephemerisEngine")
         } catch (e: Exception) {
             Log.e("JyotishSakhaApplication", "Error during app initialization", e)

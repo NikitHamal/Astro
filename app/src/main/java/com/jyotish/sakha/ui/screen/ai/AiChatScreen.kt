@@ -94,8 +94,6 @@ fun AiChatScreen(
     onNewConversation: () -> Unit,
     onDismissError: () -> Unit,
     onCancelProcessing: () -> Unit = {},
-    qwenCloudToken: String = "",
-    onQwenCloudTokenChange: (String) -> Unit = {},
     steps: List<TimelineStep> = emptyList(),
     streamText: String = "",
     startedAt: Long = 0L,
@@ -252,8 +250,7 @@ fun AiChatScreen(
                 onSelectModel(m)
             },
             onDismiss = { showModelSelector = false },
-            qwenCloudToken = qwenCloudToken,
-            onQwenCloudTokenChange = onQwenCloudTokenChange
+            onOpenSettings = onOpenModels
         )
     }
 }

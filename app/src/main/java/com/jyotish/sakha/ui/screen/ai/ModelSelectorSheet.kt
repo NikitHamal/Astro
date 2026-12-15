@@ -1,6 +1,5 @@
 package com.jyotish.sakha.ui.screen.ai
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,8 +19,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Build
+import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -40,7 +41,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.jyotish.sakha.data.ai.provider.AiProvider
 import com.jyotish.sakha.data.ai.provider.ProviderInfo
 import com.jyotish.sakha.data.ai.provider.ProviderModel
 import com.jyotish.sakha.ui.theme.AppTheme
@@ -57,23 +57,14 @@ private fun joined(i: Int, n: Int) = RoundedCornerShape(
 )
 
 fun isSelected(m: ProviderModel, providerId: String, currentId: String): Boolean {
-    if (m.providerId != providerId) return false
-    if (m.id == currentId) return true
-    return m.efforts.isNotEmpty() && currentId.startsWith(m.baseId + "-") && currentId.removePrefix(m.baseId + "-") in m.efforts
+    return m.providerId == providerId && m.id == currentId
 }
 
 fun currentLabel(providers: List<ProviderInfo>, providerId: String, modelId: String): String {
     val m = providers.firstOrNull { it.id == providerId }?.models?.firstOrNull { isSelected(it, providerId, modelId) }
-    if (m == null) return modelId
-    val level = if (m.efforts.isNotEmpty()) modelId.removePrefix(m.baseId + "-") else ""
-    return if (level.isBlank()) m.label else "${m.label} ${level.replaceFirstChar { it.uppercase() }}"
+    return m?.label ?: modelId.ifBlank { "Select model" }
 }
 
-/**
- * Model picker, Material 3 Expressive: a darker sheet than the page so the raised rows read, a search
- * field, one connected effort group for the chosen model, then models grouped under their provider.
- * The pick inverts; that is the only selected state.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModelSelectorSheet(
@@ -82,19 +73,24 @@ fun ModelSelectorSheet(
     currentModelId: String,
     onSelect: (providerId: String, modelId: String) -> Unit,
     onDismiss: () -> Unit,
-    qwenCloudToken: String = "",
-    onQwenCloudTokenChange: (String) -> Unit = {}
+    onOpenSettings: () -> Unit = {}
 ) {
     val colors = AppTheme.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var query by remember { mutableStateOf("") }
-    val maxHeight = (LocalConfiguration.current.screenHeightDp * 0.62f).dp
+    val maxHeight = (LocalConfiguration.current.screenHeightDp * 0.64f).dp
 
-    val groups = providers.map { p ->
-        p to p.models.filter { "${it.label} ${p.name}".contains(query.trim(), ignoreCase = true) }
-    }.filter { it.second.isNotEmpty() }
-
-    val current = providers.firstOrNull { it.id == currentProviderId }?.models?.firstOrNull { isSelected(it, currentProviderId, currentModelId) }
+    val sortedProviders = remember(providers) {
+        providers.sortedByDescending { it.isConfigured }
+    }
+    val groups = remember(sortedProviders, query) {
+        val q = query.trim()
+        sortedProviders.map { p ->
+            p to p.models.filter {
+                q.isEmpty() || "${it.label} ${it.id} ${p.name}".contains(q, ignoreCase = true)
+            }
+        }.filter { it.second.isNotEmpty() }
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -103,13 +99,38 @@ fun ModelSelectorSheet(
         shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
     ) {
         Column(modifier = Modifier.navigationBarsPadding().padding(horizontal = 16.dp)) {
-            Text("Model", style = JyotishTypeScale.CardTitle, color = colors.TextPrimary)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Model",
+                    style = JyotishTypeScale.CardTitle,
+                    color = colors.TextPrimary,
+                    modifier = Modifier.weight(1f)
+                )
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(colors.SheetItem)
+                        .clickable {
+                            onDismiss()
+                            onOpenSettings()
+                        }
+                        .padding(horizontal = 12.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Outlined.Tune, contentDescription = null, modifier = Modifier.size(14.dp), tint = colors.TextPrimary)
+                    Spacer(Modifier.width(6.dp))
+                    Text("Providers & Keys", style = JyotishTypeScale.Meta, color = colors.TextPrimary)
+                }
+            }
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth().height(52.dp),
-                placeholder = { Text("Search models", style = JyotishTypeScale.Body, color = colors.TextMuted) },
+                placeholder = { Text("Search models or providers", style = JyotishTypeScale.Body, color = colors.TextMuted) },
                 leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, tint = colors.TextMuted, modifier = Modifier.size(18.dp)) },
                 singleLine = true,
                 shape = RoundedCornerShape(26.dp),
@@ -123,35 +144,49 @@ fun ModelSelectorSheet(
                     unfocusedTextColor = colors.TextPrimary
                 )
             )
-            if (current != null && current.efforts.isNotEmpty()) {
-                Spacer(Modifier.height(10.dp))
-                val level = currentModelId.removePrefix(current.baseId + "-")
-                Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                    current.efforts.forEachIndexed { i, e ->
-                        val on = e == level
-                        val shape = if (on) RoundedCornerShape(18.dp) else RoundedCornerShape(
-                            topStart = if (i == 0) 18.dp else 6.dp, bottomStart = if (i == 0) 18.dp else 6.dp,
-                            topEnd = if (i == current.efforts.lastIndex) 18.dp else 6.dp, bottomEnd = if (i == current.efforts.lastIndex) 18.dp else 6.dp
-                        )
-                        Box(
-                            modifier = Modifier
-                                .weight(1f).height(36.dp).clip(shape)
-                                .background(if (on) colors.TextPrimary else colors.SheetItem)
-                                .clickable { onSelect(current.providerId, current.baseId + "-" + e) },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(e.replaceFirstChar { it.uppercase() }, style = JyotishTypeScale.Meta, color = if (on) colors.ScreenBackground else colors.TextPrimary)
-                        }
-                    }
-                }
-            }
             Spacer(Modifier.height(12.dp))
             LazyColumn(modifier = Modifier.height(maxHeight), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 items(groups, key = { it.first.id }) { (p, models) ->
                     Column {
-                        Text(p.name, style = JyotishTypeScale.DataValue, color = colors.TextPrimary, modifier = Modifier.padding(horizontal = 4.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                p.name,
+                                style = JyotishTypeScale.DataValue,
+                                color = colors.TextPrimary,
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (!p.isConfigured) {
+                                Row(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(colors.SheetItem)
+                                        .clickable {
+                                            onDismiss()
+                                            onOpenSettings()
+                                        }
+                                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(Icons.Outlined.Key, contentDescription = null, modifier = Modifier.size(11.dp), tint = colors.TextMuted)
+                                    Spacer(Modifier.width(4.dp))
+                                    Text("Add key", style = JyotishTypeScale.Meta, color = colors.TextMuted)
+                                }
+                            } else if (!p.requiresApiKey) {
+                                Text("Local", style = JyotishTypeScale.Meta, color = colors.TextMuted)
+                            }
+                        }
                         if (p.description.isNotBlank()) {
-                            Text(p.description, style = JyotishTypeScale.Meta, color = colors.TextMuted, modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp))
+                            Text(
+                                p.description,
+                                style = JyotishTypeScale.Meta,
+                                color = colors.TextMuted,
+                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                         Spacer(Modifier.height(6.dp))
                         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -165,7 +200,7 @@ fun ModelSelectorSheet(
                                         .background(if (on) colors.TextPrimary else colors.SheetItem)
                                         .clickable {
                                             onSelect(p.id, m.id)
-                                            if (m.efforts.isEmpty()) onDismiss()
+                                            onDismiss()
                                         }
                                         .padding(horizontal = 14.dp, vertical = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically
@@ -187,25 +222,6 @@ fun ModelSelectorSheet(
                                     if (on) Icon(Icons.Filled.Check, contentDescription = null, tint = fg, modifier = Modifier.size(18.dp))
                                 }
                             }
-                        }
-                        if (p.id == AiProvider.QWENCLOUD) {
-                            Spacer(Modifier.height(8.dp))
-                            OutlinedTextField(
-                                value = qwenCloudToken,
-                                onValueChange = onQwenCloudTokenChange,
-                                modifier = Modifier.fillMaxWidth(),
-                                placeholder = { Text("bx-umidtoken", style = JyotishTypeScale.Body, color = colors.TextMuted) },
-                                singleLine = true,
-                                shape = RoundedCornerShape(20.dp),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = colors.TextPrimary,
-                                    unfocusedBorderColor = colors.SheetItem,
-                                    focusedContainerColor = colors.SheetItem,
-                                    unfocusedContainerColor = colors.SheetItem,
-                                    focusedTextColor = colors.TextPrimary,
-                                    unfocusedTextColor = colors.TextPrimary
-                                )
-                            )
                         }
                     }
                 }
