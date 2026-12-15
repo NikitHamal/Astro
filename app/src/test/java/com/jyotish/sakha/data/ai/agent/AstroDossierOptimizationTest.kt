@@ -18,6 +18,7 @@ import com.jyotish.sakha.data.ai.provider.ToolCall
 import com.jyotish.sakha.data.ai.provider.ToolDefinition
 import com.jyotish.sakha.data.local.ChartDao
 import com.jyotish.sakha.data.local.ChartEntity
+import com.jyotish.sakha.data.local.ChartSummaryTuple
 import com.jyotish.sakha.data.local.ConversationDao
 import com.jyotish.sakha.data.local.ConversationEntity
 import com.jyotish.sakha.data.local.MessageEntity
@@ -617,7 +618,21 @@ class AstroDossierOptimizationTest {
     ) : ChartDao {
         val getChartByIdCount = AtomicInteger(0)
 
-        override fun getAllCharts(): Flow<List<ChartEntity>> = flowOf(charts.values.toList())
+        override fun getAllCharts(): Flow<List<ChartSummaryTuple>> = flowOf(
+            charts.values.map {
+                ChartSummaryTuple(
+                    id = it.id,
+                    name = it.name,
+                    dateTime = it.dateTime,
+                    location = it.location,
+                    createdAt = it.createdAt,
+                    latitude = it.latitude,
+                    longitude = it.longitude,
+                    timezone = it.timezone,
+                    gender = it.gender
+                )
+            }
+        )
 
         override suspend fun getChartById(id: Long): ChartEntity? {
             getChartByIdCount.incrementAndGet()
@@ -631,7 +646,7 @@ class AstroDossierOptimizationTest {
         override suspend fun updateChart(chart: ChartEntity) = Unit
         override suspend fun deleteChartById(id: Long) = Unit
         override suspend fun getChartCount(): Int = charts.size
-        override fun searchCharts(query: String): Flow<List<ChartEntity>> = flowOf(emptyList())
+        override fun searchCharts(query: String): Flow<List<ChartSummaryTuple>> = flowOf(emptyList())
     }
 
     private class FakeConversationDao : ConversationDao {

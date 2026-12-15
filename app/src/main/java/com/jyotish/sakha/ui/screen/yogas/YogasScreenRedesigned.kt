@@ -38,7 +38,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -181,9 +184,25 @@ fun YogasContent(
     var expandedYogaKeys by rememberSaveable { mutableStateOf(setOf<String>()) }
     var filterOpen by remember { mutableStateOf(false) }
 
-    val yogaAnalysis = remember(chart) {
-        chart?.let { runCatching { YogaCalculator.calculateYogas(it) }.getOrNull() }
+    val cachedYogaAnalysis = remember(chart) {
+        chart?.let { YogaCalculator.getCachedYogas(it) }
     }
+    val yogaAnalysisState by produceState(initialValue = cachedYogaAnalysis, key1 = chart) {
+        val currentChart = chart
+        if (currentChart == null) {
+            value = null
+            return@produceState
+        }
+        val cached = YogaCalculator.getCachedYogas(currentChart)
+        if (cached != null) {
+            value = cached
+            return@produceState
+        }
+        value = withContext(Dispatchers.Default) {
+            runCatching { YogaCalculator.calculateYogas(currentChart) }.getOrNull()
+        }
+    }
+    val yogaAnalysis = yogaAnalysisState
 
     val categoryStats = remember(yogaAnalysis) {
         yogaAnalysis?.allYogas?.groupingBy { it.category }?.eachCount().orEmpty()

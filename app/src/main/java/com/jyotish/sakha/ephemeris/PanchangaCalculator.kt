@@ -21,9 +21,13 @@ import java.util.Locale
 import kotlin.math.cos
 import kotlin.math.floor
 
-class PanchangaCalculator(context: Context) : Closeable {
+class PanchangaCalculator internal constructor(
+    context: Context,
+    private val swissEph: SwissEph
+) : Closeable {
 
-    private val swissEph: SwissEph = SwissEph()
+    constructor(context: Context) : this(context, SwissEph())
+
     private val ephemerisPath: String = context.filesDir.absolutePath + "/ephe"
     @Volatile
     private var isClosed: Boolean = false
@@ -79,6 +83,35 @@ class PanchangaCalculator(context: Context) : Closeable {
             srTime, ssTime, moonriseTime, moonsetTime, srJd, ssJd, moonriseJd, moonsetJd,
             calculateMoonPhase(sunTrop, moonTrop), sunSid, moonSid, ayanamsa
         )
+    }
+
+    fun calculateSunriseSunsetJD(
+        dateTime: LocalDateTime,
+        latitude: Double,
+        longitude: Double,
+        timezone: String
+    ): Pair<Double, Double> {
+        check(!isClosed) { "PanchangaCalculator has been closed" }
+        val zoneId = resolveZoneId(timezone)
+        val localDate = dateTime.toLocalDate()
+        val localNoonUtc = ZonedDateTime.of(localDate, LocalTime.NOON, zoneId)
+            .withZoneSameInstant(ZoneId.of("UTC"))
+            .toLocalDateTime()
+        val jdNoon = calculateJulianDay(
+            localNoonUtc.year,
+            localNoonUtc.monthValue,
+            localNoonUtc.dayOfMonth,
+            localNoonUtc.hour,
+            localNoonUtc.minute,
+            localNoonUtc.second
+        )
+        val (srJd, ssJd) = calculateSunriseSunsetJD(jdNoon, latitude, longitude)
+        val srTime = jdToLocalTime(srJd, zoneId)
+        val ssTime = jdToLocalTime(ssJd, zoneId)
+        require(ssTime.isAfter(srTime)) {
+            "Invalid daylight interval for $localDate at lat=$latitude lon=$longitude (sunrise=$srTime sunset=$ssTime)"
+        }
+        return srJd to ssJd
     }
 
     private fun getPlanetLongitude(id: Int, jd: Double, sid: Boolean): Double {

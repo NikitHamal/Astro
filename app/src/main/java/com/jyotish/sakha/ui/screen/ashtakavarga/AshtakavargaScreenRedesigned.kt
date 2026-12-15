@@ -28,7 +28,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -135,8 +138,26 @@ fun AshtakavargaScreenRedesigned(
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var expandedPlanets by rememberSaveable { mutableStateOf(setOf<String>()) }
 
-    val outcome = remember(chart) {
-        chart?.let { runCatching { AshtakavargaCalculator.calculateAshtakavarga(it) } }
+    val cachedOutcome = remember(chart) {
+        chart?.let { AshtakavargaCalculator.getCachedAshtakavarga(it)?.let { cached -> Result.success(cached) } }
+    }
+    val outcome by produceState<Result<AshtakavargaCalculator.AshtakavargaAnalysis>?>(
+        initialValue = cachedOutcome,
+        key1 = chart
+    ) {
+        val currentChart = chart
+        if (currentChart == null) {
+            value = null
+            return@produceState
+        }
+        val cached = AshtakavargaCalculator.getCachedAshtakavarga(currentChart)
+        if (cached != null) {
+            value = Result.success(cached)
+            return@produceState
+        }
+        value = withContext(Dispatchers.Default) {
+            runCatching { AshtakavargaCalculator.calculateAshtakavarga(currentChart) }
+        }
     }
     val analysis = outcome?.getOrNull()
     val ascendant = chart?.let { ZodiacSign.fromLongitude(it.ascendant) }

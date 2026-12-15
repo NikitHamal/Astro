@@ -1,5 +1,8 @@
 package com.jyotish.sakha.ephemeris
 
+import android.util.LruCache
+import com.jyotish.sakha.util.ChartUtils
+
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringResources
@@ -547,7 +550,14 @@ object DashaCalculator {
         }
     }
 
+    private val dashaTimelineCache = LruCache<String, DashaTimeline>(16)
+
+    private fun timelineCacheKey(chart: VedicChart): String =
+        ChartUtils.generateChartKey(chart) + "|basis|" + DashaUtils.getDefaultYearBasis().name
+
     fun calculateDashaTimeline(chart: VedicChart): DashaTimeline {
+        val key = timelineCacheKey(chart)
+        dashaTimelineCache.get(key)?.let { return it }
         val birthDateTime = chart.birthData.dateTime
         val moonPosition = chart.planetPositions.find { it.planet == Planet.MOON }
             ?: throw IllegalArgumentException("Moon position not found in chart.")
@@ -630,7 +640,7 @@ object DashaCalculator {
             currentPranadasha = currentPranadasha,
             currentDehadasha = currentDehadasha,
             upcomingSandhis = upcomingSandhis
-        )
+        ).also { dashaTimelineCache.put(key, it) }
     }
 
     private fun resolveZoneId(timezone: String): ZoneId {

@@ -30,22 +30,45 @@ import javax.inject.Singleton
 import kotlin.coroutines.resumeWithException
 
 @Singleton
-class GeocodingService @Inject constructor(
-    @ApplicationContext private val context: Context
+class GeocodingService private constructor(
+    private val context: Context?,
+    private val clockMs: () -> Long,
+    private val rateLimitDelayMs: Long,
+    private val delayFn: suspend (Long) -> Unit
 ) {
+    @Inject
+    constructor(@ApplicationContext context: Context) : this(
+        context = context,
+        clockMs = { System.nanoTime() / 1_000_000L },
+        rateLimitDelayMs = RATE_LIMIT_DELAY_MS,
+        delayFn = { delay(it) }
+    )
+
+    internal constructor(
+        clockMs: () -> Long,
+        rateLimitDelayMs: Long = RATE_LIMIT_DELAY_MS,
+        delayFn: suspend (Long) -> Unit = { delay(it) }
+    ) : this(
+        context = null,
+        clockMs = clockMs,
+        rateLimitDelayMs = rateLimitDelayMs,
+        delayFn = delayFn
+    )
+
     private val userAgent: String by lazy {
+        val ctx = context ?: return@lazy "JyotishSakha/1.0 (Vedic Astrology App; contact@jyotishsakha.app)"
         try {
-            val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+            val packageInfo = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
             val versionName = packageInfo.versionName ?: "1.0"
-            val appName = context.applicationInfo.loadLabel(context.packageManager).toString()
-            "$appName/$versionName (${context.packageName}; contact@jyotishsakha.app)"
+            val appName = ctx.applicationInfo.loadLabel(ctx.packageManager).toString()
+            "$appName/$versionName (${ctx.packageName}; contact@jyotishsakha.app)"
         } catch (e: Exception) {
             "JyotishSakha/1.0 (Vedic Astrology App; contact@jyotishsakha.app)"
         }
     }
 
     private val rateLimitMutex = Mutex()
-    private var lastRequestTime = 0L
+    private var nextAllowedRequestTimeMs: Long? = null
 
     private val searchCache = object : LinkedHashMap<String, List<GeocodingResult>>(
         CACHE_MAX_SIZE, 0.75f, true
@@ -130,9 +153,9 @@ class GeocodingService @Inject constructor(
             return@withContext Result.success(merged)
         }
 
-        // 2. Nominatim fallback (throttled + retried as before).
-        val nominatimResult = executeWithRateLimit {
-            executeWithRetry {
+        // 2. Nominatim fallback (throttled per attempt + retried as before).
+        val nominatimResult = executeWithRetry {
+            executeWithRateLimit {
                 performSearch(trimmedQuery, limit)
             }
         }
@@ -178,8 +201,8 @@ class GeocodingService @Inject constructor(
             return@withContext Result.success(cached)
         }
 
-        executeWithRateLimit {
-            executeWithRetry {
+        executeWithRetry {
+            executeWithRateLimit {
                 performReverseGeocode(latitude, longitude)
             }
         }.also { result ->
@@ -216,9 +239,10 @@ class GeocodingService @Inject constructor(
      */
     private suspend fun tryGoogleSearch(query: String, limit: Int): List<GeocodingResult>? =
         withContext(Dispatchers.IO) {
+            val ctx = context ?: return@withContext null
             try {
-                if (!PlacesApi.ensureInitialized(context)) return@withContext null
-                val client = Places.createClient(context)
+                if (!PlacesApi.ensureInitialized(ctx)) return@withContext null
+                val client = Places.createClient(ctx)
                 val token = AutocompleteSessionToken.newInstance()
                 val request = FindAutocompletePredictionsRequest.builder()
                     .setQuery(query)
@@ -346,16 +370,17 @@ class GeocodingService @Inject constructor(
         }
     }
 
-    private suspend fun <T> executeWithRateLimit(block: suspend () -> Result<T>): Result<T> {
-        rateLimitMutex.withLock {
-            val elapsed = System.currentTimeMillis() - lastRequestTime
-            if (elapsed < RATE_LIMIT_DELAY_MS) {
-                delay(RATE_LIMIT_DELAY_MS - elapsed)
-            }
-            return block().also {
-                lastRequestTime = System.currentTimeMillis()
-            }
+    internal suspend fun <T> executeWithRateLimit(block: suspend () -> Result<T>): Result<T> {
+        val waitMs = rateLimitMutex.withLock {
+            val now = clockMs()
+            val scheduledTime = nextAllowedRequestTimeMs?.let { maxOf(now, it) } ?: now
+            nextAllowedRequestTimeMs = scheduledTime + rateLimitDelayMs
+            scheduledTime - now
         }
+        if (waitMs > 0L) {
+            delayFn(waitMs)
+        }
+        return block()
     }
 
     private suspend fun <T> executeWithRetry(
@@ -526,7 +551,7 @@ class GeocodingService @Inject constructor(
         private const val CONNECT_TIMEOUT_MS = 15000
         private const val READ_TIMEOUT_MS = 15000
         private const val TIMEZONE_TIMEOUT_MS = 5000
-        private const val RATE_LIMIT_DELAY_MS = 1100L
+        internal const val RATE_LIMIT_DELAY_MS = 1100L
         private const val MAX_RETRIES = 2
         private const val CACHE_MAX_SIZE = 100
     }

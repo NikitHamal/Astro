@@ -1,5 +1,7 @@
 package com.jyotish.sakha.ephemeris
 
+import android.util.LruCache
+
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringKeyDosha
@@ -12,7 +14,7 @@ private const val DEGREES_IN_SIGN = 30.0
 private const val DEGREES_IN_CIRCLE = 360.0
 
 object DivisionalChartCalculator {
-    private val chartCache = java.util.Collections.synchronizedMap(mutableMapOf<String, DivisionalChartData>())
+    private val chartCache = LruCache<String, DivisionalChartData>(64)
 
     private fun getCacheKey(chart: VedicChart, type: DivisionalChartType): String {
         return "${chart.hashCode()}_${type.name}"
@@ -898,7 +900,8 @@ object DivisionalChartCalculator {
 
     fun calculateDivisionalChart(chart: VedicChart, type: DivisionalChartType): DivisionalChartData {
         val key = getCacheKey(chart, type)
-        return chartCache.getOrPut(key) {
+        chartCache.get(key)?.let { return it }
+        val computed = run {
             when (type) {
                 DivisionalChartType.D1_RASHI -> calculateRashi(chart)
                 DivisionalChartType.D2_HORA -> calculateHora(chart)
@@ -925,6 +928,8 @@ object DivisionalChartCalculator {
                 DivisionalChartType.D144_DWADASH_DWADASHAMSA -> calculateDwadashDwadashamsa(chart)
             }
         }
+        chartCache.put(key, computed)
+        return computed
     }
 
     private enum class Modality { MOVABLE, FIXED, DUAL }
