@@ -1,6 +1,8 @@
-﻿package com.jyotish.sakha.ui.screen
+package com.jyotish.sakha.ui.screen
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -58,6 +60,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAnalysis
@@ -72,8 +77,9 @@ import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.data.localization.currentLanguage
 import com.jyotish.sakha.data.localization.localized
 import com.jyotish.sakha.data.localization.stringResource
-import com.jyotish.sakha.ephemeris.DivisionalChartCalculator
 import com.jyotish.sakha.ephemeris.DivisionalChartType
+import com.jyotish.sakha.ui.viewmodel.AsyncAnalysisState
+import com.jyotish.sakha.ui.viewmodel.ChartAnalysisCacheViewModel
 import com.jyotish.sakha.ephemeris.varga.CourageLevel
 import com.jyotish.sakha.ephemeris.varga.DashamsaAnalysis
 import com.jyotish.sakha.ephemeris.varga.DivisionalChartAnalyzer
@@ -127,7 +133,8 @@ import kotlinx.coroutines.withContext
 fun DivisionalChartsScreen(
     chart: VedicChart?,
     chartRenderer: ChartRenderer,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    cacheViewModel: ChartAnalysisCacheViewModel = hiltViewModel()
 ) {
     if (chart == null) {
         EmptyChartScreen(
@@ -146,6 +153,25 @@ fun DivisionalChartsScreen(
     var showFullScreenChart by rememberSaveable { mutableStateOf(false) }
 
     val currentType = vargaTypes[selectedTab.coerceIn(0, vargaTypes.lastIndex)]
+
+    val ayanamsa by cacheViewModel.ayanamsa.collectAsStateWithLifecycle()
+    val divisionalChartState by cacheViewModel.divisionalChartState.collectAsStateWithLifecycle()
+    val expectedDivisionalKey = remember(chart, currentType, ayanamsa) {
+        cacheViewModel.divisionalChartKey(chart, currentType)
+    }
+
+    LaunchedEffect(expectedDivisionalKey) {
+        cacheViewModel.loadDivisionalChart(chart, currentType)
+    }
+
+    val cachedDivisionalChartData = remember(expectedDivisionalKey) {
+        cacheViewModel.peekDivisionalChart(chart, currentType)
+    }
+    val resolvedDivisionalChartData = when (val state = divisionalChartState) {
+        is AsyncAnalysisState.Success -> state.data.takeIf { state.key == expectedDivisionalKey }
+            ?: cachedDivisionalChartData
+        else -> cachedDivisionalChartData
+    }
 
     // One holder for every varga instead of six parallel `mutableStateOf`s:
     // switching tabs can no longer leave the previous chart's numbers on
@@ -237,13 +263,31 @@ fun DivisionalChartsScreen(
     }
 
     if (showFullScreenChart) {
-        FullScreenChartDialog(
-            chart = chart,
-            chartRenderer = chartRenderer,
-            chartTitle = currentType.getLocalizedDisplayName(language),
-            divisionalChartData = DivisionalChartCalculator.calculateDivisionalChart(chart, currentType),
-            onDismiss = { showFullScreenChart = false }
-        )
+        val divisionalData = resolvedDivisionalChartData
+        if (divisionalData != null) {
+            FullScreenChartDialog(
+                chart = chart,
+                chartRenderer = chartRenderer,
+                chartTitle = currentType.getLocalizedDisplayName(language),
+                divisionalChartData = divisionalData,
+                onDismiss = { showFullScreenChart = false }
+            )
+        } else {
+            Dialog(onDismissRequest = { showFullScreenChart = false }) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            AppTheme.CardBackground,
+                            RoundedCornerShape(JyotishTokens.CardCornerRadius)
+                        )
+                        .padding(JyotishTokens.SpaceLG),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CalculatingState(label = stringResource(StringKeyDosha.SCREEN_CALCULATING))
+                }
+            }
+        }
     }
 
     if (showInfoDialog) {

@@ -1,4 +1,4 @@
-﻿package com.jyotish.sakha.ui.screen.chartdetail.tabs
+package com.jyotish.sakha.ui.screen.chartdetail.tabs
 
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.animation.AnimatedVisibility
@@ -37,10 +37,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,6 +57,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAnalysis
+import com.jyotish.sakha.core.common.StringKeyDosha
+import com.jyotish.sakha.core.common.StringKeyUICommon
 import com.jyotish.sakha.core.common.StringKeyUIExtra
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.data.localization.localized
@@ -67,8 +72,11 @@ import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.core.model.ZodiacSign
 import com.jyotish.sakha.ephemeris.PlanetaryShadbala
 import com.jyotish.sakha.ephemeris.RetrogradeCombustionCalculator
-import com.jyotish.sakha.ephemeris.ShadbalaCalculator
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailColors
+import com.jyotish.sakha.ui.viewmodel.AsyncAnalysisState
+import com.jyotish.sakha.ui.viewmodel.ChartAnalysisCacheViewModel
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailUtils
 import com.jyotish.sakha.ui.screen.chartdetail.components.ConditionChip
 import com.jyotish.sakha.ui.screen.chartdetail.components.StyledDivider
@@ -155,16 +163,42 @@ fun PlanetsTabContent(
     chart: VedicChart,
     onPlanetClick: (PlanetPosition) -> Unit,
     onNakshatraClick: (Nakshatra, Int) -> Unit = { _, _ -> },
-    onShadbalaClick: (() -> Unit)? = null
+    onShadbalaClick: (() -> Unit)? = null,
+    cacheViewModel: ChartAnalysisCacheViewModel = hiltViewModel()
 ) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val planetConditions = remember(chart) {
-        RetrogradeCombustionCalculator.analyzePlanetaryConditions(chart)
+    val ayanamsa by cacheViewModel.ayanamsa.collectAsStateWithLifecycle()
+    val planetsState by cacheViewModel.planetsState.collectAsStateWithLifecycle()
+    val expectedKey = remember(chart, ayanamsa) { cacheViewModel.chartKey(chart) }
+
+    LaunchedEffect(expectedKey) {
+        cacheViewModel.loadPlanetsAnalysis(chart)
     }
 
-    val shadbala = remember(chart) {
-        ShadbalaCalculator.calculateShadbala(context, chart)
+    val cachedAnalysis = remember(expectedKey) { cacheViewModel.peekPlanetsAnalysis(chart) }
+    val matchingSuccess = (planetsState as? AsyncAnalysisState.Success)?.takeIf { it.key == expectedKey }
+    val matchingError = (planetsState as? AsyncAnalysisState.Error)?.takeIf { it.key == expectedKey }
+    val analysisData = matchingSuccess?.data ?: cachedAnalysis
+
+    if (analysisData == null) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            if (matchingError != null) {
+                JyotishEmptyState(
+                    title = stringResource(StringKeyAnalysis.PLANETS_CONDITIONS),
+                    subtitle = matchingError.message ?: stringResource(StringKeyUICommon.NO_DATA),
+                    icon = Icons.Outlined.Info
+                )
+            } else {
+                CalculatingState(label = stringResource(StringKeyDosha.SHADBALA_CALCULATING))
+            }
+        }
+        return
     }
+
+    val planetConditions = analysisData.conditions
+    val shadbala = analysisData.shadbala
 
     val planetCardStates by remember(chart, planetConditions, shadbala) {
         derivedStateOf {

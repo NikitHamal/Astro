@@ -1,4 +1,4 @@
-﻿package com.jyotish.sakha.ui.screen.chartdetail.tabs
+package com.jyotish.sakha.ui.screen.chartdetail.tabs
 
 
 import com.jyotish.sakha.ui.theme.JyotishTokens
@@ -34,17 +34,21 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.outlined.GridOn
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.TrendingUp
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -52,23 +56,60 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.StringKeyAnalysis
+import com.jyotish.sakha.core.common.StringKeyDosha
+import com.jyotish.sakha.core.common.StringKeyUICommon
+import com.jyotish.sakha.core.common.StringKeyUIExtra
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.core.model.ZodiacSign
 import com.jyotish.sakha.ephemeris.AshtakavargaCalculator
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailColors
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.components.common.KitCard
+import com.jyotish.sakha.ui.viewmodel.AsyncAnalysisState
+import com.jyotish.sakha.ui.viewmodel.ChartAnalysisCacheViewModel
 
 /**
  * Ashtakavarga tab content displaying SAV and BAV analysis with interpretation.
  */
 @Composable
-fun AshtakavargaTabContent(chart: VedicChart) {
-    val ashtakavarga = remember(chart) {
-        AshtakavargaCalculator.calculateAshtakavarga(chart)
+fun AshtakavargaTabContent(
+    chart: VedicChart,
+    cacheViewModel: ChartAnalysisCacheViewModel = hiltViewModel()
+) {
+    val ayanamsa by cacheViewModel.ayanamsa.collectAsStateWithLifecycle()
+    val ashtakavargaState by cacheViewModel.ashtakavargaState.collectAsStateWithLifecycle()
+    val expectedKey = remember(chart, ayanamsa) { cacheViewModel.chartKey(chart) }
+
+    LaunchedEffect(expectedKey) {
+        cacheViewModel.loadAshtakavarga(chart)
+    }
+
+    val cachedAnalysis = remember(expectedKey) { cacheViewModel.peekAshtakavarga(chart) }
+    val matchingSuccess = (ashtakavargaState as? AsyncAnalysisState.Success)?.takeIf { it.key == expectedKey }
+    val matchingError = (ashtakavargaState as? AsyncAnalysisState.Error)?.takeIf { it.key == expectedKey }
+    val ashtakavarga = matchingSuccess?.data ?: cachedAnalysis
+
+    if (ashtakavarga == null) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            if (matchingError != null) {
+                JyotishEmptyState(
+                    title = stringResource(StringKeyUIExtra.ASK_ERROR),
+                    subtitle = matchingError.message ?: stringResource(StringKeyUICommon.NO_DATA),
+                    icon = Icons.Outlined.Warning
+                )
+            } else {
+                CalculatingState(label = stringResource(StringKeyDosha.SCREEN_CALCULATING))
+            }
+        }
+        return
     }
 
     val expandedCardTitles = remember { mutableStateListOf<String>() }

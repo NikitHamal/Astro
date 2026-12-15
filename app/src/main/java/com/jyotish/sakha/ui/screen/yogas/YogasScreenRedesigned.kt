@@ -36,11 +36,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -49,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAnalysis
+import com.jyotish.sakha.core.common.StringKeyDosha
 import com.jyotish.sakha.core.common.StringKeyYogaExpanded
 import com.jyotish.sakha.core.common.StringKeyYogasUi
 import com.jyotish.sakha.core.common.StringResources
@@ -59,11 +63,13 @@ import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.KemadrumaYogaCalculator
 import com.jyotish.sakha.ephemeris.PanchMahapurushaYogaCalculator
 import com.jyotish.sakha.ephemeris.VipareetaRajaYogaCalculator
-import com.jyotish.sakha.ephemeris.YogaCalculator
 import com.jyotish.sakha.ephemeris.yoga.Yoga
 import com.jyotish.sakha.ephemeris.yoga.YogaAnalysis
 import com.jyotish.sakha.ephemeris.yoga.YogaCategory
 import com.jyotish.sakha.ephemeris.yoga.YogaLocalization
+import com.jyotish.sakha.ui.illustration.CalculatingState
+import com.jyotish.sakha.ui.viewmodel.AsyncAnalysisState
+import com.jyotish.sakha.ui.viewmodel.ChartAnalysisCacheViewModel
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
 import com.jyotish.sakha.ui.components.common.FilterOption
 import com.jyotish.sakha.ui.components.common.JyotishEmptyState
@@ -174,15 +180,40 @@ fun YogasContent(
     chart: VedicChart?,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = screenContentPadding(top = ScreenSpacing.ScreenTop),
-    onNavigateToDetailedYoga: (Yoga) -> Unit = {}
+    onNavigateToDetailedYoga: (Yoga) -> Unit = {},
+    cacheViewModel: ChartAnalysisCacheViewModel = hiltViewModel()
 ) {
     val language = currentLanguage()
     var selectedCategory by rememberSaveable { mutableStateOf<YogaCategory?>(null) }
     var expandedYogaKeys by rememberSaveable { mutableStateOf(setOf<String>()) }
     var filterOpen by remember { mutableStateOf(false) }
 
-    val yogaAnalysis = remember(chart) {
-        chart?.let { runCatching { YogaCalculator.calculateYogas(it) }.getOrNull() }
+    val ayanamsa by cacheViewModel.ayanamsa.collectAsStateWithLifecycle()
+    val yogasState by cacheViewModel.yogasState.collectAsStateWithLifecycle()
+    val expectedKey = remember(chart, ayanamsa) { chart?.let { cacheViewModel.chartKey(it) } }
+
+    LaunchedEffect(expectedKey) {
+        cacheViewModel.loadYogas(chart)
+    }
+
+    val cachedYogaAnalysis = remember(expectedKey) {
+        chart?.let { cacheViewModel.peekYogas(it) }
+    }
+    val matchingSuccess = (yogasState as? AsyncAnalysisState.Success)?.takeIf { it.key == expectedKey }
+    val matchingError = (yogasState as? AsyncAnalysisState.Error)?.takeIf { it.key == expectedKey }
+    val yogaAnalysis = matchingSuccess?.data ?: cachedYogaAnalysis
+    val isLoading = chart != null && yogaAnalysis == null && matchingError == null
+
+    if (isLoading) {
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .background(AppTheme.ScreenBackground),
+            contentAlignment = Alignment.Center
+        ) {
+            CalculatingState(label = stringResource(StringKeyDosha.SCREEN_CALCULATING))
+        }
+        return
     }
 
     val categoryStats = remember(yogaAnalysis) {

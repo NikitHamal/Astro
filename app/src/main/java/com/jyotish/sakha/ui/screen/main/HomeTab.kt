@@ -55,7 +55,10 @@ import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.data.localization.stringResource
-import com.jyotish.sakha.ephemeris.DashaCalculator
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jyotish.sakha.ui.viewmodel.AsyncAnalysisState
+import com.jyotish.sakha.ui.viewmodel.ChartAnalysisCacheViewModel
 import com.jyotish.sakha.ui.illustration.SakhaMascot
 import com.jyotish.sakha.ui.illustration.SakhaPose
 import com.jyotish.sakha.ui.theme.AppTheme
@@ -92,7 +95,8 @@ fun HomeTab(
     onAddNewChart: () -> Unit = {},
     onDrawCard: () -> Unit = {},
     modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues(bottom = 100.dp)
+    contentPadding: PaddingValues = PaddingValues(bottom = 100.dp),
+    cacheViewModel: ChartAnalysisCacheViewModel = hiltViewModel()
 ) {
     if (chart == null) {
         EmptyHomeState(
@@ -106,13 +110,22 @@ fun HomeTab(
     val colors = AppTheme.current
     val language = LocalLanguage.current
 
-    // Pre-calculate dasha data once
-    val dashaTimeline = remember(chart) {
-        try {
-            DashaCalculator.calculateDashaTimeline(chart)
-        } catch (e: Exception) {
-            null
-        }
+    // Load dasha timeline asynchronously via the shared Hilt calculation cache
+    val ayanamsa by cacheViewModel.ayanamsa.collectAsStateWithLifecycle()
+    val dashaYearBasis by cacheViewModel.dashaYearBasis.collectAsStateWithLifecycle()
+    val dashaState by cacheViewModel.dashaState.collectAsStateWithLifecycle()
+    val expectedDashaKey = remember(chart, dashaYearBasis, ayanamsa) {
+        cacheViewModel.dashaKey(chart)
+    }
+    LaunchedEffect(expectedDashaKey) {
+        cacheViewModel.loadDasha(chart)
+    }
+    val cachedDashaTimeline = remember(expectedDashaKey) {
+        cacheViewModel.peekDasha(chart)
+    }
+    val dashaTimeline = when (val state = dashaState) {
+        is AsyncAnalysisState.Success -> state.data.takeIf { state.key == expectedDashaKey } ?: cachedDashaTimeline
+        else -> cachedDashaTimeline
     }
     val fallbackZone = remember(chart.birthData.timezone) { resolveZoneId(chart.birthData.timezone) }
     val now = rememberZonedNow(timeline = dashaTimeline, fallbackZone = fallbackZone)

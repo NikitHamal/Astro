@@ -3,6 +3,7 @@ package com.jyotish.sakha.ui.screen.ashtakavarga
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -31,6 +33,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,6 +58,9 @@ import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.data.localization.localized
 import com.jyotish.sakha.data.localization.localizedAbbr
 import com.jyotish.sakha.ephemeris.AshtakavargaCalculator
+import com.jyotish.sakha.ui.illustration.CalculatingState
+import com.jyotish.sakha.ui.viewmodel.AsyncAnalysisState
+import com.jyotish.sakha.ui.viewmodel.ChartAnalysisCacheViewModel
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
 import com.jyotish.sakha.ui.components.common.JyotishEmptyState
 import com.jyotish.sakha.ui.components.common.JyotishPageHeader
@@ -129,16 +136,28 @@ private data class HouseBindu(
 @Composable
 fun AshtakavargaScreenRedesigned(
     chart: VedicChart?,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    cacheViewModel: ChartAnalysisCacheViewModel = hiltViewModel()
 ) {
     val language = LocalLanguage.current
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var expandedPlanets by rememberSaveable { mutableStateOf(setOf<String>()) }
 
-    val outcome = remember(chart) {
-        chart?.let { runCatching { AshtakavargaCalculator.calculateAshtakavarga(it) } }
+    val ayanamsa by cacheViewModel.ayanamsa.collectAsStateWithLifecycle()
+    val ashtakavargaState by cacheViewModel.ashtakavargaState.collectAsStateWithLifecycle()
+    val expectedKey = remember(chart, ayanamsa) { chart?.let { cacheViewModel.chartKey(it) } }
+
+    LaunchedEffect(expectedKey) {
+        cacheViewModel.loadAshtakavarga(chart)
     }
-    val analysis = outcome?.getOrNull()
+
+    val cachedAnalysis = remember(expectedKey) {
+        chart?.let { cacheViewModel.peekAshtakavarga(it) }
+    }
+    val matchingSuccess = (ashtakavargaState as? AsyncAnalysisState.Success)?.takeIf { it.key == expectedKey }
+    val matchingError = (ashtakavargaState as? AsyncAnalysisState.Error)?.takeIf { it.key == expectedKey }
+    val analysis = matchingSuccess?.data ?: cachedAnalysis
+    val isLoading = chart != null && analysis == null && matchingError == null
     val ascendant = chart?.let { ZodiacSign.fromLongitude(it.ascendant) }
 
     val tabs = listOf(
@@ -169,9 +188,18 @@ fun AshtakavargaScreenRedesigned(
                     icon = Icons.Outlined.BarChart
                 )
 
+                isLoading -> Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CalculatingState(
+                        label = StringResources.get(StringKeyDosha.SCREEN_CALCULATING, language)
+                    )
+                }
+
                 analysis == null || ascendant == null -> JyotishEmptyState(
                     title = StringResources.get(StringKeyUIExtra.ASK_ERROR, language),
-                    subtitle = outcome?.exceptionOrNull()?.message
+                    subtitle = matchingError?.message
                         ?: StringResources.get(StringKeyUICommon.NO_DATA, language),
                     icon = Icons.Outlined.Warning
                 )

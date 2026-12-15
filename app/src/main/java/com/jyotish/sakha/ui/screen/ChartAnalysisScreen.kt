@@ -1,4 +1,4 @@
-﻿package com.jyotish.sakha.ui.screen
+package com.jyotish.sakha.ui.screen
 
 import android.content.Context
 import androidx.compose.animation.*
@@ -25,9 +25,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringKeyMatch
+import com.jyotish.sakha.core.common.StringKeyUICommon
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.core.model.Nakshatra
 import com.jyotish.sakha.core.model.PlanetPosition
@@ -37,8 +40,10 @@ import com.jyotish.sakha.ephemeris.yoga.Yoga
 import com.jyotish.sakha.ephemeris.DivisionalChartCalculator
 import com.jyotish.sakha.ephemeris.DivisionalChartData
 import com.jyotish.sakha.ephemeris.DivisionalChartType
-import com.jyotish.sakha.ephemeris.DashaCalculator
-import com.jyotish.sakha.ephemeris.DashaUtils
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.illustration.CalculatingState
+import com.jyotish.sakha.ui.viewmodel.AsyncAnalysisState
+import com.jyotish.sakha.ui.viewmodel.ChartAnalysisCacheViewModel
 import com.jyotish.sakha.ui.chart.ChartColorConfig
 import com.jyotish.sakha.ui.chart.ChartRenderer
 import com.jyotish.sakha.ui.components.FullScreenChartDialog
@@ -370,15 +375,56 @@ private fun YogasTabContentWrapper(
 }
 
 @Composable
-private fun DashasTabContentWrapper(chart: VedicChart) {
-    val activeYearBasis = DashaUtils.getDefaultYearBasis()
-    val timeline = remember(chart, activeYearBasis) { DashaCalculator.calculateDashaTimeline(chart) }
+private fun DashasTabContentWrapper(
+    chart: VedicChart,
+    cacheViewModel: ChartAnalysisCacheViewModel = hiltViewModel()
+) {
+    val ayanamsa by cacheViewModel.ayanamsa.collectAsStateWithLifecycle()
+    val dashaYearBasis by cacheViewModel.dashaYearBasis.collectAsStateWithLifecycle()
+    val dashaState by cacheViewModel.dashaState.collectAsStateWithLifecycle()
+    val expectedKey = remember(chart, dashaYearBasis, ayanamsa) {
+        cacheViewModel.dashaKey(chart)
+    }
+
+    LaunchedEffect(expectedKey) {
+        cacheViewModel.loadDasha(chart)
+    }
+
+    val cachedTimeline = remember(expectedKey) { cacheViewModel.peekDasha(chart) }
+    val matchingSuccess = (dashaState as? AsyncAnalysisState.Success)?.takeIf { it.key == expectedKey }
+    val matchingError = (dashaState as? AsyncAnalysisState.Error)?.takeIf { it.key == expectedKey }
+    val timeline = matchingSuccess?.data ?: cachedTimeline
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(AppTheme.ScreenBackground)
     ) {
-        DashasTabContent(timeline = timeline)
+        when {
+            timeline != null -> {
+                DashasTabContent(timeline = timeline)
+            }
+            matchingError != null -> {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    JyotishEmptyState(
+                        title = stringResource(StringKeyAnalysis.ANALYSIS_TAB_DASHAS),
+                        subtitle = matchingError.message ?: stringResource(StringKeyUICommon.NO_DATA),
+                        icon = Icons.Outlined.Timeline
+                    )
+                }
+            }
+            else -> {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CalculatingState(label = stringResource(StringKey.DASHA_CALCULATING))
+                }
+            }
+        }
     }
 }
 

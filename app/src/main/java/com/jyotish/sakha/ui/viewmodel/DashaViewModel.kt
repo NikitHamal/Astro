@@ -3,12 +3,10 @@ package com.jyotish.sakha.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jyotish.sakha.core.model.VedicChart
+import com.jyotish.sakha.data.cache.ChartCalculationCache
 import com.jyotish.sakha.ephemeris.DashaCalculator
-import com.jyotish.sakha.ephemeris.DashaUtils
-import com.jyotish.sakha.util.ChartUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,8 +15,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 
 sealed class DashaUiState {
@@ -29,7 +25,9 @@ sealed class DashaUiState {
 }
 
 @HiltViewModel
-class DashaViewModel @Inject constructor() : ViewModel() {
+class DashaViewModel @Inject constructor(
+    private val calculationCache: ChartCalculationCache
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow<DashaUiState>(DashaUiState.Idle)
     val uiState: StateFlow<DashaUiState> = _uiState.asStateFlow()
@@ -38,44 +36,36 @@ class DashaViewModel @Inject constructor() : ViewModel() {
     val scrollToTodayEvent: SharedFlow<Unit> = _scrollToTodayEvent.asSharedFlow()
 
     private var calculationJob: Job? = null
-
-    private val cache = AtomicReference<CachedTimeline?>(null)
-
-    private data class CachedTimeline(
-        val chartKey: String,
-        val timeline: DashaCalculator.DashaTimeline
-    )
+    private var inFlightKey: String? = null
 
     fun loadDashaTimeline(chart: VedicChart?) {
         if (chart == null) {
+            calculationJob?.cancel()
+            inFlightKey = null
             _uiState.value = DashaUiState.Idle
             return
         }
 
-        val chartKey = generateChartKey(chart)
+        val chartKey = calculationCache.dashaKey(chart)
 
-        cache.get()?.let { cached ->
-            if (cached.chartKey == chartKey) {
-                _uiState.value = DashaUiState.Success(cached.timeline)
-                return
-            }
+        calculationCache.getCachedDashaTimeline(chart)?.let { cached ->
+            calculationJob?.cancel()
+            inFlightKey = null
+            _uiState.value = DashaUiState.Success(cached)
+            return
         }
 
-        val currentState = _uiState.value
-        if (currentState is DashaUiState.Loading) {
+        if (inFlightKey == chartKey && calculationJob?.isActive == true) {
             return
         }
 
         calculationJob?.cancel()
+        inFlightKey = chartKey
         _uiState.value = DashaUiState.Loading
 
         calculationJob = viewModelScope.launch {
             try {
-                val timeline = withContext(Dispatchers.Default) {
-                    DashaCalculator.calculateDashaTimeline(chart)
-                }
-
-                cache.set(CachedTimeline(chartKey, timeline))
+                val timeline = calculationCache.getDashaTimeline(chart)
                 _uiState.value = DashaUiState.Success(timeline)
 
             } catch (e: CancellationException) {
@@ -90,6 +80,10 @@ class DashaViewModel @Inject constructor() : ViewModel() {
                         e.message ?: "Failed to calculate Dasha timeline. Please try again."
                 }
                 _uiState.value = DashaUiState.Error(errorMessage)
+            } finally {
+                if (inFlightKey == chartKey) {
+                    inFlightKey = null
+                }
             }
         }
     }
@@ -99,15 +93,8 @@ class DashaViewModel @Inject constructor() : ViewModel() {
     }
 
     fun clearCache() {
-        cache.set(null)
+        calculationCache.clearDashaCache()
     }
-
-    /**
-     * Uses shared ChartUtils for consistent cache key generation across ViewModels.
-     */
-    private fun generateChartKey(chart: VedicChart): String = ChartUtils.generateChartKey(chart)
-        .plus("|basis|")
-        .plus(DashaUtils.getDefaultYearBasis().name)
 
     override fun onCleared() {
         super.onCleared()
