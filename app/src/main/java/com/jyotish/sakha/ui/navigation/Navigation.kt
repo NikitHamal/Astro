@@ -76,7 +76,6 @@ import com.jyotish.sakha.ui.screen.ai.ConversationsScreen
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.viewmodel.ChartViewModel
 import com.jyotish.sakha.ui.viewmodel.ChatViewModel
-import com.jyotish.sakha.data.ai.provider.ProviderRegistry
 import com.jyotish.sakha.data.ai.provider.AiProvider
 import com.jyotish.sakha.data.repository.ChatMessage
 import com.jyotish.sakha.data.ai.provider.ToolCall
