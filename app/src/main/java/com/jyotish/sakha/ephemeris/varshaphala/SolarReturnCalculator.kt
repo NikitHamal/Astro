@@ -2,7 +2,6 @@ package com.jyotish.sakha.ephemeris.varshaphala
 
 import com.jyotish.sakha.core.model.Nakshatra
 import com.jyotish.sakha.core.model.Planet
-import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaConstants.AYANAMSA_LAHIRI
 import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaConstants.SEFLG_SIDEREAL
 import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaConstants.SEFLG_SPEED
 import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaConstants.SIDEREAL_YEAR_DAYS
@@ -22,6 +21,8 @@ import kotlin.math.abs
 
 object SolarReturnCalculator {
 
+    private val SIDEREAL_SPEED_FLAGS = SweConst.SEFLG_SWIEPH or SEFLG_SIDEREAL or SEFLG_SPEED
+
     fun calculateSolarReturnTime(
         birthDateTime: LocalDateTime,
         targetYear: Int,
@@ -34,18 +35,19 @@ object SolarReturnCalculator {
         val birthZoned = ZonedDateTime.of(birthDateTime, zoneId)
         val birthUtc = birthZoned.withZoneSameInstant(ZoneId.of("UTC"))
         val birthJd = calculateJulianDay(birthUtc.toLocalDateTime())
-        val natalSunLong = getPlanetLongitude(SweConst.SE_SUN, birthJd, swissEph)
+        val xx = DoubleArray(6)
+        val serr = StringBuffer()
+        val (natalSunLong, _) = getSunLongitudeAndSpeed(birthJd, swissEph, xx, serr)
         val yearsElapsed = targetYear - birthDateTime.year
         val approximateJd = birthJd + (yearsElapsed * SIDEREAL_YEAR_DAYS)
         var currentJd = approximateJd
 
         repeat(50) {
-            val currentSunLong = getPlanetLongitude(SweConst.SE_SUN, currentJd, swissEph)
+            val (currentSunLong, sunSpeed) = getSunLongitudeAndSpeed(currentJd, swissEph, xx, serr)
             var diff = natalSunLong - currentSunLong
             while (diff > 180.0) diff -= 360.0
             while (diff < -180.0) diff += 360.0
             if (abs(diff) < 0.0000001) return jdToLocalDateTime(currentJd, timezone)
-            val sunSpeed = getSunSpeed(currentJd, swissEph)
             val correction = diff / sunSpeed
             currentJd += correction
             if (abs(correction) < 0.00001) return jdToLocalDateTime(currentJd, timezone)
@@ -53,24 +55,19 @@ object SolarReturnCalculator {
         return jdToLocalDateTime(currentJd, timezone)
     }
 
-    private fun getPlanetLongitude(planetId: Int, julianDay: Double, swissEph: SwissEph): Double {
-        val xx = DoubleArray(6)
-        val serr = StringBuffer()
-        val rc = swissEph.swe_calc_ut(julianDay, planetId, SEFLG_SIDEREAL or SEFLG_SPEED, xx, serr)
+    private fun getSunLongitudeAndSpeed(
+        julianDay: Double,
+        swissEph: SwissEph,
+        xx: DoubleArray,
+        serr: StringBuffer
+    ): Pair<Double, Double> {
+        serr.setLength(0)
+        val rc = swissEph.swe_calc_ut(julianDay, SweConst.SE_SUN, SIDEREAL_SPEED_FLAGS, xx, serr)
         if (rc < 0) {
-            throw IllegalStateException("Swiss Ephemeris swe_calc_ut failed for planetId=$planetId, jd=$julianDay: $serr")
+            throw IllegalStateException("Swiss Ephemeris swe_calc_ut failed for Sun, jd=$julianDay: $serr")
         }
-        return normalizeAngle(xx[0])
-    }
-
-    private fun getSunSpeed(julianDay: Double, swissEph: SwissEph): Double {
-        val xx = DoubleArray(6)
-        val serr = StringBuffer()
-        val rc = swissEph.swe_calc_ut(julianDay, SweConst.SE_SUN, SEFLG_SIDEREAL or SEFLG_SPEED, xx, serr)
-        if (rc < 0) {
-            throw IllegalStateException("Swiss Ephemeris swe_calc_ut failed for Sun speed, jd=$julianDay: $serr")
-        }
-        return if (xx[3] != 0.0) xx[3] else 0.9856
+        val speed = if (xx[3] != 0.0) xx[3] else 0.9856
+        return normalizeAngle(xx[0]) to speed
     }
 
     fun calculateSolarReturnChart(
@@ -93,8 +90,31 @@ object SolarReturnCalculator {
         val ascendant = getZodiacSignFromLongitude(ascendantDegree)
         val midheaven = normalizeAngle(ascmc[1])
         val planetPositions = mutableMapOf<Planet, SolarReturnPlanetPosition>()
+        val xx = DoubleArray(6)
+        val serr = StringBuffer()
         for (planet in Planet.MAIN_PLANETS) {
-            planetPositions[planet] = calculateSolarReturnPlanetPosition(planet, julianDay, ascendantDegree, swissEph)
+            if (planet == Planet.KETU) {
+                val rahu = planetPositions[Planet.RAHU]
+                if (rahu != null) {
+                    val ketuLon = normalizeAngle(rahu.longitude + 180.0)
+                    val ketuSign = getZodiacSignFromLongitude(ketuLon)
+                    val ketuHouse = calculateWholeSignHouse(ketuLon, ascendantDegree)
+                    val (ketuNak, ketuPada) = Nakshatra.fromLongitude(ketuLon)
+                    val ketuSpeed = -rahu.speed
+                    planetPositions[Planet.KETU] = SolarReturnPlanetPosition(
+                        longitude = ketuLon,
+                        sign = ketuSign,
+                        house = ketuHouse,
+                        degree = ketuLon % 30.0,
+                        nakshatra = ketuNak.displayName,
+                        nakshatraPada = ketuPada,
+                        isRetrograde = ketuSpeed < 0,
+                        speed = ketuSpeed
+                    )
+                    continue
+                }
+            }
+            planetPositions[planet] = calculateSolarReturnPlanetPosition(planet, julianDay, ascendantDegree, swissEph, xx, serr)
         }
         val sunPos = planetPositions[Planet.SUN]?.longitude ?: 0.0
         val isDayBirth = isDayChart(sunPos, ascendantDegree)
@@ -113,18 +133,19 @@ object SolarReturnCalculator {
         planet: Planet,
         julianDay: Double,
         ascendantLongitude: Double,
-        swissEph: SwissEph
+        swissEph: SwissEph,
+        xx: DoubleArray,
+        serr: StringBuffer
     ): SolarReturnPlanetPosition {
-        val xx = DoubleArray(6)
-        val serr = StringBuffer()
+        serr.setLength(0)
         val planetId = if (planet == Planet.KETU) -1 else planet.swissEphId
         if (planetId >= 0) {
-            val rc = swissEph.swe_calc_ut(julianDay, planetId, SEFLG_SIDEREAL or SEFLG_SPEED, xx, serr)
+            val rc = swissEph.swe_calc_ut(julianDay, planetId, SIDEREAL_SPEED_FLAGS, xx, serr)
             if (rc < 0) {
                 throw IllegalStateException("Swiss Ephemeris swe_calc_ut failed for ${planet.name}, jd=$julianDay: $serr")
             }
         } else {
-            val rc = swissEph.swe_calc_ut(julianDay, SweConst.SE_MEAN_NODE, SEFLG_SIDEREAL or SEFLG_SPEED, xx, serr)
+            val rc = swissEph.swe_calc_ut(julianDay, SweConst.SE_MEAN_NODE, SIDEREAL_SPEED_FLAGS, xx, serr)
             if (rc < 0) {
                 throw IllegalStateException("Swiss Ephemeris swe_calc_ut failed for KETU base node, jd=$julianDay: $serr")
             }

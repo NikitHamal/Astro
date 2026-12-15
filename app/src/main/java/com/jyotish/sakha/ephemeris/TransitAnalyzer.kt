@@ -448,7 +448,7 @@ class TransitAnalyzer @Inject constructor(
         val overallAssessment = calculateOverallAssessment(gocharaResults, transitAspects, ashtakavargaScores, language)
 
         // Find significant periods
-        val significantPeriods = findSignificantPeriods(natalChart, effectiveTransitDateTime, language)
+        val significantPeriods = findSignificantPeriods(natalChart, effectiveTransitDateTime, transitPositions, language)
 
         return TransitAnalysis(
             natalChart = natalChart,
@@ -675,64 +675,68 @@ class TransitAnalyzer @Inject constructor(
     private fun findSignificantPeriods(
         natalChart: VedicChart,
         startDate: LocalDateTime,
+        initialTransitPositions: List<PlanetPosition>,
         language: Language
     ): List<SignificantPeriod> {
         val periods = mutableListOf<SignificantPeriod>()
         val horizonDays = 30L
         val significantPlanets = listOf(Planet.SATURN, Planet.JUPITER, Planet.RAHU, Planet.KETU)
         val natalMoon = natalChart.planetPositions.find { it.planet == Planet.MOON } ?: return periods
-        val dailySamples = (0L..horizonDays).map { dayOffset ->
-            val sampleDate = startDate.plusDays(dayOffset)
-            sampleDate to getTransitPositionsForDateTime(sampleDate, natalChart.birthData.timezone)
+        val tz = TimezoneSanitizer.normalizeTimezoneId(natalChart.birthData.timezone)
+
+        // Slow planets (Saturn, Jupiter, Rahu, Ketu) move < 7 deg in 30 days, so each can change
+        // zodiac sign at most once in the 30-day window. Check day 0 (already computed) and day 30
+        // with a lightweight 3-call sign lookup, and binary-search only if a sign ingress occurred.
+        val startSigns = initialTransitPositions.associate { it.planet to it.sign }
+        val endSigns = ephemerisEngine.calculatePlanetSigns(
+            planets = significantPlanets,
+            dateTime = startDate.plusDays(horizonDays),
+            timezone = tz
+        )
+
+        fun addIfSignificant(planet: Planet, sign: ZodiacSign, periodStart: LocalDateTime, periodEnd: LocalDateTime) {
+            val houseFromMoon = calculateHouseFromSign(sign, natalMoon.sign)
+            if (isSignificantTransitHouse(planet, houseFromMoon)) {
+                periods.add(
+                    SignificantPeriod(
+                        startDate = periodStart,
+                        endDate = periodEnd,
+                        description = generatePeriodDescription(planet, houseFromMoon, language),
+                        planets = listOf(planet),
+                        intensity = calculateSignificantPeriodIntensity(planet, houseFromMoon)
+                    )
+                )
+            }
         }
 
         significantPlanets.forEach { planet ->
-            var activeStart: LocalDateTime? = null
-            var activeHouse: Int? = null
+            val startSign = startSigns[planet] ?: return@forEach
+            val endSign = endSigns[planet] ?: startSign
+            val horizonEndExclusive = startDate.plusDays(horizonDays + 1)
 
-            fun closeActivePeriod(endDateExclusive: LocalDateTime) {
-                val start = activeStart ?: return
-                val house = activeHouse ?: return
-                periods.add(
-                    SignificantPeriod(
-                        startDate = start,
-                        endDate = endDateExclusive,
-                        description = generatePeriodDescription(planet, house, language),
+            if (startSign == endSign) {
+                addIfSignificant(planet, startSign, startDate, horizonEndExclusive)
+            } else {
+                // Binary search the first dayOffset in 1..horizonDays where sign != startSign (5 calls max)
+                var lo = 1L
+                var hi = horizonDays
+                while (lo < hi) {
+                    val mid = (lo + hi) / 2L
+                    val midSign = ephemerisEngine.calculatePlanetSigns(
                         planets = listOf(planet),
-                        intensity = calculateSignificantPeriodIntensity(planet, house)
-                    )
-                )
-                activeStart = null
-                activeHouse = null
-            }
-
-            for ((checkDate, transitPositions) in dailySamples) {
-                val transitPos = transitPositions.find { it.planet == planet }
-                if (transitPos == null) {
-                    closeActivePeriod(checkDate)
-                    continue
-                }
-                val houseFromMoon = calculateHouseFromSign(transitPos.sign, natalMoon.sign)
-                val isSignificant = isSignificantTransitHouse(planet, houseFromMoon)
-
-                if (!isSignificant) {
-                    closeActivePeriod(checkDate)
-                    continue
-                }
-
-                when {
-                    activeStart == null -> {
-                        activeStart = checkDate
-                        activeHouse = houseFromMoon
-                    }
-                    activeHouse != houseFromMoon -> {
-                        closeActivePeriod(checkDate)
-                        activeStart = checkDate
-                        activeHouse = houseFromMoon
+                        dateTime = startDate.plusDays(mid),
+                        timezone = tz
+                    )[planet] ?: startSign
+                    if (midSign == startSign) {
+                        lo = mid + 1L
+                    } else {
+                        hi = mid
                     }
                 }
+                val changeDate = startDate.plusDays(lo)
+                addIfSignificant(planet, startSign, startDate, changeDate)
+                addIfSignificant(planet, endSign, changeDate, horizonEndExclusive)
             }
-            closeActivePeriod(startDate.plusDays(horizonDays + 1))
         }
 
         return periods.sortedWith(
