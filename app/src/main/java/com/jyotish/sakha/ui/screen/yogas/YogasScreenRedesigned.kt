@@ -195,7 +195,6 @@ fun YogasContent(
     LaunchedEffect(expectedKey) {
         cacheViewModel.loadYogas(chart)
     }
-
     val cachedYogaAnalysis = remember(expectedKey) {
         chart?.let { cacheViewModel.peekYogas(it) }
     }
