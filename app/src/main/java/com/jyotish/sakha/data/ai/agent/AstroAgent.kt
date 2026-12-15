@@ -2,11 +2,17 @@ package com.jyotish.sakha.data.ai.agent
 
 import com.jyotish.sakha.data.ai.provider.*
 import com.jyotish.sakha.data.repository.ConversationRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -24,6 +30,16 @@ class AstroAgent @Inject constructor(
 ) {
     private val tools = AstroToolDefinitions.TOOLS
 
+    internal var resolveProvider: (String) -> Pair<AiProvider, ProviderConfig>? =
+        { id -> providerStore.resolveExecutor(id) }
+
+    internal var settingsProvider: () -> AiGenerationSettings =
+        { providerStore.settings.value }
+
+    internal var dossierDispatcher: CoroutineDispatcher = Dispatchers.Default
+
+    internal var dossierParallelism: Int = DEFAULT_DOSSIER_PARALLELISM
+
     fun runAgentStream(
         messages: List<AiMessage>,
         providerId: String,
@@ -31,13 +47,13 @@ class AstroAgent @Inject constructor(
         config: AgentConfig = AgentConfig(),
         currentProfileId: Long? = null
     ): Flow<StreamEvent> = flow {
-        val resolved = providerStore.resolveExecutor(providerId)
+        val resolved = resolveProvider(providerId)
         if (resolved == null) {
             emit(StreamEvent(type = "error", error = "Selected AI provider is not available. Configure one in AI Providers."))
             return@flow
         }
         val (provider, providerConfig) = resolved
-        val settings = providerStore.settings.value
+        val settings = settingsProvider()
         if (providerConfig.requiresApiKey && providerConfig.apiKey.isBlank()) {
             emit(StreamEvent(type = "error", error = "${providerConfig.name}: Add your API key in AI Providers to start chatting."))
             return@flow
@@ -46,12 +62,27 @@ class AstroAgent @Inject constructor(
         val effectiveMaxSteps = settings.maxAgentSteps.coerceIn(1, 20)
         toolExecutor.setCurrentProfileId(currentProfileId)
 
+        val requestContext = try {
+            toolExecutor.createExecutionContext(currentProfileId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+
         val currentProfileResult = try {
-            toolExecutor.execute(ToolCall(id = "0", name = "get_current_profile", arguments = "{}"))
-        } catch (_: Exception) { null }
+            toolExecutor.execute(
+                ToolCall(id = "0", name = "get_current_profile", arguments = "{}"),
+                requestContext
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
 
         val dossier = if (settings.attachChartDossier && currentProfileResult?.get("profile") != null) {
-            buildDossier(currentProfileId, config)
+            buildDossier(currentProfileId, config, requestContext)
         } else {
             null
         }
@@ -190,49 +221,62 @@ class AstroAgent @Inject constructor(
 
     private val dossierCache = java.util.concurrent.ConcurrentHashMap<String, String>()
 
+    internal fun clearDossierCache() {
+        dossierCache.clear()
+    }
+
     /**
      * Reads the whole chart once per profile and day, the way an astrologer is handed an attached kundali.
-     * Each read surfaces as a tool step in the timeline; later turns reuse the cached text.
+     * Independent tools run concurrently with bounded parallelism while events and dossier sections are
+     * emitted and assembled in the original order on the collector coroutine; later turns reuse cached text.
      */
-    private suspend fun FlowCollector<StreamEvent>.buildDossier(profileId: Long?, config: AgentConfig): String {
+    internal suspend fun FlowCollector<StreamEvent>.buildDossier(
+        profileId: Long?,
+        config: AgentConfig,
+        requestContext: AstroToolExecutor.ExecutionContext? = null
+    ): String {
         val key = "${profileId ?: 0}-${java.time.LocalDate.now()}"
         dossierCache[key]?.let { return it }
-        val specs = listOf(
-            "get_chart_snapshot" to "{\"includeRaw\":true}",
-            "get_vedic_factors" to "{}",
-            "get_divisional_chart" to "{\"divisional\":\"D9\"}",
-            "get_divisional_chart" to "{\"divisional\":\"D7\"}",
-            "get_divisional_chart" to "{\"divisional\":\"D10\"}",
-            "get_dasha_timeline" to "{\"system\":\"vimshottari\",\"includeAntardashas\":true}",
-            "get_dasha_timeline" to "{\"system\":\"yogini\"}",
-            "get_dasha_timeline" to "{\"system\":\"chara\"}",
-            "get_dasha_timeline" to "{\"system\":\"ashtottari\"}",
-            "get_yoga_summary" to "{\"limit\":80}",
-            "get_shadbala_summary" to "{}",
-            "get_avastha_summary" to "{}",
-            "get_transit_snapshot" to "{}",
-            "get_predictive_insights" to "{\"maxEvents\":20}"
-        )
+        val activeContext = requestContext ?: toolExecutor.createExecutionContext(profileId)
+        val specs = DOSSIER_SPECS
         val roomPerTool = config.maxToolResultChars
         val out = StringBuilder()
-        for ((i, spec) in specs.withIndex()) {
-            val (name, args) = spec
-            emit(StreamEvent(type = "tool_executing", toolName = name))
-            val result = try {
-                toolExecutor.execute(ToolCall(id = "dossier_$i", name = name, arguments = args))
-            } catch (e: Exception) {
-                mapOf("ok" to false, "error" to (e.message ?: "failed"))
+        val semaphore = Semaphore(dossierParallelism.coerceAtLeast(1))
+
+        coroutineScope {
+            val deferredResults = specs.mapIndexed { i, (name, args) ->
+                async(dossierDispatcher) {
+                    semaphore.withPermit {
+                        try {
+                            toolExecutor.execute(
+                                ToolCall(id = "dossier_$i", name = name, arguments = args),
+                                activeContext
+                            )
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            mapOf("ok" to false, "error" to (e.message ?: "failed"))
+                        }
+                    }
+                }
             }
-            emit(StreamEvent(type = "tool_result", toolName = name, toolResult = result))
-            val text = try {
-                @Suppress("UNCHECKED_CAST")
-                org.json.JSONObject(serializeToolResult(result, config.copy(maxToolStringChars = 600)) as Map<String, Any?>).toString()
-            } catch (_: Exception) {
-                result.toString()
+
+            for ((i, spec) in specs.withIndex()) {
+                val (name, args) = spec
+                emit(StreamEvent(type = "tool_executing", toolName = name))
+                val result = deferredResults[i].await()
+                emit(StreamEvent(type = "tool_result", toolName = name, toolResult = result))
+                val text = try {
+                    @Suppress("UNCHECKED_CAST")
+                    org.json.JSONObject(serializeToolResult(result, config.copy(maxToolStringChars = 600)) as Map<String, Any?>).toString()
+                } catch (_: Exception) {
+                    result.toString()
+                }
+                val label = if (name == "get_divisional_chart" || name == "get_dasha_timeline") "$name $args" else name
+                out.append("### ").append(label).append('\n').append(truncateString(text, roomPerTool)).append("\n\n")
             }
-            val label = if (name == "get_divisional_chart" || name == "get_dasha_timeline") "$name $args" else name
-            out.append("### ").append(label).append('\n').append(truncateString(text, roomPerTool)).append("\n\n")
         }
+
         val built = truncateString(out.toString(), 120000)
         dossierCache[key] = built
         return built
@@ -314,6 +358,25 @@ class AstroAgent @Inject constructor(
     }
 
     companion object {
+        private const val DEFAULT_DOSSIER_PARALLELISM = 4
+
+        internal val DOSSIER_SPECS: List<Pair<String, String>> = listOf(
+            "get_chart_snapshot" to "{\"includeRaw\":true}",
+            "get_vedic_factors" to "{}",
+            "get_divisional_chart" to "{\"divisional\":\"D9\"}",
+            "get_divisional_chart" to "{\"divisional\":\"D7\"}",
+            "get_divisional_chart" to "{\"divisional\":\"D10\"}",
+            "get_dasha_timeline" to "{\"system\":\"vimshottari\",\"includeAntardashas\":true}",
+            "get_dasha_timeline" to "{\"system\":\"yogini\"}",
+            "get_dasha_timeline" to "{\"system\":\"chara\"}",
+            "get_dasha_timeline" to "{\"system\":\"ashtottari\"}",
+            "get_yoga_summary" to "{\"limit\":80}",
+            "get_shadbala_summary" to "{}",
+            "get_avastha_summary" to "{}",
+            "get_transit_snapshot" to "{}",
+            "get_predictive_insights" to "{\"maxEvents\":20}"
+        )
+
         private const val TOOL_CODE_OPEN = "<tool_code>"
         private const val TOOL_CODE_CLOSE = "</tool_code>"
         private const val TOOL_CALL_OPEN = "««TOOL_CALL»»"

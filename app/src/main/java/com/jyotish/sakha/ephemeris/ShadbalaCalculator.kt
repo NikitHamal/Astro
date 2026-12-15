@@ -1,5 +1,8 @@
 package com.jyotish.sakha.ephemeris
 
+import android.util.LruCache
+import com.jyotish.sakha.util.ChartUtils
+
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringKeyDosha
@@ -223,6 +226,29 @@ object ShadbalaCalculator {
         Planet.MERCURY, Planet.JUPITER, Planet.VENUS, Planet.SATURN
     )
 
+    internal val SAPTAVARGA_CHART_TYPES: List<DivisionalChartType> = listOf(
+        DivisionalChartType.D2_HORA,
+        DivisionalChartType.D3_DREKKANA,
+        DivisionalChartType.D9_NAVAMSA,
+        DivisionalChartType.D12_DWADASAMSA,
+        DivisionalChartType.D30_TRIMSAMSA,
+        DivisionalChartType.D60_SHASHTIAMSA
+    )
+
+    @Volatile
+    internal var divisionalChartProvider: (VedicChart, DivisionalChartType) -> DivisionalChartData =
+        DivisionalChartCalculator::calculateDivisionalChart
+
+    @Volatile
+    internal var panchangaCalculatorFactory: (android.content.Context) -> PanchangaCalculator =
+        ::PanchangaCalculator
+
+    private data class SolarTribhagaData(
+        val sunriseJD: Double,
+        val sunsetJD: Double,
+        val tribhagaLord: Planet
+    )
+
     private object ExaltationData {
         val degrees = mapOf(
             Planet.SUN to 10.0,
@@ -350,12 +376,10 @@ object ShadbalaCalculator {
         val sunPosition: PlanetPosition? by lazy { planetMap[Planet.SUN] }
         val moonPosition: PlanetPosition? by lazy { planetMap[Planet.MOON] }
 
-        val divisionalCharts: List<DivisionalChartData> by lazy {
-            DivisionalChartCalculator.calculateAllDivisionalCharts(chart)
-        }
-
         val divisionalChartMap: Map<DivisionalChartType, DivisionalChartData> by lazy {
-            divisionalCharts.associateBy { it.chartType }
+            SAPTAVARGA_CHART_TYPES.associateWith { type ->
+                divisionalChartProvider(chart, type)
+            }
         }
 
         val lunarElongation: Double by lazy {
@@ -368,22 +392,64 @@ object ShadbalaCalculator {
 
         val isShuklaPacksha: Boolean by lazy { lunarElongation < 180.0 }
 
-        val panchangaData by lazy {
-            PanchangaCalculator(context).use {
-                it.calculatePanchanga(
-                    chart.birthData.dateTime,
-                    chart.birthData.latitude,
-                    chart.birthData.longitude,
-                    chart.birthData.timezone
+        val birthJD: Double = chart.julianDay
+
+        private val solarTribhagaData: SolarTribhagaData by lazy {
+            val birthData = chart.birthData
+            panchangaCalculatorFactory(context).use { calculator ->
+                val (sunriseJD, sunsetJD) = calculator.calculateSunriseSunsetJD(
+                    birthData.dateTime,
+                    birthData.latitude,
+                    birthData.longitude,
+                    birthData.timezone
+                )
+                val isDay = birthJD in sunriseJD..sunsetJD
+                val tribhagaLord = if (isDay) {
+                    val dayDuration = sunsetJD - sunriseJD
+                    val tribhagaSize = dayDuration / 3.0
+                    when {
+                        birthJD < sunriseJD + tribhagaSize -> Planet.MERCURY
+                        birthJD < sunriseJD + 2.0 * tribhagaSize -> Planet.SUN
+                        else -> Planet.SATURN
+                    }
+                } else {
+                    val (nightStart, nightEnd) = if (birthJD < sunriseJD) {
+                        val (_, prevSunsetJD) = calculator.calculateSunriseSunsetJD(
+                            birthData.dateTime.minusDays(1),
+                            birthData.latitude,
+                            birthData.longitude,
+                            birthData.timezone
+                        )
+                        Pair(prevSunsetJD, sunriseJD)
+                    } else {
+                        val (nextSunriseJD, _) = calculator.calculateSunriseSunsetJD(
+                            birthData.dateTime.plusDays(1),
+                            birthData.latitude,
+                            birthData.longitude,
+                            birthData.timezone
+                        )
+                        Pair(sunsetJD, nextSunriseJD)
+                    }
+                    val nightDuration = nightEnd - nightStart
+                    val tribhagaSize = nightDuration / 3.0
+                    when {
+                        birthJD < nightStart + tribhagaSize -> Planet.MOON
+                        birthJD < nightStart + 2.0 * tribhagaSize -> Planet.VENUS
+                        else -> Planet.MARS
+                    }
+                }
+                SolarTribhagaData(
+                    sunriseJD = sunriseJD,
+                    sunsetJD = sunsetJD,
+                    tribhagaLord = tribhagaLord
                 )
             }
         }
 
-        val sunriseJD: Double by lazy { panchangaData.sunriseJD }
-        val sunsetJD: Double by lazy { panchangaData.sunsetJD }
-        val birthJD: Double = chart.julianDay
-
-        val isDay: Boolean by lazy { birthJD in sunriseJD..sunsetJD }
+        val sunriseJD: Double get() = solarTribhagaData.sunriseJD
+        val sunsetJD: Double get() = solarTribhagaData.sunsetJD
+        val isDay: Boolean get() = birthJD in sunriseJD..sunsetJD
+        val tribhagaLord: Planet get() = solarTribhagaData.tribhagaLord
 
         val birthHour: Int = chart.birthData.dateTime.hour
 
@@ -396,7 +462,16 @@ object ShadbalaCalculator {
         }
     }
 
+    private val shadbalaCache = LruCache<String, ShadbalaAnalysis>(16)
+
+    private fun cacheKey(chart: VedicChart): String =
+        ChartUtils.generateChartKey(chart) + "|" + chart.houseSystem.name
+
+    fun getCachedShadbala(chart: VedicChart): ShadbalaAnalysis? = shadbalaCache.get(cacheKey(chart))
+
     fun calculateShadbala(androidContext: android.content.Context, chart: VedicChart): ShadbalaAnalysis {
+        val key = cacheKey(chart)
+        shadbalaCache.get(key)?.let { return it }
         val context = ChartContext(androidContext, chart)
         val strengths = mutableMapOf<Planet, PlanetaryShadbala>()
 
@@ -417,7 +492,7 @@ object ShadbalaCalculator {
             strongestPlanet = sortedStrengths.first().planet,
             weakestPlanet = sortedStrengths.last().planet,
             overallStrengthScore = overallScore
-        )
+        ).also { shadbalaCache.put(key, it) }
     }
 
     fun calculatePlanetShadbala(
@@ -491,16 +566,7 @@ object ShadbalaCalculator {
 
         // Tradition B Seven Vargas (Saptavarga): D1, D2, D3, D9, D12, D30, D60
         // D1 is already added above. We add the remaining 6.
-        val vargas = listOf(
-            DivisionalChartType.D2_HORA,
-            DivisionalChartType.D3_DREKKANA,
-            DivisionalChartType.D9_NAVAMSA,
-            DivisionalChartType.D12_DWADASAMSA,
-            DivisionalChartType.D30_TRIMSAMSA,
-            DivisionalChartType.D60_SHASHTIAMSA
-        )
-
-        for (vargaType in vargas) {
+        for (vargaType in SAPTAVARGA_CHART_TYPES) {
             context.divisionalChartMap[vargaType]?.let { chart ->
                 chart.planetPositions.find { it.planet == planet }?.let { pos ->
                     totalBala += getVargaStrength(planet, pos.sign, pos.longitude % DEGREES_PER_SIGN, chart.planetPositions)
@@ -698,60 +764,10 @@ object ShadbalaCalculator {
      * @return Tribhaga Bala in Virupas (0 or 60)
      */
     private fun calculateTribhagaBala(position: PlanetPosition, context: ChartContext): Double {
-        val birthJD = context.birthJD
-
         // Jupiter gets partial Tribhaga Bala at all times per some traditions
         if (position.planet == Planet.JUPITER) return 30.0
 
-        val periodLord = if (context.isDay) {
-            val dayDuration = context.sunsetJD - context.sunriseJD
-            val tribhagaSize = dayDuration / 3.0
-            
-            when {
-                birthJD < context.sunriseJD + tribhagaSize -> Planet.MERCURY
-                birthJD < context.sunriseJD + 2.0 * tribhagaSize -> Planet.SUN
-                else -> Planet.SATURN
-            }
-        } else {
-            // Precise night tribhaga
-            val sunriseJD = context.sunriseJD
-            val sunsetJD = context.sunsetJD
-            
-            val (nightStart, nightEnd) = if (birthJD < sunriseJD) {
-                // Before current sunrise, must be after previous sunset
-                val prevSunsetJD = PanchangaCalculator(context.context).use {
-                    it.calculatePanchanga(
-                        context.chart.birthData.dateTime.minusDays(1),
-                        context.chart.birthData.latitude,
-                        context.chart.birthData.longitude,
-                        context.chart.birthData.timezone
-                    ).sunsetJD
-                }
-                Pair(prevSunsetJD, sunriseJD)
-            } else {
-                // After current sunset, must be before next sunrise
-                val nextSunriseJD = PanchangaCalculator(context.context).use {
-                    it.calculatePanchanga(
-                        context.chart.birthData.dateTime.plusDays(1),
-                        context.chart.birthData.latitude,
-                        context.chart.birthData.longitude,
-                        context.chart.birthData.timezone
-                    ).sunriseJD
-                }
-                Pair(sunsetJD, nextSunriseJD)
-            }
-
-            val nightDuration = nightEnd - nightStart
-            val tribhagaSize = nightDuration / 3.0
-            
-            when {
-                birthJD < nightStart + tribhagaSize -> Planet.MOON
-                birthJD < nightStart + 2.0 * tribhagaSize -> Planet.VENUS
-                else -> Planet.MARS
-            }
-        }
-
-        return if (position.planet == periodLord) 60.0 else 0.0
+        return if (position.planet == context.tribhagaLord) 60.0 else 0.0
     }
 
     private fun calculateHoraAdiBala(position: PlanetPosition, context: ChartContext): Double {

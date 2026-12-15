@@ -1,5 +1,8 @@
 package com.jyotish.sakha.ephemeris
 
+import android.util.LruCache
+import com.jyotish.sakha.util.ChartUtils
+
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.ephemeris.yoga.AdvancedYogaEvaluator
 import com.jyotish.sakha.ephemeris.yoga.ArishtaYogaEvaluator
@@ -122,7 +125,16 @@ object YogaCalculator {
      * @param chart The Vedic chart to analyze
      * @return Complete yoga analysis result
      */
+    private val yogaCache = LruCache<String, YogaAnalysis>(16)
+
+    private fun cacheKey(chart: VedicChart): String =
+        ChartUtils.generateChartKey(chart) + "|" + chart.houseSystem.name
+
+    fun getCachedYogas(chart: VedicChart): YogaAnalysis? = yogaCache.get(cacheKey(chart))
+
     fun calculateYogas(chart: VedicChart): YogaAnalysis {
+        val key = cacheKey(chart)
+        yogaCache.get(key)?.let { return it }
         // Collect yogas from all evaluators
         val allYogas = mutableListOf<Yoga>()
         val yogasByCategory = mutableMapOf<YogaCategory, MutableList<Yoga>>()
@@ -165,7 +177,7 @@ object YogaCalculator {
             conjunctionYogas = yogasByCategory[YogaCategory.CONJUNCTION_YOGA] ?: emptyList(),
             dominantYogaCategory = dominantCategory,
             overallYogaStrength = overallStrength
-        )
+        ).also { yogaCache.put(key, it) }
     }
 
     /**

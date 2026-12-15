@@ -6,6 +6,7 @@ import com.jyotish.sakha.core.model.HouseSystem
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.data.local.ChartDao
 import com.jyotish.sakha.data.local.ChartEntity
+import com.jyotish.sakha.data.local.ChartSummaryTuple
 import com.jyotish.sakha.util.TimezoneSanitizer
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -18,8 +19,8 @@ import javax.inject.Singleton
 class ChartRepository @Inject constructor(private val chartDao: ChartDao) {
 
     fun getAllCharts(): Flow<List<SavedChart>> {
-        return chartDao.getAllCharts().map { entities ->
-            entities.map { it.toSavedChart() }
+        return chartDao.getAllCharts().map { tuples ->
+            tuples.map { it.toSavedChart() }
         }
     }
 
@@ -41,8 +42,8 @@ class ChartRepository @Inject constructor(private val chartDao: ChartDao) {
     }
 
     fun searchCharts(query: String): Flow<List<SavedChart>> {
-        return chartDao.searchCharts(query).map { entities ->
-            entities.map { it.toSavedChart() }
+        return chartDao.searchCharts(query).map { tuples ->
+            tuples.map { it.toSavedChart() }
         }
     }
 
@@ -90,7 +91,7 @@ class ChartRepository @Inject constructor(private val chartDao: ChartDao) {
         )
     }
 
-    private fun ChartEntity.toSavedChart(): SavedChart {
+    private fun ChartSummaryTuple.toSavedChart(): SavedChart {
         return SavedChart(
             id = id,
             name = name,

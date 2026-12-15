@@ -63,6 +63,8 @@ import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
 import java.time.LocalDate
 import java.time.LocalDateTime
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -91,14 +93,27 @@ fun TransitsScreenRedesigned(
         if (timezone.isNullOrBlank()) ZoneId.of("UTC") else TimezoneSanitizer.resolveZoneId(timezone)
     }
     val nowInZone by rememberCurrentDateTime(zoneId)
-    val asOf = remember(nowInZone) { nowInZone.withSecond(0).withNano(0) }
+    // Bucket transits to 15-minute intervals so the screen never recomputes every 60 seconds.
+    val asOf = remember(nowInZone) {
+        nowInZone.withMinute((nowInZone.minute / 15) * 15).withSecond(0).withNano(0)
+    }
 
     var selectedMode by rememberSaveable { mutableIntStateOf(0) }
     var retryToken by rememberSaveable { mutableIntStateOf(0) }
 
-    val analysisResult = remember(chart, asOf, language, retryToken) {
-        chart?.let {
-            runCatching { transitAnalyzer.analyzeTransits(it, asOf, language) }
+    val analysisResult by produceState<Result<TransitAnalyzer.TransitAnalysis>?>(
+        initialValue = null,
+        key1 = chart,
+        key2 = asOf,
+        key3 = language to retryToken
+    ) {
+        val currentChart = chart
+        if (currentChart == null) {
+            value = null
+            return@produceState
+        }
+        value = withContext(Dispatchers.Default) {
+            runCatching { transitAnalyzer.analyzeTransits(currentChart, asOf, language) }
         }
     }
     val analysis = analysisResult?.getOrNull()

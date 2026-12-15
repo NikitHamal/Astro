@@ -51,7 +51,7 @@ fun AnimatedSplashScreen(
     }
 
     LaunchedEffect(Unit) {
-        delay(2000L)
+        delay(850L)
         onSplashComplete()
     }
 
