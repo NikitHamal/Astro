@@ -2,6 +2,8 @@ package com.jyotish.sakha.ephemeris
 
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.model.BirthData
+import com.jyotish.sakha.core.model.HouseSystem
+import com.jyotish.sakha.core.model.Nakshatra
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.PlanetPosition
 import com.jyotish.sakha.core.model.VedicChart
@@ -15,10 +17,11 @@ class KakshaTransitCalculatorPerfTest {
     private fun createDummyChart(): VedicChart {
         val birthData = BirthData(
             name = "Test",
-            datetime = LocalDateTime.of(2000, 1, 1, 12, 0),
+            dateTime = LocalDateTime.of(2000, 1, 1, 12, 0),
             latitude = 0.0,
             longitude = 0.0,
-            timezone = "UTC"
+            timezone = "UTC",
+            location = "Test"
         )
         val planetPositions = Planet.entries.map {
             PlanetPosition(
@@ -27,16 +30,27 @@ class KakshaTransitCalculatorPerfTest {
                 latitude = 0.0,
                 speed = 1.0,
                 distance = 1.0,
-                sign = ZodiacSign.ARIES
+                sign = ZodiacSign.ARIES,
+                degree = 15.0,
+                minutes = 0.0,
+                seconds = 0.0,
+                isRetrograde = false,
+                nakshatra = Nakshatra.ASHWINI,
+                nakshatraPada = 1,
+                house = 1
             )
         }
         return VedicChart(
-            id = "test_chart",
+            id = 1L,
             birthData = birthData,
+            julianDay = 2451545.0,
             ayanamsa = 0.0,
-            lagnaLongitude = 15.0,
-            lagnaSign = ZodiacSign.ARIES,
-            planetPositions = planetPositions
+            ayanamsaName = "Lahiri",
+            ascendant = 15.0,
+            midheaven = 285.0,
+            planetPositions = planetPositions,
+            houseCusps = List(12) { it * 30.0 },
+            houseSystem = HouseSystem.WHOLE_SIGN
         )
     }
 
@@ -51,7 +65,14 @@ class KakshaTransitCalculatorPerfTest {
                     latitude = 0.0,
                     speed = 1.0,
                     distance = 1.0,
-                    sign = ZodiacSign.ARIES
+                    sign = ZodiacSign.ARIES,
+                    degree = 15.0,
+                    minutes = 0.0,
+                    seconds = 0.0,
+                    isRetrograde = false,
+                    nakshatra = Nakshatra.ASHWINI,
+                    nakshatraPada = 1,
+                    house = 1
                 )
             )
         }
