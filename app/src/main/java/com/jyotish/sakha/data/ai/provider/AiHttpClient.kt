@@ -208,8 +208,7 @@ object AiHttpClient {
                     }
                     line.startsWith("data:") -> {
                         val payload = line.substring(5).let { if (it.startsWith(" ")) it.substring(1) else it }
-                        if (dataLines.isNotEmpty()) dataLines.append('
-')
+                        if (dataLines.isNotEmpty()) dataLines.append('\n')
                         dataLines.append(payload)
                     }
                 }
@@ -249,8 +248,7 @@ object AiHttpClient {
                 ?: json.optString("detail").takeIf { it.isNotBlank() }
                 ?: json.optString("error").takeIf { it.isNotBlank() }
         }.getOrNull()
-        val detail = parsed ?: rawBody.take(240).replace('
-', ' ').trim()
+        val detail = parsed ?: rawBody.take(240).replace('\n', ' ').trim()
         return "HTTP $code: $detail"
     }
 }
@@ -269,24 +267,16 @@ object TextToolProtocol {
         val base = systemPrompt.orEmpty()
         if (tools.isEmpty()) return base
         val sb = StringBuilder(base)
-        sb.append("
-
-=== AVAILABLE TOOLS ===
-")
-        sb.append("When you need to call a tool, output ONLY this exact tag format:
-")
-        sb.append("««TOOL_CALL»»{"name":"tool_name","arguments":{...}}««/TOOL_CALL»»
-
-")
+        sb.append("\n\n=== AVAILABLE TOOLS ===\n")
+        sb.append("When you need to call a tool, output ONLY this exact tag format:\n")
+        sb.append("««TOOL_CALL»»{\"name\":\"tool_name\",\"arguments\":{...}}««/TOOL_CALL»»\n\n")
         for (tool in tools) {
-            sb.append("- ").append(tool.name).append(": ").append(tool.description).append('
-')
+            sb.append("- ").append(tool.name).append(": ").append(tool.description).append('\n')
             if (tool.parameters.isNotEmpty()) {
                 val params = tool.parameters.entries.joinToString(", ") { (k, p) ->
                     "$k (${p.type}${if (p.required) ", required" else ""})"
                 }
-                sb.append("  Parameters: ").append(params).append('
-')
+                sb.append("  Parameters: ").append(params).append('\n')
             }
         }
         return sb.toString()

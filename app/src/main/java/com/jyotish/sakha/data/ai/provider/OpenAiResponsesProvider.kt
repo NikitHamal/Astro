@@ -60,8 +60,7 @@ class OpenAiResponsesProvider : AiProvider {
                     } else {
                         inputArray.put(JSONObject().apply {
                             put("role", "user")
-                            put("content", "[Tool Result: ${msg.name ?: "tool"}]
-${msg.content}")
+                            put("content", "[Tool Result: ${msg.name ?: "tool"}]\n${msg.content}")
                         })
                     }
                 }
@@ -172,8 +171,7 @@ ${msg.content}")
                                     for (j in 0 until summaries.length()) {
                                         val s = summaries.optJSONObject(j)?.optString("text", "").orEmpty()
                                         if (s.isNotEmpty()) {
-                                            if (fullThinking.isNotEmpty()) fullThinking.append("
-")
+                                            if (fullThinking.isNotEmpty()) fullThinking.append("\n")
                                             fullThinking.append(s)
                                         }
                                     }

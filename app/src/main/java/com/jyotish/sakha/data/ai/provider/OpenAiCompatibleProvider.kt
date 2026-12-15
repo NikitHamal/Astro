@@ -85,7 +85,8 @@ class OpenAiCompatibleProvider : AiProvider {
                 messages = messages,
                 tools = if (useTools) tools else null,
                 nativeTools = nativeTools,
-                settings = settings
+                settings = settings,
+                useStreaming = config.useStreaming
             )
             val calls = linkedMapOf<Int, ToolAcc>()
             var sawOutput = false
@@ -187,7 +188,8 @@ class OpenAiCompatibleProvider : AiProvider {
         messages: List<AiMessage>,
         tools: List<ToolDefinition>?,
         nativeTools: Boolean,
-        settings: AiGenerationSettings
+        settings: AiGenerationSettings,
+        useStreaming: Boolean = true
     ): JSONObject {
         val arr = JSONArray()
         val textTools = tools != null && !nativeTools
@@ -248,7 +250,7 @@ class OpenAiCompatibleProvider : AiProvider {
         val body = JSONObject()
             .put("model", model)
             .put("messages", finalMessages)
-            .put("stream", config.useStreaming)
+            .put("stream", useStreaming)
 
         if (isOpenAiReasoning) {
             body.put("max_completion_tokens", settings.maxTokens)

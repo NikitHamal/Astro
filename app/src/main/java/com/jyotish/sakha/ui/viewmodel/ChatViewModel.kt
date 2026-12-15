@@ -152,9 +152,10 @@ class ChatViewModel @Inject constructor(
         label: String = "",
         thinking: Boolean = false,
         nativeTools: Boolean = true,
-        context: String = ""
+        context: String = "",
+        protocolOverride: ProviderProtocol? = null
     ) {
-        providerStore.addCustomModel(providerId, modelId, label, thinking, nativeTools, context)
+        providerStore.addCustomModel(providerId, modelId, label, thinking, nativeTools, context, protocolOverride)
         selectProviderAndModel(providerId, modelId.trim())
         _providerStatusMessage.value = "Added model ${modelId.trim()}"
     }

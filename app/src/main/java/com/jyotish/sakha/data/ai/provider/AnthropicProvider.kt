@@ -66,7 +66,7 @@ class AnthropicProvider : AiProvider {
         }
 
         val endpoint = AiHttpClient.resolveEndpointUrl(base, config.chatPath, "/messages", config.queryParams)
-        val body = buildBody(model, messages, if (settings.enableTools) tools else null, settings)
+        val body = buildBody(model, messages, if (settings.enableTools && config.sendTools) tools else null, settings, config.useStreaming)
         val toolCalls = linkedMapOf<Int, ToolAcc>()
         var sawOutput = false
 
@@ -166,7 +166,8 @@ class AnthropicProvider : AiProvider {
         model: String,
         messages: List<AiMessage>,
         tools: List<ToolDefinition>?,
-        settings: AiGenerationSettings
+        settings: AiGenerationSettings,
+        useStreaming: Boolean = true
     ): JSONObject {
         val systemText = messages.filter { it.role.equals("system", ignoreCase = true) }
             .map { it.content.trim() }
@@ -237,7 +238,7 @@ class AnthropicProvider : AiProvider {
             .put("model", model)
             .put("messages", msgArray)
             .put("max_tokens", effectiveMaxTokens)
-            .put("stream", config.useStreaming)
+            .put("stream", useStreaming)
 
         if (systemText.isNotBlank()) {
             body.put("system", systemText)
