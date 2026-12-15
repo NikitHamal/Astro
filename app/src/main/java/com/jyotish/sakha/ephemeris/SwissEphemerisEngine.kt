@@ -354,6 +354,47 @@ class SwissEphemerisEngine internal constructor(
         return calculateJulianDay(utcDateTime)
     }
 
+    /**
+     * Lightweight zodiac-sign lookup for a subset of planets without computing house cusps
+     * or unused planets. Derives Ketu directly from Rahu when both are requested.
+     */
+    fun calculatePlanetSigns(
+        planets: List<Planet>,
+        dateTime: LocalDateTime,
+        timezone: String
+    ): Map<Planet, ZodiacSign> {
+        ensureOpen()
+        val utcDateTime = convertToUtc(dateTime, timezone)
+        val julianDay = calculateJulianDay(utcDateTime)
+        return lock.write {
+            ensureOpen()
+            val currentAyanamsa = astroSettings.ayanamsa.value
+            val isSidereal = currentAyanamsa.swissEphId != -1
+            applyAyanamsaModeIfNeeded(currentAyanamsa)
+            val nodeSweId = nodeSweId(astroSettings.nodeMode.value)
+            val flags = planetCalculationFlags(isSidereal) and SweConst.SEFLG_SPEED.inv()
+
+            val result = HashMap<Planet, ZodiacSign>(planets.size * 2)
+            var cachedNodeLon: Double? = null
+            for (planet in planets) {
+                val rawLon = if (planet == Planet.KETU && cachedNodeLon != null) {
+                    normalizeDegree(cachedNodeLon + KETU_OFFSET)
+                } else {
+                    planetResultBuffer.fill(0.0)
+                    val sweId = if (planet == Planet.KETU || planet == Planet.RAHU) nodeSweId else planet.swissEphId
+                    val rc = swissEph.swe_calc_ut(julianDay, sweId, flags, planetResultBuffer, null)
+                    if (rc < 0) {
+                        throw EphemerisCalculationException("Failed to calculate ${planet.displayName} sign (code: $rc)")
+                    }
+                    if (planet == Planet.RAHU) cachedNodeLon = planetResultBuffer[0]
+                    if (planet == Planet.KETU) normalizeDegree(planetResultBuffer[0] + KETU_OFFSET) else planetResultBuffer[0]
+                }
+                result[planet] = ZodiacSign.fromLongitude(VedicAstrologyUtils.normalizeLongitude(rawLon))
+            }
+            result
+        }
+    }
+
     private fun performChartCalculation(
         birthData: BirthData,
         houseSystem: HouseSystem
@@ -401,16 +442,33 @@ class SwissEphemerisEngine internal constructor(
         val nodeSweId = nodeSweId(astroSettings.nodeMode.value)
         val planetFlags = planetCalculationFlags(isSidereal)
 
+        // Compute Rahu once and derive Ketu directly (180° offset, identical node speed/lat/dist)
+        // to avoid a duplicate swe_calc_ut(julianDay, nodeSweId) call on every chart.
+        var cachedNodeRaw: DoubleArray? = null
         val planetPositions = Planet.ALL_PLANETS.map { planet ->
-            calculatePlanetPositionInternal(
-                planet = planet,
-                julianDay = julianDay,
-                houseCusps = houseCusps,
-                houseSystem = houseSystem,
-                ascendant = ascendant,
-                nodeSweId = nodeSweId,
-                planetFlags = planetFlags
-            )
+            if (planet == Planet.KETU && cachedNodeRaw != null) {
+                buildPlanetPositionFromBuffer(
+                    planet = planet,
+                    rawBuffer = cachedNodeRaw!!,
+                    houseCusps = houseCusps,
+                    houseSystem = houseSystem,
+                    ascendant = ascendant
+                )
+            } else {
+                val pos = calculatePlanetPositionInternal(
+                    planet = planet,
+                    julianDay = julianDay,
+                    houseCusps = houseCusps,
+                    houseSystem = houseSystem,
+                    ascendant = ascendant,
+                    nodeSweId = nodeSweId,
+                    planetFlags = planetFlags
+                )
+                if (planet == Planet.RAHU) {
+                    cachedNodeRaw = planetResultBuffer.copyOf()
+                }
+                pos
+            }
         }
 
         return VedicChart(
@@ -498,10 +556,26 @@ class SwissEphemerisEngine internal constructor(
             )
         }
 
-        var rawLongitude = planetResultBuffer[0]
-        val latitude = planetResultBuffer[1]
-        val distance = planetResultBuffer[2]
-        var speed = planetResultBuffer[3]
+        return buildPlanetPositionFromBuffer(
+            planet = planet,
+            rawBuffer = planetResultBuffer,
+            houseCusps = houseCusps,
+            houseSystem = houseSystem,
+            ascendant = ascendant
+        )
+    }
+
+    private fun buildPlanetPositionFromBuffer(
+        planet: Planet,
+        rawBuffer: DoubleArray,
+        houseCusps: DoubleArray,
+        houseSystem: HouseSystem,
+        ascendant: Double
+    ): PlanetPosition {
+        var rawLongitude = rawBuffer[0]
+        val latitude = rawBuffer[1]
+        val distance = rawBuffer[2]
+        val speed = rawBuffer[3]
 
         if (planet == Planet.KETU) {
             // Ketu is calculated as 180° offset from Rahu (North Node).

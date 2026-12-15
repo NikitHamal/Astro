@@ -1,6 +1,5 @@
 package com.jyotish.sakha.ephemeris.muhurta
 
-import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.ephemeris.VedicAstrologyUtils
 import com.jyotish.sakha.ephemeris.muhurta.MuhurtaConstants.SEFLG_SIDEREAL
 import com.jyotish.sakha.ephemeris.muhurta.MuhurtaConstants.SEFLG_SPEED
@@ -13,20 +12,37 @@ import kotlin.math.floor
 
 object MuhurtaAstronomicalCalculator {
 
+    private val SIDEREAL_SPEED_FLAGS = SweConst.SEFLG_SWIEPH or SEFLG_SIDEREAL or SEFLG_SPEED
+
     fun getPlanetLongitude(planetId: Int, julianDay: Double, swissEph: SwissEph): Double {
         val xx = DoubleArray(6)
         val serr = StringBuffer()
-        val rc = swissEph.swe_calc_ut(julianDay, planetId, SEFLG_SIDEREAL or SEFLG_SPEED, xx, serr)
+        val rc = swissEph.swe_calc_ut(julianDay, planetId, SIDEREAL_SPEED_FLAGS, xx, serr)
         if (rc < 0) {
             throw IllegalStateException("Swiss Ephemeris swe_calc_ut failed for planetId=$planetId, jd=$julianDay: $serr")
         }
         return normalizeDegrees(xx[0])
     }
 
+    fun getPlanetLongitudeAndSpeed(
+        planetId: Int,
+        julianDay: Double,
+        swissEph: SwissEph,
+        xx: DoubleArray = DoubleArray(6),
+        serr: StringBuffer = StringBuffer()
+    ): Pair<Double, Double> {
+        serr.setLength(0)
+        val rc = swissEph.swe_calc_ut(julianDay, planetId, SIDEREAL_SPEED_FLAGS, xx, serr)
+        if (rc < 0) {
+            throw IllegalStateException("Swiss Ephemeris swe_calc_ut failed for planetId=$planetId, jd=$julianDay: $serr")
+        }
+        return normalizeDegrees(xx[0]) to xx[3]
+    }
+
     fun getPlanetSpeed(planetId: Int, julianDay: Double, swissEph: SwissEph): Double {
         val xx = DoubleArray(6)
         val serr = StringBuffer()
-        val rc = swissEph.swe_calc_ut(julianDay, planetId, SEFLG_SIDEREAL or SEFLG_SPEED, xx, serr)
+        val rc = swissEph.swe_calc_ut(julianDay, planetId, SIDEREAL_SPEED_FLAGS, xx, serr)
         if (rc < 0) {
             throw IllegalStateException("Swiss Ephemeris swe_calc_ut failed for speed, planetId=$planetId, jd=$julianDay: $serr")
         }
@@ -57,15 +73,17 @@ object MuhurtaAstronomicalCalculator {
         return Pair(sunriseJD, sunsetJD)
     }
 
-    fun jdToLocalTime(jd: Double, zoneId: ZoneId): LocalTime {
+    fun jdToLocalDateTime(jd: Double, zoneId: ZoneId): LocalDateTime {
         val sweDate = SweDate(jd)
         val utcHour = sweDate.hour
         val h = utcHour.toInt()
         val m = ((utcHour - h) * 60).toInt()
         val s = (((utcHour - h) * 60 - m) * 60).toInt().coerceIn(0, 59)
         val utcDateTime = LocalDateTime.of(sweDate.year, sweDate.month, sweDate.day, h.coerceIn(0, 23), m.coerceIn(0, 59), s)
-        return ZonedDateTime.of(utcDateTime, ZoneId.of("UTC")).withZoneSameInstant(zoneId).toLocalTime()
+        return ZonedDateTime.of(utcDateTime, ZoneId.of("UTC")).withZoneSameInstant(zoneId).toLocalDateTime()
     }
+
+    fun jdToLocalTime(jd: Double, zoneId: ZoneId): LocalTime = jdToLocalDateTime(jd, zoneId).toLocalTime()
 
     fun calculateJulianDay(dateTime: LocalDateTime): Double {
         val decimalHours = dateTime.hour + (dateTime.minute / 60.0) + (dateTime.second / 3600.0) + (dateTime.nano / 3600000000000.0)

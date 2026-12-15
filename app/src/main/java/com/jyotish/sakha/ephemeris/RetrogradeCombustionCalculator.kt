@@ -683,22 +683,54 @@ class RetrogradeEphemerisCalculator(context: Context) : AutoCloseable {
             return null
         }
 
+        val xx = DoubleArray(6)
+        val serr = StringBuffer()
+        val endLimit = fromDate.plusDays(maxSearchDays.toLong())
+        val coarseStep = when (planet) {
+            Planet.MERCURY -> 4L
+            Planet.VENUS -> 6L
+            else -> 10L
+        }
+
         var currentDate = fromDate
-        var previousSpeed = getSpeed(planet, toJulianDay(currentDate))
+        var (_, previousSpeed) = getLongitudeAndSpeed(planet, toJulianDay(currentDate), xx, serr)
         var retroStart: LocalDate? = null
         var retroStartLong: Double? = null
         var stationRetro: LocalDate? = null
         var stationRetroLong: Double? = null
         val signsCovered = mutableSetOf<Int>()
 
-        repeat(maxSearchDays) {
-            val jd = toJulianDay(currentDate)
-            val speed = getSpeed(planet, jd)
-            val longitude = getLongitude(planet, jd)
+        while (currentDate.isBefore(endLimit)) {
+            val (longitude, speed) = getLongitudeAndSpeed(planet, toJulianDay(currentDate), xx, serr)
 
             if (previousSpeed >= 0 && speed < 0) {
-                stationRetro = refineStationDate(planet, currentDate.minusDays(5), currentDate.plusDays(2))
-                stationRetroLong = getLongitude(planet, toJulianDay(stationRetro ?: currentDate))
+                // If we jumped over the exact start day with coarse stepping, rewind to find exact day
+                if (currentDate.isAfter(fromDate) && retroStart == null) {
+                    val prevDay = currentDate.minusDays(1)
+                    val (_, prevDaySpeed) = getLongitudeAndSpeed(planet, toJulianDay(prevDay), xx, serr)
+                    if (prevDaySpeed < 0) {
+                        var exactDay = prevDay
+                        while (exactDay.isAfter(fromDate)) {
+                            val earlier = exactDay.minusDays(1)
+                            val (_, earlierSpeed) = getLongitudeAndSpeed(planet, toJulianDay(earlier), xx, serr)
+                            if (earlierSpeed >= 0) break
+                            exactDay = earlier
+                        }
+                        val (exactLon, exactSpd) = getLongitudeAndSpeed(planet, toJulianDay(exactDay), xx, serr)
+                        currentDate = exactDay
+                        stationRetro = refineStationDate(planet, exactDay.minusDays(3), exactDay.plusDays(2), xx, serr)
+                        stationRetroLong = getLongitudeAndSpeed(planet, toJulianDay(stationRetro ?: exactDay), xx, serr).first
+                        retroStart = exactDay
+                        retroStartLong = exactLon
+                        signsCovered.clear()
+                        signsCovered.add(getSign(exactLon))
+                        previousSpeed = exactSpd
+                        currentDate = currentDate.plusDays(1)
+                        continue
+                    }
+                }
+                stationRetro = refineStationDate(planet, currentDate.minusDays(3), currentDate.plusDays(2), xx, serr)
+                stationRetroLong = getLongitudeAndSpeed(planet, toJulianDay(stationRetro ?: currentDate), xx, serr).first
                 retroStart = currentDate
                 retroStartLong = longitude
                 signsCovered.clear()
@@ -710,8 +742,18 @@ class RetrogradeEphemerisCalculator(context: Context) : AutoCloseable {
             }
 
             if (previousSpeed < 0 && speed >= 0 && retroStart != null) {
-                val stationDirect = refineStationDate(planet, currentDate.minusDays(5), currentDate.plusDays(2))
-                val stationDirectLong = getLongitude(planet, toJulianDay(stationDirect ?: currentDate))
+                // Rewind if coarse stepping jumped past exact direct station day
+                var exactEnd = currentDate
+                var exactEndLon = longitude
+                while (exactEnd.isAfter(retroStart)) {
+                    val earlier = exactEnd.minusDays(1)
+                    val (earlierLon, earlierSpeed) = getLongitudeAndSpeed(planet, toJulianDay(earlier), xx, serr)
+                    if (earlierSpeed < 0) break
+                    exactEnd = earlier
+                    exactEndLon = earlierLon
+                }
+                val stationDirect = refineStationDate(planet, exactEnd.minusDays(3), exactEnd.plusDays(2), xx, serr)
+                val stationDirectLong = getLongitudeAndSpeed(planet, toJulianDay(stationDirect ?: exactEnd), xx, serr).first
 
                 val startLong = stationRetroLong ?: retroStartLong!!
                 val endLong = stationDirectLong
@@ -721,20 +763,23 @@ class RetrogradeEphemerisCalculator(context: Context) : AutoCloseable {
                     planet = planet,
                     startDate = retroStart!!,
                     stationRetroDate = stationRetro ?: retroStart!!,
-                    stationDirectDate = stationDirect ?: currentDate,
-                    endDate = currentDate,
+                    stationDirectDate = stationDirect ?: exactEnd,
+                    endDate = exactEnd,
                     entryLongitude = retroStartLong!!,
                     stationRetroLongitude = stationRetroLong ?: retroStartLong!!,
                     stationDirectLongitude = stationDirectLong,
-                    exitLongitude = longitude,
-                    durationDays = ChronoUnit.DAYS.between(retroStart, currentDate),
+                    exitLongitude = exactEndLon,
+                    durationDays = ChronoUnit.DAYS.between(retroStart, exactEnd),
                     signsCovered = signsCovered.sorted(),
                     degreesTraversed = traversed
                 )
             }
 
             previousSpeed = speed
-            currentDate = currentDate.plusDays(1)
+            val step = if (retroStart == null && speed > 0.15) coarseStep
+            else if (retroStart != null && speed < -0.15) coarseStep
+            else 1L
+            currentDate = currentDate.plusDays(step)
         }
 
         return null
@@ -770,8 +815,11 @@ class RetrogradeEphemerisCalculator(context: Context) : AutoCloseable {
             return null
         }
 
+        val xx = DoubleArray(6)
+        val serr = StringBuffer()
         val combustOrb = getCombustOrb(planet)
         val searchOrb = combustOrb * 1.5
+        val endLimit = fromDate.plusDays(maxSearchDays.toLong())
 
         var currentDate = fromDate
         var enterDate: LocalDate? = null
@@ -780,12 +828,19 @@ class RetrogradeEphemerisCalculator(context: Context) : AutoCloseable {
         var minDistance = Double.MAX_VALUE
         var wasRetro = false
 
-        repeat(maxSearchDays) {
+        while (currentDate.isBefore(endLimit)) {
             val jd = toJulianDay(currentDate)
-            val planetLong = getLongitude(planet, jd)
-            val sunLong = getLongitude(Planet.SUN, jd)
+            val (planetLong, planetSpeed) = getLongitudeAndSpeed(planet, jd, xx, serr)
+            val (sunLong, _) = getLongitudeAndSpeed(Planet.SUN, jd, xx, serr)
             val distance = angularDistance(planetLong, sunLong)
-            val isRetro = getSpeed(planet, jd) < 0
+            val isRetro = planetSpeed < 0
+
+            // Coarse-step safely when well outside the combustion orb (max relative motion < 2.3 deg/day)
+            if (enterDate == null && distance > searchOrb + 15.0) {
+                val safeDays = ((distance - searchOrb - 5.0) / 2.5).toLong().coerceIn(2L, 12L)
+                currentDate = currentDate.plusDays(safeDays)
+                continue
+            }
 
             if (enterDate == null && distance <= searchOrb) {
                 enterDate = currentDate
@@ -830,55 +885,48 @@ class RetrogradeEphemerisCalculator(context: Context) : AutoCloseable {
         return null
     }
 
-    private fun refineStationDate(planet: Planet, start: LocalDate, end: LocalDate): LocalDate? {
-        var bestDate = start
-        var minSpeed = Double.MAX_VALUE
-
-        var date = start
-        while (!date.isAfter(end)) {
-            val speed = abs(getSpeed(planet, toJulianDay(date)))
-            if (speed < minSpeed) {
-                minSpeed = speed
-                bestDate = date
-            }
-            date = date.plusDays(1)
+    private fun refineStationDate(
+        planet: Planet,
+        start: LocalDate,
+        end: LocalDate,
+        xx: DoubleArray,
+        serr: StringBuffer
+    ): LocalDate {
+        // Binary search on speed sign change (3 calls instead of 21 daily + discarded hourly calls)
+        val totalDays = ChronoUnit.DAYS.between(start, end).toInt().coerceAtLeast(0)
+        if (totalDays == 0) return start
+        val startSign = getLongitudeAndSpeed(planet, toJulianDay(start), xx, serr).second >= 0
+        var lo = 0
+        var hi = totalDays
+        while (lo + 1 < hi) {
+            val mid = (lo + hi) / 2
+            val midSign = getLongitudeAndSpeed(planet, toJulianDay(start.plusDays(mid.toLong())), xx, serr).second >= 0
+            if (midSign == startSign) lo = mid else hi = mid
         }
-
-        var hourOffset = -12.0
-        var refinedJd = toJulianDay(bestDate)
-        var refinedMinSpeed = minSpeed
-
-        while (hourOffset <= 12.0) {
-            val testJd = toJulianDay(bestDate) + hourOffset / 24.0
-            val speed = abs(getSpeed(planet, testJd))
-            if (speed < refinedMinSpeed) {
-                refinedMinSpeed = speed
-                refinedJd = testJd
-            }
-            hourOffset += 2.0
-        }
-
-        return bestDate
+        val loSpd = abs(getLongitudeAndSpeed(planet, toJulianDay(start.plusDays(lo.toLong())), xx, serr).second)
+        val hiSpd = abs(getLongitudeAndSpeed(planet, toJulianDay(start.plusDays(hi.toLong())), xx, serr).second)
+        return if (loSpd <= hiSpd) start.plusDays(lo.toLong()) else start.plusDays(hi.toLong())
     }
 
-    private fun getSpeed(planet: Planet, jd: Double): Double {
-        val xx = DoubleArray(6)
-        val serr = StringBuffer()
-        val rc = swissEph.swe_calc_ut(jd, planet.swissEphId, SweConst.SEFLG_SIDEREAL or SweConst.SEFLG_SPEED, xx, serr)
+    private fun getLongitudeAndSpeed(
+        planet: Planet,
+        jd: Double,
+        xx: DoubleArray,
+        serr: StringBuffer
+    ): Pair<Double, Double> {
+        serr.setLength(0)
+        val rc = swissEph.swe_calc_ut(
+            jd,
+            planet.swissEphId,
+            SweConst.SEFLG_SWIEPH or SweConst.SEFLG_SIDEREAL or SweConst.SEFLG_SPEED,
+            xx,
+            serr
+        )
         if (rc < 0) {
-            throw IllegalStateException("Swiss Ephemeris swe_calc_ut failed for speed ${planet.name} jd=$jd: $serr")
+            throw IllegalStateException("Swiss Ephemeris swe_calc_ut failed for ${planet.name} jd=$jd: $serr")
         }
-        return xx[3]
-    }
-
-    private fun getLongitude(planet: Planet, jd: Double): Double {
-        val xx = DoubleArray(6)
-        val serr = StringBuffer()
-        val rc = swissEph.swe_calc_ut(jd, planet.swissEphId, SweConst.SEFLG_SIDEREAL, xx, serr)
-        if (rc < 0) {
-            throw IllegalStateException("Swiss Ephemeris swe_calc_ut failed for longitude ${planet.name} jd=$jd: $serr")
-        }
-        return ((xx[0] % 360.0) + 360.0) % 360.0
+        val lon = ((xx[0] % 360.0) + 360.0) % 360.0
+        return lon to xx[3]
     }
 
     private fun getSign(longitude: Double): Int {
