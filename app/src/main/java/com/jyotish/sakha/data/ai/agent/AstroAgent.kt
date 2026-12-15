@@ -2,11 +2,17 @@ package com.jyotish.sakha.data.ai.agent
 
 import com.jyotish.sakha.data.ai.provider.*
 import com.jyotish.sakha.data.repository.ConversationRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -24,6 +30,16 @@ class AstroAgent @Inject constructor(
 ) {
     private val tools = AstroToolDefinitions.TOOLS
 
+    internal var resolveProvider: (String) -> Pair<AiProvider, ProviderConfig>? =
+        { id -> providerStore.resolveExecutor(id) }
+
+    internal var settingsProvider: () -> AiGenerationSettings =
+        { providerStore.settings.value }
+
+    internal var dossierDispatcher: CoroutineDispatcher = Dispatchers.Default
+
+    internal var dossierParallelism: Int = DEFAULT_DOSSIER_PARALLELISM
+
     fun runAgentStream(
         messages: List<AiMessage>,
         providerId: String,
@@ -31,13 +47,13 @@ class AstroAgent @Inject constructor(
         config: AgentConfig = AgentConfig(),
         currentProfileId: Long? = null
     ): Flow<StreamEvent> = flow {
-        val resolved = providerStore.resolveExecutor(providerId)
+        val resolved = resolveProvider(providerId)
         if (resolved == null) {
             emit(StreamEvent(type = "error", error = "Selected AI provider is not available. Configure one in AI Providers."))
             return@flow
         }
         val (provider, providerConfig) = resolved
-        val settings = providerStore.settings.value
+        val settings = settingsProvider()
         if (providerConfig.requiresApiKey && providerConfig.apiKey.isBlank()) {
             emit(StreamEvent(type = "error", error = "${providerConfig.name}: Add your API key in AI Providers to start chatting."))
             return@flow
@@ -46,12 +62,27 @@ class AstroAgent @Inject constructor(
         val effectiveMaxSteps = settings.maxAgentSteps.coerceIn(1, 20)
         toolExecutor.setCurrentProfileId(currentProfileId)
 
+        val requestContext = try {
+            toolExecutor.createExecutionContext(currentProfileId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+
         val currentProfileResult = try {
-            toolExecutor.execute(ToolCall(id = "0", name = "get_current_profile", arguments = "{}"))
-        } catch (_: Exception) { null }
+            toolExecutor.execute(
+                ToolCall(id = "0", name = "get_current_profile", arguments = "{}"),
+                requestContext
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
 
         val dossier = if (settings.attachChartDossier && currentProfileResult?.get("profile") != null) {
-            buildDossier(currentProfileId, config)
+            buildDossier(currentProfileId, config, requestContext)
         } else {
             null
         }
@@ -64,6 +95,7 @@ class AstroAgent @Inject constructor(
             emit(StreamEvent(type = "step", step = stepCount))
 
             val streamedContent = StringBuilder()
+            val streamCleaner = IncrementalToolStreamCleaner()
             val streamedThinking = StringBuilder()
             val streamedToolCalls = mutableListOf<ToolCall>()
             var hadError = false
@@ -78,8 +110,9 @@ class AstroAgent @Inject constructor(
                 ).collect { event ->
                     when (event.type) {
                         "content" -> {
-                            streamedContent.append(event.text ?: "")
-                            val cleanStreaming = stripToolCode(streamedContent.toString())
+                            val chunk = event.text ?: ""
+                            streamedContent.append(chunk)
+                            val cleanStreaming = streamCleaner.append(chunk)
                             emit(StreamEvent(
                                 type = "content",
                                 text = event.text,
@@ -114,9 +147,17 @@ class AstroAgent @Inject constructor(
 
             if (hadError) return@flow
 
-            val rawContent = streamedContent.toString()
-            val (parsedContent, parsedToolCalls) = parseToolCallsFromText(rawContent)
-            val cleanContent = stripToolCode(rawContent).trim()
+            val cleanContent = streamCleaner.currentCleanContent()
+            val parsedContent: String
+            val parsedToolCalls: List<ToolCall>
+            if (!streamCleaner.sawToolMarker) {
+                parsedContent = cleanContent
+                parsedToolCalls = emptyList()
+            } else {
+                val (parsed, calls) = parseToolCallsFromText(streamedContent.toString())
+                parsedContent = parsed
+                parsedToolCalls = calls
+            }
 
             val finalToolCalls = if (parsedToolCalls.isNotEmpty()) parsedToolCalls else streamedToolCalls
 
@@ -180,49 +221,62 @@ class AstroAgent @Inject constructor(
 
     private val dossierCache = java.util.concurrent.ConcurrentHashMap<String, String>()
 
+    internal fun clearDossierCache() {
+        dossierCache.clear()
+    }
+
     /**
      * Reads the whole chart once per profile and day, the way an astrologer is handed an attached kundali.
-     * Each read surfaces as a tool step in the timeline; later turns reuse the cached text.
+     * Independent tools run concurrently with bounded parallelism while events and dossier sections are
+     * emitted and assembled in the original order on the collector coroutine; later turns reuse cached text.
      */
-    private suspend fun FlowCollector<StreamEvent>.buildDossier(profileId: Long?, config: AgentConfig): String {
+    internal suspend fun FlowCollector<StreamEvent>.buildDossier(
+        profileId: Long?,
+        config: AgentConfig,
+        requestContext: AstroToolExecutor.ExecutionContext? = null
+    ): String {
         val key = "${profileId ?: 0}-${java.time.LocalDate.now()}"
         dossierCache[key]?.let { return it }
-        val specs = listOf(
-            "get_chart_snapshot" to "{\"includeRaw\":true}",
-            "get_vedic_factors" to "{}",
-            "get_divisional_chart" to "{\"divisional\":\"D9\"}",
-            "get_divisional_chart" to "{\"divisional\":\"D7\"}",
-            "get_divisional_chart" to "{\"divisional\":\"D10\"}",
-            "get_dasha_timeline" to "{\"system\":\"vimshottari\",\"includeAntardashas\":true}",
-            "get_dasha_timeline" to "{\"system\":\"yogini\"}",
-            "get_dasha_timeline" to "{\"system\":\"chara\"}",
-            "get_dasha_timeline" to "{\"system\":\"ashtottari\"}",
-            "get_yoga_summary" to "{\"limit\":80}",
-            "get_shadbala_summary" to "{}",
-            "get_avastha_summary" to "{}",
-            "get_transit_snapshot" to "{}",
-            "get_predictive_insights" to "{\"maxEvents\":20}"
-        )
+        val activeContext = requestContext ?: toolExecutor.createExecutionContext(profileId)
+        val specs = DOSSIER_SPECS
         val roomPerTool = config.maxToolResultChars
         val out = StringBuilder()
-        for ((i, spec) in specs.withIndex()) {
-            val (name, args) = spec
-            emit(StreamEvent(type = "tool_executing", toolName = name))
-            val result = try {
-                toolExecutor.execute(ToolCall(id = "dossier_$i", name = name, arguments = args))
-            } catch (e: Exception) {
-                mapOf("ok" to false, "error" to (e.message ?: "failed"))
+        val semaphore = Semaphore(dossierParallelism.coerceAtLeast(1))
+
+        coroutineScope {
+            val deferredResults = specs.mapIndexed { i, (name, args) ->
+                async(dossierDispatcher) {
+                    semaphore.withPermit {
+                        try {
+                            toolExecutor.execute(
+                                ToolCall(id = "dossier_$i", name = name, arguments = args),
+                                activeContext
+                            )
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            mapOf("ok" to false, "error" to (e.message ?: "failed"))
+                        }
+                    }
+                }
             }
-            emit(StreamEvent(type = "tool_result", toolName = name, toolResult = result))
-            val text = try {
-                @Suppress("UNCHECKED_CAST")
-                org.json.JSONObject(serializeToolResult(result, config.copy(maxToolStringChars = 600)) as Map<String, Any?>).toString()
-            } catch (_: Exception) {
-                result.toString()
+
+            for ((i, spec) in specs.withIndex()) {
+                val (name, args) = spec
+                emit(StreamEvent(type = "tool_executing", toolName = name))
+                val result = deferredResults[i].await()
+                emit(StreamEvent(type = "tool_result", toolName = name, toolResult = result))
+                val text = try {
+                    @Suppress("UNCHECKED_CAST")
+                    org.json.JSONObject(serializeToolResult(result, config.copy(maxToolStringChars = 600)) as Map<String, Any?>).toString()
+                } catch (_: Exception) {
+                    result.toString()
+                }
+                val label = if (name == "get_divisional_chart" || name == "get_dasha_timeline") "$name $args" else name
+                out.append("### ").append(label).append('\n').append(truncateString(text, roomPerTool)).append("\n\n")
             }
-            val label = if (name == "get_divisional_chart" || name == "get_dasha_timeline") "$name $args" else name
-            out.append("### ").append(label).append('\n').append(truncateString(text, roomPerTool)).append("\n\n")
         }
+
         val built = truncateString(out.toString(), 120000)
         dossierCache[key] = built
         return built
@@ -303,53 +357,292 @@ class AstroAgent @Inject constructor(
         return "${value.take(maxChars)}... [truncated ${value.length - maxChars} chars]"
     }
 
-    private fun stripToolCode(content: String): String {
-        var cleaned = content
-        cleaned = cleaned.replace(Regex("<tool_code>[\\s\\S]*?</tool_code>"), "")
-        cleaned = cleaned.replace(Regex("<tool_code>[\\s\\S]*$"), "")
-        cleaned = cleaned.replace("</tool_code>", "")
-        cleaned = cleaned.replace(Regex("""««TOOL_CALL»»\s*\{[\s\S]*?\}\s*««/TOOL_CALL»»"""), "")
-        cleaned = cleaned.replace(Regex("""««TOOL_CALL»»[\s\S]*?««/TOOL_CALL»»"""), "")
-        cleaned = cleaned.replace(Regex("""««TOOL_CALL»»\s*\{[\s\S]+$"""), "")
-        cleaned = cleaned.replace("««/TOOL_CALL»»", "")
-        return cleaned.trim()
-    }
+    companion object {
+        private const val DEFAULT_DOSSIER_PARALLELISM = 4
 
-    private fun parseToolCallsFromText(text: String): Pair<String, List<ToolCall>> {
-        val toolCalls = mutableListOf<ToolCall>()
-        var clean = text
+        internal val DOSSIER_SPECS: List<Pair<String, String>> = listOf(
+            "get_chart_snapshot" to "{\"includeRaw\":true}",
+            "get_vedic_factors" to "{}",
+            "get_divisional_chart" to "{\"divisional\":\"D9\"}",
+            "get_divisional_chart" to "{\"divisional\":\"D7\"}",
+            "get_divisional_chart" to "{\"divisional\":\"D10\"}",
+            "get_dasha_timeline" to "{\"system\":\"vimshottari\",\"includeAntardashas\":true}",
+            "get_dasha_timeline" to "{\"system\":\"yogini\"}",
+            "get_dasha_timeline" to "{\"system\":\"chara\"}",
+            "get_dasha_timeline" to "{\"system\":\"ashtottari\"}",
+            "get_yoga_summary" to "{\"limit\":80}",
+            "get_shadbala_summary" to "{}",
+            "get_avastha_summary" to "{}",
+            "get_transit_snapshot" to "{}",
+            "get_predictive_insights" to "{\"maxEvents\":20}"
+        )
+    
 
-        val toolCallRe = Regex("""««TOOL_CALL»»\s*(\{[\s\S]+?\})\s*««/TOOL_CALL»»""", RegexOption.DOT_MATCHES_ALL)
-        val toolCallOpenRe = Regex("""««TOOL_CALL»»\s*(\{[\s\S]+?\})\s*$""", RegexOption.MULTILINE)
-        val altToolCallRe = Regex("""<tool_code>\s*(\{[\s\S]+?\})\s*</tool_code>""", RegexOption.DOT_MATCHES_ALL)
+        private const val TOOL_CODE_OPEN = "<tool_code>"
+        private const val TOOL_CODE_CLOSE = "</tool_code>"
+        private const val TOOL_CALL_OPEN = "««TOOL_CALL»»"
+        private const val TOOL_CALL_CLOSE = "««/TOOL_CALL»»"
+        private val TOOL_MARKERS = arrayOf(
+            TOOL_CODE_OPEN,
+            TOOL_CODE_CLOSE,
+            TOOL_CALL_OPEN,
+            TOOL_CALL_CLOSE
+        )
+        private const val MAX_MARKER_PREFIX_LEN = TOOL_CALL_CLOSE.length - 1
 
-        for (regex in listOf(toolCallRe, toolCallOpenRe, altToolCallRe)) {
-            clean = regex.replace(clean, "")
+        private val TOOL_CODE_BLOCK_REGEX = Regex("<tool_code>[\\s\\S]*?</tool_code>")
+        private val TOOL_CODE_UNCLOSED_REGEX = Regex("<tool_code>[\\s\\S]*$")
+        private val TOOL_CALL_JSON_BLOCK_REGEX = Regex("""««TOOL_CALL»»\s*\{[\s\S]*?\}\s*««/TOOL_CALL»»""")
+        private val TOOL_CALL_BLOCK_REGEX = Regex("""««TOOL_CALL»»[\s\S]*?««/TOOL_CALL»»""")
+        private val TOOL_CALL_UNCLOSED_REGEX = Regex("""««TOOL_CALL»»\s*\{[\s\S]+$""")
+
+        private val PARSE_TOOL_CALL_REGEX = Regex("""««TOOL_CALL»»\s*(\{[\s\S]+?\})\s*««/TOOL_CALL»»""", RegexOption.DOT_MATCHES_ALL)
+        private val PARSE_TOOL_CALL_OPEN_REGEX = Regex("""««TOOL_CALL»»\s*(\{[\s\S]+?\})\s*$""", RegexOption.MULTILINE)
+        private val PARSE_ALT_TOOL_CALL_REGEX = Regex("""<tool_code>\s*(\{[\s\S]+?\})\s*</tool_code>""", RegexOption.DOT_MATCHES_ALL)
+
+        private fun hasToolStripMarker(content: String): Boolean {
+            if (content.indexOf('<') < 0 && content.indexOf('«') < 0) return false
+            return content.contains(TOOL_CODE_OPEN) ||
+                content.contains(TOOL_CODE_CLOSE) ||
+                content.contains(TOOL_CALL_OPEN) ||
+                content.contains(TOOL_CALL_CLOSE)
         }
 
-        for (regex in listOf(toolCallRe, toolCallOpenRe, altToolCallRe)) {
-            regex.findAll(text).forEach { match ->
-                val jsonStr = match.groupValues[1].trim()
-                    .removePrefix("```json").removePrefix("```")
-                    .removeSuffix("```").trim()
-                try {
-                    val payload = org.json.JSONObject(jsonStr)
-                    val name = payload.optString("name", payload.optString("tool_name", ""))
-                    val argsObj = payload.optJSONObject("arguments")
-                        ?: payload.optJSONObject("parameters")
-                        ?: payload.optJSONObject("args")
-                    val args = argsObj?.toString() ?: "{}"
-                    if (name.isNotEmpty()) {
-                        toolCalls.add(ToolCall(
-                            id = "call_${java.util.UUID.randomUUID().toString().take(8)}",
-                            name = name,
-                            arguments = args
-                        ))
+        private fun stripToolCodeUntrimmed(content: String): String {
+            if (!hasToolStripMarker(content)) return content
+            var cleaned = content
+            if (cleaned.contains(TOOL_CODE_OPEN)) {
+                cleaned = TOOL_CODE_BLOCK_REGEX.replace(cleaned, "")
+                if (cleaned.contains(TOOL_CODE_OPEN)) {
+                    cleaned = TOOL_CODE_UNCLOSED_REGEX.replace(cleaned, "")
+                }
+            }
+            if (cleaned.contains(TOOL_CODE_CLOSE)) {
+                cleaned = cleaned.replace(TOOL_CODE_CLOSE, "")
+            }
+            if (cleaned.contains(TOOL_CALL_OPEN)) {
+                cleaned = TOOL_CALL_JSON_BLOCK_REGEX.replace(cleaned, "")
+                if (cleaned.contains(TOOL_CALL_OPEN)) {
+                    cleaned = TOOL_CALL_BLOCK_REGEX.replace(cleaned, "")
+                }
+                if (cleaned.contains(TOOL_CALL_OPEN)) {
+                    cleaned = TOOL_CALL_UNCLOSED_REGEX.replace(cleaned, "")
+                }
+            }
+            if (cleaned.contains(TOOL_CALL_CLOSE)) {
+                cleaned = cleaned.replace(TOOL_CALL_CLOSE, "")
+            }
+            return cleaned
+        }
+
+        internal fun stripToolCode(content: String): String {
+            return stripToolCodeUntrimmed(content).trim()
+        }
+
+        internal fun parseToolCallsFromText(text: String): Pair<String, List<ToolCall>> {
+            if (!text.contains(TOOL_CODE_OPEN) && !text.contains(TOOL_CALL_OPEN)) {
+                return text.trim() to emptyList()
+            }
+
+            val toolCalls = mutableListOf<ToolCall>()
+            var clean = text
+
+            if (clean.contains(TOOL_CALL_OPEN)) {
+                clean = PARSE_TOOL_CALL_REGEX.replace(clean) { match ->
+                    extractToolCall(match.groupValues[1])?.let(toolCalls::add)
+                    ""
+                }
+                if (clean.contains(TOOL_CALL_OPEN)) {
+                    clean = PARSE_TOOL_CALL_OPEN_REGEX.replace(clean) { match ->
+                        extractToolCall(match.groupValues[1])?.let(toolCalls::add)
+                        ""
                     }
-                } catch (_: Exception) { }
+                }
+            }
+
+            if (clean.contains(TOOL_CODE_OPEN)) {
+                clean = PARSE_ALT_TOOL_CALL_REGEX.replace(clean) { match ->
+                    extractToolCall(match.groupValues[1])?.let(toolCalls::add)
+                    ""
+                }
+            }
+
+            return clean.trim() to toolCalls
+        }
+
+        private fun extractToolCall(rawJson: String): ToolCall? {
+            val jsonStr = rawJson.trim()
+                .removePrefix("```json").removePrefix("```")
+                .removeSuffix("```").trim()
+            return try {
+                val payload = org.json.JSONObject(jsonStr)
+                val name = payload.optString("name", payload.optString("tool_name", ""))
+                val argsObj = payload.optJSONObject("arguments")
+                    ?: payload.optJSONObject("parameters")
+                    ?: payload.optJSONObject("args")
+                val args = argsObj?.toString() ?: "{}"
+                if (name.isNotEmpty()) {
+                    ToolCall(
+                        id = "call_${java.util.UUID.randomUUID().toString().take(8)}",
+                        name = name,
+                        arguments = args
+                    )
+                } else {
+                    null
+                }
+            } catch (_: Exception) {
+                null
             }
         }
 
-        return clean.trim() to toolCalls
+        private fun findTrailingMarkerPrefixStart(text: String): Int {
+            val start = maxOf(0, text.length - MAX_MARKER_PREFIX_LEN)
+            for (i in start until text.length) {
+                val ch = text[i]
+                if (ch != '<' && ch != '«') continue
+                val suffixLen = text.length - i
+                for (marker in TOOL_MARKERS) {
+                    if (suffixLen < marker.length && marker.regionMatches(0, text, i, suffixLen)) {
+                        return i
+                    }
+                }
+            }
+            return -1
+        }
+
+        private fun trimmedString(committed: StringBuilder, extra: String = ""): String {
+            val committedLen = committed.length
+            val totalLen = committedLen + extra.length
+            if (totalLen == 0) return ""
+
+            var start = 0
+            while (start < totalLen) {
+                val ch = if (start < committedLen) committed[start] else extra[start - committedLen]
+                if (!ch.isWhitespace()) break
+                start++
+            }
+            if (start == totalLen) return ""
+
+            var end = totalLen
+            while (end > start) {
+                val idx = end - 1
+                val ch = if (idx < committedLen) committed[idx] else extra[idx - committedLen]
+                if (!ch.isWhitespace()) break
+                end--
+            }
+
+            if (extra.isEmpty() || end <= committedLen) {
+                return committed.substring(start, end)
+            }
+            if (start >= committedLen) {
+                return extra.substring(start - committedLen, end - committedLen)
+            }
+            val result = StringBuilder(end - start)
+            result.append(committed, start, committedLen)
+            result.append(extra, 0, end - committedLen)
+            return result.toString()
+        }
+    }
+
+    internal class IncrementalToolStreamCleaner {
+        private val committed = StringBuilder()
+        private val pending = StringBuilder()
+
+        var sawToolMarker: Boolean = false
+            private set
+
+        fun append(chunk: String): String {
+            if (chunk.isEmpty()) return currentCleanContent()
+
+            if (pending.isEmpty() && chunk.indexOf('<') < 0 && chunk.indexOf('«') < 0) {
+                committed.append(chunk)
+                return trimmedString(committed)
+            }
+
+            pending.append(chunk)
+            compactPending()
+            return currentCleanContent()
+        }
+
+        fun currentCleanContent(): String {
+            if (pending.isEmpty()) return trimmedString(committed)
+            val cleanedPending = stripToolCodeUntrimmed(pending.toString())
+            return if (cleanedPending.isEmpty()) {
+                trimmedString(committed)
+            } else {
+                trimmedString(committed, cleanedPending)
+            }
+        }
+
+        private fun compactPending() {
+            var p = pending.toString()
+
+            if (p.contains(TOOL_CODE_OPEN) && p.contains(TOOL_CODE_CLOSE)) {
+                val stripped = TOOL_CODE_BLOCK_REGEX.replace(p, "")
+                if (stripped.length != p.length) {
+                    sawToolMarker = true
+                    p = stripped
+                }
+            }
+
+            if (!p.contains(TOOL_CODE_OPEN)) {
+                if (p.contains(TOOL_CODE_CLOSE)) {
+                    sawToolMarker = true
+                    p = p.replace(TOOL_CODE_CLOSE, "")
+                }
+                if (p.contains(TOOL_CALL_OPEN) && p.contains(TOOL_CALL_CLOSE)) {
+                    val afterJson = TOOL_CALL_JSON_BLOCK_REGEX.replace(p, "")
+                    val afterBlock = if (afterJson.contains(TOOL_CALL_OPEN)) {
+                        TOOL_CALL_BLOCK_REGEX.replace(afterJson, "")
+                    } else {
+                        afterJson
+                    }
+                    if (afterBlock.length != p.length) {
+                        sawToolMarker = true
+                        p = afterBlock
+                    }
+                }
+                if (!p.contains(TOOL_CALL_OPEN) && p.contains(TOOL_CALL_CLOSE)) {
+                    sawToolMarker = true
+                    p = p.replace(TOOL_CALL_CLOSE, "")
+                }
+            }
+
+            var holdIndex = p.length
+            val openCodeIdx = p.indexOf(TOOL_CODE_OPEN)
+            if (openCodeIdx >= 0) {
+                sawToolMarker = true
+                holdIndex = minOf(holdIndex, openCodeIdx)
+            }
+            val openCallIdx = p.indexOf(TOOL_CALL_OPEN)
+            if (openCallIdx >= 0) {
+                sawToolMarker = true
+                holdIndex = minOf(holdIndex, openCallIdx)
+            }
+            if (holdIndex == p.length) {
+                val partialIdx = findTrailingMarkerPrefixStart(p)
+                if (partialIdx >= 0) {
+                    holdIndex = partialIdx
+                }
+            }
+
+            if (holdIndex > 0) {
+                var flushable = p.substring(0, holdIndex)
+                if (flushable.contains(TOOL_CODE_CLOSE)) {
+                    sawToolMarker = true
+                    flushable = flushable.replace(TOOL_CODE_CLOSE, "")
+                }
+                if (flushable.contains(TOOL_CALL_CLOSE)) {
+                    sawToolMarker = true
+                    flushable = flushable.replace(TOOL_CALL_CLOSE, "")
+                }
+                committed.append(flushable)
+            }
+
+            pending.setLength(0)
+            if (holdIndex < p.length) {
+                pending.append(p, holdIndex, p.length)
+            }
+        }
     }
 }

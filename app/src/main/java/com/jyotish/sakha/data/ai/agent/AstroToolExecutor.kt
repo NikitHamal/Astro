@@ -9,8 +9,11 @@ import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.BirthData
 import com.jyotish.sakha.core.model.ZodiacSign
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 import java.time.LocalDate
+import java.time.LocalDateTime
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,15 +24,83 @@ class AstroToolExecutor @Inject constructor(
     private val transitAnalyzer: TransitAnalyzer,
     private val appContext: Context
 ) {
+    class ExecutionContext internal constructor(
+        internal val preloadedProfileId: Long?,
+        internal val preloadedChart: VedicChart?,
+        internal val hasPreloadedChart: Boolean
+    ) {
+        internal data class CachedTransit(
+            val dateTime: LocalDateTime,
+            val chart: VedicChart
+        )
+
+        private val dashaMutex = Mutex()
+        private val dashaCache = mutableMapOf<Long, DashaCalculator.DashaTimeline>()
+
+        private val transitMutex = Mutex()
+        private val transitCache = mutableMapOf<Long, CachedTransit>()
+
+        internal suspend fun getOrComputeDasha(
+            profileId: Long,
+            compute: () -> DashaCalculator.DashaTimeline
+        ): DashaCalculator.DashaTimeline = dashaMutex.withLock {
+            dashaCache[profileId]?.let { return it }
+            val computed = compute()
+            dashaCache[profileId] = computed
+            computed
+        }
+
+        internal suspend fun getOrComputeTransit(
+            profileId: Long,
+            compute: () -> CachedTransit
+        ): CachedTransit = transitMutex.withLock {
+            transitCache[profileId]?.let { return it }
+            val computed = compute()
+            transitCache[profileId] = computed
+            computed
+        }
+    }
+
     private val panchangaCalculator by lazy { PanchangaCalculator(appContext) }
 
+    internal var dashaTimelineCalculator: (VedicChart) -> DashaCalculator.DashaTimeline =
+        DashaCalculator::calculateDashaTimeline
+
+    internal var transitChartCalculator: (BirthData) -> VedicChart =
+        { birthData -> ephemerisEngine.calculateVedicChart(birthData) }
+
+    internal var shadbalaCalculator: (VedicChart) -> ShadbalaAnalysis =
+        { chart -> ShadbalaCalculator.calculateShadbala(appContext, chart) }
+
+    internal var nowProvider: () -> LocalDateTime =
+        LocalDateTime::now
+
+    @Volatile
     private var currentProfileId: Long? = null
 
     fun setCurrentProfileId(id: Long?) {
         currentProfileId = id
     }
 
-    suspend fun execute(toolCall: ToolCall): Map<String, Any?> {
+    suspend fun createExecutionContext(profileId: Long?): ExecutionContext {
+        if (profileId == null) {
+            return ExecutionContext(
+                preloadedProfileId = null,
+                preloadedChart = null,
+                hasPreloadedChart = false
+            )
+        }
+        val chart = chartRepository.getChartById(profileId)
+        return ExecutionContext(
+            preloadedProfileId = profileId,
+            preloadedChart = chart,
+            hasPreloadedChart = true
+        )
+    }
+
+    suspend fun execute(toolCall: ToolCall): Map<String, Any?> = execute(toolCall, context = null)
+
+    internal suspend fun execute(toolCall: ToolCall, context: ExecutionContext?): Map<String, Any?> {
         val args = try {
             val jsonObj = JSONObject(toolCall.arguments)
             jsonObj.keys().asSequence().associateWith { key ->
@@ -46,22 +117,22 @@ class AstroToolExecutor @Inject constructor(
         return when (toolCall.name) {
             "list_capabilities" -> listCapabilities()
             "list_profiles" -> listProfiles()
-            "get_current_profile" -> getCurrentProfile(args)
+            "get_current_profile" -> getCurrentProfile(args, context)
             "set_current_profile" -> setCurrentProfile(args)
-            "get_chart_snapshot" -> getChartSnapshot(args)
-            "get_panchang" -> getPanchang(args)
-            "get_planet_positions" -> getPlanetPositions(args)
-            "get_divisional_chart" -> getDivisionalChart(args)
-            "get_dasha_timeline" -> getDashaTimeline(args)
-            "get_yoga_summary" -> getYogaSummary(args)
-            "get_shadbala_summary" -> getShadbalaSummary(args)
-            "get_house_analysis" -> getHouseAnalysis(args)
-            "get_transit_snapshot" -> getTransitSnapshot(args)
-            "get_full_profile_analysis" -> getFullProfileAnalysis(args)
-            "get_predictive_insights" -> getPredictiveInsights(args)
+            "get_chart_snapshot" -> getChartSnapshot(args, context)
+            "get_panchang" -> getPanchang(args, context)
+            "get_planet_positions" -> getPlanetPositions(args, context)
+            "get_divisional_chart" -> getDivisionalChart(args, context)
+            "get_dasha_timeline" -> getDashaTimeline(args, context)
+            "get_yoga_summary" -> getYogaSummary(args, context)
+            "get_shadbala_summary" -> getShadbalaSummary(args, context)
+            "get_house_analysis" -> getHouseAnalysis(args, context)
+            "get_transit_snapshot" -> getTransitSnapshot(args, context)
+            "get_full_profile_analysis" -> getFullProfileAnalysis(args, context)
+            "get_predictive_insights" -> getPredictiveInsights(args, context)
             "run_matchmaking" -> runMatchmaking(args)
-            "get_avastha_summary" -> getAvasthaSummary(args)
-            "get_vedic_factors" -> getChart(args)?.let { VedicFactors.compute(it) }
+            "get_avastha_summary" -> getAvasthaSummary(args, context)
+            "get_vedic_factors" -> getChart(args, context)?.let { VedicFactors.compute(it) }
                 ?: mapOf("ok" to false, "error" to "No profile selected.")
             "search_location" -> mapOf("ok" to false, "error" to "Location search requires UI interaction. Please enter the location in the chart input screen.")
             else -> mapOf("ok" to false, "error" to "Unknown tool: ${toolCall.name}")
@@ -108,15 +179,29 @@ class AstroToolExecutor @Inject constructor(
         )
     }
 
-    private suspend fun getCurrentProfile(args: Map<String, Any?>): Map<String, Any?> {
-        val profileId = (args["profileId"] as? Number)?.toLong() ?: currentProfileId
+    private fun resolveProfileId(args: Map<String, Any?>, context: ExecutionContext?): Long? {
+        return (args["profileId"] as? Number)?.toLong() ?: context?.preloadedProfileId ?: currentProfileId
+    }
+
+    private suspend fun loadChart(profileId: Long, context: ExecutionContext?): VedicChart? {
+        if (context != null && context.hasPreloadedChart && context.preloadedProfileId == profileId) {
+            return context.preloadedChart
+        }
+        return chartRepository.getChartById(profileId)
+    }
+
+    private suspend fun getCurrentProfile(
+        args: Map<String, Any?>,
+        context: ExecutionContext?
+    ): Map<String, Any?> {
+        val profileId = resolveProfileId(args, context)
         if (profileId == null) {
             return mapOf(
                 "ok" to false,
                 "error" to "No current profile selected. Please select or create a profile first."
             )
         }
-        val chart = chartRepository.getChartById(profileId)
+        val chart = loadChart(profileId, context)
             ?: return mapOf("ok" to false, "error" to "Profile not found: $profileId")
 
         return mapOf(
@@ -147,13 +232,16 @@ class AstroToolExecutor @Inject constructor(
         )
     }
 
-    private suspend fun getChart(args: Map<String, Any?>): VedicChart? {
-        val profileId = (args["profileId"] as? Number)?.toLong() ?: currentProfileId ?: return null
-        return chartRepository.getChartById(profileId)
+    private suspend fun getChart(args: Map<String, Any?>, context: ExecutionContext?): VedicChart? {
+        val profileId = resolveProfileId(args, context) ?: return null
+        return loadChart(profileId, context)
     }
 
-    private suspend fun getChartSnapshot(args: Map<String, Any?>): Map<String, Any?> {
-        val chart = getChart(args)
+    private suspend fun getChartSnapshot(
+        args: Map<String, Any?>,
+        context: ExecutionContext?
+    ): Map<String, Any?> {
+        val chart = getChart(args, context)
             ?: return mapOf("ok" to false, "error" to "No profile selected. Use set_current_profile or provide profileId.")
         val includeRaw = args["includeRaw"] as? Boolean ?: false
 
@@ -198,8 +286,11 @@ class AstroToolExecutor @Inject constructor(
         )
     }
 
-    private suspend fun getPanchang(args: Map<String, Any?>): Map<String, Any?> {
-        val chart = getChart(args)
+    private suspend fun getPanchang(
+        args: Map<String, Any?>,
+        context: ExecutionContext?
+    ): Map<String, Any?> {
+        val chart = getChart(args, context)
             ?: return mapOf("ok" to false, "error" to "No profile selected.")
         val dateStr = args["dateIso"] as? String
         val date = try {
@@ -230,8 +321,11 @@ class AstroToolExecutor @Inject constructor(
         }
     }
 
-    private suspend fun getPlanetPositions(args: Map<String, Any?>): Map<String, Any?> {
-        val chart = getChart(args)
+    private suspend fun getPlanetPositions(
+        args: Map<String, Any?>,
+        context: ExecutionContext?
+    ): Map<String, Any?> {
+        val chart = getChart(args, context)
             ?: return mapOf("ok" to false, "error" to "No profile selected.")
 
         val requestedPlanets = (args["planets"] as? List<*>)?.mapNotNull {
@@ -261,8 +355,11 @@ class AstroToolExecutor @Inject constructor(
         )
     }
 
-    private suspend fun getDivisionalChart(args: Map<String, Any?>): Map<String, Any?> {
-        val chart = getChart(args)
+    private suspend fun getDivisionalChart(
+        args: Map<String, Any?>,
+        context: ExecutionContext?
+    ): Map<String, Any?> {
+        val chart = getChart(args, context)
             ?: return mapOf("ok" to false, "error" to "No profile selected.")
         val divisional = args["divisional"] as? String
             ?: return mapOf("ok" to false, "error" to "divisional parameter is required (e.g., D9, D10)")
@@ -300,12 +397,21 @@ class AstroToolExecutor @Inject constructor(
         }
     }
 
-    private suspend fun getDashaTimeline(args: Map<String, Any?>): Map<String, Any?> {
-        val chart = getChart(args)
+    private suspend fun getDashaTimeline(
+        args: Map<String, Any?>,
+        context: ExecutionContext?
+    ): Map<String, Any?> {
+        val profileId = resolveProfileId(args, context)
+            ?: return mapOf("ok" to false, "error" to "No profile selected.")
+        val chart = loadChart(profileId, context)
             ?: return mapOf("ok" to false, "error" to "No profile selected.")
 
         return try {
-            val dashaTimeline = DashaCalculator.calculateDashaTimeline(chart)
+            val dashaTimeline = if (context != null) {
+                context.getOrComputeDasha(profileId) { dashaTimelineCalculator(chart) }
+            } else {
+                dashaTimelineCalculator(chart)
+            }
             val mahadashas = dashaTimeline.mahadashas.take(10).map { md ->
                 mapOf(
                     "planet" to md.planet.name,
@@ -336,8 +442,11 @@ class AstroToolExecutor @Inject constructor(
         }
     }
 
-    private suspend fun getYogaSummary(args: Map<String, Any?>): Map<String, Any?> {
-        val chart = getChart(args)
+    private suspend fun getYogaSummary(
+        args: Map<String, Any?>,
+        context: ExecutionContext?
+    ): Map<String, Any?> {
+        val chart = getChart(args, context)
             ?: return mapOf("ok" to false, "error" to "No profile selected.")
 
         return try {
@@ -366,12 +475,15 @@ class AstroToolExecutor @Inject constructor(
         }
     }
 
-    private suspend fun getShadbalaSummary(args: Map<String, Any?>): Map<String, Any?> {
-        val chart = getChart(args)
+    private suspend fun getShadbalaSummary(
+        args: Map<String, Any?>,
+        context: ExecutionContext?
+    ): Map<String, Any?> {
+        val chart = getChart(args, context)
             ?: return mapOf("ok" to false, "error" to "No profile selected.")
 
         return try {
-            val shadbala = ShadbalaCalculator.calculateShadbala(appContext, chart)
+            val shadbala = shadbalaCalculator(chart)
             mapOf(
                 "ok" to true,
                 "profileId" to chart.id,
@@ -389,8 +501,11 @@ class AstroToolExecutor @Inject constructor(
         }
     }
 
-    private suspend fun getHouseAnalysis(args: Map<String, Any?>): Map<String, Any?> {
-        val chart = getChart(args)
+    private suspend fun getHouseAnalysis(
+        args: Map<String, Any?>,
+        context: ExecutionContext?
+    ): Map<String, Any?> {
+        val chart = getChart(args, context)
             ?: return mapOf("ok" to false, "error" to "No profile selected.")
 
         val houses = (args["houses"] as? List<*>)?.mapNotNull {
@@ -416,15 +531,34 @@ class AstroToolExecutor @Inject constructor(
         )
     }
 
-    private suspend fun getTransitSnapshot(args: Map<String, Any?>): Map<String, Any?> {
-        val chart = getChart(args)
+    private suspend fun getTransitSnapshot(
+        args: Map<String, Any?>,
+        context: ExecutionContext?
+    ): Map<String, Any?> {
+        val profileId = resolveProfileId(args, context)
+            ?: return mapOf("ok" to false, "error" to "No profile selected.")
+        val chart = loadChart(profileId, context)
             ?: return mapOf("ok" to false, "error" to "No profile selected.")
 
         return try {
-            val transitBirthData = chart.birthData.copy(
-                dateTime = java.time.LocalDateTime.now()
-            )
-            val transitChart = ephemerisEngine.calculateVedicChart(transitBirthData)
+            val cachedTransit = if (context != null) {
+                context.getOrComputeTransit(profileId) {
+                    val transitDateTime = nowProvider()
+                    val transitBirthData = chart.birthData.copy(dateTime = transitDateTime)
+                    ExecutionContext.CachedTransit(
+                        dateTime = transitDateTime,
+                        chart = transitChartCalculator(transitBirthData)
+                    )
+                }
+            } else {
+                val transitDateTime = nowProvider()
+                val transitBirthData = chart.birthData.copy(dateTime = transitDateTime)
+                ExecutionContext.CachedTransit(
+                    dateTime = transitDateTime,
+                    chart = transitChartCalculator(transitBirthData)
+                )
+            }
+            val transitChart = cachedTransit.chart
 
             val positions = transitChart.planetPositions.associate { pos ->
                 pos.planet.name to mapOf(
@@ -440,7 +574,7 @@ class AstroToolExecutor @Inject constructor(
             mapOf(
                 "ok" to true,
                 "profileId" to chart.id,
-                "date" to transitBirthData.dateTime.toString(),
+                "date" to cachedTransit.dateTime.toString(),
                 "summary" to mapOf(
                     "ayanamsaName" to chart.ayanamsaName,
                     "transitPlanets" to positions
@@ -451,13 +585,16 @@ class AstroToolExecutor @Inject constructor(
         }
     }
 
-    private suspend fun getFullProfileAnalysis(args: Map<String, Any?>): Map<String, Any?> {
-        val chart = getChart(args)
+    private suspend fun getFullProfileAnalysis(
+        args: Map<String, Any?>,
+        context: ExecutionContext?
+    ): Map<String, Any?> {
+        val chart = getChart(args, context)
             ?: return mapOf("ok" to false, "error" to "No profile selected.")
 
-        val chartSnapshot = getChartSnapshot(args)
-        val yogaSummary = getYogaSummary(args)
-        val dashaTimeline = getDashaTimeline(args)
+        val chartSnapshot = getChartSnapshot(args, context)
+        val yogaSummary = getYogaSummary(args, context)
+        val dashaTimeline = getDashaTimeline(args, context)
 
         return mapOf(
             "ok" to true,
@@ -468,12 +605,15 @@ class AstroToolExecutor @Inject constructor(
         )
     }
 
-    private suspend fun getPredictiveInsights(args: Map<String, Any?>): Map<String, Any?> {
-        val chart = getChart(args)
+    private suspend fun getPredictiveInsights(
+        args: Map<String, Any?>,
+        context: ExecutionContext?
+    ): Map<String, Any?> {
+        val chart = getChart(args, context)
             ?: return mapOf("ok" to false, "error" to "No profile selected.")
 
-        val transitSnapshot = getTransitSnapshot(args)
-        val dashaTimeline = getDashaTimeline(args)
+        val transitSnapshot = getTransitSnapshot(args, context)
+        val dashaTimeline = getDashaTimeline(args, context)
 
         return mapOf(
             "ok" to true,
@@ -511,8 +651,11 @@ class AstroToolExecutor @Inject constructor(
         }
     }
 
-    private suspend fun getAvasthaSummary(args: Map<String, Any?>): Map<String, Any?> {
-        val chart = getChart(args)
+    private suspend fun getAvasthaSummary(
+        args: Map<String, Any?>,
+        context: ExecutionContext?
+    ): Map<String, Any?> {
+        val chart = getChart(args, context)
             ?: return mapOf("ok" to false, "error" to "No profile selected.")
 
         return try {
