@@ -2,6 +2,8 @@ package com.jyotish.sakha.ephemeris
 
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.model.BirthData
+import com.jyotish.sakha.core.model.HouseSystem
+import com.jyotish.sakha.core.model.Nakshatra
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.PlanetPosition
 import com.jyotish.sakha.core.model.VedicChart
@@ -15,28 +17,40 @@ class KakshaTransitCalculatorPerfTest {
     private fun createDummyChart(): VedicChart {
         val birthData = BirthData(
             name = "Test",
-            datetime = LocalDateTime.of(2000, 1, 1, 12, 0),
+            dateTime = LocalDateTime.of(2000, 1, 1, 12, 0),
             latitude = 0.0,
             longitude = 0.0,
-            timezone = "UTC"
+            timezone = "UTC",
+            location = "Test Location"
         )
         val planetPositions = Planet.entries.map {
             PlanetPosition(
                 planet = it,
                 longitude = 15.0,
                 latitude = 0.0,
-                speed = 1.0,
                 distance = 1.0,
-                sign = ZodiacSign.ARIES
+                speed = 1.0,
+                sign = ZodiacSign.ARIES,
+                degree = 15.0,
+                minutes = 0.0,
+                seconds = 0.0,
+                isRetrograde = false,
+                nakshatra = Nakshatra.BHARANI,
+                nakshatraPada = 1,
+                house = 1
             )
         }
         return VedicChart(
-            id = "test_chart",
+            id = 1L,
             birthData = birthData,
-            ayanamsa = 0.0,
-            lagnaLongitude = 15.0,
-            lagnaSign = ZodiacSign.ARIES,
-            planetPositions = planetPositions
+            julianDay = 2451545.0,
+            ayanamsa = 23.85,
+            ayanamsaName = "Lahiri",
+            ascendant = 15.0,
+            midheaven = 285.0,
+            planetPositions = planetPositions,
+            houseCusps = List(12) { idx -> (idx * 30.0) % 360.0 },
+            houseSystem = HouseSystem.DEFAULT
         )
     }
 
@@ -44,14 +58,22 @@ class KakshaTransitCalculatorPerfTest {
         val positions = mutableListOf<PlanetPosition>()
         for (i in 0 until count) {
             val planet = Planet.entries[i % Planet.entries.size]
+            val lon = (i * 1.5) % 360.0
             positions.add(
                 PlanetPosition(
                     planet = planet,
-                    longitude = (i * 1.5) % 360.0,
+                    longitude = lon,
                     latitude = 0.0,
-                    speed = 1.0,
                     distance = 1.0,
-                    sign = ZodiacSign.ARIES
+                    speed = 1.0,
+                    sign = ZodiacSign.fromLongitude(lon),
+                    degree = lon % 30.0,
+                    minutes = 0.0,
+                    seconds = 0.0,
+                    isRetrograde = false,
+                    nakshatra = Nakshatra.fromLongitude(lon).first,
+                    nakshatraPada = Nakshatra.fromLongitude(lon).second,
+                    house = 1
                 )
             )
         }
