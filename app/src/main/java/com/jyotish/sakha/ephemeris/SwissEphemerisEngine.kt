@@ -21,6 +21,7 @@ import java.time.LocalDateTime
 import java.time.ZoneOffset
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.util.EnumMap
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -35,6 +36,13 @@ class EphemerisCalculationException(
     message: String,
     cause: Throwable? = null
 ) : RuntimeException(message, cause)
+
+data class PlanetSignSample(
+    val planet: Planet,
+    val longitude: Double,
+    val speed: Double,
+    val sign: ZodiacSign
+)
 
 enum class AyanamsaType(
     internal val sweConstant: Int,
@@ -267,6 +275,125 @@ class SwissEphemerisEngine internal constructor(
 
     val isUsingHighPrecisionEphemeris: Boolean
         get() = hasHighPrecisionEphemeris
+
+    internal val isTrueNodeMode: Boolean
+        get() = astroSettings.nodeMode.value == com.jyotish.sakha.data.preferences.NodeCalculationMode.TRUE
+
+    internal fun cacheSnapshotKeys(): Set<String> = calculationCache.snapshot().keys
+
+    /**
+     * Lightweight, cache-bypassing lookup of ecliptic longitude, speed, and zodiac sign
+     * for only the requested planets at a single local date-time.
+     *
+     * Skips house cusps, ayanamsa query, nakshatra math, and [calculationCache] writes.
+     * Derives [Planet.KETU] from [Planet.RAHU] via [KETU_OFFSET] without a second
+     * `swe_calc_ut` call when both are requested.
+     */
+    fun calculatePlanetSigns(
+        dateTime: LocalDateTime,
+        timezone: String,
+        planets: Collection<Planet>
+    ): Map<Planet, PlanetSignSample> {
+        if (planets.isEmpty()) return emptyMap()
+        return calculatePlanetSignsBatch(listOf(dateTime), timezone, planets).first()
+    }
+
+    /**
+     * Batched, cache-bypassing lookup of ecliptic longitude, speed, and zodiac sign
+     * across multiple local date-times under a single [lock] write acquisition.
+     *
+     * Converts all local date-times to Julian Days via [convertToUtc] outside the lock
+     * so DST gap/overlap behavior matches [calculateVedicChart] while minimizing lock hold time.
+     */
+    fun calculatePlanetSignsBatch(
+        dateTimes: List<LocalDateTime>,
+        timezone: String,
+        planets: Collection<Planet>
+    ): List<Map<Planet, PlanetSignSample>> {
+        ensureOpen()
+        if (dateTimes.isEmpty()) return emptyList()
+        if (planets.isEmpty()) return List(dateTimes.size) { emptyMap() }
+
+        val julianDays = DoubleArray(dateTimes.size) { index ->
+            val utcDateTime = convertToUtc(dateTimes[index], timezone)
+            calculateJulianDay(utcDateTime)
+        }
+
+        return lock.write {
+            val currentAyanamsa = astroSettings.ayanamsa.value
+            val isSidereal = currentAyanamsa.swissEphId != -1
+            applyAyanamsaModeIfNeeded(currentAyanamsa)
+
+            val nodeSweId = nodeSweId(astroSettings.nodeMode.value)
+            val planetFlags = planetCalculationFlags(isSidereal)
+
+            ArrayList<Map<Planet, PlanetSignSample>>(julianDays.size).apply {
+                for (julianDay in julianDays) {
+                    val samples = EnumMap<Planet, PlanetSignSample>(Planet::class.java)
+                    var hasNodeCalc = false
+                    var nodeRawLongitude = 0.0
+                    var nodeSpeed = 0.0
+
+                    for (planet in planets) {
+                        if (planet == Planet.RAHU || planet == Planet.KETU) {
+                            if (!hasNodeCalc) {
+                                planetResultBuffer.fill(0.0)
+                                val calcResult = swissEph.swe_calc_ut(
+                                    julianDay,
+                                    nodeSweId,
+                                    planetFlags,
+                                    planetResultBuffer,
+                                    null
+                                )
+                                if (calcResult < 0) {
+                                    throw EphemerisCalculationException(
+                                        "Failed to calculate ${planet.displayName}: Swiss Ephemeris calculation error (code: $calcResult)"
+                                    )
+                                }
+                                nodeRawLongitude = planetResultBuffer[0]
+                                nodeSpeed = planetResultBuffer[3]
+                                hasNodeCalc = true
+                            }
+                            val rawLon = if (planet == Planet.KETU) {
+                                normalizeDegree(nodeRawLongitude + KETU_OFFSET)
+                            } else {
+                                nodeRawLongitude
+                            }
+                            val normalizedLon = VedicAstrologyUtils.normalizeLongitude(rawLon)
+                            samples[planet] = PlanetSignSample(
+                                planet = planet,
+                                longitude = normalizedLon,
+                                speed = nodeSpeed,
+                                sign = ZodiacSign.fromLongitude(normalizedLon)
+                            )
+                        } else {
+                            planetResultBuffer.fill(0.0)
+                            val calcResult = swissEph.swe_calc_ut(
+                                julianDay,
+                                planet.swissEphId,
+                                planetFlags,
+                                planetResultBuffer,
+                                null
+                            )
+                            if (calcResult < 0) {
+                                throw EphemerisCalculationException(
+                                    "Failed to calculate ${planet.displayName}: Swiss Ephemeris calculation error (code: $calcResult)"
+                                )
+                            }
+                            val normalizedLon = VedicAstrologyUtils.normalizeLongitude(planetResultBuffer[0])
+                            samples[planet] = PlanetSignSample(
+                                planet = planet,
+                                longitude = normalizedLon,
+                                speed = planetResultBuffer[3],
+                                sign = ZodiacSign.fromLongitude(normalizedLon)
+                            )
+                        }
+                    }
+                    add(samples)
+                }
+            }
+        }
+    }
 
     fun calculateVedicChart(
         birthData: BirthData,

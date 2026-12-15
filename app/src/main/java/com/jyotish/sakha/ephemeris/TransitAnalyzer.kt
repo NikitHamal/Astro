@@ -448,7 +448,12 @@ class TransitAnalyzer @Inject constructor(
         val overallAssessment = calculateOverallAssessment(gocharaResults, transitAspects, ashtakavargaScores, language)
 
         // Find significant periods
-        val significantPeriods = findSignificantPeriods(natalChart, effectiveTransitDateTime, language)
+        val significantPeriods = findSignificantPeriods(
+            natalChart = natalChart,
+            startDate = effectiveTransitDateTime,
+            day0Positions = transitPositions,
+            language = language
+        )
 
         return TransitAnalysis(
             natalChart = natalChart,
@@ -670,69 +675,246 @@ class TransitAnalyzer @Inject constructor(
     }
 
     /**
-     * Find significant transit periods in the next 30 days
+     * Find significant transit periods in the next 30 days using lightweight slow-planet
+     * sign lookups, interior-range pruning, monotonic sign-boundary binary search, and a
+     * single-lock batched daily fallback for retrograde stations or True Node oscillations.
      */
-    private fun findSignificantPeriods(
+    internal fun findSignificantPeriods(
         natalChart: VedicChart,
         startDate: LocalDateTime,
+        day0Positions: List<PlanetPosition>,
         language: Language
     ): List<SignificantPeriod> {
-        val periods = mutableListOf<SignificantPeriod>()
         val horizonDays = 30L
+        val safeInteriorMinDegree = 8.0
+        val safeInteriorMaxDegree = 22.0
         val significantPlanets = listOf(Planet.SATURN, Planet.JUPITER, Planet.RAHU, Planet.KETU)
-        val natalMoon = natalChart.planetPositions.find { it.planet == Planet.MOON } ?: return periods
-        val dailySamples = (0L..horizonDays).map { dayOffset ->
-            val sampleDate = startDate.plusDays(dayOffset)
-            sampleDate to getTransitPositionsForDateTime(sampleDate, natalChart.birthData.timezone)
+        val natalMoon = natalChart.planetPositions.find { it.planet == Planet.MOON } ?: return emptyList()
+        val timezone = TimezoneSanitizer.normalizeTimezoneId(natalChart.birthData.timezone)
+        val isTrueNodeMode = ephemerisEngine.isTrueNodeMode
+        val horizonEndExclusive = startDate.plusDays(horizonDays + 1)
+
+        val day0ByPlanet = HashMap<Planet, PlanetPosition>(significantPlanets.size)
+        for (pos in day0Positions) {
+            if (pos.planet in significantPlanets) {
+                day0ByPlanet[pos.planet] = pos
+            }
         }
 
-        significantPlanets.forEach { planet ->
-            var activeStart: LocalDateTime? = null
-            var activeHouse: Int? = null
+        val periodsByPlanet = HashMap<Planet, List<SignificantPeriod>>(significantPlanets.size)
 
-            fun closeActivePeriod(endDateExclusive: LocalDateTime) {
-                val start = activeStart ?: return
-                val house = activeHouse ?: return
-                periods.add(
+        fun buildConstantPeriod(planet: Planet, sign: ZodiacSign): List<SignificantPeriod> {
+            val houseFromMoon = calculateHouseFromSign(sign, natalMoon.sign)
+            if (!isSignificantTransitHouse(planet, houseFromMoon)) return emptyList()
+            return listOf(
+                SignificantPeriod(
+                    startDate = startDate,
+                    endDate = horizonEndExclusive,
+                    description = generatePeriodDescription(planet, houseFromMoon, language),
+                    planets = listOf(planet),
+                    intensity = calculateSignificantPeriodIntensity(planet, houseFromMoon)
+                )
+            )
+        }
+
+        fun buildSplitPeriod(
+            planet: Planet,
+            day0Sign: ZodiacSign,
+            day30Sign: ZodiacSign,
+            transitionDayOffset: Long
+        ): List<SignificantPeriod> {
+            val result = ArrayList<SignificantPeriod>(2)
+            val transitionDate = startDate.plusDays(transitionDayOffset)
+            val house0 = calculateHouseFromSign(day0Sign, natalMoon.sign)
+            if (isSignificantTransitHouse(planet, house0)) {
+                result.add(
                     SignificantPeriod(
-                        startDate = start,
-                        endDate = endDateExclusive,
-                        description = generatePeriodDescription(planet, house, language),
+                        startDate = startDate,
+                        endDate = transitionDate,
+                        description = generatePeriodDescription(planet, house0, language),
                         planets = listOf(planet),
-                        intensity = calculateSignificantPeriodIntensity(planet, house)
+                        intensity = calculateSignificantPeriodIntensity(planet, house0)
                     )
                 )
-                activeStart = null
-                activeHouse = null
             }
+            val house30 = calculateHouseFromSign(day30Sign, natalMoon.sign)
+            if (isSignificantTransitHouse(planet, house30)) {
+                result.add(
+                    SignificantPeriod(
+                        startDate = transitionDate,
+                        endDate = horizonEndExclusive,
+                        description = generatePeriodDescription(planet, house30, language),
+                        planets = listOf(planet),
+                        intensity = calculateSignificantPeriodIntensity(planet, house30)
+                    )
+                )
+            }
+            return result
+        }
 
-            for ((checkDate, transitPositions) in dailySamples) {
-                val transitPos = transitPositions.find { it.planet == planet }
-                if (transitPos == null) {
-                    closeActivePeriod(checkDate)
-                    continue
-                }
-                val houseFromMoon = calculateHouseFromSign(transitPos.sign, natalMoon.sign)
-                val isSignificant = isSignificantTransitHouse(planet, houseFromMoon)
+        val day30CheckPlanets = ArrayList<Planet>(significantPlanets.size)
+        val fallbackDailyPlanets = ArrayList<Planet>(significantPlanets.size)
 
-                if (!isSignificant) {
-                    closeActivePeriod(checkDate)
-                    continue
-                }
+        for (planet in significantPlanets) {
+            val day0Pos = day0ByPlanet[planet] ?: continue
+            val degreeInSign = VedicAstrologyUtils.normalizeLongitude(day0Pos.longitude) % 30.0
+            if (degreeInSign in safeInteriorMinDegree..safeInteriorMaxDegree) {
+                // Slow planets cannot travel >= 8 degrees in 30 days; sign is constant.
+                periodsByPlanet[planet] = buildConstantPeriod(planet, day0Pos.sign)
+            } else if (isTrueNodeMode && (planet == Planet.RAHU || planet == Planet.KETU)) {
+                // True Node oscillates (~13.7d period) and can cross a sign boundary and return.
+                fallbackDailyPlanets.add(planet)
+            } else {
+                day30CheckPlanets.add(planet)
+            }
+        }
 
-                when {
-                    activeStart == null -> {
-                        activeStart = checkDate
-                        activeHouse = houseFromMoon
+        // Planets whose Day 0 and Day 30 signs differ monotonically and at least one sign is significant
+        data class BinarySearchState(
+            val planet: Planet,
+            val day0Sign: ZodiacSign,
+            val day30Sign: ZodiacSign,
+            var lo: Long = 0L,
+            var hi: Long = horizonDays
+        )
+        val binarySearchStates = ArrayList<BinarySearchState>(day30CheckPlanets.size)
+
+        if (day30CheckPlanets.isNotEmpty()) {
+            val day30Samples = ephemerisEngine.calculatePlanetSigns(
+                dateTime = startDate.plusDays(horizonDays),
+                timezone = timezone,
+                planets = day30CheckPlanets
+            )
+            for (planet in day30CheckPlanets) {
+                val day0Pos = day0ByPlanet[planet] ?: continue
+                val day30Sample = day30Samples[planet] ?: continue
+                val speedReversed = day0Pos.speed == 0.0 ||
+                    day30Sample.speed == 0.0 ||
+                    ((day0Pos.speed > 0.0) != (day30Sample.speed > 0.0))
+
+                if (speedReversed) {
+                    fallbackDailyPlanets.add(planet)
+                } else if (day0Pos.sign == day30Sample.sign) {
+                    periodsByPlanet[planet] = buildConstantPeriod(planet, day0Pos.sign)
+                } else {
+                    val house0 = calculateHouseFromSign(day0Pos.sign, natalMoon.sign)
+                    val house30 = calculateHouseFromSign(day30Sample.sign, natalMoon.sign)
+                    if (!isSignificantTransitHouse(planet, house0) && !isSignificantTransitHouse(planet, house30)) {
+                        periodsByPlanet[planet] = emptyList()
+                    } else {
+                        binarySearchStates.add(
+                            BinarySearchState(
+                                planet = planet,
+                                day0Sign = day0Pos.sign,
+                                day30Sign = day30Sample.sign
+                            )
+                        )
                     }
-                    activeHouse != houseFromMoon -> {
+                }
+            }
+        }
+
+        // Lockstep binary search over 0L..30L; groups planets sharing the same mid day into one call
+        // so Mean Node Rahu & Ketu share a single swe_calc_ut per step.
+        while (binarySearchStates.any { it.lo + 1 < it.hi }) {
+            val statesByMid = LinkedHashMap<Long, MutableList<BinarySearchState>>()
+            for (state in binarySearchStates) {
+                if (state.lo + 1 < state.hi) {
+                    val mid = (state.lo + state.hi) / 2
+                    statesByMid.getOrPut(mid) { ArrayList() }.add(state)
+                }
+            }
+            for ((mid, states) in statesByMid) {
+                val midSamples = ephemerisEngine.calculatePlanetSigns(
+                    dateTime = startDate.plusDays(mid),
+                    timezone = timezone,
+                    planets = states.map { it.planet }
+                )
+                for (state in states) {
+                    val midSign = midSamples[state.planet]?.sign ?: continue
+                    if (midSign == state.day0Sign) {
+                        state.lo = mid
+                    } else {
+                        state.hi = mid
+                    }
+                }
+            }
+        }
+        for (state in binarySearchStates) {
+            periodsByPlanet[state.planet] = buildSplitPeriod(
+                planet = state.planet,
+                day0Sign = state.day0Sign,
+                day30Sign = state.day30Sign,
+                transitionDayOffset = state.hi
+            )
+        }
+
+        // Single-lock batched 30-day fallback for stationing planets or True Node near boundaries
+        if (fallbackDailyPlanets.isNotEmpty()) {
+            val futureDates = (1L..horizonDays).map { dayOffset -> startDate.plusDays(dayOffset) }
+            val batchSamples = ephemerisEngine.calculatePlanetSignsBatch(
+                dateTimes = futureDates,
+                timezone = timezone,
+                planets = fallbackDailyPlanets
+            )
+            for (planet in fallbackDailyPlanets) {
+                val day0Pos = day0ByPlanet[planet] ?: continue
+                val planetPeriods = ArrayList<SignificantPeriod>()
+                var activeStart: LocalDateTime? = null
+                var activeHouse: Int? = null
+
+                fun closeActivePeriod(endDateExclusive: LocalDateTime) {
+                    val start = activeStart ?: return
+                    val house = activeHouse ?: return
+                    planetPeriods.add(
+                        SignificantPeriod(
+                            startDate = start,
+                            endDate = endDateExclusive,
+                            description = generatePeriodDescription(planet, house, language),
+                            planets = listOf(planet),
+                            intensity = calculateSignificantPeriodIntensity(planet, house)
+                        )
+                    )
+                    activeStart = null
+                    activeHouse = null
+                }
+
+                fun processDay(checkDate: LocalDateTime, sign: ZodiacSign?) {
+                    if (sign == null) {
                         closeActivePeriod(checkDate)
-                        activeStart = checkDate
-                        activeHouse = houseFromMoon
+                        return
+                    }
+                    val houseFromMoon = calculateHouseFromSign(sign, natalMoon.sign)
+                    val isSignificant = isSignificantTransitHouse(planet, houseFromMoon)
+                    if (!isSignificant) {
+                        closeActivePeriod(checkDate)
+                        return
+                    }
+                    when {
+                        activeStart == null -> {
+                            activeStart = checkDate
+                            activeHouse = houseFromMoon
+                        }
+                        activeHouse != houseFromMoon -> {
+                            closeActivePeriod(checkDate)
+                            activeStart = checkDate
+                            activeHouse = houseFromMoon
+                        }
                     }
                 }
+
+                processDay(startDate, day0Pos.sign)
+                for (index in futureDates.indices) {
+                    processDay(futureDates[index], batchSamples[index][planet]?.sign)
+                }
+                closeActivePeriod(horizonEndExclusive)
+                periodsByPlanet[planet] = planetPeriods
             }
-            closeActivePeriod(startDate.plusDays(horizonDays + 1))
+        }
+
+        val periods = ArrayList<SignificantPeriod>()
+        for (planet in significantPlanets) {
+            periodsByPlanet[planet]?.let { periods.addAll(it) }
         }
 
         return periods.sortedWith(
