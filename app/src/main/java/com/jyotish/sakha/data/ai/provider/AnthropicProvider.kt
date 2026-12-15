@@ -21,7 +21,7 @@ class AnthropicProvider : AiProvider {
     override suspend fun fetchModels(config: ProviderConfig): Result<List<ProviderModel>> {
         val base = config.baseUrl.trim().trimEnd('/')
         if (base.isBlank()) return Result.failure(IllegalArgumentException("Base URL is required"))
-        val url = if (base.endsWith("/models")) base else "$base/models"
+        val url = AiHttpClient.resolveEndpointUrl(base, config.modelsPath, "/models", config.queryParams)
         return AiHttpClient.getJson(url, buildHeaders(config)).map { json ->
             val data = json.optJSONArray("data") ?: JSONArray()
             val out = mutableListOf<ProviderModel>()
@@ -65,13 +65,19 @@ class AnthropicProvider : AiProvider {
             return@flow
         }
 
-        val endpoint = if (base.endsWith("/messages")) base else "$base/messages"
+        val endpoint = AiHttpClient.resolveEndpointUrl(base, config.chatPath, "/messages", config.queryParams)
         val body = buildBody(model, messages, if (settings.enableTools) tools else null, settings)
         val toolCalls = linkedMapOf<Int, ToolAcc>()
         var sawOutput = false
 
         try {
-            val connection = AiHttpClient.postJson(endpoint, body, buildHeaders(config))
+            AiHttpClient.mergeExtraBody(body, config.extraBodyJson)
+            val connection = AiHttpClient.postJson(
+                url = endpoint,
+                body = body,
+                headers = buildHeaders(config),
+                acceptHeader = if (config.useStreaming) "text/event-stream, application/json" else "application/json"
+            )
             AiHttpClient.readLines(connection) { line ->
                 val trimmed = line.trim()
                 if (!trimmed.startsWith("data:")) return@readLines true
@@ -148,15 +154,13 @@ class AnthropicProvider : AiProvider {
         emit(StreamEvent(type = "finish", finishReason = if (toolCalls.isEmpty()) "stop" else "tool_calls"))
     }.flowOn(Dispatchers.IO)
 
-    private fun buildHeaders(config: ProviderConfig): Map<String, String> {
-        val headers = LinkedHashMap<String, String>()
-        if (config.apiKey.isNotBlank()) headers["x-api-key"] = config.apiKey.trim()
-        headers["anthropic-version"] = ANTHROPIC_VERSION
-        for ((k, v) in config.customHeaders) {
-            if (k.isNotBlank() && v.isNotBlank()) headers[k.trim()] = v.trim()
-        }
-        return headers
-    }
+    private fun buildHeaders(config: ProviderConfig): Map<String, String> =
+        AiHttpClient.buildRequestHeaders(
+            config = config,
+            defaultAuthHeader = "x-api-key",
+            defaultAuthPrefix = "",
+            extraDefaults = mapOf("anthropic-version" to ANTHROPIC_VERSION)
+        )
 
     private fun buildBody(
         model: String,
@@ -233,7 +237,7 @@ class AnthropicProvider : AiProvider {
             .put("model", model)
             .put("messages", msgArray)
             .put("max_tokens", effectiveMaxTokens)
-            .put("stream", true)
+            .put("stream", config.useStreaming)
 
         if (systemText.isNotBlank()) {
             body.put("system", systemText)

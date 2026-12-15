@@ -21,7 +21,7 @@ class GeminiProvider : AiProvider {
         if (base.isBlank()) return Result.failure(IllegalArgumentException("Base URL is required"))
         if (config.apiKey.isBlank()) return Result.failure(IllegalArgumentException("API key is required"))
         val encodedKey = URLEncoder.encode(config.apiKey.trim(), "UTF-8")
-        val url = "$base/models?key=$encodedKey"
+        val url = AiHttpClient.resolveEndpointUrl(base, config.modelsPath, "/models", config.queryParams, mapOf("key" to config.apiKey.trim()))
         return AiHttpClient.getJson(url, config.customHeaders).map { json ->
             val models = json.optJSONArray("models") ?: JSONArray()
             val out = mutableListOf<ProviderModel>()
@@ -84,7 +84,14 @@ class GeminiProvider : AiProvider {
         var sawOutput = false
 
         try {
-            val connection = AiHttpClient.postJson(endpoint, body, config.customHeaders)
+            AiHttpClient.mergeExtraBody(body, config.extraBodyJson)
+            val gemHeaders = AiHttpClient.buildRequestHeaders(config, defaultAuthHeader = "", defaultAuthPrefix = "")
+            val connection = AiHttpClient.postJson(
+                url = endpoint,
+                body = body,
+                headers = gemHeaders,
+                acceptHeader = if (config.useStreaming) "text/event-stream, application/json" else "application/json"
+            )
             AiHttpClient.readLines(connection) { line ->
                 val trimmed = line.trim()
                 if (!trimmed.startsWith("data:")) return@readLines true

@@ -23,8 +23,10 @@ class ProviderConfigStore @Inject constructor(
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     private val openAiProvider = OpenAiCompatibleProvider()
+    private val openAiResponsesProvider = OpenAiResponsesProvider()
     private val anthropicProvider = AnthropicProvider()
     private val geminiProvider = GeminiProvider()
+    private val ollamaNativeProvider = OllamaNativeProvider()
 
     private val _providers = MutableStateFlow<List<ProviderConfig>>(loadProviders())
     val providers: StateFlow<List<ProviderConfig>> = _providers.asStateFlow()
@@ -58,13 +60,18 @@ class ProviderConfigStore @Inject constructor(
 
     fun executorFor(protocol: ProviderProtocol): AiProvider = when (protocol) {
         ProviderProtocol.OPENAI_COMPATIBLE -> openAiProvider
+        ProviderProtocol.OPENAI_RESPONSES -> openAiResponsesProvider
         ProviderProtocol.ANTHROPIC -> anthropicProvider
         ProviderProtocol.GEMINI -> geminiProvider
+        ProviderProtocol.OLLAMA_NATIVE -> ollamaNativeProvider
     }
 
-    fun resolveExecutor(providerId: String): Pair<AiProvider, ProviderConfig>? {
+    fun resolveExecutor(providerId: String, modelId: String? = null): Pair<AiProvider, ProviderConfig>? {
         val cfg = getProviderConfig(providerId) ?: return null
-        return executorFor(cfg.protocol) to cfg
+        val overrideProtocol = if (!modelId.isNullOrBlank()) {
+            cfg.models.firstOrNull { it.id == modelId }?.protocolOverride
+        } else null
+        return executorFor(overrideProtocol ?: cfg.protocol) to cfg
     }
 
     fun updateProvider(updated: ProviderConfig) {
@@ -138,7 +145,8 @@ class ProviderConfigStore @Inject constructor(
         label: String = "",
         thinking: Boolean = false,
         nativeTools: Boolean = true,
-        context: String = ""
+        context: String = "",
+        protocolOverride: ProviderProtocol? = null
     ) {
         val cleanId = modelId.trim()
         if (cleanId.isBlank()) return
@@ -150,7 +158,8 @@ class ProviderConfigStore @Inject constructor(
             thinking = thinking,
             nativeTools = nativeTools,
             context = context.trim(),
-            isCustom = true
+            isCustom = true,
+            protocolOverride = protocolOverride
         )
         val merged = (listOf(model) + cfg.models.filterNot { it.id == cleanId })
         updateProvider(cfg.copy(models = merged))
@@ -194,10 +203,13 @@ class ProviderConfigStore @Inject constructor(
                         .put("nativeTools", m.nativeTools)
                         .put("context", m.context)
                         .put("isCustom", m.isCustom)
+                        .put("protocolOverride", m.protocolOverride?.id ?: "")
                 )
             }
             val headersObj = JSONObject()
             for ((k, v) in p.customHeaders) headersObj.put(k, v)
+            val queryObj = JSONObject()
+            for ((k, v) in p.queryParams) queryObj.put(k, v)
             arr.put(
                 JSONObject()
                     .put("id", p.id)
@@ -211,6 +223,14 @@ class ProviderConfigStore @Inject constructor(
                     .put("enabled", p.enabled)
                     .put("models", modelsArr)
                     .put("customHeaders", headersObj)
+                    .put("chatPath", p.chatPath)
+                    .put("modelsPath", p.modelsPath)
+                    .put("authHeaderName", p.authHeaderName)
+                    .put("authHeaderPrefix", p.authHeaderPrefix)
+                    .put("queryParams", queryObj)
+                    .put("extraBodyJson", p.extraBodyJson)
+                    .put("useStreaming", p.useStreaming)
+                    .put("sendTools", p.sendTools)
             )
         }
         prefs.edit().putString(KEY_PROVIDERS, arr.toString()).apply()
@@ -240,7 +260,8 @@ class ProviderConfigStore @Inject constructor(
                             thinking = mObj.optBoolean("thinking", false),
                             nativeTools = mObj.optBoolean("nativeTools", true),
                             context = mObj.optString("context", ""),
-                            isCustom = mObj.optBoolean("isCustom", false)
+                            isCustom = mObj.optBoolean("isCustom", false),
+                            protocolOverride = ProviderProtocol.fromIdOrNull(mObj.optString("protocolOverride", ""))
                         )
                     )
                 }
@@ -251,6 +272,15 @@ class ProviderConfigStore @Inject constructor(
                     while (keys.hasNext()) {
                         val k = keys.next()
                         headers[k] = headersObj.optString(k, "")
+                    }
+                }
+                val queryObj = obj.optJSONObject("queryParams")
+                val queryParams = LinkedHashMap<String, String>()
+                if (queryObj != null) {
+                    val qKeys = queryObj.keys()
+                    while (qKeys.hasNext()) {
+                        val k = qKeys.next()
+                        queryParams[k] = queryObj.optString(k, "")
                     }
                 }
                 savedById[id] = ProviderConfig(
@@ -264,7 +294,15 @@ class ProviderConfigStore @Inject constructor(
                     requiresApiKey = obj.optBoolean("requiresApiKey", true),
                     enabled = obj.optBoolean("enabled", true),
                     models = models,
-                    customHeaders = headers
+                    customHeaders = headers,
+                    chatPath = obj.optString("chatPath", ""),
+                    modelsPath = obj.optString("modelsPath", ""),
+                    authHeaderName = obj.optString("authHeaderName", ""),
+                    authHeaderPrefix = obj.optString("authHeaderPrefix", ""),
+                    queryParams = queryParams,
+                    extraBodyJson = obj.optString("extraBodyJson", ""),
+                    useStreaming = obj.optBoolean("useStreaming", true),
+                    sendTools = obj.optBoolean("sendTools", true)
                 )
             }
             // Merge defaults (preserving saved keys/URLs/models) + any custom providers
@@ -274,10 +312,20 @@ class ProviderConfigStore @Inject constructor(
                 if (saved != null) {
                     merged.add(
                         def.copy(
+                            protocol = saved.protocol,
                             baseUrl = saved.baseUrl.ifBlank { def.baseUrl },
                             apiKey = saved.apiKey,
+                            requiresApiKey = saved.requiresApiKey,
                             enabled = saved.enabled,
                             models = saved.models.ifEmpty { def.models },
+                            chatPath = saved.chatPath,
+                            modelsPath = saved.modelsPath,
+                            authHeaderName = saved.authHeaderName.ifBlank { def.authHeaderName },
+                            authHeaderPrefix = saved.authHeaderPrefix.ifBlank { def.authHeaderPrefix },
+                            queryParams = saved.queryParams.ifEmpty { def.queryParams },
+                            extraBodyJson = saved.extraBodyJson,
+                            useStreaming = saved.useStreaming,
+                            sendTools = saved.sendTools,
                             customHeaders = saved.customHeaders
                         )
                     )

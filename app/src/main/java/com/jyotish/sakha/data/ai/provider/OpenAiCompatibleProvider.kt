@@ -19,7 +19,7 @@ class OpenAiCompatibleProvider : AiProvider {
         val base = config.baseUrl.trim().trimEnd('/')
         if (base.isBlank()) return Result.failure(IllegalArgumentException("Base URL is required"))
         val headers = buildHeaders(config)
-        val url = if (base.endsWith("/models")) base else "$base/models"
+        val url = AiHttpClient.resolveEndpointUrl(base, config.modelsPath, "/models", config.queryParams)
         return AiHttpClient.getJson(url, headers).map { json ->
             val data = json.optJSONArray("data") ?: json.optJSONArray("models") ?: JSONArray()
             val out = mutableListOf<ProviderModel>()
@@ -73,7 +73,7 @@ class OpenAiCompatibleProvider : AiProvider {
             return@flow
         }
 
-        val endpoint = if (base.endsWith("/chat/completions")) base else "$base/chat/completions"
+        val endpoint = AiHttpClient.resolveEndpointUrl(base, config.chatPath, "/chat/completions", config.queryParams)
         val useTools = settings.enableTools && !tools.isNullOrEmpty()
         val modes = if (useTools) listOf(true, false) else listOf(false)
         var lastError = "No response received"
@@ -92,7 +92,13 @@ class OpenAiCompatibleProvider : AiProvider {
             var failure: String? = null
 
             try {
-                val connection = AiHttpClient.postJson(endpoint, body, buildHeaders(config))
+                AiHttpClient.mergeExtraBody(body, config.extraBodyJson)
+                val connection = AiHttpClient.postJson(
+                    url = endpoint,
+                    body = body,
+                    headers = buildHeaders(config),
+                    acceptHeader = if (config.useStreaming) "text/event-stream, application/json" else "application/json"
+                )
                 AiHttpClient.readLines(connection) { line ->
                     val trimmed = line.trim()
                     val data = when {
@@ -173,20 +179,8 @@ class OpenAiCompatibleProvider : AiProvider {
         }
     }.flowOn(Dispatchers.IO)
 
-    private fun buildHeaders(config: ProviderConfig): Map<String, String> {
-        val headers = LinkedHashMap<String, String>()
-        if (config.apiKey.isNotBlank()) {
-            headers["Authorization"] = "Bearer ${config.apiKey.trim()}"
-        }
-        if (config.id == AiProvider.OPENROUTER) {
-            headers["HTTP-Referer"] = "https://github.com/NikitHamal/Astro"
-            headers["X-Title"] = "JyotishSakha"
-        }
-        for ((k, v) in config.customHeaders) {
-            if (k.isNotBlank() && v.isNotBlank()) headers[k.trim()] = v.trim()
-        }
-        return headers
-    }
+    private fun buildHeaders(config: ProviderConfig): Map<String, String> =
+        AiHttpClient.buildRequestHeaders(config)
 
     private fun buildBody(
         model: String,
@@ -254,7 +248,7 @@ class OpenAiCompatibleProvider : AiProvider {
         val body = JSONObject()
             .put("model", model)
             .put("messages", finalMessages)
-            .put("stream", true)
+            .put("stream", config.useStreaming)
 
         if (isOpenAiReasoning) {
             body.put("max_completion_tokens", settings.maxTokens)

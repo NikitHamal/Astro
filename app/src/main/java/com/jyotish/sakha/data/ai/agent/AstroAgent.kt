@@ -30,8 +30,8 @@ class AstroAgent @Inject constructor(
 ) {
     private val tools = AstroToolDefinitions.TOOLS
 
-    internal var resolveProvider: (String) -> Pair<AiProvider, ProviderConfig>? =
-        { id -> providerStore.resolveExecutor(id) }
+    internal var resolveProvider: (String, String) -> Pair<AiProvider, ProviderConfig>? =
+        { id, modelId -> providerStore.resolveExecutor(id, modelId) }
 
     internal var settingsProvider: () -> AiGenerationSettings =
         { providerStore.settings.value }
@@ -47,7 +47,7 @@ class AstroAgent @Inject constructor(
         config: AgentConfig = AgentConfig(),
         currentProfileId: Long? = null
     ): Flow<StreamEvent> = flow {
-        val resolved = resolveProvider(providerId)
+        val resolved = resolveProvider(providerId, model)
         if (resolved == null) {
             emit(StreamEvent(type = "error", error = "Selected AI provider is not available. Configure one in AI Providers."))
             return@flow

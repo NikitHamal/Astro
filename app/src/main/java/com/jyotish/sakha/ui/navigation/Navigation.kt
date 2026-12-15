@@ -1618,8 +1618,8 @@ fun JyotishSakhaNavigation(
                 },
                 onDeleteCustomProvider = { chatViewModel.deleteCustomProvider(it) },
                 onFetchModels = { chatViewModel.fetchModels(it) },
-                onAddCustomModel = { pId, mId, label, thinking, tools ->
-                    chatViewModel.addCustomModel(pId, mId, label, thinking, tools)
+                onAddCustomModel = { pId, mId, label, thinking, tools, protoOverride ->
+                    chatViewModel.addCustomModel(pId, mId, label, thinking, tools, protocolOverride = protoOverride)
                 },
                 onRemoveModel = { pId, mId -> chatViewModel.removeModel(pId, mId) },
                 onUpdateSettings = { chatViewModel.updateSettings(it) },

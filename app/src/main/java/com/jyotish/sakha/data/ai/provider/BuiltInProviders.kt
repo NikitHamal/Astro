@@ -139,6 +139,22 @@ object BuiltInProviders {
             )
         ),
         ProviderConfig(
+            id = "azure_openai",
+            name = "Azure OpenAI",
+            description = "Azure OpenAI / Foundry (Responses & Chat Completions)",
+            protocol = ProviderProtocol.OPENAI_RESPONSES,
+            baseUrl = "https://YOUR-RESOURCE.openai.azure.com/openai/v1",
+            requiresApiKey = true,
+            authHeaderName = "api-key",
+            authHeaderPrefix = "NONE",
+            queryParams = mapOf("api-version" to "2025-03-01-preview"),
+            models = listOf(
+                ProviderModel("gpt-5", "GPT-5", "azure_openai", thinking = true, nativeTools = true, context = "400K"),
+                ProviderModel("gpt-4.1", "GPT-4.1", "azure_openai", thinking = false, nativeTools = true, context = "1M"),
+                ProviderModel("o4-mini", "o4-mini", "azure_openai", thinking = true, nativeTools = true, context = "200K")
+            )
+        ),
+        ProviderConfig(
             id = AiProvider.OLLAMA,
             name = "Ollama (Local)",
             description = "Private local models on device or LAN (no key needed)",

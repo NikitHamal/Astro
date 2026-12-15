@@ -90,7 +90,7 @@ fun AiModelsScreen(
     onAddCustomProvider: (name: String, baseUrl: String, apiKey: String, protocol: ProviderProtocol, initialModelId: String) -> Unit,
     onDeleteCustomProvider: (providerId: String) -> Unit,
     onFetchModels: (providerId: String) -> Unit,
-    onAddCustomModel: (providerId: String, modelId: String, label: String, thinking: Boolean, nativeTools: Boolean) -> Unit,
+    onAddCustomModel: (providerId: String, modelId: String, label: String, thinking: Boolean, nativeTools: Boolean, protocolOverride: ProviderProtocol?) -> Unit,
     onRemoveModel: (providerId: String, modelId: String) -> Unit,
     onUpdateSettings: (AiGenerationSettings) -> Unit,
     onResetSettings: () -> Unit,
@@ -226,8 +226,8 @@ fun AiModelsScreen(
     addModelTargetProviderId?.let { targetId ->
         AddCustomModelDialog(
             onDismiss = { addModelTargetProviderId = null },
-            onAdd = { modelId, label, thinking, nativeTools ->
-                onAddCustomModel(targetId, modelId, label, thinking, nativeTools)
+            onAdd = { modelId, label, thinking, nativeTools, protocolOverride ->
+                onAddCustomModel(targetId, modelId, label, thinking, nativeTools, protocolOverride)
                 addModelTargetProviderId = null
             }
         )
@@ -394,6 +394,203 @@ private fun ProvidersTabContent(
                             shape = RoundedCornerShape(14.dp),
                             colors = providerFieldColors()
                         )
+
+                        // Wire protocol selector (Chat Completions, Responses API, Anthropic, Gemini, Ollama Native)
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("API Wire Protocol", style = JyotishTypeScale.Meta, color = colors.TextMuted)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                ProviderProtocol.entries.forEach { proto ->
+                                    val selected = p.protocol == proto
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(if (selected) colors.TextPrimary else colors.ChipBackground)
+                                            .clickable { onUpdateProvider(p.copy(protocol = proto)) }
+                                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                                    ) {
+                                        Text(
+                                            proto.shortLabel,
+                                            style = JyotishTypeScale.Meta,
+                                            color = if (selected) colors.ScreenBackground else colors.TextPrimary
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        // Quick behavior toggles (Streaming, Native Tools, Requires Key)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            listOf(
+                                Triple("Stream SSE", p.useStreaming) { next: Boolean -> onUpdateProvider(p.copy(useStreaming = next)) },
+                                Triple("Native Tools", p.sendTools) { next: Boolean -> onUpdateProvider(p.copy(sendTools = next)) },
+                                Triple("Needs Key", p.requiresApiKey) { next: Boolean -> onUpdateProvider(p.copy(requiresApiKey = next)) }
+                            ).forEach { (chipLabel, active, onToggle) ->
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(if (active) colors.TextPrimary.copy(alpha = 0.14f) else colors.ChipBackground)
+                                        .clickable { onToggle(!active) }
+                                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                                ) {
+                                    Text(
+                                        "${if (active) "✓ " else "✕ "}$chipLabel",
+                                        style = JyotishTypeScale.Meta,
+                                        color = if (active) colors.TextPrimary else colors.TextMuted
+                                    )
+                                }
+                            }
+                        }
+
+                        // Collapsible Advanced Endpoint, Auth, Headers & Extra Body config
+                        var showAdvancedEndpoint by remember(p.id) { mutableStateOf(false) }
+                        var chatPathDraft by remember(p.id, p.chatPath) { mutableStateOf(p.chatPath) }
+                        var modelsPathDraft by remember(p.id, p.modelsPath) { mutableStateOf(p.modelsPath) }
+                        var authHeaderDraft by remember(p.id, p.authHeaderName) { mutableStateOf(p.authHeaderName) }
+                        var authPrefixDraft by remember(p.id, p.authHeaderPrefix) { mutableStateOf(p.authHeaderPrefix) }
+                        var queryDraft by remember(p.id, p.queryParams) {
+                            mutableStateOf(p.queryParams.entries.joinToString("\n") { "${it.key}=${it.value}" })
+                        }
+                        var headersDraft by remember(p.id, p.customHeaders) {
+                            mutableStateOf(p.customHeaders.entries.joinToString("\n") { "${it.key}: ${it.value}" })
+                        }
+                        var extraBodyDraft by remember(p.id, p.extraBodyJson) { mutableStateOf(p.extraBodyJson) }
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(colors.ChipBackground.copy(alpha = 0.6f))
+                                .clickable { showAdvancedEndpoint = !showAdvancedEndpoint }
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                "Endpoint paths, auth headers & JSON overrides",
+                                style = JyotishTypeScale.Meta,
+                                color = colors.TextSecondary,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Icon(
+                                Icons.Outlined.ExpandMore,
+                                contentDescription = null,
+                                tint = colors.TextMuted,
+                                modifier = Modifier.size(16.dp).rotate(if (showAdvancedEndpoint) 180f else 0f)
+                            )
+                        }
+
+                        AnimatedVisibility(visible = showAdvancedEndpoint) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedTextField(
+                                        value = chatPathDraft,
+                                        onValueChange = {
+                                            chatPathDraft = it
+                                            onUpdateProvider(p.copy(chatPath = it.trim()))
+                                        },
+                                        modifier = Modifier.weight(1f),
+                                        label = { Text("Chat path", style = JyotishTypeScale.Meta) },
+                                        placeholder = { Text("/responses or /chat/completions", style = JyotishTypeScale.Meta, color = colors.TextMuted) },
+                                        singleLine = true,
+                                        shape = RoundedCornerShape(12.dp),
+                                        colors = providerFieldColors()
+                                    )
+                                    OutlinedTextField(
+                                        value = modelsPathDraft,
+                                        onValueChange = {
+                                            modelsPathDraft = it
+                                            onUpdateProvider(p.copy(modelsPath = it.trim()))
+                                        },
+                                        modifier = Modifier.weight(1f),
+                                        label = { Text("Models path", style = JyotishTypeScale.Meta) },
+                                        placeholder = { Text("/models", style = JyotishTypeScale.Meta, color = colors.TextMuted) },
+                                        singleLine = true,
+                                        shape = RoundedCornerShape(12.dp),
+                                        colors = providerFieldColors()
+                                    )
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedTextField(
+                                        value = authHeaderDraft,
+                                        onValueChange = {
+                                            authHeaderDraft = it
+                                            onUpdateProvider(p.copy(authHeaderName = it.trim()))
+                                        },
+                                        modifier = Modifier.weight(1f),
+                                        label = { Text("Auth header", style = JyotishTypeScale.Meta) },
+                                        placeholder = { Text("Authorization / api-key", style = JyotishTypeScale.Meta, color = colors.TextMuted) },
+                                        singleLine = true,
+                                        shape = RoundedCornerShape(12.dp),
+                                        colors = providerFieldColors()
+                                    )
+                                    OutlinedTextField(
+                                        value = authPrefixDraft,
+                                        onValueChange = {
+                                            authPrefixDraft = it
+                                            onUpdateProvider(p.copy(authHeaderPrefix = it.trim()))
+                                        },
+                                        modifier = Modifier.weight(1f),
+                                        label = { Text("Auth prefix", style = JyotishTypeScale.Meta) },
+                                        placeholder = { Text("Bearer or NONE", style = JyotishTypeScale.Meta, color = colors.TextMuted) },
+                                        singleLine = true,
+                                        shape = RoundedCornerShape(12.dp),
+                                        colors = providerFieldColors()
+                                    )
+                                }
+                                OutlinedTextField(
+                                    value = queryDraft,
+                                    onValueChange = {
+                                        queryDraft = it
+                                        onUpdateProvider(p.copy(queryParams = parseKeyValueLines(it, '=')))
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    label = { Text("Query params (key=value per line)", style = JyotishTypeScale.Meta) },
+                                    placeholder = { Text("api-version=2025-03-01-preview", style = JyotishTypeScale.Meta, color = colors.TextMuted) },
+                                    minLines = 1,
+                                    maxLines = 3,
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = providerFieldColors()
+                                )
+                                OutlinedTextField(
+                                    value = headersDraft,
+                                    onValueChange = {
+                                        headersDraft = it
+                                        onUpdateProvider(p.copy(customHeaders = parseKeyValueLines(it, ':')))
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    label = { Text("Custom headers (Key: Value per line)", style = JyotishTypeScale.Meta) },
+                                    placeholder = { Text("HTTP-Referer: https://astro.app", style = JyotishTypeScale.Meta, color = colors.TextMuted) },
+                                    minLines = 1,
+                                    maxLines = 3,
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = providerFieldColors()
+                                )
+                                OutlinedTextField(
+                                    value = extraBodyDraft,
+                                    onValueChange = {
+                                        extraBodyDraft = it
+                                        onUpdateProvider(p.copy(extraBodyJson = it))
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    label = { Text("Extra request JSON (merged into body)", style = JyotishTypeScale.Meta) },
+                                    placeholder = { Text("{\"store\": false}", style = JyotishTypeScale.Meta, color = colors.TextMuted) },
+                                    minLines = 1,
+                                    maxLines = 3,
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = providerFieldColors()
+                                )
+                            }
+                        }
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -738,24 +935,22 @@ private fun AddCustomProviderDialog(
         title = { Text("Add custom provider", style = JyotishTypeScale.CardTitle, color = colors.TextPrimary) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+                ) {
                     ProviderProtocol.entries.forEach { p ->
                         val on = protocol == p
                         Box(
                             modifier = Modifier
-                                .weight(1f)
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(if (on) colors.TextPrimary else colors.ChipBackground)
                                 .clickable { protocol = p }
-                                .padding(vertical = 8.dp),
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                when (p) {
-                                    ProviderProtocol.OPENAI_COMPATIBLE -> "OpenAI"
-                                    ProviderProtocol.ANTHROPIC -> "Anthropic"
-                                    ProviderProtocol.GEMINI -> "Gemini"
-                                },
+                                p.shortLabel,
                                 style = JyotishTypeScale.Meta,
                                 color = if (on) colors.ScreenBackground else colors.TextPrimary
                             )
@@ -815,13 +1010,14 @@ private fun AddCustomProviderDialog(
 @Composable
 private fun AddCustomModelDialog(
     onDismiss: () -> Unit,
-    onAdd: (modelId: String, label: String, thinking: Boolean, nativeTools: Boolean) -> Unit
+    onAdd: (modelId: String, label: String, thinking: Boolean, nativeTools: Boolean, protocolOverride: ProviderProtocol?) -> Unit
 ) {
     val colors = AppTheme.current
     var modelId by remember { mutableStateOf("") }
     var label by remember { mutableStateOf("") }
     var thinking by remember { mutableStateOf(false) }
     var nativeTools by remember { mutableStateOf(true) }
+    var protocolOverride by remember { mutableStateOf<ProviderProtocol?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -833,7 +1029,7 @@ private fun AddCustomModelDialog(
                     value = modelId,
                     onValueChange = { modelId = it },
                     label = { Text("Model ID", style = JyotishTypeScale.Meta) },
-                    placeholder = { Text("e.g. gpt-5, qwen2.5:14b") },
+                    placeholder = { Text("e.g. gpt-5-codex, o3-pro, qwen2.5:14b") },
                     singleLine = true,
                     colors = providerFieldColors()
                 )
@@ -844,6 +1040,31 @@ private fun AddCustomModelDialog(
                     singleLine = true,
                     colors = providerFieldColors()
                 )
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Protocol override (optional)", style = JyotishTypeScale.Meta, color = colors.TextMuted)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+                    ) {
+                        val options: List<ProviderProtocol?> = listOf(null) + ProviderProtocol.entries
+                        options.forEach { opt ->
+                            val on = protocolOverride == opt
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(if (on) colors.TextPrimary else colors.ChipBackground)
+                                    .clickable { protocolOverride = opt }
+                                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                            ) {
+                                Text(
+                                    opt?.shortLabel ?: "Inherit",
+                                    style = JyotishTypeScale.Meta,
+                                    color = if (on) colors.ScreenBackground else colors.TextPrimary
+                                )
+                            }
+                        }
+                    }
+                }
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("Supports reasoning / thinking", style = JyotishTypeScale.Body, color = colors.TextPrimary, modifier = Modifier.weight(1f))
                     Switch(checked = thinking, onCheckedChange = { thinking = it })
@@ -857,7 +1078,7 @@ private fun AddCustomModelDialog(
         confirmButton = {
             TextButton(
                 enabled = modelId.isNotBlank(),
-                onClick = { onAdd(modelId, label, thinking, nativeTools) }
+                onClick = { onAdd(modelId, label, thinking, nativeTools, protocolOverride) }
             ) {
                 Text("Save", color = colors.TextPrimary)
             }
@@ -868,6 +1089,20 @@ private fun AddCustomModelDialog(
             }
         }
     )
+}
+
+private fun parseKeyValueLines(raw: String, separator: Char): Map<String, String> {
+    val map = LinkedHashMap<String, String>()
+    for (line in raw.lineSequence()) {
+        val idx = line.indexOf(separator)
+        if (idx <= 0) continue
+        val key = line.substring(0, idx).trim()
+        val value = line.substring(idx + 1).trim()
+        if (key.isNotEmpty() && value.isNotEmpty()) {
+            map[key] = value
+        }
+    }
+    return map
 }
 
 @Composable

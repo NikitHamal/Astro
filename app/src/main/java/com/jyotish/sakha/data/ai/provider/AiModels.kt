@@ -1,13 +1,20 @@
 package com.jyotish.sakha.data.ai.provider
 
-enum class ProviderProtocol(val id: String, val displayName: String) {
-    OPENAI_COMPATIBLE("openai", "OpenAI Compatible"),
-    ANTHROPIC("anthropic", "Anthropic Messages"),
-    GEMINI("gemini", "Google Gemini");
+enum class ProviderProtocol(val id: String, val displayName: String, val shortLabel: String) {
+    OPENAI_COMPATIBLE("openai", "OpenAI Chat Completions (/chat/completions)", "Chat Completions"),
+    OPENAI_RESPONSES("openai_responses", "OpenAI Responses API (/responses)", "Responses API"),
+    ANTHROPIC("anthropic", "Anthropic Messages (/messages)", "Anthropic"),
+    GEMINI("gemini", "Google Gemini (generateContent)", "Gemini"),
+    OLLAMA_NATIVE("ollama", "Ollama Native (/api/chat)", "Ollama Native");
 
     companion object {
         fun fromId(id: String?): ProviderProtocol =
             entries.firstOrNull { it.id.equals(id, ignoreCase = true) } ?: OPENAI_COMPATIBLE
+
+        fun fromIdOrNull(id: String?): ProviderProtocol? {
+            if (id.isNullOrBlank()) return null
+            return entries.firstOrNull { it.id.equals(id, ignoreCase = true) }
+        }
     }
 }
 
@@ -46,7 +53,8 @@ data class ProviderModel(
     val thinking: Boolean = false,
     val nativeTools: Boolean = true,
     val context: String = "",
-    val isCustom: Boolean = false
+    val isCustom: Boolean = false,
+    val protocolOverride: ProviderProtocol? = null
 )
 
 data class ProviderConfig(
@@ -60,7 +68,15 @@ data class ProviderConfig(
     val requiresApiKey: Boolean = true,
     val enabled: Boolean = true,
     val models: List<ProviderModel> = emptyList(),
-    val customHeaders: Map<String, String> = emptyMap()
+    val customHeaders: Map<String, String> = emptyMap(),
+    val chatPath: String = "",
+    val modelsPath: String = "",
+    val authHeaderName: String = "",
+    val authHeaderPrefix: String = "",
+    val queryParams: Map<String, String> = emptyMap(),
+    val extraBodyJson: String = "",
+    val useStreaming: Boolean = true,
+    val sendTools: Boolean = true
 ) {
     val isConfigured: Boolean
         get() = !requiresApiKey || apiKey.isNotBlank()
