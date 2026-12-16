@@ -22,10 +22,10 @@ class BhavaYogaEvaluator : YogaEvaluator {
 
     override val category: YogaCategory = YogaCategory.BHAVA_YOGA
 
-    override fun evaluate(chart: VedicChart): List<Yoga> {
+    override fun evaluate(context: YogaContext): List<Yoga> {
+        val chart = context.wholeSignChart
         val yogas = mutableListOf<Yoga>()
-        val ascendantSign = ZodiacSign.fromLongitude(chart.ascendant)
-        val houseLords = YogaHelpers.getHouseLords(ascendantSign)
+        val houseLords = context.houseLords
 
         // Iterate through all 12 lords
         for (lordHouse in 1..12) {
@@ -39,7 +39,7 @@ class BhavaYogaEvaluator : YogaEvaluator {
             yogas.add(yoga)
         }
 
-        return yogas
+        return YogaHelpers.applyShadbalaToYogas(yogas, context)
     }
 
     private fun createBhavaYoga(

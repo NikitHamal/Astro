@@ -37,10 +37,11 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
 
     override val category: YogaCategory = YogaCategory.DHANA_YOGA
 
-    override fun evaluate(chart: VedicChart): List<Yoga> {
+    override fun evaluate(context: YogaContext): List<Yoga> {
+        val chart = context.wholeSignChart
         val yogas = mutableListOf<Yoga>()
-        val ascendantSign = ZodiacSign.fromLongitude(chart.ascendant)
-        val houseLords = YogaHelpers.getHouseLords(ascendantSign)
+        val ascendantSign = context.ascendantSign
+        val houseLords = context.houseLords
 
         // 1. Classical Dhana Yogas
         yogas.addAll(evaluateClassicalDhanaYogas(chart, houseLords))
@@ -72,7 +73,7 @@ class ExtendedDhanaYogaEvaluator : YogaEvaluator {
         // 10. Rare and Exceptional Wealth Yogas
         yogas.addAll(evaluateRareWealthYogas(chart, houseLords, ascendantSign))
 
-        return yogas
+        return YogaHelpers.applyShadbalaToYogas(yogas, context)
     }
 
     // ==================== CLASSICAL DHANA YOGAS ====================

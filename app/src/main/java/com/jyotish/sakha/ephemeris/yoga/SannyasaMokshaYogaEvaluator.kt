@@ -38,10 +38,10 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
 
     override val category: YogaCategory = YogaCategory.SPECIAL_YOGA
 
-    override fun evaluate(chart: VedicChart): List<Yoga> {
+    override fun evaluate(context: YogaContext): List<Yoga> {
+        val chart = context.wholeSignChart
         val yogas = mutableListOf<Yoga>()
-        val ascendantSign = ZodiacSign.fromLongitude(chart.ascendant)
-        val houseLords = YogaHelpers.getHouseLords(ascendantSign)
+        val houseLords = context.houseLords
 
         // 1. Classical Sannyasa Yogas
         yogas.addAll(evaluateClassicalSannyasaYogas(chart, houseLords))
@@ -67,7 +67,7 @@ class SannyasaMokshaYogaEvaluator : YogaEvaluator {
         // 8. Neptune-like Transcendence Patterns
         yogas.addAll(evaluateTranscendenceYogas(chart, houseLords))
 
-        return yogas
+        return YogaHelpers.applyShadbalaToYogas(yogas, context)
     }
 
     // ==================== CLASSICAL SANNYASA YOGAS ====================

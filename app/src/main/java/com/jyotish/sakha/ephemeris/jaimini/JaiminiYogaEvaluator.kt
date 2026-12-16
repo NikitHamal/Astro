@@ -20,17 +20,6 @@ class JaiminiYogaEvaluator @Inject constructor() {
         val analysis = JaiminiKarakaCalculator.calculateKarakas(chart)
         val yogas = mutableListOf<JaiminiYoga>()
 
-        // Jaimini Rajju Yoga
-        val planetsInKendra = chart.planetPositions.filter { it.house in listOf(1, 4, 7, 10) }
-        if (planetsInKendra.size >= 3) {
-            yogas.add(JaiminiYoga(
-                name = "Jaimini Rajju Yoga",
-                resultEn = "Promotes name, fame, and success in administrative roles.",
-                resultNe = "प्रशासनिक भूमिकामा नाम, प्रसिद्धि र सफलता प्रवर्द्धन गर्दछ।",
-                strength = 80.0
-            ))
-        }
-
         // Atmakaraka in beneficial navamsa
         val ak = analysis.karakas[JaiminiKarakaCalculator.KarakaType.ATMAKARAKA]
         if (ak?.isWellPlaced == true) {

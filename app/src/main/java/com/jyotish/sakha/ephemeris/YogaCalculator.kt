@@ -15,7 +15,6 @@ import com.jyotish.sakha.ephemeris.yoga.ExtendedDhanaYogaEvaluator
 import com.jyotish.sakha.ephemeris.yoga.ExtendedRajaYogaEvaluator
 import com.jyotish.sakha.ephemeris.yoga.LagnaYogaEvaluator
 import com.jyotish.sakha.ephemeris.yoga.MahapurushaYogaEvaluator
-import com.jyotish.sakha.ephemeris.yoga.NabhasaYogaEvaluator
 import com.jyotish.sakha.ephemeris.yoga.NakshatraYogaEvaluator
 import com.jyotish.sakha.ephemeris.yoga.NegativeYogaEvaluator
 import com.jyotish.sakha.ephemeris.yoga.ParivarttanaYogaEvaluator
@@ -27,7 +26,9 @@ import com.jyotish.sakha.ephemeris.yoga.SpecialYogaEvaluator
 import com.jyotish.sakha.ephemeris.yoga.Yoga
 import com.jyotish.sakha.ephemeris.yoga.YogaAnalysis
 import com.jyotish.sakha.ephemeris.yoga.YogaCategory
+import com.jyotish.sakha.ephemeris.yoga.YogaContext
 import com.jyotish.sakha.ephemeris.yoga.YogaEvaluator
+import com.jyotish.sakha.ephemeris.yoga.YogaHelpers
 import com.jyotish.sakha.ephemeris.yoga.YogaStrength
 
 /**
@@ -88,7 +89,6 @@ object YogaCalculator {
             RajaYogaEvaluator(),
             DhanaYogaEvaluator(),
             MahapurushaYogaEvaluator(),
-            NabhasaYogaEvaluator(),
             ChandraYogaEvaluator(),
             SolarYogaEvaluator(),
             NegativeYogaEvaluator(),
@@ -102,7 +102,7 @@ object YogaCalculator {
             ExtendedRajaYogaEvaluator(),
             // Extended Dhana Yogas - Comprehensive wealth combinations
             ExtendedDhanaYogaEvaluator(),
-            // Classical Nabhasa Yogas - Complete 32 yogas from Hora Sara
+            // Classical Nabhasa Yogas - Single authoritative 32 Nabhasa evaluator from Hora Sara
             ClassicalNabhasaYogaEvaluator(),
             // Arishta Yogas - Comprehensive negative combinations
             ArishtaYogaEvaluator(),
@@ -123,37 +123,59 @@ object YogaCalculator {
      * Analyze a Vedic chart for all yogas
      *
      * @param chart The Vedic chart to analyze
+     * @param shadbalaAnalysis Optional Shadbala analysis for Shadbala-weighted yoga strength
      * @return Complete yoga analysis result
      */
     private val yogaCache = LruCache<String, YogaAnalysis>(16)
 
-    private fun cacheKey(chart: VedicChart): String =
-        ChartUtils.generateChartKey(chart) + "|" + chart.houseSystem.name
+    private fun cacheKey(chart: VedicChart, hasShadbala: Boolean = false): String =
+        ChartUtils.generateChartKey(chart) + "|" + chart.houseSystem.name + "|sb=" + hasShadbala
 
-    fun getCachedYogas(chart: VedicChart): YogaAnalysis? = yogaCache.get(cacheKey(chart))
+    fun getCachedYogas(chart: VedicChart, hasShadbala: Boolean = false): YogaAnalysis? =
+        if (hasShadbala) yogaCache.get(cacheKey(chart, true))
+        else yogaCache.get(cacheKey(chart, true)) ?: yogaCache.get(cacheKey(chart, false))
 
-    fun calculateYogas(chart: VedicChart): YogaAnalysis {
-        val key = cacheKey(chart)
+    fun calculateYogas(
+        chart: VedicChart,
+        shadbalaAnalysis: ShadbalaAnalysis? = null
+    ): YogaAnalysis {
+        val key = cacheKey(chart, shadbalaAnalysis != null)
         yogaCache.get(key)?.let { return it }
-        // Collect yogas from all evaluators
-        val allYogas = mutableListOf<Yoga>()
-        val yogasByCategory = mutableMapOf<YogaCategory, MutableList<Yoga>>()
 
-        // Initialize category lists
-        YogaCategory.entries.forEach { category ->
-            yogasByCategory[category] = mutableListOf()
-        }
+        // Build immutable Whole-Sign evaluation context once per call
+        val context = YogaContext.from(chart, shadbalaAnalysis)
+
+        // Collect and deduplicate yogas from all evaluators by canonical yoga identity key
+        val deduplicated = LinkedHashMap<String, Yoga>()
 
         // Execute each evaluator
         evaluators.forEach { evaluator ->
             try {
-                val yogas = evaluator.evaluate(chart)
-                allYogas.addAll(yogas)
-                yogasByCategory[evaluator.category]?.addAll(yogas)
+                val yogas = evaluator.evaluate(context)
+                yogas.forEach { yoga ->
+                    val identityKey = canonicalYogaIdentityKey(yoga)
+                    val existing = deduplicated[identityKey]
+                    if (existing == null || shouldReplaceYoga(existing, yoga)) {
+                        deduplicated[identityKey] = yoga
+                    }
+                }
             } catch (e: Exception) {
-                // Log error but continue with other evaluators
-                android.util.Log.e("YogaCalculator", "Error in ${evaluator.category}: ${e.message}")
+                // Log error safely (guard for pure JVM unit test environments without Android Log)
+                runCatching {
+                    android.util.Log.e("YogaCalculator", "Error in ${evaluator.category}: ${e.message}")
+                }
             }
+        }
+
+        val allYogas = deduplicated.values.sortedByDescending { it.strengthPercentage }
+
+        // Bucket yogas by each yoga's own category (not evaluator.category)
+        val yogasByCategory = mutableMapOf<YogaCategory, MutableList<Yoga>>()
+        YogaCategory.entries.forEach { category ->
+            yogasByCategory[category] = mutableListOf()
+        }
+        allYogas.forEach { yoga ->
+            yogasByCategory[yoga.category]?.add(yoga)
         }
 
         // Calculate overall strength
@@ -164,7 +186,7 @@ object YogaCalculator {
 
         return YogaAnalysis(
             chart = chart,
-            allYogas = allYogas.sortedByDescending { it.strengthPercentage },
+            allYogas = allYogas,
             rajaYogas = yogasByCategory[YogaCategory.RAJA_YOGA] ?: emptyList(),
             dhanaYogas = yogasByCategory[YogaCategory.DHANA_YOGA] ?: emptyList(),
             mahapurushaYogas = yogasByCategory[YogaCategory.MAHAPURUSHA_YOGA] ?: emptyList(),
@@ -178,6 +200,41 @@ object YogaCalculator {
             dominantYogaCategory = dominantCategory,
             overallYogaStrength = overallStrength
         ).also { yogaCache.put(key, it) }
+    }
+
+    /**
+     * Build a canonical identity key for deduplicating overlapping yogas across evaluators.
+     */
+    internal fun canonicalYogaIdentityKey(yoga: Yoga): String {
+        val raw = yoga.name
+            .lowercase()
+            .replace(Regex("\\s*\\([^)]*\\)"), "")
+            .replace("sankhya yoga", "")
+            .replace("yoga", "")
+            .replace("shakata", "sakata")
+            .replace("vallaki", "veena")
+            .replace("mahalaxmi", "mahalakshmi")
+            .replace("parivarttana", "parivartana")
+            .replace(Regex("[^a-z0-9]+"), "_")
+            .trim('_')
+
+        // For generic multi-instance yoga names, include canonical sorted planet set
+        val isGenericName = raw in setOf(
+            "raja", "dhana", "parivartana", "parivartana_raja", "kendra_trikona_raja",
+            "conjunction", "bhava", "neecha_bhanga_raja", "neecha_bhanga"
+        )
+        return if (isGenericName && yoga.planets.isNotEmpty()) {
+            val planetKey = yoga.planets.distinct().sortedBy { it.ordinal }.joinToString(",") { it.name }
+            "$raw|$planetKey"
+        } else {
+            raw
+        }
+    }
+
+    private fun shouldReplaceYoga(existing: Yoga, candidate: Yoga): Boolean {
+        if (candidate.detailedResult != null && existing.detailedResult == null) return true
+        if (existing.detailedResult != null && candidate.detailedResult == null) return false
+        return candidate.strengthPercentage > existing.strengthPercentage
     }
 
     /**

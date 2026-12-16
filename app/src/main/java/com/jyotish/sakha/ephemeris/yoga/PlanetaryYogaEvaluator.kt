@@ -36,10 +36,10 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
 
     override val category: YogaCategory = YogaCategory.SPECIAL_YOGA
 
-    override fun evaluate(chart: VedicChart): List<Yoga> {
+    override fun evaluate(context: YogaContext): List<Yoga> {
+        val chart = context.wholeSignChart
         val yogas = mutableListOf<Yoga>()
-        val ascendantSign = ZodiacSign.fromLongitude(chart.ascendant)
-        val houseLords = YogaHelpers.getHouseLords(ascendantSign)
+        val houseLords = context.houseLords
 
         // 1. Sun-based Yogas
         yogas.addAll(evaluateSunYogas(chart, houseLords))
@@ -71,7 +71,7 @@ class PlanetaryYogaEvaluator : YogaEvaluator {
         // 10. Special House Position Yogas
         yogas.addAll(evaluateHousePositionYogas(chart, houseLords))
 
-        return yogas
+        return YogaHelpers.applyShadbalaToYogas(yogas, context)
     }
 
     // ==================== SUN-BASED YOGAS ====================

@@ -33,10 +33,15 @@ interface YogaEvaluator {
     val category: YogaCategory
 
     /**
-     * Evaluate the chart for yogas in this category
+     * Evaluate the chart using the canonical Whole-Sign [YogaContext].
      *
-     * @param chart The Vedic chart to analyze
-     * @return List of detected yogas in this category
+     * @param context Precomputed Whole-Sign yoga evaluation context
+     * @return List of detected yogas
      */
-    fun evaluate(chart: VedicChart): List<Yoga>
+    fun evaluate(context: YogaContext): List<Yoga>
+
+    /**
+     * Convenience wrapper for quick-check callers that only have a [VedicChart].
+     */
+    fun evaluate(chart: VedicChart): List<Yoga> = evaluate(YogaContext.from(chart))
 }

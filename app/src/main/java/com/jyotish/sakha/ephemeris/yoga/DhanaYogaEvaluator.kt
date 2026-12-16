@@ -30,38 +30,38 @@ class DhanaYogaEvaluator : YogaEvaluator {
 
     override val category: YogaCategory = YogaCategory.DHANA_YOGA
 
-    override fun evaluate(chart: VedicChart): List<Yoga> {
+    override fun evaluate(context: YogaContext): List<Yoga> {
+        val chart = context.wholeSignChart
         val yogas = mutableListOf<Yoga>()
-        val ascendantSign = ZodiacSign.fromLongitude(chart.ascendant)
-        val houseLords = YogaHelpers.getHouseLords(ascendantSign)
+        val houseLords = context.houseLords
 
         // Dhana houses: 2 (wealth), 5 (past merit), 9 (fortune), 11 (gains)
         val dhanaHouses = listOf(2, 5, 9, 11)
-        val dhanaLords = dhanaHouses.mapNotNull { houseLords[it] }
+        val dhanaLords = dhanaHouses.mapNotNull { houseLords[it] }.distinct()
 
         // 1. Basic Dhana Yoga: Lords of 2, 5, 9, 11 in conjunction
-        yogas.addAll(evaluateBasicDhanaYogas(chart, dhanaLords))
+        yogas.addAll(YogaHelpers.applyShadbalaToYogas(evaluateBasicDhanaYogas(chart, dhanaLords), context))
 
-        // 2. Lakshmi Yoga
-        evaluateLakshmiYoga(chart)?.let { yogas.add(it) }
+        // 2. Lakshmi Yoga (already uses calculateDynamicYogaStrength(context, ...))
+        evaluateLakshmiYoga(context)?.let { yogas.add(it) }
 
         // 3. Kubera Yoga
-        evaluateKuberaYoga(chart)?.let { yogas.add(it) }
+        evaluateKuberaYoga(chart)?.let { yogas.addAll(YogaHelpers.applyShadbalaToYogas(listOf(it), context)) }
 
         // 4. Chandra-Mangala Yoga
-        evaluateChandraMangalaYoga(chart)?.let { yogas.add(it) }
+        evaluateChandraMangalaYoga(chart)?.let { yogas.addAll(YogaHelpers.applyShadbalaToYogas(listOf(it), context)) }
 
         // 5. Labha Yoga
-        evaluateLabhaYoga(chart, houseLords)?.let { yogas.add(it) }
+        evaluateLabhaYoga(chart, houseLords)?.let { yogas.addAll(YogaHelpers.applyShadbalaToYogas(listOf(it), context)) }
 
         // 6. Vasumathi Yoga
-        evaluateVasumathiYoga(chart)?.let { yogas.add(it) }
+        evaluateVasumathiYoga(chart)?.let { yogas.addAll(YogaHelpers.applyShadbalaToYogas(listOf(it), context)) }
 
         // 7. Mahalaxmi Yoga
-        evaluateMahalaxmiYoga(chart, houseLords)?.let { yogas.add(it) }
+        evaluateMahalaxmiYoga(chart, houseLords)?.let { yogas.addAll(YogaHelpers.applyShadbalaToYogas(listOf(it), context)) }
 
         // 8. Indu Lagna Dhana Yoga
-        evaluateInduLagnaYoga(chart, houseLords)?.let { yogas.add(it) }
+        evaluateInduLagnaYoga(chart, houseLords)?.let { yogas.addAll(YogaHelpers.applyShadbalaToYogas(listOf(it), context)) }
 
         return yogas
     }
@@ -259,36 +259,42 @@ class DhanaYogaEvaluator : YogaEvaluator {
     }
 
     /**
-     * Evaluate Lakshmi Yoga - Venus in own/exalted sign in Kendra/Trikona
+     * Evaluate Lakshmi Yoga (classical BPHS rule):
+     * Strong Lagna lord (own/exalted) and strong 9th lord (own/exalted) placed in a Kendra or Trikona.
      */
-    private fun evaluateLakshmiYoga(chart: VedicChart): Yoga? {
-        val venusPos = chart.planetPositions.find { it.planet == Planet.VENUS } ?: return null
+    private fun evaluateLakshmiYoga(context: YogaContext): Yoga? {
+        val lagnaLord = context.houseLords[1] ?: return null
+        val lord9 = context.houseLords[9] ?: return null
 
-        val isStrong = YogaHelpers.isInOwnSign(venusPos) || YogaHelpers.isExalted(venusPos)
-        val isGoodHouse = venusPos.house in listOf(1, 4, 5, 7, 9, 10)
+        val lagnaLordPos = context.positionOf(lagnaLord) ?: return null
+        val lord9Pos = context.positionOf(lord9) ?: return null
 
-        if (isStrong && isGoodHouse) {
-            val strength = YogaHelpers.calculateYogaStrength(chart, listOf(venusPos)) * 1.2
+        val lagnaStrong = YogaHelpers.isExalted(lagnaLordPos) || YogaHelpers.isInOwnSign(lagnaLordPos)
+        val lord9GoodHouse = context.houseOf(lord9Pos) in listOf(1, 4, 5, 7, 9, 10)
+        val lord9Strong = YogaHelpers.isExalted(lord9Pos) || YogaHelpers.isInOwnSign(lord9Pos)
+
+        if (lagnaStrong && lord9GoodHouse && lord9Strong) {
+            val participating = listOf(lagnaLordPos, lord9Pos).distinctBy { it.planet }
+            val strength = (YogaHelpers.calculateDynamicYogaStrength(context, participating) * 1.1)
+                .coerceIn(10.0, 100.0)
             return Yoga(
                 name = "Lakshmi Yoga",
                 sanskritName = "Lakshmi Yoga",
                 category = YogaCategory.DHANA_YOGA,
-                planets = listOf(Planet.VENUS),
-                houses = listOf(venusPos.house),
-                description = "Venus sits strong in a structural house, so comfort is part of the design " +
-                    "rather than a reward.",
-                effects = "Money here arrives attached to taste: art, luxury, relationships and " +
-                    "appearance all earn for you, and things other people work for tend to be " +
-                    "handed over. The cost is that it trains you to expect pleasantness, so you " +
-                    "postpone the necessary ugly conversation and pay more later for having " +
-                    "postponed it.",
+                planets = listOf(lagnaLord, lord9).distinct(),
+                houses = listOf(context.houseOf(lagnaLordPos), context.houseOf(lord9Pos)).distinct(),
+                description = "Your ascendant lord is strong and your fortune lord holds a structural house in " +
+                    "dignity.",
+                effects = "The two planets that decide who you are and what comes to you are both " +
+                    "working properly, which is why this reads as the settled version of good " +
+                    "fortune: money, standing, learning, and a bearing people respond to. It " +
+                    "arrives without much struggle. The cost of that is a poor instinct for how " +
+                    "hard things are for other people.",
                 strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
-                activationPeriod = "Venus periods, major and minor, are when the comfort arrives.",
-                cancellationFactors = listOf(
-                    "A malefic on Venus turns the ease into indulgence, which costs the same money in a worse way."
-                )
+                activationPeriod = YogaVoice.window(lagnaLord, lord9, "the standing and the wealth both arrive"),
+                cancellationFactors = emptyList()
             )
         }
 

@@ -36,10 +36,10 @@ class ArishtaYogaEvaluator : YogaEvaluator {
 
     override val category: YogaCategory = YogaCategory.NEGATIVE_YOGA
 
-    override fun evaluate(chart: VedicChart): List<Yoga> {
+    override fun evaluate(context: YogaContext): List<Yoga> {
+        val chart = context.wholeSignChart
         val yogas = mutableListOf<Yoga>()
-        val ascendantSign = ZodiacSign.fromLongitude(chart.ascendant)
-        val houseLords = YogaHelpers.getHouseLords(ascendantSign)
+        val houseLords = context.houseLords
 
         // 1. Daridra Yogas - Poverty combinations
         yogas.addAll(evaluateDaridraYogas(chart, houseLords))
@@ -65,7 +65,7 @@ class ArishtaYogaEvaluator : YogaEvaluator {
         // 8. Relationship Arishtas
         yogas.addAll(evaluateRelationshipArishtas(chart, houseLords))
 
-        return yogas
+        return YogaHelpers.applyShadbalaToYogas(yogas, context)
     }
 
     // ==================== DARIDRA (POVERTY) YOGAS ====================

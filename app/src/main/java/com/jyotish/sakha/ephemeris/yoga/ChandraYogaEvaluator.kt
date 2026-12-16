@@ -32,10 +32,11 @@ class ChandraYogaEvaluator : YogaEvaluator {
 
     override val category: YogaCategory = YogaCategory.CHANDRA_YOGA
 
-    override fun evaluate(chart: VedicChart): List<Yoga> {
+    override fun evaluate(context: YogaContext): List<Yoga> {
+        val chart = context.wholeSignChart
         val yogas = mutableListOf<Yoga>()
 
-        val moonPos = chart.planetPositions.find { it.planet == Planet.MOON } ?: return yogas
+        val moonPos = context.positionOf(Planet.MOON) ?: return yogas
 
         // 1-4. Lunar Position Yogas (Sunafa, Anafa, Durudhara, Kemadruma)
         evaluateLunarPositionYogas(chart, moonPos, yogas)
@@ -46,7 +47,7 @@ class ChandraYogaEvaluator : YogaEvaluator {
         // 6. Adhi Yoga
         evaluateAdhiYoga(chart, moonPos)?.let { yogas.add(it) }
 
-        return yogas
+        return YogaHelpers.applyShadbalaToYogas(yogas, context)
     }
 
     private fun evaluateLunarPositionYogas(chart: VedicChart, moonPos: PlanetPosition, yogas: MutableList<Yoga>) {

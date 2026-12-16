@@ -32,10 +32,10 @@ class SpecialYogaEvaluator : YogaEvaluator {
 
     override val category: YogaCategory = YogaCategory.SPECIAL_YOGA
 
-    override fun evaluate(chart: VedicChart): List<Yoga> {
+    override fun evaluate(context: YogaContext): List<Yoga> {
+        val chart = context.wholeSignChart
         val yogas = mutableListOf<Yoga>()
-        val ascendantSign = ZodiacSign.fromLongitude(chart.ascendant)
-        val houseLords = YogaHelpers.getHouseLords(ascendantSign)
+        val houseLords = context.houseLords
 
         // 1. Saraswati Yoga
         evaluateSaraswatiYoga(chart)?.let { yogas.add(it) }
@@ -79,7 +79,7 @@ class SpecialYogaEvaluator : YogaEvaluator {
         // 14. Kalanidhi Yoga
         evaluateKalanidhiYoga(chart)?.let { yogas.add(it) }
 
-        return yogas
+        return YogaHelpers.applyShadbalaToYogas(yogas, context)
     }
 
     /**

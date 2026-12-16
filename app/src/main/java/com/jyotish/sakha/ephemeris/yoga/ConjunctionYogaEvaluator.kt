@@ -18,12 +18,13 @@ class ConjunctionYogaEvaluator : YogaEvaluator {
 
     override val category: YogaCategory = YogaCategory.CONJUNCTION_YOGA
 
-    override fun evaluate(chart: VedicChart): List<Yoga> {
+    override fun evaluate(context: YogaContext): List<Yoga> {
+        val chart = context.wholeSignChart
         val yogas = mutableListOf<Yoga>()
         
-        // Group planets by house (Sign conjunction)
+        // Group planets by Whole-Sign house (Sign conjunction)
         // We consider Rahu/Ketu for conjunctions as well
-        val planetsByHouse = chart.planetPositions.groupBy { it.house }
+        val planetsByHouse = context.planetsByHouse
         
         planetsByHouse.forEach { (house, positions) ->
             if (positions.size >= 2) {
@@ -51,7 +52,7 @@ class ConjunctionYogaEvaluator : YogaEvaluator {
             }
         }
         
-        return yogas
+        return YogaHelpers.applyShadbalaToYogas(yogas, context)
     }
 
     private fun createPairYoga(

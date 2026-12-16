@@ -30,10 +30,10 @@ class NegativeYogaEvaluator : YogaEvaluator {
 
     override val category: YogaCategory = YogaCategory.NEGATIVE_YOGA
 
-    override fun evaluate(chart: VedicChart): List<Yoga> {
+    override fun evaluate(context: YogaContext): List<Yoga> {
+        val chart = context.wholeSignChart
         val yogas = mutableListOf<Yoga>()
-        val ascendantSign = ZodiacSign.fromLongitude(chart.ascendant)
-        val houseLords = YogaHelpers.getHouseLords(ascendantSign)
+        val houseLords = context.houseLords
 
         // 1. Daridra Yoga
         evaluateDaridraYoga(chart, houseLords)?.let { yogas.add(it) }
@@ -59,7 +59,7 @@ class NegativeYogaEvaluator : YogaEvaluator {
         // 8. Sakata Yoga
         evaluateSakataYoga(chart)?.let { yogas.add(it) }
 
-        return yogas
+        return YogaHelpers.applyShadbalaToYogas(yogas, context)
     }
 
     /**
@@ -80,7 +80,7 @@ class NegativeYogaEvaluator : YogaEvaluator {
             if (isCancelled) {
                 val strength = 55.0
                 return Yoga(
-                    name = "Kemadruma Bhanga (Sakata Cancellation)",
+                    name = "Sakata Bhanga",
                     sanskritName = "Sakata Bhanga",
                     category = YogaCategory.SPECIAL_YOGA,
                     planets = listOf(Planet.MOON, Planet.JUPITER),
@@ -99,8 +99,8 @@ class NegativeYogaEvaluator : YogaEvaluator {
                     activationPeriod = "Moon and Jupiter periods are when the protection is most obvious, " +
                         "usually because something that should have hurt does not.",
                     cancellationFactors = emptyList(),
-                    nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_KEMADRUMA_BHANGA,
-                    effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_KEMADRUMA_BHANGA
+                    nameKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_SAKATA_BHANGA,
+                    effectsKey = com.jyotish.sakha.core.common.StringKeyMatch.YOGA_EFFECT_SAKATA_BHANGA
                 )
             }
             

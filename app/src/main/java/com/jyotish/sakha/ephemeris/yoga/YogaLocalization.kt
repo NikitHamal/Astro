@@ -210,6 +210,7 @@ object YogaLocalization {
             englishName.contains("Parijata") -> StringKeyMatch.YOGA_PARIJATA
             englishName.contains("Kusuma") -> StringKeyMatch.YOGA_KUSUMA
             englishName.contains("Indu Lagna") -> StringKeyMatch.YOGA_INDU_LAGNA
+            englishName.contains("Sakata Bhanga") -> StringKeyMatch.YOGA_SAKATA_BHANGA
             englishName.contains("Sakata") -> StringKeyMatch.YOGA_SAKATA
             englishName.contains("Kemadruma Bhanga") -> StringKeyMatch.YOGA_KEMADRUMA_BHANGA
             englishName.contains("Vallaki") -> StringKeyMatch.YOGA_SANKHYA_VALLAKI

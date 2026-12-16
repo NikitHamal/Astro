@@ -35,10 +35,11 @@ class LagnaYogaEvaluator : YogaEvaluator {
 
     override val category: YogaCategory = YogaCategory.SPECIAL_YOGA
 
-    override fun evaluate(chart: VedicChart): List<Yoga> {
+    override fun evaluate(context: YogaContext): List<Yoga> {
+        val chart = context.wholeSignChart
         val yogas = mutableListOf<Yoga>()
-        val ascendantSign = ZodiacSign.fromLongitude(chart.ascendant)
-        val houseLords = YogaHelpers.getHouseLords(ascendantSign)
+        val ascendantSign = context.ascendantSign
+        val houseLords = context.houseLords
 
         // 1. Lagnesh Position Yogas
         yogas.addAll(evaluateLagneshPositionYogas(chart, houseLords, ascendantSign))
@@ -64,7 +65,7 @@ class LagnaYogaEvaluator : YogaEvaluator {
         // 8. Navamsha Lagna Yogas
         yogas.addAll(evaluateNavamshaLagnaYogas(chart, houseLords, ascendantSign))
 
-        return yogas
+        return YogaHelpers.applyShadbalaToYogas(yogas, context)
     }
 
     // ==================== LAGNESH POSITION YOGAS ====================

@@ -28,10 +28,11 @@ class SolarYogaEvaluator : YogaEvaluator {
 
     override val category: YogaCategory = YogaCategory.SOLAR_YOGA
 
-    override fun evaluate(chart: VedicChart): List<Yoga> {
+    override fun evaluate(context: YogaContext): List<Yoga> {
+        val chart = context.wholeSignChart
         val yogas = mutableListOf<Yoga>()
 
-        val sunPos = chart.planetPositions.find { it.planet == Planet.SUN } ?: return yogas
+        val sunPos = context.positionOf(Planet.SUN) ?: return yogas
 
         // Calculate houses from Sun
         val houseFromSun = { pos: PlanetPosition ->
@@ -63,7 +64,7 @@ class SolarYogaEvaluator : YogaEvaluator {
         // 4. Budha-Aditya Yoga
         evaluateBudhaAdityaYoga(chart, sunPos)?.let { yogas.add(it) }
 
-        return yogas
+        return YogaHelpers.applyShadbalaToYogas(yogas, context)
     }
 
     private fun createVesiYoga(
