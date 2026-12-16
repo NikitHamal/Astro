@@ -345,11 +345,12 @@ object YoginiDashaCalculator {
         // Calculate balance at birth
         val balanceAtBirth = calculateBalanceAtBirth(startingYogini, positionInNakshatra)
 
-        // Calculate all Mahadashas
+        // Calculate all Mahadashas using full LocalDateTime second precision
+        val birthDateTime = chart?.birthData?.dateTime ?: birthDate.atStartOfDay()
         val mahadashas = calculateMahadashas(
             startingYogini,
             balanceAtBirth,
-            birthDate,
+            birthDateTime,
             numberOfCycles,
             chart,
             language
@@ -418,141 +419,98 @@ object YoginiDashaCalculator {
      */
     private fun yearsToRoundedDays(years: Double): Long = DashaUtils.yearsToRoundedDays(years)
 
+    private val YOGINI_PERIOD_SPECS: List<DashaUtils.DashaPeriodSpec<Yogini>> =
+        Yogini.entries.map { yogini ->
+            DashaUtils.DashaPeriodSpec(yogini, BigDecimal(yogini.years))
+        }
+
+    private val TOTAL_CYCLE_YEARS_BD = BigDecimal(TOTAL_CYCLE_YEARS)
+
     /**
-     * Calculate all Mahadashas for the specified number of cycles
+     * Calculate all Mahadashas for the specified number of cycles using the shared
+     * pre-birth timeline builder with second precision.
      */
     private fun calculateMahadashas(
         startingYogini: Yogini,
         balanceAtBirth: BalanceAtBirth,
-        birthDate: LocalDate,
+        birthDateTime: java.time.LocalDateTime,
         numberOfCycles: Int,
         chart: VedicChart?,
         language: Language
     ): List<YoginiMahadasha> {
-        val mahadashas = mutableListOf<YoginiMahadasha>()
-
-        var currentDate = birthDate
         val totalMahadashas = numberOfCycles * 8 // 8 Yoginis per cycle
+        val elapsedYearsBd = BigDecimal(balanceAtBirth.elapsed.toString())
 
-        // First, add the balance of starting Yogini
-        if (balanceAtBirth.balanceDays > 0) {
-            val endDate = currentDate.plusDays((balanceAtBirth.balanceDays - 1).coerceAtLeast(0))
+        val timedMahadashas = DashaUtils.buildPreBirthMahadashas(
+            birthDateTime = birthDateTime,
+            periods = YOGINI_PERIOD_SPECS,
+            startIndex = startingYogini.ordinal,
+            elapsedYears = elapsedYearsBd,
+            maxCount = totalMahadashas
+        )
+
+        return timedMahadashas.map { maha ->
             val antardashas = calculateAntardashas(
-                balanceAtBirth.yogini,
-                currentDate,
-                endDate,
-                chart,
-                language
+                mahaPeriod = maha,
+                birthDateTime = birthDateTime,
+                chart = chart,
+                language = language
             )
-            val interpretation = generateInterpretation(balanceAtBirth.yogini, chart, language)
+            val interpretation = generateInterpretation(maha.lord, chart, language)
 
-            mahadashas.add(
-                YoginiMahadasha(
-                    yogini = balanceAtBirth.yogini,
-                    startDate = currentDate,
-                    endDate = endDate,
-                    durationYears = balanceAtBirth.totalYears,
-                    antardashas = antardashas,
-                    interpretation = interpretation
-                )
+            YoginiMahadasha(
+                yogini = maha.lord,
+                startDate = maha.start.toLocalDate(),
+                endDate = maha.end.toLocalDate(),
+                durationYears = maha.lord.years,
+                antardashas = antardashas,
+                interpretation = interpretation
             )
-            currentDate = endDate.plusDays(1)
         }
-
-        // Calculate subsequent Mahadashas
-        var yoginiIndex = (startingYogini.ordinal + 1) % 8
-        var count = 1 // Already added balance period
-
-        while (count < totalMahadashas) {
-            val yogini = Yogini.fromIndex(yoginiIndex)
-            val durationDays = yearsToRoundedDays(yogini.years.toDouble())
-            val endDate = currentDate.plusDays((durationDays - 1).coerceAtLeast(0))
-
-            val antardashas = calculateAntardashas(yogini, currentDate, endDate, chart, language)
-            val interpretation = generateInterpretation(yogini, chart, language)
-
-            mahadashas.add(
-                YoginiMahadasha(
-                    yogini = yogini,
-                    startDate = currentDate,
-                    endDate = endDate,
-                    durationYears = yogini.years,
-                    antardashas = antardashas,
-                    interpretation = interpretation
-                )
-            )
-
-            currentDate = endDate.plusDays(1)
-            yoginiIndex = (yoginiIndex + 1) % 8
-            count++
-        }
-
-        return mahadashas
     }
 
     /**
-     * Calculate Antardashas within a Mahadasha
+     * Calculate Antardashas within a Mahadasha from its full pre-birth start,
+     * filtering out periods ending on or before birth and clamping the first visible
+     * start to birth and the final end to the Mahadasha end.
      */
     private fun calculateAntardashas(
-        mahadashaYogini: Yogini,
-        mahadashaStart: LocalDate,
-        mahadashaEnd: LocalDate,
+        mahaPeriod: DashaUtils.TimedPeriod<Yogini>,
+        birthDateTime: java.time.LocalDateTime,
         chart: VedicChart?,
         language: Language
     ): List<YoginiAntardasha> {
-        val antardashas = mutableListOf<YoginiAntardasha>()
-        val mahaDurationDays = ChronoUnit.DAYS.between(mahadashaStart, mahadashaEnd).plus(1)
+        val clipStart = if (mahaPeriod.fullStart.isBefore(birthDateTime)) birthDateTime else null
 
-        if (mahaDurationDays <= 0) return antardashas
+        val timedAntardashas = DashaUtils.buildSubPeriods(
+            parentFullStart = mahaPeriod.fullStart,
+            parentEnd = mahaPeriod.end,
+            parentFullYears = mahaPeriod.fullYears,
+            periods = YOGINI_PERIOD_SPECS,
+            startIndex = mahaPeriod.periodIndex,
+            totalCycleYears = TOTAL_CYCLE_YEARS_BD,
+            clipStart = clipStart
+        )
 
-        // Calculate total years for proportion calculation
-        val totalAntardashaYears = TOTAL_CYCLE_YEARS.toDouble()
-
-        var currentDate = mahadashaStart
-        var yoginiIndex = mahadashaYogini.ordinal
-
-        // Calculate 8 antardashas, starting from mahadasha yogini
-        for (i in 0 until 8) {
-            val antardashaYogini = Yogini.fromIndex(yoginiIndex)
-
-            // Proportionate duration: (Antardasha Yogini years / 36) * Mahadasha duration
-            val proportion = antardashaYogini.years.toDouble() / totalAntardashaYears
-            val antarDurationDays = (mahaDurationDays * proportion).toLong().coerceAtLeast(1L)
-
-            val endDate = if (i == 7) {
-                // Last antardasha ends exactly at mahadasha end
-                mahadashaEnd
-            } else {
-                currentDate.plusDays((antarDurationDays - 1).coerceAtLeast(0)).let {
-                    if (it.isAfter(mahadashaEnd)) mahadashaEnd else it
-                }
-            }
-
+        return timedAntardashas.map { ad ->
+            val startDate = ad.start.toLocalDate()
+            val endDate = ad.end.toLocalDate()
             val interpretation = generateAntardashaInterpretation(
-                mahadashaYogini,
-                antardashaYogini,
+                mahaPeriod.lord,
+                ad.lord,
                 chart,
                 language
             )
 
-            antardashas.add(
-                YoginiAntardasha(
-                    yogini = antardashaYogini,
-                    mahadashaYogini = mahadashaYogini,
-                    startDate = currentDate,
-                    endDate = endDate,
-                    durationDays = ChronoUnit.DAYS.between(currentDate, endDate).plus(1).coerceAtLeast(1L),
-                    interpretation = interpretation
-                )
+            YoginiAntardasha(
+                yogini = ad.lord,
+                mahadashaYogini = mahaPeriod.lord,
+                startDate = startDate,
+                endDate = endDate,
+                durationDays = ChronoUnit.DAYS.between(startDate, endDate).coerceAtLeast(1L),
+                interpretation = interpretation
             )
-
-            if (endDate >= mahadashaEnd) break
-
-            currentDate = endDate.plusDays(1)
-            yoginiIndex = (yoginiIndex + 1) % 8
         }
-
-        return antardashas
     }
 
     /**

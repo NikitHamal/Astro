@@ -5,6 +5,7 @@ import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.core.model.ZodiacSign
 import com.jyotish.sakha.util.TimezoneSanitizer
+import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -47,6 +48,13 @@ object AshtottariDashaCalculator {
         Planet.SUN, Planet.MOON, Planet.MARS, Planet.MERCURY,
         Planet.SATURN, Planet.JUPITER, Planet.RAHU, Planet.VENUS
     )
+
+    private val TOTAL_CYCLE_YEARS_BD = BigDecimal("108")
+
+    private val ASHTOTTARI_PERIOD_SPECS: List<DashaUtils.DashaPeriodSpec<Planet>> =
+        ASHTOTTARI_SEQUENCE.map { planet ->
+            DashaUtils.DashaPeriodSpec(planet, BigDecimal((ASHTOTTARI_PERIODS[planet] ?: 0.0).toString()))
+        }
 
     /**
      * Nakshatra to starting planet mapping for Ashtottari
@@ -160,11 +168,13 @@ object AshtottariDashaCalculator {
         val startingLord = ASHTOTTARI_SEQUENCE[lordIndex]
         val startingPeriod = ASHTOTTARI_PERIODS[startingLord] ?: 6.0
         val fractionPassed = (intraLordNakIndex + progressInNak) / spans[lordIndex].toDouble()
+        val elapsedInFirstDashaBd = BigDecimal(startingPeriod.toString())
+            .multiply(BigDecimal(fractionPassed.toString()), DashaUtils.MATH_CONTEXT)
         val balanceInFirstDasha = startingPeriod * (1.0 - fractionPassed)
 
         val birthDateTime = chart.birthData.dateTime
         val mahadashas = calculateMahadashas(
-            birthDateTime, startingLord, balanceInFirstDasha, now
+            birthDateTime, startingLord, elapsedInFirstDashaBd, now
         )
 
         val currentDasha = findCurrentDasha(mahadashas, now)
@@ -188,46 +198,83 @@ object AshtottariDashaCalculator {
     }
 
     /**
-     * Calculate all Mahadasha periods
+     * Calculate all Mahadasha periods from the full pre-birth start of the opening lord,
+     * clipping elapsed periods at birth and populating birth-clipped Antardashas.
      */
     private fun calculateMahadashas(
         birthDateTime: LocalDateTime,
         startingLord: Planet,
-        balanceInFirst: Double,
+        elapsedInFirstDashaBd: BigDecimal,
         asOf: LocalDateTime
     ): List<AshtottariMahadasha> {
-        val mahadashas = mutableListOf<AshtottariMahadasha>()
-        var currentDate = birthDateTime
         val startIndex = ASHTOTTARI_SEQUENCE.indexOf(startingLord)
+        if (startIndex == -1) return emptyList()
 
-        for (cycle in 0..2) {
-            for (i in ASHTOTTARI_SEQUENCE.indices) {
-                val planetIndex = (startIndex + i) % ASHTOTTARI_SEQUENCE.size
-                val planet = ASHTOTTARI_SEQUENCE[planetIndex]
-                val period = ASHTOTTARI_PERIODS[planet] ?: continue
+        val timedMahadashas = DashaUtils.buildPreBirthMahadashas(
+            birthDateTime = birthDateTime,
+            periods = ASHTOTTARI_PERIOD_SPECS,
+            startIndex = startIndex,
+            elapsedYears = elapsedInFirstDashaBd,
+            maxCount = ASHTOTTARI_SEQUENCE.size * 3,
+            endHorizon = birthDateTime.plusYears(120)
+        )
 
-                val actualPeriod = if (mahadashas.isEmpty()) balanceInFirst else period
-                val endDate = currentDate.plusDays((actualPeriod * daysPerYear()).toLong())
+        return timedMahadashas.map { maha ->
+            val clipStart = if (maha.fullStart.isBefore(birthDateTime)) birthDateTime else null
+            val antardashas = buildAntardashasFromFullRange(
+                mahadashaPlanet = maha.lord,
+                parentFullStart = maha.fullStart,
+                parentEnd = maha.end,
+                parentFullYears = maha.fullYears,
+                clipStart = clipStart,
+                asOf = asOf
+            )
 
-                mahadashas.add(
-                    AshtottariMahadasha(
-                        planet = planet,
-                        periodYears = period,
-                        actualYears = actualPeriod,
-                        startDate = currentDate,
-                        endDate = endDate,
-                        isCurrentlyRunning = !asOf.isBefore(currentDate) && asOf.isBefore(endDate)
-                    )
-                )
-
-                currentDate = endDate
-
-                if (currentDate.isAfter(birthDateTime.plusYears(120))) break
-            }
-            if (currentDate.isAfter(birthDateTime.plusYears(120))) break
+            AshtottariMahadasha(
+                planet = maha.lord,
+                periodYears = maha.fullYears.toDouble(),
+                actualYears = maha.visibleYears.toDouble(),
+                startDate = maha.start,
+                endDate = maha.end,
+                isCurrentlyRunning = !asOf.isBefore(maha.start) && asOf.isBefore(maha.end),
+                antardashas = antardashas
+            )
         }
+    }
 
-        return mahadashas
+    private fun buildAntardashasFromFullRange(
+        mahadashaPlanet: Planet,
+        parentFullStart: LocalDateTime,
+        parentEnd: LocalDateTime,
+        parentFullYears: BigDecimal,
+        clipStart: LocalDateTime?,
+        asOf: LocalDateTime
+    ): List<AshtottariAntardasha> {
+        val mahadashaPlanetIndex = ASHTOTTARI_SEQUENCE.indexOf(mahadashaPlanet)
+        if (mahadashaPlanetIndex == -1) return emptyList()
+
+        val timedAntardashas = DashaUtils.buildSubPeriods(
+            parentFullStart = parentFullStart,
+            parentEnd = parentEnd,
+            parentFullYears = parentFullYears,
+            periods = ASHTOTTARI_PERIOD_SPECS,
+            startIndex = mahadashaPlanetIndex,
+            totalCycleYears = TOTAL_CYCLE_YEARS_BD,
+            clipStart = clipStart
+        )
+
+        return timedAntardashas.map { ad ->
+            val relationship = getPlanetRelationship(mahadashaPlanet, ad.lord)
+            AshtottariAntardasha(
+                mahadashaLord = mahadashaPlanet,
+                antardashaLord = ad.lord,
+                periodYears = ad.visibleYears.toDouble(),
+                startDate = ad.start,
+                endDate = ad.end,
+                relationship = relationship,
+                isCurrentlyRunning = !asOf.isBefore(ad.start) && asOf.isBefore(ad.end)
+            )
+        }
     }
 
     /**
@@ -237,79 +284,59 @@ object AshtottariDashaCalculator {
         mahadasha: AshtottariMahadasha,
         asOf: LocalDateTime = LocalDateTime.now(ZoneOffset.UTC)
     ): List<AshtottariAntardasha> {
-        val antardashas = mutableListOf<AshtottariAntardasha>()
-        val mahadashaPlanetIndex = ASHTOTTARI_SEQUENCE.indexOf(mahadasha.planet)
-        var currentDate = mahadasha.startDate
-        val totalDays = ChronoUnit.DAYS.between(mahadasha.startDate, mahadasha.endDate)
-
-        for (i in ASHTOTTARI_SEQUENCE.indices) {
-            val antarIndex = (mahadashaPlanetIndex + i) % ASHTOTTARI_SEQUENCE.size
-            val antarPlanet = ASHTOTTARI_SEQUENCE[antarIndex]
-            val antarPeriod = ASHTOTTARI_PERIODS[antarPlanet] ?: continue
-
-            val proportion = antarPeriod / TOTAL_CYCLE_YEARS
-            val suggestedAntarDays = (totalDays * proportion).toLong()
-            val endDate = if (i == ASHTOTTARI_SEQUENCE.lastIndex) {
-                mahadasha.endDate
-            } else {
-                val tentative = currentDate.plusDays(suggestedAntarDays)
-                if (tentative.isAfter(mahadasha.endDate)) mahadasha.endDate else tentative
+        if (mahadasha.antardashas.isNotEmpty()) {
+            return mahadasha.antardashas.map { ad ->
+                ad.copy(isCurrentlyRunning = !asOf.isBefore(ad.startDate) && asOf.isBefore(ad.endDate))
             }
-            val actualAntarDays = ChronoUnit.DAYS.between(currentDate, endDate)
-
-            val relationship = getPlanetRelationship(mahadasha.planet, antarPlanet)
-
-            antardashas.add(
-                AshtottariAntardasha(
-                    mahadashaLord = mahadasha.planet,
-                    antardashaLord = antarPlanet,
-                    periodYears = (actualAntarDays / daysPerYear()),
-                    startDate = currentDate,
-                    endDate = endDate,
-                    relationship = relationship,
-                    isCurrentlyRunning = !asOf.isBefore(currentDate) &&
-                                        asOf.isBefore(endDate)
-                )
-            )
-
-            currentDate = endDate
         }
 
-        return antardashas
+        val fullYearsBd = BigDecimal(mahadasha.periodYears.toString())
+        val fullSeconds = DashaUtils.yearsToSeconds(fullYearsBd)
+        val reconstructedFullStart = mahadasha.endDate.minusSeconds(fullSeconds)
+        val clipStart = if (reconstructedFullStart.isBefore(mahadasha.startDate)) {
+            mahadasha.startDate
+        } else {
+            null
+        }
+
+        return buildAntardashasFromFullRange(
+            mahadashaPlanet = mahadasha.planet,
+            parentFullStart = if (clipStart != null) reconstructedFullStart else mahadasha.startDate,
+            parentEnd = mahadasha.endDate,
+            parentFullYears = fullYearsBd,
+            clipStart = clipStart,
+            asOf = asOf
+        )
     }
 
     /**
-     * Calculate Pratyantardashas
+     * Calculate Pratyantardashas with exact clamping to [antardasha.endDate] (zero gap).
      */
     fun calculatePratyantardashas(antardasha: AshtottariAntardasha): List<AshtottariPratyantardasha> {
-        val pratyantardashas = mutableListOf<AshtottariPratyantardasha>()
         val antarIndex = ASHTOTTARI_SEQUENCE.indexOf(antardasha.antardashaLord)
-        var currentDate = antardasha.startDate
-        val totalDays = ChronoUnit.DAYS.between(antardasha.startDate, antardasha.endDate)
+        if (antarIndex == -1) return emptyList()
 
-        for (i in ASHTOTTARI_SEQUENCE.indices) {
-            val pratyIndex = (antarIndex + i) % ASHTOTTARI_SEQUENCE.size
-            val pratyPlanet = ASHTOTTARI_SEQUENCE[pratyIndex]
-            val pratyPeriod = ASHTOTTARI_PERIODS[pratyPlanet] ?: continue
+        val parentSeconds = ChronoUnit.SECONDS.between(antardasha.startDate, antardasha.endDate).coerceAtLeast(0L)
+        val parentYearsBd = DashaUtils.secondsToYears(parentSeconds)
 
-            val proportion = pratyPeriod / TOTAL_CYCLE_YEARS
-            val pratyDays = (totalDays * proportion).toLong()
-            val endDate = currentDate.plusDays(pratyDays)
+        val timedPratyantardashas = DashaUtils.buildSubPeriods(
+            parentFullStart = antardasha.startDate,
+            parentEnd = antardasha.endDate,
+            parentFullYears = parentYearsBd,
+            periods = ASHTOTTARI_PERIOD_SPECS,
+            startIndex = antarIndex,
+            totalCycleYears = TOTAL_CYCLE_YEARS_BD
+        )
 
-            pratyantardashas.add(
-                AshtottariPratyantardasha(
-                    mahadashaLord = antardasha.mahadashaLord,
-                    antardashaLord = antardasha.antardashaLord,
-                    pratyantardashaLord = pratyPlanet,
-                    startDate = currentDate,
-                    endDate = endDate
-                )
+        return timedPratyantardashas.map { pd ->
+            AshtottariPratyantardasha(
+                mahadashaLord = antardasha.mahadashaLord,
+                antardashaLord = antardasha.antardashaLord,
+                pratyantardashaLord = pd.lord,
+                startDate = pd.start,
+                endDate = pd.end
             )
-
-            currentDate = endDate
         }
-
-        return pratyantardashas
     }
 
     private fun findCurrentDasha(

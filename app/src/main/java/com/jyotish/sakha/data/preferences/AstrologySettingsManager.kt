@@ -20,6 +20,7 @@ enum class NodeCalculationMode {
 
 enum class DashaYearBasis {
     SAVANA_360,
+    JULIAN_365_25,
     TROPICAL_365_24219
 }
 
@@ -56,7 +57,7 @@ class AstrologySettingsManager @Inject constructor(
     private val _houseSystem = MutableStateFlow(HouseSystem.DEFAULT)
     val houseSystem: StateFlow<HouseSystem> = _houseSystem.asStateFlow()
 
-    private val _dashaYearBasis = MutableStateFlow(DashaYearBasis.SAVANA_360)
+    private val _dashaYearBasis = MutableStateFlow(DashaYearBasis.JULIAN_365_25)
     val dashaYearBasis: StateFlow<DashaYearBasis> = _dashaYearBasis.asStateFlow()
 
     private val _ashtamangalaMode = MutableStateFlow(AshtamangalaMode.CLASSIC_RANDOM)
@@ -148,9 +149,9 @@ class AstrologySettingsManager @Inject constructor(
     }
 
     private fun getPersistedDashaYearBasis(): DashaYearBasis {
-        val name = prefs.getString(KEY_DASHA_YEAR_BASIS, DashaYearBasis.SAVANA_360.name)
-        return runCatching { DashaYearBasis.valueOf(name ?: DashaYearBasis.SAVANA_360.name) }
-            .getOrElse { DashaYearBasis.SAVANA_360 }
+        val name = prefs.getString(KEY_DASHA_YEAR_BASIS, DashaYearBasis.JULIAN_365_25.name)
+        return runCatching { DashaYearBasis.valueOf(name ?: DashaYearBasis.JULIAN_365_25.name) }
+            .getOrElse { DashaYearBasis.JULIAN_365_25 }
     }
 
     private fun getPersistedAshtamangalaMode(): AshtamangalaMode {
@@ -168,6 +169,7 @@ class AstrologySettingsManager @Inject constructor(
     private fun DashaYearBasis.toDashaUtilsBasis(): DashaUtils.DashaYearBasis {
         return when (this) {
             DashaYearBasis.SAVANA_360 -> DashaUtils.DashaYearBasis.SAVANA_360
+            DashaYearBasis.JULIAN_365_25 -> DashaUtils.DashaYearBasis.JULIAN_365_25
             DashaYearBasis.TROPICAL_365_24219 -> DashaUtils.DashaYearBasis.TROPICAL_365_24219
         }
     }

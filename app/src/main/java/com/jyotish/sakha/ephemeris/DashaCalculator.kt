@@ -55,6 +55,11 @@ object DashaCalculator {
         Planet.MERCURY
     )
 
+    private val DASHA_PERIOD_SPECS: List<DashaUtils.DashaPeriodSpec<Planet>> =
+        DASHA_SEQUENCE.map { planet ->
+            DashaUtils.DashaPeriodSpec(planet, DASHA_YEARS[planet] ?: BigDecimal.ZERO)
+        }
+
     private const val MAX_MAHADASHAS = 18 // Allow for more than 120 years (Vimshottari is based on 120 but people live longer sometimes)
 
     private fun isWithinPeriod(
@@ -69,11 +74,13 @@ object DashaCalculator {
         start: LocalDateTime,
         parentEnd: LocalDateTime,
         suggestedSeconds: Long
-    ): LocalDateTime {
-        if (index == totalPeriods - 1) return parentEnd
-        val tentativeEnd = start.plusSeconds(suggestedSeconds)
-        return if (tentativeEnd.isAfter(parentEnd)) parentEnd else tentativeEnd
-    }
+    ): LocalDateTime = DashaUtils.clampSubPeriodEnd(
+        index = index,
+        totalPeriods = totalPeriods,
+        start = start,
+        parentEnd = parentEnd,
+        suggestedSeconds = suggestedSeconds
+    )
 
     fun getDashaYears(planet: Planet): Double {
         return DASHA_YEARS[planet]?.toDouble() ?: 0.0
@@ -590,7 +597,7 @@ object DashaCalculator {
         val mahadashas = calculateAllMahadashasOptimized(
             birthDate = birthDateTime,
             startingDashaLord = nakshatraLord,
-            balanceOfFirstDashaBd = balanceOfFirstDashaBd,
+            elapsedInFirstDashaBd = elapsedInFirstDashaBd,
             targetDate = now
         )
 
@@ -650,136 +657,100 @@ object DashaCalculator {
     private fun calculateAllMahadashasOptimized(
         birthDate: LocalDateTime,
         startingDashaLord: Planet,
-        balanceOfFirstDashaBd: BigDecimal,
+        elapsedInFirstDashaBd: BigDecimal,
         targetDate: LocalDateTime
     ): List<Mahadasha> {
-        val mahadashas = mutableListOf<Mahadasha>()
-        var currentStartDate = birthDate
-
         val startIndex = DASHA_SEQUENCE.indexOf(startingDashaLord)
         if (startIndex == -1) {
             throw IllegalArgumentException("Invalid starting dasha lord: $startingDashaLord")
         }
 
-        require(balanceOfFirstDashaBd >= BigDecimal.ZERO) {
-            "Balance of first dasha must be non-negative, got: $balanceOfFirstDashaBd"
+        require(elapsedInFirstDashaBd >= BigDecimal.ZERO) {
+            "Elapsed duration of first dasha must be non-negative, got: $elapsedInFirstDashaBd"
         }
 
-        val firstDashaSeconds = yearsToSeconds(balanceOfFirstDashaBd)
-        val firstDashaEndDate = currentStartDate.plusSeconds(firstDashaSeconds)
-        val isFirstActive = isWithinPeriod(targetDate, currentStartDate, firstDashaEndDate)
-
-        val firstAntardashas = calculateAntardashasOptimized(
-            mahadashaPlanet = startingDashaLord,
-            mahadashaStart = currentStartDate,
-            mahadashaEnd = firstDashaEndDate,
-            mahadashaDurationYearsBd = balanceOfFirstDashaBd,
-            isCurrentMahadasha = isFirstActive,
-            targetDate = targetDate
+        val timedMahadashas = DashaUtils.buildPreBirthMahadashas(
+            birthDateTime = birthDate,
+            periods = DASHA_PERIOD_SPECS,
+            startIndex = startIndex,
+            elapsedYears = elapsedInFirstDashaBd,
+            maxCount = MAX_MAHADASHAS
         )
 
-        mahadashas.add(
-            Mahadasha(
-                planet = startingDashaLord,
-                startDate = currentStartDate,
-                endDate = firstDashaEndDate,
-                durationYears = balanceOfFirstDashaBd.toDouble(),
-                antardashas = firstAntardashas
-            )
-        )
-        currentStartDate = firstDashaEndDate
-
-        repeat(MAX_MAHADASHAS - 1) { cycle ->
-            val planetIndex = (startIndex + 1 + cycle) % DASHA_SEQUENCE.size
-            val planet = DASHA_SEQUENCE[planetIndex]
-            val dashaYearsBd = DASHA_YEARS[planet] ?: BigDecimal.ZERO
-            val dashaSeconds = yearsToSeconds(dashaYearsBd)
-            val endDate = currentStartDate.plusSeconds(dashaSeconds)
-            val isActive = isWithinPeriod(targetDate, currentStartDate, endDate)
+        return timedMahadashas.map { period ->
+            val isActive = isWithinPeriod(targetDate, period.start, period.end)
+            val clipStart = if (period.fullStart.isBefore(birthDate)) birthDate else null
 
             val antardashas = calculateAntardashasOptimized(
-                mahadashaPlanet = planet,
-                mahadashaStart = currentStartDate,
-                mahadashaEnd = endDate,
-                mahadashaDurationYearsBd = dashaYearsBd,
+                mahadashaPlanet = period.lord,
+                mahadashaFullStart = period.fullStart,
+                mahadashaEnd = period.end,
+                mahadashaFullDurationYearsBd = period.fullYears,
+                clipStart = clipStart,
                 isCurrentMahadasha = isActive,
                 targetDate = targetDate
             )
 
-            mahadashas.add(
-                Mahadasha(
-                    planet = planet,
-                    startDate = currentStartDate,
-                    endDate = endDate,
-                    durationYears = dashaYearsBd.toDouble(),
-                    antardashas = antardashas
-                )
+            Mahadasha(
+                planet = period.lord,
+                startDate = period.start,
+                endDate = period.end,
+                durationYears = period.visibleYears.toDouble(),
+                antardashas = antardashas
             )
-            currentStartDate = endDate
         }
-
-        return mahadashas
     }
 
     private fun calculateAntardashasOptimized(
         mahadashaPlanet: Planet,
-        mahadashaStart: LocalDateTime,
+        mahadashaFullStart: LocalDateTime,
         mahadashaEnd: LocalDateTime,
-        mahadashaDurationYearsBd: BigDecimal,
+        mahadashaFullDurationYearsBd: BigDecimal,
+        clipStart: LocalDateTime?,
         isCurrentMahadasha: Boolean,
         targetDate: LocalDateTime
     ): List<Antardasha> {
-        val antardashas = mutableListOf<Antardasha>()
-        var currentStart = mahadashaStart
-
         val startIndex = DASHA_SEQUENCE.indexOf(mahadashaPlanet)
+        if (startIndex == -1) return emptyList()
 
-        for (i in 0 until 9) {
-            val planetIndex = (startIndex + i) % DASHA_SEQUENCE.size
-            val antarPlanet = DASHA_SEQUENCE[planetIndex]
+        val timedAntardashas = DashaUtils.buildSubPeriods(
+            parentFullStart = mahadashaFullStart,
+            parentEnd = mahadashaEnd,
+            parentFullYears = mahadashaFullDurationYearsBd,
+            periods = DASHA_PERIOD_SPECS,
+            startIndex = startIndex,
+            totalCycleYears = TOTAL_CYCLE_YEARS_BD,
+            clipStart = clipStart
+        )
 
-            val antarYearsBd = DASHA_YEARS[antarPlanet] ?: BigDecimal.ZERO
-            val proportionalDurationBd = antarYearsBd
-                .divide(TOTAL_CYCLE_YEARS_BD, MATH_CONTEXT)
-                .multiply(mahadashaDurationYearsBd, MATH_CONTEXT)
+        return timedAntardashas.map { ad ->
+            val antarSeconds = ChronoUnit.SECONDS.between(ad.start, ad.end).coerceAtLeast(0L)
+            val isBirthClippedAd = clipStart != null && ad.fullStart.isBefore(clipStart)
 
-            val suggestedAntarSeconds = yearsToSeconds(proportionalDurationBd)
-            val antarEnd = clampSubPeriodEnd(
-                index = i,
-                totalPeriods = DASHA_SEQUENCE.size,
-                start = currentStart,
-                parentEnd = mahadashaEnd,
-                suggestedSeconds = suggestedAntarSeconds
-            )
-            val antarSeconds = ChronoUnit.SECONDS.between(currentStart, antarEnd).coerceAtLeast(0L)
-
-            val pratyantardashas = if (isCurrentMahadasha && 
-                isWithinPeriod(targetDate, currentStart, antarEnd)) {
+            val pratyantardashas = if (isBirthClippedAd ||
+                (isCurrentMahadasha && isWithinPeriod(targetDate, ad.start, ad.end))
+            ) {
                 calculatePratyantardashasInternal(
                     mahadashaPlanet = mahadashaPlanet,
-                    antardashaPlanet = antarPlanet,
-                    antarStart = currentStart,
-                    antarEnd = antarEnd,
-                    antarDurationYearsBd = proportionalDurationBd
+                    antardashaPlanet = ad.lord,
+                    antarStart = ad.fullStart,
+                    antarEnd = ad.end,
+                    antarDurationYearsBd = ad.fullYears,
+                    clipStart = if (isBirthClippedAd) clipStart else null
                 )
             } else {
                 emptyList()
             }
 
-            antardashas.add(
-                Antardasha(
-                    planet = antarPlanet,
-                    mahadashaPlanet = mahadashaPlanet,
-                    startDate = currentStart,
-                    endDate = antarEnd,
-                    durationSeconds = antarSeconds,
-                    pratyantardashas = pratyantardashas
-                )
+            Antardasha(
+                planet = ad.lord,
+                mahadashaPlanet = mahadashaPlanet,
+                startDate = ad.start,
+                endDate = ad.end,
+                durationSeconds = antarSeconds,
+                pratyantardashas = pratyantardashas
             )
-            currentStart = antarEnd
         }
-
-        return antardashas
     }
 
     fun calculatePratyantardashasForAntardasha(antardasha: Antardasha): List<Pratyantardasha> {
@@ -787,13 +758,14 @@ object DashaCalculator {
             return antardasha.pratyantardashas
         }
 
-        val antarDurationYearsBd = BigDecimal(antardasha.durationYears.toString())
+        val antarDurationYearsBd = DashaUtils.secondsToYears(antardasha.durationSeconds)
         return calculatePratyantardashasInternal(
             mahadashaPlanet = antardasha.mahadashaPlanet,
             antardashaPlanet = antardasha.planet,
             antarStart = antardasha.startDate,
             antarEnd = antardasha.endDate,
-            antarDurationYearsBd = antarDurationYearsBd
+            antarDurationYearsBd = antarDurationYearsBd,
+            clipStart = null
         )
     }
 
@@ -802,47 +774,34 @@ object DashaCalculator {
         antardashaPlanet: Planet,
         antarStart: LocalDateTime,
         antarEnd: LocalDateTime,
-        antarDurationYearsBd: BigDecimal
+        antarDurationYearsBd: BigDecimal,
+        clipStart: LocalDateTime? = null
     ): List<Pratyantardasha> {
-        val pratyantardashas = mutableListOf<Pratyantardasha>()
-        var currentStart = antarStart
-
         val startIndex = DASHA_SEQUENCE.indexOf(antardashaPlanet)
+        if (startIndex == -1) return emptyList()
 
-        for (i in 0 until 9) {
-            val planetIndex = (startIndex + i) % DASHA_SEQUENCE.size
-            val pratyantarPlanet = DASHA_SEQUENCE[planetIndex]
+        val timedPratyantardashas = DashaUtils.buildSubPeriods(
+            parentFullStart = antarStart,
+            parentEnd = antarEnd,
+            parentFullYears = antarDurationYearsBd,
+            periods = DASHA_PERIOD_SPECS,
+            startIndex = startIndex,
+            totalCycleYears = TOTAL_CYCLE_YEARS_BD,
+            clipStart = clipStart
+        )
 
-            val pratyantarYearsBd = DASHA_YEARS[pratyantarPlanet] ?: BigDecimal.ZERO
-            val proportionalDurationBd = pratyantarYearsBd
-                .divide(TOTAL_CYCLE_YEARS_BD, MATH_CONTEXT)
-                .multiply(antarDurationYearsBd, MATH_CONTEXT)
-
-            val suggestedPratyantarSeconds = yearsToSeconds(proportionalDurationBd)
-            val pratyantarEnd = clampSubPeriodEnd(
-                index = i,
-                totalPeriods = DASHA_SEQUENCE.size,
-                start = currentStart,
-                parentEnd = antarEnd,
-                suggestedSeconds = suggestedPratyantarSeconds
+        return timedPratyantardashas.map { pd ->
+            val pratyantarSeconds = ChronoUnit.SECONDS.between(pd.start, pd.end).coerceAtLeast(0L)
+            Pratyantardasha(
+                planet = pd.lord,
+                antardashaPlanet = antardashaPlanet,
+                mahadashaPlanet = mahadashaPlanet,
+                startDate = pd.start,
+                endDate = pd.end,
+                durationSeconds = pratyantarSeconds,
+                sookshmadashas = emptyList()
             )
-            val pratyantarSeconds = ChronoUnit.SECONDS.between(currentStart, pratyantarEnd).coerceAtLeast(0L)
-
-            pratyantardashas.add(
-                Pratyantardasha(
-                    planet = pratyantarPlanet,
-                    antardashaPlanet = antardashaPlanet,
-                    mahadashaPlanet = mahadashaPlanet,
-                    startDate = currentStart,
-                    endDate = pratyantarEnd,
-                    durationSeconds = pratyantarSeconds,
-                    sookshmadashas = emptyList()
-                )
-            )
-            currentStart = pratyantarEnd
         }
-
-        return pratyantardashas
     }
 
     fun calculateSookshmadashasForPratyantardasha(pratyantardasha: Pratyantardasha): List<Sookshmadasha> {
