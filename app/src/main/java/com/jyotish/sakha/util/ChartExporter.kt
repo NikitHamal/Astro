@@ -1061,8 +1061,8 @@ class ChartExporter @Inject constructor(
             }
             json.put("houseCusps", cuspsArray)
 
-            // Yogas
-            val shadbala = runCatching { ShadbalaCalculator.calculateShadbala(context, chart) }.getOrNull()
+            // Shadbala & Yogas (compute Shadbala once and pass into YogaCalculator)
+            val shadbala = ShadbalaCalculator.calculateShadbala(context, chart)
             val yogaAnalysis = YogaCalculator.calculateYogas(chart, shadbala)
             val yogasArray = JSONArray()
             yogaAnalysis.allYogas.forEach { yoga ->
@@ -1084,7 +1084,6 @@ class ChartExporter @Inject constructor(
             json.put("yogas", yogasArray)
 
             // Shadbala
-            val shadbala = ShadbalaCalculator.calculateShadbala(context, chart)
             val shadbalaJson = JSONObject().apply {
                 put("overallStrengthScore", shadbala.overallStrengthScore)
                 put("strongestPlanet", shadbala.strongestPlanet.name)
@@ -1262,7 +1261,6 @@ class ChartExporter @Inject constructor(
             csvBuilder.appendLine(locManager.getString(StringKeyAnalysis.EXPORT_YOGA_ANALYSIS))
             csvBuilder.appendLine("Name,Category,${locManager.getString(StringKeyAnalysis.TRANSIT_PLANETS_COUNT)},Strength,StrengthPercentage,IsAuspicious")
 
-            val shadbala = runCatching { ShadbalaCalculator.calculateShadbala(context, chart) }.getOrNull()
             val yogaAnalysis = YogaCalculator.calculateYogas(chart, shadbala)
             yogaAnalysis.allYogas.forEach { yoga ->
                 val planets = yoga.planets.joinToString(";") { it.getLocalizedName(locManager.currentLanguage) }
