@@ -373,7 +373,16 @@ object DrigDashaCalculator {
     }
 
     /**
-     * Calculate the complete dasha sequence
+     * Calculate the complete Drig Dasha sequence (Jaimini Sutras 2.4).
+     *
+     * Classical rules:
+     * 1. Starts from the 9th house from Lagna.
+     * 2. Progresses in 3 disjoint Rashi-Drishti quartets (12 signs total):
+     *    each seed sign is followed by the 3 signs it aspects via Jaimini Rashi Drishti,
+     *    ordered forward if the seed is odd-footed (Ar, Ta, Ge, Li, Sc, Sg) or reverse
+     *    if even-footed (Cn, Le, Vi, Cp, Aq, Pi).
+     * 3. Each sign's duration is the classical Jaimini sign-to-lord integer count (1..12 years)
+     *    using odd/even-footed counting with +1 for exaltation and -1 for debilitation.
      */
     private fun calculateDashaSequence(
         chart: VedicChart,
@@ -383,18 +392,15 @@ object DrigDashaCalculator {
         val sequence = mutableListOf<DrigDashaPeriod>()
         var currentDate = birthDate
 
-        // Determine starting sign based on odd/even Lagna
-        val isOddLagna = lagnaSign.number % 2 == 1
-        val startSign = if (isOddLagna) lagnaSign else getSignFromLagna(lagnaSign, 7)
-
-        // Generate dasha for all 12 signs
-        val signOrder = getDrigDashaSignOrder(startSign, isOddLagna)
+        // Drig Dasha starts from the 9th house from Lagna
+        val ninthSign = getSignFromLagna(lagnaSign, 9)
+        val signOrder = getDrigDashaSignOrder(ninthSign)
 
         for (sign in signOrder) {
             val duration = calculateSignDashaDuration(chart, sign)
             val endDate = currentDate.plusDays((duration * 365.25).toLong())
 
-            val signLord = sign.ruler
+            val signLord = resolveDrigSignLord(chart, sign)
             val planetsInSign = chart.planetPositions
                 .filter { it.sign == sign }
                 .map { it.planet }
@@ -430,92 +436,109 @@ object DrigDashaCalculator {
         return sequence
     }
 
-    /**
-     * Get dasha sign order based on starting sign and Lagna type
-     *
-     * CRITICAL: Drig Dasha (Sthira Dasha) progresses by TRINES, not sequentially.
-     * According to Jaimini Sutras (2.4):
-     * - The dasha moves by trinal progression (every 4th sign: 1-5-9, 2-6-10, 3-7-11, 4-8-12)
-     * - For odd Lagna: Forward trine progression
-     * - For even Lagna: Reverse trine progression
-     */
-    private fun getDrigDashaSignOrder(startSign: ZodiacSign, isOddLagna: Boolean): List<ZodiacSign> {
-        val allSigns = ZodiacSign.entries
-        val startIndex = allSigns.indexOf(startSign)
-        val result = mutableListOf<ZodiacSign>()
-
-        if (isOddLagna) {
-            // Forward trine progression for odd signs
-            // Pattern: Start, +4, +4, then move to next sign, +4, +4...
-            val trineSets = listOf(
-                listOf(0, 4, 8),    // 1st trine: Start, 5th, 9th
-                listOf(1, 5, 9),    // 2nd trine: 2nd, 6th, 10th
-                listOf(2, 6, 10),   // 3rd trine: 3rd, 7th, 11th
-                listOf(3, 7, 11)    // 4th trine: 4th, 8th, 12th
-            )
-
-            for (trineSet in trineSets) {
-                for (offset in trineSet) {
-                    val signIndex = (startIndex + offset) % 12
-                    result.add(allSigns[signIndex])
-                }
-            }
-        } else {
-            // Reverse trine progression for even signs
-            // Pattern: Start, -4, -4, then move to previous sign, -4, -4...
-            val trineSets = listOf(
-                listOf(0, -4, -8),      // 1st trine: Start, 9th (back), 5th (back)
-                listOf(-1, -5, -9),     // 2nd trine: 12th, 8th, 4th
-                listOf(-2, -6, -10),    // 3rd trine: 11th, 7th, 3rd
-                listOf(-3, -7, -11)     // 4th trine: 10th, 6th, 2nd
-            )
-
-            for (trineSet in trineSets) {
-                for (offset in trineSet) {
-                    val signIndex = (startIndex + offset + 12) % 12
-                    result.add(allSigns[signIndex])
-                }
-            }
-        }
-
-        return result
+    private fun isOddFootedSign(sign: ZodiacSign): Boolean {
+        return sign.ordinal in setOf(0, 1, 2, 6, 7, 8)
     }
 
     /**
-     * Calculate dasha duration for a sign
-     *
-     * Duration = Base years + modifications based on:
-     * - Planets in the sign
-     * - Aspects on the sign
-     * - Sign lord's condition
+     * Return the 3 signs aspected by [sign] via Jaimini Rashi Drishti, ordered forward (zodiacal)
+     * if [forward] is true or reverse (anti-zodiacal) if false.
+     * - Movable (0, 3, 6, 9) aspects all Fixed signs except the adjacent one (+1).
+     * - Fixed (1, 4, 7, 10) aspects all Movable signs except the adjacent one (-1).
+     * - Dual (2, 5, 8, 11) aspects the other 3 Dual signs.
      */
-    private fun calculateSignDashaDuration(chart: VedicChart, sign: ZodiacSign): Double {
-        var duration = BASE_YEARS_PER_SIGN
-
-        // Count planets in sign (each planet adds/modifies duration)
-        val planetsInSign = chart.planetPositions.filter { it.sign == sign }
-        duration += planetsInSign.size * 0.5
-
-        // Benefic planets add slightly more
-        val beneficCount = planetsInSign.count {
-            it.planet in listOf(Planet.JUPITER, Planet.VENUS, Planet.MERCURY, Planet.MOON)
-        }
-        duration += beneficCount * 0.25
-
-        // Sign lord condition
-        val signLord = sign.ruler
-        val lordPos = chart.planetPositions.find { it.planet == signLord }
-        if (lordPos != null) {
-            val dignity = VedicAstrologyUtils.getDignity(lordPos)
-            duration += when (dignity) {
-                VedicAstrologyUtils.PlanetaryDignity.EXALTED -> 1.0
-                VedicAstrologyUtils.PlanetaryDignity.OWN_SIGN -> 0.5
-                VedicAstrologyUtils.PlanetaryDignity.DEBILITATED -> -0.5
-                else -> 0.0
+    private fun getRashiDrishtiSigns(sign: ZodiacSign, forward: Boolean): List<ZodiacSign> {
+        val idx = sign.ordinal
+        val mod = idx % 3
+        val aspectedIndices = (1..11).map { step ->
+            val offset = if (forward) step else -step
+            ((idx + offset) % 12 + 12) % 12
+        }.filter { targetIdx ->
+            val targetMod = targetIdx % 3
+            when (mod) {
+                0 -> targetMod == 1 && ((targetIdx - idx + 12) % 12) != 1
+                1 -> targetMod == 0 && ((idx - targetIdx + 12) % 12) != 1
+                else -> targetMod == 2 && targetIdx != idx
             }
         }
+        return aspectedIndices.map { ZodiacSign.entries[it] }
+    }
 
-        return duration.coerceIn(3.0, 15.0)
+    /**
+     * Get the 12-sign Drig Dasha progression starting from the 9th house [ninthSign].
+     *
+     * Forms 3 disjoint Rashi-Drishti quartets covering all 12 signs:
+     * - When 9th is Dual or Movable: seeds are 9th, 10th, 11th from Lagna.
+     * - When 9th is Fixed: seeds are 9th (Fixed), 10th (Dual), and 8th (the adjacent Movable
+     *   sign whose 3 Rashi Drishti aspects are the exact remaining 3 Fixed signs).
+     */
+    private fun getDrigDashaSignOrder(ninthSign: ZodiacSign): List<ZodiacSign> {
+        val tenthSign = ZodiacSign.entries[(ninthSign.ordinal + 1) % 12]
+        val thirdSeed = if (ninthSign.ordinal % 3 == 1) {
+            // Fixed 9th house: 8th house (adjacent Movable) completes the exact 12-sign Rashi Drishti partition
+            ZodiacSign.entries[(ninthSign.ordinal + 11) % 12]
+        } else {
+            ZodiacSign.entries[(ninthSign.ordinal + 2) % 12]
+        }
+
+        val result = mutableListOf<ZodiacSign>()
+        for (seed in listOf(ninthSign, tenthSign, thirdSeed)) {
+            result.add(seed)
+            result.addAll(getRashiDrishtiSigns(seed, isOddFootedSign(seed)))
+        }
+        return result
+    }
+
+    private fun resolveDrigSignLord(chart: VedicChart, sign: ZodiacSign): Planet {
+        if (sign != ZodiacSign.SCORPIO && sign != ZodiacSign.AQUARIUS) {
+            return sign.ruler
+        }
+        val classical = if (sign == ZodiacSign.SCORPIO) Planet.MARS else Planet.SATURN
+        val coLord = if (sign == ZodiacSign.SCORPIO) Planet.KETU else Planet.RAHU
+        val cPos = chart.planetPositions.find { it.planet == classical } ?: return coLord
+        val rPos = chart.planetPositions.find { it.planet == coLord } ?: return classical
+
+        if (cPos.sign == sign && rPos.sign != sign) return coLord
+        if (rPos.sign == sign && cPos.sign != sign) return classical
+
+        val cAssoc = chart.planetPositions.count { it.planet != classical && it.sign == cPos.sign }
+        val rAssoc = chart.planetPositions.count { it.planet != coLord && it.sign == rPos.sign }
+        if (cAssoc != rAssoc) return if (cAssoc > rAssoc) classical else coLord
+
+        val cDeg = cPos.longitude % 30.0
+        val rDeg = 30.0 - (rPos.longitude % 30.0) // Rahu/Ketu retrograde degree
+        return if (rDeg > cDeg) coLord else classical
+    }
+
+    /**
+     * Classical Jaimini sign-to-lord integer duration (1..12 years):
+     * Count forward for odd-footed signs, backward for even-footed signs;
+     * 12 years if lord occupies its own sign; +1 for exaltation, -1 for debilitation.
+     */
+    private fun calculateSignDashaDuration(chart: VedicChart, sign: ZodiacSign): Double {
+        val signLord = resolveDrigSignLord(chart, sign)
+        val lordPos = chart.planetPositions.find { it.planet == signLord } ?: return 12.0
+        val lordSign = lordPos.sign
+
+        if (lordSign == sign) {
+            return 12.0
+        }
+
+        var years = if (isOddFootedSign(sign)) {
+            (lordSign.ordinal - sign.ordinal + 12) % 12
+        } else {
+            (sign.ordinal - lordSign.ordinal + 12) % 12
+        }
+
+        if (years == 0) years = 12
+
+        if (com.jyotish.sakha.ephemeris.AstrologicalConstants.isExalted(signLord, lordSign)) {
+            years += 1
+        } else if (com.jyotish.sakha.ephemeris.AstrologicalConstants.isDebilitated(signLord, lordSign)) {
+            years -= 1
+        }
+
+        return years.coerceIn(1, 12).toDouble()
     }
 
     /**

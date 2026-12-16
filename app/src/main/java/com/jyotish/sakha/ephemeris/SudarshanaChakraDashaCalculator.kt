@@ -390,8 +390,8 @@ object SudarshanaChakraDashaCalculator {
             beneficCount > maleficCount + 1 -> InfluenceNature.STRONGLY_POSITIVE
             beneficCount > maleficCount -> InfluenceNature.POSITIVE
             beneficCount == maleficCount -> InfluenceNature.MIXED
-            maleficCount > beneficCount -> InfluenceNature.CHALLENGING
-            else -> InfluenceNature.STRONGLY_CHALLENGING
+            maleficCount > beneficCount + 1 -> InfluenceNature.STRONGLY_CHALLENGING
+            else -> InfluenceNature.CHALLENGING
         }
 
         val effects = mutableListOf<String>()
@@ -549,12 +549,16 @@ object SudarshanaChakraDashaCalculator {
     ): List<String> {
         val allThemes = mutableListOf<String>()
 
-        if (lagna.activeHouse == moon.activeHouse || lagna.activeHouse == sun.activeHouse ||
-            moon.activeHouse == sun.activeHouse) {
+        val commonSign = when {
+            lagna.activeSign == moon.activeSign || lagna.activeSign == sun.activeSign -> lagna.activeSign
+            moon.activeSign == sun.activeSign -> moon.activeSign
+            else -> null
+        }
+        if (commonSign != null) {
             allThemes.add(
                 StringResources.get(
                     StringKeyDosha.SUDARSHANA_THEME_MULTIPLE, language,
-                    getHouseName(lagna.activeHouse)
+                    commonSign.getLocalizedName(language)
                 )
             )
         }

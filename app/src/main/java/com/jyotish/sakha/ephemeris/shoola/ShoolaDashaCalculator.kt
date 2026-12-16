@@ -55,16 +55,19 @@ object ShoolaDashaCalculator {
         )
     }
 
+    /**
+     * Classical Jaimini Shoola Dasha (Jaimini Sutras 2.4):
+     * Starts from the stronger of the 1st house (Lagna) and 7th house,
+     * and always progresses in direct (zodiacal) order (9 years per sign).
+     */
     private fun determineStart(
         chart: VedicChart,
         ascendantSign: ZodiacSign,
         triMurti: TriMurtiAnalysis
     ): Pair<ZodiacSign, DashaDirection> {
-        val startSign = chart.planetPositions.find { it.planet == triMurti.rudra }
-            ?.let { ZodiacSign.fromLongitude(it.longitude) } ?: ascendantSign
-
-        val direction = if (startSign.number % 2 == 1) DashaDirection.DIRECT else DashaDirection.REVERSE
-        return startSign to direction
+        val seventhSign = ZodiacSign.entries[(ascendantSign.ordinal + 6) % 12]
+        val startSign = ShoolaTriMurtiAnalyzer.getStrongerSign(chart, ascendantSign, seventhSign)
+        return startSign to DashaDirection.DIRECT
     }
 
     private fun calculateMahadashas(

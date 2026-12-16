@@ -1456,20 +1456,7 @@ object ConditionalDashaCalculator {
 
     fun shouldApplyAshtottari(chart: VedicChart): Boolean {
         if (chart.planetPositions.isEmpty()) return false
-
-        val ascendantSign = ZodiacSign.fromLongitude(chart.ascendant)
-        val lagnaLord = ascendantSign.ruler
-        val lagnaLordPosition = chart.planetPositions.find { it.planet == lagnaLord }
-        val rahuPosition = chart.planetPositions.find { it.planet == Planet.RAHU }
-
-        if (lagnaLordPosition == null || rahuPosition == null) return false
-
-        val lagnaLordSign = ZodiacSign.fromLongitude(lagnaLordPosition.longitude)
-        val rahuSign = ZodiacSign.fromLongitude(rahuPosition.longitude)
-
-        val houseDistance = ((rahuSign.ordinal - lagnaLordSign.ordinal + 12) % 12) + 1
-
-        return houseDistance in listOf(1, 4, 5, 7, 9, 10)
+        return AshtottariDashaCalculator.isApplicable(chart).isApplicable
     }
 
     fun calculateAshtottariDasha(chart: VedicChart): List<AshtottariDasha>? {
@@ -1479,27 +1466,14 @@ object ConditionalDashaCalculator {
         val moonPosition = chart.planetPositions.find { it.planet == Planet.MOON }
             ?: return null
 
-        val moonLongitude = moonPosition.longitude
-        val (nakshatra, _) = Nakshatra.fromLongitude(moonLongitude)
-
-        val nakshatraGroup = ((nakshatra.number - 6 + 27) % 27) / 3
-        val startingLord = ASHTOTTARI_NAKSHATRA_LORDS[nakshatraGroup % 8 + 1] ?: return null
-
-        // Use BigDecimal for precise nakshatra progress calculation
-        val moonLongitudeBd = BigDecimal(moonLongitude.toString())
-        val nakshatraStartBd = BigDecimal(nakshatra.startDegree.toString())
-        val progressInNakshatraBd = moonLongitudeBd.subtract(nakshatraStartBd, MATH_CONTEXT)
-            .divide(NAKSHATRA_SPAN_BD, MATH_CONTEXT)
-            .coerceIn(BigDecimal.ZERO, BigDecimal.ONE)
+        val (startingLord, balanceInFirstYears) =
+            AshtottariDashaCalculator.calculateStartingLordAndBalance(moonPosition.longitude)
 
         val dashas = mutableListOf<AshtottariDasha>()
         var currentStart = birthDate
 
         val startIndex = ASHTOTTARI_SEQUENCE.indexOf(startingLord)
-        val firstDashaYearsBd = BigDecimal(ASHTOTTARI_YEARS[startingLord] ?: 0)
-        val balanceOfFirstBd = firstDashaYearsBd.multiply(
-            BigDecimal.ONE.subtract(progressInNakshatraBd, MATH_CONTEXT), MATH_CONTEXT
-        )
+        val balanceOfFirstBd = BigDecimal.valueOf(balanceInFirstYears)
 
         val firstDays = yearsToRoundedDays(balanceOfFirstBd)
         val firstEnd = currentStart.plusDays((firstDays - 1).coerceAtLeast(0))
@@ -1509,7 +1483,7 @@ object ConditionalDashaCalculator {
                 planet = startingLord,
                 startDate = currentStart,
                 endDate = firstEnd,
-                durationYears = balanceOfFirstBd.toDouble()
+                durationYears = balanceInFirstYears
             )
         )
         currentStart = firstEnd.plusDays(1)

@@ -128,12 +128,13 @@ object YoginiDashaCalculator {
 
             /**
              * Get starting Yogini for a nakshatra
-             * Formula: (Nakshatra number + 3) mod 8
-             * Note: Adjusted for 0-based enum indexing.
+             * Formula: (Nakshatra number + 3) mod 8, where remainder 1..7 maps to Mangala..Siddha
+             * and remainder 0 (8) maps to Sankata.
              */
             fun getStartingYogini(nakshatra: Nakshatra): Yogini {
                 val nakshatraNumber = nakshatra.ordinal + 1 // 1-based index
-                val yoginiIndex = (nakshatraNumber + 3) % 8
+                val remainder = (nakshatraNumber + 3) % 8
+                val yoginiIndex = if (remainder == 0) 7 else remainder - 1
                 return fromIndex(yoginiIndex)
             }
         }

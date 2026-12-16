@@ -274,7 +274,7 @@ object CharaDashaCalculator {
 
         // Generate interpretation
         val interpretation = generateCharaDashaInterpretation(
-            lagnaSign, charaKarakas, karakamsha, currentMahadasha, chart
+            lagnaSign, dashaForward, charaKarakas, karakamsha, currentMahadasha, chart
         )
 
         return CharaDashaResult(
@@ -456,12 +456,23 @@ object CharaDashaCalculator {
             return if (classicalDignity > coLordDignity) classical else coLord
         }
 
-        return if (getPlanetDegreeInSign(chart, coLord) > getPlanetDegreeInSign(chart, classical)) coLord else classical
+        val coLordDeg = getJaiminiDegreeInSign(chart, coLord)
+        val classicalDeg = getJaiminiDegreeInSign(chart, classical)
+        return if (coLordDeg > classicalDeg) coLord else classical
     }
 
     private fun getPlanetDegreeInSign(chart: VedicChart, planet: Planet): Double {
         val pos = chart.planetPositions.find { it.planet == planet } ?: return 0.0
         return pos.longitude % 30.0
+    }
+
+    /**
+     * Jaimini degree within sign: Rahu and Ketu move retrograde, so their effective degree
+     * is measured from the end of the sign (30.0 - degree).
+     */
+    private fun getJaiminiDegreeInSign(chart: VedicChart, planet: Planet): Double {
+        val raw = getPlanetDegreeInSign(chart, planet)
+        return if (planet == Planet.RAHU || planet == Planet.KETU) 30.0 - raw else raw
     }
 
     private fun getAssociationCount(chart: VedicChart, planet: Planet): Int {
@@ -682,6 +693,7 @@ object CharaDashaCalculator {
 
     private fun generateCharaDashaInterpretation(
         lagnaSign: ZodiacSign,
+        dashaForward: Boolean,
         karakas: CharaKarakas,
         karakamsha: ZodiacSign,
         currentMaha: CharaMahadasha?,
@@ -689,7 +701,7 @@ object CharaDashaCalculator {
     ): CharaDashaInterpretation {
         val systemOverview = buildString {
             append("Chara Dasha for ${lagnaSign.displayName} Lagna operates in ")
-            append(if (isOddSign(lagnaSign)) "FORWARD" else "BACKWARD")
+            append(if (dashaForward) "FORWARD" else "BACKWARD")
             append(" direction. Your Atmakaraka is ${karakas.atmakaraka.planet.displayName}, ")
             append("indicating your soul's primary lesson involves ${karakas.atmakaraka.karakaType.signification}.")
         }
