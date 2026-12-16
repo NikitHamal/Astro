@@ -1,6 +1,5 @@
 package com.jyotish.sakha.ephemeris
 
-import android.util.LruCache
 import com.jyotish.sakha.util.ChartUtils
 
 import com.jyotish.sakha.core.common.Language
@@ -368,7 +367,10 @@ object ShadbalaCalculator {
         }
     }
 
-    private class ChartContext(val context: android.content.Context, val chart: VedicChart) {
+    private class ChartContext(
+        private val panchangaProvider: () -> PanchangaCalculator,
+        val chart: VedicChart
+    ) {
         val planetMap: Map<Planet, PlanetPosition> by lazy {
             chart.planetPositions.associateBy { it.planet }
         }
@@ -396,7 +398,7 @@ object ShadbalaCalculator {
 
         private val solarTribhagaData: SolarTribhagaData by lazy {
             val birthData = chart.birthData
-            panchangaCalculatorFactory(context).use { calculator ->
+            panchangaProvider().use { calculator ->
                 val (sunriseJD, sunsetJD) = calculator.calculateSunriseSunsetJD(
                     birthData.dateTime,
                     birthData.latitude,
@@ -462,7 +464,7 @@ object ShadbalaCalculator {
         }
     }
 
-    private val shadbalaCache = LruCache<String, ShadbalaAnalysis>(16)
+    private val shadbalaCache = JvmLruCache<String, ShadbalaAnalysis>(16)
 
     private fun cacheKey(chart: VedicChart): String =
         ChartUtils.generateChartKey(chart) + "|" + chart.houseSystem.name
@@ -470,9 +472,20 @@ object ShadbalaCalculator {
     fun getCachedShadbala(chart: VedicChart): ShadbalaAnalysis? = shadbalaCache.get(cacheKey(chart))
 
     fun calculateShadbala(androidContext: android.content.Context, chart: VedicChart): ShadbalaAnalysis {
+        return calculateShadbalaInternal(chart) { panchangaCalculatorFactory(androidContext) }
+    }
+
+    fun calculateShadbala(ephemerisPath: String, chart: VedicChart): ShadbalaAnalysis {
+        return calculateShadbalaInternal(chart) { PanchangaCalculator(ephemerisPath) }
+    }
+
+    private fun calculateShadbalaInternal(
+        chart: VedicChart,
+        panchangaProvider: () -> PanchangaCalculator
+    ): ShadbalaAnalysis {
         val key = cacheKey(chart)
         shadbalaCache.get(key)?.let { return it }
-        val context = ChartContext(androidContext, chart)
+        val context = ChartContext(panchangaProvider, chart)
         val strengths = mutableMapOf<Planet, PlanetaryShadbala>()
 
         for (position in chart.planetPositions) {
@@ -499,7 +512,19 @@ object ShadbalaCalculator {
         androidContext: android.content.Context,
         position: PlanetPosition,
         chart: VedicChart
-    ): PlanetaryShadbala = calculatePlanetShadbalaInternal(position, ChartContext(androidContext, chart))
+    ): PlanetaryShadbala = calculatePlanetShadbalaInternal(
+        position,
+        ChartContext({ panchangaCalculatorFactory(androidContext) }, chart)
+    )
+
+    fun calculatePlanetShadbala(
+        ephemerisPath: String,
+        position: PlanetPosition,
+        chart: VedicChart
+    ): PlanetaryShadbala = calculatePlanetShadbalaInternal(
+        position,
+        ChartContext({ PanchangaCalculator(ephemerisPath) }, chart)
+    )
 
     private fun calculatePlanetShadbalaInternal(
         position: PlanetPosition,

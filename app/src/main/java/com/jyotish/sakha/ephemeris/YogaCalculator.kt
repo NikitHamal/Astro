@@ -1,6 +1,5 @@
 package com.jyotish.sakha.ephemeris
 
-import android.util.LruCache
 import com.jyotish.sakha.util.ChartUtils
 
 import com.jyotish.sakha.core.model.VedicChart
@@ -125,7 +124,10 @@ object YogaCalculator {
      * @param chart The Vedic chart to analyze
      * @return Complete yoga analysis result
      */
-    private val yogaCache = LruCache<String, YogaAnalysis>(16)
+    @Volatile
+    internal var logger: EphemerisLogger = EphemerisLogger.NO_OP
+
+    private val yogaCache = JvmLruCache<String, YogaAnalysis>(16)
 
     private fun cacheKey(chart: VedicChart): String =
         ChartUtils.generateChartKey(chart) + "|" + chart.houseSystem.name
@@ -152,7 +154,7 @@ object YogaCalculator {
                 yogasByCategory[evaluator.category]?.addAll(yogas)
             } catch (e: Exception) {
                 // Log error but continue with other evaluators
-                android.util.Log.e("YogaCalculator", "Error in ${evaluator.category}: ${e.message}")
+                logger.e("YogaCalculator", "Error in ${evaluator.category}: ${e.message}", e)
             }
         }
 

@@ -26,10 +26,11 @@ import java.time.ZonedDateTime
 /**
  * PrashnaCalculator - Refactored Production-grade Vedic Horary Astrology Engine
  */
-class PrashnaCalculator(context: Context) {
+class PrashnaCalculator(private val ephemerisPath: String) {
+
+    constructor(context: Context) : this(context.filesDir.absolutePath + "/ephe")
 
     private val swissEph = SwissEph()
-    private val ephemerisPath: String = context.filesDir.absolutePath + "/ephe"
 
     init {
         swissEph.swe_set_ephe_path(ephemerisPath)

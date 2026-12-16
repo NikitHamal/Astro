@@ -21,10 +21,11 @@ import com.jyotish.sakha.core.model.HouseSystem
 import com.jyotish.sakha.ephemeris.varshaphala.TajikaYogaCalculator
 import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaHelpers.resolveZoneId
 
-class VarshaphalaCalculator(context: Context) {
+class VarshaphalaCalculator(private val ephemerisPath: String) {
+
+    constructor(context: Context) : this(context.filesDir.absolutePath + "/ephe")
 
     private val swissEph = SwissEph()
-    private val ephemerisPath: String = context.filesDir.absolutePath + "/ephe"
 
     init {
         swissEph.swe_set_ephe_path(ephemerisPath)

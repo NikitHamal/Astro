@@ -662,13 +662,13 @@ object RetrogradeCombustionCalculator {
     }
 }
 
-class RetrogradeEphemerisCalculator(context: Context) : AutoCloseable {
+class RetrogradeEphemerisCalculator(private val ephePath: String) : AutoCloseable {
+
+    constructor(context: Context) : this(context.filesDir.absolutePath + "/ephe")
 
     private val swissEph: SwissEph
-    private val ephePath: String
 
     init {
-        ephePath = context.filesDir.absolutePath + "/ephe"
         swissEph = SwissEph()
         swissEph.swe_set_ephe_path(ephePath)
         swissEph.swe_set_sid_mode(SweConst.SE_SIDM_LAHIRI, 0.0, 0.0)

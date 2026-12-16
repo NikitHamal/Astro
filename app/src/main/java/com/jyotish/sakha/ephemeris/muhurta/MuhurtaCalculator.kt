@@ -34,10 +34,11 @@ import java.time.ZonedDateTime
 import kotlin.math.abs
 import kotlin.math.floor
 
-class MuhurtaCalculator(context: Context) {
+class MuhurtaCalculator(private val ephemerisPath: String) {
+
+    constructor(context: Context) : this(context.filesDir.absolutePath + "/ephe")
 
     private val swissEph = SwissEph()
-    private val ephemerisPath: String = context.filesDir.absolutePath + "/ephe"
 
     init {
         swissEph.swe_set_ephe_path(ephemerisPath)
