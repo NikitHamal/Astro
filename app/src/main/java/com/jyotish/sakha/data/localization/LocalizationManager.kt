@@ -60,6 +60,23 @@ class LocalizationManager @Inject constructor(
      */
     val dateSystem: StateFlow<DateSystem> = _dateSystem.asStateFlow()
 
+    init {
+        synchronized(Companion) {
+            if (INSTANCE == null) {
+                INSTANCE = this
+            }
+        }
+    }
+
+    /**
+     * Reload persisted language and derived date system into StateFlows (used after backup restore).
+     */
+    fun reloadFromPreferences() {
+        val persisted = getPersistedLanguage()
+        _language.value = persisted
+        _dateSystem.value = getDateSystemForLanguage(persisted)
+    }
+
     /**
      * Set the language and persist it.
      * Date system will automatically update to match the language.

@@ -537,6 +537,37 @@ class ChartViewModel @Inject constructor(
     }
 
     /**
+     * Reload saved charts and active selection immediately after a backup restore.
+     */
+    fun refreshAfterRestore() {
+        viewModelScope.launch(ioDispatcher) {
+            lastSavedChartHash = null
+            val charts = repository.getAllCharts().first()
+            _savedCharts.value = charts
+            val lastSelectedId = prefs.getLong("last_selected_chart_id", -1L)
+            val targetChartId = when {
+                lastSelectedId != -1L && charts.any { it.id == lastSelectedId } -> lastSelectedId
+                charts.isNotEmpty() -> charts.first().id
+                else -> null
+            }
+            if (targetChartId != null) {
+                val chart = repository.getChartById(targetChartId)
+                if (chart != null) {
+                    _selectedChartId.value = targetChartId
+                    prefs.edit().putLong("last_selected_chart_id", targetChartId).apply()
+                    _uiState.value = ChartUiState.Success(chart)
+                } else {
+                    _selectedChartId.value = null
+                    _uiState.value = ChartUiState.Initial
+                }
+            } else {
+                _selectedChartId.value = null
+                _uiState.value = ChartUiState.Initial
+            }
+        }
+    }
+
+    /**
      * Get a chart by ID directly (for matchmaking and other features)
      */
     suspend fun getChartById(chartId: Long): VedicChart? {

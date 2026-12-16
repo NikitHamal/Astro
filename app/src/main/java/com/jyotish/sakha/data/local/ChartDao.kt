@@ -17,14 +17,23 @@ interface ChartDao {
     @Query("SELECT * FROM charts WHERE id = :id")
     suspend fun getChartById(id: Long): ChartEntity?
 
+    @Query("SELECT * FROM charts ORDER BY id ASC")
+    suspend fun getAllChartsFull(): List<ChartEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertChart(chart: ChartEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertCharts(charts: List<ChartEntity>): List<Long>
 
     @Update
     suspend fun updateChart(chart: ChartEntity)
 
     @Query("DELETE FROM charts WHERE id = :id")
     suspend fun deleteChartById(id: Long)
+
+    @Query("DELETE FROM charts")
+    suspend fun deleteAllCharts()
 
     @Query("SELECT COUNT(*) FROM charts")
     suspend fun getChartCount(): Int

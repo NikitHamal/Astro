@@ -189,6 +189,116 @@ class ProviderConfigStore @Inject constructor(
         updateSettings(AiGenerationSettings())
     }
 
+    /**
+     * Reloads providers and generation settings from SharedPreferences into StateFlows.
+     */
+    fun reloadFromPreferences() {
+        _providers.value = loadProviders()
+        _settings.value = loadSettings()
+    }
+
+    /**
+     * Applies non-secret provider configurations and generation settings restored from a backup.
+     * In merge mode, preserves any locally configured API keys and custom headers on existing providers.
+     */
+    fun applyRestoredConfig(
+        restoredProviders: List<ProviderConfig>,
+        restoredSettings: AiGenerationSettings?,
+        selectedProviderId: String?,
+        selectedModelId: String?,
+        replace: Boolean
+    ) {
+        if (restoredProviders.isNotEmpty() || replace) {
+            val existingById = _providers.value.associateBy { it.id }
+            val restoredById = restoredProviders.associateBy { it.id }
+            val defaults = BuiltInProviders.defaults()
+            val merged = mutableListOf<ProviderConfig>()
+
+            for (def in defaults) {
+                val incoming = restoredById[def.id]
+                val local = existingById[def.id]
+                when {
+                    incoming != null -> {
+                        val preservedApiKey = if (!replace && local != null) local.apiKey else ""
+                        val preservedHeaders = if (!replace && local != null) {
+                            LinkedHashMap<String, String>(local.customHeaders).apply {
+                                putAll(incoming.customHeaders)
+                            }
+                        } else {
+                            incoming.customHeaders
+                        }
+                        merged.add(
+                            def.copy(
+                                protocol = incoming.protocol,
+                                baseUrl = incoming.baseUrl.ifBlank { def.baseUrl },
+                                apiKey = preservedApiKey,
+                                requiresApiKey = incoming.requiresApiKey,
+                                enabled = incoming.enabled,
+                                models = incoming.models.ifEmpty { def.models },
+                                chatPath = incoming.chatPath,
+                                modelsPath = incoming.modelsPath,
+                                authHeaderName = incoming.authHeaderName.ifBlank { def.authHeaderName },
+                                authHeaderPrefix = incoming.authHeaderPrefix.ifBlank { def.authHeaderPrefix },
+                                queryParams = incoming.queryParams.ifEmpty { def.queryParams },
+                                extraBodyJson = incoming.extraBodyJson,
+                                useStreaming = incoming.useStreaming,
+                                sendTools = incoming.sendTools,
+                                customHeaders = preservedHeaders
+                            )
+                        )
+                    }
+                    !replace && local != null -> merged.add(local)
+                    else -> merged.add(def)
+                }
+            }
+
+            // Custom providers
+            val customProviders = LinkedHashMap<String, ProviderConfig>()
+            if (!replace) {
+                _providers.value.filter { !it.isBuiltIn }.forEach { customProviders[it.id] = it }
+            }
+            restoredProviders.filter { !it.isBuiltIn }.forEach { incoming ->
+                val local = existingById[incoming.id]
+                val preservedApiKey = if (!replace && local != null) local.apiKey else ""
+                val preservedHeaders = if (!replace && local != null) {
+                    LinkedHashMap<String, String>(local.customHeaders).apply {
+                        putAll(incoming.customHeaders)
+                    }
+                } else {
+                    incoming.customHeaders
+                }
+                customProviders[incoming.id] = incoming.copy(
+                    apiKey = preservedApiKey,
+                    customHeaders = preservedHeaders
+                )
+            }
+            merged.addAll(customProviders.values)
+            saveProviders(merged)
+        }
+
+        if (restoredSettings != null) {
+            updateSettings(restoredSettings)
+        } else if (replace) {
+            updateSettings(AiGenerationSettings())
+        }
+
+        if (!selectedProviderId.isNullOrBlank()) {
+            val providerExists = _providers.value.any { it.id == selectedProviderId }
+            if (providerExists) {
+                val modelId = selectedModelId?.takeIf { it.isNotBlank() }
+                    ?: getSelectedModelId(selectedProviderId)
+                setSelected(selectedProviderId, modelId)
+            }
+        } else if (replace) {
+            prefs.edit()
+                .remove(KEY_SELECTED_PROVIDER)
+                .remove(KEY_SELECTED_MODEL)
+                .apply()
+        }
+
+        reloadFromPreferences()
+    }
+
     private fun saveProviders(list: List<ProviderConfig>) {
         _providers.value = list
         val arr = JSONArray()

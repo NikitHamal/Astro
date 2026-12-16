@@ -49,6 +49,13 @@ class OnboardingManager @Inject constructor(
     }
 
     /**
+     * Reload persisted onboarding status into StateFlow (used after backup restore).
+     */
+    fun reloadFromPreferences() {
+        _hasCompletedOnboarding.value = getPersistedOnboardingStatus()
+    }
+
+    /**
      * Check if onboarding has been completed
      */
     fun isOnboardingCompleted(): Boolean = _hasCompletedOnboarding.value
