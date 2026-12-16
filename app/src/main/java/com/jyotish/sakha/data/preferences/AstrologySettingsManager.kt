@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import com.jyotish.sakha.core.model.Ayanamsa
 import com.jyotish.sakha.core.model.HouseSystem
 import com.jyotish.sakha.ephemeris.AstrologicalConstants
+import com.jyotish.sakha.ephemeris.CalculationSettingsProvider
 import com.jyotish.sakha.ephemeris.DashaUtils
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,7 +37,7 @@ enum class OuterPlanetMode {
 @Singleton
 class AstrologySettingsManager @Inject constructor(
     @ApplicationContext context: Context
-) {
+) : CalculationSettingsProvider {
 
     private val prefs: SharedPreferences = context.getSharedPreferences(
         PREFS_NAME,
@@ -55,6 +56,15 @@ class AstrologySettingsManager @Inject constructor(
 
     private val _houseSystem = MutableStateFlow(HouseSystem.DEFAULT)
     val houseSystem: StateFlow<HouseSystem> = _houseSystem.asStateFlow()
+
+    override val currentAyanamsa: Ayanamsa
+        get() = ayanamsa.value
+
+    override val currentHouseSystem: HouseSystem
+        get() = houseSystem.value
+
+    override val currentNodeMode: NodeCalculationMode
+        get() = nodeMode.value
 
     private val _dashaYearBasis = MutableStateFlow(DashaYearBasis.SAVANA_360)
     val dashaYearBasis: StateFlow<DashaYearBasis> = _dashaYearBasis.asStateFlow()

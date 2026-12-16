@@ -1,6 +1,5 @@
 package com.jyotish.sakha.ephemeris
 
-import android.util.LruCache
 import com.jyotish.sakha.util.ChartUtils
 
 import com.jyotish.sakha.core.common.Language
@@ -550,7 +549,7 @@ object DashaCalculator {
         }
     }
 
-    private val dashaTimelineCache = LruCache<String, DashaTimeline>(16)
+    private val dashaTimelineCache = JvmLruCache<String, DashaTimeline>(16)
 
     private fun timelineCacheKey(chart: VedicChart): String =
         ChartUtils.generateChartKey(chart) + "|basis|" + DashaUtils.getDefaultYearBasis().name

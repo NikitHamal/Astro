@@ -22,13 +22,19 @@ import kotlin.math.cos
 import kotlin.math.floor
 
 class PanchangaCalculator internal constructor(
-    context: Context,
+    private val ephemerisPath: String,
     private val swissEph: SwissEph
 ) : Closeable {
 
-    constructor(context: Context) : this(context, SwissEph())
+    constructor(ephemerisPath: String) : this(ephemerisPath, SwissEph())
 
-    private val ephemerisPath: String = context.filesDir.absolutePath + "/ephe"
+    constructor(context: Context) : this(context.filesDir.absolutePath + "/ephe", SwissEph())
+
+    internal constructor(context: Context, swissEph: SwissEph) : this(
+        context.filesDir.absolutePath + "/ephe",
+        swissEph
+    )
+
     @Volatile
     private var isClosed: Boolean = false
 

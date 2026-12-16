@@ -1,8 +1,6 @@
 package com.jyotish.sakha.ephemeris
 
 import android.content.Context
-import android.util.LruCache
-import android.util.Log
 import com.jyotish.sakha.core.model.BirthData
 import com.jyotish.sakha.core.model.HouseSystem
 import com.jyotish.sakha.core.model.Nakshatra
@@ -52,13 +50,13 @@ enum class AyanamsaType(
 
 @Singleton
 class SwissEphemerisEngine internal constructor(
-    private val context: Context,
     private val swissEph: SwissEph,
     private val ephemerisPath: String,
     private val ayanamsaType: AyanamsaType,
     private val hasHighPrecisionEphemeris: Boolean,
     private val hasJplEphemeris: Boolean,
-    private val astroSettings: com.jyotish.sakha.data.preferences.AstrologySettingsManager
+    private val astroSettings: CalculationSettingsProvider,
+    private val logger: EphemerisLogger = EphemerisLogger.NO_OP
 ) : AutoCloseable {
 
     private val lock = ReentrantReadWriteLock()
@@ -81,7 +79,7 @@ class SwissEphemerisEngine internal constructor(
 
     // Charts are small and expensive to recompute; a size of 10 evicted as soon as a
     // user compared a few profiles or flipped ayanamsa/house-system settings.
-    private val calculationCache = LruCache<String, VedicChart>(CHART_CACHE_SIZE)
+    private val calculationCache = JvmLruCache<String, VedicChart>(CHART_CACHE_SIZE)
 
     companion object {
         private const val TAG = "SwissEphemerisEngine"
@@ -140,10 +138,25 @@ class SwissEphemerisEngine internal constructor(
                 }
             }
 
+        @JvmStatic
+        fun createForJvm(
+            ephemerisPath: String,
+            settingsProvider: CalculationSettingsProvider = InMemoryCalculationSettingsProvider(),
+            ayanamsaType: AyanamsaType = AyanamsaType.LAHIRI,
+            logger: EphemerisLogger = EphemerisLogger.NO_OP
+        ): SwissEphemerisEngine {
+            return createFromDirectory(
+                ephemerisDir = File(ephemerisPath),
+                ayanamsaType = ayanamsaType,
+                astroSettings = settingsProvider,
+                logger = logger
+            )
+        }
+
         private fun create(
             context: Context,
             ayanamsaType: AyanamsaType = AyanamsaType.LAHIRI,
-            astroSettings: com.jyotish.sakha.data.preferences.AstrologySettingsManager
+            astroSettings: CalculationSettingsProvider
         ): SwissEphemerisEngine {
             val ephemerisDir = File(context.filesDir, EPHEMERIS_SUBDIR)
 
@@ -153,16 +166,30 @@ class SwissEphemerisEngine internal constructor(
                 )
             }
 
-            copyEphemerisFilesFromAssets(context, ephemerisDir)
+            copyEphemerisFilesFromAssets(context, ephemerisDir, AndroidEphemerisLogger)
 
+            return createFromDirectory(
+                ephemerisDir = ephemerisDir,
+                ayanamsaType = ayanamsaType,
+                astroSettings = astroSettings,
+                logger = AndroidEphemerisLogger
+            )
+        }
+
+        private fun createFromDirectory(
+            ephemerisDir: File,
+            ayanamsaType: AyanamsaType,
+            astroSettings: CalculationSettingsProvider,
+            logger: EphemerisLogger
+        ): SwissEphemerisEngine {
             val hasJpl = hasJplEphemeris(ephemerisDir)
             val hasHighPrecision = hasJpl || hasSwissEphemeris(ephemerisDir)
             if (hasJpl) {
-                Log.i(TAG, "JPL ephemeris files detected - using SEFLG_JPLEPH")
+                logger.i(TAG, "JPL ephemeris files detected - using SEFLG_JPLEPH")
             } else if (hasHighPrecision) {
-                Log.i(TAG, "Swiss Ephemeris .se1 files detected - using SEFLG_SWIEPH")
+                logger.i(TAG, "Swiss Ephemeris .se1 files detected - using SEFLG_SWIEPH")
             } else {
-                Log.i(TAG, "Using built-in ephemeris")
+                logger.i(TAG, "Using built-in ephemeris")
             }
 
             val swissEph = SwissEph()
@@ -174,19 +201,19 @@ class SwissEphemerisEngine internal constructor(
                 }
 
                 return SwissEphemerisEngine(
-                    context = context,
                     swissEph = swissEph,
                     ephemerisPath = ephemerisDir.absolutePath,
                     ayanamsaType = ayanamsaType,
                     hasHighPrecisionEphemeris = hasHighPrecision,
                     hasJplEphemeris = hasJpl,
-                    astroSettings = astroSettings
+                    astroSettings = astroSettings,
+                    logger = logger
                 )
             } catch (e: Exception) {
                 try {
                     swissEph.swe_close()
                 } catch (closeError: Exception) {
-                    Log.w(TAG, "Error closing SwissEph during initialization failure", closeError)
+                    logger.w(TAG, "Error closing SwissEph during initialization failure", closeError)
                 }
                 throw EphemerisInitializationException(
                     "Failed to initialize Swiss Ephemeris engine",
@@ -195,18 +222,22 @@ class SwissEphemerisEngine internal constructor(
             }
         }
 
-        private fun copyEphemerisFilesFromAssets(context: Context, targetDir: File) {
+        private fun copyEphemerisFilesFromAssets(
+            context: Context,
+            targetDir: File,
+            logger: EphemerisLogger
+        ) {
             val assetManager = context.assets
 
             val ephemerisFiles = try {
                 assetManager.list(EPHEMERIS_SUBDIR)?.toList() ?: emptyList()
             } catch (e: IOException) {
-                Log.w(TAG, "Ephemeris assets not found; calculations will use internal algorithms", e)
+                logger.w(TAG, "Ephemeris assets not found; calculations will use internal algorithms", e)
                 return
             }
 
             if (ephemerisFiles.isEmpty()) {
-                Log.d(TAG, "No ephemeris files in assets directory")
+                logger.d(TAG, "No ephemeris files in assets directory")
                 return
             }
 
@@ -229,11 +260,11 @@ class SwissEphemerisEngine internal constructor(
                     }
                     copiedCount++
                 } catch (e: IOException) {
-                    Log.e(TAG, "Failed to copy ephemeris file: $filename", e)
+                    logger.e(TAG, "Failed to copy ephemeris file: $filename", e)
                 }
             }
 
-            Log.i(TAG, "Ephemeris files: $copiedCount copied, $skippedCount already present")
+            logger.i(TAG, "Ephemeris files: $copiedCount copied, $skippedCount already present")
         }
 
         private fun hasJplEphemeris(ephemerisDir: File): Boolean {
@@ -275,9 +306,9 @@ class SwissEphemerisEngine internal constructor(
         validateBirthData(birthData)
         ensureOpen()
 
-        val effectiveHouseSystem = houseSystem ?: astroSettings.houseSystem.value
-        val currentAyanamsa = astroSettings.ayanamsa.value
-        val currentNodeMode = astroSettings.nodeMode.value
+        val effectiveHouseSystem = houseSystem ?: astroSettings.currentHouseSystem
+        val currentAyanamsa = astroSettings.currentAyanamsa
+        val currentNodeMode = astroSettings.currentNodeMode
         val cacheKey = getCacheKey(
             birthData = birthData,
             houseSystem = effectiveHouseSystem,
@@ -286,11 +317,11 @@ class SwissEphemerisEngine internal constructor(
         )
         val cachedChart = calculationCache.get(cacheKey)
         if (cachedChart != null) {
-            Log.d(TAG, "Chart cache hit for key: $cacheKey")
+            logger.d(TAG, "Chart cache hit for key: $cacheKey")
             return cachedChart
         }
 
-        Log.d(TAG, "Chart cache miss for key: $cacheKey, calculating...")
+        logger.d(TAG, "Chart cache miss for key: $cacheKey, calculating...")
         return lock.write {
             // Double-check cache inside lock to prevent race conditions
             calculationCache.get(cacheKey)?.let { return@write it }
@@ -333,7 +364,13 @@ class SwissEphemerisEngine internal constructor(
         // is switched under the write lock elsewhere. A shared read lock let this run
         // concurrently with those mutations.
         return lock.write {
-            swissEph.swe_get_ayanamsa_ut(julianDay)
+            val currentAyanamsa = astroSettings.currentAyanamsa
+            if (currentAyanamsa.swissEphId == -1) {
+                0.0
+            } else {
+                applyAyanamsaModeIfNeeded(currentAyanamsa)
+                swissEph.swe_get_ayanamsa_ut(julianDay)
+            }
         }
     }
 
@@ -368,10 +405,10 @@ class SwissEphemerisEngine internal constructor(
         val julianDay = calculateJulianDay(utcDateTime)
         return lock.write {
             ensureOpen()
-            val currentAyanamsa = astroSettings.ayanamsa.value
+            val currentAyanamsa = astroSettings.currentAyanamsa
             val isSidereal = currentAyanamsa.swissEphId != -1
             applyAyanamsaModeIfNeeded(currentAyanamsa)
-            val nodeSweId = nodeSweId(astroSettings.nodeMode.value)
+            val nodeSweId = nodeSweId(astroSettings.currentNodeMode)
             val flags = planetCalculationFlags(isSidereal) and SweConst.SEFLG_SPEED.inv()
 
             val result = HashMap<Planet, ZodiacSign>(planets.size * 2)
@@ -403,7 +440,7 @@ class SwissEphemerisEngine internal constructor(
         val julianDay = calculateJulianDay(utcDateTime)
 
         // Dynamically set Ayanamsa based on settings
-        val currentAyanamsa = astroSettings.ayanamsa.value
+        val currentAyanamsa = astroSettings.currentAyanamsa
         val isSidereal = currentAyanamsa.swissEphId != -1
 
         applyAyanamsaModeIfNeeded(currentAyanamsa)
@@ -435,11 +472,18 @@ class SwissEphemerisEngine internal constructor(
 
         // Primitive cusp array for the per-planet hot path: house lookup runs once per
         // planet and previously boxed every comparison through List<Double>.
-        val houseCusps = DoubleArray(HOUSE_COUNT) { houseCuspsBuffer[it + 1] }
+        // Note: swisseph-2.00.00-01.jar returns ascendant-based cusps for 'W' under SEFLG_SIDEREAL;
+        // derive true Whole Sign cusps (0° of each sign starting from the ascendant sign) directly.
+        val houseCusps = if (houseSystem == HouseSystem.WHOLE_SIGN) {
+            val ascSignStart = kotlin.math.floor(normalizeDegree(ascendant) / DEGREES_PER_SIGN) * DEGREES_PER_SIGN
+            DoubleArray(HOUSE_COUNT) { normalizeDegree(ascSignStart + it * DEGREES_PER_SIGN) }
+        } else {
+            DoubleArray(HOUSE_COUNT) { houseCuspsBuffer[it + 1] }
+        }
 
         // Settings reads, sidereal-mode application and flag derivation are invariant across
         // the planet loop. They used to be repeated for each of the ~11 planets.
-        val nodeSweId = nodeSweId(astroSettings.nodeMode.value)
+        val nodeSweId = nodeSweId(astroSettings.currentNodeMode)
         val planetFlags = planetCalculationFlags(isSidereal)
 
         // Compute Rahu once and derive Ketu directly (180° offset, identical node speed/lat/dist)
@@ -493,13 +537,13 @@ class SwissEphemerisEngine internal constructor(
         houseCuspsBuffer.fill(0.0)
         ascMcBuffer.fill(0.0)
 
-        val currentAyanamsa = astroSettings.ayanamsa.value
+        val currentAyanamsa = astroSettings.currentAyanamsa
         val isSidereal = currentAyanamsa.swissEphId != -1
 
         applyAyanamsaModeIfNeeded(currentAyanamsa)
 
         val currentFlags = houseCalculationFlags(isSidereal)
-        val effectiveHouseSystem = astroSettings.houseSystem.value
+        val effectiveHouseSystem = astroSettings.currentHouseSystem
         
         swissEph.swe_houses(
             julianDay,
@@ -518,7 +562,7 @@ class SwissEphemerisEngine internal constructor(
             houseCusps = houseCusps,
             houseSystem = effectiveHouseSystem,
             ascendant = ascMcBuffer[ASC_INDEX],
-            nodeSweId = nodeSweId(astroSettings.nodeMode.value),
+            nodeSweId = nodeSweId(astroSettings.currentNodeMode),
             planetFlags = planetCalculationFlags(isSidereal)
         )
     }
@@ -675,7 +719,7 @@ class SwissEphemerisEngine internal constructor(
             }
         }
 
-        Log.d(TAG, "House determination: Planet at $longitude matched to house $closestHouse (dist $minDistance)")
+        logger.d(TAG, "House determination: Planet at $longitude matched to house $closestHouse (dist $minDistance)")
         return closestHouse
     }
 
@@ -793,11 +837,13 @@ class SwissEphemerisEngine internal constructor(
                 try {
                     swissEph.swe_close()
                 } catch (e: Exception) {
-                    Log.e(TAG, "Error during SwissEph close", e)
+                    logger.e(TAG, "Error during SwissEph close", e)
                 } finally {
                     isClosed = true
-                    instance = null
-                    Log.d(TAG, "SwissEphemerisEngine closed successfully")
+                    if (instance === this) {
+                        instance = null
+                    }
+                    logger.d(TAG, "SwissEphemerisEngine closed successfully")
                 }
             }
         }

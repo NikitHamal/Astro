@@ -1,7 +1,5 @@
 package com.jyotish.sakha.ephemeris
 
-import android.util.LruCache
-
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringKeyDosha
@@ -14,7 +12,7 @@ private const val DEGREES_IN_SIGN = 30.0
 private const val DEGREES_IN_CIRCLE = 360.0
 
 object DivisionalChartCalculator {
-    private val chartCache = LruCache<String, DivisionalChartData>(64)
+    private val chartCache = JvmLruCache<String, DivisionalChartData>(64)
 
     private fun getCacheKey(chart: VedicChart, type: DivisionalChartType): String {
         return "${chart.hashCode()}_${type.name}"

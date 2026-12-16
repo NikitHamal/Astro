@@ -1,6 +1,5 @@
 package com.jyotish.sakha.ephemeris
 
-import android.util.LruCache
 import com.jyotish.sakha.util.ChartUtils
 
 import com.jyotish.sakha.core.common.Language
@@ -350,7 +349,7 @@ object AshtakavargaCalculator {
     /**
      * Calculate complete Ashtakavarga for a chart
      */
-    private val ashtakavargaCache = LruCache<String, AshtakavargaAnalysis>(16)
+    private val ashtakavargaCache = JvmLruCache<String, AshtakavargaAnalysis>(16)
 
     private fun cacheKey(chart: VedicChart): String =
         ChartUtils.generateChartKey(chart) + "|" + chart.houseSystem.name
