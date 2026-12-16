@@ -4,8 +4,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.BufferedReader
+import java.io.IOException
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
+import java.net.URI
 import java.net.URL
 import java.net.URLEncoder
 
@@ -95,6 +97,58 @@ object AiHttpClient {
         }
     }
 
+    private val LOOPBACK_HOSTS = setOf("127.0.0.1", "localhost")
+
+    fun extractHost(url: String): String? {
+        val trimmed = url.trim()
+        if (trimmed.isEmpty()) return null
+        return runCatching {
+            val uri = URI(trimmed)
+            uri.host?.takeIf { it.isNotBlank() }
+        }.getOrNull()
+    }
+
+    fun isLoopbackUrl(url: String): Boolean {
+        val host = extractHost(url)?.lowercase() ?: return false
+        return host in LOOPBACK_HOSTS
+    }
+
+    fun isNonLoopbackCleartextUrl(url: String): Boolean {
+        val trimmed = url.trim()
+        if (!trimmed.startsWith("http://", ignoreCase = true)) return false
+        val host = extractHost(trimmed) ?: return false
+        return host.lowercase() !in LOOPBACK_HOSTS
+    }
+
+    fun isCleartextPolicyError(throwable: Throwable?): Boolean {
+        var current = throwable
+        while (current != null) {
+            val msg = current.message?.lowercase().orEmpty()
+            if (msg.contains("cleartext") &&
+                (msg.contains("not permitted") || msg.contains("network security policy") || msg.contains("traffic"))
+            ) {
+                return true
+            }
+            current = current.cause
+        }
+        return false
+    }
+
+    fun formatCleartextError(url: String): String {
+        val host = extractHost(url)
+        val target = if (host != null) " to $host" else ""
+        return "Cleartext HTTP$target is blocked by Android network security policy. " +
+            "Use https:// for LAN or remote servers, or http://127.0.0.1:11434/v1 for on-device Ollama."
+    }
+
+    fun wrapCleartextException(e: IOException, url: String): IOException {
+        return if (isCleartextPolicyError(e)) {
+            IOException(formatCleartextError(url), e)
+        } else {
+            e
+        }
+    }
+
     fun postJson(
         url: String,
         body: JSONObject,
@@ -103,19 +157,25 @@ object AiHttpClient {
         connectTimeoutMs: Int = 20_000,
         readTimeoutMs: Int = 240_000
     ): HttpURLConnection {
-        val connection = URL(url).openConnection() as HttpURLConnection
-        connection.requestMethod = "POST"
-        connection.connectTimeout = connectTimeoutMs
-        connection.readTimeout = readTimeoutMs
-        connection.doOutput = true
-        connection.setRequestProperty("Content-Type", "application/json")
-        connection.setRequestProperty("Accept", acceptHeader)
-        connection.setRequestProperty("User-Agent", USER_AGENT)
-        for ((k, v) in headers) {
-            if (k.isNotBlank() && v.isNotBlank()) connection.setRequestProperty(k, v)
+        var connection: HttpURLConnection? = null
+        try {
+            connection = URL(url).openConnection() as HttpURLConnection
+            connection.requestMethod = "POST"
+            connection.connectTimeout = connectTimeoutMs
+            connection.readTimeout = readTimeoutMs
+            connection.doOutput = true
+            connection.setRequestProperty("Content-Type", "application/json")
+            connection.setRequestProperty("Accept", acceptHeader)
+            connection.setRequestProperty("User-Agent", USER_AGENT)
+            for ((k, v) in headers) {
+                if (k.isNotBlank() && v.isNotBlank()) connection.setRequestProperty(k, v)
+            }
+            connection.outputStream.bufferedWriter(Charsets.UTF_8).use { it.write(body.toString()) }
+            return connection
+        } catch (e: IOException) {
+            connection?.disconnect()
+            throw wrapCleartextException(e, url)
         }
-        connection.outputStream.bufferedWriter(Charsets.UTF_8).use { it.write(body.toString()) }
-        return connection
     }
 
     suspend fun getJson(
@@ -145,6 +205,8 @@ object AiHttpClient {
             }
             val text = connection.inputStream.bufferedReader(Charsets.UTF_8).readText()
             Result.success(JSONObject(text))
+        } catch (e: IOException) {
+            Result.failure(wrapCleartextException(e, url))
         } catch (e: Exception) {
             Result.failure(e)
         } finally {

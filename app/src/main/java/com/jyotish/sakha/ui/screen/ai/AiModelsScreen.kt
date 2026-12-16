@@ -62,6 +62,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.data.ai.provider.AiGenerationSettings
+import com.jyotish.sakha.data.ai.provider.AiHttpClient
+import com.jyotish.sakha.data.ai.provider.AiProvider
 import com.jyotish.sakha.data.ai.provider.ProviderConfig
 import com.jyotish.sakha.data.ai.provider.ProviderProtocol
 import com.jyotish.sakha.ui.components.common.JyotishIconAction
@@ -396,6 +398,16 @@ private fun ProvidersTabContent(
                             shape = RoundedCornerShape(14.dp),
                             colors = providerFieldColors()
                         )
+
+                        val isNonLoopbackHttp = AiHttpClient.isNonLoopbackCleartextUrl(urlDraft)
+                        if (p.id == AiProvider.OLLAMA || isNonLoopbackHttp) {
+                            Text(
+                                text = "Cleartext http:// works on 127.0.0.1 or localhost. LAN Ollama servers require https:// or local port forwarding.",
+                                style = JyotishTypeScale.Meta,
+                                color = if (isNonLoopbackHttp) colors.WarningColor else colors.TextMuted,
+                                modifier = Modifier.padding(horizontal = 4.dp)
+                            )
+                        }
 
                         // Wire protocol selector (Chat Completions, Responses API, Anthropic, Gemini, Ollama Native)
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -975,6 +987,13 @@ private fun AddCustomProviderDialog(
                     singleLine = true,
                     colors = providerFieldColors()
                 )
+                if (AiHttpClient.isNonLoopbackCleartextUrl(baseUrl)) {
+                    Text(
+                        text = "Cleartext http:// works on 127.0.0.1 or localhost. LAN Ollama servers require https:// or local port forwarding.",
+                        style = JyotishTypeScale.Meta,
+                        color = colors.WarningColor
+                    )
+                }
                 OutlinedTextField(
                     value = apiKey,
                     onValueChange = { apiKey = it },
