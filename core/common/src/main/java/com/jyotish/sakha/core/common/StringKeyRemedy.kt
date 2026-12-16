@@ -603,7 +603,7 @@ enum class StringKeyRemedy(override val en: String, override val ne: String) : S
     CHARITY_TIMING_BEFORE_SUNSET("Before sunset", "सूर्यास्त अघि"),
     CHARITY_TIMING_BEFORE_SUNRISE_AFTER_SUNSET("Before sunrise or after sunset", "सूर्योदय अघि वा सूर्यास्त पछि"),
     FASTING_TIMING_SUNRISE_SUNSET("Sunrise to Sunset", "सूर्योदयदेखि सूर्यास्तसम्म"),
-    RUDRAKSHA_DESC("Wear %d mukhi Rudraksha to balance %s energy. Deity: %s.", "%s ऊर्जा सन्तुलन गर्न %d मुखी रुद्राक्ष लगाउनुहोस्। देवता: %s।"),
+    RUDRAKSHA_DESC("Wear %d mukhi Rudraksha to balance %s energy. Deity: %s.", "%2\$s ऊर्जा सन्तुलन गर्न %1\$d मुखी रुद्राक्ष लगाउनुहोस्। देवता: %3\$s।"),
 
     // Deities for Rudraksha/Nakshatra
     DEITY_ASHWINI_KUMARAS("Ashwini Kumaras", "अश्विनी कुमार"),

@@ -33,7 +33,7 @@ The application follows a clean, layered architecture:
 3. **Calculation Engine** (Ephemeris) - Core Vedic astrology computation logic
 4. **Data Layer** - Room database for chart persistence, SharedPreferences for settings
 5. **Visualization Layer** - Chart rendering and export capabilities
-6. **Localization** - Multi-language support (English, Nepali, Hindi)
+6. **Localization** - Multi-language support (English, Nepali)
 
 
 The codebase leverages modern Android development practices including:
@@ -285,7 +285,7 @@ String resources are organized by domain:
 - `StringKeyRemedy.kt` - Remedy descriptions
 
 
-`StringResources.kt` provides the lookup mechanism with multi-language support (English, Nepali, Hindi).
+`StringResources.kt` provides the lookup mechanism with multi-language support (English, Nepali).
 
 
 ### Key Screens and Their Functions
@@ -651,7 +651,7 @@ String resources are organized by domain:
 
 **LocalizationManager**
 - Singleton managing language and date system
-- Languages: English, Nepali, Hindi
+- Languages: English, Nepali
 - Date systems: AD (Gregorian), BS (Bikram Sambat)
 - Location: `data/preferences/LocalizationManager.kt`
 

@@ -49,7 +49,7 @@ enum class StringKeyUIExtra(override val en: String, override val ne: String) : 
     // Technical Labels
     BIRTH_1ST_YR("Birth (1st Yr)", "जन्म (प्रथम वर्ष)"),
     HOUSE_PREFIX_SHORT("H", "भा"),
-    TIMEZONES_COUNT_FMT("%d timezones", "%s समयक्षेत्रहरू"),
+    TIMEZONES_COUNT_FMT("%s timezones", "%s समयक्षेत्रहरू"),
     LABEL_NO("No", "होइन"),
     LABEL_YES("Yes", "हो"),
 

@@ -307,7 +307,7 @@ enum class StringKeyPrediction(override val en: String, override val ne: String)
     PLACEMENT_INTERP_SATURN_7("Delayed marriage but stable. Serious approach to partnerships. May marry someone older or more mature.", "विवाहमा ढिलाइ तर स्थिर। साझेदारीप्रति गम्भीर दृष्टिकोण। आफूभन्दा जेठो वा बढी परिपक्व व्यक्तिसँग विवाह गर्न सक्छ।"),
     PLACEMENT_INTERP_RAHU_10("Unconventional career path. Success in foreign lands or technology. Ambitious and worldly.", "अपरम्परागत करियर मार्ग। विदेशी भूमि वा प्रविधिमा सफलता। महत्त्वाकांक्षी र सांसारिक।"),
     PLACEMENT_INTERP_KETU_12("Strong spiritual inclinations. Interest in meditation and liberation. May spend time in foreign lands or ashrams.", "बलियो आध्यात्मिक झुकाव। ध्यान र मुक्तिमा रुचि। विदेशी भूमि वा आश्रमहरूमा समय बिताउन सक्छ।"),
-    PLACEMENT_INTERP_DEFAULT("The %s in the %dth house influences the areas of %s. Results depend on the sign placement, aspects, and overall chart strength.", "%dऔं भावमा रहेको %s ले %s का क्षेत्रहरूलाई प्रभाव पार्छ। परिणामहरू राशि स्थिति, दृष्टि, र समग्र कुण्डलीको बलमा निर्भर हुन्छन्।"),
+    PLACEMENT_INTERP_DEFAULT("The %s in the %dth house influences the areas of %s. Results depend on the sign placement, aspects, and overall chart strength.", "%2\$dऔं भावमा रहेको %1\$s ले %3\$s का क्षेत्रहरूलाई प्रभाव पार्छ। परिणामहरू राशि स्थिति, दृष्टि, र समग्र कुण्डलीको बलमा निर्भर हुन्छन्।"),
 
     // ============================================
     // NAKSHATRA DETAILS (For ChartDialogs)
