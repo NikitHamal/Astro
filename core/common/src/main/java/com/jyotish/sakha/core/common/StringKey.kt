@@ -632,6 +632,7 @@ enum class StringKey(override val en: String, override val ne: String) : StringK
     SETTINGS_NODE_MEAN("Mean Node", "मध्यम राहु"),
     SETTINGS_NODE_TRUE("True Node", "स्पष्ट राहु"),
     SETTINGS_DASHA_YEAR_BASIS("Dasha Year Basis", "दशा वर्ष आधार"),
+    SETTINGS_DASHA_YEAR_JULIAN("Julian (365.25 days)", "जुलियन (३६५.२५ दिन)"),
     SETTINGS_DASHA_YEAR_SAVANA("Savana (360 days)", "सावन (३६० दिन)"),
     SETTINGS_DASHA_YEAR_TROPICAL("Tropical (365.24219 days)", "ट्रपिकल (३६५.२४२१९ दिन)"),
     SETTINGS_ASHTAMANGALA_MODE("Ashtamangala Mode", "अष्टमङ्गल मोड"),
@@ -643,6 +644,7 @@ enum class StringKey(override val en: String, override val ne: String) : StringK
     // Short forms for the collapsed settings row. The keys above are the
     // option list's wording and stay as they are; a row that has to fit a
     // title and a value on one line cannot carry a parenthetical.
+    SETTINGS_SHORT_JULIAN("Julian", "जुलियन"),
     SETTINGS_SHORT_SAVANA("Savana", "सावन"),
     SETTINGS_SHORT_TROPICAL("Tropical", "ट्रपिकल"),
     SETTINGS_SHORT_DETERMINISTIC("Deterministic", "नियत"),

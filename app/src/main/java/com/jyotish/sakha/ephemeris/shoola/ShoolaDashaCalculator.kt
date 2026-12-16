@@ -6,11 +6,13 @@ import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.core.model.ZodiacSign
+import com.jyotish.sakha.ephemeris.DashaUtils
 import com.jyotish.sakha.ephemeris.shoola.ShoolaDashaEvaluator.assessHealthSeverity
 import com.jyotish.sakha.ephemeris.shoola.ShoolaDashaEvaluator.assessPeriodNature
 import com.jyotish.sakha.ephemeris.shoola.ShoolaDashaEvaluator.calculateLongevityAssessment
 import com.jyotish.sakha.ephemeris.shoola.ShoolaHelpers.aspectsPoint
 import com.jyotish.sakha.ephemeris.shoola.ShoolaTriMurtiAnalyzer.calculateTriMurti
+import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
@@ -78,9 +80,11 @@ object ShoolaDashaCalculator {
         val mahadashas = mutableListOf<ShoolaDashaPeriod>()
         var currentStartDate = birthDateTime
         val signSequence = getProgression(startSign, direction)
+        val signDashaYearsBd = BigDecimal(SIGN_DASHA_YEARS.toString())
 
-        for (sign in signSequence) {
-            val endDate = currentStartDate.plusYears(SIGN_DASHA_YEARS.toLong())
+        for ((index, sign) in signSequence.withIndex()) {
+            val cumulativeYears = signDashaYearsBd.multiply(BigDecimal(index + 1), DashaUtils.MATH_CONTEXT)
+            val endDate = birthDateTime.plusSeconds(DashaUtils.yearsToSeconds(cumulativeYears))
             val isCurrent = !asOf.isBefore(currentStartDate) && asOf.isBefore(endDate)
 
             val nature = assessPeriodNature(chart, sign, triMurti)
@@ -137,37 +141,39 @@ object ShoolaDashaCalculator {
         triMurti: TriMurtiAnalysis,
         asOf: LocalDateTime
     ): List<ShoolaAntardasha> {
-        val antardashas = mutableListOf<ShoolaAntardasha>()
-        var currentStartDate = mahadasha.startDate
         val signSequence = getProgression(mahadasha.sign, DashaDirection.DIRECT)
-
-        // Each antardasha in a 9-year dasha lasts 9 months.
-        // Standardizing to use DashaUtils.DAYS_PER_YEAR for consistency.
-        val daysPerAntardasha = (com.jyotish.sakha.ephemeris.DashaUtils.DAYS_PER_YEAR.toDouble() * SIGN_DASHA_YEARS) / 12.0
-
-        for (sign in signSequence) {
-            val endDate = currentStartDate.plusDays(daysPerAntardasha.toLong())
-            val isCurrent = !asOf.isBefore(currentStartDate) && asOf.isBefore(endDate)
-
-            antardashas.add(
-                ShoolaAntardasha(
-                    sign = sign,
-                    signLord = sign.ruler,
-                    startDate = currentStartDate,
-                    endDate = endDate,
-                    durationMonths = SIGN_DASHA_YEARS,
-                    // If SIGN_DASHA_YEARS is 9.0 (total dasha duration in years),
-                    // then each sign's antardasha (1/12th of total cycle) is 9 months.
-                    nature = assessPeriodNature(chart, sign, triMurti),
-                    healthSeverity = assessHealthSeverity(chart, sign, triMurti),
-                    isCurrent = isCurrent,
-                    interpretation = "Sub-period",
-                    interpretationNe = "उप-अवधि"
-                )
-            )
-            currentStartDate = endDate
+        val periodSpecs = signSequence.map { sign ->
+            DashaUtils.DashaPeriodSpec(sign, BigDecimal.ONE)
         }
-        return antardashas
+
+        // Each antardasha in a 9-year dasha lasts 1/12th of the Mahadasha (9 months),
+        // computed in second precision and clamped so the final antardasha ends on exact mahadasha.endDate.
+        val timedAntardashas = DashaUtils.buildSubPeriods(
+            parentFullStart = mahadasha.startDate,
+            parentEnd = mahadasha.endDate,
+            parentFullYears = BigDecimal(mahadasha.durationYears.toString()),
+            periods = periodSpecs,
+            startIndex = 0,
+            totalCycleYears = BigDecimal(signSequence.size)
+        )
+
+        return timedAntardashas.map { ad ->
+            val sign = ad.lord
+            val isCurrent = !asOf.isBefore(ad.start) && asOf.isBefore(ad.end)
+
+            ShoolaAntardasha(
+                sign = sign,
+                signLord = sign.ruler,
+                startDate = ad.start,
+                endDate = ad.end,
+                durationMonths = SIGN_DASHA_YEARS,
+                nature = assessPeriodNature(chart, sign, triMurti),
+                healthSeverity = assessHealthSeverity(chart, sign, triMurti),
+                isCurrent = isCurrent,
+                interpretation = "Sub-period",
+                interpretationNe = "उप-अवधि"
+            )
+        }
     }
 
     private fun resolveZoneId(timezone: String): ZoneId {

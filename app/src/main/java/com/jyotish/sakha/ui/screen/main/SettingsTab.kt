@@ -847,6 +847,7 @@ private fun DashaYearBasisSetting() {
     val astroSettings = remember { AstrologySettingsManager.getInstance(context) }
     val currentBasis by astroSettings.dashaYearBasis.collectAsState()
     val offered = listOf(
+        Triple(DashaYearBasis.JULIAN_365_25, StringKey.SETTINGS_DASHA_YEAR_JULIAN, StringKey.SETTINGS_SHORT_JULIAN),
         Triple(DashaYearBasis.SAVANA_360, StringKey.SETTINGS_DASHA_YEAR_SAVANA, StringKey.SETTINGS_SHORT_SAVANA),
         Triple(DashaYearBasis.TROPICAL_365_24219, StringKey.SETTINGS_DASHA_YEAR_TROPICAL, StringKey.SETTINGS_SHORT_TROPICAL)
     )
