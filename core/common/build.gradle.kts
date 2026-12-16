@@ -20,4 +20,5 @@ android {
 dependencies {
     implementation("org.jetbrains.kotlin:kotlin-stdlib:2.2.10")
     implementation("androidx.core:core-ktx:1.16.0")
+    testImplementation("junit:junit:4.13.2")
 }

@@ -369,7 +369,14 @@ object CanonicalInferenceEngine {
                 areas = areaNarratives
             ),
             dashaTimeline = dashaTimeline,
-            activeYogas = analysisContext.yogaAnalysis.allYogas.sortedByDescending { it.strengthPercentage }.take(6),
+            activeYogas = YogaCalculator.rankYogasBySalience(
+                yogas = analysisContext.yogaAnalysis.allYogas,
+                chart = chart,
+                dashaTimeline = dashaTimeline,
+                transitPositions = analysisContext.transitPositions,
+                ashtakavarga = ashtakavarga,
+                asOfDateTime = asOfDate.atTime(LocalTime.NOON)
+            ).take(6),
             remedies = remedies
         )
     }

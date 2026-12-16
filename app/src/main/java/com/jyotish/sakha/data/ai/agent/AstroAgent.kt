@@ -1,5 +1,6 @@
 package com.jyotish.sakha.data.ai.agent
 
+import com.jyotish.sakha.core.common.neural.NeuralIntentRouter
 import com.jyotish.sakha.data.ai.provider.*
 import com.jyotish.sakha.data.repository.ConversationRepository
 import kotlinx.coroutines.CancellationException
@@ -47,19 +48,15 @@ class AstroAgent @Inject constructor(
         config: AgentConfig = AgentConfig(),
         currentProfileId: Long? = null
     ): Flow<StreamEvent> = flow {
-        val resolved = resolveProvider(providerId, model)
-        if (resolved == null) {
-            emit(StreamEvent(type = "error", error = "Selected AI provider is not available. Configure one in AI Providers."))
-            return@flow
+        val latestUserQuery = messages.lastOrNull { it.role == "user" }?.content.orEmpty()
+        val resolved = if (providerId.equals(OFFLINE_PROVIDER_ID, ignoreCase = true)) {
+            null
+        } else {
+            resolveProvider(providerId, model)
         }
-        val (provider, providerConfig) = resolved
         val settings = settingsProvider()
-        if (providerConfig.requiresApiKey && providerConfig.apiKey.isBlank()) {
-            emit(StreamEvent(type = "error", error = "${providerConfig.name}: Add your API key in AI Providers to start chatting."))
-            return@flow
-        }
+        val missingKey = resolved != null && resolved.second.requiresApiKey && resolved.second.apiKey.isBlank()
 
-        val effectiveMaxSteps = settings.maxAgentSteps.coerceIn(1, 20)
         toolExecutor.setCurrentProfileId(currentProfileId)
 
         val requestContext = try {
@@ -69,6 +66,17 @@ class AstroAgent @Inject constructor(
         } catch (_: Exception) {
             null
         }
+
+        if (resolved == null || missingKey) {
+            runOfflineRoutedStream(
+                userQuery = latestUserQuery,
+                requestContext = requestContext
+            )
+            return@flow
+        }
+
+        val (provider, providerConfig) = resolved
+        val effectiveMaxSteps = settings.maxAgentSteps.coerceIn(1, 20)
 
         val currentProfileResult = try {
             toolExecutor.execute(
@@ -82,7 +90,7 @@ class AstroAgent @Inject constructor(
         }
 
         val dossier = if (settings.attachChartDossier && currentProfileResult?.get("profile") != null) {
-            buildDossier(currentProfileId, config, requestContext)
+            buildDossier(currentProfileId, config, requestContext, latestUserQuery)
         } else {
             null
         }
@@ -140,7 +148,16 @@ class AstroAgent @Inject constructor(
                         }
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
+                if (streamedContent.isEmpty() && stepCount == 1 && isNetworkOrOfflineError(e)) {
+                    runOfflineRoutedStream(
+                        userQuery = latestUserQuery,
+                        requestContext = requestContext
+                    )
+                    return@flow
+                }
                 emit(StreamEvent(type = "error", error = "Provider error: ${e.message}"))
                 return@flow
             }
@@ -226,20 +243,72 @@ class AstroAgent @Inject constructor(
     }
 
     /**
-     * Reads the whole chart once per profile and day, the way an astrologer is handed an attached kundali.
-     * Independent tools run concurrently with bounded parallelism while events and dossier sections are
-     * emitted and assembled in the original order on the collector coroutine; later turns reuse cached text.
+     * Offline execution path: routes the user query with the local quantized neural router,
+     * executes the top-K deterministic tools locally, and emits a structured summary.
+     */
+    internal suspend fun FlowCollector<StreamEvent>.runOfflineRoutedStream(
+        userQuery: String,
+        requestContext: AstroToolExecutor.ExecutionContext? = null
+    ) {
+        emit(StreamEvent(type = "step", step = 1))
+        val prediction = NeuralIntentRouter.route(userQuery)
+        val specs = OfflineAgentFormatter.selectToolSpecs(prediction, maxTools = 3)
+        val outputs = mutableListOf<Pair<String, Map<String, Any?>>>()
+
+        for ((i, spec) in specs.withIndex()) {
+            val (name, args) = spec
+            emit(StreamEvent(type = "tool_executing", toolName = name))
+            val result = try {
+                toolExecutor.execute(
+                    ToolCall(id = "offline_$i", name = name, arguments = args),
+                    requestContext
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                mapOf("ok" to false, "error" to (e.message ?: "Tool failed"))
+            }
+            emit(StreamEvent(type = "tool_result", toolName = name, toolResult = result))
+            outputs.add(name to result)
+        }
+
+        val summary = OfflineAgentFormatter.formatOfflineResponse(userQuery, prediction, outputs)
+        emit(StreamEvent(type = "content", text = summary, fullContent = summary))
+        emit(StreamEvent(type = "done", text = summary))
+    }
+
+    private fun isNetworkOrOfflineError(e: Exception): Boolean {
+        if (e is java.io.IOException) return true
+        val msg = e.message?.lowercase().orEmpty()
+        return msg.contains("unable to resolve host") ||
+            msg.contains("failed to connect") ||
+            msg.contains("network") ||
+            msg.contains("timeout") ||
+            msg.contains("offline")
+    }
+
+    /**
+     * Builds a router-guided chart dossier using only the 2-4 deterministic tools relevant
+     * to the user's query (or a compact 4-tool core bundle when intent confidence is low),
+     * trimming attached prompt payloads well below 25,000 characters on single-domain queries.
      */
     internal suspend fun FlowCollector<StreamEvent>.buildDossier(
         profileId: Long?,
         config: AgentConfig,
-        requestContext: AstroToolExecutor.ExecutionContext? = null
+        requestContext: AstroToolExecutor.ExecutionContext? = null,
+        userQuery: String = ""
     ): String {
-        val key = "${profileId ?: 0}-${java.time.LocalDate.now()}"
+        val prediction = if (userQuery.isNotBlank()) NeuralIntentRouter.route(userQuery) else null
+        val specs = if (prediction != null) {
+            OfflineAgentFormatter.selectToolSpecs(prediction, maxTools = 4)
+        } else {
+            OfflineAgentFormatter.COMPACT_CORE_SPECS
+        }
+        val specSignature = specs.joinToString("|") { "${it.first}:${it.second}" }
+        val key = "${profileId ?: 0}-${java.time.LocalDate.now()}-${specSignature.hashCode()}"
         dossierCache[key]?.let { return it }
         val activeContext = requestContext ?: toolExecutor.createExecutionContext(profileId)
-        val specs = DOSSIER_SPECS
-        val roomPerTool = config.maxToolResultChars
+        val roomPerTool = minOf(config.maxToolResultChars, 6000)
         val out = StringBuilder()
         val semaphore = Semaphore(dossierParallelism.coerceAtLeast(1))
 
@@ -277,7 +346,7 @@ class AstroAgent @Inject constructor(
             }
         }
 
-        val built = truncateString(out.toString(), 120000)
+        val built = truncateString(out.toString(), MAX_ROUTED_DOSSIER_CHARS)
         dossierCache[key] = built
         return built
     }
@@ -358,7 +427,9 @@ class AstroAgent @Inject constructor(
     }
 
     companion object {
+        const val OFFLINE_PROVIDER_ID = "offline"
         private const val DEFAULT_DOSSIER_PARALLELISM = 4
+        private const val MAX_ROUTED_DOSSIER_CHARS = 24000
 
         internal val DOSSIER_SPECS: List<Pair<String, String>> = listOf(
             "get_chart_snapshot" to "{\"includeRaw\":true}",
