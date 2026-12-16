@@ -1205,6 +1205,7 @@ enum class StringKeyMatch(override val en: String, override val ne: String) : St
     YOGA_KUSUMA("Kusuma Yoga", "कुसुम योग"),
     YOGA_INDU_LAGNA("Indu Lagna Dhana Yoga", "इन्दु लग्न धन योग"),
     YOGA_SAKATA("Sakata Yoga", "शकट योग"),
+    YOGA_SAKATA_BHANGA("Sakata Bhanga", "शकट भंग"),
     YOGA_KEMADRUMA_BHANGA("Kemadruma Bhanga", "केमद्रुम भंग"),
 
     // Expanded Yogas - Nabhasa Sankhya
@@ -1226,6 +1227,7 @@ enum class StringKeyMatch(override val en: String, override val ne: String) : St
     YOGA_EFFECT_KUSUMA("Kingly status, famous, wealthy, enjoys life's pleasures, born in a good family", "हैसियत, नाम र सुविधा सहजै उपलब्ध हुन्छन्, र सुरुवात प्रायः राम्रो परिवारबाटै हुन्छ। सहज सुरुवातले आफ्नो मेहनतको स्वाद थाहा नहुने जोखिम बनाउँछ।"),
     YOGA_EFFECT_INDU_LAGNA("Special financial potential revealed through lunar rays, prosperity through specific life paths", "चन्द्रकिरणबाट गणना हुने इन्दु लग्नले तपाईंको आर्थिक सम्भावना कहाँ लुकेको छ भन्ने देखाउँछ — सबै बाटोबाट नभई केही निश्चित बाटोबाट मात्र पैसा आउँछ। त्यो बाटो पहिचान गरेपछि कमाइ स्थिर हुन्छ।"),
     YOGA_EFFECT_SAKATA("Fluctuating fortunes, periods of struggle followed by recovery, lessons in resilience", "भाग्य पाङ्ग्राजस्तै घुम्छ — माथि पुगेपछि तल, तलबाट फेरि माथि। दुःख सधैँ रहँदैन भन्ने कुरा तपाईंले भोगेरै सिक्नुहुन्छ, र यही लचिलोपन तपाईंको साँचो सम्पत्ति बन्छ।"),
+    YOGA_EFFECT_SAKATA_BHANGA("Sakata Yoga cancelled by angular Moon: resilience through fluctuations with steady recovery", "केन्द्रमा चन्द्रमा रहेकाले शकट योग भंग भएको छ — उतारचढाव आए पनि तपाईं छिट्टै सम्हालिनुहुन्छ र स्थिरतामा फर्कनुहुन्छ।"),
     YOGA_EFFECT_KEMADRUMA_BHANGA("Protection from loneliness and poverty, internal strength to overcome initial lack", "एक्लोपन र अभावको जोखिम रद्द भएको छ; सुरुमा सहारा नपाए पनि भित्री बलले तपाईंलाई उठाउँछ। यो सुरक्षा बाहिरबाट आउँदैन, आफैँभित्रबाट आउँछ।"),
 
     // Sankhya Effects

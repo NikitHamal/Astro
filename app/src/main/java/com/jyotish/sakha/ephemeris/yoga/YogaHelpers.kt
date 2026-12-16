@@ -61,14 +61,16 @@ object YogaHelpers {
     // ==================== CONJUNCTION & ASPECT UTILITIES ====================
 
     /**
-     * Check if two planets are conjunct within an orb
-     * Default orb is 8° as per Vedic standards
+     * Check if two planets are conjunct in the same Rashi sign.
+     * In Parashari Jyotish, conjunction (Yuti) requires planets to occupy the same sign;
+     * when [customOrb] is specified, an additional angular distance check is applied.
      */
     fun areConjunct(pos1: PlanetPosition, pos2: PlanetPosition, customOrb: Double? = null): Boolean {
+        if (pos1.sign != pos2.sign) return false
+        if (customOrb == null) return true
         val distance = abs(pos1.longitude - pos2.longitude)
         val normalizedDistance = if (distance > 180) 360 - distance else distance
-        val orb = customOrb ?: 8.0
-        return normalizedDistance <= orb
+        return normalizedDistance <= customOrb
     }
 
     /**
@@ -186,49 +188,71 @@ object YogaHelpers {
 
     /**
      * Check if a debilitated planet has Neecha Bhanga (cancellation of debilitation)
-     * Using comprehensive rules from Phaladeepika and BPHS.
+     * using classical rules from Phaladeepika (Ch. 7) and BPHS:
+     * 1. Debilitation sign lord in Kendra from Lagna or Moon (Whole-Sign).
+     * 2. Exaltation sign lord (lord of the sign where the planet is exalted) in Kendra from Lagna or Moon.
+     * 3. Planet exalted in the debilitation sign is in Kendra from Lagna or Moon.
+     * 4. Planet is exalted in D-9 Navamsa.
+     * 5. Planet is aspected by or conjunct with its debilitation sign dispositor.
+     * 6. Planet is in Parivartana (mutual sign exchange) with its debilitation sign dispositor.
+     *
+     * Note: Plain Kendra placement of the debilitated planet itself does NOT cancel debilitation.
      */
-    fun hasNeechaBhanga(pos: PlanetPosition, chart: VedicChart): Boolean {
+    fun hasNeechaBhanga(pos: PlanetPosition, context: YogaContext): Boolean {
         val debilitatedSign = pos.sign
-        val moonPos = chart.planetPositions.find { it.planet == Planet.MOON }
-        val kendraHouses = listOf(1, 4, 7, 10)
+        val moonPos = context.positionOf(Planet.MOON)
+        val kendraHouses = AstrologicalConstants.KENDRA_HOUSES
 
-        // 1. Debilitated planet in Kendra from Lagna
-        if (pos.house in kendraHouses) return true
-
-        // 2. Lord of debilitation sign in Kendra from Lagna or Moon
+        // 1. Lord of debilitation sign in Kendra from Lagna or Moon
         val debilitatedSignLord = debilitatedSign.ruler
-        val lordPos = chart.planetPositions.find { it.planet == debilitatedSignLord }
-        if (lordPos != null) {
-            if (lordPos.house in kendraHouses) return true
+        val lordPos = context.positionOf(debilitatedSignLord)
+        if (lordPos != null && lordPos.planet != pos.planet) {
+            if (context.houseOf(lordPos) in kendraHouses) return true
             if (moonPos != null && isInKendraFrom(lordPos, moonPos)) return true
+            // 5. Aspected by or conjunct with its debilitation sign dispositor
+            if (isAspecting(lordPos, pos) || areConjunct(lordPos, pos)) return true
         }
 
-        // 3. Lord of the sign where the debilitated planet would be exalted, in Kendra from Lagna or Moon
-        val exaltationSign = com.jyotish.sakha.ephemeris.AstrologicalConstants.EXALTATION_SIGNS[pos.planet]
+        // 2. Lord of the sign where the debilitated planet would be exalted, in Kendra from Lagna or Moon
+        val exaltationSign = AstrologicalConstants.EXALTATION_SIGNS[pos.planet]
         if (exaltationSign != null) {
             val exaltationSignLord = exaltationSign.ruler
-            val exaltLordPos = chart.planetPositions.find { it.planet == exaltationSignLord }
-            if (exaltLordPos != null) {
-                if (exaltLordPos.house in kendraHouses) return true
+            val exaltLordPos = context.positionOf(exaltationSignLord)
+            if (exaltLordPos != null && exaltLordPos.planet != pos.planet) {
+                if (context.houseOf(exaltLordPos) in kendraHouses) return true
                 if (moonPos != null && isInKendraFrom(exaltLordPos, moonPos)) return true
             }
         }
 
-        // 4. Planet that would be exalted in the debilitated planet's sign, being in Kendra from Lagna or Moon
-        val planetExaltedInThisSign = com.jyotish.sakha.ephemeris.AstrologicalConstants.EXALTATION_SIGNS.filterValues { sign -> sign == debilitatedSign }.keys.firstOrNull()
-        if (planetExaltedInThisSign != null) {
-            val exaltedPlanetPos = chart.planetPositions.find { pos -> pos.planet == planetExaltedInThisSign }
+        // 3. Planet that would be exalted in the debilitated planet's sign, in Kendra from Lagna or Moon
+        val planetExaltedInThisSign = AstrologicalConstants.EXALTATION_SIGNS
+            .entries
+            .firstOrNull { it.value == debilitatedSign }
+            ?.key
+        if (planetExaltedInThisSign != null && planetExaltedInThisSign != pos.planet) {
+            val exaltedPlanetPos = context.positionOf(planetExaltedInThisSign)
             if (exaltedPlanetPos != null) {
-                if (exaltedPlanetPos.house in kendraHouses) return true
+                if (context.houseOf(exaltedPlanetPos) in kendraHouses) return true
                 if (moonPos != null && isInKendraFrom(exaltedPlanetPos, moonPos)) return true
             }
         }
 
-        // 5. Debilitated planet in Kendra from Moon
-        if (moonPos != null && isInKendraFrom(pos, moonPos)) return true
+        // 4. Exalted in D-9 Navamsa
+        if (context.isExaltedInNavamsa(pos.planet)) return true
+
+        // 6. Parivartana (mutual exchange) with its debilitation sign dispositor
+        if (debilitatedSignLord != pos.planet && context.areInExchange(pos.planet, debilitatedSignLord)) {
+            return true
+        }
 
         return false
+    }
+
+    /**
+     * Convenience overload that builds a Whole-Sign [YogaContext] from [chart].
+     */
+    fun hasNeechaBhanga(pos: PlanetPosition, chart: VedicChart): Boolean {
+        return hasNeechaBhanga(pos, YogaContext.from(chart))
     }
 
     // ==================== COMBUSTION UTILITIES ====================
@@ -280,20 +304,21 @@ object YogaHelpers {
     // ==================== AFFLICTION UTILITIES ====================
 
     /**
-     * Check if a planet is under Papakartari Yoga (hemmed between malefics)
+     * Check if a planet is under Papakartari Yoga (hemmed between malefics in adjacent Whole-Sign houses)
      */
     fun isPapakartari(pos: PlanetPosition, chart: VedicChart): Boolean {
         val malefics = listOf(Planet.SATURN, Planet.MARS, Planet.RAHU, Planet.KETU, Planet.SUN)
+        val ascSign = ZodiacSign.fromLongitude(chart.ascendant)
 
-        val house = pos.house
+        val house = getHouseFrom(pos.sign, ascSign)
         val prevHouse = if (house == 1) 12 else house - 1
         val nextHouse = if (house == 12) 1 else house + 1
 
         val hasMaleficBefore = chart.planetPositions.any {
-            it.planet in malefics && it.house == prevHouse
+            it.planet in malefics && getHouseFrom(it.sign, ascSign) == prevHouse
         }
         val hasMaleficAfter = chart.planetPositions.any {
-            it.planet in malefics && it.house == nextHouse
+            it.planet in malefics && getHouseFrom(it.sign, ascSign) == nextHouse
         }
 
         return hasMaleficBefore && hasMaleficAfter
@@ -383,13 +408,13 @@ object YogaHelpers {
     // ==================== STRENGTH CALCULATION ====================
 
     /**
-     * Calculate comprehensive cancellation factor for yoga strength
-     * Returns factor and list of cancellation reasons
+     * Calculate comprehensive cancellation factor for yoga strength using a precomputed [YogaContext].
      */
     fun calculateCancellationFactor(
         positions: List<PlanetPosition>,
-        chart: VedicChart
+        context: YogaContext
     ): Pair<Double, List<String>> {
+        val chart = context.wholeSignChart
         val cancellationFactors = mutableListOf<String>()
         var netFactor = 1.0
 
@@ -422,7 +447,7 @@ object YogaHelpers {
 
             // Check debilitation
             if (isDebilitated(pos)) {
-                if (!hasNeechaBhanga(pos, chart)) {
+                if (!hasNeechaBhanga(pos, context)) {
                     netFactor *= 0.5
                     cancellationFactors.add("${pos.planet.displayName} debilitated without cancellation")
                 }
@@ -445,6 +470,54 @@ object YogaHelpers {
     }
 
     /**
+     * Calculate comprehensive cancellation factor for yoga strength
+     * Returns factor and list of cancellation reasons
+     */
+    fun calculateCancellationFactor(
+        positions: List<PlanetPosition>,
+        chart: VedicChart
+    ): Pair<Double, List<String>> {
+        return calculateCancellationFactor(positions, YogaContext.from(chart))
+    }
+
+    /**
+     * Calculate yoga strength using [YogaContext] (Whole-Sign houses + optional Shadbala).
+     */
+    fun calculateDynamicYogaStrength(
+        context: YogaContext,
+        positions: List<PlanetPosition>
+    ): Double {
+        val baseStrength = calculateYogaStrength(context, positions)
+        val shadbalaAnalysis = context.shadbalaAnalysis
+        if (shadbalaAnalysis == null || positions.isEmpty()) return baseStrength
+
+        val avgPercentage = positions.map { pos ->
+            shadbalaAnalysis.planetaryStrengths[pos.planet]?.percentageOfRequired ?: 100.0
+        }.average()
+
+        return (baseStrength * 0.6 + avgPercentage * 0.4).coerceIn(10.0, 100.0)
+    }
+
+    /**
+     * Blend a list of yogas with [YogaContext.shadbalaAnalysis] using the same 60/40 weighting
+     * as [calculateDynamicYogaStrength]. No-op when [YogaContext.shadbalaAnalysis] is null.
+     */
+    fun applyShadbalaToYogas(yogas: List<Yoga>, context: YogaContext): List<Yoga> {
+        val shadbalaAnalysis = context.shadbalaAnalysis ?: return yogas
+        return yogas.map { yoga ->
+            if (yoga.planets.isEmpty()) return@map yoga
+            val avgPercentage = yoga.planets.map { planet ->
+                shadbalaAnalysis.planetaryStrengths[planet]?.percentageOfRequired ?: 100.0
+            }.average()
+            val adjusted = (yoga.strengthPercentage * 0.6 + avgPercentage * 0.4).coerceIn(10.0, 100.0)
+            yoga.copy(
+                strengthPercentage = adjusted,
+                strength = strengthFromPercentage(adjusted)
+            )
+        }
+    }
+
+    /**
      * Calculate yoga strength based on Shadbala of participating planets.
      * If Shadbala analysis is provided, uses it for higher precision.
      */
@@ -454,49 +527,41 @@ object YogaHelpers {
         shadbalaAnalysis: com.jyotish.sakha.ephemeris.ShadbalaAnalysis? = null
     ): Double {
         val baseStrength = calculateYogaStrength(chart, positions)
-        
-        if (shadbalaAnalysis == null) return baseStrength
-        
+
+        if (shadbalaAnalysis == null || positions.isEmpty()) return baseStrength
+
         // Adjust based on average Shadbala percentage of required
         val avgPercentage = positions.map { pos ->
             shadbalaAnalysis.planetaryStrengths[pos.planet]?.percentageOfRequired ?: 100.0
         }.average()
-        
+
         // Blend base strength with Shadbala performance
         return (baseStrength * 0.6 + avgPercentage * 0.4).coerceIn(10.0, 100.0)
     }
 
     /**
-     * Calculate yoga strength with comprehensive factors applied
+     * Calculate base yoga strength with Whole-Sign houses from [YogaContext].
+     */
+    fun calculateYogaStrength(context: YogaContext, positions: List<PlanetPosition>): Double {
+        val (strength, _) = calculateYogaStrengthWithReasonsInternal(context, positions, blendShadbala = false)
+        return strength
+    }
+
+    /**
+     * Calculate yoga strength with comprehensive factors applied (Whole-Sign houses).
      */
     fun calculateYogaStrength(chart: VedicChart, positions: List<PlanetPosition>): Double {
-        var baseStrength = 50.0
+        return calculateYogaStrength(YogaContext.from(chart), positions)
+    }
 
-        positions.forEach { pos ->
-            if (isExalted(pos)) baseStrength += 15.0
-            if (isInOwnSign(pos)) baseStrength += 12.0
-            if (isInFriendSign(pos)) baseStrength += 6.0
-            if (pos.house in listOf(1, 4, 5, 7, 9, 10)) baseStrength += 8.0
-            if (pos.house in listOf(2, 11)) baseStrength += 4.0
-            if (isDebilitated(pos)) baseStrength -= 15.0
-            if (pos.house in listOf(6, 8, 12)) baseStrength -= 10.0
-
-            if (pos.isRetrograde) {
-                when (pos.planet) {
-                    Planet.JUPITER, Planet.VENUS, Planet.MERCURY -> baseStrength += 5.0
-                    Planet.SATURN -> baseStrength += 3.0
-                    Planet.MARS -> baseStrength -= 2.0
-                    else -> {}
-                }
-            }
-
-            if (hasDigBala(pos)) baseStrength += 7.0
-        }
-
-        val (cancellationFactor, _) = calculateCancellationFactor(positions, chart)
-        val adjustedStrength = baseStrength * cancellationFactor
-
-        return adjustedStrength.coerceIn(10.0, 100.0)
+    /**
+     * Calculate yoga strength with reasons for cancellation using [YogaContext] (includes Shadbala when available).
+     */
+    fun calculateYogaStrengthWithReasons(
+        context: YogaContext,
+        positions: List<PlanetPosition>
+    ): Pair<Double, List<String>> {
+        return calculateYogaStrengthWithReasonsInternal(context, positions, blendShadbala = true)
     }
 
     /**
@@ -506,16 +571,25 @@ object YogaHelpers {
         chart: VedicChart,
         positions: List<PlanetPosition>
     ): Pair<Double, List<String>> {
+        return calculateYogaStrengthWithReasonsInternal(YogaContext.from(chart), positions, blendShadbala = false)
+    }
+
+    private fun calculateYogaStrengthWithReasonsInternal(
+        context: YogaContext,
+        positions: List<PlanetPosition>,
+        blendShadbala: Boolean
+    ): Pair<Double, List<String>> {
         var baseStrength = 50.0
 
         positions.forEach { pos ->
+            val house = context.houseOf(pos)
             if (isExalted(pos)) baseStrength += 15.0
             if (isInOwnSign(pos)) baseStrength += 12.0
             if (isInFriendSign(pos)) baseStrength += 6.0
-            if (pos.house in listOf(1, 4, 5, 7, 9, 10)) baseStrength += 8.0
-            if (pos.house in listOf(2, 11)) baseStrength += 4.0
+            if (house in listOf(1, 4, 5, 7, 9, 10)) baseStrength += 8.0
+            if (house in listOf(2, 11)) baseStrength += 4.0
             if (isDebilitated(pos)) baseStrength -= 15.0
-            if (pos.house in listOf(6, 8, 12)) baseStrength -= 10.0
+            if (house in listOf(6, 8, 12)) baseStrength -= 10.0
 
             if (pos.isRetrograde) {
                 when (pos.planet) {
@@ -529,8 +603,16 @@ object YogaHelpers {
             if (hasDigBala(pos)) baseStrength += 7.0
         }
 
-        val (cancellationFactor, cancellationReasons) = calculateCancellationFactor(positions, chart)
-        val adjustedStrength = (baseStrength * cancellationFactor).coerceIn(10.0, 100.0)
+        val (cancellationFactor, cancellationReasons) = calculateCancellationFactor(positions, context)
+        var adjustedStrength = (baseStrength * cancellationFactor).coerceIn(10.0, 100.0)
+
+        val shadbalaAnalysis = if (blendShadbala) context.shadbalaAnalysis else null
+        if (shadbalaAnalysis != null && positions.isNotEmpty()) {
+            val avgPercentage = positions.map { pos ->
+                shadbalaAnalysis.planetaryStrengths[pos.planet]?.percentageOfRequired ?: 100.0
+            }.average()
+            adjustedStrength = (adjustedStrength * 0.6 + avgPercentage * 0.4).coerceIn(10.0, 100.0)
+        }
 
         return Pair(adjustedStrength, cancellationReasons)
     }
@@ -545,13 +627,12 @@ object YogaHelpers {
     // ==================== ASTRONOMICAL UTILITIES ====================
 
     /**
-     * Check if birth was during the day
+     * Check if birth was during the day (Sun above horizon in Whole-Sign houses 7-12)
      */
     fun isDayBirth(chart: VedicChart): Boolean {
         val sunPos = chart.planetPositions.find { it.planet == Planet.SUN } ?: return true
-        // Sun in houses 7-12 is generally above horizon (day) in some systems, 
-        // but better to check if house is 7, 8, 9, 10, 11, 12
-        return sunPos.house in 7..12
+        val ascSign = ZodiacSign.fromLongitude(chart.ascendant)
+        return getHouseFrom(sunPos.sign, ascSign) in 7..12
     }
 
     /**

@@ -37,7 +37,8 @@ class NabhasaYogaEvaluator : YogaEvaluator {
 
     override val category: YogaCategory = YogaCategory.NABHASA_YOGA
 
-    override fun evaluate(chart: VedicChart): List<Yoga> {
+    override fun evaluate(context: YogaContext): List<Yoga> {
+        val chart = context.wholeSignChart
         val yogas = mutableListOf<Yoga>()
 
         // Get occupied houses (excluding Rahu/Ketu for some calculations)
@@ -63,7 +64,7 @@ class NabhasaYogaEvaluator : YogaEvaluator {
         // Check Ashraya (sign quality) Yogas
         yogas.addAll(evaluateAshrayaYogas(chart))
 
-        return yogas
+        return YogaHelpers.applyShadbalaToYogas(yogas, context)
     }
 
     /**

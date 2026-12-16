@@ -31,44 +31,83 @@ class RajaYogaEvaluator : YogaEvaluator {
 
     override val category: YogaCategory = YogaCategory.RAJA_YOGA
 
-    override fun evaluate(chart: VedicChart): List<Yoga> {
+    override fun evaluate(context: YogaContext): List<Yoga> {
+        val chart = context.wholeSignChart
         val yogas = mutableListOf<Yoga>()
-        val ascendantSign = ZodiacSign.fromLongitude(chart.ascendant)
-
-        // Get house lords
-        val houseLords = YogaHelpers.getHouseLords(ascendantSign)
+        val houseLords = context.houseLords
         if (houseLords.isEmpty()) {
             return yogas
         }
 
-        val kendraLords = listOf(houseLords[1], houseLords[4], houseLords[7], houseLords[10]).filterNotNull()
-        val trikonaLords = listOf(houseLords[1], houseLords[5], houseLords[9]).filterNotNull()
+        val kendraLords = listOfNotNull(houseLords[1], houseLords[4], houseLords[7], houseLords[10]).distinct()
+        val trikonaLords = listOfNotNull(houseLords[1], houseLords[5], houseLords[9]).distinct()
 
-        // 1. Kendra-Trikona Raja Yoga
-        yogas.addAll(evaluateKendraTrikonaYogas(chart, kendraLords, trikonaLords))
+        // 1. Single-planet Yogakaraka & Kendra-Trikona Raja Yogas
+        yogas.addAll(evaluateSinglePlanetYogakarakas(context, houseLords))
+        yogas.addAll(evaluateKendraTrikonaYogas(context, kendraLords, trikonaLords))
 
         // 2. Viparita Raja Yoga (via specialized calculator)
-        evaluateDusthanaYogas(chart, yogas)
+        evaluateDusthanaYogas(context, yogas)
 
         // 3. Neecha Bhanga Raja Yoga
-        yogas.addAll(evaluateNeechaBhangaYogas(chart))
+        yogas.addAll(evaluateNeechaBhangaYogas(context))
 
         // 4. Maha Raja Yoga
-        yogas.addAll(evaluateMahaRajaYoga(chart))
+        yogas.addAll(evaluateMahaRajaYoga(context))
 
         // 5. Maha Bhagya Yoga
-        evaluateMahaBhagyaYoga(chart)?.let { yogas.add(it) }
+        evaluateMahaBhagyaYoga(context)?.let { yogas.add(it) }
 
         // 6. Pushkala Yoga
-        evaluatePushkalaYoga(chart, houseLords)?.let { yogas.add(it) }
+        evaluatePushkalaYoga(context, houseLords)?.let { yogas.add(it) }
 
         // 7. Akhanda Samrajya Yoga
-        evaluateAkhandaSamrajyaYoga(chart, houseLords)?.let { yogas.add(it) }
+        evaluateAkhandaSamrajyaYoga(context, houseLords)?.let { yogas.add(it) }
 
         return yogas
     }
 
-    private fun evaluateDusthanaYogas(chart: VedicChart, yogas: MutableList<Yoga>) {
+    private fun evaluateSinglePlanetYogakarakas(
+        context: YogaContext,
+        houseLords: Map<Int, Planet>
+    ): List<Yoga> {
+        val yogas = mutableListOf<Yoga>()
+        val nonLagnaKendras = listOf(4, 7, 10)
+        val nonLagnaTrikonas = listOf(5, 9)
+
+        val kendraPlanets = nonLagnaKendras.mapNotNull { houseLords[it] }.toSet()
+        val trikonaPlanets = nonLagnaTrikonas.mapNotNull { houseLords[it] }.toSet()
+        val yogakarakas = kendraPlanets.intersect(trikonaPlanets)
+
+        yogakarakas.forEach { planet ->
+            val pos = context.positionOf(planet) ?: return@forEach
+            val ruledKendras = nonLagnaKendras.filter { houseLords[it] == planet }
+            val ruledTrikonas = nonLagnaTrikonas.filter { houseLords[it] == planet }
+            val strength = YogaHelpers.calculateDynamicYogaStrength(context, listOf(pos))
+            yogas.add(
+                Yoga(
+                    name = "${planet.displayName} Yogakaraka Raja Yoga",
+                    sanskritName = "Yogakaraka Raja Yoga",
+                    category = YogaCategory.RAJA_YOGA,
+                    planets = listOf(planet),
+                    houses = listOf(context.houseOf(pos)),
+                    description = "${planet.displayName} rules both a Kendra (${ruledKendras.joinToString()}) " +
+                        "and a Trikona (${ruledTrikonas.joinToString()}), making it a single-planet Yogakaraka for this ascendant.",
+                    effects = "A single-planet Yogakaraka concentrates angle and trine authority in one graha, " +
+                        "delivering decisive rise, status, and structural support during its periods.",
+                    strength = YogaHelpers.strengthFromPercentage(strength),
+                    strengthPercentage = strength,
+                    isAuspicious = true,
+                    activationPeriod = YogaVoice.window(planet, "Yogakaraka authority peaks"),
+                    cancellationFactors = emptyList()
+                )
+            )
+        }
+        return yogas
+    }
+
+    private fun evaluateDusthanaYogas(context: YogaContext, yogas: MutableList<Yoga>) {
+        val chart = context.wholeSignChart
         val analysis = VipareetaRajaYogaCalculator.analyzeVipareetaRajaYogas(chart) ?: return
 
         listOf(analysis.harshaYoga, analysis.saralaYoga, analysis.vimalaYoga).forEach { detailedYoga ->
@@ -81,6 +120,10 @@ class RajaYogaEvaluator : YogaEvaluator {
                     VipareetaRajaYogaCalculator.YogaStrength.WEAK -> 30.0
                     else -> 0.0
                 }
+                val finalPct = context.shadbalaAnalysis?.planetaryStrengths?.get(detailedYoga.dusthanaLord)
+                    ?.percentageOfRequired
+                    ?.let { (basePct * 0.6 + it * 0.4).coerceIn(10.0, 100.0) }
+                    ?: basePct
 
                 yogas.add(Yoga(
                     name = detailedYoga.yogaType.displayName,
@@ -90,8 +133,8 @@ class RajaYogaEvaluator : YogaEvaluator {
                     houses = listOf(detailedYoga.placedInHouse),
                     description = detailedYoga.yogaType.description,
                     effects = detailedYoga.interpretation,
-                    strength = YogaHelpers.strengthFromPercentage(basePct),
-                    strengthPercentage = basePct,
+                    strength = YogaHelpers.strengthFromPercentage(finalPct),
+                    strengthPercentage = finalPct,
                     isAuspicious = true,
                     activationPeriod = YogaVoice.window(detailedYoga.dusthanaLord, "the reversal actually pays"),
                     cancellationFactors = detailedYoga.weaknessFactors,
@@ -108,8 +151,9 @@ class RajaYogaEvaluator : YogaEvaluator {
     /**
      * Akhanda Samrajya Yoga - Powerful leadership and wealth
      */
-    private fun evaluateAkhandaSamrajyaYoga(chart: VedicChart, houseLords: Map<Int, Planet>): Yoga? {
-        val ascSign = ZodiacSign.fromLongitude(chart.ascendant)
+    private fun evaluateAkhandaSamrajyaYoga(context: YogaContext, houseLords: Map<Int, Planet>): Yoga? {
+        val chart = context.wholeSignChart
+        val ascSign = context.ascendantSign
         
         // 1. Must be a fixed sign Lagna (Taurus, Leo, Scorpio, Aquarius)
         if (ascSign !in listOf(ZodiacSign.TAURUS, ZodiacSign.LEO, ZodiacSign.SCORPIO, ZodiacSign.AQUARIUS)) return null
@@ -139,13 +183,16 @@ class RajaYogaEvaluator : YogaEvaluator {
         }
         
         if (formed) {
-            val strength = 80.0
+            val strength = YogaHelpers.calculateDynamicYogaStrength(
+                context,
+                listOfNotNull(context.positionOf(Planet.JUPITER), moonPos)
+            ).coerceAtLeast(80.0).coerceAtMost(100.0)
             return Yoga(
                 name = "Akhanda Samrajya Yoga",
                 sanskritName = "Akhanda Samrajya Yoga",
                 category = YogaCategory.RAJA_YOGA,
                 planets = listOf(Planet.JUPITER, Planet.MOON),
-                houses = wealthPositions.map { it.house },
+                houses = wealthPositions.map { context.houseOf(it) },
                 description = "Your chart has the fixed-sign structure the classical texts assign to " +
                     "undisputed authority.",
                 effects = "A fixed ascendant with the wealth lords in angles from the Moon means " +
@@ -154,7 +201,7 @@ class RajaYogaEvaluator : YogaEvaluator {
                     "cost is immobility, because whatever makes the position durable also makes " +
                     "it hard to leave, and you can hold something long after it stops being worth " +
                     "holding.",
-                strength = YogaStrength.EXTREMELY_STRONG,
+                strength = YogaHelpers.strengthFromPercentage(strength),
                 strengthPercentage = strength,
                 isAuspicious = true,
                 activationPeriod = "Jupiter and Moon periods are when the reach extends.",
@@ -170,12 +217,13 @@ class RajaYogaEvaluator : YogaEvaluator {
      * Male: Day birth, Sun/Moon/Asc in odd signs
      * Female: Night birth, Sun/Moon/Asc in even signs
      */
-    private fun evaluateMahaBhagyaYoga(chart: VedicChart): Yoga? {
+    private fun evaluateMahaBhagyaYoga(context: YogaContext): Yoga? {
+        val chart = context.wholeSignChart
         val isDayBirth = YogaHelpers.isDayBirth(chart)
         
-        val sunPos = chart.planetPositions.find { it.planet == Planet.SUN } ?: return null
-        val moonPos = chart.planetPositions.find { it.planet == Planet.MOON } ?: return null
-        val ascSign = ZodiacSign.fromLongitude(chart.ascendant)
+        val sunPos = context.positionOf(Planet.SUN) ?: return null
+        val moonPos = context.positionOf(Planet.MOON) ?: return null
+        val ascSign = context.ascendantSign
         
         val sunOdd = YogaHelpers.isOddSign(sunPos.sign.number)
         val moonOdd = YogaHelpers.isOddSign(moonPos.sign.number)
@@ -224,33 +272,33 @@ class RajaYogaEvaluator : YogaEvaluator {
     /**
      * Pushkala Yoga - Lagna lord with Moon, Moon in Kendra, Moon's dispositor in Kendra strong
      */
-    private fun evaluatePushkalaYoga(chart: VedicChart, houseLords: Map<Int, Planet>): Yoga? {
+    private fun evaluatePushkalaYoga(context: YogaContext, houseLords: Map<Int, Planet>): Yoga? {
         val lagnaLord = houseLords[1] ?: return null
-        val lagnaLordPos = chart.planetPositions.find { it.planet == lagnaLord } ?: return null
-        val moonPos = chart.planetPositions.find { it.planet == Planet.MOON } ?: return null
+        val lagnaLordPos = context.positionOf(lagnaLord) ?: return null
+        val moonPos = context.positionOf(Planet.MOON) ?: return null
         
         // Moon in Kendra from Lagna
-        if (moonPos.house !in listOf(1, 4, 7, 10)) return null
+        if (context.houseOf(moonPos) !in listOf(1, 4, 7, 10)) return null
         
         // Lagna lord with Moon
         if (!YogaHelpers.areConjunct(lagnaLordPos, moonPos, 12.0)) return null
         
         // Moon's dispositor
         val moonDispositor = moonPos.sign.ruler
-        val dispositorPos = chart.planetPositions.find { it.planet == moonDispositor } ?: return null
+        val dispositorPos = context.positionOf(moonDispositor) ?: return null
         
         // Dispositor in Kendra from Lagna
-        if (dispositorPos.house !in listOf(1, 4, 7, 10)) return null
+        if (context.houseOf(dispositorPos) !in listOf(1, 4, 7, 10)) return null
         
         // Dispositor strong
         if (YogaHelpers.isExalted(dispositorPos) || YogaHelpers.isInOwnSign(dispositorPos)) {
-            val strength = YogaHelpers.calculateYogaStrength(chart, listOf(moonPos, lagnaLordPos, dispositorPos))
+            val strength = YogaHelpers.calculateDynamicYogaStrength(context, listOf(moonPos, lagnaLordPos, dispositorPos))
             return Yoga(
                 name = "Pushkala Yoga",
                 sanskritName = "Pushkala Yoga",
                 category = YogaCategory.RAJA_YOGA,
                 planets = listOf(Planet.MOON, lagnaLord, moonDispositor),
-                houses = listOf(moonPos.house, dispositorPos.house),
+                houses = listOf(context.houseOf(moonPos), context.houseOf(dispositorPos)),
                 description = "Your ascendant lord sits with the Moon in an angle, and the Moon's own ruler " +
                     "is strong.",
                 effects = "Personality, mind and support all lined up: you are articulate, people in " +
@@ -270,25 +318,30 @@ class RajaYogaEvaluator : YogaEvaluator {
     }
 
     /**
-     * Evaluate Kendra-Trikona Raja Yogas
+     * Evaluate Kendra-Trikona Raja Yogas (each unordered lord pair emitted once)
      */
     private fun evaluateKendraTrikonaYogas(
-        chart: VedicChart,
+        context: YogaContext,
         kendraLords: List<Planet>,
         trikonaLords: List<Planet>
     ): List<Yoga> {
+        val chart = context.wholeSignChart
         val yogas = mutableListOf<Yoga>()
+        val seenPairs = mutableSetOf<Set<Planet>>()
 
         kendraLords.forEach { kendraLord ->
             trikonaLords.forEach { trikonaLord ->
                 if (kendraLord != trikonaLord) {
-                    val kendraPos = chart.planetPositions.find { it.planet == kendraLord }
-                    val trikonaPos = chart.planetPositions.find { it.planet == trikonaLord }
+                    val pairKey = setOf(kendraLord, trikonaLord)
+                    if (!seenPairs.add(pairKey)) return@forEach
+
+                    val kendraPos = context.positionOf(kendraLord)
+                    val trikonaPos = context.positionOf(trikonaLord)
 
                     if (kendraPos != null && trikonaPos != null) {
                         // Check for conjunction
                         if (YogaHelpers.areConjunct(kendraPos, trikonaPos)) {
-                            val strength = YogaHelpers.calculateDynamicYogaStrength(chart, listOf(kendraPos, trikonaPos))
+                            val strength = YogaHelpers.calculateDynamicYogaStrength(context, listOf(kendraPos, trikonaPos))
                             yogas.add(createKendraTrikonaRajaYoga(
                                 kendraLord, trikonaLord, "conjunction", strength, chart
                             ))
@@ -296,15 +349,17 @@ class RajaYogaEvaluator : YogaEvaluator {
 
                         // Check for mutual aspect
                         if (YogaHelpers.areMutuallyAspecting(kendraPos, trikonaPos)) {
-                            val strength = YogaHelpers.calculateDynamicYogaStrength(chart, listOf(kendraPos, trikonaPos)) * 0.8
+                            val strength = (YogaHelpers.calculateDynamicYogaStrength(context, listOf(kendraPos, trikonaPos)) * 0.8)
+                                .coerceIn(10.0, 100.0)
                             yogas.add(createKendraTrikonaRajaYoga(
                                 kendraLord, trikonaLord, "aspect", strength, chart
                             ))
                         }
 
                         // Check for exchange (Parivartana)
-                        if (YogaHelpers.areInExchange(kendraPos, trikonaPos)) {
-                            val strength = YogaHelpers.calculateDynamicYogaStrength(chart, listOf(kendraPos, trikonaPos)) * 1.2
+                        if (context.areInExchange(kendraLord, trikonaLord)) {
+                            val strength = (YogaHelpers.calculateDynamicYogaStrength(context, listOf(kendraPos, trikonaPos)) * 1.2)
+                                .coerceIn(10.0, 100.0)
                             yogas.add(createParivartanaRajaYoga(kendraLord, trikonaLord, strength, chart))
                         }
                     }
@@ -318,13 +373,14 @@ class RajaYogaEvaluator : YogaEvaluator {
     /**
      * Evaluate Neecha Bhanga Raja Yogas
      */
-    private fun evaluateNeechaBhangaYogas(chart: VedicChart): List<Yoga> {
+    private fun evaluateNeechaBhangaYogas(context: YogaContext): List<Yoga> {
+        val chart = context.wholeSignChart
         val yogas = mutableListOf<Yoga>()
 
-        chart.planetPositions.forEach { pos ->
+        context.wholeSignPositions.forEach { pos ->
             if (YogaHelpers.isDebilitated(pos)) {
-                if (YogaHelpers.hasNeechaBhanga(pos, chart)) {
-                    val strength = YogaHelpers.calculateYogaStrength(chart, listOf(pos))
+                if (YogaHelpers.hasNeechaBhanga(pos, context)) {
+                    val strength = YogaHelpers.calculateDynamicYogaStrength(context, listOf(pos))
                     yogas.add(createNeechaBhangaRajaYoga(pos.planet, strength, chart))
                 }
             }
@@ -336,7 +392,8 @@ class RajaYogaEvaluator : YogaEvaluator {
     /**
      * Evaluate Maha Raja Yoga (Jupiter and Venus in Kendra from Moon)
      */
-    private fun evaluateMahaRajaYoga(chart: VedicChart): List<Yoga> {
+    private fun evaluateMahaRajaYoga(context: YogaContext): List<Yoga> {
+        val chart = context.wholeSignChart
         val yogas = mutableListOf<Yoga>()
 
         val moonPos = chart.planetPositions.find { it.planet == Planet.MOON }
@@ -346,7 +403,7 @@ class RajaYogaEvaluator : YogaEvaluator {
         if (moonPos != null && jupiterPos != null && venusPos != null) {
             if (YogaHelpers.isInKendraFrom(jupiterPos, moonPos) &&
                 YogaHelpers.isInKendraFrom(venusPos, moonPos)) {
-                val strength = YogaHelpers.calculateYogaStrength(chart, listOf(jupiterPos, venusPos, moonPos))
+                val strength = YogaHelpers.calculateDynamicYogaStrength(context, listOf(jupiterPos, venusPos, moonPos))
                 yogas.add(
                     Yoga(
                         name = "Maha Raja Yoga",

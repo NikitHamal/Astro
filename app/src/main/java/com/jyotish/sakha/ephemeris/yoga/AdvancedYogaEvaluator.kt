@@ -12,64 +12,24 @@ class AdvancedYogaEvaluator : YogaEvaluator {
 
     override val category: YogaCategory = YogaCategory.SPECIAL_YOGA
 
-    override fun evaluate(chart: VedicChart): List<Yoga> {
+    override fun evaluate(context: YogaContext): List<Yoga> {
+        val chart = context.wholeSignChart
         val yogas = mutableListOf<Yoga>()
-        val ascendantSign = ZodiacSign.fromLongitude(chart.ascendant)
-        val houseLords = YogaHelpers.getHouseLords(ascendantSign)
+        val houseLords = context.houseLords
 
-        // 1. Lakshmi Yoga
-        evaluateLakshmiYoga(chart, houseLords)?.let { yogas.add(it) }
-
-        // 2. Gouri Yoga
+        // 1. Gouri Yoga (Lakshmi Yoga is unified in DhanaYogaEvaluator)
         evaluateGouriYoga(chart, houseLords)?.let { yogas.add(it) }
 
-        // 3. Bharathi Yoga
+        // 2. Bharathi Yoga
         evaluateBharathiYoga(chart, houseLords)?.let { yogas.add(it) }
 
-        // 4. Chapa Yoga
+        // 3. Chapa Yoga
         evaluateChapaYoga(chart, houseLords)?.let { yogas.add(it) }
 
-        // 5. Shrinatha Yoga (if not already in special)
+        // 4. Shrinatha Yoga (if not already in special)
         evaluateShrinathaYoga(chart, houseLords)?.let { yogas.add(it) }
 
-        return yogas
-    }
-
-    private fun evaluateLakshmiYoga(chart: VedicChart, houseLords: Map<Int, Planet>): Yoga? {
-        val lagnaLord = houseLords[1] ?: return null
-        val lord9 = houseLords[9] ?: return null
-        
-        val lagnaLordPos = chart.planetPositions.find { it.planet == lagnaLord } ?: return null
-        val lord9Pos = chart.planetPositions.find { it.planet == lord9 } ?: return null
-        
-        // Lagna lord strong and 9th lord in Kendra/Own/Exalted
-        val lagnaStrong = YogaHelpers.isExalted(lagnaLordPos) || YogaHelpers.isInOwnSign(lagnaLordPos)
-        val lord9Kendra = lord9Pos.house in listOf(1, 4, 7, 10)
-        val lord9Strong = YogaHelpers.isExalted(lord9Pos) || YogaHelpers.isInOwnSign(lord9Pos)
-        
-        if (lagnaStrong && lord9Kendra && lord9Strong) {
-            val strength = YogaHelpers.calculateYogaStrength(chart, listOf(lagnaLordPos, lord9Pos))
-            return Yoga(
-                name = "Lakshmi Yoga",
-                sanskritName = "Lakshmi Yoga",
-                category = YogaCategory.DHANA_YOGA,
-                planets = listOf(lagnaLord, lord9),
-                houses = listOf(lagnaLordPos.house, lord9Pos.house),
-                description = "Your ascendant lord is strong and your fortune lord holds a corner in " +
-                    "dignity.",
-                effects = "The two planets that decide who you are and what comes to you are both " +
-                    "working properly, which is why this reads as the settled version of good " +
-                    "fortune: money, standing, learning, and a bearing people respond to. It " +
-                    "arrives without much struggle. The cost of that is a poor instinct for how " +
-                    "hard things are for other people.",
-                strength = YogaHelpers.strengthFromPercentage(strength),
-                strengthPercentage = strength,
-                isAuspicious = true,
-                activationPeriod = YogaVoice.window(lagnaLord, lord9, "the standing and the wealth both arrive"),
-                cancellationFactors = emptyList()
-            )
-        }
-        return null
+        return YogaHelpers.applyShadbalaToYogas(yogas, context)
     }
 
     private fun evaluateGouriYoga(chart: VedicChart, houseLords: Map<Int, Planet>): Yoga? {

@@ -256,10 +256,11 @@ object VipareetaRajaYogaCalculator {
             strengthFactors.add("Retrograde position intensifies yoga effects")
         }
 
-        // Check if receiving Jupiter's aspect
+        // Check if receiving Jupiter's aspect (Whole-Sign houses)
         val jupiterPos = chart.planetPositions.find { it.planet == Planet.JUPITER }
         jupiterPos?.let { jupiter ->
-            if (VedicAstrologyUtils.aspectsHouse(Planet.JUPITER, jupiter.house, lordPosition.house)) {
+            val jupiterHouse = VedicAstrologyUtils.getHouseFromSigns(jupiter.sign, ascendantSign)
+            if (VedicAstrologyUtils.aspectsHouse(Planet.JUPITER, jupiterHouse, houseFromLagna)) {
                 strengthFactors.add("Jupiter's aspect enhances benefic potential")
             }
         }
@@ -273,9 +274,9 @@ object VipareetaRajaYogaCalculator {
             weaknessFactors.add("Combust position reduces yoga strength")
         }
 
-        // Check if afflicted by natural malefics
+        // Check if afflicted by natural malefics in the same Whole-Sign house (sign)
         val conjunctMalefics = chart.planetPositions.filter {
-            it.house == lordPosition.house &&
+            it.sign == lordPosition.sign &&
             it.planet != dusthanaLord &&
             VedicAstrologyUtils.isNaturalMalefic(it.planet)
         }

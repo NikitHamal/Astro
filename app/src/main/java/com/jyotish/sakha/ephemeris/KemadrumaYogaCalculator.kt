@@ -383,12 +383,12 @@ object KemadrumaYogaCalculator {
         val tithi = ((diff / 12.0) + 1).toInt().coerceIn(1, 30)
         val paksha = if (tithi <= 15) LunarPaksha.SHUKLA else LunarPaksha.KRISHNA
 
-        // Determine Moon brightness
+        // Determine Moon brightness (Shukla waxes 1->15; Krishna wanes 16->30)
         val brightness = when {
-            tithi in 11..15 || tithi in 26..30 -> MoonBrightness.FULL
-            tithi in 8..10 || tithi in 23..25 -> MoonBrightness.BRIGHT
-            tithi in 5..7 || tithi in 20..22 -> MoonBrightness.AVERAGE
-            tithi in 2..4 || tithi in 17..19 -> MoonBrightness.DIM
+            tithi in 11..20 -> MoonBrightness.FULL
+            tithi in 8..10 || tithi in 21..23 -> MoonBrightness.BRIGHT
+            tithi in 5..7 || tithi in 24..25 -> MoonBrightness.AVERAGE
+            tithi in 2..4 || tithi in 26..29 -> MoonBrightness.DIM
             else -> MoonBrightness.NEW
         }
 
@@ -397,10 +397,12 @@ object KemadrumaYogaCalculator {
         val dispositorPos = chart.planetPositions.find { it.planet == dispositor }
         val strengthKey = dispositorPos?.let { assessPlanetStrength(it) }
         val dispositorStrength = strengthKey?.en ?: "Unknown"
+        val ascendantSign = VedicAstrologyUtils.getAscendantSign(chart)
+        val moonWholeSignHouse = VedicAstrologyUtils.getHouseFromSigns(moonPos.sign, ascendantSign)
 
         return MoonAnalysis(
             sign = moonPos.sign,
-            house = moonPos.house,
+            house = moonWholeSignHouse,
             degree = moonPos.degree,
             nakshatra = moonPos.nakshatra.displayName,
             isExalted = isExalted,
@@ -449,11 +451,7 @@ object KemadrumaYogaCalculator {
         val isMoonAlone = planetsConjunct.isEmpty()
 
         // Calculate formation strength
-        val formationStrength = when {
-            !hasSecondEmpty || !hasTwelfthEmpty || !isMoonAlone -> 0
-            moonPos.isRetrograde -> 70
-            else -> 85
-        }
+        val formationStrength = if (!hasSecondEmpty || !hasTwelfthEmpty || !isMoonAlone) 0 else 85
 
         return KemadrumaFormation(
             hasSecondHouseEmpty = hasSecondEmpty,

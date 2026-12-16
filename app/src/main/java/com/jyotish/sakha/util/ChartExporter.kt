@@ -433,7 +433,8 @@ class ChartExporter @Inject constructor(
     // ---- yogas ------------------------------------------------------------
 
     private fun writeYogas(report: PdfReport, chart: VedicChart) {
-        val analysis = YogaCalculator.calculateYogas(chart)
+        val shadbala = runCatching { ShadbalaCalculator.calculateShadbala(context, chart) }.getOrNull()
+        val analysis = YogaCalculator.calculateYogas(chart, shadbala)
         report.section(locManager.getString(StringKeyAnalysis.EXPORT_YOGA_ANALYSIS), breakPage = true)
 
         report.figures(
@@ -1060,8 +1061,9 @@ class ChartExporter @Inject constructor(
             }
             json.put("houseCusps", cuspsArray)
 
-            // Yogas
-            val yogaAnalysis = YogaCalculator.calculateYogas(chart)
+            // Shadbala & Yogas (compute Shadbala once and pass into YogaCalculator)
+            val shadbala = ShadbalaCalculator.calculateShadbala(context, chart)
+            val yogaAnalysis = YogaCalculator.calculateYogas(chart, shadbala)
             val yogasArray = JSONArray()
             yogaAnalysis.allYogas.forEach { yoga ->
                 val yogaJson = JSONObject().apply {
@@ -1082,7 +1084,6 @@ class ChartExporter @Inject constructor(
             json.put("yogas", yogasArray)
 
             // Shadbala
-            val shadbala = ShadbalaCalculator.calculateShadbala(context, chart)
             val shadbalaJson = JSONObject().apply {
                 put("overallStrengthScore", shadbala.overallStrengthScore)
                 put("strongestPlanet", shadbala.strongestPlanet.name)
@@ -1260,7 +1261,7 @@ class ChartExporter @Inject constructor(
             csvBuilder.appendLine(locManager.getString(StringKeyAnalysis.EXPORT_YOGA_ANALYSIS))
             csvBuilder.appendLine("Name,Category,${locManager.getString(StringKeyAnalysis.TRANSIT_PLANETS_COUNT)},Strength,StrengthPercentage,IsAuspicious")
 
-            val yogaAnalysis = YogaCalculator.calculateYogas(chart)
+            val yogaAnalysis = YogaCalculator.calculateYogas(chart, shadbala)
             yogaAnalysis.allYogas.forEach { yoga ->
                 val planets = yoga.planets.joinToString(";") { it.getLocalizedName(locManager.currentLanguage) }
                 csvBuilder.appendLine(
@@ -1519,13 +1520,14 @@ class ChartExporter @Inject constructor(
                 append(chart.toPlainText())
                 appendLine()
 
+                // Shadbala Summary
+                val shadbala = ShadbalaCalculator.calculateShadbala(context, chart)
+
                 // Yogas
-                val yogaAnalysis = YogaCalculator.calculateYogas(chart)
+                val yogaAnalysis = YogaCalculator.calculateYogas(chart, shadbala)
                 append(yogaAnalysis.toPlainText())
                 appendLine()
 
-                // Shadbala Summary
-                val shadbala = ShadbalaCalculator.calculateShadbala(context, chart)
                 append(shadbala.getSummaryInterpretation(locManager.language.value))
                 appendLine()
 

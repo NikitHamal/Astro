@@ -121,9 +121,14 @@ class DashboardViewModel @Inject constructor(
             }.getOrNull()
         }
 
+        val shadbalaDeferred = async(Dispatchers.Default) {
+            runCatching { ShadbalaCalculator.calculateShadbala(appContext, chart) }.getOrNull()
+        }
+
         val yogasDeferred = async(Dispatchers.Default) {
             runCatching {
-                val analysis = YogaCalculator.calculateYogas(chart)
+                val shadbala = shadbalaDeferred.await()
+                val analysis = YogaCalculator.calculateYogas(chart, shadbala)
                 DashboardYogas(
                     total = analysis.allYogas.size,
                     supportive = analysis.allYogas.count { it.isAuspicious },
@@ -136,7 +141,7 @@ class DashboardViewModel @Inject constructor(
 
         val strengthDeferred = async(Dispatchers.Default) {
             runCatching {
-                val analysis = ShadbalaCalculator.calculateShadbala(appContext, chart)
+                val analysis = shadbalaDeferred.await() ?: return@runCatching null
                 DashboardStrength(
                     overallPercent = analysis.overallStrengthScore,
                     strongest = analysis.strongestPlanet,

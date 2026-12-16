@@ -30,10 +30,11 @@ class MahapurushaYogaEvaluator : YogaEvaluator {
 
     override val category: YogaCategory = YogaCategory.MAHAPURUSHA_YOGA
 
-    override fun evaluate(chart: VedicChart): List<Yoga> {
+    override fun evaluate(context: YogaContext): List<Yoga> {
+        val chart = context.wholeSignChart
         val analysis = PanchMahapurushaYogaCalculator.analyzePanchMahapurushaYogas(chart)
 
-        return analysis.yogas.map { detailedYoga ->
+        val yogas = analysis.yogas.map { detailedYoga ->
             Yoga(
                 name = detailedYoga.type.displayName,
                 sanskritName = detailedYoga.type.displayName, // Already contains sanskritized names like Ruchaka
@@ -54,6 +55,7 @@ class MahapurushaYogaEvaluator : YogaEvaluator {
                 descriptionKey = detailedYoga.type.descKey
             )
         }
+        return YogaHelpers.applyShadbalaToYogas(yogas, context)
     }
 
     /**

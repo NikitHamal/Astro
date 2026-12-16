@@ -38,10 +38,11 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
 
     override val category: YogaCategory = YogaCategory.RAJA_YOGA
 
-    override fun evaluate(chart: VedicChart): List<Yoga> {
+    override fun evaluate(context: YogaContext): List<Yoga> {
+        val chart = context.wholeSignChart
         val yogas = mutableListOf<Yoga>()
-        val ascendantSign = ZodiacSign.fromLongitude(chart.ascendant)
-        val houseLords = YogaHelpers.getHouseLords(ascendantSign)
+        val ascendantSign = context.ascendantSign
+        val houseLords = context.houseLords
 
         // 1. Extended Kendra-Trikona Raja Yogas
         yogas.addAll(evaluateExtendedKendraTrikona(chart, houseLords))
@@ -73,7 +74,7 @@ class ExtendedRajaYogaEvaluator : YogaEvaluator {
         // 10. Rare and Powerful Raja Yogas
         yogas.addAll(evaluateRareRajaYogas(chart, houseLords, ascendantSign))
 
-        return yogas
+        return YogaHelpers.applyShadbalaToYogas(yogas, context)
     }
 
     // ==================== EXTENDED KENDRA-TRIKONA RAJA YOGAS ====================

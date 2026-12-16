@@ -102,7 +102,8 @@ class NakshatraYogaEvaluator : YogaEvaluator {
         Nakshatra.SHATABHISHA to "Rakshasa"
     )
 
-    override fun evaluate(chart: VedicChart): List<Yoga> {
+    override fun evaluate(context: YogaContext): List<Yoga> {
+        val chart = context.wholeSignChart
         val yogas = mutableListOf<Yoga>()
 
         // 1. Janma Nakshatra Yogas
@@ -132,7 +133,7 @@ class NakshatraYogaEvaluator : YogaEvaluator {
         // 9. Nakshatra Tara Balance
         yogas.addAll(evaluateTaraBalanceYogas(chart))
 
-        return yogas
+        return YogaHelpers.applyShadbalaToYogas(yogas, context)
     }
 
     // ==================== JANMA NAKSHATRA YOGAS ====================

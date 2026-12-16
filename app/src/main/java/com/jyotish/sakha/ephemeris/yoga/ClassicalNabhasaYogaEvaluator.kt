@@ -47,7 +47,8 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
         Planet.JUPITER, Planet.VENUS, Planet.SATURN
     )
 
-    override fun evaluate(chart: VedicChart): List<Yoga> {
+    override fun evaluate(context: YogaContext): List<Yoga> {
+        val chart = context.wholeSignChart
         val yogas = mutableListOf<Yoga>()
 
         // Get classical planet positions only
@@ -67,7 +68,7 @@ class ClassicalNabhasaYogaEvaluator : YogaEvaluator {
         // 4. Ashraya Yogas (based on movable/fixed/dual signs)
         yogas.addAll(evaluateAshrayaYogas(planetPositions, chart))
 
-        return yogas
+        return YogaHelpers.applyShadbalaToYogas(yogas, context)
     }
 
     // ==================== SANKHYA YOGAS ====================

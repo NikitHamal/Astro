@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.StringKey
@@ -61,6 +62,7 @@ import com.jyotish.sakha.data.localization.currentLanguage
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.KemadrumaYogaCalculator
 import com.jyotish.sakha.ephemeris.PanchMahapurushaYogaCalculator
+import com.jyotish.sakha.ephemeris.ShadbalaCalculator
 import com.jyotish.sakha.ephemeris.VipareetaRajaYogaCalculator
 import com.jyotish.sakha.ephemeris.YogaCalculator
 import com.jyotish.sakha.ephemeris.yoga.Yoga
@@ -184,8 +186,9 @@ fun YogasContent(
     var expandedYogaKeys by rememberSaveable { mutableStateOf(setOf<String>()) }
     var filterOpen by remember { mutableStateOf(false) }
 
+    val appContext = LocalContext.current.applicationContext
     val cachedYogaAnalysis = remember(chart) {
-        chart?.let { YogaCalculator.getCachedYogas(it) }
+        chart?.let { YogaCalculator.getCachedYogas(it, hasShadbala = true) ?: YogaCalculator.getCachedYogas(it) }
     }
     val yogaAnalysisState by produceState(initialValue = cachedYogaAnalysis, key1 = chart) {
         val currentChart = chart
@@ -193,13 +196,14 @@ fun YogasContent(
             value = null
             return@produceState
         }
-        val cached = YogaCalculator.getCachedYogas(currentChart)
+        val cached = YogaCalculator.getCachedYogas(currentChart, hasShadbala = true)
         if (cached != null) {
             value = cached
             return@produceState
         }
         value = withContext(Dispatchers.Default) {
-            runCatching { YogaCalculator.calculateYogas(currentChart) }.getOrNull()
+            val shadbala = runCatching { ShadbalaCalculator.calculateShadbala(appContext, currentChart) }.getOrNull()
+            runCatching { YogaCalculator.calculateYogas(currentChart, shadbala) }.getOrNull()
         }
     }
     val yogaAnalysis = yogaAnalysisState

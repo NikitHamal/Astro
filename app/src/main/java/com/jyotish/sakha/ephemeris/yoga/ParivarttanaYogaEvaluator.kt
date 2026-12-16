@@ -32,10 +32,10 @@ class ParivarttanaYogaEvaluator : YogaEvaluator {
 
     override val category: YogaCategory = YogaCategory.SPECIAL_YOGA
 
-    override fun evaluate(chart: VedicChart): List<Yoga> {
+    override fun evaluate(context: YogaContext): List<Yoga> {
+        val chart = context.wholeSignChart
         val yogas = mutableListOf<Yoga>()
-        val ascendantSign = ZodiacSign.fromLongitude(chart.ascendant)
-        val houseLords = YogaHelpers.getHouseLords(ascendantSign)
+        val houseLords = context.houseLords
 
         // Find all exchanges in the chart
         val exchanges = findAllExchanges(chart, houseLords)
@@ -52,7 +52,7 @@ class ParivarttanaYogaEvaluator : YogaEvaluator {
             yogas.add(createMultipleExchangeYoga(exchanges, chart, houseLords))
         }
 
-        return yogas
+        return YogaHelpers.applyShadbalaToYogas(yogas, context)
     }
 
     /**
