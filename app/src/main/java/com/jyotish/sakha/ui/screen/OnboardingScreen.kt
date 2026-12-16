@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.WbSunny
@@ -50,7 +51,9 @@ import com.jyotish.sakha.data.preferences.ThemeMode
 import com.jyotish.sakha.ephemeris.SwissEphemerisEngine
 import com.jyotish.sakha.ui.components.*
 import com.jyotish.sakha.ui.viewmodel.ChartViewModel
+import com.jyotish.sakha.util.TimezoneSanitizer
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -115,7 +118,31 @@ fun OnboardingScreen(
     var latitude by remember { mutableDoubleStateOf(27.7172) }
     var longitude by remember { mutableDoubleStateOf(85.3240) }
     var timezoneId by remember { mutableStateOf("Asia/Kathmandu") }
+    var pendingTimezoneJob by remember { mutableStateOf<Job?>(null) }
     var showCitySearchSheet by remember { mutableStateOf(false) }
+
+    fun resolveTimezoneForCoordinates(
+        targetLat: Double,
+        targetLon: Double,
+        knownTimezone: String? = null,
+        debounceMs: Long = 0L
+    ) {
+        pendingTimezoneJob?.cancel()
+        val sanitizedKnown = TimezoneSanitizer.resolveZoneIdOrNull(knownTimezone)?.id
+        if (sanitizedKnown != null) {
+            timezoneId = sanitizedKnown
+            pendingTimezoneJob = null
+            return
+        }
+        pendingTimezoneJob = coroutineScope.launch {
+            if (debounceMs > 0L) {
+                delay(debounceMs)
+            }
+            val result = viewModel.resolveTimezone(targetLat, targetLon)
+            timezoneId = TimezoneSanitizer.resolveZoneIdOrNull(result.timezoneId)?.id
+                ?: result.timezoneId
+        }
+    }
 
     // Calculated chart state
     var calculatedChart by remember { mutableStateOf<VedicChart?>(null) }
@@ -142,6 +169,11 @@ fun OnboardingScreen(
     // Calculation effect when entering CALCULATING step
     LaunchedEffect(currentStep) {
         if (currentStep == OnboardingStep.CALCULATING) {
+            // Ensure any in-flight timezone resolution completes before building BirthData
+            pendingTimezoneJob?.join()
+            val resolvedTimezone = TimezoneSanitizer.resolveZoneIdOrNull(timezoneId)?.id ?: "UTC"
+            timezoneId = resolvedTimezone
+
             // Build birth data
             val hour24 = when {
                 isTimeUnknown -> 12
@@ -155,7 +187,7 @@ fun OnboardingScreen(
                 dateTime = birthDateTime,
                 latitude = latitude,
                 longitude = longitude,
-                timezone = timezoneId,
+                timezone = resolvedTimezone,
                 location = "$selectedCityName, $selectedRegionName".trim().trim(','),
                 gender = Gender.OTHER
             )
@@ -449,6 +481,7 @@ fun OnboardingScreen(
                             onCoordinatesChange = { newLat, newLon ->
                                 latitude = newLat
                                 longitude = newLon
+                                resolveTimezoneForCoordinates(newLat, newLon, debounceMs = 40L)
                             }
                         )
                         OnboardingStep.SUMMARY -> SummaryStepContent(
@@ -463,7 +496,13 @@ fun OnboardingScreen(
                             timezone = timezoneId,
                             onEditDate = { goToStep(OnboardingStep.BIRTH_DATE) },
                             onEditTime = { goToStep(OnboardingStep.BIRTH_TIME) },
-                            onEditPlace = { goToStep(OnboardingStep.BIRTH_PLACE) }
+                            onEditPlace = { goToStep(OnboardingStep.BIRTH_PLACE) },
+                            onTimezoneSelected = { picked ->
+                                pendingTimezoneJob?.cancel()
+                                pendingTimezoneJob = null
+                                timezoneId = TimezoneSanitizer.resolveZoneIdOrNull(picked)?.id
+                                    ?: picked
+                            }
                         )
                         OnboardingStep.CALCULATING -> CalculatingStepContent(
                             progress = calculationProgress,
@@ -487,14 +526,12 @@ fun OnboardingScreen(
             CitySearchSheet(
                 onDismiss = { showCitySearchSheet = false },
                 onSearch = { viewModel.searchLocation(it) },
-                onSelectCity = { city, region, lat, lon ->
+                onSelectCity = { city, region, lat, lon, tzId ->
                     selectedCityName = city
                     selectedRegionName = region
                     latitude = lat
                     longitude = lon
-                    coroutineScope.launch {
-                        timezoneId = viewModel.resolveTimezone(lat, lon)
-                    }
+                    resolveTimezoneForCoordinates(lat, lon, knownTimezone = tzId)
                     showCitySearchSheet = false
                 }
             )
@@ -1087,8 +1124,11 @@ private fun SummaryStepContent(
     timezone: String,
     onEditDate: () -> Unit = {},
     onEditTime: () -> Unit = {},
-    onEditPlace: () -> Unit = {}
+    onEditPlace: () -> Unit = {},
+    onTimezoneSelected: (String) -> Unit = {}
 ) {
+    var showTimezoneDialog by remember { mutableStateOf(false) }
+
     val formattedDate = remember(birthDate) {
         val monthStr = birthDate.month.name.lowercase().replaceFirstChar { it.uppercase() }
         "${birthDate.dayOfMonth} $monthStr ${birthDate.year}"
@@ -1098,6 +1138,23 @@ private fun SummaryStepContent(
         else {
             val displayHour = if (birthHour == 0) 12 else if (birthHour > 12) birthHour - 12 else birthHour
             String.format(Locale.US, "%d:%02d %s", displayHour, birthMinute, if (isAm) "AM" else "PM")
+        }
+    }
+    val formattedTimezone = remember(timezone) {
+        val zoneId = TimezoneSanitizer.resolveZoneIdOrNull(timezone)
+        if (zoneId != null) {
+            val offset = java.time.ZonedDateTime.now(zoneId).offset
+            val totalSeconds = offset.totalSeconds
+            val hours = totalSeconds / 3600
+            val minutes = kotlin.math.abs((totalSeconds % 3600) / 60)
+            val utcOffset = if (minutes == 0) {
+                "UTC${if (hours >= 0) "+" else ""}$hours"
+            } else {
+                "UTC${if (hours >= 0) "+" else ""}$hours:${minutes.toString().padStart(2, '0')}"
+            }
+            "${zoneId.id} ($utcOffset)"
+        } else {
+            timezone
         }
     }
 
@@ -1169,11 +1226,21 @@ private fun SummaryStepContent(
             onClick = onEditPlace
         )
 
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // 4. Timezone Override Card
+        SummaryCardItem(
+            icon = Icons.Outlined.Language,
+            title = formattedTimezone,
+            subtitle = "Timezone · Tap to change",
+            onClick = { showTimezoneDialog = true }
+        )
+
         Spacer(modifier = Modifier.height(16.dp))
 
         // Subtitle indicator below cards
         Text(
-            text = "${city.ifBlank { "Local" }} local time",
+            text = "${city.ifBlank { "Local" }} local time ($timezone)",
             style = JyotishTypeScale.BodyCompact.copy(
                 color = AppTheme.TextPrimary.copy(alpha = 0.50f),
                 textAlign = TextAlign.Center
@@ -1181,6 +1248,17 @@ private fun SummaryStepContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 16.dp)
+        )
+    }
+
+    if (showTimezoneDialog) {
+        TimezonePickerDialog(
+            selectedTimezone = timezone,
+            onDismiss = { showTimezoneDialog = false },
+            onTimezoneSelected = { picked ->
+                onTimezoneSelected(picked)
+                showTimezoneDialog = false
+            }
         )
     }
 }

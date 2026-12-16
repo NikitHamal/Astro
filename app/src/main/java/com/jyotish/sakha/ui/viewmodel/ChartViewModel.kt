@@ -121,9 +121,12 @@ class ChartViewModel @Inject constructor(
     }
 
     /**
-     * Resolve the IANA timezone for coordinates (same providers as the web app).
+     * Resolve the IANA timezone for coordinates using the offline-first pipeline.
      */
-    suspend fun resolveTimezone(latitude: Double, longitude: Double): String {
+    suspend fun resolveTimezone(
+        latitude: Double,
+        longitude: Double
+    ): GeocodingService.TimezoneResolutionResult {
         return geocodingService.resolveTimezone(latitude, longitude)
     }
 

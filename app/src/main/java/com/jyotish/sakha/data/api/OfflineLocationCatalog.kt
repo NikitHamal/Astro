@@ -29,7 +29,8 @@ object OfflineLocationCatalog {
                 importance = 0.95,
                 city = name,
                 state = districtOrState,
-                country = country
+                country = country,
+                timezoneId = timezoneId
             )
         }
     }
@@ -189,5 +190,31 @@ object OfflineLocationCatalog {
             .map { it.first }
             .take(limit)
             .toList()
+    }
+
+    /**
+     * Looks up a bundled location's IANA timezone ID when coordinates match an entry
+     * within [toleranceDegrees] (default 0.02°, ~2.2 km).
+     */
+    fun findTimezoneByCoordinates(
+        latitude: Double,
+        longitude: Double,
+        toleranceDegrees: Double = 0.02
+    ): String? {
+        if (!latitude.isFinite() || !longitude.isFinite()) return null
+        var best: OfflineLocation? = null
+        var bestDistSq = Double.MAX_VALUE
+        for (loc in LOCATIONS) {
+            val dLat = kotlin.math.abs(loc.latitude - latitude)
+            if (dLat > toleranceDegrees) continue
+            val dLon = kotlin.math.abs(loc.longitude - longitude)
+            if (dLon > toleranceDegrees) continue
+            val distSq = dLat * dLat + dLon * dLon
+            if (distSq < bestDistSq) {
+                bestDistSq = distSq
+                best = loc
+            }
+        }
+        return best?.timezoneId
     }
 }

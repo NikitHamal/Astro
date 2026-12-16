@@ -1,6 +1,8 @@
 package com.jyotish.sakha.data.api
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.util.Log
 import com.google.android.gms.tasks.Task
 import com.google.android.libraries.places.api.Places
@@ -8,6 +10,7 @@ import com.google.android.libraries.places.api.model.AutocompleteSessionToken
 import com.google.android.libraries.places.api.model.Place
 import com.google.android.libraries.places.api.net.FetchPlaceRequest
 import com.google.android.libraries.places.api.net.FindAutocompletePredictionsRequest
+import com.jyotish.sakha.util.TimezoneSanitizer
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -17,6 +20,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -32,27 +39,42 @@ import kotlin.coroutines.resumeWithException
 @Singleton
 class GeocodingService private constructor(
     private val context: Context?,
+    private val offlineTimezoneEngine: OfflineTimezoneEngine?,
     private val clockMs: () -> Long,
     private val rateLimitDelayMs: Long,
-    private val delayFn: suspend (Long) -> Unit
+    private val delayFn: suspend (Long) -> Unit,
+    private val isOnlineFn: (() -> Boolean)?,
+    private val httpFetchFn: ((String, Int) -> String?)?
 ) {
     @Inject
-    constructor(@ApplicationContext context: Context) : this(
+    constructor(
+        @ApplicationContext context: Context,
+        offlineTimezoneEngine: OfflineTimezoneEngine
+    ) : this(
         context = context,
+        offlineTimezoneEngine = offlineTimezoneEngine,
         clockMs = { System.nanoTime() / 1_000_000L },
         rateLimitDelayMs = RATE_LIMIT_DELAY_MS,
-        delayFn = { delay(it) }
+        delayFn = { delay(it) },
+        isOnlineFn = null,
+        httpFetchFn = null
     )
 
     internal constructor(
         clockMs: () -> Long,
         rateLimitDelayMs: Long = RATE_LIMIT_DELAY_MS,
-        delayFn: suspend (Long) -> Unit = { delay(it) }
+        delayFn: suspend (Long) -> Unit = { delay(it) },
+        offlineTimezoneEngine: OfflineTimezoneEngine? = null,
+        isOnlineFn: (() -> Boolean)? = null,
+        httpFetchFn: ((String, Int) -> String?)? = null
     ) : this(
         context = null,
+        offlineTimezoneEngine = offlineTimezoneEngine,
         clockMs = clockMs,
         rateLimitDelayMs = rateLimitDelayMs,
-        delayFn = delayFn
+        delayFn = delayFn,
+        isOnlineFn = isOnlineFn,
+        httpFetchFn = httpFetchFn
     )
 
     private val userAgent: String by lazy {
@@ -103,7 +125,8 @@ class GeocodingService private constructor(
         val city: String?,
         val state: String?,
         val country: String?,
-        val placeId: String? = null
+        val placeId: String? = null,
+        val timezoneId: String? = null
     ) {
         val formattedShortName: String
             get() = buildString {
@@ -114,6 +137,27 @@ class GeocodingService private constructor(
 
         val coordinatesFormatted: String
             get() = String.format(Locale.US, "%.4f°, %.4f°", latitude, longitude)
+    }
+
+    enum class TimezoneSource {
+        CACHE,
+        OFFLINE_CATALOG,
+        OFFLINE_BOUNDARY_ENGINE,
+        NETWORK_API
+    }
+
+    sealed class TimezoneResolutionResult {
+        abstract val timezoneId: String
+
+        data class Resolved(
+            override val timezoneId: String,
+            val source: TimezoneSource
+        ) : TimezoneResolutionResult()
+
+        data class Fallback(
+            override val timezoneId: String,
+            val reason: String
+        ) : TimezoneResolutionResult()
     }
 
     suspend fun searchLocation(
@@ -143,6 +187,15 @@ class GeocodingService private constructor(
         // Offline catalog lookup (e.g. Nepal districts, major cities)
         val offlineMatches = OfflineLocationCatalog.search(trimmedQuery, limit)
             .map { it.toGeocodingResult() }
+
+        // Short-circuit network providers immediately when offline
+        if (!isNetworkAvailable()) {
+            return@withContext if (offlineMatches.isNotEmpty()) {
+                Result.success(offlineMatches)
+            } else {
+                Result.failure(GeocodingError.NetworkError("No internet connection."))
+            }
+        }
 
         // 1. Google Places Autocomplete (same provider as the web app).
         tryGoogleSearch(trimmedQuery, limit)?.let { googleResults ->
@@ -295,43 +348,115 @@ class GeocodingService private constructor(
         }
 
     /**
-     * Resolve an IANA timezone for coordinates, same provider order as the web app:
-     * timeapi.io first, then BigDataCloud, then the device zone, then UTC.
+     * Resolve an IANA timezone for coordinates using an offline-first pipeline:
+     * 1. In-memory cache of previously resolved zones
+     * 2. Bundled [OfflineLocationCatalog] coordinate lookup
+     * 3. Embedded [OfflineTimezoneEngine] polygon boundary index
+     * 4. External HTTP APIs (timeapi.io -> BigDataCloud) ONLY for unmapped gaps
+     *    such as international waters when network connectivity is available
+     * 5. Uncached [TimezoneResolutionResult.Fallback] to device timezone / UTC
      */
-    suspend fun resolveTimezone(latitude: Double, longitude: Double): String =
+    suspend fun resolveTimezone(
+        latitude: Double,
+        longitude: Double
+    ): TimezoneResolutionResult =
         withContext(Dispatchers.IO) {
-            if (!latitude.isFinite() || !longitude.isFinite()) {
-                return@withContext deviceTimezone()
+            if (!latitude.isFinite() || !longitude.isFinite() ||
+                latitude < -90.0 || latitude > 90.0 ||
+                longitude < -180.0 || longitude > 180.0
+            ) {
+                return@withContext TimezoneResolutionResult.Fallback(
+                    timezoneId = deviceTimezone(),
+                    reason = "Invalid coordinates"
+                )
             }
-            val cacheKey = String.format(Locale.US, "%.4f_%.4f", latitude, longitude)
-            timezoneCache[cacheKey]?.let { return@withContext it }
 
-            val lookups = listOf(
-                "https://timeapi.io/api/TimeZone/coordinate?latitude=$latitude&longitude=$longitude" to
-                    { json: JSONObject -> json.optString("timeZone").ifBlank { null } },
-                "https://api.bigdatacloud.net/data/timezone-by-location?latitude=$latitude&longitude=$longitude&localityLanguage=en" to
-                    { json: JSONObject -> json.optString("ianaTimeId").ifBlank { null } }
-            )
-            for ((url, extract) in lookups) {
-                try {
-                    val body = fetchJson(url, TIMEZONE_TIMEOUT_MS) ?: continue
-                    val zone = extract(JSONObject(body))
-                    if (isValidTimezone(zone)) {
-                        val normalized = java.time.ZoneId.of(zone).id
-                        timezoneCache[cacheKey] = normalized
-                        return@withContext normalized
+            val cacheKey = String.format(Locale.US, "%.4f_%.4f", latitude, longitude)
+            timezoneCache[cacheKey]?.let { cached ->
+                return@withContext TimezoneResolutionResult.Resolved(
+                    timezoneId = cached,
+                    source = TimezoneSource.CACHE
+                )
+            }
+
+            // 1. Offline catalog lookup
+            OfflineLocationCatalog.findTimezoneByCoordinates(latitude, longitude)
+                ?.let { sanitizeTimezoneOrNull(it) }
+                ?.let { normalized ->
+                    timezoneCache[cacheKey] = normalized
+                    return@withContext TimezoneResolutionResult.Resolved(
+                        timezoneId = normalized,
+                        source = TimezoneSource.OFFLINE_CATALOG
+                    )
+                }
+
+            // 2. Embedded offline polygon boundary engine
+            offlineTimezoneEngine?.resolve(latitude, longitude)
+                ?.let { sanitizeTimezoneOrNull(it) }
+                ?.let { normalized ->
+                    timezoneCache[cacheKey] = normalized
+                    return@withContext TimezoneResolutionResult.Resolved(
+                        timezoneId = normalized,
+                        source = TimezoneSource.OFFLINE_BOUNDARY_ENGINE
+                    )
+                }
+
+            // 3. Network fallback ONLY if online (e.g. international waters / unmapped boundary gap)
+            if (isNetworkAvailable()) {
+                val lookups = listOf(
+                    "https://timeapi.io/api/TimeZone/coordinate?latitude=$latitude&longitude=$longitude" to "timeZone",
+                    "https://api.bigdatacloud.net/data/timezone-by-location?latitude=$latitude&longitude=$longitude&localityLanguage=en" to "ianaTimeId"
+                )
+                for ((url, fieldName) in lookups) {
+                    try {
+                        val body = fetchJson(url, TIMEZONE_TIMEOUT_MS) ?: continue
+                        val zone = Json.parseToJsonElement(body)
+                            .jsonObject[fieldName]
+                            ?.jsonPrimitive
+                            ?.contentOrNull
+                            ?.ifBlank { null }
+                        val normalized = sanitizeTimezoneOrNull(zone)
+                        if (normalized != null) {
+                            timezoneCache[cacheKey] = normalized
+                            return@withContext TimezoneResolutionResult.Resolved(
+                                timezoneId = normalized,
+                                source = TimezoneSource.NETWORK_API
+                            )
+                        }
+                    } catch (e: Exception) {
+                        runCatching { Log.w(TAG, "Timezone lookup failed: $url", e) }
                     }
-                } catch (e: Exception) {
-                    Log.w(TAG, "Timezone lookup failed: $url", e)
                 }
             }
 
-            val fallback = deviceTimezone()
-            timezoneCache[cacheKey] = fallback
-            fallback
+            // Never cache deviceTimezone() fallback failures in timezoneCache
+            TimezoneResolutionResult.Fallback(
+                timezoneId = deviceTimezone(),
+                reason = if (isNetworkAvailable()) {
+                    "Unmapped coordinates and network lookup failed"
+                } else {
+                    "Offline and coordinates not within mapped land boundaries"
+                }
+            )
         }
 
+    private fun isNetworkAvailable(): Boolean {
+        isOnlineFn?.let { return it() }
+        val ctx = context ?: return true
+        return try {
+            val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+                ?: return true
+            val network = cm.activeNetwork ?: return false
+            val capabilities = cm.getNetworkCapabilities(network) ?: return false
+            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        } catch (e: Exception) {
+            runCatching { Log.w(TAG, "Network state check failed", e) }
+            true
+        }
+    }
+
     private fun fetchJson(url: String, timeoutMs: Int): String? {
+        httpFetchFn?.let { return it(url, timeoutMs) }
         var connection: HttpURLConnection? = null
         return try {
             connection = (URL(url).openConnection() as HttpURLConnection).apply {
@@ -344,27 +469,20 @@ class GeocodingService private constructor(
             if (connection.responseCode != HttpURLConnection.HTTP_OK) return null
             connection.inputStream.bufferedReader().use { it.readText() }
         } catch (e: Exception) {
-            Log.w(TAG, "Fetch failed: $url", e)
+            runCatching { Log.w(TAG, "Fetch failed: $url", e) }
             null
         } finally {
             connection?.disconnect()
         }
     }
 
-    private fun isValidTimezone(zone: String?): Boolean {
-        if (zone.isNullOrBlank()) return false
-        return try {
-            java.time.ZoneId.of(zone)
-            true
-        } catch (e: Exception) {
-            false
-        }
+    private fun sanitizeTimezoneOrNull(zone: String?): String? {
+        return TimezoneSanitizer.resolveZoneIdOrNull(zone)?.id
     }
 
     private fun deviceTimezone(): String {
         return try {
-            val id = TimeZone.getDefault().id
-            if (isValidTimezone(id)) java.time.ZoneId.of(id).id else "UTC"
+            sanitizeTimezoneOrNull(TimeZone.getDefault().id) ?: "UTC"
         } catch (e: Exception) {
             "UTC"
         }
