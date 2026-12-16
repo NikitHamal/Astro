@@ -264,8 +264,7 @@ object VedicAstrologyUtils {
      *
      * Per BPHS: Temporary friendship is determined by house distance:
      * - Temporary Friends: Planets in houses 2, 3, 4, 10, 11, 12 from each other
-     * - Temporary Enemies: Planets in houses 5, 6, 7, 8, 9 from each other
-     * - Same house (distance 1) counts as temporary friend
+     * - Temporary Enemies: Planets in houses 1, 5, 6, 7, 8, 9 from each other (same house = 1 is Temporary Enemy)
      *
      * The 5-fold (Panchada) relationship combines natural + temporary:
      * - Natural Friend + Temp Friend = Best Friend (Adhimitra)
@@ -291,12 +290,11 @@ object VedicAstrologyUtils {
         // House distance of 1 means same house, 2 means adjacent house, etc.
         val houseDistance = ((pos2.house - pos1.house + 12) % 12) + 1
 
-        // Temporary friends: houses 2, 3, 4, 10, 11, 12 from each other (also same house = 1)
-        // This means distances: 1, 2, 3, 4, 10, 11, 12
-        val isTemporaryFriend = houseDistance in listOf(1, 2, 3, 4, 10, 11, 12)
+        // Temporary friends per BPHS: houses 2, 3, 4, 10, 11, 12 from each other
+        val isTemporaryFriend = houseDistance in listOf(2, 3, 4, 10, 11, 12)
 
-        // Temporary enemies: houses 5, 6, 7, 8, 9 from each other
-        val isTemporaryEnemy = houseDistance in listOf(5, 6, 7, 8, 9)
+        // Temporary enemies per BPHS: houses 1, 5, 6, 7, 8, 9 from each other
+        val isTemporaryEnemy = houseDistance in listOf(1, 5, 6, 7, 8, 9)
 
         val naturalRel = getNaturalRelationship(planet1, planet2)
 

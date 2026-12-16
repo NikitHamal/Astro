@@ -415,13 +415,21 @@ object AspectCalculator {
     private fun isBeneficAspect(aspectData: AspectData): Boolean {
         val benefics = listOf(Planet.JUPITER, Planet.VENUS, Planet.MERCURY, Planet.MOON)
         return aspectData.aspectingPlanet in benefics &&
-                aspectData.aspectType.nature == AspectNature.HARMONIOUS
+                aspectData.aspectType.nature in setOf(
+                    AspectNature.HARMONIOUS,
+                    AspectNature.SIGNIFICANT,
+                    AspectNature.VARIABLE
+                )
     }
 
     private fun isMaleficAspect(aspectData: AspectData): Boolean {
         val malefics = listOf(Planet.SATURN, Planet.MARS, Planet.RAHU, Planet.KETU, Planet.SUN)
         return aspectData.aspectingPlanet in malefics &&
-                aspectData.aspectType.nature == AspectNature.CHALLENGING
+                aspectData.aspectType.nature in setOf(
+                    AspectNature.CHALLENGING,
+                    AspectNature.SIGNIFICANT,
+                    AspectNature.VARIABLE
+                )
     }
 
     data class PlanetaryAspectStrength(
@@ -514,7 +522,7 @@ object AspectCalculator {
                 )
             }
 
-            if (signDistance in secondaryArgalas.map { it.houseFrom }) {
+            if (signDistance in secondaryArgalaHouses) {
                 secondaryArgalas.add(
                     ArgalaData(
                         planet = otherPosition.planet,

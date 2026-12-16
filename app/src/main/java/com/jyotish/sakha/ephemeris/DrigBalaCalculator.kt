@@ -141,20 +141,44 @@ object DrigBalaCalculator {
     )
 
     /**
-     * Perform complete Drig Bala analysis
+     * Perform complete Drig Bala analysis, delegating numeric virupa calculations
+     * and inclusive house distances to the canonical ShadbalaCalculator core.
      */
     fun analyzeDrigBala(chart: VedicChart): DrigBalaAnalysis {
-        val planetMap = chart.planetPositions.associateBy { it.planet }
-        val aspectMatrix = buildAspectMatrix(chart)
+        val canonical = ShadbalaCalculator.calculateCanonicalDrikBala(chart)
+        val aspectMatrix = canonical.aspects.map { aspect ->
+            val aspectType = aspectStrengthToType(aspect.aspectStrength)
+            val effect = when {
+                aspect.signedVirupas > 0.0 -> AspectEffect.BENEFIC
+                aspect.signedVirupas < 0.0 -> AspectEffect.MALEFIC
+                else -> getAspectEffect(aspect.aspectingPlanet)
+            }
+            AspectInfo(
+                aspectingPlanet = aspect.aspectingPlanet,
+                aspectedPlanet = aspect.aspectedPlanet,
+                houseDistance = aspect.houseDistance,
+                aspectType = aspectType,
+                isSpecialAspect = isSpecialAspect(aspect.aspectingPlanet, aspect.houseDistance),
+                aspectEffect = effect,
+                virupas = abs(aspect.signedVirupas),
+                interpretation = buildAspectInterpretation(
+                    aspect.aspectingPlanet,
+                    aspect.aspectedPlanet,
+                    aspectType,
+                    effect
+                )
+            )
+        }
         val planetaryDrigBala = mutableMapOf<Planet, PlanetDrigBala>()
 
-        // Calculate Drig Bala for each planet
+        // Calculate Drig Bala for each planet using canonical net virupas
         for (position in chart.planetPositions) {
             if (position.planet in DRIG_BALA_PLANETS) {
+                val canonicalNet = canonical.netDrikBala[position.planet] ?: 0.0
                 planetaryDrigBala[position.planet] = calculatePlanetDrigBala(
                     position.planet,
                     aspectMatrix,
-                    planetMap
+                    canonicalNet
                 )
             }
         }
@@ -190,57 +214,12 @@ object DrigBalaCalculator {
     }
 
     /**
-     * Build complete aspect matrix for the chart
-     */
-    private fun buildAspectMatrix(chart: VedicChart): List<AspectInfo> {
-        val aspects = mutableListOf<AspectInfo>()
-        val positions = chart.planetPositions
-
-        for (aspectingPos in positions) {
-            if (!canCastAspect(aspectingPos.planet)) continue
-
-            for (aspectedPos in positions) {
-                if (aspectingPos.planet == aspectedPos.planet) continue
-
-                val houseDistance = calculateHouseDistance(aspectingPos.house, aspectedPos.house)
-                val aspectType = getAspectType(aspectingPos.planet, houseDistance)
-
-                if (aspectType != AspectType.NONE) {
-                    val isSpecial = isSpecialAspect(aspectingPos.planet, houseDistance)
-                    val effect = getAspectEffect(aspectingPos.planet)
-                    val virupas = calculateAspectVirupas(aspectingPos.planet, aspectType)
-
-                    aspects.add(
-                        AspectInfo(
-                            aspectingPlanet = aspectingPos.planet,
-                            aspectedPlanet = aspectedPos.planet,
-                            houseDistance = houseDistance,
-                            aspectType = aspectType,
-                            isSpecialAspect = isSpecial,
-                            aspectEffect = effect,
-                            virupas = virupas,
-                            interpretation = buildAspectInterpretation(
-                                aspectingPos.planet,
-                                aspectedPos.planet,
-                                aspectType,
-                                effect
-                            )
-                        )
-                    )
-                }
-            }
-        }
-
-        return aspects
-    }
-
-    /**
-     * Calculate Drig Bala for a single planet
+     * Adapt canonical Drig Bala virupas for a single planet.
      */
     private fun calculatePlanetDrigBala(
         planet: Planet,
         aspectMatrix: List<AspectInfo>,
-        planetMap: Map<Planet, PlanetPosition>
+        canonicalNetDrigBala: Double
     ): PlanetDrigBala {
         val aspectsReceived = aspectMatrix.filter { it.aspectedPlanet == planet }
         val aspectsCast = aspectMatrix.filter { it.aspectingPlanet == planet }
@@ -253,7 +232,7 @@ object DrigBalaCalculator {
             .filter { it.aspectEffect == AspectEffect.MALEFIC }
             .sumOf { it.virupas }
 
-        val netDrigBala = beneficVirupas - maleficVirupas
+        val netDrigBala = canonicalNetDrigBala
         val isPositive = netDrigBala >= 0
 
         val strengthRating = when {
@@ -337,30 +316,27 @@ object DrigBalaCalculator {
     }
 
     /**
-     * Calculate house distance (1-indexed)
+     * Calculate inclusive 1-indexed house distance by delegating to ShadbalaCalculator.
+     * House 1 -> House 1 returns 1; House 1 -> House 7 returns 7.
      */
-    private fun calculateHouseDistance(fromHouse: Int, toHouse: Int): Int {
-        var diff = toHouse - fromHouse
-        if (diff <= 0) diff += 12
-        return diff
+    internal fun calculateHouseDistance(fromHouse: Int, toHouse: Int): Int {
+        return ShadbalaCalculator.calculateHouseDifference(fromHouse, toHouse)
+    }
+
+    private fun aspectStrengthToType(strength: Double): AspectType = when {
+        strength >= 1.0 -> AspectType.FULL
+        strength >= 0.75 -> AspectType.THREE_QUARTER
+        strength >= 0.5 -> AspectType.HALF
+        strength >= 0.25 -> AspectType.QUARTER
+        else -> AspectType.NONE
     }
 
     /**
-     * Get aspect type based on planet and house distance
+     * Get aspect type based on planet and inclusive house distance via canonical Shadbala rules.
      */
     private fun getAspectType(planet: Planet, houseDistance: Int): AspectType {
-        // All planets have full 7th house aspect
-        if (houseDistance == 7) return AspectType.FULL
-
-        // Check special aspects
-        specialAspects[planet]?.forEach { (house, type) ->
-            if (houseDistance == house) return type
-        }
-
-        // Conjunction (same house)
-        if (houseDistance == 12 || houseDistance == 0) return AspectType.FULL
-
-        return AspectType.NONE
+        val strength = ShadbalaCalculator.getVedicAspectStrength(planet, houseDistance)
+        return aspectStrengthToType(strength)
     }
 
     /**

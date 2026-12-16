@@ -228,20 +228,32 @@ object KalaBalaCalculator {
     )
 
     /**
-     * Perform complete Kala Bala analysis
+     * Perform complete Kala Bala analysis, delegating all numeric virupa calculations
+     * to the canonical ShadbalaCalculator core.
      */
-    fun analyzeKalaBala(context: android.content.Context, chart: VedicChart): KalaBalaAnalysis {
+    fun analyzeKalaBala(context: android.content.Context, chart: VedicChart): KalaBalaAnalysis =
+        analyzeKalaBalaInternal(context, chart)
+
+    internal fun analyzeKalaBalaInternal(
+        context: android.content.Context?,
+        chart: VedicChart
+    ): KalaBalaAnalysis {
         val planetMap = chart.planetPositions.associateBy { it.planet }
-        val birthContext = calculateBirthContext(context, chart)
+        val canonical = ShadbalaCalculator.calculateCanonicalKalaBala(context, chart)
+        val birthContext = adaptBirthContext(chart, canonical.context)
 
         val planetaryKalaBala = mutableMapOf<Planet, PlanetKalaBala>()
 
         for (position in chart.planetPositions) {
-            if (position.planet in KALA_BALA_PLANETS) {
-                planetaryKalaBala[position.planet] = calculatePlanetKalaBala(
-                    position, birthContext, planetMap
-                )
-            }
+            val kalaBala = canonical.planetaryKalaBala[position.planet] ?: continue
+            val declination = canonical.declinations[position.planet] ?: 0.0
+            planetaryKalaBala[position.planet] = adaptPlanetKalaBala(
+                position = position,
+                canonicalKala = kalaBala,
+                declination = declination,
+                context = birthContext,
+                planetMap = planetMap
+            )
         }
 
         val componentSummary = calculateComponentSummary(planetaryKalaBala)
@@ -267,130 +279,53 @@ object KalaBalaCalculator {
         )
     }
 
-    /**
-     * Calculate birth context
-     */
-    private fun calculateBirthContext(context: android.content.Context, chart: VedicChart): BirthContext {
-        val panchangaCalculator = PanchangaCalculator(context)
-        val panchanga = panchangaCalculator.calculatePanchanga(
-            chart.birthData.dateTime,
-            chart.birthData.latitude,
-            chart.birthData.longitude,
-            chart.birthData.timezone
-        )
-        panchangaCalculator.close()
-
-        val sunriseJD = panchanga.sunriseJD
-        val sunsetJD = panchanga.sunsetJD
-        val birthJD = chart.julianDay
-
-        val isDay = birthJD in sunriseJD..sunsetJD
-
-        val sunPos = chart.planetPositions.find { it.planet == Planet.SUN }
-        val moonPos = chart.planetPositions.find { it.planet == Planet.MOON }
-
-        val lunarElongation = if (sunPos != null && moonPos != null) {
-            VedicAstrologyUtils.normalizeDegree(moonPos.longitude - sunPos.longitude)
-        } else 0.0
-
-        val pakshaType = if (lunarElongation < 180.0) PakshaType.SHUKLA else PakshaType.KRISHNA
-        val tithiNumber = ((lunarElongation / 12.0).toInt() % 15) + 1
-
+    private fun adaptBirthContext(
+        chart: VedicChart,
+        canonical: ShadbalaCalculator.CanonicalKalaContext
+    ): BirthContext {
+        val pakshaType = if (canonical.isShuklaPaksha) PakshaType.SHUKLA else PakshaType.KRISHNA
+        val tithiNumber = ((canonical.lunarElongation / 12.0).toInt() % 15) + 1
         val dateTime = chart.birthData.dateTime
-        val dayLord = getDayLord(dateTime.dayOfWeek.value)
-        val horaLord = calculateHoraLord(dateTime, dayLord)
         val yearLord = calculateYearLord(dateTime.year)
         val monthLord = calculateMonthLord(dateTime.monthValue)
-
-        val tribhagaPeriod = if (isDay) {
-            val dayDuration = sunsetJD - sunriseJD
-            val tribhagaSize = dayDuration / 3.0
-            when {
-                birthJD < sunriseJD + tribhagaSize -> TribhagaPeriod.DAY_FIRST
-                birthJD < sunriseJD + 2.0 * tribhagaSize -> TribhagaPeriod.DAY_SECOND
-                else -> TribhagaPeriod.DAY_THIRD
-            }
-        } else {
-            // Night can wrap around midnight JD.
-            // If birthJD < sunriseJD, it's before sunrise but after previous sunset.
-            // If birthJD > sunsetJD, it's after sunset but before next sunrise.
-            // For simplicity in Shadbala, we usually use the night span between current day's sunset and NEXT day's sunrise,
-            // or PREVIOUS day's sunset and current day's sunrise.
-            
-            // Calculate next sunrise to get proper night tribhaga
-            val nextDayJD = chart.julianDay + 1.0
-            val pNext = PanchangaCalculator(context).use { 
-                it.calculatePanchanga(
-                    chart.birthData.dateTime.plusDays(1),
-                    chart.birthData.latitude,
-                    chart.birthData.longitude,
-                    chart.birthData.timezone
-                )
-            }
-            val nextSunriseJD = pNext.sunriseJD
-            
-            val prevDayJD = chart.julianDay - 1.0
-            val pPrev = PanchangaCalculator(context).use {
-                it.calculatePanchanga(
-                    chart.birthData.dateTime.minusDays(1),
-                    chart.birthData.latitude,
-                    chart.birthData.longitude,
-                    chart.birthData.timezone
-                )
-            }
-            val prevSunsetJD = pPrev.sunsetJD
-
-            val (nightStart, nightEnd) = if (birthJD < sunriseJD) {
-                Pair(prevSunsetJD, sunriseJD)
-            } else {
-                Pair(sunsetJD, nextSunriseJD)
-            }
-
-            val nightDuration = nightEnd - nightStart
-            val tribhagaSize = nightDuration / 3.0
-            when {
-                birthJD < nightStart + tribhagaSize -> TribhagaPeriod.NIGHT_FIRST
-                birthJD < nightStart + 2.0 * tribhagaSize -> TribhagaPeriod.NIGHT_SECOND
-                else -> TribhagaPeriod.NIGHT_THIRD
-            }
-        }
+        val tribhagaPeriod = TribhagaPeriod.entries.find { it.ruler == canonical.tribhagaLord }
+            ?: if (canonical.isDay) TribhagaPeriod.DAY_FIRST else TribhagaPeriod.NIGHT_FIRST
 
         return BirthContext(
-            isDay = isDay,
-            sunriseJD = sunriseJD,
-            sunsetJD = sunsetJD,
+            isDay = canonical.isDay,
+            sunriseJD = canonical.sunriseJD,
+            sunsetJD = canonical.sunsetJD,
             pakshaType = pakshaType,
             tribhagaPeriod = tribhagaPeriod,
             yearLord = yearLord,
             monthLord = monthLord,
-            dayLord = dayLord,
-            horaLord = horaLord,
-            lunarElongation = lunarElongation,
+            dayLord = canonical.dayLord,
+            horaLord = canonical.horaLord,
+            lunarElongation = canonical.lunarElongation,
             tithiNumber = tithiNumber
         )
     }
 
     /**
-     * Calculate Kala Bala for a single planet
+     * Adapt canonical ShadbalaCalculator Kala Bala virupas into UI breakdown models.
      */
-    private fun calculatePlanetKalaBala(
+    private fun adaptPlanetKalaBala(
         position: PlanetPosition,
+        canonicalKala: KalaBala,
+        declination: Double,
         context: BirthContext,
         planetMap: Map<Planet, PlanetPosition>
     ): PlanetKalaBala {
         val planet = position.planet
 
-        val nathonnathaBala = calculateNathonnathaBala(planet, context)
-        val pakshaBala = calculatePakshaBala(planet, context)
-        val tribhagaBala = calculateTribhagaBala(planet, context)
-        val horaAdiBala = calculateHoraAdiBala(planet, context)
-        val ayanaBala = calculateAyanaBala(position)
-        val yuddhaBala = calculateYuddhaBala(position, planetMap)
+        val nathonnathaBala = adaptNathonnathaBala(planet, context, canonicalKala.nathonnathaBala)
+        val pakshaBala = adaptPakshaBala(planet, context, canonicalKala.pakshaBala)
+        val tribhagaBala = adaptTribhagaBala(planet, context, canonicalKala.tribhagaBala)
+        val horaAdiBala = adaptHoraAdiBala(planet, context, canonicalKala.horaAdiBala)
+        val ayanaBala = adaptAyanaBala(position, declination, canonicalKala.ayanaBala)
+        val yuddhaBala = adaptYuddhaBala(position, planetMap, canonicalKala.yuddhaBala)
 
-        val totalVirupas = nathonnathaBala.virupas + pakshaBala.virupas +
-                tribhagaBala.virupas + horaAdiBala.totalVirupas +
-                ayanaBala.virupas + yuddhaBala.virupas
-
+        val totalVirupas = canonicalKala.total
         val totalRupas = totalVirupas / VIRUPAS_PER_RUPA
         val required = requiredVirupas[planet] ?: 133.0
         val percentage = (totalVirupas / required) * 100.0
@@ -420,10 +355,11 @@ object KalaBalaCalculator {
         )
     }
 
-    /**
-     * Calculate Nathonnatha Bala (Day/Night strength)
-     */
-    private fun calculateNathonnathaBala(planet: Planet, context: BirthContext): NathonnathaBalaAnalysis {
+    private fun adaptNathonnathaBala(
+        planet: Planet,
+        context: BirthContext,
+        canonicalVirupas: Double
+    ): NathonnathaBalaAnalysis {
         val temporalNature = when (planet) {
             Planet.MERCURY -> TemporalNature.NEUTRAL
             Planet.SUN, Planet.JUPITER, Planet.VENUS -> TemporalNature.DIURNAL
@@ -431,40 +367,21 @@ object KalaBalaCalculator {
             else -> TemporalNature.NEUTRAL
         }
 
-        val virupas = when (planet) {
-            Planet.MERCURY -> 60.0
-            Planet.SUN, Planet.JUPITER, Planet.VENUS -> if (context.isDay) 60.0 else 0.0
-            Planet.MOON, Planet.MARS, Planet.SATURN -> if (!context.isDay) 60.0 else 0.0
-            else -> 30.0
-        }
-
         return NathonnathaBalaAnalysis(
             planet = planet,
             isDay = context.isDay,
             temporalNature = temporalNature,
-            virupas = virupas,
-            interpretation = buildNathonnathaInterpretation(planet, context.isDay, temporalNature, virupas)
+            virupas = canonicalVirupas,
+            interpretation = buildNathonnathaInterpretation(planet, context.isDay, temporalNature, canonicalVirupas)
         )
     }
 
-    /**
-     * Calculate Paksha Bala (Lunar fortnight strength)
-     */
-    private fun calculatePakshaBala(planet: Planet, context: BirthContext): PakshaBalaAnalysis {
+    private fun adaptPakshaBala(
+        planet: Planet,
+        context: BirthContext,
+        canonicalVirupas: Double
+    ): PakshaBalaAnalysis {
         val isBenefic = planet in setOf(Planet.JUPITER, Planet.VENUS, Planet.MOON, Planet.MERCURY)
-
-        val phaseStrength = if (context.lunarElongation < 180.0) {
-            context.lunarElongation / 180.0 * 60.0
-        } else {
-            (DEGREES_PER_CIRCLE - context.lunarElongation) / 180.0 * 60.0
-        }
-
-        val virupas = if ((isBenefic && context.pakshaType == PakshaType.SHUKLA) ||
-            (!isBenefic && context.pakshaType == PakshaType.KRISHNA)) {
-            phaseStrength
-        } else {
-            60.0 - phaseStrength
-        }
 
         return PakshaBalaAnalysis(
             planet = planet,
@@ -472,42 +389,37 @@ object KalaBalaCalculator {
             lunarElongation = context.lunarElongation,
             tithiNumber = context.tithiNumber,
             isBenefic = isBenefic,
-            virupas = virupas,
-            interpretation = buildPakshaInterpretation(planet, context.pakshaType, isBenefic, virupas)
+            virupas = canonicalVirupas,
+            interpretation = buildPakshaInterpretation(planet, context.pakshaType, isBenefic, canonicalVirupas)
         )
     }
 
-    /**
-     * Calculate Tribhaga Bala (Day/Night third strength)
-     */
-    private fun calculateTribhagaBala(planet: Planet, context: BirthContext): TribhagaBalaAnalysis {
+    private fun adaptTribhagaBala(
+        planet: Planet,
+        context: BirthContext,
+        canonicalVirupas: Double
+    ): TribhagaBalaAnalysis {
         val isRuler = context.tribhagaPeriod.ruler == planet
-
-        val virupas = when {
-            planet == Planet.JUPITER -> 30.0
-            isRuler -> 60.0
-            else -> 0.0
-        }
 
         return TribhagaBalaAnalysis(
             planet = planet,
             tribhagaPeriod = context.tribhagaPeriod,
             isRuler = isRuler,
-            virupas = virupas,
+            virupas = canonicalVirupas,
             interpretation = buildTribhagaInterpretation(planet, context.tribhagaPeriod, isRuler)
         )
     }
 
-    /**
-     * Calculate Hora Adi Bala (Varsha, Masa, Dina, Hora combined)
-     */
-    private fun calculateHoraAdiBala(planet: Planet, context: BirthContext): HoraAdiBalaAnalysis {
-        val varshaBala = if (planet == context.yearLord) 15.0 else 0.0
-        val masaBala = if (planet == context.monthLord) 30.0 else 0.0
-        val dinaBala = if (planet == context.dayLord) 45.0 else 0.0
-        val horaBala = if (planet == context.horaLord) 60.0 else 0.0
-
-        val totalVirupas = varshaBala + masaBala + dinaBala + horaBala
+    private fun adaptHoraAdiBala(
+        planet: Planet,
+        context: BirthContext,
+        canonicalTotalVirupas: Double
+    ): HoraAdiBalaAnalysis {
+        val dinaBala = if (planet == context.dayLord) 15.0 else 0.0
+        val horaBala = if (planet == context.horaLord) 15.0 else 0.0
+        val remaining = (canonicalTotalVirupas - dinaBala - horaBala).coerceAtLeast(0.0)
+        val varshaBala = if (planet == Planet.SUN && remaining >= 5.0) 5.0 else 0.0
+        val masaBala = (remaining - varshaBala).coerceAtLeast(0.0)
 
         return HoraAdiBalaAnalysis(
             planet = planet,
@@ -519,48 +431,31 @@ object KalaBalaCalculator {
             monthLord = context.monthLord,
             dayLord = context.dayLord,
             horaLord = context.horaLord,
-            totalVirupas = totalVirupas,
+            totalVirupas = canonicalTotalVirupas,
             interpretation = buildHoraAdiInterpretation(planet, varshaBala, masaBala, dinaBala, horaBala)
         )
     }
 
-    /**
-     * Calculate Ayana Bala (Declination/Solstice strength)
-     */
-    private fun calculateAyanaBala(position: PlanetPosition): AyanaBalaAnalysis {
-        val obliquity = 23.45
-        val longitudeRadians = position.longitude * PI / 180.0
-        val obliquityRadians = obliquity * PI / 180.0
-
-        val declination = Math.toDegrees(asin(sin(longitudeRadians) * sin(obliquityRadians)))
-        val normalizedDeclination = (declination / obliquity) * 30.0
-
-        val isNorthernPreference = position.planet in setOf(Planet.SUN, Planet.MARS, Planet.JUPITER)
-
-        val virupas = when (position.planet) {
-            Planet.SUN, Planet.MARS, Planet.JUPITER ->
-                (30.0 + normalizedDeclination).coerceIn(0.0, 60.0)
-            Planet.MOON, Planet.VENUS, Planet.SATURN ->
-                (30.0 - normalizedDeclination).coerceIn(0.0, 60.0)
-            Planet.MERCURY -> 30.0
-            else -> 30.0
-        }
+    private fun adaptAyanaBala(
+        position: PlanetPosition,
+        declination: Double,
+        canonicalVirupas: Double
+    ): AyanaBalaAnalysis {
+        val isNorthernPreference = position.planet in setOf(Planet.SUN, Planet.MARS, Planet.JUPITER, Planet.VENUS)
 
         return AyanaBalaAnalysis(
             planet = position.planet,
             declination = declination,
             isNorthernPreference = isNorthernPreference,
-            virupas = virupas,
-            interpretation = buildAyanaInterpretation(position.planet, declination, virupas)
+            virupas = canonicalVirupas,
+            interpretation = buildAyanaInterpretation(position.planet, declination, canonicalVirupas)
         )
     }
 
-    /**
-     * Calculate Yuddha Bala (Planetary war strength)
-     */
-    private fun calculateYuddhaBala(
+    private fun adaptYuddhaBala(
         position: PlanetPosition,
-        planetMap: Map<Planet, PlanetPosition>
+        planetMap: Map<Planet, PlanetPosition>,
+        canonicalVirupas: Double
     ): YuddhaBalaAnalysis {
         val warCapablePlanets = setOf(Planet.MARS, Planet.MERCURY, Planet.JUPITER, Planet.VENUS, Planet.SATURN)
 
@@ -570,49 +465,30 @@ object KalaBalaCalculator {
                 inWar = false,
                 warOpponents = emptyList(),
                 isWinner = false,
-                virupas = 0.0,
+                virupas = canonicalVirupas,
                 interpretation = "${position.planet.displayName} does not participate in planetary war."
             )
         }
 
         val opponents = mutableListOf<Planet>()
-        var totalVirupas = 0.0
-        var isWinner = false
-
         for ((planet, otherPos) in planetMap) {
             if (planet == position.planet || planet !in warCapablePlanets) continue
-
             val distance = VedicAstrologyUtils.angularDistance(position.longitude, otherPos.longitude)
-
             if (distance <= 1.0) {
                 opponents.add(planet)
-                val winner = getWarWinner(position.planet, planet)
-                if (winner == position.planet) {
-                    totalVirupas += 30.0
-                    isWinner = true
-                } else {
-                    totalVirupas -= 30.0
-                }
-            } else if (distance <= 5.0) {
-                opponents.add(planet)
-                val warStrength = ((5.0 - distance) / 4.0) * 15.0
-                val winner = getWarWinner(position.planet, planet)
-                if (winner == position.planet) {
-                    totalVirupas += warStrength
-                    isWinner = true
-                } else {
-                    totalVirupas -= warStrength
-                }
             }
         }
 
+        val inWar = opponents.isNotEmpty()
+        val isWinner = inWar && canonicalVirupas > 0.0
+
         return YuddhaBalaAnalysis(
             planet = position.planet,
-            inWar = opponents.isNotEmpty(),
+            inWar = inWar,
             warOpponents = opponents,
             isWinner = isWinner,
-            virupas = totalVirupas.coerceIn(-30.0, 30.0),
-            interpretation = buildYuddhaInterpretation(position.planet, opponents, isWinner, totalVirupas)
+            virupas = canonicalVirupas,
+            interpretation = buildYuddhaInterpretation(position.planet, opponents, isWinner, canonicalVirupas)
         )
     }
 
