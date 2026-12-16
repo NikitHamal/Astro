@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
+import com.jyotish.sakha.core.common.StringKeyBackup
 import com.jyotish.sakha.core.common.StringKeyUIExtra
 import com.jyotish.sakha.core.common.getLocalizedDescription
 import com.jyotish.sakha.core.common.getLocalizedName
@@ -100,7 +101,8 @@ fun SettingsTab(
     onDeleteProfile: (Long) -> Unit,
     onExportChart: (ExportFormat) -> Unit,
     onManageProfiles: () -> Unit,
-    onNavigateToAbout: () -> Unit
+    onNavigateToAbout: () -> Unit,
+    onBackupRestored: () -> Unit = {}
 ) {
     val localizationManager = LocalLocalizationManager.current
     val selectedSaved = remember(savedCharts, selectedChartId) {
@@ -169,6 +171,14 @@ fun SettingsTab(
                     )
                 }
             }
+        }
+
+        item(key = "label-backup") {
+            SectionLabel(title = stringResource(StringKeyBackup.BACKUP_SECTION_TITLE))
+        }
+
+        item(key = "backup-restore") {
+            BackupRestoreSection(onBackupRestored = onBackupRestored)
         }
 
         item(key = "label-preferences") {

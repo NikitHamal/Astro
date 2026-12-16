@@ -1,9 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
     <cloud-backup>
-        <include domain="database" path="." />
+        <include domain="database" path="jyotishsakha_database" />
+        <include domain="database" path="jyotishsakha_database-wal" />
+        <include domain="database" path="jyotishsakha_database-shm" />
+        <include domain="sharedpref" path="jyotishsakha_astrology_settings.xml" />
+        <include domain="sharedpref" path="astro_storm_theme_prefs.xml" />
+        <include domain="sharedpref" path="astro_storm_localization_prefs.xml" />
+        <include domain="sharedpref" path="astro_storm_onboarding_prefs.xml" />
+        <include domain="sharedpref" path="chart_prefs.xml" />
+        <include domain="sharedpref" path="wisdom_prefs.xml" />
+        <exclude domain="sharedpref" path="ai_provider_store.xml" />
     </cloud-backup>
     <device-transfer>
-        <include domain="database" path="." />
+        <include domain="database" path="jyotishsakha_database" />
+        <include domain="database" path="jyotishsakha_database-wal" />
+        <include domain="database" path="jyotishsakha_database-shm" />
+        <include domain="sharedpref" path="jyotishsakha_astrology_settings.xml" />
+        <include domain="sharedpref" path="astro_storm_theme_prefs.xml" />
+        <include domain="sharedpref" path="astro_storm_localization_prefs.xml" />
+        <include domain="sharedpref" path="astro_storm_onboarding_prefs.xml" />
+        <include domain="sharedpref" path="chart_prefs.xml" />
+        <include domain="sharedpref" path="wisdom_prefs.xml" />
+        <exclude domain="sharedpref" path="ai_provider_store.xml" />
     </device-transfer>
 </data-extraction-rules>

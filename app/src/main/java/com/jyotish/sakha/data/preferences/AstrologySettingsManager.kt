@@ -66,8 +66,20 @@ class AstrologySettingsManager @Inject constructor(
     val outerPlanetMode: StateFlow<OuterPlanetMode> = _outerPlanetMode.asStateFlow()
 
     init {
+        synchronized(Companion) {
+            if (instance == null) {
+                instance = this
+            }
+        }
         migrateLegacyPreferencesIfNeeded()
+        reloadFromPreferences()
+    }
 
+    /**
+     * Reloads all astrology settings from SharedPreferences into in-memory StateFlows
+     * and ephemeris singletons (used after backup restore).
+     */
+    fun reloadFromPreferences() {
         _nodeMode.value = getPersistedNodeMode()
         _ayanamsa.value = getPersistedAyanamsa()
         _houseSystem.value = getPersistedHouseSystem()

@@ -338,7 +338,8 @@ fun MainScreen(
                             },
                             onExportChart = onExportChart,
                             onManageProfiles = { showProfileSwitcher = true },
-                            onNavigateToAbout = onNavigateToAbout
+                            onNavigateToAbout = onNavigateToAbout,
+                            onBackupRestored = { viewModel.refreshAfterRestore() }
                         )
                     }
                 }

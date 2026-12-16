@@ -8,6 +8,9 @@ interface ConversationDao {
     @Query("SELECT * FROM ai_conversations ORDER BY updatedAt DESC")
     fun getAllConversations(): Flow<List<ConversationEntity>>
 
+    @Query("SELECT * FROM ai_conversations ORDER BY id ASC")
+    suspend fun getAllConversationsSync(): List<ConversationEntity>
+
     @Query("SELECT * FROM ai_conversations WHERE id = :id")
     suspend fun getConversationById(id: Long): ConversationEntity?
 
@@ -20,11 +23,17 @@ interface ConversationDao {
     @Query("DELETE FROM ai_conversations WHERE id = :id")
     suspend fun deleteConversation(id: Long)
 
+    @Query("DELETE FROM ai_conversations")
+    suspend fun deleteAllConversations()
+
     @Query("SELECT * FROM ai_messages WHERE conversationId = :conversationId ORDER BY createdAt ASC")
     fun getMessagesForConversation(conversationId: Long): Flow<List<MessageEntity>>
 
     @Query("SELECT * FROM ai_messages WHERE conversationId = :conversationId ORDER BY createdAt ASC")
     suspend fun getMessagesForConversationSync(conversationId: Long): List<MessageEntity>
+
+    @Query("SELECT * FROM ai_messages ORDER BY id ASC")
+    suspend fun getAllMessagesSync(): List<MessageEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMessage(message: MessageEntity): Long
@@ -34,6 +43,9 @@ interface ConversationDao {
 
     @Query("DELETE FROM ai_messages WHERE conversationId = :conversationId")
     suspend fun deleteMessagesForConversation(conversationId: Long)
+
+    @Query("DELETE FROM ai_messages")
+    suspend fun deleteAllMessages()
 
     @Query("SELECT COUNT(*) FROM ai_messages WHERE conversationId = :conversationId")
     suspend fun getMessageCount(conversationId: Long): Int

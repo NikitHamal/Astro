@@ -42,6 +42,13 @@ class ThemeManager @Inject constructor(
     }
 
     /**
+     * Reload persisted theme mode into StateFlow (used after backup restore).
+     */
+    fun reloadFromPreferences() {
+        _themeMode.value = getPersistedTheme()
+    }
+
+    /**
      * Get the persisted theme from SharedPreferences
      */
     private fun getPersistedTheme(): ThemeMode {
