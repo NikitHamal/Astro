@@ -535,6 +535,26 @@ object KalachakraDashaCalculator {
         }
     }
 
+    private data class ResolvedSequence(
+        val sequenceIndex: Int,
+        val sequence: List<ZodiacSign>
+    )
+
+    private fun resolveSequence(nakshatra: Nakshatra, pada: Int): ResolvedSequence {
+        val nakIndex = nakshatra.ordinal
+        val p = (pada - 1).coerceIn(0, 3)
+        val isSavya = (nakIndex / 3) % 2 == 0
+        val absolutePada = (nakIndex * 4) + p
+        val seqIndex = if (isSavya) {
+            absolutePada % 12
+        } else {
+            11 - (absolutePada % 12)
+        }
+        val baseSequence = KALACHAKRA_SEQUENCES[seqIndex]
+        val sequence = if (isSavya) baseSequence else baseSequence.reversed()
+        return ResolvedSequence(sequenceIndex = seqIndex, sequence = sequence)
+    }
+
     /**
      * Calculate the starting sign based on nakshatra, pada, and group
      */
@@ -543,35 +563,15 @@ object KalachakraDashaCalculator {
         pada: Int,
         group: NakshatraGroup
     ): ZodiacSign {
-        val nakIndex = nakshatra.ordinal
-        val isSavya = (nakIndex / 3) % 2 == 0
-        val absolutePada = (nakIndex * 4) + (pada - 1)
-        val seqIndex = if (isSavya) {
-            absolutePada % 12
-        } else {
-            11 - (absolutePada % 12)
-        }
-        return KALACHAKRA_SEQUENCES[seqIndex].first()
+        return resolveSequence(nakshatra, pada).sequence.first()
     }
 
     /**
      * Calculate Deha and Jeeva rashis based on nakshatra pada
      */
     private fun calculateDehaJeeva(nakshatra: Nakshatra, pada: Int): Pair<ZodiacSign, ZodiacSign> {
-        val nakIndex = nakshatra.ordinal
-        val isSavya = (nakIndex / 3) % 2 == 0
-        val absolutePada = (nakIndex * 4) + (pada - 1)
-        val seqIndex = if (isSavya) {
-            absolutePada % 12
-        } else {
-            11 - (absolutePada % 12)
-        }
-        val sequence = KALACHAKRA_SEQUENCES[seqIndex]
-        return if (isSavya) {
-            Pair(sequence.first(), sequence.last())
-        } else {
-            Pair(sequence.last(), sequence.first())
-        }
+        val sequence = resolveSequence(nakshatra, pada).sequence
+        return Pair(sequence.first(), sequence.last())
     }
 
     /**
@@ -593,20 +593,10 @@ object KalachakraDashaCalculator {
         nakshatra: Nakshatra,
         pada: Int
     ): DashaBalance {
-        val nakSize = 360.0 / 27.0
         val padaSize = 360.0 / 108.0
-        val nakIndex = nakshatra.ordinal
-        val p = (pada - 1).coerceIn(0, 3)
-
-        val isSavya = (nakIndex / 3) % 2 == 0
-        val absolutePada = (nakIndex * 4) + p
-        val seqIndex = if (isSavya) {
-            absolutePada % 12
-        } else {
-            11 - (absolutePada % 12)
-        }
-
-        val sequence = KALACHAKRA_SEQUENCES[seqIndex]
+        val resolved = resolveSequence(nakshatra, pada)
+        val seqIndex = resolved.sequenceIndex
+        val sequence = resolved.sequence
         val cycleTotalYears = sequence.sumOf { KALACHAKRA_PERIODS[it] ?: 0 }
 
         val progressInPada = (moonLongitude % padaSize) / padaSize
@@ -674,6 +664,7 @@ object KalachakraDashaCalculator {
 
                 val antardashas = calculateAntardashas(
                     mahadashaSign = sign,
+                    mahadashaSequenceIndex = currentIndex,
                     sequence = sequence,
                     cycleTotalYears = balanceInfo.cycleTotalYears,
                     mahaStart = if (currentDate.isBefore(birthDate)) birthDate else currentDate,
@@ -725,6 +716,7 @@ object KalachakraDashaCalculator {
      */
     private fun calculateAntardashas(
         mahadashaSign: ZodiacSign,
+        mahadashaSequenceIndex: Int,
         sequence: List<ZodiacSign>,
         cycleTotalYears: Int,
         mahaStart: LocalDate,
@@ -736,9 +728,9 @@ object KalachakraDashaCalculator {
         val antardashas = mutableListOf<KalachakraAntardasha>()
         val mahaDurationDays = ChronoUnit.DAYS.between(mahaStart, mahaEnd).plus(1)
 
-        if (mahaDurationDays <= 0) return antardashas
+        if (mahaDurationDays <= 0 || sequence.isEmpty()) return antardashas
 
-        val startIndex = sequence.indexOf(mahadashaSign)
+        val startIndex = mahadashaSequenceIndex.coerceIn(0, sequence.lastIndex)
         var currentDate = mahaStart
 
         for (i in sequence.indices) {
