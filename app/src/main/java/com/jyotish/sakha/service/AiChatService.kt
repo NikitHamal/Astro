@@ -28,6 +28,7 @@ class AiChatService : Service() {
 
         val isRunning = MutableStateFlow(false)
         val progressState = MutableStateFlow(ProgressState())
+        internal val notificationText = MutableStateFlow<String?>(null)
 
         fun start(context: Context, conversationId: Long = 0) {
             val intent = Intent(context, AiChatService::class.java).apply {
@@ -38,18 +39,16 @@ class AiChatService : Service() {
         }
 
         fun stop(context: Context) {
-            val intent = Intent(context, AiChatService::class.java).apply {
-                action = ACTION_STOP
-            }
-            context.startService(intent)
+            isRunning.value = false
+            progressState.value = ProgressState()
+            notificationText.value = null
+            val intent = Intent(context, AiChatService::class.java)
+            context.stopService(intent)
         }
 
         fun updateNotification(context: Context, statusText: String) {
-            val intent = Intent(context, AiChatService::class.java).apply {
-                action = ACTION_UPDATE
-                putExtra(EXTRA_STATUS_TEXT, statusText)
-            }
-            context.startService(intent)
+            if (!isRunning.value) return
+            notificationText.value = statusText
         }
     }
 
@@ -63,30 +62,46 @@ class AiChatService : Service() {
 
     private val serviceScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private var notificationManager: NotificationManager? = null
+    internal var stopSelfAction: (() -> Unit)? = null
 
     override fun onCreate() {
         super.onCreate()
         notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         createNotificationChannel()
+        serviceScope.launch {
+            notificationText.collect { text ->
+                if (isRunning.value && !text.isNullOrBlank()) {
+                    updateNotification(text)
+                }
+            }
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
+        if (intent == null) {
+            stopSelfAction?.invoke() ?: stopSelf()
+            return START_NOT_STICKY
+        }
+        when (intent.action) {
             ACTION_STOP -> {
-                stopSelf()
+                stopSelfAction?.invoke() ?: stopSelf()
                 return START_NOT_STICKY
             }
             ACTION_START -> {
-                val notification = buildNotification("Astrologer AI is thinking...")
+                val initialText = notificationText.value?.takeIf { it.isNotBlank() }
+                    ?: "Astrologer AI is thinking..."
+                val notification = buildNotification(initialText)
                 startForeground(NOTIFICATION_ID, notification)
                 isRunning.value = true
             }
             ACTION_UPDATE -> {
-                val statusText = intent.getStringExtra(EXTRA_STATUS_TEXT) ?: "Processing..."
-                updateNotification(statusText)
+                if (isRunning.value) {
+                    val statusText = intent.getStringExtra(EXTRA_STATUS_TEXT) ?: "Processing..."
+                    updateNotification(statusText)
+                }
             }
         }
-        return START_STICKY
+        return START_NOT_STICKY
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -95,6 +110,7 @@ class AiChatService : Service() {
         serviceScope.cancel()
         isRunning.value = false
         progressState.value = ProgressState()
+        notificationText.value = null
         super.onDestroy()
     }
 

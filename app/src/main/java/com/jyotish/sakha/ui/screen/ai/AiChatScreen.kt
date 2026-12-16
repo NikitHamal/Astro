@@ -39,6 +39,7 @@ import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -105,12 +106,34 @@ fun AiChatScreen(
     val listState = rememberLazyListState()
     val visible = messages.filter { it.role != "tool" }
     val rows = visible.size + if (isProcessing) 1 else 0
+    val isNearBottom by remember {
+        derivedStateOf {
+            val layoutInfo = listState.layoutInfo
+            val lastVisible = layoutInfo.visibleItemsInfo.lastOrNull()
+            isNearBottom(
+                totalItemsCount = layoutInfo.totalItemsCount,
+                lastVisibleIndex = lastVisible?.index,
+                lastVisibleItemEnd = lastVisible?.let { it.offset + it.size },
+                viewportEndOffset = layoutInfo.viewportEndOffset
+            )
+        }
+    }
 
     LaunchedEffect(rows, steps.size) {
-        if (rows > 0) listState.animateScrollToItem(index = rows - 1)
+        if (rows > 0 && isNearBottom) {
+            val targetIndex = (listState.layoutInfo.totalItemsCount - 1).coerceAtLeast(rows - 1)
+            if (isProcessing) {
+                listState.scrollToItem(index = targetIndex)
+            } else {
+                listState.animateScrollToItem(index = targetIndex)
+            }
+        }
     }
     LaunchedEffect(streamText.length / 400) {
-        if (isProcessing && rows > 0) listState.animateScrollToItem(index = rows - 1)
+        if (isProcessing && rows > 0 && isNearBottom) {
+            val targetIndex = (listState.layoutInfo.totalItemsCount - 1).coerceAtLeast(rows - 1)
+            listState.scrollToItem(index = targetIndex)
+        }
     }
     LaunchedEffect(error) {
         if (error != null) {
@@ -285,4 +308,19 @@ private fun ChatEmptyState(onPick: (String) -> Unit) {
             }
         }
     }
+}
+
+internal fun isNearBottom(
+    totalItemsCount: Int,
+    lastVisibleIndex: Int?,
+    lastVisibleItemEnd: Int?,
+    viewportEndOffset: Int,
+    thresholdPx: Int = 200
+): Boolean {
+    if (totalItemsCount == 0) return true
+    val index = lastVisibleIndex ?: return true
+    if (index < totalItemsCount - 2) return false
+    if (index == totalItemsCount - 1) return true
+    val itemEnd = lastVisibleItemEnd ?: return true
+    return itemEnd <= viewportEndOffset + thresholdPx
 }

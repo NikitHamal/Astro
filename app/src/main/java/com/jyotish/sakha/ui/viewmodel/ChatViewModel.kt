@@ -1,6 +1,7 @@
 package com.jyotish.sakha.ui.viewmodel
 
 import android.content.Context
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jyotish.sakha.data.ai.agent.AstroAgent
@@ -14,6 +15,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
 data class ChatUiState(
@@ -38,7 +41,8 @@ class ChatViewModel @Inject constructor(
     private val agent: AstroAgent,
     private val conversationRepository: ConversationRepository,
     private val providerStore: ProviderConfigStore,
-    private val toolExecutor: AstroToolExecutor
+    private val toolExecutor: AstroToolExecutor,
+    private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ChatUiState())
@@ -56,15 +60,45 @@ class ChatViewModel @Inject constructor(
     private val _conversations = MutableStateFlow<List<Conversation>>(emptyList())
     val conversations: StateFlow<List<Conversation>> = _conversations.asStateFlow()
 
-    private val currentMessages = mutableListOf<ChatMessage>()
-    private var currentConversationId: Long? = null
-    private var currentProfileId: Long? = null
+    private val sendMutex = Mutex()
     private var activeJob: Job? = null
+
+    private var currentConversationId: Long?
+        get() = savedStateHandle.get<Long>(KEY_CONVERSATION_ID)?.takeIf { it > 0L }
+        set(value) {
+            if (value != null && value > 0L) {
+                savedStateHandle[KEY_CONVERSATION_ID] = value
+            } else {
+                savedStateHandle.remove<Long>(KEY_CONVERSATION_ID)
+            }
+        }
+
+    private var persistedProfileId: Long?
+        get() = savedStateHandle.get<Long>(KEY_PROFILE_ID)?.takeIf { it > 0L }
+        set(value) {
+            if (value != null && value > 0L) {
+                savedStateHandle[KEY_PROFILE_ID] = value
+            } else {
+                savedStateHandle.remove<Long>(KEY_PROFILE_ID)
+            }
+        }
+
+    internal var serviceStarter: (Context, Long) -> Unit = AiChatService::start
+    internal var serviceUpdater: (Context, String) -> Unit = AiChatService::updateNotification
+    internal var serviceStopper: (Context) -> Unit = AiChatService::stop
+
+    internal fun getCurrentProfileId(): Long? = persistedProfileId
 
     init {
         val selectedProvider = providerStore.getSelectedProviderId()
         val selectedModel = providerStore.getSelectedModelId(selectedProvider)
         _uiState.update { it.copy(providerId = selectedProvider, modelId = selectedModel) }
+        persistedProfileId?.let { profileId ->
+            toolExecutor.setCurrentProfileId(profileId)
+        }
+        currentConversationId?.let { savedId ->
+            loadConversation(savedId)
+        }
         viewModelScope.launch {
             conversationRepository.getAllConversations().collect { convos ->
                 _conversations.value = convos
@@ -178,7 +212,8 @@ class ChatViewModel @Inject constructor(
     }
 
     fun setCurrentProfileId(profileId: Long?) {
-        currentProfileId = profileId
+        persistedProfileId = profileId
+        toolExecutor.setCurrentProfileId(profileId)
     }
 
     fun loadConversation(conversationId: Long) {
@@ -186,8 +221,6 @@ class ChatViewModel @Inject constructor(
             val conversation = conversationRepository.getConversationById(conversationId) ?: return@launch
             currentConversationId = conversationId
             val messages = conversationRepository.getMessagesSync(conversationId)
-            currentMessages.clear()
-            currentMessages.addAll(messages)
 
             val validProvider = providerStore.getProviderConfig(conversation.providerId)
             val resolvedProviderId = validProvider?.id ?: _uiState.value.providerId
@@ -209,8 +242,8 @@ class ChatViewModel @Inject constructor(
 
     fun createNewConversation(title: String = "New Chat"): Long {
         activeJob?.cancel()
+        activeJob = null
         currentConversationId = null
-        currentMessages.clear()
 
         _uiState.update {
             it.copy(
@@ -218,20 +251,15 @@ class ChatViewModel @Inject constructor(
                 conversationTitle = title,
                 messages = emptyList(),
                 isProcessing = false,
+                processingStep = 0,
+                processingToolName = null,
+                processingStatus = "",
+                steps = emptyList(),
+                streamText = "",
                 error = null
             )
         }
-
-        viewModelScope.launch {
-            val id = conversationRepository.createConversation(
-                title = title,
-                providerId = _uiState.value.providerId,
-                model = _uiState.value.modelId
-            )
-            currentConversationId = id
-            _uiState.update { it.copy(conversationId = id) }
-        }
-
+        serviceStopper(appContext)
         return 0L
     }
 
@@ -240,7 +268,6 @@ class ChatViewModel @Inject constructor(
             conversationRepository.deleteConversation(conversationId)
             if (currentConversationId == conversationId) {
                 currentConversationId = null
-                currentMessages.clear()
                 _uiState.update {
                     it.copy(
                         conversationId = null,
@@ -255,210 +282,260 @@ class ChatViewModel @Inject constructor(
 
     fun sendMessage(text: String) {
         if (text.isBlank()) return
-        if (_uiState.value.isProcessing) return
+        viewModelScope.launch {
+            sendMutex.withLock {
+                if (_uiState.value.isProcessing) return@withLock
 
-        val userMessage = ChatMessage(
-            id = 0,
-            conversationId = currentConversationId ?: 0,
-            role = "user",
-            content = text,
-            thinking = null,
-            toolCalls = emptyList(),
-            toolCallId = null,
-            toolName = null,
-            createdAt = System.currentTimeMillis()
-        )
-        currentMessages.add(userMessage)
+                _uiState.update {
+                    it.copy(
+                        isProcessing = true,
+                        processingStep = 0,
+                        processingToolName = null,
+                        processingStatus = "Thinking...",
+                        error = null,
+                        steps = emptyList(),
+                        streamText = "",
+                        startedAt = System.currentTimeMillis()
+                    )
+                }
 
-        _uiState.update {
-            it.copy(
-                messages = currentMessages.toList(),
-                isProcessing = true,
-                processingStep = 0,
-                processingToolName = null,
-                processingStatus = "Thinking...",
-                error = null,
-                steps = emptyList(),
-                streamText = "",
-                startedAt = System.currentTimeMillis()
-            )
-        }
+                val conversationId = try {
+                    ensureConversationId(text)
+                } catch (e: CancellationException) {
+                    _uiState.update { it.copy(isProcessing = false, processingStatus = "") }
+                    throw e
+                } catch (e: Exception) {
+                    _uiState.update {
+                        it.copy(isProcessing = false, processingStatus = "", error = "Error: ${e.message}")
+                    }
+                    return@withLock
+                }
 
-        saveMessage(userMessage)
-
-        val startConvId = currentConversationId
-        AiChatService.start(appContext, startConvId ?: 0L)
-
-        activeJob = viewModelScope.launch {
-            val aiMessages = currentMessages.map { msg ->
-                AiMessage(
-                    role = msg.role,
-                    content = msg.content,
-                    toolCalls = msg.toolCalls,
-                    toolCallId = msg.toolCallId,
-                    name = msg.toolName,
-                    thinking = msg.thinking
+                val userMessage = ChatMessage(
+                    id = 0,
+                    conversationId = conversationId,
+                    role = "user",
+                    content = text,
+                    thinking = null,
+                    toolCalls = emptyList(),
+                    toolCallId = null,
+                    toolName = null,
+                    createdAt = System.currentTimeMillis()
                 )
+
+                val savedUserMessage = try {
+                    val savedId = conversationRepository.addMessage(userMessage)
+                    userMessage.copy(id = savedId)
+                } catch (e: CancellationException) {
+                    _uiState.update { it.copy(isProcessing = false, processingStatus = "") }
+                    throw e
+                } catch (e: Exception) {
+                    _uiState.update {
+                        it.copy(isProcessing = false, processingStatus = "", error = "Error: ${e.message}")
+                    }
+                    return@withLock
+                }
+
+                val updatedState = _uiState.updateAndGet { state ->
+                    state.copy(
+                        conversationId = conversationId,
+                        messages = state.messages + savedUserMessage
+                    )
+                }
+
+                serviceStarter(appContext, conversationId)
+
+                val aiMessages = updatedState.messages.map { msg ->
+                    AiMessage(
+                        role = msg.role,
+                        content = msg.content,
+                        toolCalls = msg.toolCalls,
+                        toolCallId = msg.toolCallId,
+                        name = msg.toolName,
+                        thinking = msg.thinking
+                    )
+                }
+
+                activeJob = viewModelScope.launch {
+                    runAgentForConversation(conversationId, aiMessages)
+                }
             }
+        }
+    }
 
-            try {
-                var finalContent = ""
-                var finalThinking: String? = null
-                val finalToolCalls = mutableListOf<ToolCall>()
+    private suspend fun ensureConversationId(initialText: String): Long {
+        currentConversationId?.let { existingId ->
+            return existingId
+        }
+        val title = if (initialText.length > 40) initialText.take(40) + "..." else initialText
+        val createdId = conversationRepository.createConversation(
+            title = title,
+            providerId = _uiState.value.providerId,
+            model = _uiState.value.modelId,
+            qwenChatId = null,
+            qwenParentId = null
+        )
+        currentConversationId = createdId
+        _uiState.update { it.copy(conversationId = createdId, conversationTitle = title) }
+        return createdId
+    }
 
-                agent.runAgentStream(
-                    messages = aiMessages,
-                    providerId = _uiState.value.providerId,
-                    model = _uiState.value.modelId,
-                    currentProfileId = currentProfileId
-                ).collect { event ->
-                    when (event.type) {
-                        "step" -> {
-                            val step = event.step ?: 0
-                            _uiState.update {
-                                it.copy(
-                                    processingStep = step,
-                                    processingStatus = "Step $step: Thinking...",
-                                    streamText = "",
-                                    steps = it.steps.map { st -> if (st.kind == "think") st.copy(done = true) else st } +
-                                        com.jyotish.sakha.ui.screen.ai.TimelineStep("think", "Thinking", false)
-                                )
-                            }
-                            AiChatService.progressState.value = AiChatService.ProgressState(
-                                isProcessing = true, step = step, statusText = "Step $step: Thinking..."
+    private suspend fun runAgentForConversation(
+        conversationId: Long,
+        aiMessages: List<AiMessage>
+    ) {
+        try {
+            var finalContent = ""
+            var finalThinking: String? = null
+            val finalToolCalls = mutableListOf<ToolCall>()
+
+            agent.runAgentStream(
+                messages = aiMessages,
+                providerId = _uiState.value.providerId,
+                model = _uiState.value.modelId,
+                currentProfileId = persistedProfileId
+            ).collect { event ->
+                when (event.type) {
+                    "step" -> {
+                        val step = event.step ?: 0
+                        _uiState.update {
+                            it.copy(
+                                processingStep = step,
+                                processingStatus = "Step $step: Thinking...",
+                                streamText = "",
+                                steps = it.steps.map { st -> if (st.kind == "think") st.copy(done = true) else st } +
+                                    com.jyotish.sakha.ui.screen.ai.TimelineStep("think", "Thinking", false)
                             )
-                            AiChatService.updateNotification(appContext, "Step $step: Thinking...")
                         }
-                        "content" -> {
-                            finalContent = event.fullContent ?: (finalContent + (event.text ?: ""))
-                            _uiState.update { it.copy(streamText = finalContent) }
-                        }
-                        "thinking" -> {
-                            finalThinking = event.fullThinking ?: ((finalThinking ?: "") + (event.text ?: ""))
-                        }
-                        "tool_call" -> Unit
-                        "tool_calls" -> {
-                            event.toolCalls?.forEach { tc -> if (finalToolCalls.none { it.id == tc.id }) finalToolCalls.add(tc) }
-                        }
-                        "tool_executing" -> {
-                            val toolName = event.toolName ?: "tool"
-                            _uiState.update {
-                                it.copy(
-                                    processingToolName = toolName,
-                                    processingStatus = "Using: $toolName",
-                                    steps = it.steps.map { st -> if (st.kind == "think") st.copy(done = true) else st } +
-                                        com.jyotish.sakha.ui.screen.ai.TimelineStep("tool", com.jyotish.sakha.ui.screen.ai.toolLabel(toolName), false)
-                                )
-                            }
-                            AiChatService.progressState.value = AiChatService.ProgressState(
-                                isProcessing = true, step = _uiState.value.processingStep,
-                                currentToolName = toolName, statusText = "Using: $toolName"
+                        AiChatService.progressState.value = AiChatService.ProgressState(
+                            isProcessing = true, step = step, statusText = "Step $step: Thinking..."
+                        )
+                        serviceUpdater(appContext, "Step $step: Thinking...")
+                    }
+                    "content" -> {
+                        finalContent = event.fullContent ?: (finalContent + (event.text ?: ""))
+                        _uiState.update { it.copy(streamText = finalContent) }
+                    }
+                    "thinking" -> {
+                        finalThinking = event.fullThinking ?: ((finalThinking ?: "") + (event.text ?: ""))
+                    }
+                    "tool_call" -> Unit
+                    "tool_calls" -> {
+                        event.toolCalls?.forEach { tc -> if (finalToolCalls.none { it.id == tc.id }) finalToolCalls.add(tc) }
+                    }
+                    "tool_executing" -> {
+                        val toolName = event.toolName ?: "tool"
+                        _uiState.update {
+                            it.copy(
+                                processingToolName = toolName,
+                                processingStatus = "Using: $toolName",
+                                steps = it.steps.map { st -> if (st.kind == "think") st.copy(done = true) else st } +
+                                    com.jyotish.sakha.ui.screen.ai.TimelineStep("tool", com.jyotish.sakha.ui.screen.ai.toolLabel(toolName), false)
                             )
-                            AiChatService.updateNotification(appContext, "Using: $toolName")
                         }
-                        "tool_result" -> {
-                            val label = com.jyotish.sakha.ui.screen.ai.toolLabel(event.toolName ?: "")
-                            _uiState.update {
-                                val at = it.steps.indexOfLast { st -> st.kind == "tool" && st.label == label && !st.done }
-                                it.copy(
-                                    processingToolName = null,
-                                    processingStatus = "Processing result...",
-                                    steps = if (at >= 0) it.steps.toMutableList().also { l -> l[at] = l[at].copy(done = true) } else it.steps
-                                )
-                            }
-                        }
-                        "finish" -> {
-                            _uiState.update { it.copy(processingStatus = "Finishing...") }
-                        }
-                        "error" -> {
-                            _uiState.update {
-                                it.copy(isProcessing = false, error = event.error)
-                            }
-                            AiChatService.stop(appContext)
-                        }
-                        "done" -> {
-                            val content = event.text?.takeIf { it.isNotBlank() }
-                                ?: finalContent.takeIf { it.isNotBlank() }
-                                ?: ""
-                            val thinking = event.thinking?.takeIf { it.isNotBlank() }
-                                ?: finalThinking?.takeIf { it.isNotBlank() }
-
-                            val assistantMessage = ChatMessage(
-                                id = 0,
-                                conversationId = currentConversationId ?: 0,
-                                role = "assistant",
-                                content = content,
-                                thinking = thinking,
-                                toolCalls = finalToolCalls.toList(),
-                                toolCallId = null,
-                                toolName = null,
-                                createdAt = System.currentTimeMillis()
+                        AiChatService.progressState.value = AiChatService.ProgressState(
+                            isProcessing = true, step = _uiState.value.processingStep,
+                            currentToolName = toolName, statusText = "Using: $toolName"
+                        )
+                        serviceUpdater(appContext, "Using: $toolName")
+                    }
+                    "tool_result" -> {
+                        val label = com.jyotish.sakha.ui.screen.ai.toolLabel(event.toolName ?: "")
+                        _uiState.update {
+                            val at = it.steps.indexOfLast { st -> st.kind == "tool" && st.label == label && !st.done }
+                            it.copy(
+                                processingToolName = null,
+                                processingStatus = "Processing result...",
+                                steps = if (at >= 0) it.steps.toMutableList().also { l -> l[at] = l[at].copy(done = true) } else it.steps
                             )
-                            currentMessages.add(assistantMessage)
-                            saveMessage(assistantMessage)
-
-                            for (tc in finalToolCalls) {
-                                val toolMessage = ChatMessage(
-                                    id = 0,
-                                    conversationId = currentConversationId ?: 0,
-                                    role = "tool",
-                                    content = "Tool ${tc.name} executed",
-                                    thinking = null,
-                                    toolCalls = emptyList(),
-                                    toolCallId = tc.id,
-                                    toolName = tc.name,
-                                    createdAt = System.currentTimeMillis()
-                                )
-                                currentMessages.add(toolMessage)
-                                saveMessage(toolMessage)
-                            }
-
-                            val title = if (currentMessages.firstOrNull()?.role == "user") {
-                                val firstUserMsg = currentMessages.first { it.role == "user" }.content
-                                if (firstUserMsg.length > 40) firstUserMsg.take(40) + "..." else firstUserMsg
-                            } else {
-                                _uiState.value.conversationTitle.ifBlank { "New Chat" }
-                            }
-
-                            currentConversationId?.let { id ->
-                                conversationRepository.updateConversation(
-                                    Conversation(
-                                        id = id,
-                                        title = title,
-                                        providerId = _uiState.value.providerId,
-                                        model = _uiState.value.modelId,
-                                        createdAt = 0,
-                                        updatedAt = System.currentTimeMillis(),
-                                        pinned = false,
-                                        qwenChatId = null,
-                                        qwenParentId = null
-                                    )
-                                )
-                            }
-
-                            _uiState.update {
-                                it.copy(
-                                    messages = currentMessages.toList(),
-                                    isProcessing = false,
-                                    processingStep = 0,
-                                    processingToolName = null,
-                                    processingStatus = "",
-                                    error = null,
-                                    conversationTitle = title,
-                                    steps = emptyList(),
-                                    streamText = ""
-                                )
-                            }
-                            AiChatService.stop(appContext)
                         }
                     }
+                    "finish" -> {
+                        _uiState.update { it.copy(processingStatus = "Finishing...") }
+                    }
+                    "error" -> {
+                        _uiState.update {
+                            it.copy(isProcessing = false, error = event.error)
+                        }
+                        serviceStopper(appContext)
+                    }
+                    "done" -> {
+                        val content = event.text?.takeIf { it.isNotBlank() }
+                            ?: finalContent.takeIf { it.isNotBlank() }
+                            ?: ""
+                        val thinking = event.thinking?.takeIf { it.isNotBlank() }
+                            ?: finalThinking?.takeIf { it.isNotBlank() }
+
+                        val assistantMessage = ChatMessage(
+                            id = 0,
+                            conversationId = conversationId,
+                            role = "assistant",
+                            content = content,
+                            thinking = thinking,
+                            toolCalls = finalToolCalls.toList(),
+                            toolCallId = null,
+                            toolName = null,
+                            createdAt = System.currentTimeMillis()
+                        )
+                        val savedAssistantId = conversationRepository.addMessage(assistantMessage)
+                        val persistedMessages = mutableListOf(assistantMessage.copy(id = savedAssistantId))
+
+                        for (tc in finalToolCalls) {
+                            val toolMessage = ChatMessage(
+                                id = 0,
+                                conversationId = conversationId,
+                                role = "tool",
+                                content = "Tool ${tc.name} executed",
+                                thinking = null,
+                                toolCalls = emptyList(),
+                                toolCallId = tc.id,
+                                toolName = tc.name,
+                                createdAt = System.currentTimeMillis()
+                            )
+                            val savedToolId = conversationRepository.addMessage(toolMessage)
+                            persistedMessages.add(toolMessage.copy(id = savedToolId))
+                        }
+
+                        val newMessagesSnapshot = _uiState.value.messages + persistedMessages
+                        val title = if (newMessagesSnapshot.firstOrNull()?.role == "user") {
+                            val firstUserMsg = newMessagesSnapshot.first { it.role == "user" }.content
+                            if (firstUserMsg.length > 40) firstUserMsg.take(40) + "..." else firstUserMsg
+                        } else {
+                            _uiState.value.conversationTitle.ifBlank { "New Chat" }
+                        }
+
+                        conversationRepository.updateConversationMetadata(
+                            id = conversationId,
+                            title = title,
+                            providerId = _uiState.value.providerId,
+                            model = _uiState.value.modelId,
+                            updatedAt = System.currentTimeMillis()
+                        )
+
+                        _uiState.update {
+                            it.copy(
+                                messages = it.messages + persistedMessages,
+                                isProcessing = false,
+                                processingStep = 0,
+                                processingToolName = null,
+                                processingStatus = "",
+                                error = null,
+                                conversationTitle = title,
+                                steps = emptyList(),
+                                streamText = ""
+                            )
+                        }
+                        serviceStopper(appContext)
+                    }
                 }
-            } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(isProcessing = false, error = "Error: ${e.message}")
-                }
-                AiChatService.stop(appContext)
             }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            _uiState.update {
+                it.copy(isProcessing = false, error = "Error: ${e.message}")
+            }
+            serviceStopper(appContext)
         }
     }
 
@@ -475,26 +552,7 @@ class ChatViewModel @Inject constructor(
                 processingStatus = ""
             )
         }
-        AiChatService.stop(appContext)
-    }
-
-    private fun saveMessage(message: ChatMessage) {
-        viewModelScope.launch {
-            if (currentConversationId == null) {
-                val id = conversationRepository.createConversation(
-                    title = if (message.role == "user") {
-                        if (message.content.length > 40) message.content.take(40) + "..." else message.content
-                    } else "New Chat",
-                    providerId = _uiState.value.providerId,
-                    model = _uiState.value.modelId,
-                    qwenChatId = null,
-                    qwenParentId = null
-                )
-                currentConversationId = id
-                _uiState.update { it.copy(conversationId = id) }
-            }
-            conversationRepository.addMessage(message.copy(conversationId = currentConversationId ?: 0))
-        }
+        serviceStopper(appContext)
     }
 
     fun clearError() {
@@ -510,6 +568,11 @@ class ChatViewModel @Inject constructor(
     override fun onCleared() {
         super.onCleared()
         activeJob?.cancel()
-        AiChatService.stop(appContext)
+        serviceStopper(appContext)
+    }
+
+    companion object {
+        internal const val KEY_CONVERSATION_ID = "current_conversation_id"
+        internal const val KEY_PROFILE_ID = "current_profile_id"
     }
 }
