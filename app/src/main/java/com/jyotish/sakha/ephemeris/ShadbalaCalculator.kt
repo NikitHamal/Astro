@@ -229,10 +229,57 @@ object ShadbalaCalculator {
     internal val SAPTAVARGA_CHART_TYPES: List<DivisionalChartType> = listOf(
         DivisionalChartType.D2_HORA,
         DivisionalChartType.D3_DREKKANA,
+        DivisionalChartType.D7_SAPTAMSA,
         DivisionalChartType.D9_NAVAMSA,
         DivisionalChartType.D12_DWADASAMSA,
-        DivisionalChartType.D30_TRIMSAMSA,
-        DivisionalChartType.D60_SHASHTIAMSA
+        DivisionalChartType.D30_TRIMSAMSA
+    )
+
+    internal data class SaptavargajaBreakdown(
+        val d1: Double,
+        val d2: Double,
+        val d3: Double,
+        val d7: Double,
+        val d9: Double,
+        val d12: Double,
+        val d30: Double
+    ) {
+        val total: Double = d1 + d2 + d3 + d7 + d9 + d12 + d30
+    }
+
+    internal data class CanonicalSthanaBala(
+        val sthanaBala: SthanaBala,
+        val saptavargaja: SaptavargajaBreakdown
+    )
+
+    internal data class CanonicalKalaContext(
+        val isDay: Boolean,
+        val sunriseJD: Double,
+        val sunsetJD: Double,
+        val lunarElongation: Double,
+        val isShuklaPaksha: Boolean,
+        val tribhagaLord: Planet,
+        val dayLord: Planet,
+        val horaLord: Planet
+    )
+
+    internal data class CanonicalKalaBalaResult(
+        val context: CanonicalKalaContext,
+        val planetaryKalaBala: Map<Planet, KalaBala>,
+        val declinations: Map<Planet, Double>
+    )
+
+    internal data class CanonicalDrikAspect(
+        val aspectingPlanet: Planet,
+        val aspectedPlanet: Planet,
+        val houseDistance: Int,
+        val aspectStrength: Double,
+        val signedVirupas: Double
+    )
+
+    internal data class CanonicalDrikBalaResult(
+        val netDrikBala: Map<Planet, Double>,
+        val aspects: List<CanonicalDrikAspect>
     )
 
     @Volatile
@@ -242,6 +289,9 @@ object ShadbalaCalculator {
     @Volatile
     internal var panchangaCalculatorFactory: (android.content.Context) -> PanchangaCalculator =
         ::PanchangaCalculator
+
+    @Volatile
+    internal var sunriseSunsetProvider: ((LocalDateTime, Double, Double, String) -> Pair<Double, Double>)? = null
 
     private data class SolarTribhagaData(
         val sunriseJD: Double,
@@ -368,7 +418,7 @@ object ShadbalaCalculator {
         }
     }
 
-    private class ChartContext(val context: android.content.Context, val chart: VedicChart) {
+    private class ChartContext(val context: android.content.Context?, val chart: VedicChart) {
         val planetMap: Map<Planet, PlanetPosition> by lazy {
             chart.planetPositions.associateBy { it.planet }
         }
@@ -396,54 +446,47 @@ object ShadbalaCalculator {
 
         private val solarTribhagaData: SolarTribhagaData by lazy {
             val birthData = chart.birthData
-            panchangaCalculatorFactory(context).use { calculator ->
-                val (sunriseJD, sunsetJD) = calculator.calculateSunriseSunsetJD(
-                    birthData.dateTime,
-                    birthData.latitude,
-                    birthData.longitude,
-                    birthData.timezone
-                )
-                val isDay = birthJD in sunriseJD..sunsetJD
-                val tribhagaLord = if (isDay) {
-                    val dayDuration = sunsetJD - sunriseJD
-                    val tribhagaSize = dayDuration / 3.0
-                    when {
-                        birthJD < sunriseJD + tribhagaSize -> Planet.MERCURY
-                        birthJD < sunriseJD + 2.0 * tribhagaSize -> Planet.SUN
-                        else -> Planet.SATURN
-                    }
+            val resolveSunriseSunset: (LocalDateTime) -> Pair<Double, Double> = { dt ->
+                val custom = sunriseSunsetProvider
+                if (custom != null) {
+                    custom(dt, birthData.latitude, birthData.longitude, birthData.timezone)
                 } else {
-                    val (nightStart, nightEnd) = if (birthJD < sunriseJD) {
-                        val (_, prevSunsetJD) = calculator.calculateSunriseSunsetJD(
-                            birthData.dateTime.minusDays(1),
-                            birthData.latitude,
-                            birthData.longitude,
-                            birthData.timezone
-                        )
-                        Pair(prevSunsetJD, sunriseJD)
-                    } else {
-                        val (nextSunriseJD, _) = calculator.calculateSunriseSunsetJD(
-                            birthData.dateTime.plusDays(1),
-                            birthData.latitude,
-                            birthData.longitude,
-                            birthData.timezone
-                        )
-                        Pair(sunsetJD, nextSunriseJD)
-                    }
-                    val nightDuration = nightEnd - nightStart
-                    val tribhagaSize = nightDuration / 3.0
-                    when {
-                        birthJD < nightStart + tribhagaSize -> Planet.MOON
-                        birthJD < nightStart + 2.0 * tribhagaSize -> Planet.VENUS
-                        else -> Planet.MARS
+                    panchangaCalculatorFactory(requireNotNull(context) { "Context required for PanchangaCalculator" }).use { calculator ->
+                        calculator.calculateSunriseSunsetJD(dt, birthData.latitude, birthData.longitude, birthData.timezone)
                     }
                 }
-                SolarTribhagaData(
-                    sunriseJD = sunriseJD,
-                    sunsetJD = sunsetJD,
-                    tribhagaLord = tribhagaLord
-                )
             }
+            val (sunriseJD, sunsetJD) = resolveSunriseSunset(birthData.dateTime)
+            val isDay = birthJD in sunriseJD..sunsetJD
+            val tribhagaLord = if (isDay) {
+                val dayDuration = sunsetJD - sunriseJD
+                val tribhagaSize = dayDuration / 3.0
+                when {
+                    birthJD < sunriseJD + tribhagaSize -> Planet.MERCURY
+                    birthJD < sunriseJD + 2.0 * tribhagaSize -> Planet.SUN
+                    else -> Planet.SATURN
+                }
+            } else {
+                val (nightStart, nightEnd) = if (birthJD < sunriseJD) {
+                    val (_, prevSunsetJD) = resolveSunriseSunset(birthData.dateTime.minusDays(1))
+                    Pair(prevSunsetJD, sunriseJD)
+                } else {
+                    val (nextSunriseJD, _) = resolveSunriseSunset(birthData.dateTime.plusDays(1))
+                    Pair(sunsetJD, nextSunriseJD)
+                }
+                val nightDuration = nightEnd - nightStart
+                val tribhagaSize = nightDuration / 3.0
+                when {
+                    birthJD < nightStart + tribhagaSize -> Planet.MOON
+                    birthJD < nightStart + 2.0 * tribhagaSize -> Planet.VENUS
+                    else -> Planet.MARS
+                }
+            }
+            SolarTribhagaData(
+                sunriseJD = sunriseJD,
+                sunsetJD = sunsetJD,
+                tribhagaLord = tribhagaLord
+            )
         }
 
         val sunriseJD: Double get() = solarTribhagaData.sunriseJD
@@ -472,6 +515,10 @@ object ShadbalaCalculator {
     fun calculateShadbala(androidContext: android.content.Context, chart: VedicChart): ShadbalaAnalysis {
         val key = cacheKey(chart)
         shadbalaCache.get(key)?.let { return it }
+        return calculateShadbalaUncached(androidContext, chart).also { shadbalaCache.put(key, it) }
+    }
+
+    internal fun calculateShadbalaUncached(androidContext: android.content.Context?, chart: VedicChart): ShadbalaAnalysis {
         val context = ChartContext(androidContext, chart)
         val strengths = mutableMapOf<Planet, PlanetaryShadbala>()
 
@@ -492,7 +539,7 @@ object ShadbalaCalculator {
             strongestPlanet = sortedStrengths.first().planet,
             weakestPlanet = sortedStrengths.last().planet,
             overallStrengthScore = overallScore
-        ).also { shadbalaCache.put(key, it) }
+        )
     }
 
     fun calculatePlanetShadbala(
@@ -510,7 +557,7 @@ object ShadbalaCalculator {
         val sthanaBala = calculateSthanaBala(position, context)
         val digBala = calculateDigBala(position)
         val kalaBala = calculateKalaBala(position, context)
-        val chestaBala = calculateChestaBala(position)
+        val chestaBala = calculateChestaBala(position, kalaBala)
         val naisargikaBala = NaturalStrength.virupas[planet] ?: 0.0
         val drikBala = calculateDrikBala(position, context)
 
@@ -537,10 +584,94 @@ object ShadbalaCalculator {
         )
     }
 
+    internal fun calculateCanonicalSthanaBala(chart: VedicChart): Map<Planet, CanonicalSthanaBala> {
+        val divisionalMap = SAPTAVARGA_CHART_TYPES.associateWith { type ->
+            divisionalChartProvider(chart, type)
+        }
+        val result = mutableMapOf<Planet, CanonicalSthanaBala>()
+        for (position in chart.planetPositions) {
+            if (position.planet in SHADBALA_PLANETS) {
+                val saptavargaja = calculateSaptavargajaBreakdown(position, chart.planetPositions, divisionalMap)
+                val sthanaBala = SthanaBala(
+                    ucchaBala = calculateUcchaBala(position),
+                    saptavargajaBala = saptavargaja.total,
+                    ojhayugmarasyamsaBala = calculateOjhayugmarasyamsaBala(position),
+                    kendradiBala = calculateKendradiBala(position),
+                    drekkanaBala = calculateDrekkanaBala(position)
+                )
+                result[position.planet] = CanonicalSthanaBala(sthanaBala, saptavargaja)
+            }
+        }
+        return result
+    }
+
+    internal fun calculateCanonicalKalaBala(
+        androidContext: android.content.Context?,
+        chart: VedicChart
+    ): CanonicalKalaBalaResult {
+        val context = ChartContext(androidContext, chart)
+        val kalaMap = mutableMapOf<Planet, KalaBala>()
+        val declinations = mutableMapOf<Planet, Double>()
+        for (position in chart.planetPositions) {
+            if (position.planet in SHADBALA_PLANETS) {
+                kalaMap[position.planet] = calculateKalaBala(position, context)
+                declinations[position.planet] = calculateDeclination(position, chart.ayanamsa)
+            }
+        }
+        val kalaContext = CanonicalKalaContext(
+            isDay = context.isDay,
+            sunriseJD = context.sunriseJD,
+            sunsetJD = context.sunsetJD,
+            lunarElongation = context.lunarElongation,
+            isShuklaPaksha = context.isShuklaPacksha,
+            tribhagaLord = context.tribhagaLord,
+            dayLord = context.dayLord,
+            horaLord = context.horaLord
+        )
+        return CanonicalKalaBalaResult(
+            context = kalaContext,
+            planetaryKalaBala = kalaMap,
+            declinations = declinations
+        )
+    }
+
+    internal fun calculateCanonicalDrikBala(chart: VedicChart): CanonicalDrikBalaResult {
+        val planetMap = chart.planetPositions.associateBy { it.planet }
+        val allAspects = mutableListOf<CanonicalDrikAspect>()
+        val netMap = mutableMapOf<Planet, Double>()
+
+        for (position in chart.planetPositions) {
+            if (position.planet !in SHADBALA_PLANETS) continue
+            var bala = 0.0
+            for ((aspectingPlanet, aspectingPos) in planetMap) {
+                if (aspectingPlanet == position.planet) continue
+                val houseDiff = calculateHouseDifference(aspectingPos.house, position.house)
+                val aspectStrength = VedicAspects.getAspectStrength(aspectingPlanet, houseDiff)
+                if (aspectStrength > 0.0) {
+                    val signedVirupas = calculateAspectSignedVirupas(aspectingPlanet, aspectingPos, aspectStrength)
+                    bala += signedVirupas
+                    allAspects.add(
+                        CanonicalDrikAspect(
+                            aspectingPlanet = aspectingPlanet,
+                            aspectedPlanet = position.planet,
+                            houseDistance = houseDiff,
+                            aspectStrength = aspectStrength,
+                            signedVirupas = signedVirupas
+                        )
+                    )
+                }
+            }
+            netMap[position.planet] = bala.coerceIn(-30.0, 60.0)
+        }
+
+        return CanonicalDrikBalaResult(netDrikBala = netMap, aspects = allAspects)
+    }
+
     private fun calculateSthanaBala(position: PlanetPosition, context: ChartContext): SthanaBala {
+        val saptavargaja = calculateSaptavargajaBreakdown(position, context.chart.planetPositions, context.divisionalChartMap)
         return SthanaBala(
             ucchaBala = calculateUcchaBala(position),
-            saptavargajaBala = calculateSaptavargajaBala(position, context),
+            saptavargajaBala = saptavargaja.total,
             ojhayugmarasyamsaBala = calculateOjhayugmarasyamsaBala(position),
             kendradiBala = calculateKendradiBala(position),
             drekkanaBala = calculateDrekkanaBala(position)
@@ -557,25 +688,30 @@ object ShadbalaCalculator {
         return (distance / 180.0) * 60.0
     }
 
-    private fun calculateSaptavargajaBala(position: PlanetPosition, context: ChartContext): Double {
+    private fun calculateSaptavargajaBreakdown(
+        position: PlanetPosition,
+        d1Positions: List<PlanetPosition>,
+        divisionalChartMap: Map<DivisionalChartType, DivisionalChartData>
+    ): SaptavargajaBreakdown {
         val planet = position.planet
-        var totalBala = 0.0
+        val d1 = getVargaStrength(planet, position.sign, position.longitude % DEGREES_PER_SIGN, d1Positions)
 
-        // D1 Rashi
-        totalBala += getVargaStrength(planet, position.sign, position.longitude % DEGREES_PER_SIGN, context.chart.planetPositions)
-
-        // Tradition B Seven Vargas (Saptavarga): D1, D2, D3, D9, D12, D30, D60
-        // D1 is already added above. We add the remaining 6.
-        for (vargaType in SAPTAVARGA_CHART_TYPES) {
-            context.divisionalChartMap[vargaType]?.let { chart ->
-                chart.planetPositions.find { it.planet == planet }?.let { pos ->
-                    totalBala += getVargaStrength(planet, pos.sign, pos.longitude % DEGREES_PER_SIGN, chart.planetPositions)
-                }
-            }
+        fun vargaStrength(type: DivisionalChartType): Double {
+            val chart = divisionalChartMap[type] ?: return 0.0
+            val pos = chart.planetPositions.find { it.planet == planet } ?: return 0.0
+            return getVargaStrength(planet, pos.sign, pos.longitude % DEGREES_PER_SIGN, chart.planetPositions)
         }
 
-        // BPHS standard: Saptavargaja Bala is the sum of virupas
-        return totalBala
+        // BPHS Seven Vargas (Saptavarga): D1, D2, D3, D7, D9, D12, D30
+        return SaptavargajaBreakdown(
+            d1 = d1,
+            d2 = vargaStrength(DivisionalChartType.D2_HORA),
+            d3 = vargaStrength(DivisionalChartType.D3_DREKKANA),
+            d7 = vargaStrength(DivisionalChartType.D7_SAPTAMSA),
+            d9 = vargaStrength(DivisionalChartType.D9_NAVAMSA),
+            d12 = vargaStrength(DivisionalChartType.D12_DWADASAMSA),
+            d30 = vargaStrength(DivisionalChartType.D30_TRIMSAMSA)
+        )
     }
 
     private fun getVargaStrength(
@@ -622,8 +758,8 @@ object ShadbalaCalculator {
         if (pos1 == null || pos2 == null) return naturalRel
 
         val houseDistance = ((pos2.house - pos1.house + 12) % 12) + 1
-        val isTempFriend = houseDistance in listOf(1, 2, 3, 4, 10, 11, 12)
-        val isTempEnemy = houseDistance in listOf(5, 6, 7, 8, 9)
+        // BPHS: Houses 2, 3, 4, 10, 11, 12 are Temporary Friends; 1, 5, 6, 7, 8, 9 are Temporary Enemies.
+        val isTempFriend = houseDistance in listOf(2, 3, 4, 10, 11, 12)
 
         return when (naturalRel) {
             PlanetaryRelationship.FRIEND -> if (isTempFriend) PlanetaryRelationship.BEST_FRIEND else PlanetaryRelationship.NEUTRAL
@@ -728,11 +864,9 @@ object ShadbalaCalculator {
             Planet.JUPITER, Planet.VENUS, Planet.MOON, Planet.MERCURY
         )
 
-        return if ((isBenefic && context.isShuklaPacksha) || (!isBenefic && !context.isShuklaPacksha)) {
-            phaseStrength
-        } else {
-            60.0 - phaseStrength
-        }
+        // BPHS: Benefics always receive phaseStrength (0 at New Moon, 60 at Full Moon);
+        // malefics always receive 60 - phaseStrength (continuous across 180 deg).
+        return if (isBenefic) phaseStrength else 60.0 - phaseStrength
     }
 
     /**
@@ -802,36 +936,32 @@ object ShadbalaCalculator {
      * @param ayanamsa The Ayanamsa value to convert sidereal to tropical longitude
      * @return Ayana Bala in Virupas (0-60)
      */
-    private fun calculateAyanaBala(position: PlanetPosition, ayanamsa: Double): Double {
-        // Obliquity of the ecliptic (Earth's axial tilt) - approx 23.44° for modern era
+    internal fun calculateDeclination(position: PlanetPosition, ayanamsa: Double): Double {
         val obliquity = 23.44
-
-        // Convert sidereal longitude to tropical (Sayana)
         val tropicalLongitude = normalizeDegree(position.longitude + ayanamsa)
-
-        // Calculate declination using proper spherical astronomy formula
-        // declination = arcsin(sin(longitude) × sin(obliquity))
         val longitudeRadians = Math.toRadians(tropicalLongitude)
         val obliquityRadians = Math.toRadians(obliquity)
-
-        // Declination ranges from -23.44° to +23.44°
-        val declination = Math.toDegrees(
+        return Math.toDegrees(
             kotlin.math.asin(sin(longitudeRadians) * sin(obliquityRadians))
         )
+    }
 
-        // Normalize declination to a 0-60 Virupa scale
-        // declination ranges from -23.44 to +23.44, so we scale it
+    private fun calculateAyanaBala(position: PlanetPosition, ayanamsa: Double): Double {
+        val obliquity = 23.44
+        val declination = calculateDeclination(position, ayanamsa)
         val normalizedDeclination = (declination / obliquity) * 30.0  // -30 to +30
 
         return when (position.planet) {
-            // Northern planets gain strength with positive (northern) declination
-            Planet.SUN, Planet.MARS, Planet.JUPITER ->
+            // BPHS Ch. 27: Sun, Mars, Jupiter, Venus are Northern; Sun's Ayana Bala is doubled.
+            Planet.SUN -> ((30.0 + normalizedDeclination).coerceIn(0.0, 60.0)) * 2.0
+            Planet.MARS, Planet.JUPITER, Planet.VENUS ->
                 (30.0 + normalizedDeclination).coerceIn(0.0, 60.0)
-            // Southern planets gain strength with negative (southern) declination
-            Planet.MOON, Planet.VENUS, Planet.SATURN ->
+            // Southern planets: Moon and Saturn
+            Planet.MOON, Planet.SATURN ->
                 (30.0 - normalizedDeclination).coerceIn(0.0, 60.0)
-            // Mercury is neutral
-            Planet.MERCURY -> 30.0
+            // Mercury is strong in both hemispheres (uses |declination|)
+            Planet.MERCURY ->
+                (30.0 + abs(normalizedDeclination)).coerceIn(0.0, 60.0)
             else -> 30.0
         }
     }
@@ -883,8 +1013,9 @@ object ShadbalaCalculator {
      * Formula: (Distance from Mean Planet / Total Range) * 60
      * Threshold-based simplification for production-grade robustness.
      */
-    private fun calculateChestaBala(position: PlanetPosition): Double {
-        if (position.planet in setOf(Planet.SUN, Planet.MOON)) return 0.0
+    private fun calculateChestaBala(position: PlanetPosition, kalaBala: KalaBala): Double {
+        if (position.planet == Planet.SUN) return kalaBala.ayanaBala
+        if (position.planet == Planet.MOON) return kalaBala.pakshaBala
 
         return when {
             position.isRetrograde -> 60.0
@@ -894,6 +1025,22 @@ object ShadbalaCalculator {
             position.speed < 1.2 -> 20.0  // Fast
             else -> 10.0                  // Very Fast
         }
+    }
+
+    internal fun getVedicAspectStrength(aspectingPlanet: Planet, houseDifference: Int): Double =
+        VedicAspects.getAspectStrength(aspectingPlanet, houseDifference)
+
+    internal fun calculateAspectSignedVirupas(
+        aspectingPlanet: Planet,
+        aspectingPos: PlanetPosition,
+        aspectStrength: Double
+    ): Double = when (aspectingPlanet) {
+        Planet.JUPITER, Planet.VENUS -> aspectStrength * 15.0
+        Planet.MOON -> if (!aspectingPos.isRetrograde) aspectStrength * 10.0 else aspectStrength * 5.0
+        Planet.MERCURY -> aspectStrength * 8.0
+        Planet.SUN -> -aspectStrength * 5.0
+        Planet.MARS, Planet.SATURN -> -aspectStrength * 10.0
+        else -> 0.0
     }
 
     private fun calculateDrikBala(position: PlanetPosition, context: ChartContext): Double {
@@ -906,15 +1053,7 @@ object ShadbalaCalculator {
             val aspectStrength = VedicAspects.getAspectStrength(planet, houseDiff)
 
             if (aspectStrength > 0.0) {
-                val aspectValue = when (planet) {
-                    Planet.JUPITER, Planet.VENUS -> aspectStrength * 15.0
-                    Planet.MOON -> if (!aspectingPos.isRetrograde) aspectStrength * 10.0 else aspectStrength * 5.0
-                    Planet.MERCURY -> aspectStrength * 8.0
-                    Planet.SUN -> -aspectStrength * 5.0
-                    Planet.MARS, Planet.SATURN -> -aspectStrength * 10.0
-                    else -> 0.0
-                }
-                bala += aspectValue
+                bala += calculateAspectSignedVirupas(planet, aspectingPos, aspectStrength)
             }
         }
 
@@ -963,10 +1102,11 @@ object ShadbalaCalculator {
         return hourSequence[horaIndex]
     }
 
-    private fun calculateHouseDifference(fromHouse: Int, toHouse: Int): Int {
-        var diff = toHouse - fromHouse
-        if (diff <= 0) diff += 12
-        return diff
+    /**
+     * Inclusive 1-indexed house distance (BPHS): House 1 -> House 1 is 1, House 1 -> House 7 is 7.
+     */
+    internal fun calculateHouseDifference(fromHouse: Int, toHouse: Int): Int {
+        return ((toHouse - fromHouse + 12) % 12) + 1
     }
 
     /**

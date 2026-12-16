@@ -210,34 +210,16 @@ object SthanaBalaCalculator {
     )
 
     /**
-     * Saptavarga weights
-     */
-    private object VargaWeights {
-        const val D1 = 5.0
-        const val D2 = 2.5
-        const val D3 = 3.0
-        const val D7 = 2.5
-        const val D9 = 4.5
-        const val D12 = 2.0
-        const val D30 = 1.0
-    }
-
-    /**
-     * Perform complete Sthana Bala analysis
+     * Perform complete Sthana Bala analysis, delegating all numeric virupa calculations
+     * to the canonical ShadbalaCalculator core.
      */
     fun analyzeSthanaBala(chart: VedicChart): SthanaBalaAnalysis {
-        val planetMap = chart.planetPositions.associateBy { it.planet }
-        val divisionalCharts = DivisionalChartCalculator.calculateAllDivisionalCharts(chart)
-        val divisionalMap = divisionalCharts.associateBy { it.chartType }
-
+        val canonicalMap = ShadbalaCalculator.calculateCanonicalSthanaBala(chart)
         val planetarySthanaBala = mutableMapOf<Planet, PlanetSthanaBala>()
 
         for (position in chart.planetPositions) {
-            if (position.planet in STHANA_BALA_PLANETS) {
-                planetarySthanaBala[position.planet] = calculatePlanetSthanaBala(
-                    position, divisionalMap
-                )
-            }
+            val canonical = canonicalMap[position.planet] ?: continue
+            planetarySthanaBala[position.planet] = adaptPlanetSthanaBala(position, canonical)
         }
 
         // Calculate component summary
@@ -268,22 +250,22 @@ object SthanaBalaCalculator {
     }
 
     /**
-     * Calculate Sthana Bala for a single planet
+     * Adapt canonical ShadbalaCalculator Sthana Bala virupas into UI breakdown models.
      */
-    private fun calculatePlanetSthanaBala(
+    private fun adaptPlanetSthanaBala(
         position: PlanetPosition,
-        divisionalMap: Map<DivisionalChartType, DivisionalChartData>
+        canonical: ShadbalaCalculator.CanonicalSthanaBala
     ): PlanetSthanaBala {
         val planet = position.planet
+        val sthana = canonical.sthanaBala
 
-        val ucchaBala = calculateUcchaBala(position)
-        val saptavargajaBala = calculateSaptavargajaBala(position, divisionalMap)
-        val ojhayugmaBala = calculateOjhayugmaBala(position)
-        val kendradiBala = calculateKendradiBala(position)
-        val drekkanaBala = calculateDrekkanaBala(position)
+        val ucchaBala = adaptUcchaBala(position, sthana.ucchaBala)
+        val saptavargajaBala = adaptSaptavargajaBala(planet, canonical.saptavargaja)
+        val ojhayugmaBala = adaptOjhayugmaBala(position, sthana.ojhayugmarasyamsaBala)
+        val kendradiBala = adaptKendradiBala(position, sthana.kendradiBala)
+        val drekkanaBala = adaptDrekkanaBala(position, sthana.drekkanaBala)
 
-        val totalVirupas = ucchaBala.virupas + saptavargajaBala.totalVirupas +
-                ojhayugmaBala.virupas + kendradiBala.virupas + drekkanaBala.virupas
+        val totalVirupas = sthana.total
         val totalRupas = totalVirupas / VIRUPAS_PER_RUPA
         val required = requiredVirupas[planet] ?: 133.0
         val percentage = (totalVirupas / required) * 100.0
@@ -312,10 +294,7 @@ object SthanaBalaCalculator {
         )
     }
 
-    /**
-     * Calculate Uccha Bala (Exaltation strength)
-     */
-    private fun calculateUcchaBala(position: PlanetPosition): UcchaBalaAnalysis {
+    private fun adaptUcchaBala(position: PlanetPosition, canonicalVirupas: Double): UcchaBalaAnalysis {
         val planet = position.planet
         val exaltDeg = exaltationDegrees[planet] ?: 0.0
         val debilDeg = (exaltDeg + 180.0) % DEGREES_PER_CIRCLE
@@ -323,7 +302,6 @@ object SthanaBalaCalculator {
         var distance = normalizeDegree(position.longitude - debilDeg)
         if (distance > 180.0) distance = DEGREES_PER_CIRCLE - distance
 
-        val virupas = (distance / 180.0) * 60.0
         val dignityType = getDignityType(position)
 
         return UcchaBalaAnalysis(
@@ -332,97 +310,65 @@ object SthanaBalaCalculator {
             exaltationDegree = exaltDeg,
             debilitationDegree = debilDeg,
             distanceFromDebilitation = distance,
-            virupas = virupas,
+            virupas = canonicalVirupas,
             dignityType = dignityType,
-            interpretation = buildUcchaBalaInterpretation(planet, virupas, dignityType)
+            interpretation = buildUcchaBalaInterpretation(planet, canonicalVirupas, dignityType)
         )
     }
 
-    /**
-     * Calculate Saptavargaja Bala
-     */
-    private fun calculateSaptavargajaBala(
-        position: PlanetPosition,
-        divisionalMap: Map<DivisionalChartType, DivisionalChartData>
+    private fun adaptSaptavargajaBala(
+        planet: Planet,
+        breakdown: ShadbalaCalculator.SaptavargajaBreakdown
     ): SaptavargajaBalaAnalysis {
-        val planet = position.planet
-        val degreeInSign = position.longitude % DEGREES_PER_SIGN
-
-        val d1Strength = getVargaStrength(planet, position.sign, degreeInSign) * VargaWeights.D1
-        val d2Strength = getDivisionalStrength(planet, divisionalMap, DivisionalChartType.D2_HORA) * VargaWeights.D2
-        val d3Strength = getDivisionalStrength(planet, divisionalMap, DivisionalChartType.D3_DREKKANA) * VargaWeights.D3
-        val d7Strength = getDivisionalStrength(planet, divisionalMap, DivisionalChartType.D7_SAPTAMSA) * VargaWeights.D7
-        val d9Strength = getDivisionalStrength(planet, divisionalMap, DivisionalChartType.D9_NAVAMSA) * VargaWeights.D9
-        val d12Strength = getDivisionalStrength(planet, divisionalMap, DivisionalChartType.D12_DWADASAMSA) * VargaWeights.D12
-        val d30Strength = getDivisionalStrength(planet, divisionalMap, DivisionalChartType.D30_TRIMSAMSA) * VargaWeights.D30
-
-        val totalVirupas = d1Strength + d2Strength + d3Strength + d7Strength +
-                d9Strength + d12Strength + d30Strength
-
         return SaptavargajaBalaAnalysis(
             planet = planet,
-            d1Strength = d1Strength,
-            d2Strength = d2Strength,
-            d3Strength = d3Strength,
-            d7Strength = d7Strength,
-            d9Strength = d9Strength,
-            d12Strength = d12Strength,
-            d30Strength = d30Strength,
-            totalVirupas = totalVirupas,
-            interpretation = buildSaptavargajaInterpretation(planet, totalVirupas)
+            d1Strength = breakdown.d1,
+            d2Strength = breakdown.d2,
+            d3Strength = breakdown.d3,
+            d7Strength = breakdown.d7,
+            d9Strength = breakdown.d9,
+            d12Strength = breakdown.d12,
+            d30Strength = breakdown.d30,
+            totalVirupas = breakdown.total,
+            interpretation = buildSaptavargajaInterpretation(planet, breakdown.total)
         )
     }
 
-    /**
-     * Calculate Ojhayugma Rasyamsa Bala
-     */
-    private fun calculateOjhayugmaBala(position: PlanetPosition): OjhayugmaBalaAnalysis {
+    private fun adaptOjhayugmaBala(position: PlanetPosition, canonicalVirupas: Double): OjhayugmaBalaAnalysis {
         val planet = position.planet
         val isOddSign = position.sign.number % 2 == 1
         val preferredOdd = planet !in listOf(Planet.MOON, Planet.VENUS)
-
-        val virupas = when (planet) {
-            Planet.MOON, Planet.VENUS -> if (!isOddSign) 15.0 else 0.0
-            else -> if (isOddSign) 15.0 else 0.0
-        }
 
         return OjhayugmaBalaAnalysis(
             planet = planet,
             isOddSign = isOddSign,
             signName = position.sign.displayName,
             preferredOdd = preferredOdd,
-            virupas = virupas,
+            virupas = canonicalVirupas,
             interpretation = buildOjhayugmaInterpretation(planet, isOddSign, preferredOdd)
         )
     }
 
-    /**
-     * Calculate Kendradi Bala
-     */
-    private fun calculateKendradiBala(position: PlanetPosition): KendradiBalaAnalysis {
+    private fun adaptKendradiBala(position: PlanetPosition, canonicalVirupas: Double): KendradiBalaAnalysis {
         val planet = position.planet
         val house = position.house
 
-        val (houseType, virupas) = when (house) {
-            1, 4, 7, 10 -> HouseType.KENDRA to 60.0
-            2, 5, 8, 11 -> HouseType.PANAPARA to 30.0
-            3, 6, 9, 12 -> HouseType.APOKLIMA to 15.0
-            else -> HouseType.APOKLIMA to 15.0
+        val houseType = when (house) {
+            1, 4, 7, 10 -> HouseType.KENDRA
+            2, 5, 8, 11 -> HouseType.PANAPARA
+            else -> HouseType.APOKLIMA
         }
 
         return KendradiBalaAnalysis(
             planet = planet,
             houseNumber = house,
             houseType = houseType,
-            virupas = virupas,
+            virupas = canonicalVirupas,
             interpretation = buildKendradiInterpretation(planet, house, houseType)
         )
     }
 
-    /**
-     * Calculate Drekkana Bala
-     */
-    private fun calculateDrekkanaBala(position: PlanetPosition): DrekkanaBalaAnalysis {
+    private fun adaptDrekkanaBala(position: PlanetPosition, canonicalVirupas: Double): DrekkanaBalaAnalysis {
         val planet = position.planet
         val degreeInSign = position.longitude % DEGREES_PER_SIGN
         val decanate = when {
@@ -438,14 +384,12 @@ object SthanaBalaCalculator {
             else -> 1
         }
 
-        val virupas = if (decanate == preferredDecanate) 15.0 else 0.0
-
         return DrekkanaBalaAnalysis(
             planet = planet,
             decanate = decanate,
             degreeInSign = degreeInSign,
             preferredDecanate = preferredDecanate,
-            virupas = virupas,
+            virupas = canonicalVirupas,
             interpretation = buildDrekkanaInterpretation(planet, decanate, preferredDecanate)
         )
     }
@@ -505,44 +449,6 @@ object SthanaBalaCalculator {
             Planet.VENUS -> sign == ZodiacSign.VIRGO
             Planet.SATURN -> sign == ZodiacSign.ARIES
             else -> false
-        }
-    }
-
-    private fun getVargaStrength(planet: Planet, sign: ZodiacSign, degreeInSign: Double): Double {
-        if (isExalted(planet, sign)) return 20.0
-        moolatrikonaRanges[planet]?.let { range ->
-            if (sign == range.sign && degreeInSign >= range.startDegree && degreeInSign <= range.endDegree) {
-                return 22.5
-            }
-        }
-        if (sign.ruler == planet) return 30.0
-
-        return when (VedicAstrologyUtils.getNaturalRelationship(planet, sign.ruler)) {
-            PlanetaryRelationship.FRIEND, PlanetaryRelationship.BEST_FRIEND -> 15.0
-            PlanetaryRelationship.NEUTRAL -> 10.0
-            PlanetaryRelationship.ENEMY, PlanetaryRelationship.BITTER_ENEMY -> 7.5
-        }
-    }
-
-    private fun getDivisionalStrength(
-        planet: Planet,
-        divisionalMap: Map<DivisionalChartType, DivisionalChartData>,
-        chartType: DivisionalChartType
-    ): Double {
-        return divisionalMap[chartType]?.planetPositions
-            ?.find { it.planet == planet }
-            ?.let { pos -> getVargaStrengthBasic(planet, pos.sign) }
-            ?: 10.0
-    }
-
-    private fun getVargaStrengthBasic(planet: Planet, sign: ZodiacSign): Double {
-        if (isExalted(planet, sign)) return 20.0
-        if (sign.ruler == planet) return 30.0
-
-        return when (VedicAstrologyUtils.getNaturalRelationship(planet, sign.ruler)) {
-            PlanetaryRelationship.FRIEND, PlanetaryRelationship.BEST_FRIEND -> 15.0
-            PlanetaryRelationship.NEUTRAL -> 10.0
-            PlanetaryRelationship.ENEMY, PlanetaryRelationship.BITTER_ENEMY -> 7.5
         }
     }
 

@@ -290,166 +290,32 @@ object ShodashvargaCalculator {
     }
 
     /**
-     * Calculate sign in a specific Varga chart
+     * Map Shodashvarga VargaType to canonical DivisionalChartType.
+     */
+    private fun VargaType.toDivisionalChartType(): DivisionalChartType = when (this) {
+        VargaType.D1_RASHI -> DivisionalChartType.D1_RASHI
+        VargaType.D2_HORA -> DivisionalChartType.D2_HORA
+        VargaType.D3_DREKKANA -> DivisionalChartType.D3_DREKKANA
+        VargaType.D4_CHATURTHAMSHA -> DivisionalChartType.D4_CHATURTHAMSA
+        VargaType.D7_SAPTAMSHA -> DivisionalChartType.D7_SAPTAMSA
+        VargaType.D9_NAVAMSA -> DivisionalChartType.D9_NAVAMSA
+        VargaType.D10_DASHAMSHA -> DivisionalChartType.D10_DASAMSA
+        VargaType.D12_DWADASHAMSHA -> DivisionalChartType.D12_DWADASAMSA
+        VargaType.D16_SHODASHAMSHA -> DivisionalChartType.D16_SHODASAMSA
+        VargaType.D20_VIMSHAMSHA -> DivisionalChartType.D20_VIMSAMSA
+        VargaType.D24_CHATURVIMSHAMSHA -> DivisionalChartType.D24_CHATURVIMSAMSA
+        VargaType.D27_SAPTAVIMSHAMSHA -> DivisionalChartType.D27_SAPTAVIMSAMSA
+        VargaType.D30_TRIMSHAMSHA -> DivisionalChartType.D30_TRIMSAMSA
+        VargaType.D40_KHAVEDAMSHA -> DivisionalChartType.D40_KHAVEDAMSA
+        VargaType.D45_AKSHAVEDAMSHA -> DivisionalChartType.D45_AKSHAVEDAMSA
+        VargaType.D60_SHASHTIAMSHA -> DivisionalChartType.D60_SHASHTIAMSA
+    }
+
+    /**
+     * Calculate sign in a specific Varga chart by delegating to the canonical DivisionalChartCalculator.
      */
     private fun calculateVargaSign(longitude: Double, vargaType: VargaType): ZodiacSign {
-        val normalizedLong = ((longitude % 360.0) + 360.0) % 360.0
-        val signIndex = (normalizedLong / 30.0).toInt()
-        val degreeInSign = normalizedLong % 30.0
-
-        return when (vargaType) {
-            VargaType.D1_RASHI -> ZodiacSign.entries[signIndex]
-
-            VargaType.D2_HORA -> {
-                // Hora: Each sign divided into 2 parts (15° each)
-                // Odd signs: First 15° = Sun, Second 15° = Moon (Leo/Cancer)
-                // Even signs: First 15° = Moon, Second 15° = Sun
-                val isOddSign = signIndex % 2 == 0 // 0-indexed
-                val isFirstHalf = degreeInSign < 15.0
-                when {
-                    isOddSign && isFirstHalf -> ZodiacSign.LEO      // Sun
-                    isOddSign && !isFirstHalf -> ZodiacSign.CANCER  // Moon
-                    !isOddSign && isFirstHalf -> ZodiacSign.CANCER  // Moon
-                    else -> ZodiacSign.LEO                           // Sun
-                }
-            }
-
-            VargaType.D3_DREKKANA -> {
-                // Drekkana: Each sign divided into 3 parts (10° each)
-                // 1st = same sign, 2nd = 5th from it, 3rd = 9th from it
-                val drekkana = (degreeInSign / 10.0).toInt()
-                val offset = when (drekkana) {
-                    0 -> 0
-                    1 -> 4
-                    else -> 8
-                }
-                ZodiacSign.entries[(signIndex + offset) % 12]
-            }
-
-            VargaType.D4_CHATURTHAMSHA -> {
-                // Chaturthamsha: Each sign divided into 4 parts (7.5° each)
-                val chaturthamsha = (degreeInSign / 7.5).toInt()
-                val offset = chaturthamsha * 3 // 0, 3, 6, 9 (1st, 4th, 7th, 10th)
-                ZodiacSign.entries[(signIndex + offset) % 12]
-            }
-
-            VargaType.D7_SAPTAMSHA -> {
-                // Saptamsha: Each sign divided into 7 parts
-                val saptamsha = (degreeInSign / (30.0 / 7)).toInt().coerceIn(0, 6)
-                val startSign = if (signIndex % 2 == 0) signIndex else signIndex + 6 // Odd signs start from sign, even from 7th
-                ZodiacSign.entries[(startSign + saptamsha) % 12]
-            }
-
-            VargaType.D9_NAVAMSA -> {
-                // Navamsa: Each sign divided into 9 parts (3.333° each)
-                val navamsa = (degreeInSign / (30.0 / 9)).toInt().coerceIn(0, 8)
-                // Fire signs start from Aries, Earth from Capricorn, Air from Libra, Water from Cancer
-                val startSign = when (signIndex % 4) {
-                    0 -> 0  // Fire signs (Aries, Leo, Sag) start from Aries
-                    1 -> 9  // Earth signs (Taurus, Virgo, Cap) start from Capricorn
-                    2 -> 6  // Air signs (Gemini, Libra, Aqua) start from Libra
-                    else -> 3 // Water signs (Cancer, Scorpio, Pisces) start from Cancer
-                }
-                ZodiacSign.entries[(startSign + navamsa) % 12]
-            }
-
-            VargaType.D10_DASHAMSHA -> {
-                // Dashamsha: Each sign divided into 10 parts (3° each)
-                val dashamsha = (degreeInSign / 3.0).toInt().coerceIn(0, 9)
-                val startSign = if (signIndex % 2 == 0) signIndex else signIndex + 9 // Odd start from sign, even from 9th
-                ZodiacSign.entries[(startSign + dashamsha) % 12]
-            }
-
-            VargaType.D12_DWADASHAMSHA -> {
-                // Dwadashamsha: Each sign divided into 12 parts (2.5° each)
-                val dwadashamsha = (degreeInSign / 2.5).toInt().coerceIn(0, 11)
-                ZodiacSign.entries[(signIndex + dwadashamsha) % 12]
-            }
-
-            VargaType.D16_SHODASHAMSHA -> {
-                // Shodashamsha: Each sign divided into 16 parts
-                val shodashamsha = (degreeInSign / (30.0 / 16)).toInt().coerceIn(0, 15)
-                val startSign = when (signIndex % 3) {
-                    0 -> 0  // Cardinal signs start from Aries
-                    1 -> 4  // Fixed signs start from Leo
-                    else -> 8 // Mutable signs start from Sagittarius
-                }
-                ZodiacSign.entries[(startSign + shodashamsha) % 12]
-            }
-
-            VargaType.D20_VIMSHAMSHA -> {
-                // Vimshamsha: Each sign divided into 20 parts
-                val vimshamsha = (degreeInSign / 1.5).toInt().coerceIn(0, 19)
-                val startSign = when (signIndex % 3) {
-                    0 -> 0  // Cardinal start from Aries
-                    1 -> 8  // Fixed start from Sagittarius
-                    else -> 4 // Mutable start from Leo
-                }
-                ZodiacSign.entries[(startSign + vimshamsha) % 12]
-            }
-
-            VargaType.D24_CHATURVIMSHAMSHA -> {
-                // Chaturvimshamsha: Each sign divided into 24 parts
-                val chaturvimshamsha = (degreeInSign / 1.25).toInt().coerceIn(0, 23)
-                val startSign = if (signIndex % 2 == 0) 4 else 3 // Odd from Leo, Even from Cancer
-                ZodiacSign.entries[(startSign + chaturvimshamsha) % 12]
-            }
-
-            VargaType.D27_SAPTAVIMSHAMSHA -> {
-                // Saptavimshamsha: Each sign divided into 27 parts
-                val saptavimshamsha = (degreeInSign / (30.0 / 27)).toInt().coerceIn(0, 26)
-                val startSign = when (signIndex % 3) {
-                    0 -> 0  // Fire signs from Aries
-                    1 -> 3  // Earth signs from Cancer
-                    else -> 6 // Air/Water signs from Libra
-                }
-                ZodiacSign.entries[(startSign + saptavimshamsha) % 12]
-            }
-
-            VargaType.D30_TRIMSHAMSHA -> {
-                // Trimshamsha: Unequal division ruled by Mars, Saturn, Jupiter, Mercury, Venus
-                // Different for odd and even signs
-                val trimsamsha = when {
-                    degreeInSign < 5 -> 0
-                    degreeInSign < 10 -> 1
-                    degreeInSign < 18 -> 2
-                    degreeInSign < 25 -> 3
-                    else -> 4
-                }
-                // Odd signs: Mars(Aries), Saturn(Aqua), Jupiter(Sag), Mercury(Gemini), Venus(Libra)
-                // Even signs: Venus(Taurus), Mercury(Virgo), Jupiter(Pisces), Saturn(Cap), Mars(Scorpio)
-                val trimsamshaSigns = if (signIndex % 2 == 0) {
-                    listOf(ZodiacSign.ARIES, ZodiacSign.AQUARIUS, ZodiacSign.SAGITTARIUS, ZodiacSign.GEMINI, ZodiacSign.LIBRA)
-                } else {
-                    listOf(ZodiacSign.TAURUS, ZodiacSign.VIRGO, ZodiacSign.PISCES, ZodiacSign.CAPRICORN, ZodiacSign.SCORPIO)
-                }
-                trimsamshaSigns[trimsamsha]
-            }
-
-            VargaType.D40_KHAVEDAMSHA -> {
-                // Khavedamsha: Each sign divided into 40 parts
-                val khavedamsha = (degreeInSign / 0.75).toInt().coerceIn(0, 39)
-                val startSign = if (signIndex % 2 == 0) 0 else 6 // Odd from Aries, Even from Libra
-                ZodiacSign.entries[(startSign + khavedamsha) % 12]
-            }
-
-            VargaType.D45_AKSHAVEDAMSHA -> {
-                // Akshavedamsha: Each sign divided into 45 parts
-                val akshavedamsha = (degreeInSign / (30.0 / 45)).toInt().coerceIn(0, 44)
-                val startSign = when (signIndex % 3) {
-                    0 -> 0  // Cardinal from Aries
-                    1 -> 4  // Fixed from Leo
-                    else -> 8 // Mutable from Sagittarius
-                }
-                ZodiacSign.entries[(startSign + akshavedamsha) % 12]
-            }
-
-            VargaType.D60_SHASHTIAMSHA -> {
-                // Shashtiamsha: Each sign divided into 60 parts (0.5° each)
-                val shashtiamsha = (degreeInSign / 0.5).toInt().coerceIn(0, 59)
-                ZodiacSign.entries[(shashtiamsha) % 12]
-            }
-        }
+        return DivisionalChartCalculator.calculateVargaSign(longitude, vargaType.toDivisionalChartType())
     }
 
     /**

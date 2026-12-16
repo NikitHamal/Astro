@@ -355,11 +355,12 @@ object AshtakavargaCalculator {
     private fun cacheKey(chart: VedicChart): String =
         ChartUtils.generateChartKey(chart) + "|" + chart.houseSystem.name
 
-    fun getCachedAshtakavarga(chart: VedicChart): AshtakavargaAnalysis? = ashtakavargaCache.get(cacheKey(chart))
+    fun getCachedAshtakavarga(chart: VedicChart): AshtakavargaAnalysis? =
+        runCatching { ashtakavargaCache.get(cacheKey(chart)) }.getOrNull()
 
     fun calculateAshtakavarga(chart: VedicChart): AshtakavargaAnalysis {
         val key = cacheKey(chart)
-        ashtakavargaCache.get(key)?.let { return it }
+        runCatching { ashtakavargaCache.get(key) }.getOrNull()?.let { return it }
         val bhinnashtakavarga = mutableMapOf<Planet, Bhinnashtakavarga>()
         val prastarashtakavarga = mutableMapOf<Planet, Prastarashtakavarga>()
 
@@ -378,7 +379,7 @@ object AshtakavargaCalculator {
             bhinnashtakavarga = bhinnashtakavarga,
             sarvashtakavarga = sarvashtakavarga,
             prastarashtakavarga = prastarashtakavarga
-        ).also { ashtakavargaCache.put(key, it) }
+        ).also { runCatching { ashtakavargaCache.put(key, it) } }
     }
 
     /**
@@ -518,7 +519,8 @@ object AshtakavargaCalculator {
     fun calculateKakshaPosition(
         longitude: Double,
         chart: VedicChart,
-        preCalculatedAnalysis: AshtakavargaAnalysis? = null
+        preCalculatedAnalysis: AshtakavargaAnalysis? = null,
+        transitingPlanet: Planet? = null
     ): KakshaPosition {
         val normalizedLong = VedicAstrologyUtils.normalizeLongitude(longitude)
         val sign = ZodiacSign.fromLongitude(normalizedLong)
@@ -537,13 +539,21 @@ object AshtakavargaCalculator {
 
         // Use pre-calculated analysis if available, otherwise calculate (lazy evaluation)
         val analysis = preCalculatedAnalysis ?: calculateAshtakavarga(chart)
-        val isBeneficial = if (kakshaNumber <= 7) {
+        // BPHS Kaksha beneficence: check whether the Kaksha lord contributed a Prastara bindu
+        // for the transiting planet in this sign (matching AstroWeb ashtakavarga.js).
+        val isBeneficial = if (transitingPlanet != null) {
+            val bav = analysis.bhinnashtakavarga[transitingPlanet]
+            val prastara = analysis.prastarashtakavarga[transitingPlanet]
+            (bav?.getBindusForSign(sign) ?: 0) > 0 &&
+                prastara?.doesContributorGiveBindu(sign, kakshaLord) == true
+        } else if (kakshaNumber <= 7) {
             val lordPlanet = KAKSHA_LORDS[kakshaNumber - 1]
-            val bavForLord = analysis.bhinnashtakavarga[lordPlanet]
-            bavForLord?.getBindusForSign(sign)?.let { it >= 4 } ?: false
+            val bav = analysis.bhinnashtakavarga[lordPlanet]
+            val prastara = analysis.prastarashtakavarga[lordPlanet]
+            (bav?.getBindusForSign(sign) ?: 0) > 0 &&
+                prastara?.doesContributorGiveBindu(sign, kakshaLord) == true
         } else {
-            // Ascendant Kaksha - check SAV for the sign
-            analysis.sarvashtakavarga.getBindusForSign(sign) >= 28
+            analysis.prastarashtakavarga.values.any { it.doesContributorGiveBindu(sign, KAKSHA_ASCENDANT) }
         }
 
         return KakshaPosition(
@@ -640,37 +650,17 @@ object AshtakavargaCalculator {
      * @param analysis The pre-calculated Ashtakavarga analysis
      * @return ShodhanaResult with all reduction steps and final Pinda values
      */
-    fun calculateShodhana(analysis: AshtakavargaAnalysis): ShodhanaResult {
-        val sav = analysis.sarvashtakavarga
-        val reductions = mutableMapOf<ZodiacSign, ShodhanaStep>()
+    internal data class PerPlanetShodhana(
+        val afterTrikona: Map<Planet, Map<ZodiacSign, Int>>,
+        val afterEkadhipatya: Map<Planet, Map<ZodiacSign, Int>>
+    )
 
-        // Working copy of bindus for sequential reductions
-        val workingBindus = mutableMapOf<ZodiacSign, Int>()
-        ZodiacSign.entries.forEach { sign ->
-            workingBindus[sign] = sav.getBindusForSign(sign)
-        }
+    internal fun calculatePerPlanetShodhana(analysis: AshtakavargaAnalysis): PerPlanetShodhana {
+        val occupiedSigns = analysis.chart.planetPositions
+            .filter { it.planet in ASHTAKAVARGA_PLANETS }
+            .map { it.sign }
+            .toSet()
 
-        // Step 1: Trikona Shodhana (Trine Reduction)
-        // Process each sign sequentially
-        val afterTrikonaBindus = mutableMapOf<ZodiacSign, Int>()
-        ZodiacSign.entries.forEach { sign ->
-            val currentBindus = workingBindus[sign] ?: 0
-            val trine5Sign = getSignAtHouse(sign, 5)
-            val trine9Sign = getSignAtHouse(sign, 9)
-
-            val trine5Bindus = workingBindus[trine5Sign] ?: 0
-            val trine9Bindus = workingBindus[trine9Sign] ?: 0
-
-            // Find minimum among the three trine positions
-            val minTrikona = minOf(currentBindus, trine5Bindus, trine9Bindus)
-
-            // Store the after-trikona value
-            afterTrikonaBindus[sign] = currentBindus - minTrikona
-        }
-
-        // Step 2: Ekadhipatya Shodhana (Same Lordship Reduction)
-        // Process dual-ruled signs: Mars (Aries/Scorpio), Venus (Taurus/Libra),
-        // Mercury (Gemini/Virgo), Jupiter (Sagittarius/Pisces), Saturn (Capricorn/Aquarius)
         val dualSignPairs = listOf(
             ZodiacSign.ARIES to ZodiacSign.SCORPIO,       // Mars
             ZodiacSign.TAURUS to ZodiacSign.LIBRA,        // Venus
@@ -679,23 +669,80 @@ object AshtakavargaCalculator {
             ZodiacSign.CAPRICORN to ZodiacSign.AQUARIUS   // Saturn
         )
 
-        val afterEkadhipatyaBindus = afterTrikonaBindus.toMutableMap()
+        val trikonaByPlanet = mutableMapOf<Planet, Map<ZodiacSign, Int>>()
+        val ekadhipatyaByPlanet = mutableMapOf<Planet, Map<ZodiacSign, Int>>()
 
-        dualSignPairs.forEach { (sign1, sign2) ->
-            val bindus1 = afterEkadhipatyaBindus[sign1] ?: 0
-            val bindus2 = afterEkadhipatyaBindus[sign2] ?: 0
+        ASHTAKAVARGA_PLANETS.forEach { planet ->
+            val bav = analysis.bhinnashtakavarga[planet] ?: return@forEach
 
-            val minEkadhipatya = minOf(bindus1, bindus2)
-            afterEkadhipatyaBindus[sign1] = bindus1 - minEkadhipatya
-            afterEkadhipatyaBindus[sign2] = bindus2 - minEkadhipatya
+            // Step 1: Trikona Shodhana (BPHS Ch. 69) per planet BAV
+            val trikonaGrid = IntArray(12) { idx ->
+                bav.getBindusForSign(ZodiacSign.entries[idx])
+            }
+            for (i in 0..3) {
+                val s1 = i
+                val s2 = (i + 4) % 12
+                val s3 = (i + 8) % 12
+                val minVal = minOf(trikonaGrid[s1], trikonaGrid[s2], trikonaGrid[s3])
+                trikonaGrid[s1] -= minVal
+                trikonaGrid[s2] -= minVal
+                trikonaGrid[s3] -= minVal
+            }
+
+            val trikonaMap = ZodiacSign.entries.associateWith { sign -> trikonaGrid[sign.ordinal] }
+            trikonaByPlanet[planet] = trikonaMap
+
+            // Step 2: Occupancy-aware Ekadhipatya Shodhana (BPHS Ch. 70) per planet BAV
+            val ekaGrid = trikonaMap.toMutableMap()
+            dualSignPairs.forEach { (sign1, sign2) ->
+                val val1 = ekaGrid[sign1] ?: 0
+                val val2 = ekaGrid[sign2] ?: 0
+                if (val1 == 0 || val2 == 0) return@forEach
+
+                val occ1 = sign1 in occupiedSigns
+                val occ2 = sign2 in occupiedSigns
+
+                // 1. Both occupied -> no reduction
+                if (occ1 && occ2) return@forEach
+
+                // 2. Only one occupied
+                if (occ1 && !occ2) {
+                    ekaGrid[sign2] = if (val1 >= val2) 0 else val1
+                    return@forEach
+                }
+                if (!occ1 && occ2) {
+                    ekaGrid[sign1] = if (val2 >= val1) 0 else val2
+                    return@forEach
+                }
+
+                // 3. Both unoccupied
+                when {
+                    val1 == val2 -> {
+                        ekaGrid[sign1] = 0
+                        ekaGrid[sign2] = 0
+                    }
+                    val1 > val2 -> ekaGrid[sign1] = val2
+                    else -> ekaGrid[sign2] = val1
+                }
+            }
+            ekadhipatyaByPlanet[planet] = ekaGrid
         }
-        // Sun (Leo) and Moon (Cancer) rule only one sign each - no Ekadhipatya reduction
 
-        // Build results
+        return PerPlanetShodhana(
+            afterTrikona = trikonaByPlanet,
+            afterEkadhipatya = ekadhipatyaByPlanet
+        )
+    }
+
+    fun calculateShodhana(analysis: AshtakavargaAnalysis): ShodhanaResult {
+        val sav = analysis.sarvashtakavarga
+        val perPlanet = calculatePerPlanetShodhana(analysis)
+        val reductions = mutableMapOf<ZodiacSign, ShodhanaStep>()
+
         ZodiacSign.entries.forEach { sign ->
             val originalBindus = sav.getBindusForSign(sign)
-            val afterTrikona = afterTrikonaBindus[sign] ?: 0
-            val afterEkadhipatya = afterEkadhipatyaBindus[sign] ?: 0
+            val afterTrikona = perPlanet.afterTrikona.values.sumOf { it[sign] ?: 0 }
+            val afterEkadhipatya = perPlanet.afterEkadhipatya.values.sumOf { it[sign] ?: 0 }
 
             reductions[sign] = ShodhanaStep(
                 originalBindus = originalBindus,

@@ -525,7 +525,7 @@ object DivisionalChartCalculator {
             degreeInSign < 10.0 -> Triple(10, degreeInSign - 5.0, 5.0)
             degreeInSign < 18.0 -> Triple(8, degreeInSign - 10.0, 8.0)
             degreeInSign < 25.0 -> Triple(2, degreeInSign - 18.0, 7.0)
-            else -> Triple(1, degreeInSign - 25.0, 5.0)
+            else -> Triple(6, degreeInSign - 25.0, 5.0)
         }
     }
 
@@ -630,12 +630,11 @@ object DivisionalChartCalculator {
         val normalizedLong = normalizeLongitude(longitude)
         val signNumber = getSignNumber(normalizedLong)
         val degreeInSign = getDegreeInSign(normalizedLong)
-        val isOddSign = isOddSign(signNumber)
         val shashtiamsaSize = DEGREES_IN_SIGN / 60.0
 
         val shashtiamsaPart = getDivisionPart(degreeInSign, shashtiamsaSize, 60)
-        val startingSignIndex = if (isOddSign) signNumber else (signNumber + 6) % 12
-        val shashtiamsaSignIndex = (startingSignIndex + shashtiamsaPart) % 12
+        // BPHS Ch. 6: D-60 always counts from the natal sign itself for both odd and even signs.
+        val shashtiamsaSignIndex = (signNumber + shashtiamsaPart) % 12
 
         return calculateScaledLongitude(degreeInSign, shashtiamsaSize, shashtiamsaSignIndex)
     }
@@ -643,15 +642,22 @@ object DivisionalChartCalculator {
     fun calculatePanchamsa(chart: VedicChart): DivisionalChartData {
         val asc = calculatePanchamsaLongitude(chart.ascendant)
         val ascSign = ZodiacSign.fromLongitude(asc)
-        val positions = chart.planetPositions.map { calculateDivisionalPosition(it, ascSign.number) { l -> calculatePanchamsaLongitude(it.longitude) } }
+        val positions = chart.planetPositions.map { calculateDivisionalPosition(it, ascSign.number) { l -> calculatePanchamsaLongitude(l) } }
         return DivisionalChartData(DivisionalChartType.D5_PANCHAMSA, positions, asc, "Panchamsa (D5)")
     }
 
     private fun calculatePanchamsaLongitude(longitude: Double): Double {
-        val norm = normalizeLongitude(longitude); val sign = getSignNumber(norm); val deg = getDegreeInSign(norm)
+        val norm = normalizeLongitude(longitude)
+        val sign = getSignNumber(norm)
+        val deg = getDegreeInSign(norm)
         val part = getDivisionPart(deg, 6.0, 5)
-        val start = if (isOddSign(sign)) sign else (sign + 6) % 12
-        return calculateScaledLongitude(deg, 6.0, (start + part) % 12)
+        // Classical Panchamsa (Parashari / Tajika):
+        // Odd signs: Aries(0), Aquarius(10), Sagittarius(8), Gemini(2), Libra(6)
+        // Even signs: Taurus(1), Virgo(5), Pisces(11), Capricorn(9), Scorpio(7)
+        val d5Odd = intArrayOf(0, 10, 8, 2, 6)
+        val d5Even = intArrayOf(1, 5, 11, 9, 7)
+        val targetSign = if (isOddSign(sign)) d5Odd[part] else d5Even[part]
+        return calculateScaledLongitude(deg, 6.0, targetSign)
     }
 
     fun calculateShasthamsa(chart: VedicChart): DivisionalChartData {
@@ -676,12 +682,14 @@ object DivisionalChartCalculator {
     }
 
     private fun calculateAshtamsaLongitude(longitude: Double): Double {
-        val norm = normalizeLongitude(longitude); val sign = getSignNumber(norm); val deg = getDegreeInSign(norm)
+        val norm = normalizeLongitude(longitude)
+        val sign = getSignNumber(norm)
+        val deg = getDegreeInSign(norm)
         val part = getDivisionPart(deg, 3.75, 8)
         val start = when (getModality(sign)) {
-            Modality.MOVABLE -> sign
-            Modality.FIXED -> (sign + 8) % 12
-            Modality.DUAL -> (sign + 4) % 12
+            Modality.MOVABLE -> 0
+            Modality.FIXED -> 8
+            Modality.DUAL -> 4
         }
         return calculateScaledLongitude(deg, 3.75, (start + part) % 12)
     }
@@ -708,36 +716,71 @@ object DivisionalChartCalculator {
     }
 
     private fun calculateNavnavamsaLongitude(longitude: Double): Double {
-        // Navnavamsa is 9th division of 9th division (81 parts)
-        val norm = normalizeLongitude(longitude); val deg = getDegreeInSign(norm)
-        val part = getDivisionPart(deg, 30.0 / 81.0, 81)
-        return calculateScaledLongitude(deg, 30.0 / 81.0, part % 12)
+        // Navnavamsa (D-81) is D-9 of D-9
+        return calculateNavamsaLongitude(calculateNavamsaLongitude(longitude))
     }
 
     fun calculateAshtottarshamsa(chart: VedicChart): DivisionalChartData {
         val asc = calculateAshtottarshamsaLongitude(chart.ascendant)
         val ascSign = ZodiacSign.fromLongitude(asc)
-        val positions = chart.planetPositions.map { calculateDivisionalPosition(it, ascSign.number) { l -> calculateAshtottarshamsaLongitude(it.longitude) } }
+        val positions = chart.planetPositions.map { calculateDivisionalPosition(it, ascSign.number) { l -> calculateAshtottarshamsaLongitude(l) } }
         return DivisionalChartData(DivisionalChartType.D108_ASHTOTTARSHAMSA, positions, asc, "Ashtottarshamsa (D108)")
     }
 
     private fun calculateAshtottarshamsaLongitude(longitude: Double): Double {
-        val norm = normalizeLongitude(longitude); val deg = getDegreeInSign(norm)
-        val part = getDivisionPart(deg, 30.0 / 108.0, 108)
-        return calculateScaledLongitude(deg, 30.0 / 108.0, part % 12)
+        // Ashtottarshamsa (D-108) is D-9 of D-12
+        return calculateNavamsaLongitude(calculateDwadasamsaLongitude(longitude))
     }
 
     fun calculateDwadashDwadashamsa(chart: VedicChart): DivisionalChartData {
         val asc = calculateDwadashDwadashamsaLongitude(chart.ascendant)
         val ascSign = ZodiacSign.fromLongitude(asc)
-        val positions = chart.planetPositions.map { calculateDivisionalPosition(it, ascSign.number) { l -> calculateDwadashDwadashamsaLongitude(it.longitude) } }
+        val positions = chart.planetPositions.map { calculateDivisionalPosition(it, ascSign.number) { l -> calculateDwadashDwadashamsaLongitude(l) } }
         return DivisionalChartData(DivisionalChartType.D144_DWADASH_DWADASHAMSA, positions, asc, "Dwadash-Dwadashamsa (D144)")
     }
 
     private fun calculateDwadashDwadashamsaLongitude(longitude: Double): Double {
-        val norm = normalizeLongitude(longitude); val deg = getDegreeInSign(norm)
-        val part = getDivisionPart(deg, 30.0 / 144.0, 144)
-        return calculateScaledLongitude(deg, 30.0 / 144.0, part % 12)
+        // Dwadash-Dwadashamsa (D-144) is D-12 of D-12
+        return calculateDwadasamsaLongitude(calculateDwadasamsaLongitude(longitude))
+    }
+
+    /**
+     * Canonical single-source Varga longitude calculation for D-1 through D-144.
+     */
+    fun calculateVargaLongitude(longitude: Double, type: DivisionalChartType): Double {
+        val normalizedLong = normalizeLongitude(longitude)
+        return when (type) {
+            DivisionalChartType.D1_RASHI -> normalizedLong
+            DivisionalChartType.D2_HORA -> calculateHoraLongitude(normalizedLong)
+            DivisionalChartType.D3_DREKKANA -> calculateDrekkanaLongitude(normalizedLong)
+            DivisionalChartType.D4_CHATURTHAMSA -> calculateChaturthamsaLongitude(normalizedLong)
+            DivisionalChartType.D5_PANCHAMSA -> calculatePanchamsaLongitude(normalizedLong)
+            DivisionalChartType.D6_SHASTHAMSA -> calculateShasthamsaLongitude(normalizedLong)
+            DivisionalChartType.D7_SAPTAMSA -> calculateSaptamsaLongitude(normalizedLong)
+            DivisionalChartType.D8_ASHTAMSA -> calculateAshtamsaLongitude(normalizedLong)
+            DivisionalChartType.D9_NAVAMSA -> calculateNavamsaLongitude(normalizedLong)
+            DivisionalChartType.D10_DASAMSA -> calculateDasamsaLongitude(normalizedLong)
+            DivisionalChartType.D11_RUDRAMSA -> calculateRudramsaLongitude(normalizedLong)
+            DivisionalChartType.D12_DWADASAMSA -> calculateDwadasamsaLongitude(normalizedLong)
+            DivisionalChartType.D16_SHODASAMSA -> calculateShodasamsaLongitude(normalizedLong)
+            DivisionalChartType.D20_VIMSAMSA -> calculateVimsamsaLongitude(normalizedLong)
+            DivisionalChartType.D24_CHATURVIMSAMSA -> calculateChaturvimsamsaLongitude(normalizedLong)
+            DivisionalChartType.D27_SAPTAVIMSAMSA -> calculateSaptavimsamsaLongitude(normalizedLong)
+            DivisionalChartType.D30_TRIMSAMSA -> calculateTrimsamsaLongitude(normalizedLong)
+            DivisionalChartType.D40_KHAVEDAMSA -> calculateKhavedamsaLongitude(normalizedLong)
+            DivisionalChartType.D45_AKSHAVEDAMSA -> calculateAkshavedamsaLongitude(normalizedLong)
+            DivisionalChartType.D60_SHASHTIAMSA -> calculateShashtiamsaLongitude(normalizedLong)
+            DivisionalChartType.D81_NAVNAVAMSA -> calculateNavnavamsaLongitude(normalizedLong)
+            DivisionalChartType.D108_ASHTOTTARSHAMSA -> calculateAshtottarshamsaLongitude(normalizedLong)
+            DivisionalChartType.D144_DWADASH_DWADASHAMSA -> calculateDwadashDwadashamsaLongitude(normalizedLong)
+        }
+    }
+
+    /**
+     * Canonical single-source Varga sign calculation for D-1 through D-144.
+     */
+    fun calculateVargaSign(longitude: Double, type: DivisionalChartType): ZodiacSign {
+        return ZodiacSign.fromLongitude(calculateVargaLongitude(longitude, type))
     }
 
     private fun getSignNumber(longitude: Double): Int {
