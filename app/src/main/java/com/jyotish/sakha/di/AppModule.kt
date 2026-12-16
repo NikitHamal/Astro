@@ -11,8 +11,21 @@ import com.jyotish.sakha.data.localization.LocalizationManager
 import com.jyotish.sakha.data.preferences.AstrologySettingsManager
 import com.jyotish.sakha.data.preferences.OnboardingManager
 import com.jyotish.sakha.data.preferences.ThemeManager
+import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.data.repository.ConversationRepository
+import com.jyotish.sakha.data.templates.TemplateSelector
 import com.jyotish.sakha.ephemeris.*
+import com.jyotish.sakha.ephemeris.platform.AndroidEphemerisAssetSource
+import com.jyotish.sakha.ephemeris.platform.AndroidEphemerisLogger
+import com.jyotish.sakha.ephemeris.platform.AndroidEphemerisSettingsProvider
+import com.jyotish.sakha.ephemeris.platform.ChartCache
+import com.jyotish.sakha.ephemeris.platform.EphemerisAssetSource
+import com.jyotish.sakha.ephemeris.platform.EphemerisLogger
+import com.jyotish.sakha.ephemeris.platform.EphemerisLogging
+import com.jyotish.sakha.ephemeris.platform.EphemerisSettingsProvider
+import com.jyotish.sakha.ephemeris.platform.EphemerisStringProvider
+import com.jyotish.sakha.ephemeris.platform.InMemoryLruChartCache
+import com.jyotish.sakha.ephemeris.platform.PredictionTemplateLookup
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -48,11 +61,53 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideSwissEphemerisEngine(
-        @ApplicationContext context: Context,
+    fun provideEphemerisAssetSource(
+        @ApplicationContext context: Context
+    ): EphemerisAssetSource = AndroidEphemerisAssetSource(context)
+
+    @Provides
+    @Singleton
+    fun provideEphemerisLogger(): EphemerisLogger {
+        EphemerisLogging.logger = AndroidEphemerisLogger
+        return AndroidEphemerisLogger
+    }
+
+    @Provides
+    @Singleton
+    fun provideEphemerisSettingsProvider(
         astrologySettingsManager: AstrologySettingsManager
+    ): EphemerisSettingsProvider = AndroidEphemerisSettingsProvider(astrologySettingsManager)
+
+    @Provides
+    @Singleton
+    fun provideEphemerisStringProvider(
+        localizationManager: LocalizationManager
+    ): EphemerisStringProvider = localizationManager
+
+    @Provides
+    @Singleton
+    fun providePredictionTemplateLookup(
+        templateSelector: TemplateSelector
+    ): PredictionTemplateLookup = templateSelector
+
+    @Provides
+    @Singleton
+    fun provideChartCache(): ChartCache<String, VedicChart> = InMemoryLruChartCache(48)
+
+    @Provides
+    @Singleton
+    fun provideSwissEphemerisEngine(
+        assetSource: EphemerisAssetSource,
+        settingsProvider: EphemerisSettingsProvider,
+        logger: EphemerisLogger,
+        chartCache: ChartCache<String, VedicChart>
     ): SwissEphemerisEngine {
-        return SwissEphemerisEngine.getInstance(context, astroSettings = astrologySettingsManager)
+        return SwissEphemerisEngine.getInstance(
+            assetSource = assetSource,
+            settingsProvider = settingsProvider,
+            logger = logger,
+            chartCache = chartCache
+        )
     }
 
     @Provides

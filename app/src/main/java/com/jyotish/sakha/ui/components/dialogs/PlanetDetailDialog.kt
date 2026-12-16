@@ -63,6 +63,7 @@ import com.jyotish.sakha.core.model.ZodiacSign
 import com.jyotish.sakha.ephemeris.PlanetaryShadbala
 import com.jyotish.sakha.ephemeris.RetrogradeCombustionCalculator
 import com.jyotish.sakha.ephemeris.ShadbalaCalculator
+import com.jyotish.sakha.ephemeris.platform.asEphemerisAssetSource
 import com.jyotish.sakha.data.localization.LocalLanguage
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.components.common.KitCard
@@ -78,7 +79,7 @@ fun PlanetDetailDialog(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val shadbala = remember(chart) {
-        ShadbalaCalculator.calculatePlanetShadbala(context, planetPosition, chart)
+        ShadbalaCalculator.calculatePlanetShadbala(context.asEphemerisAssetSource(), planetPosition, chart)
     }
 
     Dialog(

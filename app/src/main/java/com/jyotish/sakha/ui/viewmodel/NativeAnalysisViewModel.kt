@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.ephemeris.nativeanalysis.NativeAnalysisCalculator
+import com.jyotish.sakha.ephemeris.platform.asEphemerisAssetSource
 import com.jyotish.sakha.ephemeris.nativeanalysis.NativeAnalysisResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -68,7 +69,7 @@ class NativeAnalysisViewModel @Inject constructor(
             _uiState.value = NativeAnalysisUiState.Loading
             try {
                 val result = withContext(Dispatchers.Default) {
-                    NativeAnalysisCalculator.analyzeNative(chart, context = appContext)
+                    NativeAnalysisCalculator.analyzeNative(chart, assetSource = appContext.asEphemerisAssetSource())
                 }
                 cachedChart = chart
                 cachedResult = result

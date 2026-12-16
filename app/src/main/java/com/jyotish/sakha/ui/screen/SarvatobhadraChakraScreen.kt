@@ -885,8 +885,9 @@ private fun SarvatobhadraNameSection(analysis: SarvatobhadraChakraCalculator.Sar
                                     style = JyotishTypeScale.Meta,
                                     color = AppTheme.TextMuted
                                 )
+                                val swara = na.associatedSwara!!
                                 Text(
-                                    text = "${na.associatedSwara.sanskrit} (${na.associatedSwara.english})",
+                                    text = "${swara.sanskrit} (${swara.english})",
                                     style = JyotishTypeScale.SectionTitle,
                                     color = AppTheme.AccentGold
                                 )

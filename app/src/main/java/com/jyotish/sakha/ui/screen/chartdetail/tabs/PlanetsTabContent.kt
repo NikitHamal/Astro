@@ -1,4 +1,4 @@
-﻿package com.jyotish.sakha.ui.screen.chartdetail.tabs
+package com.jyotish.sakha.ui.screen.chartdetail.tabs
 
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.animation.AnimatedVisibility
@@ -68,6 +68,7 @@ import com.jyotish.sakha.core.model.ZodiacSign
 import com.jyotish.sakha.ephemeris.PlanetaryShadbala
 import com.jyotish.sakha.ephemeris.RetrogradeCombustionCalculator
 import com.jyotish.sakha.ephemeris.ShadbalaCalculator
+import com.jyotish.sakha.ephemeris.platform.asEphemerisAssetSource
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailColors
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailUtils
 import com.jyotish.sakha.ui.screen.chartdetail.components.ConditionChip
@@ -163,7 +164,7 @@ fun PlanetsTabContent(
     }
 
     val shadbala = remember(chart) {
-        ShadbalaCalculator.calculateShadbala(context, chart)
+        ShadbalaCalculator.calculateShadbala(context.asEphemerisAssetSource(), chart)
     }
 
     val planetCardStates by remember(chart, planetConditions, shadbala) {

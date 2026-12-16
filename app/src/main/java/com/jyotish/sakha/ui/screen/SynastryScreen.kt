@@ -73,6 +73,7 @@ import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.data.repository.SavedChart
 import com.jyotish.sakha.ephemeris.synastry.AspectNature
 import com.jyotish.sakha.ephemeris.synastry.CompatibilityCategory
+import com.jyotish.sakha.ephemeris.synastry.icon
 import com.jyotish.sakha.ephemeris.synastry.HouseOverlay
 import com.jyotish.sakha.ephemeris.synastry.SynastryAnalysisResult
 import com.jyotish.sakha.ephemeris.synastry.SynastryAspect

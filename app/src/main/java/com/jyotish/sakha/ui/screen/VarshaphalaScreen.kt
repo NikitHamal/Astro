@@ -40,6 +40,7 @@ import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.varshaphala.*
 import com.jyotish.sakha.ephemeris.varshaphala.TajikaYogaCalculator
 import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaCalculator
+import com.jyotish.sakha.ephemeris.platform.asEphemerisAssetSource
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
 import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.JyotishTabRow
@@ -92,7 +93,7 @@ fun VarshaphalaScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
-    val calculator = remember { VarshaphalaCalculator(context) }
+    val calculator = remember { VarshaphalaCalculator(context.asEphemerisAssetSource()) }
     val zoneId = remember(chart) { resolveZoneId(chart?.birthData?.timezone) }
 
     val currentYear = LocalDate.now(zoneId).year

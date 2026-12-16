@@ -1,4 +1,4 @@
-﻿package com.jyotish.sakha.ui.screen.chartdetail.tabs
+package com.jyotish.sakha.ui.screen.chartdetail.tabs
 
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.animation.AnimatedVisibility
@@ -73,6 +73,7 @@ import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.core.model.Nakshatra
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.ephemeris.PanchangaCalculator
+import com.jyotish.sakha.ephemeris.platform.asEphemerisAssetSource
 import com.jyotish.sakha.ephemeris.panchanga.*
 import com.jyotish.sakha.ui.screen.chartdetail.ChartDetailColors
 import java.util.Locale
@@ -84,7 +85,7 @@ fun PanchangaTabContent(chart: VedicChart) {
     val context = LocalContext.current
 
     val panchanga = remember(chart) {
-        PanchangaCalculator(context).use { calculator ->
+        PanchangaCalculator(context.asEphemerisAssetSource()).use { calculator ->
             calculator.calculatePanchanga(
                 dateTime = chart.birthData.dateTime,
                 latitude = chart.birthData.latitude,

@@ -11,6 +11,7 @@ import com.jyotish.sakha.ephemeris.DashaCalculator
 import com.jyotish.sakha.ephemeris.ManglikDoshaCalculator
 import com.jyotish.sakha.ephemeris.SadeSatiCalculator
 import com.jyotish.sakha.ephemeris.ShadbalaCalculator
+import com.jyotish.sakha.ephemeris.platform.asEphemerisAssetSource
 import com.jyotish.sakha.ephemeris.TransitAnalyzer
 import com.jyotish.sakha.ephemeris.YogaCalculator
 import com.jyotish.sakha.ephemeris.yoga.Yoga
@@ -136,7 +137,7 @@ class DashboardViewModel @Inject constructor(
 
         val strengthDeferred = async(Dispatchers.Default) {
             runCatching {
-                val analysis = ShadbalaCalculator.calculateShadbala(appContext, chart)
+                val analysis = ShadbalaCalculator.calculateShadbala(appContext.asEphemerisAssetSource(), chart)
                 DashboardStrength(
                     overallPercent = analysis.overallStrengthScore,
                     strongest = analysis.strongestPlanet,

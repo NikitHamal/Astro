@@ -4,6 +4,7 @@ import android.content.Context
 import com.jyotish.sakha.data.ai.provider.ToolCall
 import com.jyotish.sakha.data.repository.ChartRepository
 import com.jyotish.sakha.ephemeris.*
+import com.jyotish.sakha.ephemeris.platform.asEphemerisAssetSource
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.BirthData
@@ -61,7 +62,7 @@ class AstroToolExecutor @Inject constructor(
         }
     }
 
-    private val panchangaCalculator by lazy { PanchangaCalculator(appContext) }
+    private val panchangaCalculator by lazy { PanchangaCalculator(appContext.asEphemerisAssetSource()) }
 
     internal var dashaTimelineCalculator: (VedicChart) -> DashaCalculator.DashaTimeline =
         DashaCalculator::calculateDashaTimeline
@@ -70,7 +71,7 @@ class AstroToolExecutor @Inject constructor(
         { birthData -> ephemerisEngine.calculateVedicChart(birthData) }
 
     internal var shadbalaCalculator: (VedicChart) -> ShadbalaAnalysis =
-        { chart -> ShadbalaCalculator.calculateShadbala(appContext, chart) }
+        { chart -> ShadbalaCalculator.calculateShadbala(appContext.asEphemerisAssetSource(), chart) }
 
     internal var nowProvider: () -> LocalDateTime =
         LocalDateTime::now

@@ -510,9 +510,10 @@ private fun CurrentSandhiSection(analysis: DashaSandhiAnalyzer.CompleteSandhiAna
             .padding(horizontal = com.jyotish.sakha.ui.theme.JyotishTokens.ScreenPadding),
         verticalArrangement = Arrangement.spacedBy(com.jyotish.sakha.ui.theme.JyotishTokens.SpaceMD)
     ) {
-        if (analysis.currentSandhi != null) {
+        val currentSandhi = analysis.currentSandhi
+        if (currentSandhi != null) {
             SandhiDetailCard(
-                sandhi = analysis.currentSandhi,
+                sandhi = currentSandhi,
                 isExpanded = true
             )
         } else {

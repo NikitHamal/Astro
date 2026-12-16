@@ -42,6 +42,8 @@ import com.jyotish.sakha.core.common.StringKeyRemedy
 import com.jyotish.sakha.core.common.StringKeyUIExtra
 import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.core.model.LifeArea
+import com.jyotish.sakha.core.model.color
+import com.jyotish.sakha.core.model.icon
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.data.localization.LocalLanguage

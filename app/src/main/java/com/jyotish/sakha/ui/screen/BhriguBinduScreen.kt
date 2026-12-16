@@ -78,6 +78,7 @@ import com.jyotish.sakha.ephemeris.BhriguBinduCalculator.RemedyPriority
 import com.jyotish.sakha.ephemeris.BhriguBinduCalculator.TransitSignificance
 import com.jyotish.sakha.ephemeris.BhriguBinduCalculator.TransitType
 import com.jyotish.sakha.ephemeris.SwissEphemerisEngine
+import com.jyotish.sakha.ephemeris.platform.asEphemerisAssetSource
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
 import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.components.common.JyotishTabRow
@@ -197,7 +198,7 @@ fun BhriguBinduScreen(
                 location = chart.birthData.location
             )
             val transitPositions = runCatching {
-                SwissEphemerisEngine.getInstance(context)
+                SwissEphemerisEngine.getInstance(context.asEphemerisAssetSource())
                     .calculateVedicChart(transitBirthData)
                     .planetPositions
             }.getOrNull()

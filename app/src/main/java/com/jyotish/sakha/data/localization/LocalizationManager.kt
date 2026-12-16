@@ -6,6 +6,7 @@ import com.jyotish.sakha.core.common.DateSystem
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKeyInterface
 import com.jyotish.sakha.core.common.StringResources
+import com.jyotish.sakha.ephemeris.platform.EphemerisStringProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,7 +34,7 @@ import javax.inject.Singleton
 @Singleton
 class LocalizationManager @Inject constructor(
     @ApplicationContext context: Context
-) {
+) : EphemerisStringProvider {
 
     private val prefs: SharedPreferences = context.getSharedPreferences(
         PREFS_NAME,
@@ -92,14 +93,14 @@ class LocalizationManager @Inject constructor(
     /**
      * Get localized string for the current language
      */
-    fun getString(key: StringKeyInterface): String {
+    override fun getString(key: StringKeyInterface): String {
         return StringResources.get(key, _language.value)
     }
 
     /**
      * Get localized string with format arguments
      */
-    fun getString(key: StringKeyInterface, vararg args: Any): String {
+    override fun getString(key: StringKeyInterface, vararg args: Any): String {
         return StringResources.get(key, _language.value, *args)
     }
 

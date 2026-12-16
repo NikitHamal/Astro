@@ -101,6 +101,7 @@ import com.jyotish.sakha.data.localization.currentLanguage
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.muhurta.*
 import com.jyotish.sakha.ephemeris.muhurta.MuhurtaCalculator
+import com.jyotish.sakha.ephemeris.platform.asEphemerisAssetSource
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
 import com.jyotish.sakha.ui.components.common.FilterOption
 import com.jyotish.sakha.ui.components.common.JyotishFilterBar
@@ -215,7 +216,7 @@ fun MuhurtaScreen(
     var showDatePicker by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableIntStateOf(0) }
 
-    val calculator = remember(context) { MuhurtaCalculator(context) }
+    val calculator = remember(context) { MuhurtaCalculator(context.asEphemerisAssetSource()) }
 
     DisposableEffect(calculator) {
         onDispose { calculator.close() }

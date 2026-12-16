@@ -1,4 +1,4 @@
-﻿package com.jyotish.sakha.ui.screen.chartdetail.tabs
+package com.jyotish.sakha.ui.screen.chartdetail.tabs
 
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.animation.AnimatedVisibility
@@ -81,7 +81,7 @@ fun TransitsTabContent(chart: VedicChart) {
             CoreEntryPoint::class.java
         )
         val analyzer = TransitAnalyzer(
-            localizationManager = entryPoint.localizationManager(),
+            stringProvider = entryPoint.localizationManager(),
             ephemerisEngine = entryPoint.ephemerisEngine()
         )
         try {
