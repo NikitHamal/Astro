@@ -1425,7 +1425,16 @@ fun JyotishSakhaNavigation(
                     viewModel.loadChart(chartId)
                 }
             }
-            NadiAmshaScreen(chart = currentChart, onBack = { navController.popBackStack() })
+            NadiAmshaScreen(
+                chart = currentChart,
+                onBack = { navController.popBackStack() },
+                onChartRectified = { rectifiedChart ->
+                    currentChart = rectifiedChart
+                    if (rectifiedChart.id > 0L) {
+                        viewModel.loadChart(rectifiedChart.id)
+                    }
+                }
+            )
         }
 
         // ===================================

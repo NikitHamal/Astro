@@ -1,0 +1,8446 @@
+{
+  "version": 1,
+  "featureCount": 142,
+  "caseCount": 24,
+  "cases": [
+    {
+      "id": "ev_marriage",
+      "chart": {
+        "lagna": {
+          "lon": 15,
+          "rasi": {
+            "index": 0,
+            "degrees": 15
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 10,
+            "rasi": {
+              "index": 0,
+              "degrees": 10
+            },
+            "house": 1
+          },
+          "Moon": {
+            "lon": 35,
+            "rasi": {
+              "index": 1,
+              "degrees": 5
+            },
+            "house": 2
+          },
+          "Mars": {
+            "lon": 15,
+            "rasi": {
+              "index": 0,
+              "degrees": 15
+            },
+            "house": 1
+          },
+          "Mercury": {
+            "lon": 167,
+            "rasi": {
+              "index": 5,
+              "degrees": 17
+            },
+            "house": 6
+          },
+          "Jupiter": {
+            "lon": 95,
+            "rasi": {
+              "index": 3,
+              "degrees": 5
+            },
+            "house": 4
+          },
+          "Venus": {
+            "lon": 185,
+            "rasi": {
+              "index": 6,
+              "degrees": 5
+            },
+            "house": 7
+          },
+          "Saturn": {
+            "lon": 200,
+            "rasi": {
+              "index": 6,
+              "degrees": 20
+            },
+            "house": 7
+          },
+          "Rahu": {
+            "lon": 214,
+            "rasi": {
+              "index": 7,
+              "degrees": 4
+            },
+            "house": 8
+          },
+          "Ketu": {
+            "lon": 34,
+            "rasi": {
+              "index": 1,
+              "degrees": 4
+            },
+            "house": 2
+          }
+        },
+        "divisionals": {
+          "D9": {
+            "planets": {
+              "Sun": {
+                "lon": 10,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 10
+                }
+              },
+              "Moon": {
+                "lon": 35,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 5
+                }
+              },
+              "Mars": {
+                "lon": 15,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 15
+                }
+              },
+              "Mercury": {
+                "lon": 167,
+                "rasi": {
+                  "index": 5,
+                  "degrees": 17
+                }
+              },
+              "Jupiter": {
+                "lon": 95,
+                "rasi": {
+                  "index": 3,
+                  "degrees": 5
+                }
+              },
+              "Venus": {
+                "lon": 185,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 5
+                }
+              },
+              "Saturn": {
+                "lon": 200,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 20
+                }
+              },
+              "Rahu": {
+                "lon": 214,
+                "rasi": {
+                  "index": 7,
+                  "degrees": 4
+                }
+              },
+              "Ketu": {
+                "lon": 34,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 4
+                }
+              }
+            }
+          }
+        }
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Venus",
+            "start": "2020-01-01T00:00:00.000Z",
+            "end": "2040-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Venus",
+                "start": "2020-01-01T00:00:00.000Z",
+                "end": "2023-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Sun",
+                "start": "2023-05-01T00:00:00.000Z",
+                "end": "2024-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Saturn",
+                "start": "2024-05-01T00:00:00.000Z",
+                "end": "2027-07-01T00:00:00.000Z",
+                "pratyantardashas": [
+                  {
+                    "planet": "Saturn",
+                    "start": "2024-05-01T00:00:00.000Z",
+                    "end": "2024-11-01T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Mercury",
+                    "start": "2024-11-01T00:00:00.000Z",
+                    "end": "2025-04-15T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Ketu",
+                    "start": "2025-04-15T00:00:00.000Z",
+                    "end": "2025-07-01T00:00:00.000Z"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "marriage",
+        "date": "2024-08-15",
+        "significance": 5
+      },
+      "transit": {
+        "planets": {
+          "Jupiter": {
+            "lon": 185
+          },
+          "Saturn": {
+            "lon": 185
+          }
+        }
+      },
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "ruleScore": 1,
+        "mlScore": 0.005321
+      }
+    },
+    {
+      "id": "ev_career_change",
+      "chart": {
+        "lagna": {
+          "lon": 45,
+          "rasi": {
+            "index": 1,
+            "degrees": 15
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 10,
+            "rasi": {
+              "index": 0,
+              "degrees": 10
+            },
+            "house": 12
+          },
+          "Moon": {
+            "lon": 35,
+            "rasi": {
+              "index": 1,
+              "degrees": 5
+            },
+            "house": 1
+          },
+          "Mars": {
+            "lon": 15,
+            "rasi": {
+              "index": 0,
+              "degrees": 15
+            },
+            "house": 12
+          },
+          "Mercury": {
+            "lon": 167,
+            "rasi": {
+              "index": 5,
+              "degrees": 17
+            },
+            "house": 5
+          },
+          "Jupiter": {
+            "lon": 95,
+            "rasi": {
+              "index": 3,
+              "degrees": 5
+            },
+            "house": 3
+          },
+          "Venus": {
+            "lon": 185,
+            "rasi": {
+              "index": 6,
+              "degrees": 5
+            },
+            "house": 6
+          },
+          "Saturn": {
+            "lon": 200,
+            "rasi": {
+              "index": 6,
+              "degrees": 20
+            },
+            "house": 6
+          },
+          "Rahu": {
+            "lon": 214,
+            "rasi": {
+              "index": 7,
+              "degrees": 4
+            },
+            "house": 7
+          },
+          "Ketu": {
+            "lon": 34,
+            "rasi": {
+              "index": 1,
+              "degrees": 4
+            },
+            "house": 1
+          }
+        },
+        "divisionals": {
+          "D9": {
+            "planets": {
+              "Sun": {
+                "lon": 10,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 10
+                }
+              },
+              "Moon": {
+                "lon": 35,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 5
+                }
+              },
+              "Mars": {
+                "lon": 15,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 15
+                }
+              },
+              "Mercury": {
+                "lon": 167,
+                "rasi": {
+                  "index": 5,
+                  "degrees": 17
+                }
+              },
+              "Jupiter": {
+                "lon": 95,
+                "rasi": {
+                  "index": 3,
+                  "degrees": 5
+                }
+              },
+              "Venus": {
+                "lon": 185,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 5
+                }
+              },
+              "Saturn": {
+                "lon": 200,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 20
+                }
+              },
+              "Rahu": {
+                "lon": 214,
+                "rasi": {
+                  "index": 7,
+                  "degrees": 4
+                }
+              },
+              "Ketu": {
+                "lon": 34,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 4
+                }
+              }
+            }
+          }
+        }
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Venus",
+            "start": "2020-01-01T00:00:00.000Z",
+            "end": "2040-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Venus",
+                "start": "2020-01-01T00:00:00.000Z",
+                "end": "2023-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Sun",
+                "start": "2023-05-01T00:00:00.000Z",
+                "end": "2024-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Saturn",
+                "start": "2024-05-01T00:00:00.000Z",
+                "end": "2027-07-01T00:00:00.000Z",
+                "pratyantardashas": [
+                  {
+                    "planet": "Saturn",
+                    "start": "2024-05-01T00:00:00.000Z",
+                    "end": "2024-11-01T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Mercury",
+                    "start": "2024-11-01T00:00:00.000Z",
+                    "end": "2025-04-15T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Ketu",
+                    "start": "2025-04-15T00:00:00.000Z",
+                    "end": "2025-07-01T00:00:00.000Z"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "career_change",
+        "date": "2025-01-10",
+        "significance": 4
+      },
+      "transit": {
+        "planets": {
+          "Jupiter": {
+            "lon": 310
+          },
+          "Saturn": {
+            "lon": 250
+          }
+        }
+      },
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0.8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "ruleScore": 0.722,
+        "mlScore": 0.003979
+      }
+    },
+    {
+      "id": "ev_foreign_travel",
+      "chart": {
+        "lagna": {
+          "lon": 75,
+          "rasi": {
+            "index": 2,
+            "degrees": 15
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 10,
+            "rasi": {
+              "index": 0,
+              "degrees": 10
+            },
+            "house": 11
+          },
+          "Moon": {
+            "lon": 35,
+            "rasi": {
+              "index": 1,
+              "degrees": 5
+            },
+            "house": 12
+          },
+          "Mars": {
+            "lon": 15,
+            "rasi": {
+              "index": 0,
+              "degrees": 15
+            },
+            "house": 11
+          },
+          "Mercury": {
+            "lon": 167,
+            "rasi": {
+              "index": 5,
+              "degrees": 17
+            },
+            "house": 4
+          },
+          "Jupiter": {
+            "lon": 95,
+            "rasi": {
+              "index": 3,
+              "degrees": 5
+            },
+            "house": 2
+          },
+          "Venus": {
+            "lon": 185,
+            "rasi": {
+              "index": 6,
+              "degrees": 5
+            },
+            "house": 5
+          },
+          "Saturn": {
+            "lon": 200,
+            "rasi": {
+              "index": 6,
+              "degrees": 20
+            },
+            "house": 5
+          },
+          "Rahu": {
+            "lon": 214,
+            "rasi": {
+              "index": 7,
+              "degrees": 4
+            },
+            "house": 6
+          },
+          "Ketu": {
+            "lon": 34,
+            "rasi": {
+              "index": 1,
+              "degrees": 4
+            },
+            "house": 12
+          }
+        },
+        "divisionals": {
+          "D9": {
+            "planets": {
+              "Sun": {
+                "lon": 10,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 10
+                }
+              },
+              "Moon": {
+                "lon": 35,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 5
+                }
+              },
+              "Mars": {
+                "lon": 15,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 15
+                }
+              },
+              "Mercury": {
+                "lon": 167,
+                "rasi": {
+                  "index": 5,
+                  "degrees": 17
+                }
+              },
+              "Jupiter": {
+                "lon": 95,
+                "rasi": {
+                  "index": 3,
+                  "degrees": 5
+                }
+              },
+              "Venus": {
+                "lon": 185,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 5
+                }
+              },
+              "Saturn": {
+                "lon": 200,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 20
+                }
+              },
+              "Rahu": {
+                "lon": 214,
+                "rasi": {
+                  "index": 7,
+                  "degrees": 4
+                }
+              },
+              "Ketu": {
+                "lon": 34,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 4
+                }
+              }
+            }
+          }
+        }
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Jupiter",
+            "start": "2010-01-01T00:00:00.000Z",
+            "end": "2026-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Mercury",
+                "start": "2015-01-01T00:00:00.000Z",
+                "end": "2017-04-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Ketu",
+                "start": "2017-04-01T00:00:00.000Z",
+                "end": "2018-03-15T00:00:00.000Z"
+              },
+              {
+                "planet": "Rahu",
+                "start": "2022-01-01T00:00:00.000Z",
+                "end": "2024-06-01T00:00:00.000Z"
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "foreign_travel",
+        "date": "2023-03-20",
+        "significance": 4
+      },
+      "transit": {
+        "planets": {
+          "Jupiter": {
+            "lon": 35
+          },
+          "Saturn": {
+            "lon": 315
+          }
+        }
+      },
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0.8,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "ruleScore": 0.399,
+        "mlScore": 0.07775
+      }
+    },
+    {
+      "id": "ev_childbirth",
+      "chart": {
+        "lagna": {
+          "lon": 105,
+          "rasi": {
+            "index": 3,
+            "degrees": 15
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 10,
+            "rasi": {
+              "index": 0,
+              "degrees": 10
+            },
+            "house": 10
+          },
+          "Moon": {
+            "lon": 35,
+            "rasi": {
+              "index": 1,
+              "degrees": 5
+            },
+            "house": 11
+          },
+          "Mars": {
+            "lon": 15,
+            "rasi": {
+              "index": 0,
+              "degrees": 15
+            },
+            "house": 10
+          },
+          "Mercury": {
+            "lon": 167,
+            "rasi": {
+              "index": 5,
+              "degrees": 17
+            },
+            "house": 3
+          },
+          "Jupiter": {
+            "lon": 95,
+            "rasi": {
+              "index": 3,
+              "degrees": 5
+            },
+            "house": 1
+          },
+          "Venus": {
+            "lon": 185,
+            "rasi": {
+              "index": 6,
+              "degrees": 5
+            },
+            "house": 4
+          },
+          "Saturn": {
+            "lon": 200,
+            "rasi": {
+              "index": 6,
+              "degrees": 20
+            },
+            "house": 4
+          },
+          "Rahu": {
+            "lon": 214,
+            "rasi": {
+              "index": 7,
+              "degrees": 4
+            },
+            "house": 5
+          },
+          "Ketu": {
+            "lon": 34,
+            "rasi": {
+              "index": 1,
+              "degrees": 4
+            },
+            "house": 11
+          }
+        },
+        "divisionals": {
+          "D9": {
+            "planets": {
+              "Sun": {
+                "lon": 10,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 10
+                }
+              },
+              "Moon": {
+                "lon": 35,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 5
+                }
+              },
+              "Mars": {
+                "lon": 15,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 15
+                }
+              },
+              "Mercury": {
+                "lon": 167,
+                "rasi": {
+                  "index": 5,
+                  "degrees": 17
+                }
+              },
+              "Jupiter": {
+                "lon": 95,
+                "rasi": {
+                  "index": 3,
+                  "degrees": 5
+                }
+              },
+              "Venus": {
+                "lon": 185,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 5
+                }
+              },
+              "Saturn": {
+                "lon": 200,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 20
+                }
+              },
+              "Rahu": {
+                "lon": 214,
+                "rasi": {
+                  "index": 7,
+                  "degrees": 4
+                }
+              },
+              "Ketu": {
+                "lon": 34,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 4
+                }
+              }
+            }
+          }
+        }
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Jupiter",
+            "start": "2010-01-01T00:00:00.000Z",
+            "end": "2026-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Mercury",
+                "start": "2015-01-01T00:00:00.000Z",
+                "end": "2017-04-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Ketu",
+                "start": "2017-04-01T00:00:00.000Z",
+                "end": "2018-03-15T00:00:00.000Z"
+              },
+              {
+                "planet": "Rahu",
+                "start": "2022-01-01T00:00:00.000Z",
+                "end": "2024-06-01T00:00:00.000Z"
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "childbirth",
+        "date": "2016-05-15",
+        "significance": 5
+      },
+      "transit": {
+        "planets": {
+          "Jupiter": {
+            "lon": 220
+          },
+          "Saturn": {
+            "lon": 250
+          }
+        }
+      },
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "ruleScore": 0.37,
+        "mlScore": 0.007464
+      }
+    },
+    {
+      "id": "ev_health_crisis",
+      "chart": {
+        "lagna": {
+          "lon": 135,
+          "rasi": {
+            "index": 4,
+            "degrees": 15
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 185,
+            "rasi": {
+              "index": 6,
+              "degrees": 5
+            },
+            "house": 3
+          },
+          "Moon": {
+            "lon": 215,
+            "rasi": {
+              "index": 7,
+              "degrees": 5
+            },
+            "house": 4
+          },
+          "Mars": {
+            "lon": 100,
+            "rasi": {
+              "index": 3,
+              "degrees": 10
+            },
+            "house": 12
+          },
+          "Mercury": {
+            "lon": 340,
+            "rasi": {
+              "index": 11,
+              "degrees": 10
+            },
+            "house": 8
+          },
+          "Jupiter": {
+            "lon": 280,
+            "rasi": {
+              "index": 9,
+              "degrees": 10
+            },
+            "house": 6
+          },
+          "Venus": {
+            "lon": 160,
+            "rasi": {
+              "index": 5,
+              "degrees": 10
+            },
+            "house": 2
+          },
+          "Saturn": {
+            "lon": 10,
+            "rasi": {
+              "index": 0,
+              "degrees": 10
+            },
+            "house": 9
+          },
+          "Rahu": {
+            "lon": 40,
+            "rasi": {
+              "index": 1,
+              "degrees": 10
+            },
+            "house": 10
+          },
+          "Ketu": {
+            "lon": 220,
+            "rasi": {
+              "index": 7,
+              "degrees": 10
+            },
+            "house": 4
+          }
+        },
+        "divisionals": {
+          "D9": {
+            "planets": {
+              "Sun": {
+                "lon": 185,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 5
+                }
+              },
+              "Moon": {
+                "lon": 215,
+                "rasi": {
+                  "index": 7,
+                  "degrees": 5
+                }
+              },
+              "Mars": {
+                "lon": 100,
+                "rasi": {
+                  "index": 3,
+                  "degrees": 10
+                }
+              },
+              "Mercury": {
+                "lon": 340,
+                "rasi": {
+                  "index": 11,
+                  "degrees": 10
+                }
+              },
+              "Jupiter": {
+                "lon": 280,
+                "rasi": {
+                  "index": 9,
+                  "degrees": 10
+                }
+              },
+              "Venus": {
+                "lon": 160,
+                "rasi": {
+                  "index": 5,
+                  "degrees": 10
+                }
+              },
+              "Saturn": {
+                "lon": 10,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 10
+                }
+              },
+              "Rahu": {
+                "lon": 40,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 10
+                }
+              },
+              "Ketu": {
+                "lon": 220,
+                "rasi": {
+                  "index": 7,
+                  "degrees": 10
+                }
+              }
+            }
+          }
+        }
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Venus",
+            "start": "2020-01-01T00:00:00.000Z",
+            "end": "2040-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Venus",
+                "start": "2020-01-01T00:00:00.000Z",
+                "end": "2023-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Sun",
+                "start": "2023-05-01T00:00:00.000Z",
+                "end": "2024-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Saturn",
+                "start": "2024-05-01T00:00:00.000Z",
+                "end": "2027-07-01T00:00:00.000Z",
+                "pratyantardashas": [
+                  {
+                    "planet": "Saturn",
+                    "start": "2024-05-01T00:00:00.000Z",
+                    "end": "2024-11-01T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Mercury",
+                    "start": "2024-11-01T00:00:00.000Z",
+                    "end": "2025-04-15T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Ketu",
+                    "start": "2025-04-15T00:00:00.000Z",
+                    "end": "2025-07-01T00:00:00.000Z"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "health_crisis",
+        "date": "2025-05-20",
+        "significance": 5
+      },
+      "transit": {
+        "planets": {
+          "Jupiter": {
+            "lon": 75
+          },
+          "Saturn": {
+            "lon": 345
+          }
+        }
+      },
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "ruleScore": 0.41,
+        "mlScore": 0.033157
+      }
+    },
+    {
+      "id": "ev_education_success",
+      "chart": {
+        "lagna": {
+          "lon": 165,
+          "rasi": {
+            "index": 5,
+            "degrees": 15
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 250,
+            "rasi": {
+              "index": 8,
+              "degrees": 10
+            },
+            "house": 4
+          },
+          "Moon": {
+            "lon": 130,
+            "rasi": {
+              "index": 4,
+              "degrees": 10
+            },
+            "house": 12
+          },
+          "Mars": {
+            "lon": 70,
+            "rasi": {
+              "index": 2,
+              "degrees": 10
+            },
+            "house": 10
+          },
+          "Mercury": {
+            "lon": 100,
+            "rasi": {
+              "index": 3,
+              "degrees": 10
+            },
+            "house": 11
+          },
+          "Jupiter": {
+            "lon": 40,
+            "rasi": {
+              "index": 1,
+              "degrees": 10
+            },
+            "house": 9
+          },
+          "Venus": {
+            "lon": 280,
+            "rasi": {
+              "index": 9,
+              "degrees": 10
+            },
+            "house": 5
+          },
+          "Saturn": {
+            "lon": 130,
+            "rasi": {
+              "index": 4,
+              "degrees": 10
+            },
+            "house": 12
+          },
+          "Rahu": {
+            "lon": 160,
+            "rasi": {
+              "index": 5,
+              "degrees": 10
+            },
+            "house": 1
+          },
+          "Ketu": {
+            "lon": 70,
+            "rasi": {
+              "index": 2,
+              "degrees": 10
+            },
+            "house": 10
+          }
+        },
+        "divisionals": {
+          "D9": {
+            "planets": {
+              "Sun": {
+                "lon": 250,
+                "rasi": {
+                  "index": 8,
+                  "degrees": 10
+                }
+              },
+              "Moon": {
+                "lon": 130,
+                "rasi": {
+                  "index": 4,
+                  "degrees": 10
+                }
+              },
+              "Mars": {
+                "lon": 70,
+                "rasi": {
+                  "index": 2,
+                  "degrees": 10
+                }
+              },
+              "Mercury": {
+                "lon": 100,
+                "rasi": {
+                  "index": 3,
+                  "degrees": 10
+                }
+              },
+              "Jupiter": {
+                "lon": 40,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 10
+                }
+              },
+              "Venus": {
+                "lon": 280,
+                "rasi": {
+                  "index": 9,
+                  "degrees": 10
+                }
+              },
+              "Saturn": {
+                "lon": 130,
+                "rasi": {
+                  "index": 4,
+                  "degrees": 10
+                }
+              },
+              "Rahu": {
+                "lon": 160,
+                "rasi": {
+                  "index": 5,
+                  "degrees": 10
+                }
+              },
+              "Ketu": {
+                "lon": 70,
+                "rasi": {
+                  "index": 2,
+                  "degrees": 10
+                }
+              }
+            }
+          }
+        }
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Jupiter",
+            "start": "2010-01-01T00:00:00.000Z",
+            "end": "2026-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Mercury",
+                "start": "2015-01-01T00:00:00.000Z",
+                "end": "2017-04-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Ketu",
+                "start": "2017-04-01T00:00:00.000Z",
+                "end": "2018-03-15T00:00:00.000Z"
+              },
+              {
+                "planet": "Rahu",
+                "start": "2022-01-01T00:00:00.000Z",
+                "end": "2024-06-01T00:00:00.000Z"
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "education_success",
+        "date": "2017-09-01",
+        "significance": 3
+      },
+      "transit": {
+        "planets": {
+          "Jupiter": {
+            "lon": 195
+          },
+          "Saturn": {
+            "lon": 255
+          }
+        }
+      },
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0.6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "ruleScore": 0.441,
+        "mlScore": 0.014547
+      }
+    },
+    {
+      "id": "ev_wealth_gain",
+      "chart": {
+        "lagna": {
+          "lon": 195,
+          "rasi": {
+            "index": 6,
+            "degrees": 15
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 10,
+            "rasi": {
+              "index": 0,
+              "degrees": 10
+            },
+            "house": 7
+          },
+          "Moon": {
+            "lon": 35,
+            "rasi": {
+              "index": 1,
+              "degrees": 5
+            },
+            "house": 8
+          },
+          "Mars": {
+            "lon": 15,
+            "rasi": {
+              "index": 0,
+              "degrees": 15
+            },
+            "house": 7
+          },
+          "Mercury": {
+            "lon": 167,
+            "rasi": {
+              "index": 5,
+              "degrees": 17
+            },
+            "house": 12
+          },
+          "Jupiter": {
+            "lon": 95,
+            "rasi": {
+              "index": 3,
+              "degrees": 5
+            },
+            "house": 10
+          },
+          "Venus": {
+            "lon": 185,
+            "rasi": {
+              "index": 6,
+              "degrees": 5
+            },
+            "house": 1
+          },
+          "Saturn": {
+            "lon": 200,
+            "rasi": {
+              "index": 6,
+              "degrees": 20
+            },
+            "house": 1
+          },
+          "Rahu": {
+            "lon": 214,
+            "rasi": {
+              "index": 7,
+              "degrees": 4
+            },
+            "house": 2
+          },
+          "Ketu": {
+            "lon": 34,
+            "rasi": {
+              "index": 1,
+              "degrees": 4
+            },
+            "house": 8
+          }
+        },
+        "divisionals": {
+          "D9": {
+            "planets": {
+              "Sun": {
+                "lon": 10,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 10
+                }
+              },
+              "Moon": {
+                "lon": 35,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 5
+                }
+              },
+              "Mars": {
+                "lon": 15,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 15
+                }
+              },
+              "Mercury": {
+                "lon": 167,
+                "rasi": {
+                  "index": 5,
+                  "degrees": 17
+                }
+              },
+              "Jupiter": {
+                "lon": 95,
+                "rasi": {
+                  "index": 3,
+                  "degrees": 5
+                }
+              },
+              "Venus": {
+                "lon": 185,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 5
+                }
+              },
+              "Saturn": {
+                "lon": 200,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 20
+                }
+              },
+              "Rahu": {
+                "lon": 214,
+                "rasi": {
+                  "index": 7,
+                  "degrees": 4
+                }
+              },
+              "Ketu": {
+                "lon": 34,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 4
+                }
+              }
+            }
+          }
+        }
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Venus",
+            "start": "2020-01-01T00:00:00.000Z",
+            "end": "2040-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Venus",
+                "start": "2020-01-01T00:00:00.000Z",
+                "end": "2023-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Sun",
+                "start": "2023-05-01T00:00:00.000Z",
+                "end": "2024-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Saturn",
+                "start": "2024-05-01T00:00:00.000Z",
+                "end": "2027-07-01T00:00:00.000Z",
+                "pratyantardashas": [
+                  {
+                    "planet": "Saturn",
+                    "start": "2024-05-01T00:00:00.000Z",
+                    "end": "2024-11-01T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Mercury",
+                    "start": "2024-11-01T00:00:00.000Z",
+                    "end": "2025-04-15T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Ketu",
+                    "start": "2025-04-15T00:00:00.000Z",
+                    "end": "2025-07-01T00:00:00.000Z"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "wealth_gain",
+        "date": "2022-06-15",
+        "significance": 4
+      },
+      "transit": {
+        "planets": {
+          "Jupiter": {
+            "lon": 345
+          },
+          "Saturn": {
+            "lon": 295
+          }
+        }
+      },
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0.8,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "ruleScore": 0.513,
+        "mlScore": 0.004854
+      }
+    },
+    {
+      "id": "ev_spiritual_awakening",
+      "chart": {
+        "lagna": {
+          "lon": 225,
+          "rasi": {
+            "index": 7,
+            "degrees": 15
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 250,
+            "rasi": {
+              "index": 8,
+              "degrees": 10
+            },
+            "house": 2
+          },
+          "Moon": {
+            "lon": 130,
+            "rasi": {
+              "index": 4,
+              "degrees": 10
+            },
+            "house": 10
+          },
+          "Mars": {
+            "lon": 70,
+            "rasi": {
+              "index": 2,
+              "degrees": 10
+            },
+            "house": 8
+          },
+          "Mercury": {
+            "lon": 100,
+            "rasi": {
+              "index": 3,
+              "degrees": 10
+            },
+            "house": 9
+          },
+          "Jupiter": {
+            "lon": 40,
+            "rasi": {
+              "index": 1,
+              "degrees": 10
+            },
+            "house": 7
+          },
+          "Venus": {
+            "lon": 280,
+            "rasi": {
+              "index": 9,
+              "degrees": 10
+            },
+            "house": 3
+          },
+          "Saturn": {
+            "lon": 130,
+            "rasi": {
+              "index": 4,
+              "degrees": 10
+            },
+            "house": 10
+          },
+          "Rahu": {
+            "lon": 160,
+            "rasi": {
+              "index": 5,
+              "degrees": 10
+            },
+            "house": 11
+          },
+          "Ketu": {
+            "lon": 70,
+            "rasi": {
+              "index": 2,
+              "degrees": 10
+            },
+            "house": 8
+          }
+        },
+        "divisionals": {
+          "D9": {
+            "planets": {
+              "Sun": {
+                "lon": 250,
+                "rasi": {
+                  "index": 8,
+                  "degrees": 10
+                }
+              },
+              "Moon": {
+                "lon": 130,
+                "rasi": {
+                  "index": 4,
+                  "degrees": 10
+                }
+              },
+              "Mars": {
+                "lon": 70,
+                "rasi": {
+                  "index": 2,
+                  "degrees": 10
+                }
+              },
+              "Mercury": {
+                "lon": 100,
+                "rasi": {
+                  "index": 3,
+                  "degrees": 10
+                }
+              },
+              "Jupiter": {
+                "lon": 40,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 10
+                }
+              },
+              "Venus": {
+                "lon": 280,
+                "rasi": {
+                  "index": 9,
+                  "degrees": 10
+                }
+              },
+              "Saturn": {
+                "lon": 130,
+                "rasi": {
+                  "index": 4,
+                  "degrees": 10
+                }
+              },
+              "Rahu": {
+                "lon": 160,
+                "rasi": {
+                  "index": 5,
+                  "degrees": 10
+                }
+              },
+              "Ketu": {
+                "lon": 70,
+                "rasi": {
+                  "index": 2,
+                  "degrees": 10
+                }
+              }
+            }
+          }
+        }
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Jupiter",
+            "start": "2010-01-01T00:00:00.000Z",
+            "end": "2026-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Mercury",
+                "start": "2015-01-01T00:00:00.000Z",
+                "end": "2017-04-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Ketu",
+                "start": "2017-04-01T00:00:00.000Z",
+                "end": "2018-03-15T00:00:00.000Z"
+              },
+              {
+                "planet": "Rahu",
+                "start": "2022-01-01T00:00:00.000Z",
+                "end": "2024-06-01T00:00:00.000Z"
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "spiritual_awakening",
+        "date": "2017-11-10",
+        "significance": 3
+      },
+      "transit": {
+        "planets": {
+          "Jupiter": {
+            "lon": 195
+          },
+          "Saturn": {
+            "lon": 250
+          }
+        }
+      },
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0.6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "ruleScore": 0.432,
+        "mlScore": 0.012288
+      }
+    },
+    {
+      "id": "ev_parent_death",
+      "chart": {
+        "lagna": {
+          "lon": 255,
+          "rasi": {
+            "index": 8,
+            "degrees": 15
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 185,
+            "rasi": {
+              "index": 6,
+              "degrees": 5
+            },
+            "house": 11
+          },
+          "Moon": {
+            "lon": 215,
+            "rasi": {
+              "index": 7,
+              "degrees": 5
+            },
+            "house": 12
+          },
+          "Mars": {
+            "lon": 100,
+            "rasi": {
+              "index": 3,
+              "degrees": 10
+            },
+            "house": 8
+          },
+          "Mercury": {
+            "lon": 340,
+            "rasi": {
+              "index": 11,
+              "degrees": 10
+            },
+            "house": 4
+          },
+          "Jupiter": {
+            "lon": 280,
+            "rasi": {
+              "index": 9,
+              "degrees": 10
+            },
+            "house": 2
+          },
+          "Venus": {
+            "lon": 160,
+            "rasi": {
+              "index": 5,
+              "degrees": 10
+            },
+            "house": 10
+          },
+          "Saturn": {
+            "lon": 10,
+            "rasi": {
+              "index": 0,
+              "degrees": 10
+            },
+            "house": 5
+          },
+          "Rahu": {
+            "lon": 40,
+            "rasi": {
+              "index": 1,
+              "degrees": 10
+            },
+            "house": 6
+          },
+          "Ketu": {
+            "lon": 220,
+            "rasi": {
+              "index": 7,
+              "degrees": 10
+            },
+            "house": 12
+          }
+        },
+        "divisionals": {
+          "D9": {
+            "planets": {
+              "Sun": {
+                "lon": 185,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 5
+                }
+              },
+              "Moon": {
+                "lon": 215,
+                "rasi": {
+                  "index": 7,
+                  "degrees": 5
+                }
+              },
+              "Mars": {
+                "lon": 100,
+                "rasi": {
+                  "index": 3,
+                  "degrees": 10
+                }
+              },
+              "Mercury": {
+                "lon": 340,
+                "rasi": {
+                  "index": 11,
+                  "degrees": 10
+                }
+              },
+              "Jupiter": {
+                "lon": 280,
+                "rasi": {
+                  "index": 9,
+                  "degrees": 10
+                }
+              },
+              "Venus": {
+                "lon": 160,
+                "rasi": {
+                  "index": 5,
+                  "degrees": 10
+                }
+              },
+              "Saturn": {
+                "lon": 10,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 10
+                }
+              },
+              "Rahu": {
+                "lon": 40,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 10
+                }
+              },
+              "Ketu": {
+                "lon": 220,
+                "rasi": {
+                  "index": 7,
+                  "degrees": 10
+                }
+              }
+            }
+          }
+        }
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Venus",
+            "start": "2020-01-01T00:00:00.000Z",
+            "end": "2040-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Venus",
+                "start": "2020-01-01T00:00:00.000Z",
+                "end": "2023-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Sun",
+                "start": "2023-05-01T00:00:00.000Z",
+                "end": "2024-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Saturn",
+                "start": "2024-05-01T00:00:00.000Z",
+                "end": "2027-07-01T00:00:00.000Z",
+                "pratyantardashas": [
+                  {
+                    "planet": "Saturn",
+                    "start": "2024-05-01T00:00:00.000Z",
+                    "end": "2024-11-01T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Mercury",
+                    "start": "2024-11-01T00:00:00.000Z",
+                    "end": "2025-04-15T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Ketu",
+                    "start": "2025-04-15T00:00:00.000Z",
+                    "end": "2025-07-01T00:00:00.000Z"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "parent_death",
+        "date": "2023-10-01",
+        "significance": 5
+      },
+      "transit": {
+        "planets": {
+          "Jupiter": {
+            "lon": 15
+          },
+          "Saturn": {
+            "lon": 315
+          }
+        }
+      },
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "ruleScore": 0.64,
+        "mlScore": 0.098653
+      }
+    },
+    {
+      "id": "ev_legal_property",
+      "chart": {
+        "lagna": {
+          "lon": 285,
+          "rasi": {
+            "index": 9,
+            "degrees": 15
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 250,
+            "rasi": {
+              "index": 8,
+              "degrees": 10
+            },
+            "house": 12
+          },
+          "Moon": {
+            "lon": 130,
+            "rasi": {
+              "index": 4,
+              "degrees": 10
+            },
+            "house": 8
+          },
+          "Mars": {
+            "lon": 70,
+            "rasi": {
+              "index": 2,
+              "degrees": 10
+            },
+            "house": 6
+          },
+          "Mercury": {
+            "lon": 100,
+            "rasi": {
+              "index": 3,
+              "degrees": 10
+            },
+            "house": 7
+          },
+          "Jupiter": {
+            "lon": 40,
+            "rasi": {
+              "index": 1,
+              "degrees": 10
+            },
+            "house": 5
+          },
+          "Venus": {
+            "lon": 280,
+            "rasi": {
+              "index": 9,
+              "degrees": 10
+            },
+            "house": 1
+          },
+          "Saturn": {
+            "lon": 130,
+            "rasi": {
+              "index": 4,
+              "degrees": 10
+            },
+            "house": 8
+          },
+          "Rahu": {
+            "lon": 160,
+            "rasi": {
+              "index": 5,
+              "degrees": 10
+            },
+            "house": 9
+          },
+          "Ketu": {
+            "lon": 70,
+            "rasi": {
+              "index": 2,
+              "degrees": 10
+            },
+            "house": 6
+          }
+        },
+        "divisionals": {
+          "D9": {
+            "planets": {
+              "Sun": {
+                "lon": 250,
+                "rasi": {
+                  "index": 8,
+                  "degrees": 10
+                }
+              },
+              "Moon": {
+                "lon": 130,
+                "rasi": {
+                  "index": 4,
+                  "degrees": 10
+                }
+              },
+              "Mars": {
+                "lon": 70,
+                "rasi": {
+                  "index": 2,
+                  "degrees": 10
+                }
+              },
+              "Mercury": {
+                "lon": 100,
+                "rasi": {
+                  "index": 3,
+                  "degrees": 10
+                }
+              },
+              "Jupiter": {
+                "lon": 40,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 10
+                }
+              },
+              "Venus": {
+                "lon": 280,
+                "rasi": {
+                  "index": 9,
+                  "degrees": 10
+                }
+              },
+              "Saturn": {
+                "lon": 130,
+                "rasi": {
+                  "index": 4,
+                  "degrees": 10
+                }
+              },
+              "Rahu": {
+                "lon": 160,
+                "rasi": {
+                  "index": 5,
+                  "degrees": 10
+                }
+              },
+              "Ketu": {
+                "lon": 70,
+                "rasi": {
+                  "index": 2,
+                  "degrees": 10
+                }
+              }
+            }
+          }
+        }
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Jupiter",
+            "start": "2010-01-01T00:00:00.000Z",
+            "end": "2026-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Mercury",
+                "start": "2015-01-01T00:00:00.000Z",
+                "end": "2017-04-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Ketu",
+                "start": "2017-04-01T00:00:00.000Z",
+                "end": "2018-03-15T00:00:00.000Z"
+              },
+              {
+                "planet": "Rahu",
+                "start": "2022-01-01T00:00:00.000Z",
+                "end": "2024-06-01T00:00:00.000Z"
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "legal_property",
+        "date": "2023-08-10",
+        "significance": 4
+      },
+      "transit": {
+        "planets": {
+          "Jupiter": {
+            "lon": 20
+          },
+          "Saturn": {
+            "lon": 310
+          }
+        }
+      },
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0.8,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "ruleScore": 0.399,
+        "mlScore": 0.027
+      }
+    },
+    {
+      "id": "ev_other_significant",
+      "chart": {
+        "lagna": {
+          "lon": 315,
+          "rasi": {
+            "index": 10,
+            "degrees": 15
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 10,
+            "rasi": {
+              "index": 0,
+              "degrees": 10
+            },
+            "house": 3
+          },
+          "Moon": {
+            "lon": 35,
+            "rasi": {
+              "index": 1,
+              "degrees": 5
+            },
+            "house": 4
+          },
+          "Mars": {
+            "lon": 15,
+            "rasi": {
+              "index": 0,
+              "degrees": 15
+            },
+            "house": 3
+          },
+          "Mercury": {
+            "lon": 167,
+            "rasi": {
+              "index": 5,
+              "degrees": 17
+            },
+            "house": 8
+          },
+          "Jupiter": {
+            "lon": 95,
+            "rasi": {
+              "index": 3,
+              "degrees": 5
+            },
+            "house": 6
+          },
+          "Venus": {
+            "lon": 185,
+            "rasi": {
+              "index": 6,
+              "degrees": 5
+            },
+            "house": 9
+          },
+          "Saturn": {
+            "lon": 200,
+            "rasi": {
+              "index": 6,
+              "degrees": 20
+            },
+            "house": 9
+          },
+          "Rahu": {
+            "lon": 214,
+            "rasi": {
+              "index": 7,
+              "degrees": 4
+            },
+            "house": 10
+          },
+          "Ketu": {
+            "lon": 34,
+            "rasi": {
+              "index": 1,
+              "degrees": 4
+            },
+            "house": 4
+          }
+        },
+        "divisionals": {
+          "D9": {
+            "planets": {
+              "Sun": {
+                "lon": 10,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 10
+                }
+              },
+              "Moon": {
+                "lon": 35,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 5
+                }
+              },
+              "Mars": {
+                "lon": 15,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 15
+                }
+              },
+              "Mercury": {
+                "lon": 167,
+                "rasi": {
+                  "index": 5,
+                  "degrees": 17
+                }
+              },
+              "Jupiter": {
+                "lon": 95,
+                "rasi": {
+                  "index": 3,
+                  "degrees": 5
+                }
+              },
+              "Venus": {
+                "lon": 185,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 5
+                }
+              },
+              "Saturn": {
+                "lon": 200,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 20
+                }
+              },
+              "Rahu": {
+                "lon": 214,
+                "rasi": {
+                  "index": 7,
+                  "degrees": 4
+                }
+              },
+              "Ketu": {
+                "lon": 34,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 4
+                }
+              }
+            }
+          }
+        }
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Venus",
+            "start": "2020-01-01T00:00:00.000Z",
+            "end": "2040-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Venus",
+                "start": "2020-01-01T00:00:00.000Z",
+                "end": "2023-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Sun",
+                "start": "2023-05-01T00:00:00.000Z",
+                "end": "2024-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Saturn",
+                "start": "2024-05-01T00:00:00.000Z",
+                "end": "2027-07-01T00:00:00.000Z",
+                "pratyantardashas": [
+                  {
+                    "planet": "Saturn",
+                    "start": "2024-05-01T00:00:00.000Z",
+                    "end": "2024-11-01T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Mercury",
+                    "start": "2024-11-01T00:00:00.000Z",
+                    "end": "2025-04-15T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Ketu",
+                    "start": "2025-04-15T00:00:00.000Z",
+                    "end": "2025-07-01T00:00:00.000Z"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "other_significant",
+        "date": "2024-06-01",
+        "significance": 2
+      },
+      "transit": null,
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0.4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "ruleScore": 0.663,
+        "mlScore": 0.012397
+      }
+    },
+    {
+      "id": "cusp_lagna_low",
+      "chart": {
+        "lagna": {
+          "lon": 0.05000000000001137,
+          "rasi": {
+            "index": 0,
+            "degrees": 0.05000000000000071
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 10,
+            "rasi": {
+              "index": 0,
+              "degrees": 10
+            },
+            "house": 1
+          },
+          "Moon": {
+            "lon": 35,
+            "rasi": {
+              "index": 1,
+              "degrees": 5
+            },
+            "house": 2
+          },
+          "Mars": {
+            "lon": 15,
+            "rasi": {
+              "index": 0,
+              "degrees": 15
+            },
+            "house": 1
+          },
+          "Mercury": {
+            "lon": 167,
+            "rasi": {
+              "index": 5,
+              "degrees": 17
+            },
+            "house": 6
+          },
+          "Jupiter": {
+            "lon": 95,
+            "rasi": {
+              "index": 3,
+              "degrees": 5
+            },
+            "house": 4
+          },
+          "Venus": {
+            "lon": 185,
+            "rasi": {
+              "index": 6,
+              "degrees": 5
+            },
+            "house": 7
+          },
+          "Saturn": {
+            "lon": 200,
+            "rasi": {
+              "index": 6,
+              "degrees": 20
+            },
+            "house": 7
+          },
+          "Rahu": {
+            "lon": 214,
+            "rasi": {
+              "index": 7,
+              "degrees": 4
+            },
+            "house": 8
+          },
+          "Ketu": {
+            "lon": 34,
+            "rasi": {
+              "index": 1,
+              "degrees": 4
+            },
+            "house": 2
+          }
+        },
+        "divisionals": {
+          "D9": {
+            "planets": {
+              "Sun": {
+                "lon": 10,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 10
+                }
+              },
+              "Moon": {
+                "lon": 35,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 5
+                }
+              },
+              "Mars": {
+                "lon": 15,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 15
+                }
+              },
+              "Mercury": {
+                "lon": 167,
+                "rasi": {
+                  "index": 5,
+                  "degrees": 17
+                }
+              },
+              "Jupiter": {
+                "lon": 95,
+                "rasi": {
+                  "index": 3,
+                  "degrees": 5
+                }
+              },
+              "Venus": {
+                "lon": 185,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 5
+                }
+              },
+              "Saturn": {
+                "lon": 200,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 20
+                }
+              },
+              "Rahu": {
+                "lon": 214,
+                "rasi": {
+                  "index": 7,
+                  "degrees": 4
+                }
+              },
+              "Ketu": {
+                "lon": 34,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 4
+                }
+              }
+            }
+          }
+        }
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Venus",
+            "start": "2020-01-01T00:00:00.000Z",
+            "end": "2040-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Venus",
+                "start": "2020-01-01T00:00:00.000Z",
+                "end": "2023-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Sun",
+                "start": "2023-05-01T00:00:00.000Z",
+                "end": "2024-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Saturn",
+                "start": "2024-05-01T00:00:00.000Z",
+                "end": "2027-07-01T00:00:00.000Z",
+                "pratyantardashas": [
+                  {
+                    "planet": "Saturn",
+                    "start": "2024-05-01T00:00:00.000Z",
+                    "end": "2024-11-01T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Mercury",
+                    "start": "2024-11-01T00:00:00.000Z",
+                    "end": "2025-04-15T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Ketu",
+                    "start": "2025-04-15T00:00:00.000Z",
+                    "end": "2025-07-01T00:00:00.000Z"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "marriage",
+        "date": "2024-08-15",
+        "significance": 5
+      },
+      "transit": {
+        "planets": {
+          "Jupiter": {
+            "lon": 65
+          },
+          "Saturn": {
+            "lon": 315
+          }
+        }
+      },
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.003333,
+          0.03
+        ],
+        "ruleScore": 0.89,
+        "mlScore": 0.048593
+      }
+    },
+    {
+      "id": "cusp_lagna_high",
+      "chart": {
+        "lagna": {
+          "lon": 29.94999999999999,
+          "rasi": {
+            "index": 0,
+            "degrees": 29.950000000000003
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 10,
+            "rasi": {
+              "index": 0,
+              "degrees": 10
+            },
+            "house": 1
+          },
+          "Moon": {
+            "lon": 35,
+            "rasi": {
+              "index": 1,
+              "degrees": 5
+            },
+            "house": 2
+          },
+          "Mars": {
+            "lon": 15,
+            "rasi": {
+              "index": 0,
+              "degrees": 15
+            },
+            "house": 1
+          },
+          "Mercury": {
+            "lon": 167,
+            "rasi": {
+              "index": 5,
+              "degrees": 17
+            },
+            "house": 6
+          },
+          "Jupiter": {
+            "lon": 95,
+            "rasi": {
+              "index": 3,
+              "degrees": 5
+            },
+            "house": 4
+          },
+          "Venus": {
+            "lon": 185,
+            "rasi": {
+              "index": 6,
+              "degrees": 5
+            },
+            "house": 7
+          },
+          "Saturn": {
+            "lon": 200,
+            "rasi": {
+              "index": 6,
+              "degrees": 20
+            },
+            "house": 7
+          },
+          "Rahu": {
+            "lon": 214,
+            "rasi": {
+              "index": 7,
+              "degrees": 4
+            },
+            "house": 8
+          },
+          "Ketu": {
+            "lon": 34,
+            "rasi": {
+              "index": 1,
+              "degrees": 4
+            },
+            "house": 2
+          }
+        },
+        "divisionals": {
+          "D9": {
+            "planets": {
+              "Sun": {
+                "lon": 10,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 10
+                }
+              },
+              "Moon": {
+                "lon": 35,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 5
+                }
+              },
+              "Mars": {
+                "lon": 15,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 15
+                }
+              },
+              "Mercury": {
+                "lon": 167,
+                "rasi": {
+                  "index": 5,
+                  "degrees": 17
+                }
+              },
+              "Jupiter": {
+                "lon": 95,
+                "rasi": {
+                  "index": 3,
+                  "degrees": 5
+                }
+              },
+              "Venus": {
+                "lon": 185,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 5
+                }
+              },
+              "Saturn": {
+                "lon": 200,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 20
+                }
+              },
+              "Rahu": {
+                "lon": 214,
+                "rasi": {
+                  "index": 7,
+                  "degrees": 4
+                }
+              },
+              "Ketu": {
+                "lon": 34,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 4
+                }
+              }
+            }
+          }
+        }
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Venus",
+            "start": "2020-01-01T00:00:00.000Z",
+            "end": "2040-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Venus",
+                "start": "2020-01-01T00:00:00.000Z",
+                "end": "2023-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Sun",
+                "start": "2023-05-01T00:00:00.000Z",
+                "end": "2024-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Saturn",
+                "start": "2024-05-01T00:00:00.000Z",
+                "end": "2027-07-01T00:00:00.000Z",
+                "pratyantardashas": [
+                  {
+                    "planet": "Saturn",
+                    "start": "2024-05-01T00:00:00.000Z",
+                    "end": "2024-11-01T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Mercury",
+                    "start": "2024-11-01T00:00:00.000Z",
+                    "end": "2025-04-15T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Ketu",
+                    "start": "2025-04-15T00:00:00.000Z",
+                    "end": "2025-07-01T00:00:00.000Z"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "marriage",
+        "date": "2024-08-15",
+        "significance": 5
+      },
+      "transit": {
+        "planets": {
+          "Jupiter": {
+            "lon": 65
+          },
+          "Saturn": {
+            "lon": 315
+          }
+        }
+      },
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.003333,
+          0.03
+        ],
+        "ruleScore": 0.89,
+        "mlScore": 0.048593
+      }
+    },
+    {
+      "id": "cusp_lagna_aries_pisces",
+      "chart": {
+        "lagna": {
+          "lon": 359.79999999999995,
+          "rasi": {
+            "index": 11,
+            "degrees": 29.80000000000001
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 10,
+            "rasi": {
+              "index": 0,
+              "degrees": 10
+            },
+            "house": 2
+          },
+          "Moon": {
+            "lon": 35,
+            "rasi": {
+              "index": 1,
+              "degrees": 5
+            },
+            "house": 3
+          },
+          "Mars": {
+            "lon": 15,
+            "rasi": {
+              "index": 0,
+              "degrees": 15
+            },
+            "house": 2
+          },
+          "Mercury": {
+            "lon": 167,
+            "rasi": {
+              "index": 5,
+              "degrees": 17
+            },
+            "house": 7
+          },
+          "Jupiter": {
+            "lon": 95,
+            "rasi": {
+              "index": 3,
+              "degrees": 5
+            },
+            "house": 5
+          },
+          "Venus": {
+            "lon": 185,
+            "rasi": {
+              "index": 6,
+              "degrees": 5
+            },
+            "house": 8
+          },
+          "Saturn": {
+            "lon": 200,
+            "rasi": {
+              "index": 6,
+              "degrees": 20
+            },
+            "house": 8
+          },
+          "Rahu": {
+            "lon": 214,
+            "rasi": {
+              "index": 7,
+              "degrees": 4
+            },
+            "house": 9
+          },
+          "Ketu": {
+            "lon": 34,
+            "rasi": {
+              "index": 1,
+              "degrees": 4
+            },
+            "house": 3
+          }
+        },
+        "divisionals": {
+          "D9": {
+            "planets": {
+              "Sun": {
+                "lon": 10,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 10
+                }
+              },
+              "Moon": {
+                "lon": 35,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 5
+                }
+              },
+              "Mars": {
+                "lon": 15,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 15
+                }
+              },
+              "Mercury": {
+                "lon": 167,
+                "rasi": {
+                  "index": 5,
+                  "degrees": 17
+                }
+              },
+              "Jupiter": {
+                "lon": 95,
+                "rasi": {
+                  "index": 3,
+                  "degrees": 5
+                }
+              },
+              "Venus": {
+                "lon": 185,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 5
+                }
+              },
+              "Saturn": {
+                "lon": 200,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 20
+                }
+              },
+              "Rahu": {
+                "lon": 214,
+                "rasi": {
+                  "index": 7,
+                  "degrees": 4
+                }
+              },
+              "Ketu": {
+                "lon": 34,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 4
+                }
+              }
+            }
+          }
+        }
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Jupiter",
+            "start": "2010-01-01T00:00:00.000Z",
+            "end": "2026-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Mercury",
+                "start": "2015-01-01T00:00:00.000Z",
+                "end": "2017-04-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Ketu",
+                "start": "2017-04-01T00:00:00.000Z",
+                "end": "2018-03-15T00:00:00.000Z"
+              },
+              {
+                "planet": "Rahu",
+                "start": "2022-01-01T00:00:00.000Z",
+                "end": "2024-06-01T00:00:00.000Z"
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "career_change",
+        "date": "2023-01-15",
+        "significance": 4
+      },
+      "transit": null,
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0.8,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.013333,
+          0.12
+        ],
+        "ruleScore": 0.4275,
+        "mlScore": 0.192387
+      }
+    },
+    {
+      "id": "cusp_navamsha_exact",
+      "chart": {
+        "lagna": {
+          "lon": 3.3333000000000084,
+          "rasi": {
+            "index": 0,
+            "degrees": 3.3333000000000013
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 10,
+            "rasi": {
+              "index": 0,
+              "degrees": 10
+            },
+            "house": 1
+          },
+          "Moon": {
+            "lon": 35,
+            "rasi": {
+              "index": 1,
+              "degrees": 5
+            },
+            "house": 2
+          },
+          "Mars": {
+            "lon": 15,
+            "rasi": {
+              "index": 0,
+              "degrees": 15
+            },
+            "house": 1
+          },
+          "Mercury": {
+            "lon": 167,
+            "rasi": {
+              "index": 5,
+              "degrees": 17
+            },
+            "house": 6
+          },
+          "Jupiter": {
+            "lon": 95,
+            "rasi": {
+              "index": 3,
+              "degrees": 5
+            },
+            "house": 4
+          },
+          "Venus": {
+            "lon": 185,
+            "rasi": {
+              "index": 6,
+              "degrees": 5
+            },
+            "house": 7
+          },
+          "Saturn": {
+            "lon": 200,
+            "rasi": {
+              "index": 6,
+              "degrees": 20
+            },
+            "house": 7
+          },
+          "Rahu": {
+            "lon": 214,
+            "rasi": {
+              "index": 7,
+              "degrees": 4
+            },
+            "house": 8
+          },
+          "Ketu": {
+            "lon": 34,
+            "rasi": {
+              "index": 1,
+              "degrees": 4
+            },
+            "house": 2
+          }
+        },
+        "divisionals": {
+          "D9": {
+            "planets": {
+              "Sun": {
+                "lon": 10,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 10
+                }
+              },
+              "Moon": {
+                "lon": 35,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 5
+                }
+              },
+              "Mars": {
+                "lon": 15,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 15
+                }
+              },
+              "Mercury": {
+                "lon": 167,
+                "rasi": {
+                  "index": 5,
+                  "degrees": 17
+                }
+              },
+              "Jupiter": {
+                "lon": 95,
+                "rasi": {
+                  "index": 3,
+                  "degrees": 5
+                }
+              },
+              "Venus": {
+                "lon": 185,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 5
+                }
+              },
+              "Saturn": {
+                "lon": 200,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 20
+                }
+              },
+              "Rahu": {
+                "lon": 214,
+                "rasi": {
+                  "index": 7,
+                  "degrees": 4
+                }
+              },
+              "Ketu": {
+                "lon": 34,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 4
+                }
+              }
+            }
+          }
+        }
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Venus",
+            "start": "2020-01-01T00:00:00.000Z",
+            "end": "2040-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Venus",
+                "start": "2020-01-01T00:00:00.000Z",
+                "end": "2023-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Sun",
+                "start": "2023-05-01T00:00:00.000Z",
+                "end": "2024-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Saturn",
+                "start": "2024-05-01T00:00:00.000Z",
+                "end": "2027-07-01T00:00:00.000Z",
+                "pratyantardashas": [
+                  {
+                    "planet": "Saturn",
+                    "start": "2024-05-01T00:00:00.000Z",
+                    "end": "2024-11-01T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Mercury",
+                    "start": "2024-11-01T00:00:00.000Z",
+                    "end": "2025-04-15T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Ketu",
+                    "start": "2025-04-15T00:00:00.000Z",
+                    "end": "2025-07-01T00:00:00.000Z"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "childbirth",
+        "date": "2025-02-01",
+        "significance": 4
+      },
+      "transit": {
+        "planets": {
+          "Jupiter": {
+            "lon": 125
+          },
+          "Saturn": {
+            "lon": 340
+          }
+        }
+      },
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0.8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.22222,
+          0.00002
+        ],
+        "ruleScore": 0.399,
+        "mlScore": 0.027717
+      }
+    },
+    {
+      "id": "cusp_navamsha_mid",
+      "chart": {
+        "lagna": {
+          "lon": 5,
+          "rasi": {
+            "index": 0,
+            "degrees": 5
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 10,
+            "rasi": {
+              "index": 0,
+              "degrees": 10
+            },
+            "house": 1
+          },
+          "Moon": {
+            "lon": 35,
+            "rasi": {
+              "index": 1,
+              "degrees": 5
+            },
+            "house": 2
+          },
+          "Mars": {
+            "lon": 15,
+            "rasi": {
+              "index": 0,
+              "degrees": 15
+            },
+            "house": 1
+          },
+          "Mercury": {
+            "lon": 167,
+            "rasi": {
+              "index": 5,
+              "degrees": 17
+            },
+            "house": 6
+          },
+          "Jupiter": {
+            "lon": 95,
+            "rasi": {
+              "index": 3,
+              "degrees": 5
+            },
+            "house": 4
+          },
+          "Venus": {
+            "lon": 185,
+            "rasi": {
+              "index": 6,
+              "degrees": 5
+            },
+            "house": 7
+          },
+          "Saturn": {
+            "lon": 200,
+            "rasi": {
+              "index": 6,
+              "degrees": 20
+            },
+            "house": 7
+          },
+          "Rahu": {
+            "lon": 214,
+            "rasi": {
+              "index": 7,
+              "degrees": 4
+            },
+            "house": 8
+          },
+          "Ketu": {
+            "lon": 34,
+            "rasi": {
+              "index": 1,
+              "degrees": 4
+            },
+            "house": 2
+          }
+        },
+        "divisionals": {
+          "D9": {
+            "planets": {
+              "Sun": {
+                "lon": 10,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 10
+                }
+              },
+              "Moon": {
+                "lon": 35,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 5
+                }
+              },
+              "Mars": {
+                "lon": 15,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 15
+                }
+              },
+              "Mercury": {
+                "lon": 167,
+                "rasi": {
+                  "index": 5,
+                  "degrees": 17
+                }
+              },
+              "Jupiter": {
+                "lon": 95,
+                "rasi": {
+                  "index": 3,
+                  "degrees": 5
+                }
+              },
+              "Venus": {
+                "lon": 185,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 5
+                }
+              },
+              "Saturn": {
+                "lon": 200,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 20
+                }
+              },
+              "Rahu": {
+                "lon": 214,
+                "rasi": {
+                  "index": 7,
+                  "degrees": 4
+                }
+              },
+              "Ketu": {
+                "lon": 34,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 4
+                }
+              }
+            }
+          }
+        }
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Venus",
+            "start": "2020-01-01T00:00:00.000Z",
+            "end": "2040-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Venus",
+                "start": "2020-01-01T00:00:00.000Z",
+                "end": "2023-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Sun",
+                "start": "2023-05-01T00:00:00.000Z",
+                "end": "2024-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Saturn",
+                "start": "2024-05-01T00:00:00.000Z",
+                "end": "2027-07-01T00:00:00.000Z",
+                "pratyantardashas": [
+                  {
+                    "planet": "Saturn",
+                    "start": "2024-05-01T00:00:00.000Z",
+                    "end": "2024-11-01T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Mercury",
+                    "start": "2024-11-01T00:00:00.000Z",
+                    "end": "2025-04-15T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Ketu",
+                    "start": "2025-04-15T00:00:00.000Z",
+                    "end": "2025-07-01T00:00:00.000Z"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "childbirth",
+        "date": "2025-02-01",
+        "significance": 4
+      },
+      "transit": {
+        "planets": {
+          "Jupiter": {
+            "lon": 125
+          },
+          "Saturn": {
+            "lon": 340
+          }
+        }
+      },
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0.8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.333333,
+          1
+        ],
+        "ruleScore": 0.399,
+        "mlScore": 0.011529
+      }
+    },
+    {
+      "id": "alias_job",
+      "chart": {
+        "lagna": {
+          "lon": 120.5,
+          "rasi": {
+            "index": 4,
+            "degrees": 0.5
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 250,
+            "rasi": {
+              "index": 8,
+              "degrees": 10
+            },
+            "house": 5
+          },
+          "Moon": {
+            "lon": 130,
+            "rasi": {
+              "index": 4,
+              "degrees": 10
+            },
+            "house": 1
+          },
+          "Mars": {
+            "lon": 70,
+            "rasi": {
+              "index": 2,
+              "degrees": 10
+            },
+            "house": 11
+          },
+          "Mercury": {
+            "lon": 100,
+            "rasi": {
+              "index": 3,
+              "degrees": 10
+            },
+            "house": 12
+          },
+          "Jupiter": {
+            "lon": 40,
+            "rasi": {
+              "index": 1,
+              "degrees": 10
+            },
+            "house": 10
+          },
+          "Venus": {
+            "lon": 280,
+            "rasi": {
+              "index": 9,
+              "degrees": 10
+            },
+            "house": 6
+          },
+          "Saturn": {
+            "lon": 130,
+            "rasi": {
+              "index": 4,
+              "degrees": 10
+            },
+            "house": 1
+          },
+          "Rahu": {
+            "lon": 160,
+            "rasi": {
+              "index": 5,
+              "degrees": 10
+            },
+            "house": 2
+          },
+          "Ketu": {
+            "lon": 70,
+            "rasi": {
+              "index": 2,
+              "degrees": 10
+            },
+            "house": 11
+          }
+        },
+        "divisionals": {
+          "D9": {
+            "planets": {
+              "Sun": {
+                "lon": 250,
+                "rasi": {
+                  "index": 8,
+                  "degrees": 10
+                }
+              },
+              "Moon": {
+                "lon": 130,
+                "rasi": {
+                  "index": 4,
+                  "degrees": 10
+                }
+              },
+              "Mars": {
+                "lon": 70,
+                "rasi": {
+                  "index": 2,
+                  "degrees": 10
+                }
+              },
+              "Mercury": {
+                "lon": 100,
+                "rasi": {
+                  "index": 3,
+                  "degrees": 10
+                }
+              },
+              "Jupiter": {
+                "lon": 40,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 10
+                }
+              },
+              "Venus": {
+                "lon": 280,
+                "rasi": {
+                  "index": 9,
+                  "degrees": 10
+                }
+              },
+              "Saturn": {
+                "lon": 130,
+                "rasi": {
+                  "index": 4,
+                  "degrees": 10
+                }
+              },
+              "Rahu": {
+                "lon": 160,
+                "rasi": {
+                  "index": 5,
+                  "degrees": 10
+                }
+              },
+              "Ketu": {
+                "lon": 70,
+                "rasi": {
+                  "index": 2,
+                  "degrees": 10
+                }
+              }
+            }
+          }
+        }
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Venus",
+            "start": "2020-01-01T00:00:00.000Z",
+            "end": "2040-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Venus",
+                "start": "2020-01-01T00:00:00.000Z",
+                "end": "2023-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Sun",
+                "start": "2023-05-01T00:00:00.000Z",
+                "end": "2024-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Saturn",
+                "start": "2024-05-01T00:00:00.000Z",
+                "end": "2027-07-01T00:00:00.000Z",
+                "pratyantardashas": [
+                  {
+                    "planet": "Saturn",
+                    "start": "2024-05-01T00:00:00.000Z",
+                    "end": "2024-11-01T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Mercury",
+                    "start": "2024-11-01T00:00:00.000Z",
+                    "end": "2025-04-15T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Ketu",
+                    "start": "2025-04-15T00:00:00.000Z",
+                    "end": "2025-07-01T00:00:00.000Z"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "job",
+        "date": "2024-12-01",
+        "significance": 3
+      },
+      "transit": {
+        "planets": {
+          "Jupiter": {
+            "lon": 45
+          },
+          "Saturn": {
+            "lon": 320
+          }
+        }
+      },
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0.6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0.033333,
+          0.3
+        ],
+        "ruleScore": 0.648,
+        "mlScore": 0.117082
+      }
+    },
+    {
+      "id": "alias_relocation",
+      "chart": {
+        "lagna": {
+          "lon": 210.20000000000005,
+          "rasi": {
+            "index": 7,
+            "degrees": 0.19999999999998863
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 185,
+            "rasi": {
+              "index": 6,
+              "degrees": 5
+            },
+            "house": 12
+          },
+          "Moon": {
+            "lon": 215,
+            "rasi": {
+              "index": 7,
+              "degrees": 5
+            },
+            "house": 1
+          },
+          "Mars": {
+            "lon": 100,
+            "rasi": {
+              "index": 3,
+              "degrees": 10
+            },
+            "house": 9
+          },
+          "Mercury": {
+            "lon": 340,
+            "rasi": {
+              "index": 11,
+              "degrees": 10
+            },
+            "house": 5
+          },
+          "Jupiter": {
+            "lon": 280,
+            "rasi": {
+              "index": 9,
+              "degrees": 10
+            },
+            "house": 3
+          },
+          "Venus": {
+            "lon": 160,
+            "rasi": {
+              "index": 5,
+              "degrees": 10
+            },
+            "house": 11
+          },
+          "Saturn": {
+            "lon": 10,
+            "rasi": {
+              "index": 0,
+              "degrees": 10
+            },
+            "house": 6
+          },
+          "Rahu": {
+            "lon": 40,
+            "rasi": {
+              "index": 1,
+              "degrees": 10
+            },
+            "house": 7
+          },
+          "Ketu": {
+            "lon": 220,
+            "rasi": {
+              "index": 7,
+              "degrees": 10
+            },
+            "house": 1
+          }
+        },
+        "divisionals": {
+          "D9": {
+            "planets": {
+              "Sun": {
+                "lon": 185,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 5
+                }
+              },
+              "Moon": {
+                "lon": 215,
+                "rasi": {
+                  "index": 7,
+                  "degrees": 5
+                }
+              },
+              "Mars": {
+                "lon": 100,
+                "rasi": {
+                  "index": 3,
+                  "degrees": 10
+                }
+              },
+              "Mercury": {
+                "lon": 340,
+                "rasi": {
+                  "index": 11,
+                  "degrees": 10
+                }
+              },
+              "Jupiter": {
+                "lon": 280,
+                "rasi": {
+                  "index": 9,
+                  "degrees": 10
+                }
+              },
+              "Venus": {
+                "lon": 160,
+                "rasi": {
+                  "index": 5,
+                  "degrees": 10
+                }
+              },
+              "Saturn": {
+                "lon": 10,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 10
+                }
+              },
+              "Rahu": {
+                "lon": 40,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 10
+                }
+              },
+              "Ketu": {
+                "lon": 220,
+                "rasi": {
+                  "index": 7,
+                  "degrees": 10
+                }
+              }
+            }
+          }
+        }
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Jupiter",
+            "start": "2010-01-01T00:00:00.000Z",
+            "end": "2026-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Mercury",
+                "start": "2015-01-01T00:00:00.000Z",
+                "end": "2017-04-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Ketu",
+                "start": "2017-04-01T00:00:00.000Z",
+                "end": "2018-03-15T00:00:00.000Z"
+              },
+              {
+                "planet": "Rahu",
+                "start": "2022-01-01T00:00:00.000Z",
+                "end": "2024-06-01T00:00:00.000Z"
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "relocation",
+        "date": "2022-09-10",
+        "significance": 4
+      },
+      "transit": {
+        "planets": {
+          "Jupiter": {
+            "lon": 350
+          },
+          "Saturn": {
+            "lon": 290
+          }
+        }
+      },
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0.8,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.013333,
+          0.12
+        ],
+        "ruleScore": 0.5605,
+        "mlScore": 0.114783
+      }
+    },
+    {
+      "id": "alias_finance",
+      "chart": {
+        "lagna": {
+          "lon": 300.4,
+          "rasi": {
+            "index": 10,
+            "degrees": 0.39999999999997726
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 10,
+            "rasi": {
+              "index": 0,
+              "degrees": 10
+            },
+            "house": 3
+          },
+          "Moon": {
+            "lon": 35,
+            "rasi": {
+              "index": 1,
+              "degrees": 5
+            },
+            "house": 4
+          },
+          "Mars": {
+            "lon": 15,
+            "rasi": {
+              "index": 0,
+              "degrees": 15
+            },
+            "house": 3
+          },
+          "Mercury": {
+            "lon": 167,
+            "rasi": {
+              "index": 5,
+              "degrees": 17
+            },
+            "house": 8
+          },
+          "Jupiter": {
+            "lon": 95,
+            "rasi": {
+              "index": 3,
+              "degrees": 5
+            },
+            "house": 6
+          },
+          "Venus": {
+            "lon": 185,
+            "rasi": {
+              "index": 6,
+              "degrees": 5
+            },
+            "house": 9
+          },
+          "Saturn": {
+            "lon": 200,
+            "rasi": {
+              "index": 6,
+              "degrees": 20
+            },
+            "house": 9
+          },
+          "Rahu": {
+            "lon": 214,
+            "rasi": {
+              "index": 7,
+              "degrees": 4
+            },
+            "house": 10
+          },
+          "Ketu": {
+            "lon": 34,
+            "rasi": {
+              "index": 1,
+              "degrees": 4
+            },
+            "house": 4
+          }
+        },
+        "divisionals": {
+          "D9": {
+            "planets": {
+              "Sun": {
+                "lon": 10,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 10
+                }
+              },
+              "Moon": {
+                "lon": 35,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 5
+                }
+              },
+              "Mars": {
+                "lon": 15,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 15
+                }
+              },
+              "Mercury": {
+                "lon": 167,
+                "rasi": {
+                  "index": 5,
+                  "degrees": 17
+                }
+              },
+              "Jupiter": {
+                "lon": 95,
+                "rasi": {
+                  "index": 3,
+                  "degrees": 5
+                }
+              },
+              "Venus": {
+                "lon": 185,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 5
+                }
+              },
+              "Saturn": {
+                "lon": 200,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 20
+                }
+              },
+              "Rahu": {
+                "lon": 214,
+                "rasi": {
+                  "index": 7,
+                  "degrees": 4
+                }
+              },
+              "Ketu": {
+                "lon": 34,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 4
+                }
+              }
+            }
+          }
+        }
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Venus",
+            "start": "2020-01-01T00:00:00.000Z",
+            "end": "2040-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Venus",
+                "start": "2020-01-01T00:00:00.000Z",
+                "end": "2023-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Sun",
+                "start": "2023-05-01T00:00:00.000Z",
+                "end": "2024-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Saturn",
+                "start": "2024-05-01T00:00:00.000Z",
+                "end": "2027-07-01T00:00:00.000Z",
+                "pratyantardashas": [
+                  {
+                    "planet": "Saturn",
+                    "start": "2024-05-01T00:00:00.000Z",
+                    "end": "2024-11-01T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Mercury",
+                    "start": "2024-11-01T00:00:00.000Z",
+                    "end": "2025-04-15T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Ketu",
+                    "start": "2025-04-15T00:00:00.000Z",
+                    "end": "2025-07-01T00:00:00.000Z"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "finance",
+        "date": "2023-09-15",
+        "significance": 5
+      },
+      "transit": null,
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.026667,
+          0.24
+        ],
+        "ruleScore": 0.32,
+        "mlScore": 0.174287
+      }
+    },
+    {
+      "id": "transit_jupiter_5th",
+      "chart": {
+        "lagna": {
+          "lon": 10,
+          "rasi": {
+            "index": 0,
+            "degrees": 10
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 10,
+            "rasi": {
+              "index": 0,
+              "degrees": 10
+            },
+            "house": 1
+          },
+          "Moon": {
+            "lon": 35,
+            "rasi": {
+              "index": 1,
+              "degrees": 5
+            },
+            "house": 2
+          },
+          "Mars": {
+            "lon": 15,
+            "rasi": {
+              "index": 0,
+              "degrees": 15
+            },
+            "house": 1
+          },
+          "Mercury": {
+            "lon": 167,
+            "rasi": {
+              "index": 5,
+              "degrees": 17
+            },
+            "house": 6
+          },
+          "Jupiter": {
+            "lon": 95,
+            "rasi": {
+              "index": 3,
+              "degrees": 5
+            },
+            "house": 4
+          },
+          "Venus": {
+            "lon": 185,
+            "rasi": {
+              "index": 6,
+              "degrees": 5
+            },
+            "house": 7
+          },
+          "Saturn": {
+            "lon": 200,
+            "rasi": {
+              "index": 6,
+              "degrees": 20
+            },
+            "house": 7
+          },
+          "Rahu": {
+            "lon": 214,
+            "rasi": {
+              "index": 7,
+              "degrees": 4
+            },
+            "house": 8
+          },
+          "Ketu": {
+            "lon": 34,
+            "rasi": {
+              "index": 1,
+              "degrees": 4
+            },
+            "house": 2
+          }
+        },
+        "divisionals": {
+          "D9": {
+            "planets": {
+              "Sun": {
+                "lon": 10,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 10
+                }
+              },
+              "Moon": {
+                "lon": 35,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 5
+                }
+              },
+              "Mars": {
+                "lon": 15,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 15
+                }
+              },
+              "Mercury": {
+                "lon": 167,
+                "rasi": {
+                  "index": 5,
+                  "degrees": 17
+                }
+              },
+              "Jupiter": {
+                "lon": 95,
+                "rasi": {
+                  "index": 3,
+                  "degrees": 5
+                }
+              },
+              "Venus": {
+                "lon": 185,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 5
+                }
+              },
+              "Saturn": {
+                "lon": 200,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 20
+                }
+              },
+              "Rahu": {
+                "lon": 214,
+                "rasi": {
+                  "index": 7,
+                  "degrees": 4
+                }
+              },
+              "Ketu": {
+                "lon": 34,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 4
+                }
+              }
+            }
+          }
+        }
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Venus",
+            "start": "2020-01-01T00:00:00.000Z",
+            "end": "2040-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Venus",
+                "start": "2020-01-01T00:00:00.000Z",
+                "end": "2023-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Sun",
+                "start": "2023-05-01T00:00:00.000Z",
+                "end": "2024-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Saturn",
+                "start": "2024-05-01T00:00:00.000Z",
+                "end": "2027-07-01T00:00:00.000Z",
+                "pratyantardashas": [
+                  {
+                    "planet": "Saturn",
+                    "start": "2024-05-01T00:00:00.000Z",
+                    "end": "2024-11-01T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Mercury",
+                    "start": "2024-11-01T00:00:00.000Z",
+                    "end": "2025-04-15T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Ketu",
+                    "start": "2025-04-15T00:00:00.000Z",
+                    "end": "2025-07-01T00:00:00.000Z"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "marriage",
+        "date": "2024-09-01",
+        "significance": 5
+      },
+      "transit": {
+        "planets": {
+          "Jupiter": {
+            "lon": 65
+          },
+          "Saturn": {
+            "lon": 100
+          }
+        }
+      },
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.666667,
+          0
+        ],
+        "ruleScore": 0.89,
+        "mlScore": 0.041044
+      }
+    },
+    {
+      "id": "transit_saturn_10th",
+      "chart": {
+        "lagna": {
+          "lon": 10,
+          "rasi": {
+            "index": 0,
+            "degrees": 10
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 10,
+            "rasi": {
+              "index": 0,
+              "degrees": 10
+            },
+            "house": 1
+          },
+          "Moon": {
+            "lon": 35,
+            "rasi": {
+              "index": 1,
+              "degrees": 5
+            },
+            "house": 2
+          },
+          "Mars": {
+            "lon": 15,
+            "rasi": {
+              "index": 0,
+              "degrees": 15
+            },
+            "house": 1
+          },
+          "Mercury": {
+            "lon": 167,
+            "rasi": {
+              "index": 5,
+              "degrees": 17
+            },
+            "house": 6
+          },
+          "Jupiter": {
+            "lon": 95,
+            "rasi": {
+              "index": 3,
+              "degrees": 5
+            },
+            "house": 4
+          },
+          "Venus": {
+            "lon": 185,
+            "rasi": {
+              "index": 6,
+              "degrees": 5
+            },
+            "house": 7
+          },
+          "Saturn": {
+            "lon": 200,
+            "rasi": {
+              "index": 6,
+              "degrees": 20
+            },
+            "house": 7
+          },
+          "Rahu": {
+            "lon": 214,
+            "rasi": {
+              "index": 7,
+              "degrees": 4
+            },
+            "house": 8
+          },
+          "Ketu": {
+            "lon": 34,
+            "rasi": {
+              "index": 1,
+              "degrees": 4
+            },
+            "house": 2
+          }
+        },
+        "divisionals": {
+          "D9": {
+            "planets": {
+              "Sun": {
+                "lon": 10,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 10
+                }
+              },
+              "Moon": {
+                "lon": 35,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 5
+                }
+              },
+              "Mars": {
+                "lon": 15,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 15
+                }
+              },
+              "Mercury": {
+                "lon": 167,
+                "rasi": {
+                  "index": 5,
+                  "degrees": 17
+                }
+              },
+              "Jupiter": {
+                "lon": 95,
+                "rasi": {
+                  "index": 3,
+                  "degrees": 5
+                }
+              },
+              "Venus": {
+                "lon": 185,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 5
+                }
+              },
+              "Saturn": {
+                "lon": 200,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 20
+                }
+              },
+              "Rahu": {
+                "lon": 214,
+                "rasi": {
+                  "index": 7,
+                  "degrees": 4
+                }
+              },
+              "Ketu": {
+                "lon": 34,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 4
+                }
+              }
+            }
+          }
+        }
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Venus",
+            "start": "2020-01-01T00:00:00.000Z",
+            "end": "2040-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Venus",
+                "start": "2020-01-01T00:00:00.000Z",
+                "end": "2023-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Sun",
+                "start": "2023-05-01T00:00:00.000Z",
+                "end": "2024-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Saturn",
+                "start": "2024-05-01T00:00:00.000Z",
+                "end": "2027-07-01T00:00:00.000Z",
+                "pratyantardashas": [
+                  {
+                    "planet": "Saturn",
+                    "start": "2024-05-01T00:00:00.000Z",
+                    "end": "2024-11-01T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Mercury",
+                    "start": "2024-11-01T00:00:00.000Z",
+                    "end": "2025-04-15T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Ketu",
+                    "start": "2025-04-15T00:00:00.000Z",
+                    "end": "2025-07-01T00:00:00.000Z"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "career_change",
+        "date": "2024-09-01",
+        "significance": 5
+      },
+      "transit": {
+        "planets": {
+          "Jupiter": {
+            "lon": 10
+          },
+          "Saturn": {
+            "lon": 5
+          }
+        }
+      },
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.666667,
+          0
+        ],
+        "ruleScore": 0.71,
+        "mlScore": 0.019698
+      }
+    },
+    {
+      "id": "no_d9_fallback",
+      "chart": {
+        "lagna": {
+          "lon": 88,
+          "rasi": {
+            "index": 2,
+            "degrees": 28
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 250,
+            "rasi": {
+              "index": 8,
+              "degrees": 10
+            },
+            "house": 7
+          },
+          "Moon": {
+            "lon": 130,
+            "rasi": {
+              "index": 4,
+              "degrees": 10
+            },
+            "house": 3
+          },
+          "Mars": {
+            "lon": 70,
+            "rasi": {
+              "index": 2,
+              "degrees": 10
+            },
+            "house": 1
+          },
+          "Mercury": {
+            "lon": 100,
+            "rasi": {
+              "index": 3,
+              "degrees": 10
+            },
+            "house": 2
+          },
+          "Jupiter": {
+            "lon": 40,
+            "rasi": {
+              "index": 1,
+              "degrees": 10
+            },
+            "house": 12
+          },
+          "Venus": {
+            "lon": 280,
+            "rasi": {
+              "index": 9,
+              "degrees": 10
+            },
+            "house": 8
+          },
+          "Saturn": {
+            "lon": 130,
+            "rasi": {
+              "index": 4,
+              "degrees": 10
+            },
+            "house": 3
+          },
+          "Rahu": {
+            "lon": 160,
+            "rasi": {
+              "index": 5,
+              "degrees": 10
+            },
+            "house": 4
+          },
+          "Ketu": {
+            "lon": 70,
+            "rasi": {
+              "index": 2,
+              "degrees": 10
+            },
+            "house": 1
+          }
+        },
+        "divisionals": {}
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Venus",
+            "start": "2020-01-01T00:00:00.000Z",
+            "end": "2040-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Venus",
+                "start": "2020-01-01T00:00:00.000Z",
+                "end": "2023-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Sun",
+                "start": "2023-05-01T00:00:00.000Z",
+                "end": "2024-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Saturn",
+                "start": "2024-05-01T00:00:00.000Z",
+                "end": "2027-07-01T00:00:00.000Z",
+                "pratyantardashas": [
+                  {
+                    "planet": "Saturn",
+                    "start": "2024-05-01T00:00:00.000Z",
+                    "end": "2024-11-01T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Mercury",
+                    "start": "2024-11-01T00:00:00.000Z",
+                    "end": "2025-04-15T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Ketu",
+                    "start": "2025-04-15T00:00:00.000Z",
+                    "end": "2025-07-01T00:00:00.000Z"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "education_success",
+        "date": "2024-02-01",
+        "significance": 3
+      },
+      "transit": null,
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0.6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.133333,
+          0.8
+        ],
+        "ruleScore": 0.36,
+        "mlScore": 0.053898
+      }
+    },
+    {
+      "id": "dasha_proximity_decay",
+      "chart": {
+        "lagna": {
+          "lon": 150,
+          "rasi": {
+            "index": 5,
+            "degrees": 0
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 10,
+            "rasi": {
+              "index": 0,
+              "degrees": 10
+            },
+            "house": 8
+          },
+          "Moon": {
+            "lon": 35,
+            "rasi": {
+              "index": 1,
+              "degrees": 5
+            },
+            "house": 9
+          },
+          "Mars": {
+            "lon": 15,
+            "rasi": {
+              "index": 0,
+              "degrees": 15
+            },
+            "house": 8
+          },
+          "Mercury": {
+            "lon": 167,
+            "rasi": {
+              "index": 5,
+              "degrees": 17
+            },
+            "house": 1
+          },
+          "Jupiter": {
+            "lon": 95,
+            "rasi": {
+              "index": 3,
+              "degrees": 5
+            },
+            "house": 11
+          },
+          "Venus": {
+            "lon": 185,
+            "rasi": {
+              "index": 6,
+              "degrees": 5
+            },
+            "house": 2
+          },
+          "Saturn": {
+            "lon": 200,
+            "rasi": {
+              "index": 6,
+              "degrees": 20
+            },
+            "house": 2
+          },
+          "Rahu": {
+            "lon": 214,
+            "rasi": {
+              "index": 7,
+              "degrees": 4
+            },
+            "house": 3
+          },
+          "Ketu": {
+            "lon": 34,
+            "rasi": {
+              "index": 1,
+              "degrees": 4
+            },
+            "house": 9
+          }
+        },
+        "divisionals": {
+          "D9": {
+            "planets": {
+              "Sun": {
+                "lon": 10,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 10
+                }
+              },
+              "Moon": {
+                "lon": 35,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 5
+                }
+              },
+              "Mars": {
+                "lon": 15,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 15
+                }
+              },
+              "Mercury": {
+                "lon": 167,
+                "rasi": {
+                  "index": 5,
+                  "degrees": 17
+                }
+              },
+              "Jupiter": {
+                "lon": 95,
+                "rasi": {
+                  "index": 3,
+                  "degrees": 5
+                }
+              },
+              "Venus": {
+                "lon": 185,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 5
+                }
+              },
+              "Saturn": {
+                "lon": 200,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 20
+                }
+              },
+              "Rahu": {
+                "lon": 214,
+                "rasi": {
+                  "index": 7,
+                  "degrees": 4
+                }
+              },
+              "Ketu": {
+                "lon": 34,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 4
+                }
+              }
+            }
+          }
+        }
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Jupiter",
+            "start": "2010-01-01T00:00:00.000Z",
+            "end": "2026-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Mercury",
+                "start": "2015-01-01T00:00:00.000Z",
+                "end": "2017-04-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Ketu",
+                "start": "2017-04-01T00:00:00.000Z",
+                "end": "2018-03-15T00:00:00.000Z"
+              },
+              {
+                "planet": "Rahu",
+                "start": "2022-01-01T00:00:00.000Z",
+                "end": "2024-06-01T00:00:00.000Z"
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "wealth_gain",
+        "date": "2026-03-01",
+        "significance": 3
+      },
+      "transit": null,
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ruleScore": 0,
+        "mlScore": 0.102539
+      }
+    },
+    {
+      "id": "d9_distinct_dignity",
+      "chart": {
+        "lagna": {
+          "lon": 242.5,
+          "rasi": {
+            "index": 8,
+            "degrees": 2.5
+          }
+        },
+        "planets": {
+          "Sun": {
+            "lon": 10,
+            "rasi": {
+              "index": 0,
+              "degrees": 10
+            },
+            "house": 5
+          },
+          "Moon": {
+            "lon": 35,
+            "rasi": {
+              "index": 1,
+              "degrees": 5
+            },
+            "house": 6
+          },
+          "Mars": {
+            "lon": 15,
+            "rasi": {
+              "index": 0,
+              "degrees": 15
+            },
+            "house": 5
+          },
+          "Mercury": {
+            "lon": 167,
+            "rasi": {
+              "index": 5,
+              "degrees": 17
+            },
+            "house": 10
+          },
+          "Jupiter": {
+            "lon": 95,
+            "rasi": {
+              "index": 3,
+              "degrees": 5
+            },
+            "house": 8
+          },
+          "Venus": {
+            "lon": 185,
+            "rasi": {
+              "index": 6,
+              "degrees": 5
+            },
+            "house": 11
+          },
+          "Saturn": {
+            "lon": 200,
+            "rasi": {
+              "index": 6,
+              "degrees": 20
+            },
+            "house": 11
+          },
+          "Rahu": {
+            "lon": 214,
+            "rasi": {
+              "index": 7,
+              "degrees": 4
+            },
+            "house": 12
+          },
+          "Ketu": {
+            "lon": 34,
+            "rasi": {
+              "index": 1,
+              "degrees": 4
+            },
+            "house": 6
+          }
+        },
+        "divisionals": {
+          "D9": {
+            "planets": {
+              "Sun": {
+                "lon": 185,
+                "rasi": {
+                  "index": 6,
+                  "degrees": 5
+                }
+              },
+              "Moon": {
+                "lon": 215,
+                "rasi": {
+                  "index": 7,
+                  "degrees": 5
+                }
+              },
+              "Mars": {
+                "lon": 100,
+                "rasi": {
+                  "index": 3,
+                  "degrees": 10
+                }
+              },
+              "Mercury": {
+                "lon": 340,
+                "rasi": {
+                  "index": 11,
+                  "degrees": 10
+                }
+              },
+              "Jupiter": {
+                "lon": 280,
+                "rasi": {
+                  "index": 9,
+                  "degrees": 10
+                }
+              },
+              "Venus": {
+                "lon": 160,
+                "rasi": {
+                  "index": 5,
+                  "degrees": 10
+                }
+              },
+              "Saturn": {
+                "lon": 10,
+                "rasi": {
+                  "index": 0,
+                  "degrees": 10
+                }
+              },
+              "Rahu": {
+                "lon": 40,
+                "rasi": {
+                  "index": 1,
+                  "degrees": 10
+                }
+              },
+              "Ketu": {
+                "lon": 220,
+                "rasi": {
+                  "index": 7,
+                  "degrees": 10
+                }
+              }
+            }
+          }
+        }
+      },
+      "dasha": {
+        "vimshottari": [
+          {
+            "planet": "Venus",
+            "start": "2020-01-01T00:00:00.000Z",
+            "end": "2040-01-01T00:00:00.000Z",
+            "antardashas": [
+              {
+                "planet": "Venus",
+                "start": "2020-01-01T00:00:00.000Z",
+                "end": "2023-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Sun",
+                "start": "2023-05-01T00:00:00.000Z",
+                "end": "2024-05-01T00:00:00.000Z"
+              },
+              {
+                "planet": "Saturn",
+                "start": "2024-05-01T00:00:00.000Z",
+                "end": "2027-07-01T00:00:00.000Z",
+                "pratyantardashas": [
+                  {
+                    "planet": "Saturn",
+                    "start": "2024-05-01T00:00:00.000Z",
+                    "end": "2024-11-01T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Mercury",
+                    "start": "2024-11-01T00:00:00.000Z",
+                    "end": "2025-04-15T00:00:00.000Z"
+                  },
+                  {
+                    "planet": "Ketu",
+                    "start": "2025-04-15T00:00:00.000Z",
+                    "end": "2025-07-01T00:00:00.000Z"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "event": {
+        "type": "legal_property",
+        "date": "2025-06-01",
+        "significance": 4
+      },
+      "transit": {
+        "planets": {
+          "Jupiter": {
+            "lon": 75
+          },
+          "Saturn": {
+            "lon": 345
+          }
+        }
+      },
+      "expected": {
+        "featureCount": 142,
+        "features": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0.8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.166667,
+          0.5
+        ],
+        "ruleScore": 0.7315,
+        "mlScore": 0.773403
+      }
+    }
+  ]
+}

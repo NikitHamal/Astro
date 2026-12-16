@@ -51,6 +51,7 @@ private val nadiTimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("
 fun NadiAmshaScreen(
     chart: VedicChart?,
     onBack: () -> Unit,
+    onChartRectified: (VedicChart) -> Unit = {},
     viewModel: NadiAmshaViewModel = hiltViewModel()
 ) {
     if (chart == null) {
@@ -64,11 +65,16 @@ fun NadiAmshaScreen(
 
     val uiState by viewModel.uiState.collectAsState()
     val selectedTab by viewModel.selectedTab.collectAsState()
+    val appliedChart by viewModel.appliedChart.collectAsState()
     val language = LocalLanguage.current
     var showInfoDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(chart) {
         viewModel.calculateNadiAmsha(chart)
+    }
+
+    LaunchedEffect(appliedChart) {
+        appliedChart?.let(onChartRectified)
     }
 
     Scaffold(
@@ -113,7 +119,8 @@ fun NadiAmshaScreen(
                     NadiAmshaContent(
                         result = state.result,
                         selectedTab = selectedTab,
-                        onTabSelected = { viewModel.setSelectedTab(it) }
+                        onTabSelected = { viewModel.setSelectedTab(it) },
+                        onSelectCandidate = { viewModel.selectRectificationCandidate(it) }
                     )
                 }
             }
@@ -158,7 +165,8 @@ fun NadiAmshaScreen(
 private fun NadiAmshaContent(
     result: NadiAmshaResult,
     selectedTab: Int,
-    onTabSelected: (Int) -> Unit
+    onTabSelected: (Int) -> Unit,
+    onSelectCandidate: (NadiAmshaCalculator.RectificationCandidate) -> Unit
 ) {
     val tabs = listOf(
         TabItem(title = stringResource(StringKeyAdvanced.NADI_TAB_OVERVIEW), accentColor = AppTheme.AccentGold),
@@ -196,7 +204,10 @@ private fun NadiAmshaContent(
                 2 -> {
                     item { RectificationHeader(result.chart) }
                     items(result.rectificationCandidates) { candidate ->
-                        RectificationCandidateCard(candidate)
+                        RectificationCandidateCard(
+                            candidate = candidate,
+                            onClick = { onSelectCandidate(candidate) }
+                        )
                     }
                 }
             }
@@ -353,9 +364,13 @@ private fun RectificationHeader(chart: VedicChart) {
 }
 
 @Composable
-private fun RectificationCandidateCard(candidate: NadiAmshaCalculator.RectificationCandidate) {
+private fun RectificationCandidateCard(
+    candidate: NadiAmshaCalculator.RectificationCandidate,
+    onClick: () -> Unit
+) {
     KitCard(
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        onClick = onClick,
         padding = 0.dp
     ) {
         Row(
