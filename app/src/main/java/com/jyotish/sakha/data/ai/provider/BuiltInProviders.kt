@@ -157,7 +157,7 @@ object BuiltInProviders {
         ProviderConfig(
             id = AiProvider.OLLAMA,
             name = "Ollama (Local)",
-            description = "Private local models on device or LAN (no key needed)",
+            description = "Private local models on device; LAN servers require HTTPS (no key needed)",
             protocol = ProviderProtocol.OPENAI_COMPATIBLE,
             baseUrl = "http://127.0.0.1:11434/v1",
             isBuiltIn = true,
