@@ -31,7 +31,9 @@ interface ChartDao {
 
     @Query(
         "SELECT id, name, dateTime, location, createdAt, latitude, longitude, timezone, gender " +
-            "FROM charts WHERE name LIKE '%' || :query || '%' OR location LIKE '%' || :query || '%'"
+            "FROM charts WHERE name LIKE '%' || :query || '%' ESCAPE '\\' " +
+            "OR location LIKE '%' || :query || '%' ESCAPE '\\' " +
+            "ORDER BY createdAt DESC LIMIT :limit"
     )
-    fun searchCharts(query: String): Flow<List<ChartSummaryTuple>>
+    fun searchCharts(query: String, limit: Int = 50): Flow<List<ChartSummaryTuple>>
 }

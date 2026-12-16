@@ -41,8 +41,10 @@ class ChartRepository @Inject constructor(private val chartDao: ChartDao) {
         chartDao.updateChart(entity)
     }
 
-    fun searchCharts(query: String): Flow<List<SavedChart>> {
-        return chartDao.searchCharts(query).map { tuples ->
+    fun searchCharts(query: String, limit: Int = DEFAULT_SEARCH_LIMIT): Flow<List<SavedChart>> {
+        val escapedQuery = escapeLikeQuery(query)
+        val boundedLimit = limit.coerceIn(1, DEFAULT_SEARCH_LIMIT)
+        return chartDao.searchCharts(escapedQuery, boundedLimit).map { tuples ->
             tuples.map { it.toSavedChart() }
         }
     }
@@ -109,6 +111,17 @@ class ChartRepository @Inject constructor(private val chartDao: ChartDao) {
         return TimezoneSanitizer.resolveZoneIdOrNull(rawTimezone)?.id
             ?: rawTimezone?.trim().takeUnless { it.isNullOrBlank() }
             ?: "UTC"
+    }
+
+    companion object {
+        const val DEFAULT_SEARCH_LIMIT = 50
+
+        internal fun escapeLikeQuery(query: String): String {
+            return query
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_")
+        }
     }
 }
 

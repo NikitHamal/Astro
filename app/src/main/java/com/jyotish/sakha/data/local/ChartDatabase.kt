@@ -10,7 +10,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [ChartEntity::class, ConversationEntity::class, MessageEntity::class],
-    version = 8,
+    version = 9,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -96,6 +96,17 @@ abstract class ChartDatabase : RoomDatabase() {
             }
         }
 
+        internal val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP INDEX IF EXISTS index_ai_messages_conversationId")
+                db.execSQL("DROP INDEX IF EXISTS index_ai_messages_createdAt")
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_ai_messages_conversationId_createdAt " +
+                        "ON ai_messages(conversationId, createdAt)"
+                )
+            }
+        }
+
         fun getInstance(context: Context): ChartDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -110,7 +121,8 @@ abstract class ChartDatabase : RoomDatabase() {
                         MIGRATION_4_5,
                         MIGRATION_5_6,
                         MIGRATION_6_7,
-                        MIGRATION_7_8
+                        MIGRATION_7_8,
+                        MIGRATION_8_9
                     )
                     .build()
                 INSTANCE = instance

@@ -1,5 +1,6 @@
 package com.jyotish.sakha.data.ai.agent
 
+import android.util.Log
 import com.jyotish.sakha.data.ai.provider.*
 import com.jyotish.sakha.data.repository.ConversationRepository
 import kotlinx.coroutines.CancellationException
@@ -66,7 +67,8 @@ class AstroAgent @Inject constructor(
             toolExecutor.createExecutionContext(currentProfileId)
         } catch (e: CancellationException) {
             throw e
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.w(TAG, "createExecutionContext failed for profileId=$currentProfileId", e)
             null
         }
 
@@ -77,7 +79,8 @@ class AstroAgent @Inject constructor(
             )
         } catch (e: CancellationException) {
             throw e
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.w(TAG, "get_current_profile failed for profileId=$currentProfileId", e)
             null
         }
 
@@ -196,7 +199,12 @@ class AstroAgent @Inject constructor(
                 val serialized = serializeToolResult(result, config)
                 val toolResultContent = if (serialized is Map<*, *>) {
                     @Suppress("UNCHECKED_CAST")
-                    try { org.json.JSONObject(serialized as Map<String, Any?>).toString(2) } catch (_: Exception) { serialized.toString() }
+                    try {
+                        org.json.JSONObject(serialized as Map<String, Any?>).toString(2)
+                    } catch (e: Exception) {
+                        Log.w(TAG, "serializeToolResult JSON encoding failed for tool=${toolCall.name}", e)
+                        serialized.toString()
+                    }
                 } else {
                     serialized.toString()
                 }
@@ -269,7 +277,8 @@ class AstroAgent @Inject constructor(
                 val text = try {
                     @Suppress("UNCHECKED_CAST")
                     org.json.JSONObject(serializeToolResult(result, config.copy(maxToolStringChars = 600)) as Map<String, Any?>).toString()
-                } catch (_: Exception) {
+                } catch (e: Exception) {
+                    Log.w(TAG, "buildDossier JSON encoding failed for tool=$name", e)
                     result.toString()
                 }
                 val label = if (name == "get_divisional_chart" || name == "get_dasha_timeline") "$name $args" else name
@@ -282,52 +291,17 @@ class AstroAgent @Inject constructor(
         return built
     }
 
-    private fun buildConversation(
+    internal fun buildConversation(
         messages: List<AiMessage>,
         currentProfileResult: Map<String, Any?>?,
         dossier: String?,
         customSystemPrompt: String
-    ): MutableList<AiMessage> {
-        val conversation = mutableListOf<AiMessage>()
-        val baseSystem = VedicPrompt.system(java.time.LocalDate.now().toString())
-        val systemContent = if (customSystemPrompt.isNotBlank()) {
-            "$baseSystem\n\nUSER CUSTOM INSTRUCTIONS:\n${customSystemPrompt.trim()}"
-        } else {
-            baseSystem
-        }
-        conversation.add(AiMessage(role = "system", content = systemContent))
-        if (dossier != null) {
-            conversation.add(AiMessage(
-                role = "system",
-                content = "ATTACHED CHART DOSSIER (Swiss Ephemeris, sidereal, authoritative). Read this before answering.\n\n$dossier"
-            ))
-        }
-
-        currentProfileResult?.let { profileContext ->
-            val profileInfo = profileContext["profile"]
-            if (profileInfo != null) {
-                conversation.add(AiMessage(
-                    role = "system",
-                    content = "App context (authoritative): a current profile is selected. Profile data: ${formatMap(profileInfo)}. When user says \"my profile\" or \"current profile\", assume this selected profile."
-                ))
-            } else {
-                conversation.add(AiMessage(
-                    role = "system",
-                    content = "App context: no current profile is selected. If user requests personal prediction, ask to select/create profile or provide birth details."
-                ))
-            }
-        }
-
-        conversation.addAll(messages)
-        return conversation
-    }
-
-    private fun formatMap(obj: Any?): String {
-        return when (obj) {
-            is Map<*, *> -> obj.entries.joinToString(", ") { (k, v) -> "$k=$v" }
-            else -> obj?.toString() ?: ""
-        }
-    }
+    ): MutableList<AiMessage> = Companion.buildConversation(
+        messages = messages,
+        currentProfileResult = currentProfileResult,
+        dossier = dossier,
+        customSystemPrompt = customSystemPrompt
+    )
 
     private fun serializeToolResult(result: Any?, config: AgentConfig): Any {
         if (result == null) return ""
@@ -358,7 +332,48 @@ class AstroAgent @Inject constructor(
     }
 
     companion object {
+        private const val TAG = "AstroAgent"
         private const val DEFAULT_DOSSIER_PARALLELISM = 4
+
+        internal fun buildConversation(
+            messages: List<AiMessage>,
+            currentProfileResult: Map<String, Any?>?,
+            dossier: String?,
+            customSystemPrompt: String
+        ): MutableList<AiMessage> {
+            val conversation = mutableListOf<AiMessage>()
+            val baseSystem = VedicPrompt.system(java.time.LocalDate.now().toString())
+            val systemContent = if (customSystemPrompt.isNotBlank()) {
+                "$baseSystem\n\nUSER CUSTOM INSTRUCTIONS:\n${customSystemPrompt.trim()}"
+            } else {
+                baseSystem
+            }
+            conversation.add(AiMessage(role = "system", content = systemContent))
+            if (dossier != null) {
+                conversation.add(AiMessage(
+                    role = "system",
+                    content = PromptSanitizer.wrapUntrustedDossierBlock(dossier)
+                ))
+            }
+
+            currentProfileResult?.let { profileContext ->
+                val profileInfo = profileContext["profile"]
+                if (profileInfo != null) {
+                    conversation.add(AiMessage(
+                        role = "system",
+                        content = PromptSanitizer.wrapUntrustedProfileBlock(profileInfo)
+                    ))
+                } else {
+                    conversation.add(AiMessage(
+                        role = "system",
+                        content = "App context: no current profile is selected. If user requests personal prediction, ask to select/create profile or provide birth details."
+                    ))
+                }
+            }
+
+            conversation.addAll(messages)
+            return conversation
+        }
 
         internal val DOSSIER_SPECS: List<Pair<String, String>> = listOf(
             "get_chart_snapshot" to "{\"includeRaw\":true}",
@@ -490,7 +505,8 @@ class AstroAgent @Inject constructor(
                 } else {
                     null
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                Log.w(TAG, "extractToolCall failed to parse tool call JSON (length=${jsonStr.length})", e)
                 null
             }
         }

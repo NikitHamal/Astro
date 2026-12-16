@@ -1,6 +1,7 @@
 package com.jyotish.sakha.data.ai.agent
 
 import android.content.Context
+import android.util.Log
 import com.jyotish.sakha.data.ai.provider.ToolCall
 import com.jyotish.sakha.data.repository.ChartRepository
 import com.jyotish.sakha.ephemeris.*
@@ -11,7 +12,15 @@ import com.jyotish.sakha.core.model.ZodiacSign
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import org.json.JSONObject
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.longOrNull
 import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.inject.Inject
@@ -101,17 +110,12 @@ class AstroToolExecutor @Inject constructor(
     suspend fun execute(toolCall: ToolCall): Map<String, Any?> = execute(toolCall, context = null)
 
     internal suspend fun execute(toolCall: ToolCall, context: ExecutionContext?): Map<String, Any?> {
-        val args = try {
-            val jsonObj = JSONObject(toolCall.arguments)
-            jsonObj.keys().asSequence().associateWith { key ->
-                val value = jsonObj.get(key)
-                when (value) {
-                    is org.json.JSONArray -> (0 until value.length()).map { value.get(it) }
-                    else -> value
-                }
-            }
-        } catch (_: Exception) {
-            emptyMap<String, Any?>()
+        val args = parseToolArguments(toolCall.arguments).getOrElse { e ->
+            Log.w(TAG, "execute: failed to parse JSON arguments for tool=${toolCall.name}", e)
+            return mapOf(
+                "ok" to false,
+                "error" to "Invalid JSON arguments for tool '${toolCall.name}': ${e.message ?: "malformed JSON"}"
+            )
         }
 
         return when (toolCall.name) {
@@ -162,12 +166,12 @@ class AstroToolExecutor @Inject constructor(
         val profiles = charts.map { chart ->
             mapOf(
                 "id" to chart.id,
-                "name" to chart.name,
+                "name" to PromptSanitizer.sanitizeField(chart.name, PromptSanitizer.MAX_NAME_LENGTH),
                 "dateTime" to chart.dateTime,
-                "location" to chart.location,
+                "location" to PromptSanitizer.sanitizeField(chart.location, PromptSanitizer.MAX_LOCATION_LENGTH),
                 "latitude" to chart.latitude,
                 "longitude" to chart.longitude,
-                "timezone" to chart.timezone
+                "timezone" to PromptSanitizer.sanitizeField(chart.timezone, PromptSanitizer.MAX_TIMEZONE_LENGTH)
             )
         }
         val currentId = currentProfileId
@@ -204,19 +208,7 @@ class AstroToolExecutor @Inject constructor(
         val chart = loadChart(profileId, context)
             ?: return mapOf("ok" to false, "error" to "Profile not found: $profileId")
 
-        return mapOf(
-            "ok" to true,
-            "profile" to mapOf(
-                "id" to chart.id,
-                "name" to chart.birthData.name,
-                "datetime" to chart.birthData.dateTime.toString(),
-                "lat" to chart.birthData.latitude,
-                "lng" to chart.birthData.longitude,
-                "timezone" to chart.birthData.timezone,
-                "location" to chart.birthData.location,
-                "gender" to (chart.birthData.gender?.name ?: "OTHER")
-            )
-        )
+        return formatCurrentProfileResult(chart)
     }
 
     private suspend fun setCurrentProfile(args: Map<String, Any?>): Map<String, Any?> {
@@ -228,7 +220,7 @@ class AstroToolExecutor @Inject constructor(
         return mapOf(
             "ok" to true,
             "profileId" to profileId,
-            "name" to chart.birthData.name
+            "name" to PromptSanitizer.sanitizeField(chart.birthData.name, PromptSanitizer.MAX_NAME_LENGTH)
         )
     }
 
@@ -269,9 +261,9 @@ class AstroToolExecutor @Inject constructor(
             "ok" to true,
             "profile" to mapOf(
                 "id" to chart.id,
-                "name" to chart.birthData.name,
+                "name" to PromptSanitizer.sanitizeField(chart.birthData.name, PromptSanitizer.MAX_NAME_LENGTH),
                 "datetime" to chart.birthData.dateTime.toString(),
-                "location" to chart.birthData.location
+                "location" to PromptSanitizer.sanitizeField(chart.birthData.location, PromptSanitizer.MAX_LOCATION_LENGTH)
             ),
             "ascendant" to mapOf(
                 "longitude" to chart.ascendant,
@@ -292,13 +284,12 @@ class AstroToolExecutor @Inject constructor(
     ): Map<String, Any?> {
         val chart = getChart(args, context)
             ?: return mapOf("ok" to false, "error" to "No profile selected.")
-        val dateStr = args["dateIso"] as? String
-        val date = try {
-            dateStr?.let { LocalDate.parse(it) } ?: LocalDate.now()
-        } catch (_: Exception) { LocalDate.now() }
+        val (date, dateError) = parseDateIsoArg(args["dateIso"])
+        if (dateError != null) return dateError
+        val resolvedDate = date ?: LocalDate.now()
 
         return try {
-            val dateTime = date.atStartOfDay()
+            val dateTime = resolvedDate.atStartOfDay()
             val panchang = panchangaCalculator.calculatePanchanga(
                 dateTime = dateTime,
                 latitude = chart.birthData.latitude,
@@ -307,7 +298,7 @@ class AstroToolExecutor @Inject constructor(
             )
             mapOf(
                 "ok" to true,
-                "date" to date.toString(),
+                "date" to resolvedDate.toString(),
                 "panchang" to mapOf(
                     "tithi" to panchang.tithi.tithi.displayName,
                     "nakshatra" to panchang.nakshatra.nakshatra.displayName,
@@ -317,6 +308,7 @@ class AstroToolExecutor @Inject constructor(
                 )
             )
         } catch (e: Exception) {
+            Log.e(TAG, "getPanchang: calculation failed", e)
             mapOf("ok" to false, "error" to "Panchang calculation failed: ${e.message}")
         }
     }
@@ -328,12 +320,12 @@ class AstroToolExecutor @Inject constructor(
         val chart = getChart(args, context)
             ?: return mapOf("ok" to false, "error" to "No profile selected.")
 
-        val requestedPlanets = (args["planets"] as? List<*>)?.mapNotNull {
-            try { Planet.valueOf(it.toString().uppercase()) } catch (_: Exception) { null }
-        } ?: Planet.values().toList()
+        val (requestedPlanets, planetsError) = parsePlanetsArg(args["planets"])
+        if (planetsError != null) return planetsError
+        val activePlanets = requestedPlanets ?: Planet.values().toList()
 
         val positions = chart.planetPositions
-            .filter { it.planet in requestedPlanets }
+            .filter { it.planet in activePlanets }
             .associate { pos ->
                 pos.planet.name to mapOf(
                     "sign" to pos.sign.name,
@@ -361,17 +353,9 @@ class AstroToolExecutor @Inject constructor(
     ): Map<String, Any?> {
         val chart = getChart(args, context)
             ?: return mapOf("ok" to false, "error" to "No profile selected.")
-        val divisional = args["divisional"] as? String
-            ?: return mapOf("ok" to false, "error" to "divisional parameter is required (e.g., D9, D10)")
-
-        val chartType = try {
-            DivisionalChartType.values().find {
-                it.shortName.equals(divisional.replace("D", "D"), ignoreCase = true) ||
-                it.shortName.equals(divisional, ignoreCase = true) ||
-                it.name.startsWith("D${divisional.removePrefix("D").removePrefix("d")}_", ignoreCase = true)
-            } ?: DivisionalChartType.D9_NAVAMSA
-        } catch (_: Exception) {
-            DivisionalChartType.D9_NAVAMSA
+        val (chartType, divError) = parseDivisionalArg(args["divisional"])
+        if (divError != null || chartType == null) {
+            return divError ?: mapOf("ok" to false, "error" to "divisional parameter is required (e.g., D9, D10)")
         }
 
         return try {
@@ -638,8 +622,8 @@ class AstroToolExecutor @Inject constructor(
             val result = MatchmakingCalculator.calculateMatchmaking(chart1, chart2)
             mapOf(
                 "ok" to true,
-                "profile1" to mapOf("id" to chart1.id, "name" to chart1.birthData.name),
-                "profile2" to mapOf("id" to chart2.id, "name" to chart2.birthData.name),
+                "profile1" to mapOf("id" to chart1.id, "name" to PromptSanitizer.sanitizeField(chart1.birthData.name, PromptSanitizer.MAX_NAME_LENGTH)),
+                "profile2" to mapOf("id" to chart2.id, "name" to PromptSanitizer.sanitizeField(chart2.birthData.name, PromptSanitizer.MAX_NAME_LENGTH)),
                 "totalPoints" to result.totalPoints,
                 "maxPoints" to result.maxPoints,
                 "percentage" to result.percentage,
@@ -678,5 +662,130 @@ class AstroToolExecutor @Inject constructor(
 
     companion object {
         private const val TAG = "AstroToolExecutor"
+
+        internal fun parseToolArguments(rawArguments: String): Result<Map<String, Any?>> {
+            val trimmed = rawArguments.trim()
+            if (trimmed.isEmpty()) return Result.success(emptyMap())
+            return try {
+                val element = Json.parseToJsonElement(trimmed)
+                if (element !is JsonObject) {
+                    return Result.failure(IllegalArgumentException("Tool arguments must be a JSON object"))
+                }
+                val mapped = element.entries.associate { (k, v) -> k to unwrapJsonElement(v) }
+                Result.success(mapped)
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }
+
+        private fun unwrapJsonElement(element: JsonElement): Any? = when (element) {
+            is JsonNull -> null
+            is JsonPrimitive -> {
+                if (element.isString) {
+                    element.content
+                } else {
+                    element.booleanOrNull ?: element.longOrNull ?: element.doubleOrNull ?: element.content
+                }
+            }
+            is JsonArray -> element.map { unwrapJsonElement(it) }
+            is JsonObject -> element.entries.associate { (k, v) -> k to unwrapJsonElement(v) }
+        }
+
+        internal fun formatCurrentProfileResult(chart: VedicChart): Map<String, Any?> {
+            return mapOf(
+                "ok" to true,
+                "profile" to mapOf(
+                    "id" to chart.id,
+                    "name" to PromptSanitizer.sanitizeField(chart.birthData.name, PromptSanitizer.MAX_NAME_LENGTH),
+                    "datetime" to chart.birthData.dateTime.toString(),
+                    "lat" to chart.birthData.latitude,
+                    "lng" to chart.birthData.longitude,
+                    "timezone" to PromptSanitizer.sanitizeField(chart.birthData.timezone, PromptSanitizer.MAX_TIMEZONE_LENGTH),
+                    "location" to PromptSanitizer.sanitizeField(chart.birthData.location, PromptSanitizer.MAX_LOCATION_LENGTH),
+                    "gender" to (chart.birthData.gender?.name ?: "OTHER")
+                )
+            )
+        }
+
+        internal fun parseDateIsoArg(rawDate: Any?): Pair<LocalDate?, Map<String, Any?>?> {
+            return when {
+                rawDate == null -> LocalDate.now() to null
+                rawDate !is String -> {
+                    Log.w(TAG, "getPanchang: dateIso parameter is not a string")
+                    null to mapOf(
+                        "ok" to false,
+                        "error" to "Invalid dateIso parameter. Expected ISO-8601 date string (YYYY-MM-DD)."
+                    )
+                }
+                rawDate.isBlank() -> LocalDate.now() to null
+                else -> try {
+                    LocalDate.parse(rawDate.trim()) to null
+                } catch (e: Exception) {
+                    Log.w(TAG, "getPanchang: invalid dateIso parameter", e)
+                    null to mapOf(
+                        "ok" to false,
+                        "error" to "Invalid dateIso parameter '${PromptSanitizer.sanitizeField(rawDate, 32)}'. Expected ISO-8601 date (YYYY-MM-DD)."
+                    )
+                }
+            }
+        }
+
+        internal fun parsePlanetsArg(rawPlanets: Any?): Pair<List<Planet>?, Map<String, Any?>?> {
+            return when {
+                rawPlanets == null -> Planet.values().toList() to null
+                rawPlanets !is List<*> -> {
+                    Log.w(TAG, "getPlanetPositions: planets parameter is not a list")
+                    null to mapOf(
+                        "ok" to false,
+                        "error" to "Invalid planets parameter. Expected a list of planet names (e.g., SUN, MOON, MARS)."
+                    )
+                }
+                else -> {
+                    val parsed = mutableListOf<Planet>()
+                    val invalid = mutableListOf<String>()
+                    for (entry in rawPlanets) {
+                        val name = entry?.toString()?.trim().orEmpty()
+                        try {
+                            parsed.add(Planet.valueOf(name.uppercase()))
+                        } catch (e: Exception) {
+                            Log.w(TAG, "getPlanetPositions: invalid planet '$name'", e)
+                            invalid.add(name.ifEmpty { "<empty>" })
+                        }
+                    }
+                    if (invalid.isNotEmpty()) {
+                        null to mapOf(
+                            "ok" to false,
+                            "error" to "Invalid planet parameter(s): ${invalid.joinToString(", ")}. Valid values: ${Planet.values().joinToString(", ") { it.name }}."
+                        )
+                    } else {
+                        parsed.ifEmpty { Planet.values().toList() } to null
+                    }
+                }
+            }
+        }
+
+        internal fun parseDivisionalArg(rawDivisional: Any?): Pair<DivisionalChartType?, Map<String, Any?>?> {
+            val divisional = rawDivisional as? String
+                ?: return null to mapOf("ok" to false, "error" to "divisional parameter is required (e.g., D9, D10)")
+            val normalizedDiv = divisional.trim()
+            val chartType = try {
+                DivisionalChartType.values().find {
+                    it.shortName.equals(normalizedDiv, ignoreCase = true) ||
+                        it.name.equals(normalizedDiv, ignoreCase = true) ||
+                        it.name.startsWith("D${normalizedDiv.removePrefix("D").removePrefix("d")}_", ignoreCase = true)
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "getDivisionalChart: failed to resolve divisional parameter '$normalizedDiv'", e)
+                null
+            }
+            if (chartType == null) {
+                Log.w(TAG, "getDivisionalChart: unsupported divisional parameter '$normalizedDiv'")
+                return null to mapOf(
+                    "ok" to false,
+                    "error" to "Invalid divisional parameter '${PromptSanitizer.sanitizeField(normalizedDiv, 32)}'. Supported values: ${DivisionalChartType.values().joinToString(", ") { it.shortName }}."
+                )
+            }
+            return chartType to null
+        }
     }
 }
