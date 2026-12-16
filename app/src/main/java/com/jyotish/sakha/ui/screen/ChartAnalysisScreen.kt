@@ -1,4 +1,4 @@
-﻿package com.jyotish.sakha.ui.screen
+package com.jyotish.sakha.ui.screen
 
 import android.content.Context
 import androidx.compose.animation.*
@@ -53,6 +53,8 @@ import com.jyotish.sakha.ui.theme.JyotishTokens
 import com.jyotish.sakha.ui.viewmodel.ChartViewModel
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
 import com.jyotish.sakha.ui.theme.emphasized
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Chart Analysis Screen - Clean Navigation for Chart Details
@@ -372,13 +374,30 @@ private fun YogasTabContentWrapper(
 @Composable
 private fun DashasTabContentWrapper(chart: VedicChart) {
     val activeYearBasis = DashaUtils.getDefaultYearBasis()
-    val timeline = remember(chart, activeYearBasis) { DashaCalculator.calculateDashaTimeline(chart) }
+    val timeline by produceState<DashaCalculator.DashaTimeline?>(
+        initialValue = null,
+        key1 = chart,
+        key2 = activeYearBasis
+    ) {
+        value = null
+        value = withContext(Dispatchers.Default) {
+            DashaCalculator.calculateDashaTimeline(chart)
+        }
+    }
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(AppTheme.ScreenBackground)
     ) {
-        DashasTabContent(timeline = timeline)
+        val currentTimeline = timeline
+        if (currentTimeline == null) {
+            CircularProgressIndicator(
+                modifier = Modifier.align(Alignment.Center),
+                color = AppTheme.AccentPrimary
+            )
+        } else {
+            DashasTabContent(timeline = currentTimeline)
+        }
     }
 }
 

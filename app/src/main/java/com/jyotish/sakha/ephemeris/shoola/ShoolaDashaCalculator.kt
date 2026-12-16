@@ -10,6 +10,11 @@ import com.jyotish.sakha.ephemeris.shoola.ShoolaDashaEvaluator.assessHealthSever
 import com.jyotish.sakha.ephemeris.shoola.ShoolaDashaEvaluator.assessPeriodNature
 import com.jyotish.sakha.ephemeris.shoola.ShoolaDashaEvaluator.calculateLongevityAssessment
 import com.jyotish.sakha.ephemeris.shoola.ShoolaHelpers.aspectsPoint
+import com.jyotish.sakha.ephemeris.shoola.ShoolaHelpers.countBeneficAspects
+import com.jyotish.sakha.ephemeris.shoola.ShoolaHelpers.countMaleficAspects
+import com.jyotish.sakha.ephemeris.shoola.ShoolaHelpers.isDebilitated
+import com.jyotish.sakha.ephemeris.shoola.ShoolaHelpers.isExalted
+import com.jyotish.sakha.ephemeris.shoola.ShoolaHelpers.isOwnSign
 import com.jyotish.sakha.ephemeris.shoola.ShoolaTriMurtiAnalyzer.calculateTriMurti
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -60,11 +65,112 @@ object ShoolaDashaCalculator {
         ascendantSign: ZodiacSign,
         triMurti: TriMurtiAnalysis
     ): Pair<ZodiacSign, DashaDirection> {
-        val startSign = chart.planetPositions.find { it.planet == triMurti.rudra }
-            ?.let { ZodiacSign.fromLongitude(it.longitude) } ?: ascendantSign
+        val firstHouseSign = ascendantSign
+        val seventhHouseSign = ZodiacSign.entries[(ascendantSign.number - 1 + 6) % 12]
 
-        val direction = if (startSign.number % 2 == 1) DashaDirection.DIRECT else DashaDirection.REVERSE
+        val startSign = selectStrongerSign(chart, firstHouseSign, seventhHouseSign)
+        val isDayBirth = isDayBirth(chart, ascendantSign)
+        val isOddSign = startSign.number % 2 == 1
+        val direction = if (isOddSign == isDayBirth) DashaDirection.DIRECT else DashaDirection.REVERSE
         return startSign to direction
+    }
+
+    private fun selectStrongerSign(
+        chart: VedicChart,
+        firstHouseSign: ZodiacSign,
+        seventhHouseSign: ZodiacSign
+    ): ZodiacSign {
+        if (chart.planetPositions.isEmpty()) return firstHouseSign
+
+        val firstStrength = evaluateSignStrength(chart, firstHouseSign)
+        val seventhStrength = evaluateSignStrength(chart, seventhHouseSign)
+
+        return when {
+            firstStrength > seventhStrength -> firstHouseSign
+            seventhStrength > firstStrength -> seventhHouseSign
+            else -> breakStrengthTie(chart, firstHouseSign, seventhHouseSign)
+        }
+    }
+
+    private fun evaluateSignStrength(chart: VedicChart, sign: ZodiacSign): Double {
+        var strength = 0.0
+        val occupants = chart.planetPositions.filter { ZodiacSign.fromLongitude(it.longitude) == sign }
+
+        // Evaluate occupying planets and their dignities/aspects
+        for (pos in occupants) {
+            strength += 20.0
+            if (isExalted(pos.planet, sign)) strength += 15.0
+            if (isOwnSign(pos.planet, sign)) strength += 10.0
+            if (isDebilitated(pos.planet, sign)) strength -= 10.0
+            strength += countBeneficAspects(chart.planetPositions, pos) * 3.0
+            strength -= countMaleficAspects(chart.planetPositions, pos) * 2.0
+        }
+
+        // Evaluate sign lord dignity, placement, and aspects
+        val lord = sign.ruler
+        val lordPos = chart.planetPositions.find { it.planet == lord }
+        if (lordPos != null) {
+            val lordSign = ZodiacSign.fromLongitude(lordPos.longitude)
+            if (isExalted(lord, lordSign)) strength += 20.0
+            if (isOwnSign(lord, lordSign)) strength += 15.0
+            if (isDebilitated(lord, lordSign)) strength -= 15.0
+
+            strength += when (lordPos.house) {
+                1, 4, 7, 10 -> 10.0
+                5, 9 -> 8.0
+                2, 11 -> 5.0
+                3 -> 2.0
+                6, 8, 12 -> -5.0
+                else -> 0.0
+            }
+
+            strength += countBeneficAspects(chart.planetPositions, lordPos) * 4.0
+            strength -= countMaleficAspects(chart.planetPositions, lordPos) * 2.0
+        }
+
+        // Evaluate benefic aspects cast onto the sign itself
+        val signMidpoint = (sign.number - 1) * 30.0 + 15.0
+        val beneficAspectsOnSign = chart.planetPositions.count { pos ->
+            pos.planet in listOf(Planet.JUPITER, Planet.VENUS, Planet.MERCURY) &&
+                ZodiacSign.fromLongitude(pos.longitude) != sign &&
+                aspectsPoint(pos.planet, pos.longitude, signMidpoint)
+        }
+        strength += beneficAspectsOnSign * 5.0
+
+        return strength
+    }
+
+    private fun breakStrengthTie(
+        chart: VedicChart,
+        firstHouseSign: ZodiacSign,
+        seventhHouseSign: ZodiacSign
+    ): ZodiacSign {
+        val firstOccupants = chart.planetPositions.count { ZodiacSign.fromLongitude(it.longitude) == firstHouseSign }
+        val seventhOccupants = chart.planetPositions.count { ZodiacSign.fromLongitude(it.longitude) == seventhHouseSign }
+        if (firstOccupants != seventhOccupants) {
+            return if (firstOccupants > seventhOccupants) firstHouseSign else seventhHouseSign
+        }
+
+        val firstLordDegree = chart.planetPositions.find { it.planet == firstHouseSign.ruler }
+            ?.let { ((it.longitude % 30.0) + 30.0) % 30.0 }
+        val seventhLordDegree = chart.planetPositions.find { it.planet == seventhHouseSign.ruler }
+            ?.let { ((it.longitude % 30.0) + 30.0) % 30.0 }
+
+        if (firstLordDegree != null && seventhLordDegree != null && firstLordDegree != seventhLordDegree) {
+            return if (firstLordDegree > seventhLordDegree) firstHouseSign else seventhHouseSign
+        }
+
+        return firstHouseSign
+    }
+
+    private fun isDayBirth(chart: VedicChart, ascendantSign: ZodiacSign): Boolean {
+        val sunPos = chart.planetPositions.find { it.planet == Planet.SUN } ?: return true
+        val sunHouse = if (sunPos.house in 1..12) {
+            sunPos.house
+        } else {
+            ((ZodiacSign.fromLongitude(sunPos.longitude).number - ascendantSign.number + 12) % 12) + 1
+        }
+        return sunHouse in 7..12
     }
 
     private fun calculateMahadashas(

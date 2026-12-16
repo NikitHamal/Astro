@@ -75,6 +75,12 @@ import com.jyotish.sakha.ephemeris.yoga.YogaStrength
  */
 object YogaCalculator {
 
+    private val rajaYogaEvaluator = RajaYogaEvaluator()
+    private val dhanaYogaEvaluator = DhanaYogaEvaluator()
+    private val mahapurushaYogaEvaluator = MahapurushaYogaEvaluator()
+    private val chandraYogaEvaluator = ChandraYogaEvaluator()
+    private val negativeYogaEvaluator = NegativeYogaEvaluator()
+
     /**
      * Registry of yoga evaluators
      *
@@ -85,13 +91,13 @@ object YogaCalculator {
     private val evaluators: List<YogaEvaluator> by lazy {
         listOf(
             // ===== Core Evaluators =====
-            RajaYogaEvaluator(),
-            DhanaYogaEvaluator(),
-            MahapurushaYogaEvaluator(),
+            rajaYogaEvaluator,
+            dhanaYogaEvaluator,
+            mahapurushaYogaEvaluator,
             NabhasaYogaEvaluator(),
-            ChandraYogaEvaluator(),
+            chandraYogaEvaluator,
             SolarYogaEvaluator(),
-            NegativeYogaEvaluator(),
+            negativeYogaEvaluator,
             BhavaYogaEvaluator(),
             ConjunctionYogaEvaluator(),
             AdvancedYogaEvaluator(),
@@ -237,21 +243,21 @@ object YogaCalculator {
      * Quick check for Raja Yoga presence
      */
     fun hasRajaYoga(chart: VedicChart): Boolean {
-        return RajaYogaEvaluator().evaluate(chart).isNotEmpty()
+        return rajaYogaEvaluator.evaluate(chart).isNotEmpty()
     }
 
     /**
      * Quick check for Mahapurusha Yoga presence
      */
     fun hasMahapurushaYoga(chart: VedicChart): Boolean {
-        return MahapurushaYogaEvaluator().evaluate(chart).isNotEmpty()
+        return mahapurushaYogaEvaluator.evaluate(chart).isNotEmpty()
     }
 
     /**
      * Quick check for Gaja-Kesari Yoga presence
      */
     fun hasGajaKesariYoga(chart: VedicChart): Boolean {
-        return ChandraYogaEvaluator().evaluate(chart).any {
+        return chandraYogaEvaluator.evaluate(chart).any {
             it.name.contains("Gaja-Kesari")
         }
     }
@@ -260,7 +266,7 @@ object YogaCalculator {
      * Quick check for Kala Sarpa Yoga presence
      */
     fun hasKalaSarpaYoga(chart: VedicChart): Boolean {
-        return NegativeYogaEvaluator().evaluate(chart).any {
+        return negativeYogaEvaluator.evaluate(chart).any {
             it.name.contains("Kala Sarpa")
         }
     }
@@ -269,7 +275,7 @@ object YogaCalculator {
      * Quick check for Dhana Yoga presence
      */
     fun hasDhanaYoga(chart: VedicChart): Boolean {
-        return DhanaYogaEvaluator().evaluate(chart).isNotEmpty()
+        return dhanaYogaEvaluator.evaluate(chart).isNotEmpty()
     }
 
     /**
