@@ -71,7 +71,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun CitySearchSheet(
     onDismiss: () -> Unit,
-    onSelectCity: (city: String, region: String, latitude: Double, longitude: Double) -> Unit,
+    onSelectCity: (city: String, region: String, latitude: Double, longitude: Double, timezoneId: String?) -> Unit,
     onSearch: suspend (String) -> Result<List<GeocodingService.GeocodingResult>>
 ) {
     var query by remember { mutableStateOf("") }
@@ -173,7 +173,13 @@ fun CitySearchSheet(
                             cityName = city.name,
                             regionName = city.region,
                             onClick = {
-                                onSelectCity(city.name, city.region, city.latitude, city.longitude)
+                                onSelectCity(
+                                    city.name,
+                                    city.region,
+                                    city.latitude,
+                                    city.longitude,
+                                    city.timezoneId
+                                )
                             }
                         )
                     }
@@ -216,7 +222,13 @@ fun CitySearchSheet(
                                 cityName = city,
                                 regionName = region,
                                 onClick = {
-                                    onSelectCity(city, region, result.latitude, result.longitude)
+                                    onSelectCity(
+                                        city,
+                                        region,
+                                        result.latitude,
+                                        result.longitude,
+                                        result.timezoneId
+                                    )
                                 }
                             )
                         }
@@ -291,7 +303,8 @@ data class PopularCity(
     val name: String,
     val region: String,
     val latitude: Double,
-    val longitude: Double
+    val longitude: Double,
+    val timezoneId: String? = null
 )
 
 object CitySearchDefaults {
@@ -300,25 +313,25 @@ object CitySearchDefaults {
      * the app is for, then the cities its readers most often ask about abroad.
      */
     val PopularCities: List<PopularCity> = listOf(
-        PopularCity("Kathmandu", "Bagmati, Nepal", 27.7172, 85.3240),
-        PopularCity("Pokhara", "Kaski, Gandaki, Nepal", 28.2096, 83.9856),
-        PopularCity("Lalitpur", "Patan, Bagmati, Nepal", 27.6667, 85.3222),
-        PopularCity("Bhaktapur", "Bagmati, Nepal", 27.6710, 85.4298),
-        PopularCity("Bharatpur", "Chitwan, Bagmati, Nepal", 27.6833, 84.4333),
-        PopularCity("Biratnagar", "Morang, Koshi, Nepal", 26.4525, 87.2718),
-        PopularCity("Birgunj", "Parsa, Madhesh, Nepal", 27.0137, 84.8773),
-        PopularCity("Butwal", "Rupandehi, Lumbini, Nepal", 27.7000, 83.4500),
-        PopularCity("Dharan", "Sunsari, Koshi, Nepal", 26.8124, 87.2834),
-        PopularCity("Hetauda", "Makwanpur, Bagmati, Nepal", 27.4286, 85.0333),
-        PopularCity("Janakpur", "Dhanusha, Madhesh, Nepal", 26.7288, 85.9244),
-        PopularCity("Nepalgunj", "Banke, Lumbini, Nepal", 28.0500, 81.6167),
-        PopularCity("Dhangadhi", "Kailali, Sudurpashchim, Nepal", 28.6833, 80.6000),
-        PopularCity("Birtamod", "Jhapa, Koshi, Nepal", 26.6385, 87.9892),
-        PopularCity("Lumbini", "Rupandehi, Lumbini, Nepal", 27.4833, 83.2750),
-        PopularCity("London", "England, United Kingdom", 51.5074, -0.1278),
-        PopularCity("New Delhi", "Delhi, India", 28.6139, 77.2090),
-        PopularCity("Tokyo", "Kanto, Japan", 35.6762, 139.6503),
-        PopularCity("Sydney", "New South Wales, Australia", -33.8688, 151.2093),
-        PopularCity("Dubai", "Dubai, United Arab Emirates", 25.2048, 55.2708)
+        PopularCity("Kathmandu", "Bagmati, Nepal", 27.7172, 85.3240, "Asia/Kathmandu"),
+        PopularCity("Pokhara", "Kaski, Gandaki, Nepal", 28.2096, 83.9856, "Asia/Kathmandu"),
+        PopularCity("Lalitpur", "Patan, Bagmati, Nepal", 27.6667, 85.3222, "Asia/Kathmandu"),
+        PopularCity("Bhaktapur", "Bagmati, Nepal", 27.6710, 85.4298, "Asia/Kathmandu"),
+        PopularCity("Bharatpur", "Chitwan, Bagmati, Nepal", 27.6833, 84.4333, "Asia/Kathmandu"),
+        PopularCity("Biratnagar", "Morang, Koshi, Nepal", 26.4525, 87.2718, "Asia/Kathmandu"),
+        PopularCity("Birgunj", "Parsa, Madhesh, Nepal", 27.0137, 84.8773, "Asia/Kathmandu"),
+        PopularCity("Butwal", "Rupandehi, Lumbini, Nepal", 27.7000, 83.4500, "Asia/Kathmandu"),
+        PopularCity("Dharan", "Sunsari, Koshi, Nepal", 26.8124, 87.2834, "Asia/Kathmandu"),
+        PopularCity("Hetauda", "Makwanpur, Bagmati, Nepal", 27.4286, 85.0333, "Asia/Kathmandu"),
+        PopularCity("Janakpur", "Dhanusha, Madhesh, Nepal", 26.7288, 85.9244, "Asia/Kathmandu"),
+        PopularCity("Nepalgunj", "Banke, Lumbini, Nepal", 28.0500, 81.6167, "Asia/Kathmandu"),
+        PopularCity("Dhangadhi", "Kailali, Sudurpashchim, Nepal", 28.6833, 80.6000, "Asia/Kathmandu"),
+        PopularCity("Birtamod", "Jhapa, Koshi, Nepal", 26.6385, 87.9892, "Asia/Kathmandu"),
+        PopularCity("Lumbini", "Rupandehi, Lumbini, Nepal", 27.4833, 83.2750, "Asia/Kathmandu"),
+        PopularCity("London", "England, United Kingdom", 51.5074, -0.1278, "Europe/London"),
+        PopularCity("New Delhi", "Delhi, India", 28.6139, 77.2090, "Asia/Kolkata"),
+        PopularCity("Tokyo", "Kanto, Japan", 35.6762, 139.6503, "Asia/Tokyo"),
+        PopularCity("Sydney", "New South Wales, Australia", -33.8688, 151.2093, "Australia/Sydney"),
+        PopularCity("Dubai", "Dubai, United Arab Emirates", 25.2048, 55.2708, "Asia/Dubai")
     )
 }

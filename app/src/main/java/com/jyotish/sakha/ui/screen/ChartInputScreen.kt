@@ -1,4 +1,4 @@
-﻿package com.jyotish.sakha.ui.screen
+package com.jyotish.sakha.ui.screen
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
@@ -32,6 +32,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jyotish.sakha.ui.theme.displayCaps
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.jyotish.sakha.core.common.BikramSambatConverter
 import com.jyotish.sakha.core.common.DateSystem
@@ -117,6 +119,9 @@ fun ChartInputScreen(
     var latitude by rememberSaveable { mutableStateOf("") }
     var longitude by rememberSaveable { mutableStateOf("") }
     var selectedTimezone by rememberSaveable { mutableStateOf(ZoneId.systemDefault().id) }
+    var pendingTimezoneJob by remember { mutableStateOf<Job?>(null) }
+    var isSubmittingChart by remember { mutableStateOf(false) }
+    var lastAutoResolvedCoordKey by rememberSaveable { mutableStateOf<String?>(null) }
 
     // Track if we've initialized from edit data (to prevent re-initialization)
     var hasInitializedFromEdit by rememberSaveable { mutableStateOf(false) }
@@ -161,7 +166,33 @@ fun ChartInputScreen(
             latitude = String.format(java.util.Locale.US, "%.6f", chartToEdit.latitude)
             longitude = String.format(java.util.Locale.US, "%.6f", chartToEdit.longitude)
             selectedTimezone = chartToEdit.timezone
+            lastAutoResolvedCoordKey = String.format(
+                java.util.Locale.US,
+                "%.4f|%.4f",
+                chartToEdit.latitude,
+                chartToEdit.longitude
+            )
             hasInitializedFromEdit = true
+        }
+    }
+
+    // Automatically resolve IANA timezone locally when valid coordinates are entered or pasted
+    LaunchedEffect(latitude, longitude) {
+        val parsedLat = parseCoordinate(latitude)
+        val parsedLon = parseCoordinate(longitude)
+        if (parsedLat != null && parsedLon != null &&
+            parsedLat in -90.0..90.0 && parsedLon in -180.0..180.0
+        ) {
+            val coordKey = String.format(java.util.Locale.US, "%.4f|%.4f", parsedLat, parsedLon)
+            if (coordKey != lastAutoResolvedCoordKey) {
+                pendingTimezoneJob?.cancel()
+                pendingTimezoneJob = scope.launch {
+                    delay(150)
+                    val resolved = viewModel.resolveTimezone(parsedLat, parsedLon)
+                    selectedTimezone = normalizeTimezoneForStorage(resolved.timezoneId)
+                    lastAutoResolvedCoordKey = coordKey
+                }
+            }
         }
     }
 
@@ -269,7 +300,11 @@ fun ChartInputScreen(
                         }
                     },
                     onShowTimePicker = { showTimePicker = true },
-                    onTimezoneSelected = { selectedTimezone = it },
+                    onTimezoneSelected = { picked ->
+                        pendingTimezoneJob?.cancel()
+                        pendingTimezoneJob = null
+                        selectedTimezone = picked
+                    },
                     onToggleDateSystem = { useBSPicker = !useBSPicker }
                 )
 
@@ -292,70 +327,78 @@ fun ChartInputScreen(
 
                 JyotishButton(
                     text = if (isEditMode) stringResource(StringKey.BTN_UPDATE_SAVE) else stringResource(StringKey.BTN_GENERATE_SAVE),
-                    isLoading = isCalculating,
-                    enabled = !isCalculating,
+                    isLoading = isCalculating || isSubmittingChart,
+                    enabled = !isCalculating && !isSubmittingChart,
                     icon = Icons.Outlined.PlayArrow,
                     onClick = {
-                        val normalizedTimezone = normalizeTimezoneForStorage(selectedTimezone)
+                        scope.launch {
+                            isSubmittingChart = true
+                            try {
+                                pendingTimezoneJob?.join()
+                                val normalizedTimezone = normalizeTimezoneForStorage(selectedTimezone)
 
-                        if (isEditMode && chartToEdit != null) {
-                            val currentLat = parseCoordinate(latitude)
-                            val currentLon = parseCoordinate(longitude)
-                            val candidateBirthData = BirthData(
-                                name = name.ifBlank { unknownText },
-                                dateTime = LocalDateTime.of(selectedDate, selectedTime),
-                                latitude = currentLat ?: chartToEdit.latitude,
-                                longitude = currentLon ?: chartToEdit.longitude,
-                                timezone = normalizedTimezone,
-                                location = locationLabel.ifBlank { unknownText },
-                                gender = selectedGender
-                            )
+                                if (isEditMode && chartToEdit != null) {
+                                    val currentLat = parseCoordinate(latitude)
+                                    val currentLon = parseCoordinate(longitude)
+                                    val candidateBirthData = BirthData(
+                                        name = name.ifBlank { unknownText },
+                                        dateTime = LocalDateTime.of(selectedDate, selectedTime),
+                                        latitude = currentLat ?: chartToEdit.latitude,
+                                        longitude = currentLon ?: chartToEdit.longitude,
+                                        timezone = normalizedTimezone,
+                                        location = locationLabel.ifBlank { unknownText },
+                                        gender = selectedGender
+                                    )
 
-                            if (isSameAsExistingChartInput(candidateBirthData, chartToEdit)) {
-                                chartCalculationInitiated = false
-                                chartSaveRequested = false
-                                onChartCalculated()
-                                return@JyotishButton
+                                    if (isSameAsExistingChartInput(candidateBirthData, chartToEdit)) {
+                                        chartCalculationInitiated = false
+                                        chartSaveRequested = false
+                                        onChartCalculated()
+                                        return@launch
+                                    }
+                                }
+
+                                // Use comprehensive validation for all birth data fields
+                                val validationKey = validateBirthDataInput(
+                                    name = name,
+                                    latitude = latitude,
+                                    longitude = longitude,
+                                    selectedDate = selectedDate,
+                                    locationLabel = locationLabel,
+                                    timezone = normalizedTimezone
+                                )
+                                if (validationKey != null) {
+                                    errorKey = validationKey
+                                    showErrorDialog = true
+                                    return@launch
+                                }
+
+                                // Use parseCoordinate to handle degree symbols and other formats
+                                val lat = parseCoordinate(latitude) ?: return@launch
+                                val lon = parseCoordinate(longitude) ?: return@launch
+                                val dateTime = LocalDateTime.of(selectedDate, selectedTime)
+
+                                val birthData = BirthData(
+                                    name = name.ifBlank { unknownText },
+                                    dateTime = dateTime,
+                                    latitude = lat,
+                                    longitude = lon,
+                                    timezone = normalizedTimezone,
+                                    location = locationLabel.ifBlank { unknownText },
+                                    gender = selectedGender
+                                )
+
+                                chartCalculationInitiated = true
+                                if (isEditMode && editChartId != null) {
+                                    // Update existing chart
+                                    viewModel.calculateChartForUpdate(birthData, editChartId)
+                                } else {
+                                    // Create new chart
+                                    viewModel.calculateChart(birthData)
+                                }
+                            } finally {
+                                isSubmittingChart = false
                             }
-                        }
-
-                        // Use comprehensive validation for all birth data fields
-                        val validationKey = validateBirthDataInput(
-                            name = name,
-                            latitude = latitude,
-                            longitude = longitude,
-                            selectedDate = selectedDate,
-                            locationLabel = locationLabel,
-                            timezone = normalizedTimezone
-                        )
-                        if (validationKey != null) {
-                            errorKey = validationKey
-                            showErrorDialog = true
-                            return@JyotishButton
-                        }
-
-                        // Use parseCoordinate to handle degree symbols and other formats
-                        val lat = parseCoordinate(latitude) ?: return@JyotishButton
-                        val lon = parseCoordinate(longitude) ?: return@JyotishButton
-                        val dateTime = LocalDateTime.of(selectedDate, selectedTime)
-
-                        val birthData = BirthData(
-                            name = name.ifBlank { unknownText },
-                            dateTime = dateTime,
-                            latitude = lat,
-                            longitude = lon,
-                            timezone = normalizedTimezone,
-                            location = locationLabel.ifBlank { unknownText },
-                            gender = selectedGender
-                        )
-
-                        chartCalculationInitiated = true
-                        if (isEditMode && editChartId != null) {
-                            // Update existing chart
-                            viewModel.calculateChartForUpdate(birthData, editChartId)
-                        } else {
-                            // Create new chart
-                            viewModel.calculateChart(birthData)
                         }
                     }
                 )
@@ -428,14 +471,22 @@ fun ChartInputScreen(
         CitySearchSheet(
             onDismiss = { showCitySearchSheet = false },
             onSearch = { viewModel.searchLocation(it) },
-            onSelectCity = { city, region, lat, lon ->
+            onSelectCity = { city, region, lat, lon, tzId ->
                 locationLabel = if (region.isBlank()) city else "$city, $region"
                 latitude = String.format(java.util.Locale.US, "%.6f", lat)
                 longitude = String.format(java.util.Locale.US, "%.6f", lon)
-                // Resolved for them, still editable below.
-                scope.launch {
-                    val resolved = viewModel.resolveTimezone(lat, lon)
-                    selectedTimezone = normalizeTimezoneForStorage(resolved)
+                lastAutoResolvedCoordKey = String.format(java.util.Locale.US, "%.4f|%.4f", lat, lon)
+                pendingTimezoneJob?.cancel()
+                val sanitizedKnown = TimezoneSanitizer.resolveZoneIdOrNull(tzId)?.id
+                if (sanitizedKnown != null) {
+                    selectedTimezone = normalizeTimezoneForStorage(sanitizedKnown)
+                    pendingTimezoneJob = null
+                } else {
+                    // Resolved for them, still editable below; awaited before calculation.
+                    pendingTimezoneJob = scope.launch {
+                        val resolved = viewModel.resolveTimezone(lat, lon)
+                        selectedTimezone = normalizeTimezoneForStorage(resolved.timezoneId)
+                    }
                 }
                 showCitySearchSheet = false
             }
