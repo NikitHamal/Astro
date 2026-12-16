@@ -271,7 +271,7 @@ enum class StringKeyDosha(override val en: String, override val ne: String) : St
     SYNASTRY_CHALLENGING("Challenging Aspects", "चुनौतीपूर्ण दृष्टिहरू"),
     SYNASTRY_PLANET_CONNECTIONS("Planetary Connections", "ग्रह सम्बन्धहरू"),
     SYNASTRY_HOUSE_INFLUENCE("House Influences", "भाव प्रभावहरू"),
-    SYNASTRY_PLANET_IN_HOUSE("%s in %s's House %d", "%s को भाव %d मा %s"),
+    SYNASTRY_PLANET_IN_HOUSE("%s in %s's House %d", "%2\$s को भाव %3\$d मा %1\$s"),
     SYNASTRY_ASPECT_ORB("Orb: %.1f°", "ओर्ब: %.1f°"),
     SYNASTRY_APPLYING("Applying", "निकट आउँदै"),
     SYNASTRY_SEPARATING("Separating", "टाढा जाँदै"),
@@ -1507,7 +1507,7 @@ enum class StringKeyDosha(override val en: String, override val ne: String) : St
     UPACHAYA_REC_JUPITER_3("Maintain ethical standards", "नैतिक मापदण्डहरू कायम राख्नुहोस्"),
 
     UPACHAYA_HOUSE_NO_TRANSIT("No active Upachaya transits in %s house", "%s भावमा कुनै सक्रिय उपचय गोचर छैन"),
-    UPACHAYA_HOUSE_PLANETS_COUNT("%d planet(s) transiting %s house", "%s भावमा %d ग्रह(हरू) गोचर गर्दै"),
+    UPACHAYA_HOUSE_PLANETS_COUNT("%d planet(s) transiting %s house", "%2\$s भावमा %1\$d ग्रह(हरू) गोचर गर्दै"),
     UPACHAYA_SATURN_PROGRESS("Saturn brings slow, steady progress in %s", "शनिले %s मा ढिलो तर स्थिर प्रगति ल्याउँछ"),
     UPACHAYA_MARS_PROGRESS("Mars energizes action in %s", "मंगलले %s मा कार्यलाई ऊर्जित गर्छ"),
     UPACHAYA_JUPITER_PROGRESS("Jupiter expands opportunities in %s", "बृहस्पतिले %s मा अवसरहरू विस्तार गर्छ"),

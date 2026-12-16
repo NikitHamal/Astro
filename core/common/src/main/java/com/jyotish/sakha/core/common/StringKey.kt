@@ -591,8 +591,8 @@ enum class StringKey(override val en: String, override val ne: String) : StringK
     HOROSCOPE_OWN_SIGN("Strong in own sign.", "आफ्नै राशिमा बलियो।"),
     HOROSCOPE_EXALTED("Exalted - excellent results.", "उच्च - उत्कृष्ट परिणामहरू।"),
     HOROSCOPE_DEBILITATED("Debilitated - results weakened.", "नीच - परिणामहरू कमजोर।"),
-    HOROSCOPE_FAVORABLE_TRANSIT("Favorable %s transit in house %d.", "भाव %d मा अनुकूल %s गोचर।"),
-    HOROSCOPE_UNFAVORABLE_TRANSIT("Challenging %s transit in house %d.", "भाव %d मा चुनौतीपूर्ण %s गोचर।"),
+    HOROSCOPE_FAVORABLE_TRANSIT("Favorable %s transit in house %d.", "भाव %2\$d मा अनुकूल %1\$s गोचर।"),
+    HOROSCOPE_UNFAVORABLE_TRANSIT("Challenging %s transit in house %d.", "भाव %2\$d मा चुनौतीपूर्ण %1\$s गोचर।"),
     HOROSCOPE_BALANCED_ENERGY("Balanced energy in this area.", "यस क्षेत्रमा सन्तुलित ऊर्जा।"),
 
     // ============================================

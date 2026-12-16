@@ -461,11 +461,11 @@ enum class StringKeyAnalysis(override val en: String, override val ne: String) :
     PREDICTION_RETROGRADE("Retrograde Motion", "वक्री गति"),
     PREDICTION_RETROGRADE_DESC("Retrograde planets work on an internal level. Results may be delayed but often more profound.", "वक्री ग्रहहरू आन्तरिक स्तरमा काम गर्छन्। परिणामहरू ढिलो हुन सक्छन् तर प्रायः अधिक गहिरो हुन्छन्।"),
     PREDICTION_TRIKONA("Trikona Placement", "त्रिकोण स्थिति"),
-    PREDICTION_TRIKONA_DESC("%s in house %d (Trikona) is auspicious for fortune and dharma.", "भाव %d (त्रिकोण) मा %s भाग्य र धर्मको लागि शुभ छ।"),
+    PREDICTION_TRIKONA_DESC("%s in house %d (Trikona) is auspicious for fortune and dharma.", "भाव %2\$d (त्रिकोण) मा %1\$s भाग्य र धर्मको लागि शुभ छ।"),
     PREDICTION_DUSTHANA("Dusthana Placement", "दुःस्थान स्थिति"),
-    PREDICTION_DUSTHANA_DESC("%s in house %d may face obstacles but can also give transformative experiences.", "भाव %d मा %s ले बाधाहरू सामना गर्न सक्छ तर रूपान्तरणकारी अनुभवहरू पनि दिन सक्छ।"),
+    PREDICTION_DUSTHANA_DESC("%s in house %d may face obstacles but can also give transformative experiences.", "भाव %2\$d मा %1\$s ले बाधाहरू सामना गर्न सक्छ तर रूपान्तरणकारी अनुभवहरू पनि दिन सक्छ।"),
     PREDICTION_KENDRA("Kendra Placement", "केन्द्र स्थिति"),
-    PREDICTION_KENDRA_DESC("%s in house %d (Kendra) gains strength and visibility.", "भाव %d (केन्द्र) मा %s ले बल र दृश्यता प्राप्त गर्दछ।"),
+    PREDICTION_KENDRA_DESC("%s in house %d (Kendra) gains strength and visibility.", "भाव %2\$d (केन्द्र) मा %1\$s ले बल र दृश्यता प्राप्त गर्दछ।"),
 
     // ============================================
     // VARSHAPHALA - TAJIKA ASPECT TYPES
@@ -738,7 +738,7 @@ enum class StringKeyAnalysis(override val en: String, override val ne: String) :
     TRIPATAKI_DHARMA_AREA("righteousness, fortune, and higher learning", "धार्मिकता, भाग्य र उच्च शिक्षा"),
     TRIPATAKI_ARTHA_AREA("wealth, career, and practical achievements", "धन, क्यारियर र व्यावहारिक उपलब्धिहरू"),
     TRIPATAKI_KAMA_AREA("relationships, desires, and social connections", "सम्बन्धहरू, इच्छाहरू र सामाजिक सम्बन्धहरू"),
-    TRIPATAKI_PLANETS_IN_TRIKONA("%d planet(s) in %s trikona emphasizes %s.", "%s त्रिकोणमा %d ग्रह(हरू)ले %s मा जोड दिन्छ।"),
+    TRIPATAKI_PLANETS_IN_TRIKONA("%d planet(s) in %s trikona emphasizes %s.", "%2\$s त्रिकोणमा %1\$d ग्रह(हरू)ले %3\$s मा जोड दिन्छ।"),
     TRIPATAKI_BALANCED_DISTRIBUTION("Balanced distribution of planetary energies across all life sectors.", "सबै जीवन क्षेत्रहरूमा ग्रह ऊर्जाहरूको सन्तुलित वितरण।"),
 
     // ============================================
