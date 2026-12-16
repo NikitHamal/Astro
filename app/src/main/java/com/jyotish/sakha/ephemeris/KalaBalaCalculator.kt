@@ -280,9 +280,9 @@ object KalaBalaCalculator {
         )
         panchangaCalculator.close()
 
-        val sunriseJD = panchanga.sunriseJD
-        val sunsetJD = panchanga.sunsetJD
         val birthJD = chart.julianDay
+        val sunriseJD = panchanga.sunriseJD ?: (birthJD - 0.25)
+        val sunsetJD = panchanga.sunsetJD ?: (birthJD + 0.25)
 
         val isDay = birthJD in sunriseJD..sunsetJD
 
@@ -327,7 +327,7 @@ object KalaBalaCalculator {
                     chart.birthData.timezone
                 )
             }
-            val nextSunriseJD = pNext.sunriseJD
+            val nextSunriseJD = pNext.sunriseJD ?: (sunriseJD + 1.0)
             
             val prevDayJD = chart.julianDay - 1.0
             val pPrev = PanchangaCalculator(context).use {
@@ -338,7 +338,7 @@ object KalaBalaCalculator {
                     chart.birthData.timezone
                 )
             }
-            val prevSunsetJD = pPrev.sunsetJD
+            val prevSunsetJD = pPrev.sunsetJD ?: (sunsetJD - 1.0)
 
             val (nightStart, nightEnd) = if (birthJD < sunriseJD) {
                 Pair(prevSunsetJD, sunriseJD)

@@ -6,6 +6,7 @@ import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.core.model.Nakshatra
 import com.jyotish.sakha.core.model.Planet
+import com.jyotish.sakha.data.preferences.AstrologySettingsManager
 import com.jyotish.sakha.ephemeris.panchanga.*
 import swisseph.DblObj
 import swisseph.SweConst
@@ -23,17 +24,22 @@ import kotlin.math.floor
 
 class PanchangaCalculator internal constructor(
     context: Context,
-    private val swissEph: SwissEph
+    private val swissEph: SwissEph,
+    private val astroSettings: AstrologySettingsManager
 ) : Closeable {
 
-    constructor(context: Context) : this(context, SwissEph())
+    constructor(context: Context) : this(context, SwissEph(), AstrologySettingsManager.getInstance(context))
+
+    constructor(
+        context: Context,
+        astroSettings: AstrologySettingsManager
+    ) : this(context, SwissEph(), astroSettings)
 
     private val ephemerisPath: String = context.filesDir.absolutePath + "/ephe"
     @Volatile
     private var isClosed: Boolean = false
 
     companion object {
-        private const val AYANAMSA_LAHIRI = SweConst.SE_SIDM_LAHIRI
         private const val TITHI_SPAN = 12.0
         private const val NAKSHATRA_SPAN = 360.0 / 27.0
         private const val YOGA_SPAN = 360.0 / 27.0
@@ -44,11 +50,15 @@ class PanchangaCalculator internal constructor(
         private const val TOTAL_YOGAS = 27
         private const val TOTAL_KARANAS = 60
         private const val MOVABLE_KARANAS = 7
+        private const val POLAR_FALLBACK_HALF_DAY = 0.25
     }
 
     init {
         swissEph.swe_set_ephe_path(ephemerisPath)
-        swissEph.swe_set_sid_mode(AYANAMSA_LAHIRI, 0.0, 0.0)
+        val initialAyanamsa = astroSettings.ayanamsa.value
+        if (initialAyanamsa.swissEphId != -1) {
+            swissEph.swe_set_sid_mode(initialAyanamsa.swissEphId, 0.0, 0.0)
+        }
     }
 
     fun calculatePanchanga(dateTime: LocalDateTime, latitude: Double, longitude: Double, timezone: String): PanchangaData {
@@ -56,29 +66,38 @@ class PanchangaCalculator internal constructor(
         val zoneId = resolveZoneId(timezone)
         val utc = ZonedDateTime.of(dateTime, zoneId).withZoneSameInstant(ZoneId.of("UTC")).toLocalDateTime()
         val jd = calculateJulianDay(utc.year, utc.monthValue, utc.dayOfMonth, utc.hour, utc.minute, utc.second)
-        val ayanamsa = swissEph.swe_get_ayanamsa_ut(jd)
-        val sunSid = getPlanetLongitude(SweConst.SE_SUN, jd, true)
-        val moonSid = getPlanetLongitude(SweConst.SE_MOON, jd, true)
+
+        val currentAyanamsa = astroSettings.ayanamsa.value
+        val isSidereal = currentAyanamsa.swissEphId != -1
+        if (isSidereal) {
+            swissEph.swe_set_sid_mode(currentAyanamsa.swissEphId, 0.0, 0.0)
+        }
+        val ayanamsa = if (isSidereal) swissEph.swe_get_ayanamsa_ut(jd) else 0.0
+        val sunSid = getPlanetLongitude(SweConst.SE_SUN, jd, isSidereal)
+        val moonSid = getPlanetLongitude(SweConst.SE_MOON, jd, isSidereal)
         val sunTrop = VedicAstrologyUtils.normalizeDegree(sunSid + ayanamsa)
         val moonTrop = VedicAstrologyUtils.normalizeDegree(moonSid + ayanamsa)
         val tithi = calculateTithi(sunSid, moonSid)
         val localDate = dateTime.toLocalDate()
         val localNoonUtc = ZonedDateTime.of(localDate, LocalTime.NOON, zoneId).withZoneSameInstant(ZoneId.of("UTC")).toLocalDateTime()
         val jdNoon = calculateJulianDay(localNoonUtc.year, localNoonUtc.monthValue, localNoonUtc.dayOfMonth, localNoonUtc.hour, localNoonUtc.minute, localNoonUtc.second)
-        val (srJd, ssJd) = calculateSunriseSunsetJD(jdNoon, latitude, longitude)
+        val (srJd, ssJd) = calculateSunriseSunsetJDOrNull(jdNoon, latitude, longitude)
         val moonriseJd = calculateRiseSetJD(jdNoon, latitude, longitude, SweConst.SE_MOON, isRise = true)
         val moonsetJd = calculateRiseSetJD(jdNoon, latitude, longitude, SweConst.SE_MOON, isRise = false)
-        val srTime = jdToLocalTime(srJd, zoneId)
-        val ssTime = jdToLocalTime(ssJd, zoneId)
+        val srTime = srJd?.let { jdToLocalTime(it, zoneId) }
+        val ssTime = ssJd?.let { jdToLocalTime(it, zoneId) }
         val moonriseTime = moonriseJd?.let { jdToLocalTime(it, zoneId) }
         val moonsetTime = moonsetJd?.let { jdToLocalTime(it, zoneId) }
-        require(ssTime.isAfter(srTime)) {
-            "Invalid daylight interval for $localDate at lat=$latitude lon=$longitude (sunrise=$srTime sunset=$ssTime)"
+        if (srTime != null && ssTime != null && srJd != null && ssJd != null) {
+            // Only validate ordering when sunset did not wrap past local midnight (ssJd > srJd is valid across midnight).
+            require(ssTime.isAfter(srTime) || ssJd > srJd) {
+                "Invalid daylight interval for $localDate at lat=$latitude lon=$longitude (sunrise=$srTime sunset=$ssTime)"
+            }
         }
         return PanchangaData(
             tithi, calculateNakshatra(moonSid), calculateYoga(sunSid, moonSid), calculateKarana(sunSid, moonSid),
             calculateVara(localDate), if (tithi.number <= 15) Paksha.SHUKLA else Paksha.KRISHNA,
-            formatLocalTime(srTime), formatLocalTime(ssTime),
+            srTime?.let { formatLocalTime(it) }, ssTime?.let { formatLocalTime(it) },
             moonriseTime?.let { formatLocalTime(it) }, moonsetTime?.let { formatLocalTime(it) },
             srTime, ssTime, moonriseTime, moonsetTime, srJd, ssJd, moonriseJd, moonsetJd,
             calculateMoonPhase(sunTrop, moonTrop), sunSid, moonSid, ayanamsa
@@ -105,11 +124,14 @@ class PanchangaCalculator internal constructor(
             localNoonUtc.minute,
             localNoonUtc.second
         )
-        val (srJd, ssJd) = calculateSunriseSunsetJD(jdNoon, latitude, longitude)
+        val (srJd, ssJd) = calculateSunriseSunsetJDOrNull(jdNoon, latitude, longitude)
+        if (srJd == null || ssJd == null) {
+            return (jdNoon - POLAR_FALLBACK_HALF_DAY) to (jdNoon + POLAR_FALLBACK_HALF_DAY)
+        }
         val srTime = jdToLocalTime(srJd, zoneId)
         val ssTime = jdToLocalTime(ssJd, zoneId)
-        require(ssTime.isAfter(srTime)) {
-            "Invalid daylight interval for $localDate at lat=$latitude lon=$longitude (sunrise=$srTime sunset=$ssTime)"
+        if (!ssTime.isAfter(srTime) && ssJd <= srJd) {
+            return (jdNoon - POLAR_FALLBACK_HALF_DAY) to (jdNoon + POLAR_FALLBACK_HALF_DAY)
         }
         return srJd to ssJd
     }
@@ -163,11 +185,9 @@ class PanchangaCalculator internal constructor(
         else -> Vara.SATURDAY
     }
 
-    private fun calculateSunriseSunsetJD(jd: Double, lat: Double, lon: Double): Pair<Double, Double> {
+    private fun calculateSunriseSunsetJDOrNull(jd: Double, lat: Double, lon: Double): Pair<Double?, Double?> {
         val sr = calculateRiseSetJD(jd, lat, lon, SweConst.SE_SUN, isRise = true)
-            ?: throw IllegalStateException("Swiss Ephemeris sunrise calculation failed at lat=$lat lon=$lon jd=$jd")
         val ss = calculateRiseSetJD(jd, lat, lon, SweConst.SE_SUN, isRise = false)
-            ?: throw IllegalStateException("Swiss Ephemeris sunset calculation failed at lat=$lat lon=$lon jd=$jd")
         return sr to ss
     }
 

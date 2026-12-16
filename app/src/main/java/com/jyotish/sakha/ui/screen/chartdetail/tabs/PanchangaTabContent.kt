@@ -1,4 +1,4 @@
-﻿package com.jyotish.sakha.ui.screen.chartdetail.tabs
+package com.jyotish.sakha.ui.screen.chartdetail.tabs
 
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.animation.AnimatedVisibility
@@ -254,7 +254,7 @@ private fun PanchangaSummaryCard(panchanga: PanchangaData) {
             ) {
                 SunTimeIndicator(
                     label = stringResource(StringKeyMatch.PANCHANGA_SUNRISE),
-                    time = panchanga.sunrise,
+                    time = panchanga.sunrise ?: "--",
                     icon = Icons.Outlined.WbSunny,
                     color = ChartDetailColors.AccentGold
                 )
@@ -264,7 +264,7 @@ private fun PanchangaSummaryCard(panchanga: PanchangaData) {
                 )
                 SunTimeIndicator(
                     label = stringResource(StringKeyMatch.PANCHANGA_SUNSET),
-                    time = panchanga.sunset,
+                    time = panchanga.sunset ?: "--",
                     icon = Icons.Outlined.WbTwilight,
                     color = ChartDetailColors.AccentOrange
                 )

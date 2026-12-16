@@ -5,12 +5,13 @@ import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.core.model.BirthData
+import com.jyotish.sakha.core.model.CalculationSettings
 import com.jyotish.sakha.core.model.HouseSystem
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.PlanetPosition
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.core.model.ZodiacSign
-import com.jyotish.sakha.ephemeris.prashna.PrashnaConstants.AYANAMSA_LAHIRI
+import com.jyotish.sakha.data.preferences.AstrologySettingsManager
 import com.jyotish.sakha.ephemeris.prashna.PrashnaConstants.DEGREES_PER_SIGN
 import com.jyotish.sakha.ephemeris.prashna.PrashnaConstants.PRASHNA_HOUSE_SIGNIFICATIONS
 import com.jyotish.sakha.ephemeris.prashna.PrashnaConstants.SEFLG_SIDEREAL
@@ -26,14 +27,27 @@ import java.time.ZonedDateTime
 /**
  * PrashnaCalculator - Refactored Production-grade Vedic Horary Astrology Engine
  */
-class PrashnaCalculator(context: Context) {
+class PrashnaCalculator internal constructor(
+    context: Context,
+    private val swissEph: SwissEph,
+    private val astroSettings: AstrologySettingsManager
+) {
 
-    private val swissEph = SwissEph()
+    constructor(context: Context) : this(context, SwissEph(), AstrologySettingsManager.getInstance(context))
+
+    constructor(
+        context: Context,
+        astroSettings: AstrologySettingsManager
+    ) : this(context, SwissEph(), astroSettings)
+
     private val ephemerisPath: String = context.filesDir.absolutePath + "/ephe"
 
     init {
         swissEph.swe_set_ephe_path(ephemerisPath)
-        swissEph.swe_set_sid_mode(AYANAMSA_LAHIRI, 0.0, 0.0)
+        val initialAyanamsa = astroSettings.ayanamsa.value
+        if (initialAyanamsa.swissEphId != -1) {
+            swissEph.swe_set_sid_mode(initialAyanamsa.swissEphId, 0.0, 0.0)
+        }
     }
 
     /**
@@ -46,7 +60,7 @@ class PrashnaCalculator(context: Context) {
         longitude: Double,
         timezone: String,
         language: Language = Language.ENGLISH,
-        houseSystem: HouseSystem = HouseSystem.PLACIDUS
+        houseSystem: HouseSystem? = null
     ): PrashnaResult {
         val questionTime = LocalDateTime.now(resolveZoneId(timezone))
         return analyzePrashna(question, category, questionTime, latitude, longitude, timezone, language, houseSystem)
@@ -63,7 +77,7 @@ class PrashnaCalculator(context: Context) {
         longitude: Double,
         timezone: String,
         language: Language = Language.ENGLISH,
-        houseSystem: HouseSystem = HouseSystem.PLACIDUS
+        houseSystem: HouseSystem? = null
     ): PrashnaResult {
         val prashnaData = BirthData(
             name = StringResources.get(StringKeyAnalysis.PRASHNA_CHART_LABEL, language),
@@ -74,7 +88,8 @@ class PrashnaCalculator(context: Context) {
             location = StringResources.get(StringKeyAnalysis.PRASHNA_QUESTION_LOCATION, language)
         )
 
-        val chart = calculatePrashnaChart(prashnaData, houseSystem)
+        val settings = astroSettings.currentCalculationSettings()
+        val chart = calculatePrashnaChart(prashnaData, houseSystem ?: settings.houseSystem, settings)
 
         val moonAnalysis = PrashnaMoonAnalyzer.analyzeMoon(chart, questionTime, language)
         val lagnaAnalysis = PrashnaLagnaAnalyzer.analyzeLagna(chart, language)
@@ -121,66 +136,109 @@ class PrashnaCalculator(context: Context) {
         )
     }
 
-    private fun calculatePrashnaChart(birthData: BirthData, houseSystem: HouseSystem): VedicChart {
+    private fun calculatePrashnaChart(
+        birthData: BirthData,
+        requestedHouseSystem: HouseSystem,
+        settings: CalculationSettings
+    ): VedicChart {
         val zoneId = resolveZoneId(birthData.timezone)
         val zonedDateTime = ZonedDateTime.of(birthData.dateTime, zoneId)
         val utcDateTime = zonedDateTime.withZoneSameInstant(ZoneId.of("UTC")).toLocalDateTime()
         val julianDay = calculateJulianDay(utcDateTime)
-        val ayanamsa = swissEph.swe_get_ayanamsa_ut(julianDay)
+        val isSidereal = settings.ayanamsa.swissEphId != -1
+        if (isSidereal) {
+            swissEph.swe_set_sid_mode(settings.ayanamsa.swissEphId, 0.0, 0.0)
+        }
+        val ayanamsa = if (isSidereal) swissEph.swe_get_ayanamsa_ut(julianDay) else 0.0
+        val houseFlags = if (isSidereal) SEFLG_SIDEREAL else 0
+        val planetFlags = if (isSidereal) SEFLG_SIDEREAL or SEFLG_SPEED else SEFLG_SPEED
 
         // Sized to include defensive index 13 access in some runtime wrappers.
         val houseCuspsArr = DoubleArray(14)
         val ascMcArr = DoubleArray(10)
 
-        swissEph.swe_houses(
+        var effectiveHouseSystem = requestedHouseSystem
+        val houseRc = swissEph.swe_houses(
             julianDay,
-            SEFLG_SIDEREAL,
+            houseFlags,
             birthData.latitude,
             birthData.longitude,
-            houseSystem.code.code,
+            requestedHouseSystem.code.code,
             houseCuspsArr,
             ascMcArr
         )
+        if (houseRc < 0 && (requestedHouseSystem == HouseSystem.PLACIDUS || requestedHouseSystem == HouseSystem.KOCH)) {
+            houseCuspsArr.fill(0.0)
+            ascMcArr.fill(0.0)
+            val fallbackRc = swissEph.swe_houses(
+                julianDay,
+                houseFlags,
+                birthData.latitude,
+                birthData.longitude,
+                HouseSystem.PORPHYRIUS.code.code,
+                houseCuspsArr,
+                ascMcArr
+            )
+            if (fallbackRc < 0) {
+                throw IllegalStateException("Swiss Ephemeris swe_houses fallback failed (code=$fallbackRc)")
+            }
+            effectiveHouseSystem = HouseSystem.PORPHYRIUS
+        } else if (houseRc < 0) {
+            throw IllegalStateException("Swiss Ephemeris swe_houses failed (code=$houseRc)")
+        }
 
+        val ascendant = ascMcArr[0]
         val houseCuspsList = (1..12).map { houseCuspsArr[it] }
+        val nodeSweId = settings.nodeType.swissEphId
 
         val planetPositions = Planet.ALL_PLANETS.map { planet ->
-            calculatePlanetPosition(planet, julianDay, houseCuspsList)
+            calculatePlanetPosition(
+                planet = planet,
+                julianDay = julianDay,
+                houseCusps = houseCuspsList,
+                houseSystem = effectiveHouseSystem,
+                ascendant = ascendant,
+                nodeSweId = nodeSweId,
+                planetFlags = planetFlags
+            )
         }
 
         return VedicChart(
             birthData = birthData,
             julianDay = julianDay,
             ayanamsa = ayanamsa,
-            ayanamsaName = "Lahiri",
-            ascendant = ascMcArr[0],
+            ayanamsaName = settings.ayanamsa.name,
+            ascendant = ascendant,
             midheaven = ascMcArr[1],
             planetPositions = planetPositions,
             houseCusps = houseCuspsList,
-            houseSystem = houseSystem
+            houseSystem = effectiveHouseSystem
         )
     }
 
     private fun calculatePlanetPosition(
         planet: Planet,
         julianDay: Double,
-        houseCusps: List<Double>
+        houseCusps: List<Double>,
+        houseSystem: HouseSystem,
+        ascendant: Double,
+        nodeSweId: Int,
+        planetFlags: Int
     ): PlanetPosition {
         val xx = DoubleArray(6)
         val serr = StringBuffer()
-        val sweId = if (planet == Planet.KETU) Planet.RAHU.swissEphId else planet.swissEphId
+        val sweId = if (planet == Planet.KETU || planet == Planet.RAHU) nodeSweId else planet.swissEphId
 
-        val rc = swissEph.swe_calc_ut(julianDay, sweId, SEFLG_SIDEREAL or SEFLG_SPEED, xx, serr)
+        val rc = swissEph.swe_calc_ut(julianDay, sweId, planetFlags, xx, serr)
         if (rc < 0) {
             throw IllegalStateException("Swiss Ephemeris swe_calc_ut failed for ${planet.displayName} at jd=$julianDay: $serr")
         }
 
         var longitude = xx[0]
-        var speed = xx[3]
+        val speed = xx[3]
 
         if (planet == Planet.KETU) {
             longitude = normalizeDegrees(longitude + 180.0)
-            speed = -speed
         }
 
         longitude = normalizeDegrees(longitude)
@@ -193,7 +251,7 @@ class PrashnaCalculator(context: Context) {
         val seconds = (totalMinutes - wholeMinutes) * 60
 
         val (nakshatra, pada) = com.jyotish.sakha.core.model.Nakshatra.fromLongitude(longitude)
-        val house = determineHouse(longitude, houseCusps)
+        val house = determineHouse(longitude, houseCusps, houseSystem, ascendant)
 
         return PlanetPosition(
             planet = planet,

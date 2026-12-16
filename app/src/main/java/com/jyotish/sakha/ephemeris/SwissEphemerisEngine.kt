@@ -263,7 +263,16 @@ class SwissEphemerisEngine internal constructor(
     }
 
     val currentAyanamsaType: AyanamsaType
-        get() = ayanamsaType
+        get() = when (astroSettings.ayanamsa.value) {
+            com.jyotish.sakha.core.model.Ayanamsa.LAHIRI -> AyanamsaType.LAHIRI
+            com.jyotish.sakha.core.model.Ayanamsa.RAMAN -> AyanamsaType.RAMAN
+            com.jyotish.sakha.core.model.Ayanamsa.KRISHNAMURTI -> AyanamsaType.KRISHNAMURTI
+            com.jyotish.sakha.core.model.Ayanamsa.TRUE_CHITRAPAKSHA -> AyanamsaType.TRUE_CHITRAPAKSHA
+            com.jyotish.sakha.core.model.Ayanamsa.YUKTESHWAR -> AyanamsaType.YUKTESHWAR
+            com.jyotish.sakha.core.model.Ayanamsa.FAGAN_BRADLEY -> AyanamsaType.FAGAN_BRADLEY
+            com.jyotish.sakha.core.model.Ayanamsa.JN_BHASIN -> AyanamsaType.JN_BHASIN
+            com.jyotish.sakha.core.model.Ayanamsa.SAYANA -> AyanamsaType.SAYANA
+        }
 
     val isUsingHighPrecisionEphemeris: Boolean
         get() = hasHighPrecisionEphemeris
@@ -333,7 +342,14 @@ class SwissEphemerisEngine internal constructor(
         // is switched under the write lock elsewhere. A shared read lock let this run
         // concurrently with those mutations.
         return lock.write {
-            swissEph.swe_get_ayanamsa_ut(julianDay)
+            ensureOpen()
+            val currentAyanamsa = astroSettings.ayanamsa.value
+            applyAyanamsaModeIfNeeded(currentAyanamsa)
+            if (currentAyanamsa.swissEphId == -1) {
+                0.0
+            } else {
+                swissEph.swe_get_ayanamsa_ut(julianDay)
+            }
         }
     }
 
@@ -411,24 +427,13 @@ class SwissEphemerisEngine internal constructor(
         val ayanamsa = if (isSidereal) swissEph.swe_get_ayanamsa_ut(julianDay) else 0.0
         val currentFlags = houseCalculationFlags(isSidereal)
 
-        houseCuspsBuffer.fill(0.0)
-        ascMcBuffer.fill(0.0)
-
-        val houseResult = swissEph.swe_houses(
-            julianDay,
-            currentFlags,
-            birthData.latitude.toDouble(),
-            birthData.longitude.toDouble(),
-            houseSystem.code.code,
-            houseCuspsBuffer,
-            ascMcBuffer
+        val effectiveHouseSystem = calculateHousesWithPolarFallback(
+            julianDay = julianDay,
+            flags = currentFlags,
+            latitude = birthData.latitude.toDouble(),
+            longitude = birthData.longitude.toDouble(),
+            requestedHouseSystem = houseSystem
         )
-
-        if (houseResult < 0) {
-            throw EphemerisCalculationException(
-                "House calculation failed with code: $houseResult"
-            )
-        }
 
         val ascendant = ascMcBuffer[ASC_INDEX]
         val midheaven = ascMcBuffer[MC_INDEX]
@@ -451,7 +456,7 @@ class SwissEphemerisEngine internal constructor(
                     planet = planet,
                     rawBuffer = cachedNodeRaw!!,
                     houseCusps = houseCusps,
-                    houseSystem = houseSystem,
+                    houseSystem = effectiveHouseSystem,
                     ascendant = ascendant
                 )
             } else {
@@ -459,7 +464,7 @@ class SwissEphemerisEngine internal constructor(
                     planet = planet,
                     julianDay = julianDay,
                     houseCusps = houseCusps,
-                    houseSystem = houseSystem,
+                    houseSystem = effectiveHouseSystem,
                     ascendant = ascendant,
                     nodeSweId = nodeSweId,
                     planetFlags = planetFlags
@@ -480,7 +485,7 @@ class SwissEphemerisEngine internal constructor(
             midheaven = midheaven,
             planetPositions = planetPositions,
             houseCusps = houseCusps.toList(),
-            houseSystem = houseSystem
+            houseSystem = effectiveHouseSystem
         )
     }
 
@@ -490,25 +495,20 @@ class SwissEphemerisEngine internal constructor(
         latitude: Double,
         longitude: Double
     ): PlanetPosition {
-        houseCuspsBuffer.fill(0.0)
-        ascMcBuffer.fill(0.0)
-
         val currentAyanamsa = astroSettings.ayanamsa.value
         val isSidereal = currentAyanamsa.swissEphId != -1
 
         applyAyanamsaModeIfNeeded(currentAyanamsa)
 
         val currentFlags = houseCalculationFlags(isSidereal)
-        val effectiveHouseSystem = astroSettings.houseSystem.value
-        
-        swissEph.swe_houses(
-            julianDay,
-            currentFlags,
-            latitude,
-            longitude,
-            effectiveHouseSystem.code.code,
-            houseCuspsBuffer,
-            ascMcBuffer
+        val requestedHouseSystem = astroSettings.houseSystem.value
+
+        val effectiveHouseSystem = calculateHousesWithPolarFallback(
+            julianDay = julianDay,
+            flags = currentFlags,
+            latitude = latitude,
+            longitude = longitude,
+            requestedHouseSystem = requestedHouseSystem
         )
 
         val houseCusps = DoubleArray(HOUSE_COUNT) { houseCuspsBuffer[it + 1] }
@@ -520,6 +520,65 @@ class SwissEphemerisEngine internal constructor(
             ascendant = ascMcBuffer[ASC_INDEX],
             nodeSweId = nodeSweId(astroSettings.nodeMode.value),
             planetFlags = planetCalculationFlags(isSidereal)
+        )
+    }
+
+    /**
+     * Populates [houseCuspsBuffer] and [ascMcBuffer] under the write lock.
+     * For polar latitudes where Placidus or Koch fails (`swe_houses < 0`), retries with
+     * [HouseSystem.PORPHYRIUS] ('O') and returns the effective [HouseSystem].
+     */
+    private fun calculateHousesWithPolarFallback(
+        julianDay: Double,
+        flags: Int,
+        latitude: Double,
+        longitude: Double,
+        requestedHouseSystem: HouseSystem
+    ): HouseSystem {
+        houseCuspsBuffer.fill(0.0)
+        ascMcBuffer.fill(0.0)
+
+        val houseResult = swissEph.swe_houses(
+            julianDay,
+            flags,
+            latitude,
+            longitude,
+            requestedHouseSystem.code.code,
+            houseCuspsBuffer,
+            ascMcBuffer
+        )
+
+        if (houseResult >= 0) {
+            return requestedHouseSystem
+        }
+
+        if (requestedHouseSystem == HouseSystem.PLACIDUS || requestedHouseSystem == HouseSystem.KOCH) {
+            Log.w(
+                TAG,
+                "swe_houses failed for ${requestedHouseSystem.name} at lat=$latitude (code: $houseResult); " +
+                    "falling back to PORPHYRIUS"
+            )
+            houseCuspsBuffer.fill(0.0)
+            ascMcBuffer.fill(0.0)
+            val fallbackResult = swissEph.swe_houses(
+                julianDay,
+                flags,
+                latitude,
+                longitude,
+                HouseSystem.PORPHYRIUS.code.code,
+                houseCuspsBuffer,
+                ascMcBuffer
+            )
+            if (fallbackResult < 0) {
+                throw EphemerisCalculationException(
+                    "House calculation fallback to PORPHYRIUS failed with code: $fallbackResult"
+                )
+            }
+            return HouseSystem.PORPHYRIUS
+        }
+
+        throw EphemerisCalculationException(
+            "House calculation failed with code: $houseResult"
         )
     }
 
@@ -601,16 +660,13 @@ class SwissEphemerisEngine internal constructor(
 
         val (nakshatra, pada) = Nakshatra.fromLongitude(normalizedLongitude)
 
-        val house = if (houseSystem == HouseSystem.WHOLE_SIGN) {
-            determineWholeSignHouse(sign, ascendant)
-        } else {
-            determineHouse(normalizedLongitude, houseCusps)
-        }
-        val isOnCusp = if (houseSystem == HouseSystem.WHOLE_SIGN) {
-            false
-        } else {
-            isNearHouseCusp(normalizedLongitude, houseCusps)
-        }
+        val house = BhavaHouseResolver.determineHouse(
+            longitude = normalizedLongitude,
+            houseCusps = houseCusps,
+            houseSystem = houseSystem,
+            ascendant = ascendant
+        )
+        val isOnCusp = isNearHouseCusp(normalizedLongitude, houseCusps, houseSystem)
 
         return PlanetPosition(
             planet = planet,
@@ -630,52 +686,35 @@ class SwissEphemerisEngine internal constructor(
         )
     }
 
-    private fun isNearHouseCusp(longitude: Double, houseCusps: DoubleArray): Boolean {
-        for (cusp in houseCusps) {
-            if (angularDistance(longitude, cusp) <= CUSP_PROXIMITY_THRESHOLD) return true
-        }
-        return false
+    private fun isNearHouseCusp(
+        longitude: Double,
+        houseCusps: DoubleArray,
+        houseSystem: HouseSystem
+    ): Boolean {
+        return BhavaHouseResolver.isNearHouseBoundary(
+            longitude = longitude,
+            houseCusps = houseCusps,
+            houseSystem = houseSystem,
+            threshold = CUSP_PROXIMITY_THRESHOLD
+        )
     }
 
     private fun determineWholeSignHouse(sign: ZodiacSign, ascendant: Double): Int {
-        val ascendantSign = ZodiacSign.fromLongitude(normalizeDegree(ascendant))
-        return ((sign.number - ascendantSign.number + 12) % 12) + 1
+        return BhavaHouseResolver.determineWholeSignHouse(sign, ascendant)
     }
 
-    private fun determineHouse(longitude: Double, houseCusps: DoubleArray): Int {
-        val normalizedLong = normalizeDegree(longitude)
-
-        for (houseNum in 1..HOUSE_COUNT) {
-            val cuspStart = houseCusps[houseNum - 1]
-            val cuspEnd = if (houseNum == HOUSE_COUNT) houseCusps[0] else houseCusps[houseNum]
-
-            val relativeLong = normalizeDegree(normalizedLong - cuspStart)
-            val houseWidth = normalizeDegree(cuspEnd - cuspStart)
-
-            if (relativeLong < (houseWidth - CUSP_EPSILON)) {
-                return houseNum
-            }
-        }
-
-        // Fallback for edge cases exactly on the 12th house cusp boundary
-        return findClosestHouse(normalizedLong, houseCusps)
+    private fun determineHouse(
+        longitude: Double,
+        houseCusps: DoubleArray,
+        houseSystem: HouseSystem = HouseSystem.PLACIDUS,
+        ascendant: Double = houseCusps.firstOrNull() ?: 0.0
+    ): Int {
+        return BhavaHouseResolver.determineHouse(longitude, houseCusps, houseSystem, ascendant)
     }
 
     private fun findClosestHouse(longitude: Double, houseCusps: DoubleArray): Int {
-        var closestHouse = 1
-        var minDistance = DEGREES_PER_CIRCLE
-
-        for (houseNum in 1..HOUSE_COUNT) {
-            val cusp = houseCusps[houseNum - 1]
-            // Calculate distance to both start and center of house for better precision
-            val distance = angularDistance(longitude, cusp)
-            if (distance < minDistance) {
-                minDistance = distance
-                closestHouse = houseNum
-            }
-        }
-
-        Log.d(TAG, "House determination: Planet at $longitude matched to house $closestHouse (dist $minDistance)")
+        val closestHouse = BhavaHouseResolver.findClosestHouse(longitude, houseCusps)
+        Log.d(TAG, "House determination: Planet at $longitude matched to house $closestHouse")
         return closestHouse
     }
 
@@ -805,7 +844,7 @@ class SwissEphemerisEngine internal constructor(
 
     override fun toString(): String {
         return "SwissEphemerisEngine(" +
-                "ayanamsa=${ayanamsaType.displayName}, " +
+                "ayanamsa=${currentAyanamsaType.displayName}, " +
                 "jplMode=$hasHighPrecisionEphemeris, " +
                 "closed=$isClosed)"
     }

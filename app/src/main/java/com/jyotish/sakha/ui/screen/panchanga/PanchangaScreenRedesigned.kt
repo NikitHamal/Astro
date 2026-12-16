@@ -673,25 +673,27 @@ private fun DayHeroCard(
 @Composable
 private fun TimingCard(panchanga: PanchangaData, language: Language) {
     val formatter = panchangaTimeFormatter(language)
-    val inauspicious = remember(panchanga.vara, panchanga.sunriseTime, panchanga.sunsetTime) {
+    val effectiveSunrise = panchanga.sunriseTime ?: LocalTime.of(6, 0)
+    val effectiveSunset = panchanga.sunsetTime ?: LocalTime.of(18, 0)
+    val inauspicious = remember(panchanga.vara, effectiveSunrise, effectiveSunset) {
         MuhurtaTimeSegmentCalculator.calculateInauspiciousPeriods(
             vara = panchanga.vara.toMuhurtaVara(),
-            sunrise = panchanga.sunriseTime,
-            sunset = panchanga.sunsetTime
+            sunrise = effectiveSunrise,
+            sunset = effectiveSunset
         )
     }
-    val abhijit = remember(panchanga.sunriseTime, panchanga.sunsetTime) {
+    val abhijit = remember(effectiveSunrise, effectiveSunset) {
         MuhurtaTimeSegmentCalculator.calculateAbhijitMuhurta(
-            sunrise = panchanga.sunriseTime,
-            sunset = panchanga.sunsetTime,
-            currentTime = panchanga.sunriseTime
+            sunrise = effectiveSunrise,
+            sunset = effectiveSunset,
+            currentTime = effectiveSunrise
         )
     }
 
     KitCard {
         KitCardHeader(
             title = stringResource(StringKeyDosha.PANCHANGA_TIMING_AUSPICIOUSNESS),
-            meta = windowOf(panchanga.sunriseTime, panchanga.sunsetTime, formatter),
+            meta = windowOf(effectiveSunrise, effectiveSunset, formatter),
             badge = { KitIconBadge(icon = Icons.Outlined.Schedule, color = AppTheme.AccentTeal) }
         )
         KitInnerDivider()
@@ -755,8 +757,8 @@ private fun SunMoonCard(panchanga: PanchangaData) {
             text = stringResource(StringKeyDosha.PANCHANGA_SUN),
             color = AppTheme.PlanetSun
         )
-        KitDataRow(label = rise, value = panchanga.sunrise)
-        KitDataRow(label = set, value = panchanga.sunset)
+        KitDataRow(label = rise, value = panchanga.sunrise ?: absent)
+        KitDataRow(label = set, value = panchanga.sunset ?: absent)
 
         KitInnerDivider()
         KitFieldLabel(

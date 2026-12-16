@@ -163,11 +163,11 @@ fun OnboardingScreen(
             // Calculate chart in background concurrently
             val calcJob = async(Dispatchers.Default) {
                 try {
-                    ephemerisEngine.calculateVedicChart(birthData, HouseSystem.PLACIDUS)
+                    ephemerisEngine.calculateVedicChart(birthData)
                 } catch (_: Exception) {
                     try {
                         val fallbackData = birthData.copy(timezone = "UTC")
-                        ephemerisEngine.calculateVedicChart(fallbackData, HouseSystem.PLACIDUS)
+                        ephemerisEngine.calculateVedicChart(fallbackData)
                     } catch (_: Exception) {
                         null
                     }

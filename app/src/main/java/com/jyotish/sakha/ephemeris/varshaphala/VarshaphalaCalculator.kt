@@ -4,10 +4,11 @@ import android.content.Context
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringResources
+import com.jyotish.sakha.core.model.CalculationSettings
 import com.jyotish.sakha.core.model.VedicChart
+import com.jyotish.sakha.data.preferences.AstrologySettingsManager
 import com.jyotish.sakha.ephemeris.varshaphala.SolarReturnCalculator.calculateSolarReturnChart
 import com.jyotish.sakha.ephemeris.varshaphala.SolarReturnCalculator.calculateSolarReturnTime
-import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaConstants.AYANAMSA_LAHIRI
 import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaEvaluator.calculateMuntha
 import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaEvaluator.calculateTriPatakiChakra
 import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaEvaluator.determineYearLord
@@ -21,14 +22,27 @@ import com.jyotish.sakha.core.model.HouseSystem
 import com.jyotish.sakha.ephemeris.varshaphala.TajikaYogaCalculator
 import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaHelpers.resolveZoneId
 
-class VarshaphalaCalculator(context: Context) {
+class VarshaphalaCalculator internal constructor(
+    context: Context,
+    private val swissEph: SwissEph,
+    private val astroSettings: AstrologySettingsManager
+) {
 
-    private val swissEph = SwissEph()
+    constructor(context: Context) : this(context, SwissEph(), AstrologySettingsManager.getInstance(context))
+
+    constructor(
+        context: Context,
+        astroSettings: AstrologySettingsManager
+    ) : this(context, SwissEph(), astroSettings)
+
     private val ephemerisPath: String = context.filesDir.absolutePath + "/ephe"
 
     init {
         swissEph.swe_set_ephe_path(ephemerisPath)
-        swissEph.swe_set_sid_mode(AYANAMSA_LAHIRI, 0.0, 0.0)
+        val initialAyanamsa = astroSettings.ayanamsa.value
+        if (initialAyanamsa.swissEphId != -1) {
+            swissEph.swe_set_sid_mode(initialAyanamsa.swissEphId, 0.0, 0.0)
+        }
     }
 
     fun calculateVarshaphala(natalChart: VedicChart, year: Int, language: Language = Language.ENGLISH): VarshaphalaResult {
@@ -36,8 +50,29 @@ class VarshaphalaCalculator(context: Context) {
         val age = year - birthDateTime.year
         require(age >= 0) { "Year must be after birth year" }
 
-        val solarReturnTime = calculateSolarReturnTime(birthDateTime, year, natalChart.birthData.latitude, natalChart.birthData.longitude, natalChart.birthData.timezone, swissEph)
-        val solarReturnChart = calculateSolarReturnChart(solarReturnTime, natalChart.birthData.latitude, natalChart.birthData.longitude, natalChart.birthData.timezone, year, swissEph)
+        val settings = astroSettings.currentCalculationSettings()
+        if (settings.ayanamsa.swissEphId != -1) {
+            swissEph.swe_set_sid_mode(settings.ayanamsa.swissEphId, 0.0, 0.0)
+        }
+
+        val solarReturnTime = calculateSolarReturnTime(
+            birthDateTime,
+            year,
+            natalChart.birthData.latitude,
+            natalChart.birthData.longitude,
+            natalChart.birthData.timezone,
+            swissEph,
+            settings
+        )
+        val solarReturnChart = calculateSolarReturnChart(
+            solarReturnTime,
+            natalChart.birthData.latitude,
+            natalChart.birthData.longitude,
+            natalChart.birthData.timezone,
+            year,
+            swissEph,
+            settings
+        )
 
         val panchaVargiyaBala = PanchaVargiyaBalaCalculator.calculateAllPanchaVargiyaBalas(solarReturnChart, language)
         val muntha = calculateMuntha(natalChart, age, solarReturnChart, language)
@@ -48,7 +83,7 @@ class VarshaphalaCalculator(context: Context) {
         val triPatakiChakra = calculateTriPatakiChakra(solarReturnChart, language)
         val sahams = SahamCalculator.calculateSahams(solarReturnChart, language)
         val tajikaAspects = TajikaAspectAnalyzer.calculateTajikaAspects(solarReturnChart, language)
-        val solarReturnVedicChart = createVedicChartFromSolarReturn(solarReturnChart, natalChart)
+        val solarReturnVedicChart = createVedicChartFromSolarReturn(solarReturnChart, natalChart, settings)
         val tajikaYogas = TajikaYogaCalculator.calculateTajikaYogas(solarReturnVedicChart, natalChart)
         val todayInChartZone = LocalDate.now(resolveZoneId(natalChart.birthData.timezone))
         val muddaDasha = MuddaDashaCalculator.calculateMuddaDasha(
@@ -97,7 +132,11 @@ class VarshaphalaCalculator(context: Context) {
 
     fun close() { swissEph.swe_close() }
 
-    private fun createVedicChartFromSolarReturn(srChart: SolarReturnChart, natalChart: VedicChart): VedicChart {
+    internal fun createVedicChartFromSolarReturn(
+        srChart: SolarReturnChart,
+        natalChart: VedicChart,
+        settings: CalculationSettings = astroSettings.currentCalculationSettings()
+    ): VedicChart {
         val mappedPositions = srChart.planetPositions.map { (planet, pos) ->
             val (nakshatra, _) = Nakshatra.fromLongitude(pos.longitude)
             val degreeInSign = pos.longitude % 30.0
@@ -128,12 +167,12 @@ class VarshaphalaCalculator(context: Context) {
             birthData = natalChart.birthData.copy(dateTime = srChart.solarReturnTime),
             julianDay = srChart.julianDay,
             ayanamsa = srChart.ayanamsa,
-            ayanamsaName = "Lahiri",
+            ayanamsaName = settings.ayanamsa.name,
             ascendant = srChart.ascendantDegree + (srChart.ascendant.ordinal * 30.0),
             midheaven = srChart.midheaven,
             planetPositions = mappedPositions,
             houseCusps = srChart.houseCusps,
-            houseSystem = HouseSystem.PORPHYRIUS
+            houseSystem = HouseSystem.WHOLE_SIGN
         )
     }
 }

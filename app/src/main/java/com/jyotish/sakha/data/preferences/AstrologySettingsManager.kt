@@ -3,7 +3,9 @@ package com.jyotish.sakha.data.preferences
 import android.content.Context
 import android.content.SharedPreferences
 import com.jyotish.sakha.core.model.Ayanamsa
+import com.jyotish.sakha.core.model.CalculationSettings
 import com.jyotish.sakha.core.model.HouseSystem
+import com.jyotish.sakha.core.model.NodeType
 import com.jyotish.sakha.ephemeris.AstrologicalConstants
 import com.jyotish.sakha.ephemeris.DashaUtils
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -109,6 +111,14 @@ class AstrologySettingsManager @Inject constructor(
         prefs.edit().putString(KEY_OUTER_PLANET_MODE, value.name).apply()
         _outerPlanetMode.value = value
         AstrologicalConstants.setOuterPlanetMode(value.toAstroOuterMode())
+    }
+
+    fun currentCalculationSettings(): CalculationSettings {
+        return CalculationSettings(
+            nodeType = if (_nodeMode.value == NodeCalculationMode.TRUE) NodeType.TRUE else NodeType.MEAN,
+            ayanamsa = _ayanamsa.value,
+            houseSystem = _houseSystem.value
+        )
     }
 
     private fun migrateLegacyPreferencesIfNeeded() {
