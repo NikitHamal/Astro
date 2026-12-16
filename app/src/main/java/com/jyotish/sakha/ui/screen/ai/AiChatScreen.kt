@@ -97,16 +97,20 @@ fun AiChatScreen(
     steps: List<TimelineStep> = emptyList(),
     streamText: String = "",
     startedAt: Long = 0L,
-    onOpenModels: () -> Unit = {}
+    onOpenModels: () -> Unit = {},
+    hasMoreMessages: Boolean = false,
+    isLoadingOlderMessages: Boolean = false,
+    onLoadOlderMessages: () -> Unit = {}
 ) {
     val colors = AppTheme.current
     var inputText by remember { mutableStateOf(TextFieldValue("")) }
     var showModelSelector by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val visible = messages.filter { it.role != "tool" }
-    val rows = visible.size + if (isProcessing) 1 else 0
+    val rows = visible.size + (if (hasMoreMessages) 1 else 0) + if (isProcessing) 1 else 0
+    val latestVisibleKey = visible.lastOrNull()?.let { "${it.id}_${it.role}_${it.createdAt}" }
 
-    LaunchedEffect(rows, steps.size) {
+    LaunchedEffect(latestVisibleKey, isProcessing, steps.size) {
         if (rows > 0) listState.animateScrollToItem(index = rows - 1)
     }
     LaunchedEffect(streamText.length / 400) {
@@ -218,6 +222,27 @@ fun AiChatScreen(
                     modifier = Modifier.fillMaxSize().padding(horizontal = JyotishTokens.ScreenPadding),
                     verticalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
+                    if (hasMoreMessages) {
+                        item(key = "load_older") {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 8.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = if (isLoadingOlderMessages) "Loading earlier messages..." else "Load earlier messages",
+                                    style = JyotishTypeScale.Meta,
+                                    color = colors.TextMuted,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(colors.ChipBackground)
+                                        .clickable(enabled = !isLoadingOlderMessages) { onLoadOlderMessages() }
+                                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                                )
+                            }
+                        }
+                    }
                     items(visible, key = { "${it.id}_${it.role}_${it.createdAt}" }) { message ->
                         if (message.role == "user") UserBubble(message.content) else FinishedTurn(message)
                     }

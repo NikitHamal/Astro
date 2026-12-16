@@ -1,5 +1,6 @@
 package com.jyotish.sakha.data.ai.provider
 
+import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -98,7 +99,15 @@ class GeminiProvider : AiProvider {
                 val data = trimmed.removePrefix("data:").trim()
                 if (data.isEmpty() || data == "[DONE]") return@readLines true
 
-                val obj = try { JSONObject(data) } catch (_: Exception) { return@readLines true }
+                val obj = try {
+                    JSONObject(data)
+                } catch (e: Exception) {
+                    Log.w(
+                        TAG,
+                        "GeminiProvider(${config.name}): failed to parse SSE JSON: ${e.message}; snippet=${AiHttpClient.safeLogSnippet(data)}"
+                    )
+                    return@readLines true
+                }
                 val err = obj.optJSONObject("error")
                 if (err != null) {
                     emit(StreamEvent(type = "error", error = "${config.name}: ${err.optString("message", "Gemini error")}"))
@@ -264,5 +273,9 @@ class GeminiProvider : AiProvider {
         }
 
         return body
+    }
+
+    companion object {
+        private const val TAG = "GeminiProvider"
     }
 }

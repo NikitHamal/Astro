@@ -1,5 +1,6 @@
 package com.jyotish.sakha.data.ai.provider
 
+import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -110,7 +111,15 @@ class OpenAiCompatibleProvider : AiProvider {
                     if (data.isEmpty()) return@readLines true
                     if (data == "[DONE]") return@readLines false
 
-                    val obj = try { JSONObject(data) } catch (_: Exception) { return@readLines true }
+                    val obj = try {
+                        JSONObject(data)
+                    } catch (e: Exception) {
+                        Log.w(
+                            TAG,
+                            "OpenAiCompatibleProvider(${config.name}): failed to parse SSE JSON: ${e.message}; snippet=${AiHttpClient.safeLogSnippet(data)}"
+                        )
+                        return@readLines true
+                    }
                     val err = obj.optJSONObject("error")
                     if (err != null) {
                         failure = err.optString("message", "Provider returned an error")
@@ -310,5 +319,9 @@ class OpenAiCompatibleProvider : AiProvider {
         var id: String = ""
         var name: String = ""
         val args = StringBuilder()
+    }
+
+    companion object {
+        private const val TAG = "OpenAiCompatProvider"
     }
 }

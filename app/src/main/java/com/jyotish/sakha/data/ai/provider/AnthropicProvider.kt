@@ -1,5 +1,6 @@
 package com.jyotish.sakha.data.ai.provider
 
+import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -15,6 +16,7 @@ class AnthropicProvider : AiProvider {
     override val protocol = ProviderProtocol.ANTHROPIC
 
     companion object {
+        private const val TAG = "AnthropicProvider"
         private const val ANTHROPIC_VERSION = "2023-06-01"
     }
 
@@ -84,7 +86,15 @@ class AnthropicProvider : AiProvider {
                 val data = trimmed.removePrefix("data:").trim()
                 if (data.isEmpty() || data == "[DONE]") return@readLines true
 
-                val obj = try { JSONObject(data) } catch (_: Exception) { return@readLines true }
+                val obj = try {
+                    JSONObject(data)
+                } catch (e: Exception) {
+                    Log.w(
+                        TAG,
+                        "AnthropicProvider(${config.name}): failed to parse SSE JSON: ${e.message}; snippet=${AiHttpClient.safeLogSnippet(data)}"
+                    )
+                    return@readLines true
+                }
                 when (obj.optString("type", "")) {
                     "content_block_start" -> {
                         val idx = obj.optInt("index", 0)

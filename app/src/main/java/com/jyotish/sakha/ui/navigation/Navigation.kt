@@ -1592,7 +1592,10 @@ fun JyotishSakhaNavigation(
                 steps = chatState.steps,
                 streamText = chatState.streamText,
                 startedAt = chatState.startedAt,
-                onOpenModels = { navController.navigate(Screen.AiModels.route) }
+                onOpenModels = { navController.navigate(Screen.AiModels.route) },
+                hasMoreMessages = chatState.hasMoreMessages,
+                isLoadingOlderMessages = chatState.isLoadingOlderMessages,
+                onLoadOlderMessages = { chatViewModel.loadOlderMessages() }
             )
         }
 

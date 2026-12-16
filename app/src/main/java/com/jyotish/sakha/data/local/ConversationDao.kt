@@ -26,6 +26,28 @@ interface ConversationDao {
     @Query("SELECT * FROM ai_messages WHERE conversationId = :conversationId ORDER BY createdAt ASC")
     suspend fun getMessagesForConversationSync(conversationId: Long): List<MessageEntity>
 
+    @Query(
+        "SELECT * FROM ai_messages WHERE conversationId = :conversationId " +
+            "ORDER BY createdAt DESC, id DESC LIMIT :limit"
+    )
+    fun getRecentMessages(conversationId: Long, limit: Int = 100): Flow<List<MessageEntity>>
+
+    @Query(
+        "SELECT * FROM ai_messages WHERE conversationId = :conversationId " +
+            "ORDER BY createdAt DESC, id DESC LIMIT :limit"
+    )
+    suspend fun getRecentMessagesSync(conversationId: Long, limit: Int = 100): List<MessageEntity>
+
+    @Query(
+        "SELECT * FROM ai_messages WHERE conversationId = :conversationId " +
+            "AND createdAt < :beforeCreatedAt ORDER BY createdAt DESC, id DESC LIMIT :limit"
+    )
+    suspend fun getMessagesBeforeSync(
+        conversationId: Long,
+        beforeCreatedAt: Long,
+        limit: Int = 100
+    ): List<MessageEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMessage(message: MessageEntity): Long
 

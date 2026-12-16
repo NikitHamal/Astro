@@ -29,7 +29,9 @@ data class ChatUiState(
     val modelId: String = "gpt-5",
     val steps: List<com.jyotish.sakha.ui.screen.ai.TimelineStep> = emptyList(),
     val streamText: String = "",
-    val startedAt: Long = 0L
+    val startedAt: Long = 0L,
+    val hasMoreMessages: Boolean = false,
+    val isLoadingOlderMessages: Boolean = false
 )
 
 @HiltViewModel
@@ -185,9 +187,13 @@ class ChatViewModel @Inject constructor(
         viewModelScope.launch {
             val conversation = conversationRepository.getConversationById(conversationId) ?: return@launch
             currentConversationId = conversationId
-            val messages = conversationRepository.getMessagesSync(conversationId)
+            val (windowMessages, hasMore) = fetchInitialMessagePage(
+                conversationRepository = conversationRepository,
+                conversationId = conversationId,
+                pageSize = MESSAGE_PAGE_SIZE
+            )
             currentMessages.clear()
-            currentMessages.addAll(messages)
+            currentMessages.addAll(windowMessages)
 
             val validProvider = providerStore.getProviderConfig(conversation.providerId)
             val resolvedProviderId = validProvider?.id ?: _uiState.value.providerId
@@ -197,11 +203,43 @@ class ChatViewModel @Inject constructor(
                 it.copy(
                     conversationId = conversationId,
                     conversationTitle = conversation.title,
-                    messages = messages,
+                    messages = windowMessages,
                     providerId = resolvedProviderId,
                     modelId = resolvedModelId,
                     error = null,
-                    isProcessing = false
+                    isProcessing = false,
+                    hasMoreMessages = hasMore,
+                    isLoadingOlderMessages = false
+                )
+            }
+        }
+    }
+
+    fun loadOlderMessages() {
+        val conversationId = currentConversationId ?: return
+        val state = _uiState.value
+        if (state.isLoadingOlderMessages || !state.hasMoreMessages) return
+        val oldestCreatedAt = currentMessages.firstOrNull()?.createdAt ?: return
+
+        _uiState.update { it.copy(isLoadingOlderMessages = true) }
+        viewModelScope.launch {
+            val (olderPage, hasMore) = fetchOlderMessagePage(
+                conversationRepository = conversationRepository,
+                conversationId = conversationId,
+                beforeCreatedAt = oldestCreatedAt,
+                pageSize = MESSAGE_PAGE_SIZE
+            )
+            if (currentConversationId != conversationId) return@launch
+            if (olderPage.isNotEmpty()) {
+                val existingIds = currentMessages.mapNotNull { msg -> msg.id.takeIf { it > 0L } }.toSet()
+                val uniqueOlder = olderPage.filter { msg -> msg.id <= 0L || msg.id !in existingIds }
+                currentMessages.addAll(0, uniqueOlder)
+            }
+            _uiState.update {
+                it.copy(
+                    messages = currentMessages.toList(),
+                    hasMoreMessages = hasMore,
+                    isLoadingOlderMessages = false
                 )
             }
         }
@@ -218,7 +256,9 @@ class ChatViewModel @Inject constructor(
                 conversationTitle = title,
                 messages = emptyList(),
                 isProcessing = false,
-                error = null
+                error = null,
+                hasMoreMessages = false,
+                isLoadingOlderMessages = false
             )
         }
 
@@ -246,7 +286,9 @@ class ChatViewModel @Inject constructor(
                         conversationId = null,
                         conversationTitle = "",
                         messages = emptyList(),
-                        error = null
+                        error = null,
+                        hasMoreMessages = false,
+                        isLoadingOlderMessages = false
                     )
                 }
             }
@@ -511,5 +553,39 @@ class ChatViewModel @Inject constructor(
         super.onCleared()
         activeJob?.cancel()
         AiChatService.stop(appContext)
+    }
+
+    companion object {
+        const val MESSAGE_PAGE_SIZE = ConversationRepository.DEFAULT_MESSAGE_WINDOW
+
+        internal suspend fun fetchInitialMessagePage(
+            conversationRepository: ConversationRepository,
+            conversationId: Long,
+            pageSize: Int = MESSAGE_PAGE_SIZE
+        ): Pair<List<ChatMessage>, Boolean> {
+            val fetched = conversationRepository.getRecentMessagesSync(
+                conversationId = conversationId,
+                limit = pageSize + 1
+            )
+            val hasMore = fetched.size > pageSize
+            val page = if (hasMore) fetched.drop(1) else fetched
+            return page to hasMore
+        }
+
+        internal suspend fun fetchOlderMessagePage(
+            conversationRepository: ConversationRepository,
+            conversationId: Long,
+            beforeCreatedAt: Long,
+            pageSize: Int = MESSAGE_PAGE_SIZE
+        ): Pair<List<ChatMessage>, Boolean> {
+            val fetched = conversationRepository.getMessagesBeforeSync(
+                conversationId = conversationId,
+                beforeCreatedAt = beforeCreatedAt,
+                limit = pageSize + 1
+            )
+            val hasMore = fetched.size > pageSize
+            val page = if (hasMore) fetched.drop(1) else fetched
+            return page to hasMore
+        }
     }
 }

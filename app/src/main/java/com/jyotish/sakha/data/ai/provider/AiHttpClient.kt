@@ -11,6 +11,20 @@ import java.net.URLEncoder
 
 object AiHttpClient {
     private const val USER_AGENT = "JyotishSakha/1.0"
+    private const val MAX_LOG_SNIPPET_CHARS = 120
+
+    private val REDACT_SECRET_REGEX = Regex(
+        "(?i)(bearer\\s+[a-z0-9._-]+|sk-[a-z0-9_-]+|api[_-]?key[\"']?\\s*[:=]\\s*[\"']?[^\\s\"',}]+|x-api-key[\"']?\\s*[:=]\\s*[\"']?[^\\s\"',}]+)"
+    )
+
+    internal fun safeLogSnippet(raw: String, maxChars: Int = MAX_LOG_SNIPPET_CHARS): String {
+        val cleaned = raw
+            .replace(Regex("[\\r\\n\\t]+"), " ")
+            .replace(REDACT_SECRET_REGEX, "[REDACTED]")
+            .trim()
+        val cap = maxChars.coerceAtLeast(1)
+        return if (cleaned.length <= cap) cleaned else "${cleaned.take(cap)}..."
+    }
 
     private val TERMINAL_ENDPOINT_SUFFIXES = listOf(
         "/chat/completions",

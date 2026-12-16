@@ -1,5 +1,6 @@
 package com.jyotish.sakha.data.repository
 
+import android.util.Log
 import com.jyotish.sakha.data.ai.provider.AiMessage
 import com.jyotish.sakha.data.ai.provider.ToolCall
 import com.jyotish.sakha.data.local.ConversationDao
@@ -86,6 +87,36 @@ class ConversationRepository @Inject constructor(
         return conversationDao.getMessagesForConversationSync(conversationId).map { it.toDomain() }
     }
 
+    fun getRecentMessages(
+        conversationId: Long,
+        limit: Int = DEFAULT_MESSAGE_WINDOW
+    ): Flow<List<ChatMessage>> {
+        return conversationDao.getRecentMessages(conversationId, limit.coerceAtLeast(1)).map { entities ->
+            entities.asReversed().map { it.toDomain() }
+        }
+    }
+
+    suspend fun getRecentMessagesSync(
+        conversationId: Long,
+        limit: Int = DEFAULT_MESSAGE_WINDOW
+    ): List<ChatMessage> {
+        return conversationDao.getRecentMessagesSync(conversationId, limit.coerceAtLeast(1))
+            .asReversed()
+            .map { it.toDomain() }
+    }
+
+    suspend fun getMessagesBeforeSync(
+        conversationId: Long,
+        beforeCreatedAt: Long,
+        limit: Int = DEFAULT_MESSAGE_WINDOW
+    ): List<ChatMessage> {
+        return conversationDao.getMessagesBeforeSync(
+            conversationId = conversationId,
+            beforeCreatedAt = beforeCreatedAt,
+            limit = limit.coerceAtLeast(1)
+        ).asReversed().map { it.toDomain() }
+    }
+
     suspend fun addMessage(message: ChatMessage): Long {
         return conversationDao.insertMessage(message.toEntity())
     }
@@ -137,7 +168,10 @@ class ConversationRepository @Inject constructor(
                     arguments = obj.optString("arguments", "{}")
                 )
             }
-        } catch (_: Exception) { emptyList() }
+        } catch (e: Exception) {
+            Log.e(TAG, "toDomain: failed to deserialize toolCallsJson for messageId=$id", e)
+            emptyList()
+        }
 
         return ChatMessage(
             id = id,
@@ -166,7 +200,10 @@ class ConversationRepository @Inject constructor(
                     put("arguments", tc.arguments)
                 }
             }).toString()
-        } catch (_: Exception) { "[]" },
+        } catch (e: Exception) {
+            Log.e(TAG, "toEntity: failed to serialize toolCalls for messageId=$id", e)
+            "[]"
+        },
         toolCallId = toolCallId,
         toolName = toolName,
         createdAt = createdAt
@@ -174,5 +211,6 @@ class ConversationRepository @Inject constructor(
 
     companion object {
         private const val TAG = "ConversationRepo"
+        const val DEFAULT_MESSAGE_WINDOW = 100
     }
 }
