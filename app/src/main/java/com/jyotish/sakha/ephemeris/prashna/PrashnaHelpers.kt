@@ -4,11 +4,13 @@ import com.jyotish.sakha.core.common.BikramSambatConverter
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringResources
+import com.jyotish.sakha.core.model.HouseSystem
 import com.jyotish.sakha.core.model.Nakshatra
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.PlanetPosition
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.core.model.ZodiacSign
+import com.jyotish.sakha.ephemeris.BhavaHouseResolver
 import com.jyotish.sakha.ephemeris.VedicAstrologyUtils
 import com.jyotish.sakha.ephemeris.prashna.PrashnaConstants.CONJUNCTION_ORB
 import com.jyotish.sakha.ephemeris.prashna.PrashnaConstants.DEGREES_PER_SIGN
@@ -44,21 +46,18 @@ object PrashnaHelpers {
     fun angularDistance(deg1: Double, deg2: Double): Double =
         VedicAstrologyUtils.angularDistance(deg1, deg2)
 
-    fun determineHouse(longitude: Double, houseCusps: List<Double>): Int {
-        for (houseNum in 1..12) {
-            val cuspStart = houseCusps[houseNum - 1]
-            val cuspEnd = if (houseNum == 12) houseCusps[0] else houseCusps[houseNum]
-
-            val normalizedLongitude = normalizeDegrees(longitude - cuspStart)
-            val houseWidth = normalizeDegrees(cuspEnd - cuspStart)
-
-            val effectiveWidth = if (houseWidth < 0.001) DEGREES_PER_SIGN else houseWidth
-
-            if (normalizedLongitude < effectiveWidth) {
-                return houseNum
-            }
-        }
-        return 1
+    fun determineHouse(
+        longitude: Double,
+        houseCusps: List<Double>,
+        houseSystem: HouseSystem = HouseSystem.PLACIDUS,
+        ascendant: Double = houseCusps.firstOrNull() ?: 0.0
+    ): Int {
+        return BhavaHouseResolver.determineHouse(
+            longitude = longitude,
+            houseCusps = houseCusps,
+            houseSystem = houseSystem,
+            ascendant = ascendant
+        )
     }
 
     fun getTithiName(tithiNumber: Int, language: Language): String {
