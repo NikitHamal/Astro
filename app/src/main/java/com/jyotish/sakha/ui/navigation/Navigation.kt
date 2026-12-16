@@ -1,11 +1,29 @@
 package com.jyotish.sakha.ui.navigation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NamedNavArgument
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
+import com.jyotish.sakha.core.common.StringKey
+import com.jyotish.sakha.core.common.StringKeyAshtamangala
+import com.jyotish.sakha.core.common.StringKeyDashboard
+import com.jyotish.sakha.data.localization.stringResource
+import com.jyotish.sakha.ui.components.common.JyotishButton
+import com.jyotish.sakha.ui.components.common.JyotishEmptyState
+import com.jyotish.sakha.ui.components.common.JyotishPageHeader
 import com.jyotish.sakha.ui.theme.JyotishMotion
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
@@ -483,26 +501,18 @@ fun JyotishSakhaNavigation(
         }
 
         // Chart analysis screen with feature parameter
-        composable(
+        chartComposable(
             route = Screen.ChartAnalysis.route,
-            arguments = listOf(
-                navArgument("chartId") { type = NavType.LongType },
-                navArgument("feature") { type = NavType.StringType }
-            )
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
+            extraArguments = listOf(navArgument("feature") { type = NavType.StringType }),
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { chartId, backStackEntry ->
             val featureName = backStackEntry.arguments?.getString("feature") ?: InsightFeature.FULL_CHART.name
             val feature = try {
                 InsightFeature.valueOf(featureName)
             } catch (e: Exception) {
                 InsightFeature.FULL_CHART
-            }
-
-            // Load chart if not already loaded
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
             }
 
             currentChart?.let { chart ->
@@ -562,18 +572,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Remedies screen
-        composable(
+        chartComposable(
             route = Screen.Remedies.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             RemediesScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -581,18 +585,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Varshaphala screen
-        composable(
+        chartComposable(
             route = Screen.Varshaphala.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             VarshaphalaScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -608,18 +606,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Birth Chart screen
-        composable(
+        chartComposable(
             route = Screen.BirthChart.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             // Use theme-aware chart renderer
             val isDarkTheme = AppTheme.current.isDark
             val themeAwareChartRenderer = remember(isDarkTheme) {
@@ -634,18 +626,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Planets screen
-        composable(
+        chartComposable(
             route = Screen.Planets.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             PlanetsScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -653,34 +639,25 @@ fun JyotishSakhaNavigation(
         }
 
         // Yogas screen
-        composable(
+        chartComposable(
             route = Screen.Yogas.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { chartId, _ ->
             YogasScreenRedesigned(
                 chart = currentChart,
                 onBack = { navController.popBackStack() },
                 onNavigateToDetailedYoga = { yoga ->
-                    val chartIdLong = backStackEntry.arguments?.getLong("chartId")
-                    chartIdLong?.let { id ->
-                        when {
-                            yoga.detailedResult is com.jyotish.sakha.ephemeris.KemadrumaYogaCalculator.KemadrumaAnalysis -> {
-                                navController.navigate(Screen.KemadrumaYoga.createRoute(id))
-                            }
-                            yoga.detailedResult is com.jyotish.sakha.ephemeris.PanchMahapurushaYogaCalculator.MahapurushaYoga -> {
-                                navController.navigate(Screen.PanchMahapurusha.createRoute(id))
-                            }
-                            yoga.detailedResult is com.jyotish.sakha.ephemeris.VipareetaRajaYogaCalculator.VipareetaYoga -> {
-                                navController.navigate(Screen.VipareetaRajaYoga.createRoute(id))
-                            }
+                    when {
+                        yoga.detailedResult is com.jyotish.sakha.ephemeris.KemadrumaYogaCalculator.KemadrumaAnalysis -> {
+                            navController.navigate(Screen.KemadrumaYoga.createRoute(chartId))
+                        }
+                        yoga.detailedResult is com.jyotish.sakha.ephemeris.PanchMahapurushaYogaCalculator.MahapurushaYoga -> {
+                            navController.navigate(Screen.PanchMahapurusha.createRoute(chartId))
+                        }
+                        yoga.detailedResult is com.jyotish.sakha.ephemeris.VipareetaRajaYogaCalculator.VipareetaYoga -> {
+                            navController.navigate(Screen.VipareetaRajaYoga.createRoute(chartId))
                         }
                     }
                 }
@@ -688,18 +665,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Dashas screen
-        composable(
+        chartComposable(
             route = Screen.Dashas.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             VimsottariDashaScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -707,18 +678,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Transits screen
-        composable(
+        chartComposable(
             route = Screen.Transits.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             TransitsScreenRedesigned(
                 chart = currentChart,
                 transitAnalyzer = transitAnalyzer,
@@ -727,18 +692,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Ashtakavarga screen
-        composable(
+        chartComposable(
             route = Screen.Ashtakavarga.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             AshtakavargaScreenRedesigned(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -746,18 +705,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Panchanga screen
-        composable(
+        chartComposable(
             route = Screen.Panchanga.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             PanchangaScreenRedesigned(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -765,18 +718,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Profile Edit screen - uses ChartInputScreen in edit mode
-        composable(
+        chartComposable(
             route = Screen.ProfileEdit.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { chartId, _ ->
             ChartInputScreen(
                 viewModel = viewModel,
                 editChartId = chartId,
@@ -801,18 +748,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Nakshatra Analysis screen
-        composable(
+        chartComposable(
             route = Screen.Nakshatra.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             NakshatraScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -820,18 +761,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Shadbala Analysis screen
-        composable(
+        chartComposable(
             route = Screen.Shadbala.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             ShadbalaScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -839,18 +774,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Shodashvarga (16-divisional charts) screen
-        composable(
+        chartComposable(
             route = Screen.Shodashvarga.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             ShodashvargaScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -858,18 +787,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Yogini Dasha screen
-        composable(
+        chartComposable(
             route = Screen.YoginiDasha.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             YoginiDashaScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -877,18 +800,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Argala (Jaimini Intervention) screen
-        composable(
+        chartComposable(
             route = Screen.Argala.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             ArgalaScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -896,18 +813,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Chara Dasha (Jaimini Sign-based) screen
-        composable(
+        chartComposable(
             route = Screen.CharaDasha.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             CharaDashaScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -915,18 +826,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Bhrigu Bindu (Karmic Destiny Point) screen
-        composable(
+        chartComposable(
             route = Screen.BhriguBindu.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             BhriguBinduScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -934,18 +839,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Predictions (Comprehensive Life Analysis) screen
-        composable(
+        chartComposable(
             route = Screen.Predictions.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             PredictionsScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -953,18 +852,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Ashtottari Dasha screen
-        composable(
+        chartComposable(
             route = Screen.AshtottariDasha.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             AshtottariDashaScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -972,18 +865,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Sudarshana Chakra Dasha screen
-        composable(
+        chartComposable(
             route = Screen.SudarshanaChakra.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             SudarshanaChakraScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -991,18 +878,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Mrityu Bhaga Analysis screen
-        composable(
+        chartComposable(
             route = Screen.MrityuBhaga.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             MrityuBhagaScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -1010,18 +891,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Lal Kitab Remedies screen
-        composable(
+        chartComposable(
             route = Screen.LalKitabRemedies.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             LalKitabRemediesScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -1029,18 +904,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Divisional Charts Analysis screen
-        composable(
+        chartComposable(
             route = Screen.DivisionalCharts.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             // Use theme-aware chart renderer
             val isDarkTheme = AppTheme.current.isDark
             val themeAwareChartRenderer = remember(isDarkTheme) {
@@ -1055,18 +924,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Upachaya Transit screen
-        composable(
+        chartComposable(
             route = Screen.UpachayaTransit.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             UpachayaTransitScreen(
                 chart = currentChart,
                 transitPositions = currentChart?.planetPositions ?: emptyList(),
@@ -1075,18 +938,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Kalachakra Dasha screen
-        composable(
+        chartComposable(
             route = Screen.KalachakraDasha.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             KalachakraDashaScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -1094,18 +951,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Narayana Dasha screen
-        composable(
+        chartComposable(
             route = Screen.NarayanaDasha.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             NarayanaDashaScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -1113,18 +964,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Tarabala & Chandrabala Analysis screen
-        composable(
+        chartComposable(
             route = Screen.Tarabala.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             TarabalaScreen(
                 chart = currentChart,
                 tarabalaCalculator = tarabalaCalculator,
@@ -1133,18 +978,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Arudha Pada (Jaimini) screen
-        composable(
+        chartComposable(
             route = Screen.ArudhaPada.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             ArudhaPadaScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -1152,18 +991,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Graha Yuddha (Planetary War) screen
-        composable(
+        chartComposable(
             route = Screen.GrahaYuddha.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             GrahaYuddhaScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -1171,18 +1004,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Dasha Sandhi (Period Transitions) screen
-        composable(
+        chartComposable(
             route = Screen.DashaSandhi.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             DashaSandhiScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -1190,18 +1017,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Gochara Vedha (Transit Obstructions) screen
-        composable(
+        chartComposable(
             route = Screen.GocharaVedha.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             GocharaVedhaScreen(
                 chart = currentChart,
                 vedhaCalculator = vedhaCalculator,
@@ -1210,18 +1031,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Kemadruma Yoga (Moon Isolation) screen
-        composable(
+        chartComposable(
             route = Screen.KemadrumaYoga.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             KemadrumaYogaScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -1229,18 +1044,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Panch Mahapurusha Yoga (Five Great Person Yogas) screen
-        composable(
+        chartComposable(
             route = Screen.PanchMahapurusha.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             PanchMahapurushaScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -1248,18 +1057,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Nitya Yoga (27 Daily Yogas) screen
-        composable(
+        chartComposable(
             route = Screen.NityaYoga.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             NityaYogaScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -1267,18 +1070,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Avastha (Planetary States) screen
-        composable(
+        chartComposable(
             route = Screen.Avastha.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             AvasthaScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -1286,18 +1083,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Maraka (Death-Inflicting Planets) screen
-        composable(
+        chartComposable(
             route = Screen.Maraka.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             MarakaScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -1305,18 +1096,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Badhaka (Obstructing Planets) screen
-        composable(
+        chartComposable(
             route = Screen.Badhaka.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             BadhakaScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -1324,18 +1109,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Vipareeta Raja Yoga (Reverse Raja Yogas) screen
-        composable(
+        chartComposable(
             route = Screen.VipareetaRajaYoga.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             VipareetaRajaYogaScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -1343,18 +1122,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Ishta Kashta Phala (Benefic/Malefic Results) screen
-        composable(
+        chartComposable(
             route = Screen.IshtaKashtaPhala.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             IshtaKashtaPhalaScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -1362,18 +1135,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Shoola Dasha (Jaimini Health/Accident Timing) screen
-        composable(
+        chartComposable(
             route = Screen.ShoolaDasha.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             ShoolaDashaScreen(
                 chart = currentChart,
                 onBack = { navController.popBackStack() }
@@ -1381,18 +1148,12 @@ fun JyotishSakhaNavigation(
         }
 
         // Ashtavarga Transit Predictions screen
-        composable(
+        chartComposable(
             route = Screen.AshtavargaTransit.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
-
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             AshtavargaTransitScreen(
                 chart = currentChart,
                 onNavigateBack = { navController.popBackStack() }
@@ -1400,31 +1161,21 @@ fun JyotishSakhaNavigation(
         }
 
         // Kakshya Transit screen
-        composable(
+        chartComposable(
             route = Screen.KakshaTransit.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-            var chart by remember { mutableStateOf<VedicChart?>(null) }
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             KakshaTransitScreen(chart = currentChart, onBack = { navController.popBackStack() })
         }
 
-        composable(
+        chartComposable(
             route = Screen.NadiAmsha.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-            var chart by remember { mutableStateOf<VedicChart?>(null) }
-            LaunchedEffect(chartId) {
-                if (selectedChartId != chartId) {
-                    viewModel.loadChart(chartId)
-                }
-            }
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             NadiAmshaScreen(chart = currentChart, onBack = { navController.popBackStack() })
         }
 
@@ -1433,92 +1184,92 @@ fun JyotishSakhaNavigation(
         // ===================================
 
         // Sarvatobhadra Chakra screen
-        composable(
+        chartComposable(
             route = Screen.SarvatobhadraChakra.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-            LaunchedEffect(chartId) { if (selectedChartId != chartId) viewModel.loadChart(chartId) }
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             SarvatobhadraChakraScreen(chart = currentChart, onBack = { navController.popBackStack() })
         }
 
         // Drig Bala screen
-        composable(
+        chartComposable(
             route = Screen.DrigBala.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-            LaunchedEffect(chartId) { if (selectedChartId != chartId) viewModel.loadChart(chartId) }
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             DrigBalaScreen(chart = currentChart, onBack = { navController.popBackStack() })
         }
 
         // Sthana Bala screen
-        composable(
+        chartComposable(
             route = Screen.SthanaBala.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-            LaunchedEffect(chartId) { if (selectedChartId != chartId) viewModel.loadChart(chartId) }
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             SthanaBalaScreen(chart = currentChart, onBack = { navController.popBackStack() })
         }
 
         // Kala Bala screen
-        composable(
+        chartComposable(
             route = Screen.KalaBala.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-            LaunchedEffect(chartId) { if (selectedChartId != chartId) viewModel.loadChart(chartId) }
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             KalaBalaScreen(chart = currentChart, onBack = { navController.popBackStack() })
         }
 
         // Saham (Arabic Parts) screen
-        composable(
+        chartComposable(
             route = Screen.Saham.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-            LaunchedEffect(chartId) { if (selectedChartId != chartId) viewModel.loadChart(chartId) }
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             SahamScreen(chart = currentChart, onBack = { navController.popBackStack() })
         }
 
         // Native Analysis (Comprehensive Profile) screen
-        composable(
+        chartComposable(
             route = Screen.NativeAnalysis.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-            LaunchedEffect(chartId) { if (selectedChartId != chartId) viewModel.loadChart(chartId) }
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             NativeAnalysisScreen(chart = currentChart, onBack = { navController.popBackStack() })
         }
 
         // Jaimini Karaka (Chara Karaka Analysis) screen
-        composable(
+        chartComposable(
             route = Screen.JaiminiKaraka.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-            LaunchedEffect(chartId) { if (selectedChartId != chartId) viewModel.loadChart(chartId) }
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             JaiminiKarakaScreen(chart = currentChart, onBack = { navController.popBackStack() })
         }
 
         // Drig Dasha (Jaimini Longevity system) screen
-        composable(
+        chartComposable(
             route = Screen.DrigDasha.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-            LaunchedEffect(chartId) { if (selectedChartId != chartId) viewModel.loadChart(chartId) }
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             DrigDashaScreen(chart = currentChart, onBack = { navController.popBackStack() })
         }
 
         // Saptamsa (D7 Children/Progeny Analysis) screen
-        composable(
+        chartComposable(
             route = Screen.Saptamsa.route,
-            arguments = listOf(navArgument("chartId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val chartId = backStackEntry.arguments?.getLong("chartId") ?: return@composable
-            LaunchedEffect(chartId) { if (selectedChartId != chartId) viewModel.loadChart(chartId) }
+            selectedChartId = selectedChartId,
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() }
+        ) { _, _ ->
             SaptamsaScreen(chart = currentChart, onBack = { navController.popBackStack() })
         }
 
@@ -1629,5 +1380,62 @@ fun JyotishSakhaNavigation(
             )
         }
 
+    }
+}
+
+private fun NavGraphBuilder.chartComposable(
+    route: String,
+    extraArguments: List<NamedNavArgument> = emptyList(),
+    selectedChartId: Long?,
+    viewModel: ChartViewModel,
+    onBack: () -> Unit,
+    content: @Composable (chartId: Long, backStackEntry: NavBackStackEntry) -> Unit
+) {
+    composable(
+        route = route,
+        arguments = listOf(navArgument("chartId") { type = NavType.LongType }) + extraArguments
+    ) { backStackEntry ->
+        val rawChartId = backStackEntry.arguments?.let { args ->
+            if (args.containsKey("chartId")) args.getLong("chartId", -1L) else null
+        }
+        val chartId = rawChartId?.takeIf { it > 0L }
+
+        if (chartId == null) {
+            InvalidChartFallback(onBack = onBack)
+        } else {
+            LaunchedEffect(chartId) {
+                if (selectedChartId != chartId) {
+                    viewModel.loadChart(chartId)
+                }
+            }
+            content(chartId, backStackEntry)
+        }
+    }
+}
+
+@Composable
+private fun InvalidChartFallback(onBack: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(AppTheme.ScreenBackground)
+    ) {
+        JyotishPageHeader(
+            title = stringResource(StringKeyDashboard.DASH_ERROR_TITLE),
+            onBack = onBack
+        )
+        JyotishEmptyState(
+            title = stringResource(StringKey.DASHA_NO_CHART_SELECTED),
+            subtitle = stringResource(StringKeyAshtamangala.ERROR_NO_CHART),
+            icon = Icons.Outlined.ErrorOutline,
+            modifier = Modifier.weight(1f),
+            action = {
+                JyotishButton(
+                    text = stringResource(StringKey.BTN_GO_BACK),
+                    onClick = onBack,
+                    modifier = Modifier.widthIn(max = 220.dp)
+                )
+            }
+        )
     }
 }

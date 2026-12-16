@@ -1,7 +1,5 @@
 package com.jyotish.sakha.ephemeris
 
-import android.util.LruCache
-
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringKeyDosha
@@ -14,13 +12,55 @@ private const val DEGREES_IN_SIGN = 30.0
 private const val DEGREES_IN_CIRCLE = 360.0
 
 object DivisionalChartCalculator {
-    private val chartCache = LruCache<String, DivisionalChartData>(64)
+    private const val MAX_CACHE_SIZE = 64
 
-    private fun getCacheKey(chart: VedicChart, type: DivisionalChartType): String {
-        return "${chart.hashCode()}_${type.name}"
+    private data class DivisionalCacheKey(
+        val julianDay: Double,
+        val ayanamsa: Double,
+        val ascendant: Double,
+        val houseSystem: HouseSystem,
+        val chartType: DivisionalChartType
+    )
+
+    private class LRUCache<K, V>(private val maxSize: Int) {
+        private val cache = object : LinkedHashMap<K, V>(maxSize, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<K, V>?): Boolean {
+                return size > maxSize
+            }
+        }
+
+        @Synchronized
+        operator fun get(key: K): V? = cache[key]
+
+        @Synchronized
+        operator fun set(key: K, value: V) {
+            cache[key] = value
+        }
+
+        @Synchronized
+        fun size(): Int = cache.size
+
+        @Synchronized
+        fun clear() = cache.clear()
     }
 
-    // Moved the logic into the existing calculateDivisionalChart at line 922
+    private val chartCache = LRUCache<DivisionalCacheKey, DivisionalChartData>(MAX_CACHE_SIZE)
+
+    private fun getCacheKey(chart: VedicChart, type: DivisionalChartType): DivisionalCacheKey {
+        return DivisionalCacheKey(
+            julianDay = chart.julianDay,
+            ayanamsa = chart.ayanamsa,
+            ascendant = chart.ascendant,
+            houseSystem = chart.houseSystem,
+            chartType = type
+        )
+    }
+
+    fun clearCache() {
+        chartCache.clear()
+    }
+
+    internal fun cacheSize(): Int = chartCache.size()
 
     fun calculateRashi(chart: VedicChart): DivisionalChartData {
         val ascendantSign = ZodiacSign.fromLongitude(chart.ascendant)
@@ -817,118 +857,116 @@ object DivisionalChartCalculator {
 
     fun calculateAllDivisionalCharts(chart: VedicChart): List<DivisionalChartData> {
         return listOf(
-            calculateRashi(chart),
-            calculateHora(chart),
-            calculateDrekkana(chart),
-            calculateChaturthamsa(chart),
-            calculatePanchamsa(chart),
-            calculateShasthamsa(chart),
-            calculateSaptamsa(chart),
-            calculateAshtamsa(chart),
-            calculateNavamsa(chart),
-            calculateDasamsa(chart),
-            calculateRudramsa(chart),
-            calculateDwadasamsa(chart),
-            calculateShodasamsa(chart),
-            calculateVimsamsa(chart),
-            calculateChaturvimsamsa(chart),
-            calculateSaptavimsamsa(chart),
-            calculateTrimsamsa(chart),
-            calculateKhavedamsa(chart),
-            calculateAkshavedamsa(chart),
-            calculateShashtiamsa(chart),
-            calculateNavnavamsa(chart),
-            calculateAshtottarshamsa(chart),
-            calculateDwadashDwadashamsa(chart)
-        )
+            DivisionalChartType.D1_RASHI,
+            DivisionalChartType.D2_HORA,
+            DivisionalChartType.D3_DREKKANA,
+            DivisionalChartType.D4_CHATURTHAMSA,
+            DivisionalChartType.D5_PANCHAMSA,
+            DivisionalChartType.D6_SHASTHAMSA,
+            DivisionalChartType.D7_SAPTAMSA,
+            DivisionalChartType.D8_ASHTAMSA,
+            DivisionalChartType.D9_NAVAMSA,
+            DivisionalChartType.D10_DASAMSA,
+            DivisionalChartType.D11_RUDRAMSA,
+            DivisionalChartType.D12_DWADASAMSA,
+            DivisionalChartType.D16_SHODASAMSA,
+            DivisionalChartType.D20_VIMSAMSA,
+            DivisionalChartType.D24_CHATURVIMSAMSA,
+            DivisionalChartType.D27_SAPTAVIMSAMSA,
+            DivisionalChartType.D30_TRIMSAMSA,
+            DivisionalChartType.D40_KHAVEDAMSA,
+            DivisionalChartType.D45_AKSHAVEDAMSA,
+            DivisionalChartType.D60_SHASHTIAMSA,
+            DivisionalChartType.D81_NAVNAVAMSA,
+            DivisionalChartType.D108_ASHTOTTARSHAMSA,
+            DivisionalChartType.D144_DWADASH_DWADASHAMSA
+        ).map { type -> calculateDivisionalChart(chart, type) }
     }
 
     fun calculateShodashaVarga(chart: VedicChart): List<DivisionalChartData> {
         return listOf(
-            calculateRashi(chart),
-            calculateHora(chart),
-            calculateDrekkana(chart),
-            calculateChaturthamsa(chart),
-            calculateSaptamsa(chart),
-            calculateNavamsa(chart),
-            calculateDasamsa(chart),
-            calculateDwadasamsa(chart),
-            calculateShodasamsa(chart),
-            calculateVimsamsa(chart),
-            calculateChaturvimsamsa(chart),
-            calculateSaptavimsamsa(chart),
-            calculateTrimsamsa(chart),
-            calculateKhavedamsa(chart),
-            calculateAkshavedamsa(chart),
-            calculateShashtiamsa(chart)
-        )
+            DivisionalChartType.D1_RASHI,
+            DivisionalChartType.D2_HORA,
+            DivisionalChartType.D3_DREKKANA,
+            DivisionalChartType.D4_CHATURTHAMSA,
+            DivisionalChartType.D7_SAPTAMSA,
+            DivisionalChartType.D9_NAVAMSA,
+            DivisionalChartType.D10_DASAMSA,
+            DivisionalChartType.D12_DWADASAMSA,
+            DivisionalChartType.D16_SHODASAMSA,
+            DivisionalChartType.D20_VIMSAMSA,
+            DivisionalChartType.D24_CHATURVIMSAMSA,
+            DivisionalChartType.D27_SAPTAVIMSAMSA,
+            DivisionalChartType.D30_TRIMSAMSA,
+            DivisionalChartType.D40_KHAVEDAMSA,
+            DivisionalChartType.D45_AKSHAVEDAMSA,
+            DivisionalChartType.D60_SHASHTIAMSA
+        ).map { type -> calculateDivisionalChart(chart, type) }
     }
 
     fun calculateSaptaVarga(chart: VedicChart): List<DivisionalChartData> {
         return listOf(
-            calculateRashi(chart),
-            calculateHora(chart),
-            calculateDrekkana(chart),
-            calculateSaptamsa(chart),
-            calculateNavamsa(chart),
-            calculateDwadasamsa(chart),
-            calculateTrimsamsa(chart)
-        )
+            DivisionalChartType.D1_RASHI,
+            DivisionalChartType.D2_HORA,
+            DivisionalChartType.D3_DREKKANA,
+            DivisionalChartType.D7_SAPTAMSA,
+            DivisionalChartType.D9_NAVAMSA,
+            DivisionalChartType.D12_DWADASAMSA,
+            DivisionalChartType.D30_TRIMSAMSA
+        ).map { type -> calculateDivisionalChart(chart, type) }
     }
 
     fun calculateDashaVarga(chart: VedicChart): List<DivisionalChartData> {
         return listOf(
-            calculateRashi(chart),
-            calculateHora(chart),
-            calculateDrekkana(chart),
-            calculateSaptamsa(chart),
-            calculateNavamsa(chart),
-            calculateDasamsa(chart),
-            calculateDwadasamsa(chart),
-            calculateShodasamsa(chart),
-            calculateTrimsamsa(chart),
-            calculateShashtiamsa(chart)
-        )
+            DivisionalChartType.D1_RASHI,
+            DivisionalChartType.D2_HORA,
+            DivisionalChartType.D3_DREKKANA,
+            DivisionalChartType.D7_SAPTAMSA,
+            DivisionalChartType.D9_NAVAMSA,
+            DivisionalChartType.D10_DASAMSA,
+            DivisionalChartType.D12_DWADASAMSA,
+            DivisionalChartType.D16_SHODASAMSA,
+            DivisionalChartType.D30_TRIMSAMSA,
+            DivisionalChartType.D60_SHASHTIAMSA
+        ).map { type -> calculateDivisionalChart(chart, type) }
     }
 
     fun calculateCommonDivisionalCharts(chart: VedicChart): List<DivisionalChartData> {
         return listOf(
-            calculateNavamsa(chart),
-            calculateDasamsa(chart)
-        )
+            DivisionalChartType.D9_NAVAMSA,
+            DivisionalChartType.D10_DASAMSA
+        ).map { type -> calculateDivisionalChart(chart, type) }
     }
 
     fun calculateDivisionalChart(chart: VedicChart, type: DivisionalChartType): DivisionalChartData {
         val key = getCacheKey(chart, type)
-        chartCache.get(key)?.let { return it }
-        val computed = run {
-            when (type) {
-                DivisionalChartType.D1_RASHI -> calculateRashi(chart)
-                DivisionalChartType.D2_HORA -> calculateHora(chart)
-                DivisionalChartType.D3_DREKKANA -> calculateDrekkana(chart)
-                DivisionalChartType.D4_CHATURTHAMSA -> calculateChaturthamsa(chart)
-                DivisionalChartType.D5_PANCHAMSA -> calculatePanchamsa(chart)
-                DivisionalChartType.D6_SHASTHAMSA -> calculateShasthamsa(chart)
-                DivisionalChartType.D7_SAPTAMSA -> calculateSaptamsa(chart)
-                DivisionalChartType.D8_ASHTAMSA -> calculateAshtamsa(chart)
-                DivisionalChartType.D9_NAVAMSA -> calculateNavamsa(chart)
-                DivisionalChartType.D10_DASAMSA -> calculateDasamsa(chart)
-                DivisionalChartType.D11_RUDRAMSA -> calculateRudramsa(chart)
-                DivisionalChartType.D12_DWADASAMSA -> calculateDwadasamsa(chart)
-                DivisionalChartType.D16_SHODASAMSA -> calculateShodasamsa(chart)
-                DivisionalChartType.D20_VIMSAMSA -> calculateVimsamsa(chart)
-                DivisionalChartType.D24_CHATURVIMSAMSA -> calculateChaturvimsamsa(chart)
-                DivisionalChartType.D27_SAPTAVIMSAMSA -> calculateSaptavimsamsa(chart)
-                DivisionalChartType.D30_TRIMSAMSA -> calculateTrimsamsa(chart)
-                DivisionalChartType.D40_KHAVEDAMSA -> calculateKhavedamsa(chart)
-                DivisionalChartType.D45_AKSHAVEDAMSA -> calculateAkshavedamsa(chart)
-                DivisionalChartType.D60_SHASHTIAMSA -> calculateShashtiamsa(chart)
-                DivisionalChartType.D81_NAVNAVAMSA -> calculateNavnavamsa(chart)
-                DivisionalChartType.D108_ASHTOTTARSHAMSA -> calculateAshtottarshamsa(chart)
-                DivisionalChartType.D144_DWADASH_DWADASHAMSA -> calculateDwadashDwadashamsa(chart)
-            }
+        chartCache[key]?.let { return it }
+        val computed = when (type) {
+            DivisionalChartType.D1_RASHI -> calculateRashi(chart)
+            DivisionalChartType.D2_HORA -> calculateHora(chart)
+            DivisionalChartType.D3_DREKKANA -> calculateDrekkana(chart)
+            DivisionalChartType.D4_CHATURTHAMSA -> calculateChaturthamsa(chart)
+            DivisionalChartType.D5_PANCHAMSA -> calculatePanchamsa(chart)
+            DivisionalChartType.D6_SHASTHAMSA -> calculateShasthamsa(chart)
+            DivisionalChartType.D7_SAPTAMSA -> calculateSaptamsa(chart)
+            DivisionalChartType.D8_ASHTAMSA -> calculateAshtamsa(chart)
+            DivisionalChartType.D9_NAVAMSA -> calculateNavamsa(chart)
+            DivisionalChartType.D10_DASAMSA -> calculateDasamsa(chart)
+            DivisionalChartType.D11_RUDRAMSA -> calculateRudramsa(chart)
+            DivisionalChartType.D12_DWADASAMSA -> calculateDwadasamsa(chart)
+            DivisionalChartType.D16_SHODASAMSA -> calculateShodasamsa(chart)
+            DivisionalChartType.D20_VIMSAMSA -> calculateVimsamsa(chart)
+            DivisionalChartType.D24_CHATURVIMSAMSA -> calculateChaturvimsamsa(chart)
+            DivisionalChartType.D27_SAPTAVIMSAMSA -> calculateSaptavimsamsa(chart)
+            DivisionalChartType.D30_TRIMSAMSA -> calculateTrimsamsa(chart)
+            DivisionalChartType.D40_KHAVEDAMSA -> calculateKhavedamsa(chart)
+            DivisionalChartType.D45_AKSHAVEDAMSA -> calculateAkshavedamsa(chart)
+            DivisionalChartType.D60_SHASHTIAMSA -> calculateShashtiamsa(chart)
+            DivisionalChartType.D81_NAVNAVAMSA -> calculateNavnavamsa(chart)
+            DivisionalChartType.D108_ASHTOTTARSHAMSA -> calculateAshtottarshamsa(chart)
+            DivisionalChartType.D144_DWADASH_DWADASHAMSA -> calculateDwadashDwadashamsa(chart)
         }
-        chartCache.put(key, computed)
+        chartCache[key] = computed
         return computed
     }
 
