@@ -17,6 +17,24 @@ interface ConversationDao {
     @Update
     suspend fun updateConversation(conversation: ConversationEntity)
 
+    @Query(
+        """
+        UPDATE ai_conversations
+        SET title = :title,
+            providerId = :providerId,
+            model = :model,
+            updatedAt = :updatedAt
+        WHERE id = :id
+        """
+    )
+    suspend fun updateConversationMetadata(
+        id: Long,
+        title: String,
+        providerId: String,
+        model: String,
+        updatedAt: Long
+    )
+
     @Query("DELETE FROM ai_conversations WHERE id = :id")
     suspend fun deleteConversation(id: Long)
 

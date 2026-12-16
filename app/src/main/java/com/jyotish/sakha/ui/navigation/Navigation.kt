@@ -1564,7 +1564,22 @@ fun JyotishSakhaNavigation(
                 if (conversationId > 0) {
                     chatViewModel.loadConversation(conversationId)
                 }
-                chatViewModel.setCurrentProfileId(selectedChartId)
+            }
+            LaunchedEffect(selectedChartId) {
+                selectedChartId?.let { chatViewModel.setCurrentProfileId(it) }
+            }
+            DisposableEffect(backStackEntry) {
+                onDispose {
+                    val currentEntry = navController.currentBackStackEntry
+                    if (shouldCancelChatOnDispose(
+                            disposedEntryId = backStackEntry.id,
+                            currentEntryId = currentEntry?.id,
+                            currentRoute = currentEntry?.destination?.route
+                        )
+                    ) {
+                        chatViewModel.cancelProcessing()
+                    }
+                }
             }
 
             AiChatScreen(
@@ -1584,8 +1599,9 @@ fun JyotishSakhaNavigation(
                 onSelectModel = { modelId -> chatViewModel.selectModel(modelId) },
                 onBack = { navController.popBackStack() },
                 onNewConversation = {
-                    chatViewModel.createNewConversation()
-                    navController.navigate(Screen.AiChat.createNewRoute())
+                    navController.navigate(Screen.AiChat.createNewRoute()) {
+                        popUpTo(Screen.AiChat.route) { inclusive = true }
+                    }
                 },
                 onDismissError = { chatViewModel.clearError() },
                 onCancelProcessing = { chatViewModel.cancelProcessing() },
@@ -1597,8 +1613,12 @@ fun JyotishSakhaNavigation(
         }
 
         composable(Screen.AiModels.route) { entry ->
-            val parent = remember(entry) { navController.getBackStackEntry(Screen.AiChat.route) }
-            val chatViewModel: ChatViewModel = hiltViewModel(parent)
+            val viewModelOwner = remember(entry) {
+                resolveBackStackEntryOrFallback(entry) {
+                    navController.getBackStackEntry(Screen.AiChat.route)
+                }
+            }
+            val chatViewModel: ChatViewModel = hiltViewModel(viewModelOwner)
             val chatState by chatViewModel.uiState.collectAsState()
             val providerConfigs by chatViewModel.providerConfigs.collectAsState()
             val generationSettings by chatViewModel.generationSettings.collectAsState()
@@ -1631,3 +1651,18 @@ fun JyotishSakhaNavigation(
 
     }
 }
+
+internal fun shouldCancelChatOnDispose(
+    disposedEntryId: String,
+    currentEntryId: String?,
+    currentRoute: String?
+): Boolean {
+    if (currentRoute == Screen.AiModels.route) return false
+    if (currentEntryId == disposedEntryId) return false
+    return true
+}
+
+internal fun <T> resolveBackStackEntryOrFallback(
+    fallback: T,
+    lookup: () -> T
+): T = runCatching(lookup).getOrElse { fallback }

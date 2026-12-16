@@ -72,6 +72,22 @@ class ConversationRepository @Inject constructor(
         conversationDao.updateConversation(conversation.toEntity())
     }
 
+    suspend fun updateConversationMetadata(
+        id: Long,
+        title: String,
+        providerId: String,
+        model: String,
+        updatedAt: Long = System.currentTimeMillis()
+    ) {
+        conversationDao.updateConversationMetadata(
+            id = id,
+            title = title,
+            providerId = providerId,
+            model = model,
+            updatedAt = updatedAt
+        )
+    }
+
     suspend fun deleteConversation(id: Long) {
         conversationDao.deleteConversation(id)
     }
