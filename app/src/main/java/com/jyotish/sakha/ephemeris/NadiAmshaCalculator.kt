@@ -1,5 +1,6 @@
 package com.jyotish.sakha.ephemeris
 
+import com.jyotish.sakha.core.model.BirthData
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.core.model.ZodiacSign
@@ -43,7 +44,9 @@ object NadiAmshaCalculator {
         val adjustedTime: LocalDateTime,
         val nadiNumber: Int,
         val description: String,
-        val confidence: Int
+        val confidence: Int,
+        val modelSource: String? = null,
+        val eventBreakdowns: List<String> = emptyList()
     )
 
     enum class NadiEnergyType(val displayName: String, val displayNameNe: String) {
@@ -53,16 +56,45 @@ object NadiAmshaCalculator {
 
     fun calculateNadiAmsha(
         chart: VedicChart,
-        ascendantResolver: ((LocalDateTime) -> Double)? = null
+        ascendantResolver: ((LocalDateTime) -> Double)? = null,
+        scoredCandidates: List<RectificationCandidate>? = null
     ): NadiAmshaResult {
         val ascendantNadi = calculateNadiPosition(null, chart.ascendant)
         val planetNadis = chart.planetPositions.map { calculateNadiPosition(it.planet, it.longitude) }
-        val rectificationCandidates = if (ascendantResolver != null) {
-            generateRectificationCandidates(chart, ascendantResolver)
-        } else {
-            generateApproximateRectificationCandidates(chart)
+        val rectificationCandidates = when {
+            scoredCandidates != null -> scoredCandidates
+            ascendantResolver != null -> generateRectificationCandidates(chart, ascendantResolver)
+            else -> generateApproximateRectificationCandidates(chart)
         }
         return NadiAmshaResult(chart, ascendantNadi, planetNadis, rectificationCandidates)
+    }
+
+    /**
+     * Proposes fine-grain minute offsets around the chart's birth time where the
+     * ascendant enters distinct Nadi Amsha divisions, for scoring by the life-event
+     * neural rectifier rather than a static minute-distance formula.
+     */
+    fun proposeFineGrainCandidateOffsets(
+        chart: VedicChart,
+        chartCalculator: ((BirthData) -> VedicChart)? = null,
+        maxCandidates: Int = 9
+    ): List<Int> {
+        val currentNadi = calculateNadiPosition(null, chart.ascendant)
+        val offsets = mutableListOf(0)
+        val seenNadis = linkedSetOf(currentNadi.nadiNumber)
+        if (chartCalculator == null) {
+            return listOf(0, -12, -8, -4, 4, 8, 12).take(maxCandidates)
+        }
+        for (minuteShift in -20..20) {
+            if (minuteShift == 0) continue
+            val adjustedTime = chart.birthData.dateTime.plusMinutes(minuteShift.toLong())
+            val adjustedAsc = chartCalculator(chart.birthData.copy(dateTime = adjustedTime)).ascendant
+            val adjustedNadi = calculateNadiPosition(null, adjustedAsc)
+            if (seenNadis.add(adjustedNadi.nadiNumber)) {
+                offsets += minuteShift
+            }
+        }
+        return offsets.sortedBy { abs(it) }.take(maxCandidates)
     }
 
     private fun calculateNadiPosition(planet: Planet?, longitude: Double): NadiPosition {
