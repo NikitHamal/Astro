@@ -46,20 +46,23 @@ jobs:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
           cache-overwrite-existing: true
 
+      - name: Run Unit Tests
+        env:
+          MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
+        run: |
+          chmod +x ./gradlew
+          echo "org.gradle.jvmargs=-Xmx3584m -XX:+UseParallelGC -XX:MaxMetaspaceSize=1g -XX:ReservedCodeCacheSize=512m -Dfile.encoding=UTF-8" >> gradle.properties
+          echo "kotlin.incremental=false" >> gradle.properties
+          echo "kotlin.compiler.execution.strategy=in-process" >> gradle.properties
+          ./gradlew testDebugUnitTest \
+            --build-cache \
+            --parallel
+
       - name: Build Release APK
         env:
           # Empty when the repo secret is unset; the app falls back to Nominatim.
           MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
         run: |
-          chmod +x ./gradlew
-          # Optimize gradle.properties for CI to bypass shell/JVM quoting issues.
-          # This line lands after the checked-in one and wins, so it has to carry
-          # ReservedCodeCacheSize too: with the Kotlin compiler running in-process,
-          # the default 240m code cache fills and AAPT2 workers then die with
-          # "Out of space in CodeCache for adapters" during resource verification.
-          echo "org.gradle.jvmargs=-Xmx3584m -XX:+UseParallelGC -XX:MaxMetaspaceSize=1g -XX:ReservedCodeCacheSize=512m -Dfile.encoding=UTF-8" >> gradle.properties
-          echo "kotlin.incremental=false" >> gradle.properties
-          echo "kotlin.compiler.execution.strategy=in-process" >> gradle.properties
           ./gradlew assembleRelease \
             --build-cache \
             --parallel \

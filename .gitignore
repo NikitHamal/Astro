@@ -86,7 +86,6 @@ lint-results.xml
 
 # GitHub App credentials
 gha-creds-*.json
-schemas/
 
 # Ephemeris files (optional - may want to bundle these)
 # app/src/main/assets/ephe/*

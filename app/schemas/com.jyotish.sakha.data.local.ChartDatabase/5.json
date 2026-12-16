@@ -1,0 +1,157 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 5,
+    "identityHash": "0e614ff3b75bff7d0847ba1c40d98e7b",
+    "entities": [
+      {
+        "tableName": "charts",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `dateTime` TEXT NOT NULL, `latitude` REAL NOT NULL, `longitude` REAL NOT NULL, `timezone` TEXT NOT NULL, `location` TEXT NOT NULL, `julianDay` REAL NOT NULL, `ayanamsa` REAL NOT NULL, `ayanamsaName` TEXT NOT NULL, `ascendant` REAL NOT NULL, `midheaven` REAL NOT NULL, `planetPositionsJson` TEXT NOT NULL, `houseCuspsJson` TEXT NOT NULL, `houseSystem` TEXT NOT NULL, `gender` TEXT NOT NULL DEFAULT 'OTHER', `createdAt` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dateTime",
+            "columnName": "dateTime",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "latitude",
+            "columnName": "latitude",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "longitude",
+            "columnName": "longitude",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timezone",
+            "columnName": "timezone",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "location",
+            "columnName": "location",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "julianDay",
+            "columnName": "julianDay",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ayanamsa",
+            "columnName": "ayanamsa",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ayanamsaName",
+            "columnName": "ayanamsaName",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ascendant",
+            "columnName": "ascendant",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "midheaven",
+            "columnName": "midheaven",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "planetPositions",
+            "columnName": "planetPositionsJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "houseCusps",
+            "columnName": "houseCuspsJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "houseSystem",
+            "columnName": "houseSystem",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gender",
+            "columnName": "gender",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "'OTHER'"
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_charts_createdAt",
+            "unique": false,
+            "columnNames": [
+              "createdAt"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_charts_createdAt` ON `${TABLE_NAME}` (`createdAt`)"
+          },
+          {
+            "name": "index_charts_name",
+            "unique": false,
+            "columnNames": [
+              "name"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_charts_name` ON `${TABLE_NAME}` (`name`)"
+          },
+          {
+            "name": "index_charts_location",
+            "unique": false,
+            "columnNames": [
+              "location"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_charts_location` ON `${TABLE_NAME}` (`location`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '0e614ff3b75bff7d0847ba1c40d98e7b')"
+    ]
+  }
+}

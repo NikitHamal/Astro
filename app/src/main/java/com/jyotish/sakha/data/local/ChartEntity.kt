@@ -39,6 +39,7 @@ data class ChartEntity(
     val houseCusps: List<Double>,
 
     val houseSystem: String,
+    @ColumnInfo(defaultValue = "OTHER")
     val gender: String = Gender.OTHER.name,
     val createdAt: Long = System.currentTimeMillis()
 )
