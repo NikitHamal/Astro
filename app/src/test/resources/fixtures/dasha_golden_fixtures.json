@@ -1,0 +1,227 @@
+{
+  "schemaVersion": "1.0.0",
+  "schoolNotes": {
+    "kalachakra": "BPHS Chapter 45 24-sign Savya wheel and exact reverse Apasavya wheel starting from Sagittarius; 3-nakshatra-block Savya/Apasavya grouping across all 27 nakshatras; Saturn signs (Capricorn, Aquarius) = 4 years, Pisces = 10 years.",
+    "ashtottari": "BPHS Chapter 46 28-segment Ardra-adi zodiac including Abhijit (276d40m to 280d53m20s) with spans [4,3,4,3,4,3,4,3]; applicability requires Rahu in Kendra/Trikona from Lagna lord excluding 1st house (4,5,7,9,10).",
+    "yogini": "BPHS Chapter 46 (NakshatraNumber + 3) mod 8 where remainder 1..7 maps to Mangala..Siddha and remainder 0 maps to Sankata.",
+    "narayana": "Jaimini Sutras / Sanjay Rath & PVR Narasimha Rao: Vimshapada (odd-footed Ar,Ta,Ge,Li,Sc,Sg forward; even-footed Cn,Le,Vi,Cp,Aq,Pi backward) duration counting; Dual-sign innerStep +4 (odd) / -4 (even); Saturn in starting sign forces regular forward order; modality tiebreaker Dual > Fixed > Movable; second cycle duration = 12 - firstCycleDuration.",
+    "chara": "Jaimini Chara Dasha: 9th-from-Lagna odd/even-footed progression direction; Vimshapada sign-to-lord durations with exaltation (+1) / debilitation (-1); Rahu/Ketu retrograde degree (30 - degree) in dual-lord tiebreakers."
+  },
+  "birthDateIso": "1990-05-17T06:30:00Z",
+  "kalachakra": [
+    {
+      "id": "ashwini_pada_1_savya",
+      "moonLon": 0.01,
+      "expectedGroup": "SAVYA",
+      "expectedStartingSign": "ARIES",
+      "expectedDeha": "ARIES",
+      "expectedJeeva": "SAGITTARIUS",
+      "expectedCycleTotalYears": 100,
+      "expectedSequence": ["ARIES", "TAURUS", "GEMINI", "CANCER", "LEO", "VIRGO", "LIBRA", "SCORPIO", "SAGITTARIUS"],
+      "expectedDurations": [7, 16, 9, 21, 5, 9, 16, 7, 10]
+    },
+    {
+      "id": "ashwini_pada_2_capricorn_aquarius_pisces",
+      "moonLon": 3.4,
+      "expectedGroup": "SAVYA",
+      "expectedStartingSign": "CAPRICORN",
+      "expectedDeha": "CAPRICORN",
+      "expectedJeeva": "GEMINI",
+      "expectedCycleTotalYears": 85,
+      "expectedSequence": ["CAPRICORN", "AQUARIUS", "PISCES", "SCORPIO", "LIBRA", "VIRGO", "CANCER", "LEO", "GEMINI"],
+      "expectedDurations": [4, 4, 10, 7, 16, 9, 21, 5, 9]
+    },
+    {
+      "id": "rohini_pada_1_apasavya",
+      "moonLon": 40.01,
+      "expectedGroup": "APSAVYA",
+      "expectedStartingSign": "SAGITTARIUS",
+      "expectedDeha": "CANCER",
+      "expectedJeeva": "SAGITTARIUS",
+      "expectedCycleTotalYears": 86,
+      "expectedSequence": ["SAGITTARIUS", "CAPRICORN", "AQUARIUS", "PISCES", "ARIES", "TAURUS", "GEMINI", "LEO", "CANCER"],
+      "expectedDurations": [10, 4, 4, 10, 7, 16, 9, 5, 21]
+    },
+    {
+      "id": "rohini_pada_2_apasavya_duplicate_signs",
+      "moonLon": 43.4,
+      "expectedGroup": "APSAVYA",
+      "expectedStartingSign": "VIRGO",
+      "expectedDeha": "LIBRA",
+      "expectedJeeva": "VIRGO",
+      "expectedCycleTotalYears": 83,
+      "expectedSequence": ["VIRGO", "LIBRA", "SCORPIO", "PISCES", "AQUARIUS", "CAPRICORN", "SAGITTARIUS", "SCORPIO", "LIBRA"],
+      "expectedDurations": [9, 16, 7, 10, 4, 4, 10, 7, 16]
+    },
+    {
+      "id": "vishakha_pada_1_no_crash_apasavya",
+      "moonLon": 200.01,
+      "expectedGroup": "APSAVYA",
+      "expectedStartingSign": "SAGITTARIUS",
+      "expectedDeha": "CANCER",
+      "expectedJeeva": "SAGITTARIUS",
+      "expectedCycleTotalYears": 86,
+      "expectedSequence": ["SAGITTARIUS", "CAPRICORN", "AQUARIUS", "PISCES", "ARIES", "TAURUS", "GEMINI", "LEO", "CANCER"],
+      "expectedDurations": [10, 4, 4, 10, 7, 16, 9, 5, 21]
+    },
+    {
+      "id": "jyeshtha_pada_4_no_crash_apasavya",
+      "moonLon": 236.7,
+      "expectedGroup": "APSAVYA",
+      "expectedStartingSign": "PISCES",
+      "expectedDeha": "SCORPIO",
+      "expectedJeeva": "PISCES",
+      "expectedCycleTotalYears": 100,
+      "expectedSequence": ["PISCES", "ARIES", "TAURUS", "GEMINI", "LEO", "CANCER", "VIRGO", "LIBRA", "SCORPIO"],
+      "expectedDurations": [10, 7, 16, 9, 5, 21, 9, 16, 7]
+    },
+    {
+      "id": "mula_pada_1_no_crash_savya",
+      "moonLon": 240.01,
+      "expectedGroup": "SAVYA",
+      "expectedStartingSign": "ARIES",
+      "expectedDeha": "ARIES",
+      "expectedJeeva": "SAGITTARIUS",
+      "expectedCycleTotalYears": 100,
+      "expectedSequence": ["ARIES", "TAURUS", "GEMINI", "CANCER", "LEO", "VIRGO", "LIBRA", "SCORPIO", "SAGITTARIUS"],
+      "expectedDurations": [7, 16, 9, 21, 5, 9, 16, 7, 10]
+    }
+  ],
+  "ashtottari": [
+    {
+      "id": "ardra_anchor",
+      "moonLon": 66.7,
+      "expectedLord": "SUN",
+      "expectedPeriodYears": 6,
+      "expectedAbhijit": false
+    },
+    {
+      "id": "uttara_ashadha_pre_abhijit",
+      "moonLon": 270.0,
+      "expectedLord": "SATURN",
+      "expectedPeriodYears": 10,
+      "expectedAbhijit": false
+    },
+    {
+      "id": "abhijit_midpoint",
+      "moonLon": 278.5,
+      "expectedLord": "SATURN",
+      "expectedPeriodYears": 10,
+      "expectedAbhijit": true
+    },
+    {
+      "id": "shravana_post_abhijit",
+      "moonLon": 285.0,
+      "expectedLord": "SATURN",
+      "expectedPeriodYears": 10,
+      "expectedAbhijit": false
+    },
+    {
+      "id": "krittika_venus_span_3",
+      "moonLon": 27.0,
+      "expectedLord": "VENUS",
+      "expectedPeriodYears": 21,
+      "expectedAbhijit": false
+    }
+  ],
+  "yogini": [
+    { "id": "ashwini", "moonLon": 1.0, "expectedYogini": "BHRAMARI", "expectedYears": 4 },
+    { "id": "krittika", "moonLon": 28.0, "expectedYogini": "ULKA", "expectedYears": 6 },
+    { "id": "mrigashira", "moonLon": 55.0, "expectedYogini": "SANKATA", "expectedYears": 8 },
+    { "id": "ardra", "moonLon": 68.0, "expectedYogini": "MANGALA", "expectedYears": 1 }
+  ],
+  "narayana": [
+    {
+      "id": "vimshapada_and_second_cycle_complement",
+      "ascendant": 10.0,
+      "planets": {
+        "SUN": 10.0,
+        "MOON": 95.0,
+        "MARS": 165.0,
+        "MERCURY": 170.0,
+        "JUPITER": 250.0,
+        "VENUS": 285.0,
+        "SATURN": 280.0,
+        "RAHU": 300.0,
+        "KETU": 120.0
+      },
+      "expectedStartingSign": "ARIES",
+      "expectedFirstCycleOrder": [
+        "ARIES", "TAURUS", "GEMINI", "CANCER", "LEO", "VIRGO",
+        "LIBRA", "SCORPIO", "SAGITTARIUS", "CAPRICORN", "AQUARIUS", "PISCES"
+      ],
+      "expectedCycle1Durations": {
+        "ARIES": 5,
+        "TAURUS": 8,
+        "LEO": 5
+      },
+      "expectedCycle2Durations": {
+        "ARIES": 7,
+        "TAURUS": 4,
+        "LEO": 7
+      }
+    },
+    {
+      "id": "dual_sign_gemini_inner_step_plus_4",
+      "ascendant": 70.0,
+      "planets": {
+        "SUN": 70.0,
+        "MOON": 95.0,
+        "MARS": 165.0,
+        "MERCURY": 170.0,
+        "JUPITER": 220.0,
+        "VENUS": 35.0,
+        "SATURN": 280.0,
+        "RAHU": 300.0,
+        "KETU": 120.0
+      },
+      "expectedStartingSign": "GEMINI",
+      "expectedFirstCycleOrder": [
+        "GEMINI", "LIBRA", "AQUARIUS",
+        "VIRGO", "CAPRICORN", "TAURUS",
+        "SAGITTARIUS", "ARIES", "LEO",
+        "PISCES", "CANCER", "SCORPIO"
+      ]
+    },
+    {
+      "id": "saturn_in_taurus_forces_forward_order",
+      "ascendant": 40.0,
+      "planets": {
+        "SUN": 10.0,
+        "MOON": 95.0,
+        "MARS": 165.0,
+        "MERCURY": 170.0,
+        "JUPITER": 250.0,
+        "VENUS": 35.0,
+        "SATURN": 45.0,
+        "RAHU": 300.0,
+        "KETU": 120.0
+      },
+      "expectedStartingSign": "TAURUS",
+      "expectedFirstCycleOrder": [
+        "TAURUS", "GEMINI", "CANCER", "LEO", "VIRGO", "LIBRA",
+        "SCORPIO", "SAGITTARIUS", "CAPRICORN", "AQUARIUS", "PISCES", "ARIES"
+      ]
+    }
+  ],
+  "chara": [
+    {
+      "id": "aquarius_rahu_retrograde_degree_tiebreaker",
+      "ascendant": 10.0,
+      "planets": {
+        "SUN": 15.0,
+        "MOON": 95.0,
+        "MARS": 190.0,
+        "MERCURY": 170.0,
+        "JUPITER": 135.0,
+        "VENUS": 35.0,
+        "SATURN": 250.0,
+        "RAHU": 332.0,
+        "KETU": 152.0
+      },
+      "expectedDirection": "FORWARD",
+      "expectedAquariusLord": "RAHU",
+      "expectedAquariusDuration": 11
+    }
+  ]
+}

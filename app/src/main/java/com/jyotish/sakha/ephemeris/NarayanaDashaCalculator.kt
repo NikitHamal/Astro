@@ -205,7 +205,18 @@ object NarayanaDashaCalculator {
             return if (classicalDignity > coLordDignity) classical else coLord
         }
 
-        return if (getPlanetDegreeInSign(chart, coLord) > getPlanetDegreeInSign(chart, classical)) coLord else classical
+        val coLordDeg = getJaiminiDegreeInSign(chart, coLord)
+        val classicalDeg = getJaiminiDegreeInSign(chart, classical)
+        return if (coLordDeg > classicalDeg) coLord else classical
+    }
+
+    private fun getJaiminiDegreeInSign(chart: VedicChart, planet: Planet): Double {
+        val raw = getPlanetDegreeInSign(chart, planet)
+        return if (planet == Planet.RAHU || planet == Planet.KETU) 30.0 - raw else raw
+    }
+
+    private fun isOddFootedSign(sign: ZodiacSign): Boolean {
+        return sign.ordinal in setOf(0, 1, 2, 6, 7, 8)
     }
 
     private fun getNarayanaStrengthVector(sign: ZodiacSign, chart: VedicChart): List<Double> {
@@ -224,9 +235,9 @@ object NarayanaDashaCalculator {
         val sumDignity = dignityScores.sum().toDouble()
 
         val modalityRank = when (SIGN_MODALITY[sign.ordinal]) {
-            2 -> 3.0
-            0 -> 2.0
-            else -> 1.0
+            2 -> 3.0 // Dual highest
+            1 -> 2.0 // Fixed second
+            else -> 1.0 // Movable lowest
         }
 
         val lordDegree = getPlanetDegreeInSign(chart, lord)
@@ -255,7 +266,7 @@ object NarayanaDashaCalculator {
 
     private fun buildDualNarayanaOrder(startSign: ZodiacSign, treatAsOdd: Boolean): List<ZodiacSign> {
         val groupStep = if (treatAsOdd) 3 else -3
-        val innerStep = if (treatAsOdd) -4 else 4
+        val innerStep = if (treatAsOdd) 4 else -4
         val sequence = mutableListOf<ZodiacSign>()
 
         for (group in 0 until 4) {
@@ -274,7 +285,8 @@ object NarayanaDashaCalculator {
         val isOddSign = ((startSign.ordinal + 1) % 2) == 1
 
         if (saturnInStart) {
-            return buildRegularSignOrder(startSign, isOddSign)
+            // Classical Jaimini exception: Saturn in starting sign forces regular forward zodiacal order
+            return buildRegularSignOrder(startSign, true)
         }
 
         val treatAsOdd = if (ketuInStart) !isOddSign else isOddSign
@@ -299,8 +311,9 @@ object NarayanaDashaCalculator {
             return 12
         }
 
-        val isOddSign = ((sign.ordinal + 1) % 2) == 1
-        var duration = if (isOddSign) {
+        // Vimshapada (odd-footed vs even-footed) counting: Ar,Ta,Ge,Li,Sc,Sg forward; Cn,Le,Vi,Cp,Aq,Pi backward
+        val isOddFooted = isOddFootedSign(sign)
+        var duration = if (isOddFooted) {
             (lordSign.ordinal - sign.ordinal + 12) % 12
         } else {
             (sign.ordinal - lordSign.ordinal + 12) % 12
@@ -407,12 +420,10 @@ object NarayanaDashaCalculator {
         if (totalDaysCovered < (100 * DAYS_PER_YEAR).toLong()) {
             secondCycleOrder.forEach { currentSign ->
                 val firstCycleDur = firstCycleDurations[currentSign] ?: 12
-                val eighthSign = ZodiacSign.entries[(currentSign.ordinal + 7) % 12]
-                val eighthSignDuration = firstCycleDurations[eighthSign] ?: 0
-                val duration = (firstCycleDur + eighthSignDuration).coerceIn(1, 24)
+                val duration = (12 - firstCycleDur).coerceAtLeast(0)
 
                 val durationDays = (duration * DAYS_PER_YEAR).toLong()
-                val endDate = currentDate.plusDays(durationDays - 1)
+                val endDate = if (durationDays > 0) currentDate.plusDays(durationDays - 1) else currentDate
 
                 dashas.add(
                     NarayanaMahadasha(
@@ -421,12 +432,18 @@ object NarayanaDashaCalculator {
                         startDate = currentDate,
                         endDate = endDate,
                         durationYears = duration,
-                        durationSource = "Second cycle addition",
+                        durationSource = "Second cycle complement (12 - first cycle)",
                         cycle = 2,
-                        antardashas = buildNarayanaAntardashas(currentSign, currentDate, duration, chart)
+                        antardashas = if (duration > 0) {
+                            buildNarayanaAntardashas(currentSign, currentDate, duration, chart)
+                        } else {
+                            emptyList()
+                        }
                     )
                 )
-                currentDate = endDate.plusDays(1)
+                if (durationDays > 0) {
+                    currentDate = endDate.plusDays(1)
+                }
             }
         }
 

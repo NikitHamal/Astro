@@ -83,28 +83,37 @@ object KalachakraDashaCalculator {
         ZodiacSign.LIBRA to 16,
         ZodiacSign.SCORPIO to 7,
         ZodiacSign.SAGITTARIUS to 10,
-        ZodiacSign.CAPRICORN to 10, // Mirror of Sagittarius
-        ZodiacSign.AQUARIUS to 7,   // Mirror of Scorpio
-        ZodiacSign.PISCES to 16     // Mirror of Libra
+        ZodiacSign.CAPRICORN to 4,  // Saturn sign (BPHS Ch. 45)
+        ZodiacSign.AQUARIUS to 4,   // Saturn sign (BPHS Ch. 45)
+        ZodiacSign.PISCES to 10     // Jupiter sign (BPHS Ch. 45)
     )
 
     /**
-     * The 12 traditional sequences representing the Savya and Apasavya Navamsha cycles.
+     * Classical BPHS Chapter 45 24-sign Savya wheel and its exact reverse Apasavya wheel
+     * (starting from Sagittarius). Each 9-sign pada sequence is a contiguous 9-sign slice
+     * starting at (padaInGroup * 9) % 24.
      */
-    private val KALACHAKRA_SEQUENCES = listOf(
-        listOf(ZodiacSign.ARIES, ZodiacSign.TAURUS, ZodiacSign.GEMINI, ZodiacSign.CANCER, ZodiacSign.LEO, ZodiacSign.VIRGO, ZodiacSign.LIBRA, ZodiacSign.SCORPIO, ZodiacSign.SAGITTARIUS), // 1
-        listOf(ZodiacSign.CAPRICORN, ZodiacSign.AQUARIUS, ZodiacSign.PISCES, ZodiacSign.SCORPIO, ZodiacSign.LIBRA, ZodiacSign.VIRGO, ZodiacSign.CANCER, ZodiacSign.LEO, ZodiacSign.GEMINI), // 2
-        listOf(ZodiacSign.TAURUS, ZodiacSign.ARIES, ZodiacSign.PISCES, ZodiacSign.AQUARIUS, ZodiacSign.CAPRICORN, ZodiacSign.SAGITTARIUS, ZodiacSign.ARIES, ZodiacSign.TAURUS, ZodiacSign.GEMINI), // 3
-        listOf(ZodiacSign.CANCER, ZodiacSign.LEO, ZodiacSign.VIRGO, ZodiacSign.LIBRA, ZodiacSign.SCORPIO, ZodiacSign.SAGITTARIUS, ZodiacSign.CAPRICORN, ZodiacSign.AQUARIUS, ZodiacSign.PISCES), // 4
-        listOf(ZodiacSign.SCORPIO, ZodiacSign.LIBRA, ZodiacSign.VIRGO, ZodiacSign.CANCER, ZodiacSign.LEO, ZodiacSign.GEMINI, ZodiacSign.TAURUS, ZodiacSign.ARIES, ZodiacSign.PISCES), // 5
-        listOf(ZodiacSign.AQUARIUS, ZodiacSign.CAPRICORN, ZodiacSign.SAGITTARIUS, ZodiacSign.ARIES, ZodiacSign.TAURUS, ZodiacSign.GEMINI, ZodiacSign.CANCER, ZodiacSign.LEO, ZodiacSign.VIRGO), // 6
-        listOf(ZodiacSign.LIBRA, ZodiacSign.SCORPIO, ZodiacSign.SAGITTARIUS, ZodiacSign.CAPRICORN, ZodiacSign.AQUARIUS, ZodiacSign.PISCES, ZodiacSign.SCORPIO, ZodiacSign.LIBRA, ZodiacSign.VIRGO), // 7
-        listOf(ZodiacSign.CANCER, ZodiacSign.LEO, ZodiacSign.GEMINI, ZodiacSign.TAURUS, ZodiacSign.ARIES, ZodiacSign.PISCES, ZodiacSign.AQUARIUS, ZodiacSign.CAPRICORN, ZodiacSign.SAGITTARIUS), // 8
-        listOf(ZodiacSign.ARIES, ZodiacSign.TAURUS, ZodiacSign.GEMINI, ZodiacSign.CANCER, ZodiacSign.LEO, ZodiacSign.VIRGO, ZodiacSign.LIBRA, ZodiacSign.SCORPIO, ZodiacSign.SAGITTARIUS), // 9
-        listOf(ZodiacSign.CAPRICORN, ZodiacSign.AQUARIUS, ZodiacSign.PISCES, ZodiacSign.SCORPIO, ZodiacSign.LIBRA, ZodiacSign.VIRGO, ZodiacSign.CANCER, ZodiacSign.LEO, ZodiacSign.GEMINI), // 10
-        listOf(ZodiacSign.TAURUS, ZodiacSign.ARIES, ZodiacSign.PISCES, ZodiacSign.AQUARIUS, ZodiacSign.CAPRICORN, ZodiacSign.SAGITTARIUS, ZodiacSign.ARIES, ZodiacSign.TAURUS, ZodiacSign.GEMINI), // 11
-        listOf(ZodiacSign.CANCER, ZodiacSign.LEO, ZodiacSign.VIRGO, ZodiacSign.LIBRA, ZodiacSign.SCORPIO, ZodiacSign.SAGITTARIUS, ZodiacSign.CAPRICORN, ZodiacSign.AQUARIUS, ZodiacSign.PISCES)  // 12
+    private val SAVYA_WHEEL = listOf(
+        ZodiacSign.ARIES, ZodiacSign.TAURUS, ZodiacSign.GEMINI, ZodiacSign.CANCER,
+        ZodiacSign.LEO, ZodiacSign.VIRGO, ZodiacSign.LIBRA, ZodiacSign.SCORPIO,
+        ZodiacSign.SAGITTARIUS, ZodiacSign.CAPRICORN, ZodiacSign.AQUARIUS, ZodiacSign.PISCES,
+        ZodiacSign.SCORPIO, ZodiacSign.LIBRA, ZodiacSign.VIRGO, ZodiacSign.CANCER,
+        ZodiacSign.LEO, ZodiacSign.GEMINI, ZodiacSign.TAURUS, ZodiacSign.ARIES,
+        ZodiacSign.PISCES, ZodiacSign.AQUARIUS, ZodiacSign.CAPRICORN, ZodiacSign.SAGITTARIUS
     )
+
+    private val APASAVYA_WHEEL = SAVYA_WHEEL.reversed()
+
+    private fun getKalachakraSequence(nakshatra: Nakshatra, pada: Int): Pair<Int, List<ZodiacSign>> {
+        val nakIndex = nakshatra.ordinal
+        val p = (pada - 1).coerceIn(0, 3)
+        val isSavya = (nakIndex / 3) % 2 == 0
+        val padaInGroup = ((nakIndex * 4) + p) % 12
+        val wheel = if (isSavya) SAVYA_WHEEL else APASAVYA_WHEEL
+        val wheelStart = (padaInGroup * 9) % 24
+        val sequence = List(9) { i -> wheel[(wheelStart + i) % 24] }
+        return padaInGroup to sequence
+    }
 
     /**
      * Total cycle duration based on the 9-sign sequence (100 years)
@@ -113,48 +122,27 @@ object KalachakraDashaCalculator {
     private const val TOTAL_APSAVYA_CYCLE_YEARS = 100
 
     /**
-     * Nakshatra group assignments - Savya (Direct) nakshatras
-     * These follow clockwise progression through signs
+     * Complete 27-nakshatra 3-nakshatra-block Savya (Direct) grouping (BPHS Ch. 45):
+     * Blocks 0, 2, 4, 6, 8 -> (nakshatra.ordinal / 3) % 2 == 0
      */
     private val SAVYA_NAKSHATRAS = setOf(
-        Nakshatra.ASHWINI,
-        Nakshatra.BHARANI,
-        Nakshatra.ROHINI,
-        Nakshatra.MRIGASHIRA,
-        Nakshatra.PUSHYA,
-        Nakshatra.ASHLESHA,
-        Nakshatra.PURVA_PHALGUNI,
-        Nakshatra.UTTARA_PHALGUNI,
-        Nakshatra.HASTA,
-        Nakshatra.CHITRA,
-        Nakshatra.SWATI,
-        Nakshatra.ANURADHA,
-        Nakshatra.PURVA_ASHADHA,
-        Nakshatra.UTTARA_BHADRAPADA,
-        Nakshatra.REVATI
+        Nakshatra.ASHWINI, Nakshatra.BHARANI, Nakshatra.KRITTIKA,
+        Nakshatra.PUNARVASU, Nakshatra.PUSHYA, Nakshatra.ASHLESHA,
+        Nakshatra.HASTA, Nakshatra.CHITRA, Nakshatra.SWATI,
+        Nakshatra.MULA, Nakshatra.PURVA_ASHADHA, Nakshatra.UTTARA_ASHADHA,
+        Nakshatra.PURVA_BHADRAPADA, Nakshatra.UTTARA_BHADRAPADA, Nakshatra.REVATI
     )
 
     /**
-     * Nakshatra group assignments - Apsavya (Retrograde) nakshatras
-     * These follow anti-clockwise progression through signs
+     * Complete 27-nakshatra 3-nakshatra-block Apasavya (Reverse) grouping (BPHS Ch. 45):
+     * Blocks 1, 3, 5, 7 -> (nakshatra.ordinal / 3) % 2 == 1
      */
     private val APSAVYA_NAKSHATRAS = setOf(
-        Nakshatra.KRITTIKA,
-        Nakshatra.ARDRA,
-        Nakshatra.PUNARVASU,
-        Nakshatra.MAGHA,
-        Nakshatra.SHRAVANA,
-        Nakshatra.DHANISHTHA,
-        Nakshatra.SHATABHISHA,
-        Nakshatra.PURVA_BHADRAPADA
+        Nakshatra.ROHINI, Nakshatra.MRIGASHIRA, Nakshatra.ARDRA,
+        Nakshatra.MAGHA, Nakshatra.PURVA_PHALGUNI, Nakshatra.UTTARA_PHALGUNI,
+        Nakshatra.VISHAKHA, Nakshatra.ANURADHA, Nakshatra.JYESHTHA,
+        Nakshatra.SHRAVANA, Nakshatra.DHANISHTHA, Nakshatra.SHATABHISHA
     )
-
-    /**
-     * Special handling for Uttara Ashadha (split between Savya and Apsavya)
-     * First 2 padas are Savya, last 2 padas are Apsavya
-     */
-    private val UTTARA_ASHADHA_SAVYA_PADAS = setOf(1, 2)
-    private val UTTARA_ASHADHA_APSAVYA_PADAS = setOf(3, 4)
 
     /**
      * Starting signs for each Nakshatra Pada in Savya group
@@ -516,22 +504,13 @@ object KalachakraDashaCalculator {
     }
 
     /**
-     * Determine if nakshatra belongs to Savya or Apsavya group
+     * Determine if nakshatra belongs to Savya or Apsavya group (complete 27-nakshatra 3-block grouping)
      */
     private fun determineNakshatraGroup(nakshatra: Nakshatra, pada: Int): NakshatraGroup {
-        // Special case for Uttara Ashadha which is split
-        if (nakshatra == Nakshatra.UTTARA_ASHADHA) {
-            return if (pada in UTTARA_ASHADHA_SAVYA_PADAS) {
-                NakshatraGroup.SAVYA
-            } else {
-                NakshatraGroup.APSAVYA
-            }
-        }
-
-        return when {
-            nakshatra in SAVYA_NAKSHATRAS -> NakshatraGroup.SAVYA
-            nakshatra in APSAVYA_NAKSHATRAS -> NakshatraGroup.APSAVYA
-            else -> throw IllegalArgumentException("Unsupported nakshatra for Kalachakra grouping: $nakshatra")
+        return if ((nakshatra.ordinal / 3) % 2 == 0) {
+            NakshatraGroup.SAVYA
+        } else {
+            NakshatraGroup.APSAVYA
         }
     }
 
@@ -543,30 +522,16 @@ object KalachakraDashaCalculator {
         pada: Int,
         group: NakshatraGroup
     ): ZodiacSign {
-        val nakIndex = nakshatra.ordinal
-        val isSavya = (nakIndex / 3) % 2 == 0
-        val absolutePada = (nakIndex * 4) + (pada - 1)
-        val seqIndex = if (isSavya) {
-            absolutePada % 12
-        } else {
-            11 - (absolutePada % 12)
-        }
-        return KALACHAKRA_SEQUENCES[seqIndex].first()
+        val (_, sequence) = getKalachakraSequence(nakshatra, pada)
+        return sequence.first()
     }
 
     /**
      * Calculate Deha and Jeeva rashis based on nakshatra pada
      */
     private fun calculateDehaJeeva(nakshatra: Nakshatra, pada: Int): Pair<ZodiacSign, ZodiacSign> {
-        val nakIndex = nakshatra.ordinal
-        val isSavya = (nakIndex / 3) % 2 == 0
-        val absolutePada = (nakIndex * 4) + (pada - 1)
-        val seqIndex = if (isSavya) {
-            absolutePada % 12
-        } else {
-            11 - (absolutePada % 12)
-        }
-        val sequence = KALACHAKRA_SEQUENCES[seqIndex]
+        val isSavya = (nakshatra.ordinal / 3) % 2 == 0
+        val (_, sequence) = getKalachakraSequence(nakshatra, pada)
         return if (isSavya) {
             Pair(sequence.first(), sequence.last())
         } else {
@@ -593,23 +558,12 @@ object KalachakraDashaCalculator {
         nakshatra: Nakshatra,
         pada: Int
     ): DashaBalance {
-        val nakSize = 360.0 / 27.0
         val padaSize = 360.0 / 108.0
-        val nakIndex = nakshatra.ordinal
-        val p = (pada - 1).coerceIn(0, 3)
-
-        val isSavya = (nakIndex / 3) % 2 == 0
-        val absolutePada = (nakIndex * 4) + p
-        val seqIndex = if (isSavya) {
-            absolutePada % 12
-        } else {
-            11 - (absolutePada % 12)
-        }
-
-        val sequence = KALACHAKRA_SEQUENCES[seqIndex]
+        val normalizedLon = ((moonLongitude % 360.0) + 360.0) % 360.0
+        val (seqIndex, sequence) = getKalachakraSequence(nakshatra, pada)
         val cycleTotalYears = sequence.sumOf { KALACHAKRA_PERIODS[it] ?: 0 }
 
-        val progressInPada = (moonLongitude % padaSize) / padaSize
+        val progressInPada = (normalizedLon % padaSize) / padaSize
         val elapsedYearsInSequence = cycleTotalYears * progressInPada
 
         var runningYears = 0.0
@@ -674,6 +628,7 @@ object KalachakraDashaCalculator {
 
                 val antardashas = calculateAntardashas(
                     mahadashaSign = sign,
+                    mahadashaIndexInSequence = currentIndex,
                     sequence = sequence,
                     cycleTotalYears = balanceInfo.cycleTotalYears,
                     mahaStart = if (currentDate.isBefore(birthDate)) birthDate else currentDate,
@@ -725,6 +680,7 @@ object KalachakraDashaCalculator {
      */
     private fun calculateAntardashas(
         mahadashaSign: ZodiacSign,
+        mahadashaIndexInSequence: Int,
         sequence: List<ZodiacSign>,
         cycleTotalYears: Int,
         mahaStart: LocalDate,
@@ -738,7 +694,7 @@ object KalachakraDashaCalculator {
 
         if (mahaDurationDays <= 0) return antardashas
 
-        val startIndex = sequence.indexOf(mahadashaSign)
+        val startIndex = mahadashaIndexInSequence.coerceIn(0, sequence.lastIndex)
         var currentDate = mahaStart
 
         for (i in sequence.indices) {

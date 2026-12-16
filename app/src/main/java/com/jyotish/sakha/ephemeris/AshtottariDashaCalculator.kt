@@ -105,14 +105,17 @@ object AshtottariDashaCalculator {
 
         val houseFromLagnaLord = ((rahuSign.ordinal - lagnaLordSign.ordinal + 12) % 12) + 1
 
-        val isKendra = houseFromLagnaLord in AstrologicalConstants.KENDRA_HOUSES
-        val isTrikona = houseFromLagnaLord in AstrologicalConstants.TRIKONA_HOUSES
+        // BPHS Chapter 46: Rahu must be in Kendra (4, 7, 10) or Trikona (5, 9) from Lagna lord,
+        // explicitly excluding the 1st house (conjunction with Lagna lord).
+        val isKendra = houseFromLagnaLord in listOf(4, 7, 10)
+        val isTrikona = houseFromLagnaLord in listOf(5, 9)
 
         val isApplicable = isKendra || isTrikona
 
         val reason = when {
             isKendra -> "Rahu in ${getHouseName(houseFromLagnaLord)} (Kendra) from Lagna lord ${lagnaLord.displayName}"
             isTrikona -> "Rahu in ${getHouseName(houseFromLagnaLord)} (Trikona) from Lagna lord ${lagnaLord.displayName}"
+            houseFromLagnaLord == 1 -> "Rahu conjunct Lagna lord ${lagnaLord.displayName} (1st house excluded per BPHS Ch. 46)"
             else -> "Rahu in ${getHouseName(houseFromLagnaLord)} house from Lagna lord - not in Kendra/Trikona"
         }
 
@@ -137,30 +140,7 @@ object AshtottariDashaCalculator {
         val nakshatraResult = Nakshatra.fromLongitude(moonPosition.longitude)
         val moonNakshatra = nakshatraResult.first
         
-        // Grouped-nakshatra calculation matching traditional Ashtottari rules
-        val nakSize = 360.0 / 27.0
-        val nakIndex = (moonPosition.longitude / nakSize).toInt()
-        val progressInNak = (moonPosition.longitude % nakSize) / nakSize
-        val rotatedIndex = (nakIndex - 5 + 27) % 27
-
-        var traversed = 0
-        var lordIndex = 0
-        var intraLordNakIndex = 0
-        val spans = listOf(4, 3, 4, 3, 4, 3, 4, 2) // naks spans in ASHTOTTARI_SEQUENCE order
-        for (i in ASHTOTTARI_SEQUENCE.indices) {
-            val span = spans[i]
-            if (rotatedIndex < traversed + span) {
-                lordIndex = i
-                intraLordNakIndex = rotatedIndex - traversed
-                break
-            }
-            traversed += span
-        }
-
-        val startingLord = ASHTOTTARI_SEQUENCE[lordIndex]
-        val startingPeriod = ASHTOTTARI_PERIODS[startingLord] ?: 6.0
-        val fractionPassed = (intraLordNakIndex + progressInNak) / spans[lordIndex].toDouble()
-        val balanceInFirstDasha = startingPeriod * (1.0 - fractionPassed)
+        val (startingLord, balanceInFirstDasha) = calculateStartingLordAndBalance(moonPosition.longitude)
 
         val birthDateTime = chart.birthData.dateTime
         val mahadashas = calculateMahadashas(
@@ -185,6 +165,56 @@ object AshtottariDashaCalculator {
             currentAntardasha = currentAntardasha,
             interpretation = generateInterpretation(currentDasha, currentAntardasha, chart)
         )
+    }
+
+    /**
+     * 28-segment Ardra-adi zodiac with Abhijit (276°40' to 280°53'20") matching BPHS Ch. 46
+     * and AstroWeb dasha_engine.js. Allotment: Sun 4, Moon 3, Mars 4, Mercury 3, Saturn 4,
+     * Jupiter 3, Rahu 4, Venus 3 (total = 28 nakshatras).
+     */
+    internal fun calculateStartingLordAndBalance(moonLongitude: Double): Pair<Planet, Double> {
+        val nakSize = 360.0 / 27.0
+        val abhijitStart = 276.0 + 40.0 / 60.0
+        val abhijitEnd = 280.0 + 53.0 / 60.0 + 20.0 / 3600.0
+        val lon = ((moonLongitude % 360.0) + 360.0) % 360.0
+
+        val segments = ArrayList<Pair<Double, Double>>(28)
+        for (k in 0 until 27) {
+            val idx = (5 + k) % 27
+            var a = idx * nakSize
+            var b = (idx + 1) * nakSize
+            if (idx == 20) b = abhijitStart // Uttara Ashadha shortened before Abhijit
+            if (idx == 21) a = abhijitEnd   // Shravana starts after Abhijit
+            segments.add(a to b)
+            if (idx == 20) {
+                segments.add(abhijitStart to abhijitEnd) // 28th nakshatra: Abhijit
+            }
+        }
+
+        var segIdx = segments.indexOfFirst { (a, b) -> lon >= a && lon < b }
+        if (segIdx < 0) segIdx = 0
+        val (segA, segB) = segments[segIdx]
+        val progress = (lon - segA) / (segB - segA)
+
+        val spans = listOf(4, 3, 4, 3, 4, 3, 4, 3)
+        var traversed = 0
+        var lordIndex = 0
+        var intraLordNakIndex = 0
+        for (i in ASHTOTTARI_SEQUENCE.indices) {
+            val span = spans[i]
+            if (segIdx < traversed + span) {
+                lordIndex = i
+                intraLordNakIndex = segIdx - traversed
+                break
+            }
+            traversed += span
+        }
+
+        val startingLord = ASHTOTTARI_SEQUENCE[lordIndex]
+        val startingPeriod = ASHTOTTARI_PERIODS[startingLord] ?: 6.0
+        val fractionPassed = (intraLordNakIndex + progress) / spans[lordIndex].toDouble()
+        val balanceInFirstDasha = startingPeriod * (1.0 - fractionPassed)
+        return startingLord to balanceInFirstDasha
     }
 
     /**
