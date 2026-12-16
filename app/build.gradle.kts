@@ -8,8 +8,6 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val swissEphJar = rootProject.file("app/libs/swisseph-2.00.00-01.jar")
-
 // Google Maps API key: CI secret env var first, then local.properties (both gitignored
 // in CI). Empty means Places stays disabled and Nominatim is used instead.
 val localProperties = Properties().apply {
@@ -101,7 +99,7 @@ android {
 dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:model"))
-    implementation(files(swissEphJar))
+    implementation(project(":core:ephemeris"))
     implementation("org.jetbrains.kotlin:kotlin-stdlib:2.2.10")
 
     implementation("androidx.core:core-ktx:1.16.0")

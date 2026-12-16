@@ -1,6 +1,5 @@
 package com.jyotish.sakha.core.model
 
-import androidx.compose.ui.graphics.vector.ImageVector
 import com.jyotish.sakha.core.common.Language
 import com.jyotish.sakha.core.common.StringKey
 import com.jyotish.sakha.core.common.StringKeyInterface

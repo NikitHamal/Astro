@@ -36,6 +36,7 @@ import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.PlanetaryShadbala
 import com.jyotish.sakha.ephemeris.ShadbalaAnalysis
 import com.jyotish.sakha.ephemeris.ShadbalaCalculator
+import com.jyotish.sakha.ephemeris.platform.asEphemerisAssetSource
 import com.jyotish.sakha.ephemeris.StrengthRating
 import com.jyotish.sakha.ui.components.common.JyotishEmptyState
 import com.jyotish.sakha.ui.components.common.JyotishPageHeader
@@ -126,7 +127,7 @@ fun ShadbalaScreen(
 
     LaunchedEffect(chart) {
         outcome = withContext(Dispatchers.Default) {
-            runCatching { ShadbalaCalculator.calculateShadbala(context, chart) }
+            runCatching { ShadbalaCalculator.calculateShadbala(context.asEphemerisAssetSource(), chart) }
         }
     }
 

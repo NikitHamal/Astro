@@ -731,10 +731,10 @@ private fun NativeCharacterSection(
         PersonalityStrengthCard(character.personalityStrength, language)
 
         // NEW: Core Jyotish Metrics
-        if (character.lagnaLordAvastha != null) {
+        character.lagnaLordAvastha?.let { avastha ->
             JyotishAvasthaCard(
-                planet = character.lagnaLordAvastha.planet,
-                avastha = character.lagnaLordAvastha,
+                planet = avastha.planet,
+                avastha = avastha,
                 language = language
             )
         }
@@ -861,19 +861,21 @@ private fun NativeCareerSection(
         )
 
         // NEW: Core Jyotish Metrics
-        if (career.tenthLordAvastha != null) {
+        career.tenthLordAvastha?.let { avastha ->
             JyotishAvasthaCard(
                 planet = career.tenthLord,
-                avastha = career.tenthLordAvastha,
+                avastha = avastha,
                 language = language
             )
         }
 
-        if (career.d10Ascendant != null && career.d10TenthLord != null) {
+        val d10Asc = career.d10Ascendant
+        val d10Lord = career.d10TenthLord
+        if (d10Asc != null && d10Lord != null) {
             JyotishVargaCard(
                 vargaName = "Dashamsha (D-10)",
-                ascendant = career.d10Ascendant.displayName,
-                lord = career.d10TenthLord.displayName,
+                ascendant = d10Asc.displayName,
+                lord = d10Lord.displayName,
                 language = language
             )
         }
@@ -976,19 +978,21 @@ private fun NativeMarriageSection(
         )
 
         // NEW: Core Jyotish Metrics
-        if (marriage.venusAvastha != null) {
+        marriage.venusAvastha?.let { avastha ->
             JyotishAvasthaCard(
                 planet = Planet.VENUS,
-                avastha = marriage.venusAvastha,
+                avastha = avastha,
                 language = language
             )
         }
 
-        if (marriage.d9Ascendant != null && marriage.d9SeventhLord != null) {
+        val d9Asc = marriage.d9Ascendant
+        val d9Lord = marriage.d9SeventhLord
+        if (d9Asc != null && d9Lord != null) {
             JyotishVargaCard(
                 vargaName = "Navamsha (D-9)",
-                ascendant = marriage.d9Ascendant.displayName,
-                lord = marriage.d9SeventhLord.displayName,
+                ascendant = d9Asc.displayName,
+                lord = d9Lord.displayName,
                 language = language
             )
         }
@@ -1096,10 +1100,10 @@ private fun NativeHealthSection(
         ConstitutionCard(health.constitution, language)
 
         // NEW: Core Jyotish Metrics
-        if (health.lagnaLordAvastha != null) {
+        health.lagnaLordAvastha?.let { avastha ->
             JyotishAvasthaCard(
-                planet = health.lagnaLordAvastha.planet,
-                avastha = health.lagnaLordAvastha,
+                planet = avastha.planet,
+                avastha = avastha,
                 language = language
             )
         }
@@ -1217,10 +1221,10 @@ private fun NativeWealthSection(
         )
 
         // NEW: Core Jyotish Metrics
-        if (wealth.jupiterAvastha != null) {
+        wealth.jupiterAvastha?.let { avastha ->
             JyotishAvasthaCard(
                 planet = Planet.JUPITER,
-                avastha = wealth.jupiterAvastha,
+                avastha = avastha,
                 language = language
             )
         }
@@ -1338,19 +1342,19 @@ private fun NativeEducationSection(
         )
 
         // NEW: Core Jyotish Metrics
-        if (education.mercuryAvastha != null) {
+        education.mercuryAvastha?.let { avastha ->
             JyotishAvasthaCard(
                 planet = Planet.MERCURY,
-                avastha = education.mercuryAvastha,
+                avastha = avastha,
                 language = language
             )
         }
 
-        if (education.d24Ascendant != null) {
+        education.d24Ascendant?.let { d24Asc ->
             JyotishVargaCard(
                 vargaName = "Chaturvimshamsha (D-24)",
-                ascendant = education.d24Ascendant.displayName,
-                lord = education.d24Ascendant.ruler.displayName,
+                ascendant = d24Asc.displayName,
+                lord = d24Asc.ruler.displayName,
                 language = language
             )
         }

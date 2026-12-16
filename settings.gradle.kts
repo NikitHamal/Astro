@@ -17,4 +17,5 @@ rootProject.name = "JyotishSakha"
 include(":app")
 include(":core:model")
 include(":core:common")
+include(":core:ephemeris")
 

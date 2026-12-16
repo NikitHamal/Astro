@@ -73,6 +73,7 @@ import com.jyotish.sakha.core.common.StringKeyUIExtra
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.ephemeris.KalaBalaCalculator
+import com.jyotish.sakha.ephemeris.platform.asEphemerisAssetSource
 import com.jyotish.sakha.ui.illustration.CalculatingState
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTokens
@@ -124,7 +125,7 @@ fun KalaBalaScreen(
         isCalculating = true
         try {
             analysis = withContext(Dispatchers.Default) {
-                KalaBalaCalculator.analyzeKalaBala(context, chart)
+                KalaBalaCalculator.analyzeKalaBala(context.asEphemerisAssetSource(), chart)
             }
         } catch (_: Exception) { }
         isCalculating = false

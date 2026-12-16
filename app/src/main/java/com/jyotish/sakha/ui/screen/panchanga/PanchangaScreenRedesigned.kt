@@ -60,6 +60,7 @@ import com.jyotish.sakha.data.localization.formatLocalized
 import com.jyotish.sakha.data.localization.localized
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.PanchangaCalculator
+import com.jyotish.sakha.ephemeris.platform.asEphemerisAssetSource
 import com.jyotish.sakha.ephemeris.muhurta.MuhurtaTimeSegmentCalculator
 import com.jyotish.sakha.ephemeris.muhurta.Vara as MuhurtaVara
 import com.jyotish.sakha.ephemeris.panchanga.*
@@ -122,7 +123,7 @@ private fun computePanchanga(
     context: Context,
     chart: VedicChart,
     moment: LocalDateTime
-): PanchangaData = PanchangaCalculator(context).use { calculator ->
+): PanchangaData = PanchangaCalculator(context.asEphemerisAssetSource()).use { calculator ->
     calculator.calculatePanchanga(
         dateTime = moment,
         latitude = chart.birthData.latitude,

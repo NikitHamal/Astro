@@ -1,13 +1,14 @@
 package com.jyotish.sakha.data.templates
 
 import com.jyotish.sakha.core.model.*
+import com.jyotish.sakha.ephemeris.platform.PredictionTemplateLookup
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class TemplateSelector @Inject constructor(
     private val templateManager: TemplateManager
-) {
+) : PredictionTemplateLookup {
     fun selectTemplates(
         category: String,
         planet: Planet? = null,
@@ -78,22 +79,22 @@ class TemplateSelector @Inject constructor(
         }.sortedByDescending { it.priority }
     }
 
-    fun findBestTemplate(
+    override fun findBestTemplate(
         category: String,
-        planet: Planet? = null,
-        sign: ZodiacSign? = null,
-        house: Int? = null,
-        degree: Double? = null,
-        dignity: PlanetaryDignityLevel? = null,
-        minShadbala: Double? = null,
-        ascendant: ZodiacSign? = null,
-        varga: String? = null,
-        dashaLevel: Int? = null,
-        yogaName: String? = null,
-        lifeArea: LifeArea? = null,
-        transitPlanet: Planet? = null,
-        natalPlanet: Planet? = null,
-        aspectType: String? = null
+        planet: Planet?,
+        sign: ZodiacSign?,
+        house: Int?,
+        degree: Double?,
+        dignity: PlanetaryDignityLevel?,
+        minShadbala: Double?,
+        ascendant: ZodiacSign?,
+        varga: String?,
+        dashaLevel: Int?,
+        yogaName: String?,
+        lifeArea: LifeArea?,
+        transitPlanet: Planet?,
+        natalPlanet: Planet?,
+        aspectType: String?
     ): PredictionTemplate? {
         return selectTemplates(
             category, planet, sign, house, degree, dignity, minShadbala,

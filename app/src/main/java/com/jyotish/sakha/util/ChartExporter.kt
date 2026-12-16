@@ -31,6 +31,7 @@ import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.core.model.ZodiacSign
 import com.jyotish.sakha.ephemeris.AshtakavargaCalculator
+import com.jyotish.sakha.ephemeris.platform.asEphemerisAssetSource
 import com.jyotish.sakha.ephemeris.AspectCalculator
 import com.jyotish.sakha.ephemeris.DashaCalculator
 import com.jyotish.sakha.ephemeris.DivisionalChartCalculator
@@ -530,7 +531,7 @@ class ChartExporter @Inject constructor(
     // ---- shadbala ---------------------------------------------------------
 
     private fun writeShadbala(report: PdfReport, chart: VedicChart) {
-        val shadbala = ShadbalaCalculator.calculateShadbala(context, chart)
+        val shadbala = ShadbalaCalculator.calculateShadbala(context.asEphemerisAssetSource(), chart)
         report.section(locManager.getString(StringKeyAnalysis.EXPORT_SHADBALA_ANALYSIS), breakPage = true)
 
         report.figures(
@@ -1082,7 +1083,7 @@ class ChartExporter @Inject constructor(
             json.put("yogas", yogasArray)
 
             // Shadbala
-            val shadbala = ShadbalaCalculator.calculateShadbala(context, chart)
+            val shadbala = ShadbalaCalculator.calculateShadbala(context.asEphemerisAssetSource(), chart)
             val shadbalaJson = JSONObject().apply {
                 put("overallStrengthScore", shadbala.overallStrengthScore)
                 put("strongestPlanet", shadbala.strongestPlanet.name)
@@ -1220,7 +1221,7 @@ class ChartExporter @Inject constructor(
             csvBuilder.appendLine(locManager.getString(StringKeyAnalysis.EXPORT_SHADBALA_ANALYSIS))
             csvBuilder.appendLine("${locManager.getString(StringKeyExport.EXPORT_PLANET)},TotalRupas,RequiredRupas,Percentage,SthanaBala,DigBala,KalaBala,ChestaBala,NaisargikaBala,DrikBala")
 
-            val shadbala = ShadbalaCalculator.calculateShadbala(context, chart)
+            val shadbala = ShadbalaCalculator.calculateShadbala(context.asEphemerisAssetSource(), chart)
             shadbala.planetaryStrengths.forEach { (planet, strength) ->
                 csvBuilder.appendLine(
                     "${planet.getLocalizedName(locManager.currentLanguage)},${strength.totalRupas},${strength.requiredRupas}," +
@@ -1525,7 +1526,7 @@ class ChartExporter @Inject constructor(
                 appendLine()
 
                 // Shadbala Summary
-                val shadbala = ShadbalaCalculator.calculateShadbala(context, chart)
+                val shadbala = ShadbalaCalculator.calculateShadbala(context.asEphemerisAssetSource(), chart)
                 append(shadbala.getSummaryInterpretation(locManager.language.value))
                 appendLine()
 

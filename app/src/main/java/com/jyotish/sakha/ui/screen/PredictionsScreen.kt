@@ -28,6 +28,9 @@ import com.jyotish.sakha.core.common.StringKeyUICommon
 import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.core.common.getLocalizedName
 import com.jyotish.sakha.core.model.LifeArea
+import com.jyotish.sakha.core.model.color
+import com.jyotish.sakha.core.model.icon
+import com.jyotish.sakha.ephemeris.platform.asEphemerisAssetSource
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.data.localization.currentLanguage
@@ -1187,7 +1190,7 @@ private fun ErrorState(
 
 // Helper Functions
 private fun calculatePredictions(context: Context, chart: VedicChart, language: Language): PredictionData {
-    val report = CanonicalInferenceEngine.analyze(context, chart, language)
+    val report = CanonicalInferenceEngine.analyze(context.asEphemerisAssetSource(), chart, language)
 
     val lifeOverview = LifeOverview(
         overallPath = report.narratives.overview.overallPath,

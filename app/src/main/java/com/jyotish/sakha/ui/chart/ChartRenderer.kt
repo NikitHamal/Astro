@@ -187,11 +187,11 @@ class ChartRenderer(
     private val borderStrokeWidth = resources.getDimension(R.dimen.chart_border_stroke_width)
     private val lineStrokeWidth = resources.getDimension(R.dimen.chart_line_stroke_width)
     
-    // Load ratios
-    private val textSizeRatio = resources.getFloat(R.dimen.chart_text_size_ratio)
-    private val lineHeightRatio = resources.getFloat(R.dimen.chart_line_height_ratio)
-    private val paddingRatio = resources.getFloat(R.dimen.chart_padding_ratio)
-    private val arrowSizeRatio = resources.getFloat(R.dimen.chart_arrow_size_ratio)
+    // Load ratios (use ResourcesCompat.getFloat for minSdk 26 compatibility)
+    private val textSizeRatio = androidx.core.content.res.ResourcesCompat.getFloat(resources, R.dimen.chart_text_size_ratio)
+    private val lineHeightRatio = androidx.core.content.res.ResourcesCompat.getFloat(resources, R.dimen.chart_line_height_ratio)
+    private val paddingRatio = androidx.core.content.res.ResourcesCompat.getFloat(resources, R.dimen.chart_padding_ratio)
+    private val arrowSizeRatio = androidx.core.content.res.ResourcesCompat.getFloat(resources, R.dimen.chart_arrow_size_ratio)
 
     private val textPaint = android.graphics.Paint().apply {
         textAlign = android.graphics.Paint.Align.CENTER

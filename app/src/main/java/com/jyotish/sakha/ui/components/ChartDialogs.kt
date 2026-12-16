@@ -52,6 +52,7 @@ import com.jyotish.sakha.ephemeris.DivisionalChartData
 import com.jyotish.sakha.ephemeris.PlanetaryShadbala
 import com.jyotish.sakha.ephemeris.RetrogradeCombustionCalculator
 import com.jyotish.sakha.ephemeris.ShadbalaCalculator
+import com.jyotish.sakha.ephemeris.platform.asEphemerisAssetSource
 import com.jyotish.sakha.ui.chart.ChartRenderer
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.components.common.JyotishCard
@@ -422,7 +423,7 @@ fun PlanetDetailDialog(
     val language = LocalLanguage.current
     val context = androidx.compose.ui.platform.LocalContext.current
     val shadbala = remember(chart) {
-        ShadbalaCalculator.calculatePlanetShadbala(context, planetPosition, chart)
+        ShadbalaCalculator.calculatePlanetShadbala(context.asEphemerisAssetSource(), planetPosition, chart)
     }
 
     Dialog(
@@ -1163,7 +1164,7 @@ fun ShadbalaDialog(
     val language = LocalLanguage.current
     val context = androidx.compose.ui.platform.LocalContext.current
     val shadbalaAnalysis = remember(chart) {
-        ShadbalaCalculator.calculateShadbala(context, chart)
+        ShadbalaCalculator.calculateShadbala(context.asEphemerisAssetSource(), chart)
     }
 
     Dialog(

@@ -2,7 +2,7 @@ package com.jyotish.sakha.ui.components
 
 import android.content.Context
 import android.text.method.LinkMovementMethod
-import android.widget.TextView
+import androidx.appcompat.widget.AppCompatTextView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -27,7 +27,7 @@ import io.noties.markwon.linkify.LinkifyPlugin
  * This custom view disables drag-and-drop functionality to prevent crashes while
  * still allowing text selection and copy operations.
  */
-private class SafeSelectableTextView(context: Context) : TextView(context) {
+private class SafeSelectableTextView(context: Context) : AppCompatTextView(context) {
 
     init {
         // Disable drag-and-drop to prevent crashes with invalid shadow dimensions

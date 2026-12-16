@@ -1,4 +1,4 @@
-﻿package com.jyotish.sakha.ui.screen
+package com.jyotish.sakha.ui.screen
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
@@ -95,6 +95,7 @@ import com.jyotish.sakha.data.localization.localizedName
 import com.jyotish.sakha.data.localization.stringResource
 import com.jyotish.sakha.ephemeris.prashna.*
 import com.jyotish.sakha.ephemeris.prashna.PrashnaCalculator
+import com.jyotish.sakha.ephemeris.platform.asEphemerisAssetSource
 import com.jyotish.sakha.ui.components.common.ChipFlowRow
 import com.jyotish.sakha.ui.components.common.FilterOption
 import com.jyotish.sakha.ui.components.common.JyotishFilterBar
@@ -161,7 +162,7 @@ fun PrashnaScreen(
         chart?.birthData?.location?.takeIf { it.isNotBlank() } ?: fallbackLocationName
     }
 
-    val calculator = remember(context) { PrashnaCalculator(context) }
+    val calculator = remember(context) { PrashnaCalculator(context.asEphemerisAssetSource()) }
     val analyzeErrorMessage = stringResource(StringKeyAnalysis.PRASHNA_ANALYZE_ERROR)
 
     DisposableEffect(calculator) {

@@ -296,23 +296,24 @@ private fun NadiPlanetItem(position: NadiAmshaCalculator.NadiPosition) {
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val planet = position.planet!!
             Box(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(RoundedCornerShape(JyotishTokens.ElementCornerRadius))
-                    .background(AppTheme.getPlanetColor(position.planet!!).copy(alpha = 0.2f)),
+                    .background(AppTheme.getPlanetColor(planet).copy(alpha = 0.2f)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    position.planet.symbol,
+                    planet.symbol,
                     style = JyotishTypeScale.SectionTitle,
-                    color = AppTheme.getPlanetColor(position.planet)
+                    color = AppTheme.getPlanetColor(planet)
                 )
             }
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    position.planet.getLocalizedName(LocalLanguage.current),
+                    planet.getLocalizedName(LocalLanguage.current),
                     style = JyotishTypeScale.RowTitle,
                     color = AppTheme.TextPrimary
                 )
