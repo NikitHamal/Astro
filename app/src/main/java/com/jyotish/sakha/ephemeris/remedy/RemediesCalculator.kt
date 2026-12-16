@@ -1,7 +1,10 @@
 package com.jyotish.sakha.ephemeris.remedy
 
 import com.jyotish.sakha.core.common.*
+import com.jyotish.sakha.core.common.neural.SalienceRanker
 import com.jyotish.sakha.core.model.*
+import com.jyotish.sakha.ephemeris.DashaCalculator
+import com.jyotish.sakha.ephemeris.SalienceFeatureMapper
 import com.jyotish.sakha.ephemeris.remedy.RemedyGenerator.getCharityRemedy
 import com.jyotish.sakha.ephemeris.remedy.RemedyGenerator.getColorRemedy
 import com.jyotish.sakha.ephemeris.remedy.RemedyGenerator.getDeityRemedy
@@ -72,7 +75,15 @@ object RemediesCalculator {
         val generalRecommendations = generateGeneralRecommendations(chart, planetaryAnalyses, ascendantSign, language)
         val dashaRemedies = generateDashaRemedies(chart, planetaryAnalyses, language)
         val lifeAreaFocus = categorizeByLifeArea(allRemedies, planetaryAnalyses, language)
-        val prioritizedRemedies = prioritizeRemedies(allRemedies, planetaryAnalyses)
+        val activeDasha = runCatching {
+            DashaCalculator.calculateDashaTimeline(chart).getDashaAtDate(java.time.LocalDateTime.now())
+        }.getOrNull()
+        val prioritizedRemedies = prioritizeRemedies(
+            remedies = allRemedies,
+            analyses = planetaryAnalyses,
+            activeDasha = activeDasha,
+            natalPositions = chart.planetPositions.associateBy { it.planet }
+        )
         val summary = generateSummary(planetaryAnalyses, weakestPlanets, ascendantSign, language)
 
         return RemediesResult(
@@ -172,13 +183,16 @@ object RemediesCalculator {
 
     private fun prioritizeRemedies(
         remedies: List<Remedy>,
-        analyses: List<PlanetaryAnalysis>
+        analyses: List<PlanetaryAnalysis>,
+        activeDasha: DashaCalculator.DashaPeriodInfo? = null,
+        transitPositions: Map<Planet, PlanetPosition> = emptyMap(),
+        natalPositions: Map<Planet, PlanetPosition> = emptyMap()
     ): List<Remedy> {
-        return remedies.sortedWith(
+        val analysisByPlanet = analyses.associateBy { it.planet }
+        val staticSorted = remedies.sortedWith(
             compareBy<Remedy> { it.priority.level }
                 .thenByDescending { remedy ->
-                    val analysis = analyses.find { it.planet == remedy.planet }
-                    analysis?.strength?.severity ?: 0
+                    analysisByPlanet[remedy.planet]?.strength?.severity ?: 0
                 }
                 .thenBy { remedy ->
                     when (remedy.category) {
@@ -195,6 +209,18 @@ object RemediesCalculator {
                     }
                 }
         )
+        return SalienceRanker.rank(
+            items = staticSorted,
+            fallbackOrder = { staticSorted }
+        ) { remedy ->
+            SalienceFeatureMapper.forRemedy(
+                remedy = remedy,
+                analysis = remedy.planet?.let { analysisByPlanet[it] },
+                dashaPeriod = activeDasha,
+                transitPositions = transitPositions,
+                natalPositions = natalPositions
+            )
+        }
     }
 
     private fun generateSummary(

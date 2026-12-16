@@ -1,6 +1,9 @@
 package com.jyotish.sakha.ephemeris
 
 import android.util.LruCache
+import com.jyotish.sakha.core.common.neural.SalienceRanker
+import com.jyotish.sakha.core.model.Planet
+import com.jyotish.sakha.core.model.PlanetPosition
 import com.jyotish.sakha.util.ChartUtils
 
 import com.jyotish.sakha.core.model.VedicChart
@@ -162,9 +165,16 @@ object YogaCalculator {
         // Determine dominant category
         val dominantCategory = determineDominantCategory(yogasByCategory)
 
+        val dashaTimeline = runCatching { DashaCalculator.calculateDashaTimeline(chart) }.getOrNull()
+        val rankedYogas = rankYogasBySalience(
+            yogas = allYogas,
+            chart = chart,
+            dashaTimeline = dashaTimeline
+        )
+
         return YogaAnalysis(
             chart = chart,
-            allYogas = allYogas.sortedByDescending { it.strengthPercentage },
+            allYogas = rankedYogas,
             rajaYogas = yogasByCategory[YogaCategory.RAJA_YOGA] ?: emptyList(),
             dhanaYogas = yogasByCategory[YogaCategory.DHANA_YOGA] ?: emptyList(),
             mahapurushaYogas = yogasByCategory[YogaCategory.MAHAPURUSHA_YOGA] ?: emptyList(),
@@ -178,6 +188,35 @@ object YogaCalculator {
             dominantYogaCategory = dominantCategory,
             overallYogaStrength = overallStrength
         ).also { yogaCache.put(key, it) }
+    }
+
+    /**
+     * Re-orders [yogas] using the pairwise int8 salience ranker with active Dasha,
+     * transit, and Ashtakavarga features. Preserves all deterministic Yoga fields untouched
+     * and falls back safely to static [Yoga.strengthPercentage] ordering if model weights fail to load.
+     */
+    fun rankYogasBySalience(
+        yogas: List<Yoga>,
+        chart: VedicChart,
+        dashaTimeline: DashaCalculator.DashaTimeline? = null,
+        transitPositions: Map<Planet, PlanetPosition> = emptyMap(),
+        ashtakavarga: AshtakavargaCalculator.AshtakavargaAnalysis? = null,
+        asOfDateTime: java.time.LocalDateTime = java.time.LocalDateTime.now()
+    ): List<Yoga> {
+        val staticSorted = yogas.sortedByDescending { it.strengthPercentage }
+        val activeDasha = runCatching { dashaTimeline?.getDashaAtDate(asOfDateTime) }.getOrNull()
+        return SalienceRanker.rank(
+            items = staticSorted,
+            fallbackOrder = { staticSorted }
+        ) { yoga ->
+            SalienceFeatureMapper.forYoga(
+                yoga = yoga,
+                chart = chart,
+                dashaPeriod = activeDasha,
+                transitPositions = transitPositions,
+                ashtakavarga = ashtakavarga
+            )
+        }
     }
 
     /**

@@ -212,7 +212,8 @@ class HoroscopeCalculator @Inject constructor(
         val planetaryInfluences = analyzePlanetaryInfluences(
             natalData = natalData,
             transitPlanetMap = transitPlanetMap,
-            language = language
+            language = language,
+            dashaAtDate = dashaAtDate
         )
 
         val areaWork = calculateLifeAreaPredictions(
@@ -386,9 +387,15 @@ class HoroscopeCalculator @Inject constructor(
     private fun analyzePlanetaryInfluences(
         natalData: NatalChartCachedData,
         transitPlanetMap: Map<Planet, PlanetPosition>,
-        language: Language
+        language: Language,
+        dashaAtDate: DashaCalculator.DashaPeriodInfo? = null
     ): List<PlanetaryInfluence> {
-        return Planet.MAIN_PLANETS.mapNotNull { planet ->
+        data class InfluenceWithFeatures(
+            val item: PlanetaryInfluence,
+            val features: com.jyotish.sakha.core.common.neural.SalienceRanker.SalienceFeatures
+        )
+
+        val evaluated = Planet.MAIN_PLANETS.mapNotNull { planet ->
             val transitPos = transitPlanetMap[planet] ?: return@mapNotNull null
             val natalPos = natalData.planetMap[planet]
             val houseFromMoon = calculateHouseFromMoon(transitPos.sign, natalData.moonSign)
@@ -407,13 +414,30 @@ class HoroscopeCalculator @Inject constructor(
                 language = language
             )
 
-            PlanetaryInfluence(
-                planet = planet,
-                influence = influence,
-                strength = strength,
-                isPositive = isPositive
+            InfluenceWithFeatures(
+                item = PlanetaryInfluence(
+                    planet = planet,
+                    influence = influence,
+                    strength = strength,
+                    isPositive = isPositive
+                ),
+                features = SalienceFeatureMapper.forPlanetaryInfluence(
+                    planet = planet,
+                    strength = strength,
+                    isPositive = isPositive,
+                    houseFromMoon = houseFromMoon,
+                    isRetrograde = transitPos.isRetrograde,
+                    hasVedha = vedhaInfo.hasVedha,
+                    ashtakavargaBindus = ashtakavargaScore,
+                    dashaPeriod = dashaAtDate
+                )
             )
-        }.sortedByDescending { it.strength }
+        }.sortedByDescending { it.item.strength }
+
+        return com.jyotish.sakha.core.common.neural.SalienceRanker.rank(
+            items = evaluated,
+            fallbackOrder = { evaluated }
+        ) { it.features }.map { it.item }
     }
 
     private fun checkGocharaVedha(
@@ -603,8 +627,21 @@ class HoroscopeCalculator @Inject constructor(
             )
         }
 
-        val ordered = LifeArea.entries.sortedByDescending { area ->
+        val staticOrdered = LifeArea.entries.sortedByDescending { area ->
             readings.getValue(area).drivers.maxOfOrNull { kotlin.math.abs(it.pull) } ?: 0.0
+        }
+        val ordered = com.jyotish.sakha.core.common.neural.SalienceRanker.rank(
+            items = staticOrdered,
+            fallbackOrder = { staticOrdered }
+        ) { area ->
+            val reading = readings.getValue(area)
+            val maxPull = reading.drivers.maxOfOrNull { kotlin.math.abs(it.pull) } ?: 0.0
+            SalienceFeatureMapper.forLifeArea(
+                maxPull = maxPull,
+                areaScore = reading.score,
+                karakas = getAreaKarakas(area),
+                dashaPeriod = dashaAtDate
+            )
         }
 
         val written = HashMap<LifeArea, AreaWritten>(LifeArea.entries.size)
