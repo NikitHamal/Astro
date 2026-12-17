@@ -16,9 +16,33 @@ import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 @Singleton
-class HoroscopeCalculator @Inject constructor(
-    private val ephemerisEngine: SwissEphemerisEngine
+class HoroscopeCalculator private constructor(
+    private val ephemerisEngine: SwissEphemerisEngine?,
+    private val transitChartProvider: (BirthData) -> VedicChart,
+    private val dashaCalculator: (VedicChart) -> DashaCalculator.DashaTimeline,
+    private val ashtakavargaCalculator: (VedicChart) -> AshtakavargaCalculator.AshtakavargaAnalysis
 ) : AutoCloseable {
+
+    @Inject
+    constructor(
+        ephemerisEngine: SwissEphemerisEngine
+    ) : this(
+        ephemerisEngine = ephemerisEngine,
+        transitChartProvider = { birthData -> ephemerisEngine.calculateVedicChart(birthData) },
+        dashaCalculator = { chart -> DashaCalculator.calculateDashaTimeline(chart) },
+        ashtakavargaCalculator = { chart -> AshtakavargaCalculator.calculateAshtakavarga(chart) }
+    )
+
+    internal constructor(
+        transitChartProvider: (BirthData) -> VedicChart,
+        dashaCalculator: (VedicChart) -> DashaCalculator.DashaTimeline = { chart -> DashaCalculator.calculateDashaTimeline(chart) },
+        ashtakavargaCalculator: (VedicChart) -> AshtakavargaCalculator.AshtakavargaAnalysis = { chart -> AshtakavargaCalculator.calculateAshtakavarga(chart) }
+    ) : this(
+        ephemerisEngine = null,
+        transitChartProvider = transitChartProvider,
+        dashaCalculator = dashaCalculator,
+        ashtakavargaCalculator = ashtakavargaCalculator
+    )
 
     private val transitCache = LRUCache<TransitCacheKey, VedicChart>(MAX_TRANSIT_CACHE_SIZE)
     private val dailyHoroscopeCache = LRUCache<DailyHoroscopeCacheKey, DailyHoroscope>(MAX_HOROSCOPE_CACHE_SIZE)
@@ -161,10 +185,28 @@ class HoroscopeCalculator @Inject constructor(
         return "${birthData.name}_${birthData.dateTime}_${birthData.latitude}_${birthData.longitude}"
     }
 
-    private fun getOrComputeNatalData(chart: VedicChart): NatalChartCachedData {
+    fun precomputeNatalData(
+        chart: VedicChart,
+        precomputedDashaTimeline: DashaCalculator.DashaTimeline? = null
+    ): DashaCalculator.DashaTimeline {
+        ensureNotClosed()
+        return getOrComputeNatalData(chart, precomputedDashaTimeline).dashaTimeline
+    }
+
+    private fun getOrComputeNatalData(
+        chart: VedicChart,
+        precomputedDashaTimeline: DashaCalculator.DashaTimeline? = null
+    ): NatalChartCachedData {
         val chartId = getChartId(chart)
-        
-        natalDataCache[chartId]?.let { return it }
+
+        natalDataCache[chartId]?.let { cached ->
+            if (precomputedDashaTimeline == null || cached.dashaTimeline === precomputedDashaTimeline) {
+                return cached
+            }
+            return cached.copy(dashaTimeline = precomputedDashaTimeline).also {
+                natalDataCache[chartId] = it
+            }
+        }
 
         val planetMap = chart.planetPositions.associateBy { it.planet }
         val moonPosition = planetMap[Planet.MOON]
@@ -173,13 +215,13 @@ class HoroscopeCalculator @Inject constructor(
         val ascendantSign = ZodiacSign.fromLongitude(chart.ascendant)
 
         val ashtakavarga = try {
-            AshtakavargaCalculator.calculateAshtakavarga(chart)
+            ashtakavargaCalculator(chart)
         } catch (e: Exception) {
             Log.w(TAG, "Ashtakavarga calculation failed", e)
             null
         }
 
-        val dashaTimeline = DashaCalculator.calculateDashaTimeline(chart)
+        val dashaTimeline = precomputedDashaTimeline ?: dashaCalculator(chart)
 
         return NatalChartCachedData(
             planetMap = planetMap,
@@ -275,10 +317,11 @@ class HoroscopeCalculator @Inject constructor(
     fun calculateWeeklyHoroscope(chart: VedicChart, startDate: LocalDate? = null, language: Language = Language.ENGLISH): WeeklyHoroscope {
         ensureNotClosed()
         val effectiveStartDate = startDate ?: LocalDate.now(resolveZoneId(chart.birthData.timezone))
-        val endDate = effectiveStartDate.plusDays(6)
         val chartId = getChartId(chart)
         val cacheKey = WeeklyHoroscopeCacheKey(chartId, effectiveStartDate, language)
         weeklyHoroscopeCache[cacheKey]?.let { return it }
+
+        val natalData = getOrComputeNatalData(chart)
         val dailyHoroscopes = (0 until 7).mapNotNull { dayOffset ->
             val date = effectiveStartDate.plusDays(dayOffset.toLong())
             runCatching { calculateDailyHoroscope(chart, date, language) }
@@ -286,7 +329,48 @@ class HoroscopeCalculator @Inject constructor(
                 .getOrNull()
         }
 
+        return buildAndCacheWeeklyHoroscope(
+            cacheKey = cacheKey,
+            effectiveStartDate = effectiveStartDate,
+            language = language,
+            dailyHoroscopes = dailyHoroscopes,
+            natalData = natalData
+        )
+    }
+
+    fun calculateWeeklyHoroscopeFromDaily(
+        chart: VedicChart,
+        startDate: LocalDate,
+        language: Language = Language.ENGLISH,
+        dailyHoroscopes: List<DailyHoroscope>
+    ): WeeklyHoroscope {
+        ensureNotClosed()
+        val chartId = getChartId(chart)
+        val cacheKey = WeeklyHoroscopeCacheKey(chartId, startDate, language)
+        weeklyHoroscopeCache[cacheKey]?.let { cached ->
+            if (dailyHoroscopes.isEmpty() || cached.dailyHighlights.size == dailyHoroscopes.size) {
+                return cached
+            }
+        }
+
         val natalData = getOrComputeNatalData(chart)
+        return buildAndCacheWeeklyHoroscope(
+            cacheKey = cacheKey,
+            effectiveStartDate = startDate,
+            language = language,
+            dailyHoroscopes = dailyHoroscopes,
+            natalData = natalData
+        )
+    }
+
+    private fun buildAndCacheWeeklyHoroscope(
+        cacheKey: WeeklyHoroscopeCacheKey,
+        effectiveStartDate: LocalDate,
+        language: Language,
+        dailyHoroscopes: List<DailyHoroscope>,
+        natalData: NatalChartCachedData
+    ): WeeklyHoroscope {
+        val endDate = effectiveStartDate.plusDays(6)
         val hasDashaShift = natalData.dashaTimeline.upcomingSandhis.any { sandhi ->
             val sandhiDate = sandhi.transitionDate.toLocalDate()
             !sandhiDate.isBefore(effectiveStartDate) && !sandhiDate.isAfter(endDate)
@@ -361,7 +445,7 @@ class HoroscopeCalculator @Inject constructor(
         )
 
         return try {
-            ephemerisEngine.calculateVedicChart(transitBirthData).also {
+            transitChartProvider(transitBirthData).also {
                 transitCache[cacheKey] = it
             }
         } catch (e: Exception) {
@@ -1134,6 +1218,7 @@ class HoroscopeCalculator @Inject constructor(
     fun clearCache() {
         transitCache.clear()
         dailyHoroscopeCache.clear()
+        weeklyHoroscopeCache.clear()
         natalDataCache.clear()
     }
 
@@ -1141,7 +1226,7 @@ class HoroscopeCalculator @Inject constructor(
         if (isClosed.compareAndSet(false, true)) {
             try {
                 clearCache()
-                ephemerisEngine.close()
+                ephemerisEngine?.close()
             } catch (e: Exception) {
                 Log.w(TAG, "Error closing ephemeris engine", e)
             }

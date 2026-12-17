@@ -45,7 +45,7 @@ class SynastryCalculatorBenchmarkTest {
             )
         }
 
-        val language = Language.EN
+        val language = Language.ENGLISH
 
         val originalTime = measureNanoTime {
             // Simulate original logic:
