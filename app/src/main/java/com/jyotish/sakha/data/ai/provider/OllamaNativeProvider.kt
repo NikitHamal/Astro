@@ -1,5 +1,6 @@
 package com.jyotish.sakha.data.ai.provider
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -115,21 +116,20 @@ class OllamaNativeProvider : AiProvider {
             val fullContent = StringBuilder()
             val fullThinking = StringBuilder()
             val toolCalls = mutableListOf<ToolCall>()
-            val pendingEvents = mutableListOf<StreamEvent>()
             var usage: TokenUsage? = null
 
-            fun handleChunk(json: JSONObject) {
+            suspend fun handleChunk(json: JSONObject) {
                 val msgObj = json.optJSONObject("message")
                 if (msgObj != null) {
                     val thinking = msgObj.optString("thinking", "")
                     if (thinking.isNotEmpty()) {
                         fullThinking.append(thinking)
-                        pendingEvents.add(StreamEvent(type = "thinking", thinking = thinking, fullThinking = fullThinking.toString()))
+                        emit(StreamEvent(type = "thinking", thinking = thinking))
                     }
                     val content = msgObj.optString("content", "")
                     if (content.isNotEmpty()) {
                         fullContent.append(content)
-                        pendingEvents.add(StreamEvent(type = "content", text = content, fullContent = fullContent.toString()))
+                        emit(StreamEvent(type = "content", text = content))
                     }
                     val tcs = msgObj.optJSONArray("tool_calls")
                     if (tcs != null) {
@@ -154,14 +154,14 @@ class OllamaNativeProvider : AiProvider {
 
             if (config.useStreaming) {
                 AiHttpClient.readNdjsonLines(connection) { line ->
-                    runCatching { JSONObject(line) }.getOrNull()?.let(::handleChunk)
+                    val parsed = runCatching { JSONObject(line) }.getOrNull()
+                    if (parsed != null) handleChunk(parsed)
                 }
             } else {
                 val raw = AiHttpClient.readFullResponseText(connection)
                 handleChunk(JSONObject(raw))
             }
 
-            for (ev in pendingEvents) emit(ev)
             emit(StreamEvent(
                 type = "done",
                 fullContent = fullContent.toString(),
@@ -169,6 +169,8 @@ class OllamaNativeProvider : AiProvider {
                 toolCalls = toolCalls.ifEmpty { null },
                 usage = usage
             ))
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             emit(StreamEvent(type = "error", error = "${config.name}: ${e.message ?: "Request failed"}"))
         } finally {
