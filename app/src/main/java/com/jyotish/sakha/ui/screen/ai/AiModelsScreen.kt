@@ -47,12 +47,18 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -97,13 +103,29 @@ fun AiModelsScreen(
     onUpdateSettings: (AiGenerationSettings) -> Unit,
     onResetSettings: () -> Unit,
     onDismissStatus: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onFlushPendingWrites: () -> Unit = {}
 ) {
     val colors = AppTheme.current
     var activeTab by remember { mutableIntStateOf(0) } // 0 = Providers, 1 = Settings
     var openProviderId by remember { mutableStateOf(currentProviderId) }
     var showAddProviderDialog by remember { mutableStateOf(false) }
     var addModelTargetProviderId by remember { mutableStateOf<String?>(null) }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val latestFlush by rememberUpdatedState(onFlushPendingWrites)
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) {
+                latestFlush()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            latestFlush()
+        }
+    }
 
     LaunchedEffect(statusMessage) {
         if (statusMessage != null) {
@@ -746,6 +768,9 @@ private fun AdvancedSettingsTabContent(
     onResetSettings: () -> Unit
 ) {
     val colors = AppTheme.current
+    var tempDraft by remember(settings.temperature) { mutableFloatStateOf(settings.temperature) }
+    var topPDraft by remember(settings.topP) { mutableFloatStateOf(settings.topP) }
+    var maxStepsDraft by remember(settings.maxAgentSteps) { mutableFloatStateOf(settings.maxAgentSteps.toFloat()) }
     var promptDraft by remember(settings.customSystemPrompt) { mutableStateOf(settings.customSystemPrompt) }
 
     LazyColumn(
@@ -764,22 +789,32 @@ private fun AdvancedSettingsTabContent(
             ) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Temperature", style = JyotishTypeScale.RowTitle, color = colors.TextPrimary)
-                    Text(String.format(Locale.US, "%.2f", settings.temperature), style = JyotishTypeScale.DataValue, color = colors.TextPrimary)
+                    Text(String.format(Locale.US, "%.2f", tempDraft), style = JyotishTypeScale.DataValue, color = colors.TextPrimary)
                 }
                 Slider(
-                    value = settings.temperature,
-                    onValueChange = { onUpdateSettings(settings.copy(temperature = (it * 20).toInt() / 20f)) },
+                    value = tempDraft,
+                    onValueChange = { tempDraft = (it * 20).toInt() / 20f },
+                    onValueChangeFinished = {
+                        if (tempDraft != settings.temperature) {
+                            onUpdateSettings(settings.copy(temperature = tempDraft))
+                        }
+                    },
                     valueRange = 0f..2f,
                     colors = SliderDefaults.colors(thumbColor = colors.TextPrimary, activeTrackColor = colors.TextPrimary)
                 )
 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Top-P", style = JyotishTypeScale.RowTitle, color = colors.TextPrimary)
-                    Text(String.format(Locale.US, "%.2f", settings.topP), style = JyotishTypeScale.DataValue, color = colors.TextPrimary)
+                    Text(String.format(Locale.US, "%.2f", topPDraft), style = JyotishTypeScale.DataValue, color = colors.TextPrimary)
                 }
                 Slider(
-                    value = settings.topP,
-                    onValueChange = { onUpdateSettings(settings.copy(topP = (it * 20).toInt() / 20f)) },
+                    value = topPDraft,
+                    onValueChange = { topPDraft = (it * 20).toInt() / 20f },
+                    onValueChangeFinished = {
+                        if (topPDraft != settings.topP) {
+                            onUpdateSettings(settings.copy(topP = topPDraft))
+                        }
+                    },
                     valueRange = 0.05f..1f,
                     colors = SliderDefaults.colors(thumbColor = colors.TextPrimary, activeTrackColor = colors.TextPrimary)
                 )
@@ -857,11 +892,17 @@ private fun AdvancedSettingsTabContent(
 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Max agent steps", style = JyotishTypeScale.RowTitle, color = colors.TextPrimary)
-                    Text("${settings.maxAgentSteps}", style = JyotishTypeScale.DataValue, color = colors.TextPrimary)
+                    Text("${maxStepsDraft.toInt().coerceIn(1, 20)}", style = JyotishTypeScale.DataValue, color = colors.TextPrimary)
                 }
                 Slider(
-                    value = settings.maxAgentSteps.toFloat(),
-                    onValueChange = { onUpdateSettings(settings.copy(maxAgentSteps = it.toInt().coerceIn(1, 20))) },
+                    value = maxStepsDraft,
+                    onValueChange = { maxStepsDraft = it.toInt().coerceIn(1, 20).toFloat() },
+                    onValueChangeFinished = {
+                        val steps = maxStepsDraft.toInt().coerceIn(1, 20)
+                        if (steps != settings.maxAgentSteps) {
+                            onUpdateSettings(settings.copy(maxAgentSteps = steps))
+                        }
+                    },
                     valueRange = 1f..20f,
                     steps = 18,
                     colors = SliderDefaults.colors(thumbColor = colors.TextPrimary, activeTrackColor = colors.TextPrimary)

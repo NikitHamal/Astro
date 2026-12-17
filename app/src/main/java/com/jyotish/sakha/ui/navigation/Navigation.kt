@@ -1625,7 +1625,8 @@ fun JyotishSakhaNavigation(
                 onUpdateSettings = { chatViewModel.updateSettings(it) },
                 onResetSettings = { chatViewModel.resetSettings() },
                 onDismissStatus = { chatViewModel.clearProviderStatusMessage() },
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onFlushPendingWrites = { chatViewModel.flushPendingWrites() }
             )
         }
 
