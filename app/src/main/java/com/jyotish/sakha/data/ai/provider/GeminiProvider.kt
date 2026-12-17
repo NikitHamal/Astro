@@ -77,11 +77,71 @@ class GeminiProvider : AiProvider {
         }
 
         val cleanModel = model.removePrefix("models/")
-        val encodedKey = URLEncoder.encode(config.apiKey.trim(), "UTF-8")
-        val endpoint = "$base/models/$cleanModel:streamGenerateContent?alt=sse&key=$encodedKey"
-        val body = buildBody(cleanModel, messages, if (settings.enableTools) tools else null, settings)
+        val action = if (config.useStreaming) "streamGenerateContent" else "generateContent"
+        val extraQuery = linkedMapOf<String, String>()
+        if (config.useStreaming) {
+            extraQuery["alt"] = "sse"
+        }
+        if (config.apiKey.isNotBlank()) {
+            extraQuery["key"] = config.apiKey.trim()
+        }
+        val endpoint = AiHttpClient.resolveEndpointUrl(
+            baseUrl = base,
+            customPath = config.chatPath,
+            defaultPath = "/models/$cleanModel:$action",
+            queryParams = config.queryParams,
+            extraQuery = extraQuery
+        )
+        val toolList = tools.orEmpty()
+        val useTools = settings.enableTools && toolList.isNotEmpty()
+        val useNativeTools = useTools && config.sendTools
+        val body = buildBody(
+            model = cleanModel,
+            messages = messages,
+            tools = if (useTools) toolList else null,
+            nativeTools = useNativeTools,
+            settings = settings
+        )
         val emittedCalls = mutableListOf<ToolCall>()
         var sawOutput = false
+        var emittedError = false
+
+        suspend fun handleGeminiObject(obj: JSONObject): Boolean {
+            val err = obj.optJSONObject("error")
+            if (err != null) {
+                emittedError = true
+                emit(StreamEvent(type = "error", error = "${config.name}: ${err.optString("message", "Gemini error")}"))
+                return false
+            }
+            val candidates = obj.optJSONArray("candidates") ?: return true
+            val candidate = candidates.optJSONObject(0) ?: return true
+            val parts = candidate.optJSONObject("content")?.optJSONArray("parts") ?: return true
+            for (i in 0 until parts.length()) {
+                val part = parts.optJSONObject(i) ?: continue
+                val isThought = part.optBoolean("thought", false)
+                val text = part.optString("text", "")
+                if (text.isNotEmpty()) {
+                    sawOutput = true
+                    emit(StreamEvent(type = if (isThought) "thinking" else "content", text = text))
+                }
+                val fnCall = part.optJSONObject("functionCall")
+                if (fnCall != null) {
+                    val name = fnCall.optString("name", "")
+                    val args = fnCall.optJSONObject("args")?.toString() ?: "{}"
+                    if (name.isNotBlank()) {
+                        sawOutput = true
+                        val call = ToolCall(
+                            id = "call_${java.util.UUID.randomUUID().toString().take(8)}",
+                            name = name,
+                            arguments = args
+                        )
+                        emittedCalls.add(call)
+                        emit(StreamEvent(type = "tool_call", toolCall = call))
+                    }
+                }
+            }
+            return true
+        }
 
         try {
             AiHttpClient.mergeExtraBody(body, config.extraBodyJson)
@@ -92,54 +152,50 @@ class GeminiProvider : AiProvider {
                 headers = gemHeaders,
                 acceptHeader = if (config.useStreaming) "text/event-stream, application/json" else "application/json"
             )
-            AiHttpClient.readLines(connection) { line ->
-                val trimmed = line.trim()
-                if (!trimmed.startsWith("data:")) return@readLines true
-                val data = trimmed.removePrefix("data:").trim()
-                if (data.isEmpty() || data == "[DONE]") return@readLines true
-
-                val obj = try { JSONObject(data) } catch (_: Exception) { return@readLines true }
-                val err = obj.optJSONObject("error")
-                if (err != null) {
-                    emit(StreamEvent(type = "error", error = "${config.name}: ${err.optString("message", "Gemini error")}"))
-                    return@readLines false
-                }
-                val candidates = obj.optJSONArray("candidates") ?: return@readLines true
-                val candidate = candidates.optJSONObject(0) ?: return@readLines true
-                val parts = candidate.optJSONObject("content")?.optJSONArray("parts") ?: return@readLines true
-                for (i in 0 until parts.length()) {
-                    val part = parts.optJSONObject(i) ?: continue
-                    val isThought = part.optBoolean("thought", false)
-                    val text = part.optString("text", "")
-                    if (text.isNotEmpty()) {
-                        sawOutput = true
-                        emit(StreamEvent(type = if (isThought) "thinking" else "content", text = text))
+            if (!config.useStreaming) {
+                try {
+                    val code = connection.responseCode
+                    if (code !in 200..299) {
+                        val errBody = runCatching {
+                            connection.errorStream?.bufferedReader(Charsets.UTF_8)?.readText()
+                        }.getOrNull()
+                        throw RuntimeException(AiHttpClient.extractHttpError(code, errBody))
                     }
-                    val fnCall = part.optJSONObject("functionCall")
-                    if (fnCall != null) {
-                        val name = fnCall.optString("name", "")
-                        val args = fnCall.optJSONObject("args")?.toString() ?: "{}"
-                        if (name.isNotBlank()) {
-                            sawOutput = true
-                            val call = ToolCall(
-                                id = "call_${java.util.UUID.randomUUID().toString().take(8)}",
-                                name = name,
-                                arguments = args
-                            )
-                            emittedCalls.add(call)
-                            emit(StreamEvent(type = "tool_call", toolCall = call))
+                    val raw = AiHttpClient.readFullResponseText(connection).trim()
+                    if (raw.startsWith("[")) {
+                        val arr = JSONArray(raw)
+                        for (i in 0 until arr.length()) {
+                            val item = arr.optJSONObject(i) ?: continue
+                            if (!handleGeminiObject(item)) break
                         }
+                    } else if (raw.isNotEmpty()) {
+                        handleGeminiObject(JSONObject(raw))
                     }
+                } finally {
+                    connection.disconnect()
                 }
-                true
+            } else {
+                AiHttpClient.readLines(connection) { line ->
+                    val trimmed = line.trim()
+                    val data = when {
+                        trimmed.startsWith("data:") -> trimmed.removePrefix("data:").trim()
+                        trimmed.startsWith("{") -> trimmed
+                        else -> return@readLines true
+                    }
+                    if (data.isEmpty() || data == "[DONE]") return@readLines true
+
+                    val obj = try { JSONObject(data) } catch (_: Exception) { return@readLines true }
+                    handleGeminiObject(obj)
+                }
             }
         } catch (e: Exception) {
-            if (!sawOutput) {
+            if (!sawOutput && !emittedError) {
                 emit(StreamEvent(type = "error", error = "${config.name}: ${e.message ?: "Network error"}"))
                 return@flow
             }
         }
 
+        if (emittedError) return@flow
         if (!sawOutput) {
             emit(StreamEvent(type = "error", error = "${config.name}: Empty response"))
             return@flow
@@ -151,12 +207,18 @@ class GeminiProvider : AiProvider {
         model: String,
         messages: List<AiMessage>,
         tools: List<ToolDefinition>?,
+        nativeTools: Boolean,
         settings: AiGenerationSettings
     ): JSONObject {
-        val systemText = messages.filter { it.role.equals("system", ignoreCase = true) }
+        val rawSystemText = messages.filter { it.role.equals("system", ignoreCase = true) }
             .map { it.content.trim() }
             .filter { it.isNotBlank() }
             .joinToString("\n\n")
+        val systemText = if (!nativeTools && !tools.isNullOrEmpty()) {
+            TextToolProtocol.injectToolsIntoSystemPrompt(rawSystemText, tools).trim()
+        } else {
+            rawSystemText
+        }
 
         val contents = JSONArray()
         for (m in messages) {
@@ -164,29 +226,44 @@ class GeminiProvider : AiProvider {
                 "system" -> Unit
                 "assistant" -> {
                     val parts = JSONArray()
-                    if (m.content.isNotBlank()) parts.put(JSONObject().put("text", m.content))
-                    for (tc in m.toolCalls) {
-                        val argsObj = runCatching { JSONObject(tc.arguments.ifBlank { "{}" }) }
-                            .getOrElse { JSONObject() }
-                        parts.put(
-                            JSONObject().put(
-                                "functionCall",
-                                JSONObject().put("name", tc.name).put("args", argsObj)
+                    if (nativeTools) {
+                        if (m.content.isNotBlank()) parts.put(JSONObject().put("text", m.content))
+                        for (tc in m.toolCalls) {
+                            val argsObj = runCatching { JSONObject(tc.arguments.ifBlank { "{}" }) }
+                                .getOrElse { JSONObject() }
+                            parts.put(
+                                JSONObject().put(
+                                    "functionCall",
+                                    JSONObject().put("name", tc.name).put("args", argsObj)
+                                )
                             )
-                        )
+                        }
+                    } else if (m.toolCalls.isNotEmpty()) {
+                        val blocks = m.toolCalls.joinToString("\n") { TextToolProtocol.block(it) }
+                        val combined = (m.content + "\n" + blocks).trim()
+                        if (combined.isNotBlank()) parts.put(JSONObject().put("text", combined))
+                    } else if (m.content.isNotBlank()) {
+                        parts.put(JSONObject().put("text", m.content))
                     }
                     if (parts.length() > 0) {
                         contents.put(JSONObject().put("role", "model").put("parts", parts))
                     }
                 }
                 "tool" -> {
-                    val responseObj = runCatching { JSONObject(m.content) }
-                        .getOrElse { JSONObject().put("result", m.content) }
-                    val part = JSONObject().put(
-                        "functionResponse",
-                        JSONObject().put("name", m.name ?: "tool").put("response", responseObj)
-                    )
-                    contents.put(JSONObject().put("role", "user").put("parts", JSONArray().put(part)))
+                    if (nativeTools) {
+                        val responseObj = runCatching { JSONObject(m.content) }
+                            .getOrElse { JSONObject().put("result", m.content) }
+                        val part = JSONObject().put(
+                            "functionResponse",
+                            JSONObject().put("name", m.name ?: "tool").put("response", responseObj)
+                        )
+                        contents.put(JSONObject().put("role", "user").put("parts", JSONArray().put(part)))
+                    } else {
+                        contents.put(
+                            JSONObject().put("role", "user")
+                                .put("parts", JSONArray().put(JSONObject().put("text", "TOOL_RESULT ${m.name ?: ""}:\n${m.content}")))
+                        )
+                    }
                 }
                 else -> {
                     contents.put(
@@ -229,7 +306,7 @@ class GeminiProvider : AiProvider {
             )
         }
 
-        if (!tools.isNullOrEmpty()) {
+        if (nativeTools && !tools.isNullOrEmpty()) {
             val decls = JSONArray()
             for (t in tools) {
                 val props = JSONObject()

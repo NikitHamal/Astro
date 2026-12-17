@@ -185,9 +185,9 @@ object AiHttpClient {
         return connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
     }
 
-    fun readSseEvents(
+    suspend fun readSseEvents(
         connection: HttpURLConnection,
-        onEvent: (eventType: String?, data: String) -> Unit
+        onEvent: suspend (eventType: String?, data: String) -> Boolean
     ) {
         BufferedReader(InputStreamReader(connection.inputStream, Charsets.UTF_8)).use { reader ->
             var currentEvent: String? = null
@@ -197,8 +197,9 @@ object AiHttpClient {
                 when {
                     line.isEmpty() -> {
                         if (dataLines.isNotEmpty()) {
-                            onEvent(currentEvent, dataLines.toString())
+                            val shouldContinue = onEvent(currentEvent, dataLines.toString())
                             dataLines.setLength(0)
+                            if (!shouldContinue) return
                         }
                         currentEvent = null
                     }
@@ -219,15 +220,17 @@ object AiHttpClient {
         }
     }
 
-    fun readNdjsonLines(
+    suspend fun readNdjsonLines(
         connection: HttpURLConnection,
-        onLine: (String) -> Unit
+        onLine: suspend (String) -> Boolean
     ) {
         BufferedReader(InputStreamReader(connection.inputStream, Charsets.UTF_8)).use { reader ->
             while (true) {
                 val line = reader.readLine() ?: break
                 val trimmed = line.trim()
-                if (trimmed.isNotEmpty()) onLine(trimmed)
+                if (trimmed.isNotEmpty()) {
+                    if (!onLine(trimmed)) return
+                }
             }
         }
     }

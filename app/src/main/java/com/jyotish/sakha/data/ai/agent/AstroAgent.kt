@@ -23,18 +23,47 @@ data class AgentConfig(
 )
 
 @Singleton
-class AstroAgent @Inject constructor(
-    private val toolExecutor: AstroToolExecutor,
-    private val conversationRepository: ConversationRepository,
-    private val providerStore: ProviderConfigStore
-) {
+class AstroAgent {
+    private val toolExecutor: AstroToolExecutor?
+    private val conversationRepository: ConversationRepository?
+    private val providerStore: ProviderConfigStore?
+
+    @Inject
+    constructor(
+        toolExecutor: AstroToolExecutor,
+        conversationRepository: ConversationRepository,
+        providerStore: ProviderConfigStore
+    ) {
+        this.toolExecutor = toolExecutor
+        this.conversationRepository = conversationRepository
+        this.providerStore = providerStore
+    }
+
+    internal constructor() {
+        this.toolExecutor = null
+        this.conversationRepository = null
+        this.providerStore = null
+    }
+
     private val tools = AstroToolDefinitions.TOOLS
 
     internal var resolveProvider: (String, String) -> Pair<AiProvider, ProviderConfig>? =
-        { id, modelId -> providerStore.resolveExecutor(id, modelId) }
+        { id, modelId -> providerStore?.resolveExecutor(id, modelId) }
 
     internal var settingsProvider: () -> AiGenerationSettings =
-        { providerStore.settings.value }
+        { providerStore?.settings?.value ?: AiGenerationSettings() }
+
+    internal var onSetProfileId: (Long?) -> Unit =
+        { profileId -> toolExecutor?.setCurrentProfileId(profileId) }
+
+    internal var createExecutionContext: suspend (Long?) -> AstroToolExecutor.ExecutionContext? =
+        { profileId -> toolExecutor?.createExecutionContext(profileId) }
+
+    internal var executeTool: suspend (ToolCall, AstroToolExecutor.ExecutionContext?) -> Map<String, Any?> =
+        { call, ctx ->
+            val executor = requireNotNull(toolExecutor) { "AstroToolExecutor is not configured" }
+            executor.execute(call, ctx)
+        }
 
     internal var dossierDispatcher: CoroutineDispatcher = Dispatchers.Default
 
@@ -60,10 +89,10 @@ class AstroAgent @Inject constructor(
         }
 
         val effectiveMaxSteps = settings.maxAgentSteps.coerceIn(1, 20)
-        toolExecutor.setCurrentProfileId(currentProfileId)
+        onSetProfileId(currentProfileId)
 
         val requestContext = try {
-            toolExecutor.createExecutionContext(currentProfileId)
+            createExecutionContext(currentProfileId)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -71,7 +100,7 @@ class AstroAgent @Inject constructor(
         }
 
         val currentProfileResult = try {
-            toolExecutor.execute(
+            executeTool(
                 ToolCall(id = "0", name = "get_current_profile", arguments = "{}"),
                 requestContext
             )
@@ -120,16 +149,20 @@ class AstroAgent @Inject constructor(
                             ))
                         }
                         "thinking" -> {
-                            streamedThinking.append(event.text ?: "")
+                            val thinkingChunk = event.text ?: event.thinking ?: ""
+                            streamedThinking.append(thinkingChunk)
                             emit(StreamEvent(
                                 type = "thinking",
-                                text = event.text,
+                                text = thinkingChunk,
                                 fullThinking = streamedThinking.toString()
                             ))
                         }
                         "tool_call" -> {
-                            event.toolCall?.let { streamedToolCalls.add(it) }
+                            event.toolCall?.let { addUniqueToolCall(streamedToolCalls, it) }
                             emit(event)
+                        }
+                        "done" -> {
+                            event.toolCalls?.forEach { addUniqueToolCall(streamedToolCalls, it) }
                         }
                         "finish" -> {
                             emit(event)
@@ -188,7 +221,7 @@ class AstroAgent @Inject constructor(
                 ))
 
                 val result = try {
-                    toolExecutor.execute(toolCall)
+                    executeTool(toolCall, null)
                 } catch (e: Exception) {
                     mapOf("ok" to false, "error" to "Tool execution failed: ${e.message}")
                 }
@@ -237,7 +270,7 @@ class AstroAgent @Inject constructor(
     ): String {
         val key = "${profileId ?: 0}-${java.time.LocalDate.now()}"
         dossierCache[key]?.let { return it }
-        val activeContext = requestContext ?: toolExecutor.createExecutionContext(profileId)
+        val activeContext = requestContext ?: createExecutionContext(profileId)
         val specs = DOSSIER_SPECS
         val roomPerTool = config.maxToolResultChars
         val out = StringBuilder()
@@ -248,7 +281,7 @@ class AstroAgent @Inject constructor(
                 async(dossierDispatcher) {
                     semaphore.withPermit {
                         try {
-                            toolExecutor.execute(
+                            executeTool(
                                 ToolCall(id = "dossier_$i", name = name, arguments = args),
                                 activeContext
                             )
@@ -350,6 +383,19 @@ class AstroAgent @Inject constructor(
             return limited
         }
         return result.toString()
+    }
+
+    private fun addUniqueToolCall(target: MutableList<ToolCall>, call: ToolCall) {
+        val alreadyPresent = target.any { existing ->
+            if (call.id.isNotBlank() && existing.id.isNotBlank()) {
+                existing.id == call.id
+            } else {
+                existing.name == call.name && existing.arguments == call.arguments
+            }
+        }
+        if (!alreadyPresent) {
+            target.add(call)
+        }
     }
 
     private fun truncateString(value: String, maxChars: Int): String {

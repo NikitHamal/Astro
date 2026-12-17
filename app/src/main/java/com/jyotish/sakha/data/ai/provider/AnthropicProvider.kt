@@ -69,6 +69,49 @@ class AnthropicProvider : AiProvider {
         val body = buildBody(model, messages, if (settings.enableTools && config.sendTools) tools else null, settings, config.useStreaming)
         val toolCalls = linkedMapOf<Int, ToolAcc>()
         var sawOutput = false
+        var emittedError = false
+
+        suspend fun handleRawMessage(obj: JSONObject): Boolean {
+            if (obj.optString("type", "") == "error") {
+                val msg = obj.optJSONObject("error")?.optString("message", "Anthropic error")
+                    ?: "Anthropic error"
+                emittedError = true
+                emit(StreamEvent(type = "error", error = "${config.name}: $msg"))
+                return false
+            }
+            val contentArr = obj.optJSONArray("content") ?: return false
+            for (i in 0 until contentArr.length()) {
+                val block = contentArr.optJSONObject(i) ?: continue
+                when (block.optString("type", "")) {
+                    "thinking" -> {
+                        val t = block.optString("thinking", "")
+                        if (t.isNotEmpty()) {
+                            sawOutput = true
+                            emit(StreamEvent(type = "thinking", text = t))
+                        }
+                    }
+                    "text" -> {
+                        val t = block.optString("text", "")
+                        if (t.isNotEmpty()) {
+                            sawOutput = true
+                            emit(StreamEvent(type = "content", text = t))
+                        }
+                    }
+                    "tool_use" -> {
+                        val name = block.optString("name", "")
+                        if (name.isNotBlank()) {
+                            val acc = toolCalls.getOrPut(i) { ToolAcc() }
+                            acc.id = block.optString("id", "")
+                            acc.name = name
+                            acc.args.setLength(0)
+                            acc.args.append(block.optJSONObject("input")?.toString() ?: "{}")
+                            sawOutput = true
+                        }
+                    }
+                }
+            }
+            return false
+        }
 
         try {
             AiHttpClient.mergeExtraBody(body, config.extraBodyJson)
@@ -78,68 +121,92 @@ class AnthropicProvider : AiProvider {
                 headers = buildHeaders(config),
                 acceptHeader = if (config.useStreaming) "text/event-stream, application/json" else "application/json"
             )
-            AiHttpClient.readLines(connection) { line ->
-                val trimmed = line.trim()
-                if (!trimmed.startsWith("data:")) return@readLines true
-                val data = trimmed.removePrefix("data:").trim()
-                if (data.isEmpty() || data == "[DONE]") return@readLines true
-
-                val obj = try { JSONObject(data) } catch (_: Exception) { return@readLines true }
-                when (obj.optString("type", "")) {
-                    "content_block_start" -> {
-                        val idx = obj.optInt("index", 0)
-                        val block = obj.optJSONObject("content_block")
-                        if (block?.optString("type") == "tool_use") {
-                            val acc = toolCalls.getOrPut(idx) { ToolAcc() }
-                            acc.id = block.optString("id", "")
-                            acc.name = block.optString("name", "")
-                            sawOutput = true
-                        }
+            if (!config.useStreaming) {
+                try {
+                    val code = connection.responseCode
+                    if (code !in 200..299) {
+                        val errBody = runCatching {
+                            connection.errorStream?.bufferedReader(Charsets.UTF_8)?.readText()
+                        }.getOrNull()
+                        throw RuntimeException(AiHttpClient.extractHttpError(code, errBody))
                     }
-                    "content_block_delta" -> {
-                        val idx = obj.optInt("index", 0)
-                        val delta = obj.optJSONObject("delta") ?: return@readLines true
-                        when (delta.optString("type", "")) {
-                            "text_delta" -> {
-                                val t = delta.optString("text", "")
-                                if (t.isNotEmpty()) {
-                                    sawOutput = true
-                                    emit(StreamEvent(type = "content", text = t))
-                                }
-                            }
-                            "thinking_delta" -> {
-                                val t = delta.optString("thinking", "")
-                                if (t.isNotEmpty()) {
-                                    sawOutput = true
-                                    emit(StreamEvent(type = "thinking", text = t))
-                                }
-                            }
-                            "input_json_delta" -> {
-                                val partial = delta.optString("partial_json", "")
-                                if (partial.isNotEmpty()) {
-                                    toolCalls.getOrPut(idx) { ToolAcc() }.args.append(partial)
-                                    sawOutput = true
-                                }
-                            }
-                        }
+                    val raw = AiHttpClient.readFullResponseText(connection).trim()
+                    if (raw.isNotEmpty()) {
+                        handleRawMessage(JSONObject(raw))
                     }
-                    "error" -> {
-                        val msg = obj.optJSONObject("error")?.optString("message", "Anthropic error")
-                            ?: "Anthropic error"
-                        emit(StreamEvent(type = "error", error = "${config.name}: $msg"))
-                        return@readLines false
-                    }
-                    "message_stop" -> return@readLines false
+                } finally {
+                    connection.disconnect()
                 }
-                true
+            } else {
+                AiHttpClient.readLines(connection) { line ->
+                    val trimmed = line.trim()
+                    val data = when {
+                        trimmed.startsWith("data:") -> trimmed.removePrefix("data:").trim()
+                        trimmed.startsWith("{") -> trimmed
+                        else -> return@readLines true
+                    }
+                    if (data.isEmpty() || data == "[DONE]") return@readLines true
+
+                    val obj = try { JSONObject(data) } catch (_: Exception) { return@readLines true }
+                    when (obj.optString("type", "")) {
+                        "message" -> return@readLines handleRawMessage(obj)
+                        "content_block_start" -> {
+                            val idx = obj.optInt("index", 0)
+                            val block = obj.optJSONObject("content_block")
+                            if (block?.optString("type") == "tool_use") {
+                                val acc = toolCalls.getOrPut(idx) { ToolAcc() }
+                                acc.id = block.optString("id", "")
+                                acc.name = block.optString("name", "")
+                                sawOutput = true
+                            }
+                        }
+                        "content_block_delta" -> {
+                            val idx = obj.optInt("index", 0)
+                            val delta = obj.optJSONObject("delta") ?: return@readLines true
+                            when (delta.optString("type", "")) {
+                                "text_delta" -> {
+                                    val t = delta.optString("text", "")
+                                    if (t.isNotEmpty()) {
+                                        sawOutput = true
+                                        emit(StreamEvent(type = "content", text = t))
+                                    }
+                                }
+                                "thinking_delta" -> {
+                                    val t = delta.optString("thinking", "")
+                                    if (t.isNotEmpty()) {
+                                        sawOutput = true
+                                        emit(StreamEvent(type = "thinking", text = t))
+                                    }
+                                }
+                                "input_json_delta" -> {
+                                    val partial = delta.optString("partial_json", "")
+                                    if (partial.isNotEmpty()) {
+                                        toolCalls.getOrPut(idx) { ToolAcc() }.args.append(partial)
+                                        sawOutput = true
+                                    }
+                                }
+                            }
+                        }
+                        "error" -> {
+                            val msg = obj.optJSONObject("error")?.optString("message", "Anthropic error")
+                                ?: "Anthropic error"
+                            emittedError = true
+                            emit(StreamEvent(type = "error", error = "${config.name}: $msg"))
+                            return@readLines false
+                        }
+                        "message_stop" -> return@readLines false
+                    }
+                    true
+                }
             }
         } catch (e: Exception) {
-            if (!sawOutput) {
+            if (!sawOutput && !emittedError) {
                 emit(StreamEvent(type = "error", error = "${config.name}: ${e.message ?: "Network error"}"))
                 return@flow
             }
         }
 
+        if (emittedError) return@flow
         if (!sawOutput) {
             emit(StreamEvent(type = "error", error = "${config.name}: Empty response"))
             return@flow

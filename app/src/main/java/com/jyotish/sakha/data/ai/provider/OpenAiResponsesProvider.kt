@@ -189,52 +189,50 @@ class OpenAiResponsesProvider : AiProvider {
                     }
                 }
                 if (fullThinking.isNotEmpty()) {
-                    emit(StreamEvent(type = "thinking", thinking = fullThinking.toString(), fullThinking = fullThinking.toString()))
+                    val thinkingText = fullThinking.toString()
+                    emit(StreamEvent(type = "thinking", text = thinkingText, thinking = thinkingText, fullThinking = thinkingText))
                 }
                 if (fullContent.isNotEmpty()) {
-                    emit(StreamEvent(type = "content", text = fullContent.toString(), fullContent = fullContent.toString()))
+                    val contentText = fullContent.toString()
+                    emit(StreamEvent(type = "content", text = contentText, fullContent = contentText))
+                }
+                for (tc in toolCalls) {
+                    emit(StreamEvent(type = "tool_call", toolCall = tc))
                 }
                 val usage = parseResponsesUsage(parsed.optJSONObject("usage"))
                 emit(StreamEvent(
-                    type = "done",
-                    fullContent = fullContent.toString(),
-                    fullThinking = fullThinking.toString().ifBlank { null },
-                    toolCalls = toolCalls.ifEmpty { null },
+                    type = "finish",
+                    finishReason = if (toolCalls.isEmpty()) "stop" else "tool_calls",
                     usage = usage
                 ))
                 return@flow
             }
 
             // Streaming SSE path
-            val fullContent = StringBuilder()
-            val fullThinking = StringBuilder()
             val pendingCallsByItemId = LinkedHashMap<String, MutableToolCall>()
-            val pendingEvents = mutableListOf<StreamEvent>()
             var usage: TokenUsage? = null
             var streamError: String? = null
 
             AiHttpClient.readSseEvents(connection) { eventType, data ->
-                if (data == "[DONE]") return@readSseEvents
-                val json = runCatching { JSONObject(data) }.getOrNull() ?: return@readSseEvents
+                if (data == "[DONE]") return@readSseEvents false
+                val json = runCatching { JSONObject(data) }.getOrNull() ?: return@readSseEvents true
                 val type = json.optString("type").ifBlank { eventType.orEmpty() }
 
                 when (type) {
                     "response.output_text.delta" -> {
                         val delta = json.optString("delta", "")
                         if (delta.isNotEmpty()) {
-                            fullContent.append(delta)
-                            pendingEvents.add(StreamEvent(type = "content", text = delta, fullContent = fullContent.toString()))
+                            emit(StreamEvent(type = "content", text = delta))
                         }
                     }
                     "response.reasoning_summary_text.delta", "response.reasoning_text.delta" -> {
                         val delta = json.optString("delta", "")
                         if (delta.isNotEmpty()) {
-                            fullThinking.append(delta)
-                            pendingEvents.add(StreamEvent(type = "thinking", thinking = delta, fullThinking = fullThinking.toString()))
+                            emit(StreamEvent(type = "thinking", text = delta, thinking = delta))
                         }
                     }
                     "response.output_item.added" -> {
-                        val item = json.optJSONObject("item") ?: return@readSseEvents
+                        val item = json.optJSONObject("item") ?: return@readSseEvents true
                         if (item.optString("type") == "function_call") {
                             val itemId = item.optString("id", "item_${pendingCallsByItemId.size}")
                             val callId = item.optString("call_id", itemId)
@@ -266,7 +264,7 @@ class OpenAiResponsesProvider : AiProvider {
                         }
                     }
                     "response.output_item.done" -> {
-                        val item = json.optJSONObject("item") ?: return@readSseEvents
+                        val item = json.optJSONObject("item") ?: return@readSseEvents true
                         if (item.optString("type") == "function_call") {
                             val itemId = item.optString("id", "")
                             val callId = item.optString("call_id", itemId)
@@ -290,11 +288,12 @@ class OpenAiResponsesProvider : AiProvider {
                             ?: json.optJSONObject("response")?.optJSONObject("error")
                         streamError = errObj?.optString("message")?.takeIf { it.isNotBlank() }
                             ?: json.optString("message", "Responses API stream error")
+                        return@readSseEvents false
                     }
                 }
+                true
             }
 
-            for (ev in pendingEvents) emit(ev)
             if (streamError != null) {
                 emit(StreamEvent(type = "error", error = "${config.name}: $streamError"))
                 return@flow
@@ -308,11 +307,12 @@ class OpenAiResponsesProvider : AiProvider {
                         arguments = tc.arguments.toString().ifBlank { "{}" }
                     )
                 }
+            for (tc in finalToolCalls) {
+                emit(StreamEvent(type = "tool_call", toolCall = tc))
+            }
             emit(StreamEvent(
-                type = "done",
-                fullContent = fullContent.toString(),
-                fullThinking = fullThinking.toString().ifBlank { null },
-                toolCalls = finalToolCalls.ifEmpty { null },
+                type = "finish",
+                finishReason = if (finalToolCalls.isEmpty()) "stop" else "tool_calls",
                 usage = usage
             ))
         } catch (e: Exception) {

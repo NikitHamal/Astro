@@ -48,11 +48,62 @@ class OllamaNativeProvider : AiProvider {
             })
         }
         for (msg in messages) {
-            if (msg.role == "system") continue
-            msgArray.put(JSONObject().apply {
-                put("role", msg.role)
-                put("content", msg.content)
-            })
+            when (msg.role.lowercase()) {
+                "system" -> continue
+                "assistant" -> {
+                    if (msg.toolCalls.isNotEmpty() && useNativeTools) {
+                        val calls = JSONArray()
+                        for (tc in msg.toolCalls) {
+                            val argsObj = runCatching { JSONObject(tc.arguments.ifBlank { "{}" }) }
+                                .getOrElse { JSONObject() }
+                            calls.put(JSONObject().apply {
+                                put("function", JSONObject().apply {
+                                    put("name", tc.name)
+                                    put("arguments", argsObj)
+                                })
+                            })
+                        }
+                        msgArray.put(JSONObject().apply {
+                            put("role", "assistant")
+                            put("content", msg.content)
+                            put("tool_calls", calls)
+                        })
+                    } else if (msg.toolCalls.isNotEmpty()) {
+                        val blocks = msg.toolCalls.joinToString("\n") { TextToolProtocol.block(it) }
+                        msgArray.put(JSONObject().apply {
+                            put("role", "assistant")
+                            put("content", (msg.content + "\n" + blocks).trim())
+                        })
+                    } else if (msg.content.isNotBlank()) {
+                        msgArray.put(JSONObject().apply {
+                            put("role", "assistant")
+                            put("content", msg.content)
+                        })
+                    }
+                }
+                "tool" -> {
+                    if (useNativeTools) {
+                        msgArray.put(JSONObject().apply {
+                            put("role", "tool")
+                            put("content", msg.content)
+                            if (!msg.name.isNullOrBlank()) {
+                                put("tool_name", msg.name)
+                            }
+                        })
+                    } else {
+                        msgArray.put(JSONObject().apply {
+                            put("role", "user")
+                            put("content", "TOOL_RESULT ${msg.name ?: ""}:\n${msg.content}")
+                        })
+                    }
+                }
+                else -> {
+                    msgArray.put(JSONObject().apply {
+                        put("role", msg.role)
+                        put("content", msg.content)
+                    })
+                }
+            }
         }
 
         val body = JSONObject().apply {
@@ -112,31 +163,32 @@ class OllamaNativeProvider : AiProvider {
                 return@flow
             }
 
-            val fullContent = StringBuilder()
-            val fullThinking = StringBuilder()
             val toolCalls = mutableListOf<ToolCall>()
-            val pendingEvents = mutableListOf<StreamEvent>()
             var usage: TokenUsage? = null
+            var streamError: String? = null
 
-            fun handleChunk(json: JSONObject) {
+            suspend fun handleChunk(json: JSONObject): Boolean {
+                val err = json.optString("error", "")
+                if (err.isNotBlank()) {
+                    streamError = err
+                    return false
+                }
                 val msgObj = json.optJSONObject("message")
                 if (msgObj != null) {
                     val thinking = msgObj.optString("thinking", "")
                     if (thinking.isNotEmpty()) {
-                        fullThinking.append(thinking)
-                        pendingEvents.add(StreamEvent(type = "thinking", thinking = thinking, fullThinking = fullThinking.toString()))
+                        emit(StreamEvent(type = "thinking", text = thinking, thinking = thinking))
                     }
                     val content = msgObj.optString("content", "")
                     if (content.isNotEmpty()) {
-                        fullContent.append(content)
-                        pendingEvents.add(StreamEvent(type = "content", text = content, fullContent = fullContent.toString()))
+                        emit(StreamEvent(type = "content", text = content))
                     }
                     val tcs = msgObj.optJSONArray("tool_calls")
                     if (tcs != null) {
                         for (i in 0 until tcs.length()) {
                             val fn = tcs.optJSONObject(i)?.optJSONObject("function") ?: continue
                             val name = fn.optString("name", "")
-                            val args = fn.opt("arguments")?.toString() ?: "{}"
+                            val args = fn.opt("arguments")?.toString()?.ifBlank { "{}" } ?: "{}"
                             if (name.isNotBlank()) {
                                 toolCalls.add(ToolCall(id = "ollama_${toolCalls.size}", name = name, arguments = args))
                             }
@@ -150,23 +202,29 @@ class OllamaNativeProvider : AiProvider {
                         usage = TokenUsage(promptTokens = prompt, completionTokens = eval, totalTokens = prompt + eval)
                     }
                 }
+                return true
             }
 
             if (config.useStreaming) {
                 AiHttpClient.readNdjsonLines(connection) { line ->
-                    runCatching { JSONObject(line) }.getOrNull()?.let(::handleChunk)
+                    val json = runCatching { JSONObject(line) }.getOrNull() ?: return@readNdjsonLines true
+                    handleChunk(json)
                 }
             } else {
                 val raw = AiHttpClient.readFullResponseText(connection)
                 handleChunk(JSONObject(raw))
             }
 
-            for (ev in pendingEvents) emit(ev)
+            if (streamError != null) {
+                emit(StreamEvent(type = "error", error = "${config.name}: $streamError"))
+                return@flow
+            }
+            for (tc in toolCalls) {
+                emit(StreamEvent(type = "tool_call", toolCall = tc))
+            }
             emit(StreamEvent(
-                type = "done",
-                fullContent = fullContent.toString(),
-                fullThinking = fullThinking.toString().ifBlank { null },
-                toolCalls = toolCalls.ifEmpty { null },
+                type = "finish",
+                finishReason = if (toolCalls.isEmpty()) "stop" else "tool_calls",
                 usage = usage
             ))
         } catch (e: Exception) {

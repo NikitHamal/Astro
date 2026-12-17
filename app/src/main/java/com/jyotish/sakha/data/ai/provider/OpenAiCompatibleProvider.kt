@@ -75,7 +75,7 @@ class OpenAiCompatibleProvider : AiProvider {
 
         val endpoint = AiHttpClient.resolveEndpointUrl(base, config.chatPath, "/chat/completions", config.queryParams)
         val useTools = settings.enableTools && !tools.isNullOrEmpty()
-        val modes = if (useTools) listOf(true, false) else listOf(false)
+        val modes = if (useTools && config.sendTools) listOf(true, false) else listOf(false)
         var lastError = "No response received"
         var delivered = false
 
