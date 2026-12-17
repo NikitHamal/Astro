@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import org.json.JSONArray
 import org.json.JSONObject
-import java.net.URLEncoder
 
 /**
  * Official Google Gemini Generative Language API provider.
@@ -20,9 +19,8 @@ class GeminiProvider : AiProvider {
         val base = config.baseUrl.trim().trimEnd('/')
         if (base.isBlank()) return Result.failure(IllegalArgumentException("Base URL is required"))
         if (config.apiKey.isBlank()) return Result.failure(IllegalArgumentException("API key is required"))
-        val encodedKey = URLEncoder.encode(config.apiKey.trim(), "UTF-8")
-        val url = AiHttpClient.resolveEndpointUrl(base, config.modelsPath, "/models", config.queryParams, mapOf("key" to config.apiKey.trim()))
-        return AiHttpClient.getJson(url, config.customHeaders).map { json ->
+        val url = AiHttpClient.resolveEndpointUrl(base, config.modelsPath, "/models", config.queryParams)
+        return AiHttpClient.getJson(url, buildHeaders(config)).map { json ->
             val models = json.optJSONArray("models") ?: JSONArray()
             val out = mutableListOf<ProviderModel>()
             for (i in 0 until models.length()) {
@@ -77,19 +75,23 @@ class GeminiProvider : AiProvider {
         }
 
         val cleanModel = model.removePrefix("models/")
-        val encodedKey = URLEncoder.encode(config.apiKey.trim(), "UTF-8")
-        val endpoint = "$base/models/$cleanModel:streamGenerateContent?alt=sse&key=$encodedKey"
+        val endpoint = AiHttpClient.resolveEndpointUrl(
+            baseUrl = base,
+            customPath = config.chatPath,
+            defaultPath = "/models/$cleanModel:streamGenerateContent",
+            queryParams = config.queryParams,
+            extraQuery = if (config.useStreaming) mapOf("alt" to "sse") else emptyMap()
+        )
         val body = buildBody(cleanModel, messages, if (settings.enableTools) tools else null, settings)
         val emittedCalls = mutableListOf<ToolCall>()
         var sawOutput = false
 
         try {
             AiHttpClient.mergeExtraBody(body, config.extraBodyJson)
-            val gemHeaders = AiHttpClient.buildRequestHeaders(config, defaultAuthHeader = "", defaultAuthPrefix = "")
             val connection = AiHttpClient.postJson(
                 url = endpoint,
                 body = body,
-                headers = gemHeaders,
+                headers = buildHeaders(config),
                 acceptHeader = if (config.useStreaming) "text/event-stream, application/json" else "application/json"
             )
             AiHttpClient.readLines(connection) { line ->
@@ -101,7 +103,9 @@ class GeminiProvider : AiProvider {
                 val obj = try { JSONObject(data) } catch (_: Exception) { return@readLines true }
                 val err = obj.optJSONObject("error")
                 if (err != null) {
-                    emit(StreamEvent(type = "error", error = "${config.name}: ${err.optString("message", "Gemini error")}"))
+                    val errMsg = AiHttpClient.sanitizeErrorMessage(err.optString("message", "Gemini error"))
+                        .ifBlank { "Gemini error" }
+                    emit(StreamEvent(type = "error", error = "${config.name}: $errMsg"))
                     return@readLines false
                 }
                 val candidates = obj.optJSONArray("candidates") ?: return@readLines true
@@ -135,7 +139,8 @@ class GeminiProvider : AiProvider {
             }
         } catch (e: Exception) {
             if (!sawOutput) {
-                emit(StreamEvent(type = "error", error = "${config.name}: ${e.message ?: "Network error"}"))
+                val errMsg = AiHttpClient.sanitizeErrorMessage(e.message).ifBlank { "Network error" }
+                emit(StreamEvent(type = "error", error = "${config.name}: $errMsg"))
                 return@flow
             }
         }
@@ -146,6 +151,13 @@ class GeminiProvider : AiProvider {
         }
         emit(StreamEvent(type = "finish", finishReason = if (emittedCalls.isEmpty()) "stop" else "tool_calls"))
     }.flowOn(Dispatchers.IO)
+
+    private fun buildHeaders(config: ProviderConfig): Map<String, String> =
+        AiHttpClient.buildRequestHeaders(
+            config = config,
+            defaultAuthHeader = "x-goog-api-key",
+            defaultAuthPrefix = ""
+        )
 
     private fun buildBody(
         model: String,

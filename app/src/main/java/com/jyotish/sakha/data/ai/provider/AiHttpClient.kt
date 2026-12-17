@@ -21,6 +21,11 @@ object AiHttpClient {
         ":generateContent"
     )
 
+    private val SENSITIVE_QUERY_PARAM_REGEX = Regex(
+        """([?&])(key|api_key|apikey|token|access_token)=([^&\s"'<>)\]}#]*)""",
+        RegexOption.IGNORE_CASE
+    )
+
     fun resolveEndpointUrl(
         baseUrl: String,
         customPath: String,
@@ -146,7 +151,8 @@ object AiHttpClient {
             val text = connection.inputStream.bufferedReader(Charsets.UTF_8).readText()
             Result.success(JSONObject(text))
         } catch (e: Exception) {
-            Result.failure(e)
+            val sanitized = sanitizeErrorMessage(e.message)
+            Result.failure(RuntimeException(sanitized.ifBlank { e.javaClass.simpleName }))
         } finally {
             connection?.disconnect()
         }
@@ -239,6 +245,11 @@ object AiHttpClient {
         else -> ""
     }
 
+    fun sanitizeErrorMessage(message: String?): String {
+        if (message.isNullOrEmpty()) return ""
+        return SENSITIVE_QUERY_PARAM_REGEX.replace(message, "$1$2=[REDACTED]")
+    }
+
     fun extractHttpError(code: Int, rawBody: String?): String {
         if (rawBody.isNullOrBlank()) return "HTTP $code"
         val parsed = runCatching {
@@ -249,7 +260,7 @@ object AiHttpClient {
                 ?: json.optString("error").takeIf { it.isNotBlank() }
         }.getOrNull()
         val detail = parsed ?: rawBody.take(240).replace('\n', ' ').trim()
-        return "HTTP $code: $detail"
+        return sanitizeErrorMessage("HTTP $code: $detail")
     }
 }
 
