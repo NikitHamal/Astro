@@ -104,11 +104,20 @@ object JaiminiKarakaCalculator {
             4,
             listOf("Emotions", "Vehicles", "Education", "Domestic peace")
         ),
+        PITRIKARAKA(
+            "Father Significator",
+            "Pitrikaraka",
+            "PiK",
+            5,
+            "Father, Authority, Guidance",
+            9,
+            listOf("Father", "Luck", "Guru", "Dharma", "Fortune")
+        ),
         PUTRAKARAKA(
             "Children Significator",
             "Putrakaraka",
             "PK",
-            5,
+            6,
             "Children, Intelligence, Past Merit",
             5,
             listOf("Creativity", "Romance", "Speculation", "Mantra siddhi")
@@ -117,7 +126,7 @@ object JaiminiKarakaCalculator {
             "Relatives Significator",
             "Gnatikaraka",
             "GK",
-            6,
+            7,
             "Cousins, Enemies, Diseases",
             6,
             listOf("Maternal relatives", "Obstacles", "Debts", "Service")
@@ -126,22 +135,34 @@ object JaiminiKarakaCalculator {
             "Spouse Significator",
             "Darakaraka",
             "DK",
-            7,
+            8,
             "Spouse, Marriage, Partnership",
             7,
             listOf("Business partners", "Foreign travel", "Public dealings")
-        ),
-        STHIRA_KARAKA(
-            "Fixed Significator",
-            "Sthira Karaka",
-            "StK",
-            8,
-            "Used in 8-karaka system for Rahu",
-            8,
-            listOf("Transformation", "Hidden matters", "Research")
         );
 
         companion object {
+            val SEVEN_KARAKA_ORDER: List<KarakaType> = listOf(
+                ATMAKARAKA,
+                AMATYAKARAKA,
+                BHRATRIKARAKA,
+                MATRIKARAKA,
+                PUTRAKARAKA,
+                GNATIKARAKA,
+                DARAKARAKA
+            )
+
+            val EIGHT_KARAKA_ORDER: List<KarakaType> = listOf(
+                ATMAKARAKA,
+                AMATYAKARAKA,
+                BHRATRIKARAKA,
+                MATRIKARAKA,
+                PITRIKARAKA,
+                PUTRAKARAKA,
+                GNATIKARAKA,
+                DARAKARAKA
+            )
+
             fun fromRank(rank: Int): KarakaType? = entries.find { it.rank == rank }
         }
     }
@@ -286,9 +307,9 @@ object JaiminiKarakaCalculator {
         // Assign karakas based on degree (highest to lowest)
         val karakaAssignments = mutableMapOf<KarakaType, KarakaAssignment>()
         val karakaTypes = if (system == KarakaSystem.EIGHT_KARAKA) {
-            KarakaType.entries.take(8)
+            KarakaType.EIGHT_KARAKA_ORDER
         } else {
-            KarakaType.entries.take(7)
+            KarakaType.SEVEN_KARAKA_ORDER
         }
 
         planetDegrees.forEachIndexed { index, (pos, degreeInSign, _) ->

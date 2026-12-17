@@ -301,17 +301,17 @@ object ArudhaPadaCalculator {
     /**
      * Calculate Arudha Pada for a specific house
      */
-    private fun calculateArudhaPada(
+    internal fun calculateArudhaPada(
         chart: VedicChart,
         house: Int,
         ascendantSign: ZodiacSign,
-        language: Language
+        language: Language = Language.ENGLISH
     ): ArudhaPada {
         // Get the sign of the house
         val houseSign = getSignOfHouse(ascendantSign, house)
 
-        // Get the lord of that sign
-        val houseLord = houseSign.ruler
+        // Get the lord of that sign (resolving Scorpio/Aquarius dual lordship)
+        val houseLord = com.jyotish.sakha.ephemeris.jaimini.JaiminiDualLordshipResolver.resolveStrongerLord(houseSign, chart)
 
         // Find where the house lord is placed
         val houseLordPosition = chart.planetPositions.find { it.planet == houseLord }
