@@ -1,0 +1,1125 @@
+{
+  "schemaVersion": 1,
+  "description": "Shared golden test fixtures for Jaimini rules and Special Lagnas across Astro and AstroWeb",
+  "charaKarakas": [
+    {
+      "id": "standard_eight_and_seven",
+      "planets": {
+        "Sun": 27.5,
+        "Moon": 54,
+        "Mars": 81.2,
+        "Mercury": 108,
+        "Jupiter": 134.5,
+        "Venus": 161,
+        "Saturn": 185,
+        "Rahu": 220,
+        "Ketu": 40
+      },
+      "expected7": {
+        "AK": "Sun",
+        "AmK": "Moon",
+        "BK": "Mars",
+        "MK": "Mercury",
+        "PuK": "Jupiter",
+        "GK": "Venus",
+        "DK": "Saturn"
+      },
+      "expected8": {
+        "AK": "Sun",
+        "AmK": "Moon",
+        "BK": "Mars",
+        "MK": "Rahu",
+        "PiK": "Mercury",
+        "PuK": "Jupiter",
+        "GK": "Venus",
+        "DK": "Saturn"
+      }
+    },
+    {
+      "id": "rahu_highest_effective_degree",
+      "planets": {
+        "Sun": 15,
+        "Moon": 42,
+        "Mars": 79,
+        "Mercury": 112,
+        "Jupiter": 126,
+        "Venus": 175,
+        "Saturn": 183,
+        "Rahu": 212,
+        "Ketu": 32
+      },
+      "expected7": {
+        "AK": "Venus",
+        "AmK": "Mercury",
+        "BK": "Mars",
+        "MK": "Sun",
+        "PuK": "Moon",
+        "GK": "Jupiter",
+        "DK": "Saturn"
+      },
+      "expected8": {
+        "AK": "Rahu",
+        "AmK": "Venus",
+        "BK": "Mercury",
+        "MK": "Mars",
+        "PiK": "Sun",
+        "PuK": "Moon",
+        "GK": "Jupiter",
+        "DK": "Saturn"
+      }
+    }
+  ],
+  "dualLordshipArudhaPadas": [
+    {
+      "id": "scorpio_own_sign_exclusion_mars_in_scorpio",
+      "lagnaSignIdx": 7,
+      "houseNumber": 1,
+      "houseSignIdx": 7,
+      "planets": {
+        "Sun": 10,
+        "Moon": 40,
+        "Mars": 225,
+        "Mercury": 70,
+        "Jupiter": 100,
+        "Venus": 130,
+        "Saturn": 160,
+        "Rahu": 72,
+        "Ketu": 252
+      },
+      "expectedLord": "Ketu",
+      "expectedArudhaSignIdx": 9
+    },
+    {
+      "id": "scorpio_own_sign_exclusion_ketu_in_scorpio",
+      "lagnaSignIdx": 7,
+      "houseNumber": 1,
+      "houseSignIdx": 7,
+      "planets": {
+        "Sun": 10,
+        "Moon": 40,
+        "Mars": 135,
+        "Mercury": 70,
+        "Jupiter": 100,
+        "Venus": 160,
+        "Saturn": 190,
+        "Rahu": 45,
+        "Ketu": 225
+      },
+      "expectedLord": "Mars",
+      "expectedArudhaSignIdx": 10
+    },
+    {
+      "id": "aquarius_own_sign_exclusion_saturn_in_aquarius",
+      "lagnaSignIdx": 10,
+      "houseNumber": 1,
+      "houseSignIdx": 10,
+      "planets": {
+        "Sun": 10,
+        "Moon": 40,
+        "Mars": 135,
+        "Mercury": 160,
+        "Jupiter": 190,
+        "Venus": 220,
+        "Saturn": 315,
+        "Rahu": 70,
+        "Ketu": 250
+      },
+      "expectedLord": "Rahu",
+      "expectedArudhaSignIdx": 6
+    },
+    {
+      "id": "scorpio_conjunction_count_ketu_wins",
+      "lagnaSignIdx": 7,
+      "houseNumber": 1,
+      "houseSignIdx": 7,
+      "planets": {
+        "Sun": 65,
+        "Moon": 70,
+        "Mars": 10,
+        "Mercury": 100,
+        "Jupiter": 130,
+        "Venus": 160,
+        "Saturn": 190,
+        "Rahu": 255,
+        "Ketu": 75
+      },
+      "expectedLord": "Ketu",
+      "expectedArudhaSignIdx": 9
+    },
+    {
+      "id": "aquarius_conjunction_count_rahu_wins",
+      "lagnaSignIdx": 10,
+      "houseNumber": 1,
+      "houseSignIdx": 10,
+      "planets": {
+        "Sun": 10,
+        "Moon": 40,
+        "Mars": 70,
+        "Mercury": 100,
+        "Jupiter": 335,
+        "Venus": 340,
+        "Saturn": 195,
+        "Rahu": 345,
+        "Ketu": 165
+      },
+      "expectedLord": "Rahu",
+      "expectedArudhaSignIdx": 0
+    },
+    {
+      "id": "scorpio_dignity_mars_exalted_wins",
+      "lagnaSignIdx": 7,
+      "houseNumber": 1,
+      "houseSignIdx": 7,
+      "planets": {
+        "Sun": 10,
+        "Moon": 40,
+        "Mars": 275,
+        "Mercury": 70,
+        "Jupiter": 100,
+        "Venus": 160,
+        "Saturn": 190,
+        "Rahu": 325,
+        "Ketu": 145
+      },
+      "expectedLord": "Mars",
+      "expectedArudhaSignIdx": 11
+    },
+    {
+      "id": "aquarius_dignity_rahu_exalted_wins",
+      "lagnaSignIdx": 10,
+      "houseNumber": 1,
+      "houseSignIdx": 10,
+      "planets": {
+        "Sun": 10,
+        "Moon": 100,
+        "Mars": 130,
+        "Mercury": 160,
+        "Jupiter": 190,
+        "Venus": 280,
+        "Saturn": 86,
+        "Rahu": 34,
+        "Ketu": 214
+      },
+      "expectedLord": "Rahu",
+      "expectedArudhaSignIdx": 1
+    },
+    {
+      "id": "scorpio_dignity_mars_debilitated_ketu_wins",
+      "lagnaSignIdx": 7,
+      "houseNumber": 1,
+      "houseSignIdx": 7,
+      "planets": {
+        "Sun": 10,
+        "Moon": 40,
+        "Mars": 115,
+        "Mercury": 70,
+        "Jupiter": 160,
+        "Venus": 190,
+        "Saturn": 280,
+        "Rahu": 305,
+        "Ketu": 125
+      },
+      "expectedLord": "Ketu",
+      "expectedArudhaSignIdx": 10
+    },
+    {
+      "id": "aquarius_degree_tiebreak_rahu_wins",
+      "lagnaSignIdx": 10,
+      "houseNumber": 1,
+      "houseSignIdx": 10,
+      "planets": {
+        "Sun": 10,
+        "Moon": 40,
+        "Mars": 70,
+        "Mercury": 160,
+        "Jupiter": 190,
+        "Venus": 220,
+        "Saturn": 340,
+        "Rahu": 112,
+        "Ketu": 292
+      },
+      "expectedLord": "Rahu",
+      "expectedArudhaSignIdx": 8
+    },
+    {
+      "id": "scorpio_arudha_exception_7th_lord_moves_to_10th",
+      "lagnaSignIdx": 7,
+      "houseNumber": 1,
+      "houseSignIdx": 7,
+      "planets": {
+        "Sun": 40,
+        "Moon": 45,
+        "Mars": 225,
+        "Mercury": 100,
+        "Jupiter": 130,
+        "Venus": 160,
+        "Saturn": 190,
+        "Rahu": 220,
+        "Ketu": 42
+      },
+      "expectedLord": "Ketu",
+      "expectedArudhaSignIdx": 4
+    }
+  ],
+  "argala": [
+    {
+      "id": "house1_dhana_active_no_sun_obstruction",
+      "targetHouse": 1,
+      "planetsByHouse": {
+        "1": [
+          "Sun"
+        ],
+        "2": [
+          "Jupiter"
+        ],
+        "3": [
+          "Mars"
+        ]
+      },
+      "expectedActiveHouses": [
+        2
+      ],
+      "expectedObstructedHouses": [],
+      "expectedNetEffect": "Benefic"
+    },
+    {
+      "id": "house1_all_four_primary_unobstructed",
+      "targetHouse": 1,
+      "planetsByHouse": {
+        "2": [
+          "Jupiter"
+        ],
+        "4": [
+          "Venus"
+        ],
+        "5": [
+          "Moon"
+        ],
+        "11": [
+          "Mercury"
+        ]
+      },
+      "expectedActiveHouses": [
+        2,
+        4,
+        5,
+        11
+      ],
+      "expectedObstructedHouses": [],
+      "expectedNetEffect": "Benefic"
+    },
+    {
+      "id": "house1_obstructed_by_12_and_10",
+      "targetHouse": 1,
+      "planetsByHouse": {
+        "2": [
+          "Jupiter"
+        ],
+        "4": [
+          "Venus"
+        ],
+        "10": [
+          "Mars"
+        ],
+        "12": [
+          "Saturn"
+        ]
+      },
+      "expectedActiveHouses": [],
+      "expectedObstructedHouses": [
+        2,
+        4
+      ],
+      "expectedNetEffect": "Neutral"
+    },
+    {
+      "id": "house12_wrap_around_obstructed",
+      "targetHouse": 12,
+      "planetsByHouse": {
+        "1": [
+          "Jupiter"
+        ],
+        "11": [
+          "Sun"
+        ]
+      },
+      "expectedActiveHouses": [],
+      "expectedObstructedHouses": [
+        1
+      ],
+      "expectedNetEffect": "Neutral"
+    },
+    {
+      "id": "house12_wrap_around_active_when_outnumbering",
+      "targetHouse": 12,
+      "planetsByHouse": {
+        "1": [
+          "Jupiter",
+          "Venus"
+        ],
+        "11": [
+          "Sun"
+        ]
+      },
+      "expectedActiveHouses": [
+        1
+      ],
+      "expectedObstructedHouses": [],
+      "expectedNetEffect": "Benefic"
+    }
+  ],
+  "varnadaLagna": {
+    "pairs": [
+      {
+        "lagnaIdx": 0,
+        "horaLagnaIdx": 0,
+        "expectedSignIdx": 1
+      },
+      {
+        "lagnaIdx": 0,
+        "horaLagnaIdx": 1,
+        "expectedSignIdx": 9
+      },
+      {
+        "lagnaIdx": 0,
+        "horaLagnaIdx": 2,
+        "expectedSignIdx": 3
+      },
+      {
+        "lagnaIdx": 0,
+        "horaLagnaIdx": 3,
+        "expectedSignIdx": 7
+      },
+      {
+        "lagnaIdx": 0,
+        "horaLagnaIdx": 4,
+        "expectedSignIdx": 5
+      },
+      {
+        "lagnaIdx": 0,
+        "horaLagnaIdx": 5,
+        "expectedSignIdx": 5
+      },
+      {
+        "lagnaIdx": 0,
+        "horaLagnaIdx": 6,
+        "expectedSignIdx": 7
+      },
+      {
+        "lagnaIdx": 0,
+        "horaLagnaIdx": 7,
+        "expectedSignIdx": 3
+      },
+      {
+        "lagnaIdx": 0,
+        "horaLagnaIdx": 8,
+        "expectedSignIdx": 9
+      },
+      {
+        "lagnaIdx": 0,
+        "horaLagnaIdx": 9,
+        "expectedSignIdx": 1
+      },
+      {
+        "lagnaIdx": 0,
+        "horaLagnaIdx": 10,
+        "expectedSignIdx": 11
+      },
+      {
+        "lagnaIdx": 0,
+        "horaLagnaIdx": 11,
+        "expectedSignIdx": 11
+      },
+      {
+        "lagnaIdx": 1,
+        "horaLagnaIdx": 0,
+        "expectedSignIdx": 2
+      },
+      {
+        "lagnaIdx": 1,
+        "horaLagnaIdx": 1,
+        "expectedSignIdx": 2
+      },
+      {
+        "lagnaIdx": 1,
+        "horaLagnaIdx": 2,
+        "expectedSignIdx": 4
+      },
+      {
+        "lagnaIdx": 1,
+        "horaLagnaIdx": 3,
+        "expectedSignIdx": 4
+      },
+      {
+        "lagnaIdx": 1,
+        "horaLagnaIdx": 4,
+        "expectedSignIdx": 6
+      },
+      {
+        "lagnaIdx": 1,
+        "horaLagnaIdx": 5,
+        "expectedSignIdx": 6
+      },
+      {
+        "lagnaIdx": 1,
+        "horaLagnaIdx": 6,
+        "expectedSignIdx": 8
+      },
+      {
+        "lagnaIdx": 1,
+        "horaLagnaIdx": 7,
+        "expectedSignIdx": 8
+      },
+      {
+        "lagnaIdx": 1,
+        "horaLagnaIdx": 8,
+        "expectedSignIdx": 10
+      },
+      {
+        "lagnaIdx": 1,
+        "horaLagnaIdx": 9,
+        "expectedSignIdx": 10
+      },
+      {
+        "lagnaIdx": 1,
+        "horaLagnaIdx": 10,
+        "expectedSignIdx": 0
+      },
+      {
+        "lagnaIdx": 1,
+        "horaLagnaIdx": 11,
+        "expectedSignIdx": 0
+      },
+      {
+        "lagnaIdx": 2,
+        "horaLagnaIdx": 0,
+        "expectedSignIdx": 3
+      },
+      {
+        "lagnaIdx": 2,
+        "horaLagnaIdx": 1,
+        "expectedSignIdx": 7
+      },
+      {
+        "lagnaIdx": 2,
+        "horaLagnaIdx": 2,
+        "expectedSignIdx": 5
+      },
+      {
+        "lagnaIdx": 2,
+        "horaLagnaIdx": 3,
+        "expectedSignIdx": 5
+      },
+      {
+        "lagnaIdx": 2,
+        "horaLagnaIdx": 4,
+        "expectedSignIdx": 7
+      },
+      {
+        "lagnaIdx": 2,
+        "horaLagnaIdx": 5,
+        "expectedSignIdx": 3
+      },
+      {
+        "lagnaIdx": 2,
+        "horaLagnaIdx": 6,
+        "expectedSignIdx": 9
+      },
+      {
+        "lagnaIdx": 2,
+        "horaLagnaIdx": 7,
+        "expectedSignIdx": 1
+      },
+      {
+        "lagnaIdx": 2,
+        "horaLagnaIdx": 8,
+        "expectedSignIdx": 11
+      },
+      {
+        "lagnaIdx": 2,
+        "horaLagnaIdx": 9,
+        "expectedSignIdx": 11
+      },
+      {
+        "lagnaIdx": 2,
+        "horaLagnaIdx": 10,
+        "expectedSignIdx": 1
+      },
+      {
+        "lagnaIdx": 2,
+        "horaLagnaIdx": 11,
+        "expectedSignIdx": 1
+      },
+      {
+        "lagnaIdx": 3,
+        "horaLagnaIdx": 0,
+        "expectedSignIdx": 4
+      },
+      {
+        "lagnaIdx": 3,
+        "horaLagnaIdx": 1,
+        "expectedSignIdx": 4
+      },
+      {
+        "lagnaIdx": 3,
+        "horaLagnaIdx": 2,
+        "expectedSignIdx": 6
+      },
+      {
+        "lagnaIdx": 3,
+        "horaLagnaIdx": 3,
+        "expectedSignIdx": 6
+      },
+      {
+        "lagnaIdx": 3,
+        "horaLagnaIdx": 4,
+        "expectedSignIdx": 8
+      },
+      {
+        "lagnaIdx": 3,
+        "horaLagnaIdx": 5,
+        "expectedSignIdx": 8
+      },
+      {
+        "lagnaIdx": 3,
+        "horaLagnaIdx": 6,
+        "expectedSignIdx": 10
+      },
+      {
+        "lagnaIdx": 3,
+        "horaLagnaIdx": 7,
+        "expectedSignIdx": 10
+      },
+      {
+        "lagnaIdx": 3,
+        "horaLagnaIdx": 8,
+        "expectedSignIdx": 0
+      },
+      {
+        "lagnaIdx": 3,
+        "horaLagnaIdx": 9,
+        "expectedSignIdx": 0
+      },
+      {
+        "lagnaIdx": 3,
+        "horaLagnaIdx": 10,
+        "expectedSignIdx": 10
+      },
+      {
+        "lagnaIdx": 3,
+        "horaLagnaIdx": 11,
+        "expectedSignIdx": 2
+      },
+      {
+        "lagnaIdx": 4,
+        "horaLagnaIdx": 0,
+        "expectedSignIdx": 5
+      },
+      {
+        "lagnaIdx": 4,
+        "horaLagnaIdx": 1,
+        "expectedSignIdx": 5
+      },
+      {
+        "lagnaIdx": 4,
+        "horaLagnaIdx": 2,
+        "expectedSignIdx": 7
+      },
+      {
+        "lagnaIdx": 4,
+        "horaLagnaIdx": 3,
+        "expectedSignIdx": 3
+      },
+      {
+        "lagnaIdx": 4,
+        "horaLagnaIdx": 4,
+        "expectedSignIdx": 9
+      },
+      {
+        "lagnaIdx": 4,
+        "horaLagnaIdx": 5,
+        "expectedSignIdx": 1
+      },
+      {
+        "lagnaIdx": 4,
+        "horaLagnaIdx": 6,
+        "expectedSignIdx": 11
+      },
+      {
+        "lagnaIdx": 4,
+        "horaLagnaIdx": 7,
+        "expectedSignIdx": 11
+      },
+      {
+        "lagnaIdx": 4,
+        "horaLagnaIdx": 8,
+        "expectedSignIdx": 1
+      },
+      {
+        "lagnaIdx": 4,
+        "horaLagnaIdx": 9,
+        "expectedSignIdx": 1
+      },
+      {
+        "lagnaIdx": 4,
+        "horaLagnaIdx": 10,
+        "expectedSignIdx": 3
+      },
+      {
+        "lagnaIdx": 4,
+        "horaLagnaIdx": 11,
+        "expectedSignIdx": 3
+      },
+      {
+        "lagnaIdx": 5,
+        "horaLagnaIdx": 0,
+        "expectedSignIdx": 6
+      },
+      {
+        "lagnaIdx": 5,
+        "horaLagnaIdx": 1,
+        "expectedSignIdx": 6
+      },
+      {
+        "lagnaIdx": 5,
+        "horaLagnaIdx": 2,
+        "expectedSignIdx": 8
+      },
+      {
+        "lagnaIdx": 5,
+        "horaLagnaIdx": 3,
+        "expectedSignIdx": 8
+      },
+      {
+        "lagnaIdx": 5,
+        "horaLagnaIdx": 4,
+        "expectedSignIdx": 10
+      },
+      {
+        "lagnaIdx": 5,
+        "horaLagnaIdx": 5,
+        "expectedSignIdx": 10
+      },
+      {
+        "lagnaIdx": 5,
+        "horaLagnaIdx": 6,
+        "expectedSignIdx": 0
+      },
+      {
+        "lagnaIdx": 5,
+        "horaLagnaIdx": 7,
+        "expectedSignIdx": 0
+      },
+      {
+        "lagnaIdx": 5,
+        "horaLagnaIdx": 8,
+        "expectedSignIdx": 10
+      },
+      {
+        "lagnaIdx": 5,
+        "horaLagnaIdx": 9,
+        "expectedSignIdx": 2
+      },
+      {
+        "lagnaIdx": 5,
+        "horaLagnaIdx": 10,
+        "expectedSignIdx": 8
+      },
+      {
+        "lagnaIdx": 5,
+        "horaLagnaIdx": 11,
+        "expectedSignIdx": 4
+      },
+      {
+        "lagnaIdx": 6,
+        "horaLagnaIdx": 0,
+        "expectedSignIdx": 7
+      },
+      {
+        "lagnaIdx": 6,
+        "horaLagnaIdx": 1,
+        "expectedSignIdx": 3
+      },
+      {
+        "lagnaIdx": 6,
+        "horaLagnaIdx": 2,
+        "expectedSignIdx": 9
+      },
+      {
+        "lagnaIdx": 6,
+        "horaLagnaIdx": 3,
+        "expectedSignIdx": 1
+      },
+      {
+        "lagnaIdx": 6,
+        "horaLagnaIdx": 4,
+        "expectedSignIdx": 11
+      },
+      {
+        "lagnaIdx": 6,
+        "horaLagnaIdx": 5,
+        "expectedSignIdx": 11
+      },
+      {
+        "lagnaIdx": 6,
+        "horaLagnaIdx": 6,
+        "expectedSignIdx": 1
+      },
+      {
+        "lagnaIdx": 6,
+        "horaLagnaIdx": 7,
+        "expectedSignIdx": 1
+      },
+      {
+        "lagnaIdx": 6,
+        "horaLagnaIdx": 8,
+        "expectedSignIdx": 3
+      },
+      {
+        "lagnaIdx": 6,
+        "horaLagnaIdx": 9,
+        "expectedSignIdx": 3
+      },
+      {
+        "lagnaIdx": 6,
+        "horaLagnaIdx": 10,
+        "expectedSignIdx": 5
+      },
+      {
+        "lagnaIdx": 6,
+        "horaLagnaIdx": 11,
+        "expectedSignIdx": 5
+      },
+      {
+        "lagnaIdx": 7,
+        "horaLagnaIdx": 0,
+        "expectedSignIdx": 8
+      },
+      {
+        "lagnaIdx": 7,
+        "horaLagnaIdx": 1,
+        "expectedSignIdx": 8
+      },
+      {
+        "lagnaIdx": 7,
+        "horaLagnaIdx": 2,
+        "expectedSignIdx": 10
+      },
+      {
+        "lagnaIdx": 7,
+        "horaLagnaIdx": 3,
+        "expectedSignIdx": 10
+      },
+      {
+        "lagnaIdx": 7,
+        "horaLagnaIdx": 4,
+        "expectedSignIdx": 0
+      },
+      {
+        "lagnaIdx": 7,
+        "horaLagnaIdx": 5,
+        "expectedSignIdx": 0
+      },
+      {
+        "lagnaIdx": 7,
+        "horaLagnaIdx": 6,
+        "expectedSignIdx": 10
+      },
+      {
+        "lagnaIdx": 7,
+        "horaLagnaIdx": 7,
+        "expectedSignIdx": 2
+      },
+      {
+        "lagnaIdx": 7,
+        "horaLagnaIdx": 8,
+        "expectedSignIdx": 8
+      },
+      {
+        "lagnaIdx": 7,
+        "horaLagnaIdx": 9,
+        "expectedSignIdx": 4
+      },
+      {
+        "lagnaIdx": 7,
+        "horaLagnaIdx": 10,
+        "expectedSignIdx": 6
+      },
+      {
+        "lagnaIdx": 7,
+        "horaLagnaIdx": 11,
+        "expectedSignIdx": 6
+      },
+      {
+        "lagnaIdx": 8,
+        "horaLagnaIdx": 0,
+        "expectedSignIdx": 9
+      },
+      {
+        "lagnaIdx": 8,
+        "horaLagnaIdx": 1,
+        "expectedSignIdx": 1
+      },
+      {
+        "lagnaIdx": 8,
+        "horaLagnaIdx": 2,
+        "expectedSignIdx": 11
+      },
+      {
+        "lagnaIdx": 8,
+        "horaLagnaIdx": 3,
+        "expectedSignIdx": 11
+      },
+      {
+        "lagnaIdx": 8,
+        "horaLagnaIdx": 4,
+        "expectedSignIdx": 1
+      },
+      {
+        "lagnaIdx": 8,
+        "horaLagnaIdx": 5,
+        "expectedSignIdx": 1
+      },
+      {
+        "lagnaIdx": 8,
+        "horaLagnaIdx": 6,
+        "expectedSignIdx": 3
+      },
+      {
+        "lagnaIdx": 8,
+        "horaLagnaIdx": 7,
+        "expectedSignIdx": 3
+      },
+      {
+        "lagnaIdx": 8,
+        "horaLagnaIdx": 8,
+        "expectedSignIdx": 5
+      },
+      {
+        "lagnaIdx": 8,
+        "horaLagnaIdx": 9,
+        "expectedSignIdx": 5
+      },
+      {
+        "lagnaIdx": 8,
+        "horaLagnaIdx": 10,
+        "expectedSignIdx": 7
+      },
+      {
+        "lagnaIdx": 8,
+        "horaLagnaIdx": 11,
+        "expectedSignIdx": 7
+      },
+      {
+        "lagnaIdx": 9,
+        "horaLagnaIdx": 0,
+        "expectedSignIdx": 10
+      },
+      {
+        "lagnaIdx": 9,
+        "horaLagnaIdx": 1,
+        "expectedSignIdx": 10
+      },
+      {
+        "lagnaIdx": 9,
+        "horaLagnaIdx": 2,
+        "expectedSignIdx": 0
+      },
+      {
+        "lagnaIdx": 9,
+        "horaLagnaIdx": 3,
+        "expectedSignIdx": 0
+      },
+      {
+        "lagnaIdx": 9,
+        "horaLagnaIdx": 4,
+        "expectedSignIdx": 10
+      },
+      {
+        "lagnaIdx": 9,
+        "horaLagnaIdx": 5,
+        "expectedSignIdx": 2
+      },
+      {
+        "lagnaIdx": 9,
+        "horaLagnaIdx": 6,
+        "expectedSignIdx": 8
+      },
+      {
+        "lagnaIdx": 9,
+        "horaLagnaIdx": 7,
+        "expectedSignIdx": 4
+      },
+      {
+        "lagnaIdx": 9,
+        "horaLagnaIdx": 8,
+        "expectedSignIdx": 6
+      },
+      {
+        "lagnaIdx": 9,
+        "horaLagnaIdx": 9,
+        "expectedSignIdx": 6
+      },
+      {
+        "lagnaIdx": 9,
+        "horaLagnaIdx": 10,
+        "expectedSignIdx": 4
+      },
+      {
+        "lagnaIdx": 9,
+        "horaLagnaIdx": 11,
+        "expectedSignIdx": 8
+      },
+      {
+        "lagnaIdx": 10,
+        "horaLagnaIdx": 0,
+        "expectedSignIdx": 11
+      },
+      {
+        "lagnaIdx": 10,
+        "horaLagnaIdx": 1,
+        "expectedSignIdx": 11
+      },
+      {
+        "lagnaIdx": 10,
+        "horaLagnaIdx": 2,
+        "expectedSignIdx": 1
+      },
+      {
+        "lagnaIdx": 10,
+        "horaLagnaIdx": 3,
+        "expectedSignIdx": 1
+      },
+      {
+        "lagnaIdx": 10,
+        "horaLagnaIdx": 4,
+        "expectedSignIdx": 3
+      },
+      {
+        "lagnaIdx": 10,
+        "horaLagnaIdx": 5,
+        "expectedSignIdx": 3
+      },
+      {
+        "lagnaIdx": 10,
+        "horaLagnaIdx": 6,
+        "expectedSignIdx": 5
+      },
+      {
+        "lagnaIdx": 10,
+        "horaLagnaIdx": 7,
+        "expectedSignIdx": 5
+      },
+      {
+        "lagnaIdx": 10,
+        "horaLagnaIdx": 8,
+        "expectedSignIdx": 7
+      },
+      {
+        "lagnaIdx": 10,
+        "horaLagnaIdx": 9,
+        "expectedSignIdx": 7
+      },
+      {
+        "lagnaIdx": 10,
+        "horaLagnaIdx": 10,
+        "expectedSignIdx": 9
+      },
+      {
+        "lagnaIdx": 10,
+        "horaLagnaIdx": 11,
+        "expectedSignIdx": 9
+      },
+      {
+        "lagnaIdx": 11,
+        "horaLagnaIdx": 0,
+        "expectedSignIdx": 0
+      },
+      {
+        "lagnaIdx": 11,
+        "horaLagnaIdx": 1,
+        "expectedSignIdx": 0
+      },
+      {
+        "lagnaIdx": 11,
+        "horaLagnaIdx": 2,
+        "expectedSignIdx": 10
+      },
+      {
+        "lagnaIdx": 11,
+        "horaLagnaIdx": 3,
+        "expectedSignIdx": 2
+      },
+      {
+        "lagnaIdx": 11,
+        "horaLagnaIdx": 4,
+        "expectedSignIdx": 8
+      },
+      {
+        "lagnaIdx": 11,
+        "horaLagnaIdx": 5,
+        "expectedSignIdx": 4
+      },
+      {
+        "lagnaIdx": 11,
+        "horaLagnaIdx": 6,
+        "expectedSignIdx": 6
+      },
+      {
+        "lagnaIdx": 11,
+        "horaLagnaIdx": 7,
+        "expectedSignIdx": 6
+      },
+      {
+        "lagnaIdx": 11,
+        "horaLagnaIdx": 8,
+        "expectedSignIdx": 4
+      },
+      {
+        "lagnaIdx": 11,
+        "horaLagnaIdx": 9,
+        "expectedSignIdx": 8
+      },
+      {
+        "lagnaIdx": 11,
+        "horaLagnaIdx": 10,
+        "expectedSignIdx": 2
+      },
+      {
+        "lagnaIdx": 11,
+        "horaLagnaIdx": 11,
+        "expectedSignIdx": 10
+      }
+    ]
+  },
+  "bhavaLagna": [
+    {
+      "id": "kathmandu_equinox_2024",
+      "date": "2024-03-20T00:30:00Z",
+      "location": {
+        "lat": 27.7172,
+        "lng": 85.324,
+        "timezone": "Asia/Kathmandu"
+      },
+      "ayanamsaSystem": "Lahiri",
+      "expectedLon": 337.57,
+      "expectedSignIdx": 11,
+      "expectedSignName": "Meena",
+      "toleranceDeg": 0.01
+    },
+    {
+      "id": "kathmandu_equinox_2024_plus_4h",
+      "date": "2024-03-20T04:30:00Z",
+      "location": {
+        "lat": 27.7172,
+        "lng": 85.324,
+        "timezone": "Asia/Kathmandu"
+      },
+      "ayanamsaSystem": "Lahiri",
+      "expectedLon": 37.57,
+      "expectedSignIdx": 1,
+      "expectedSignName": "Vrishabha",
+      "toleranceDeg": 0.01
+    }
+  ]
+}
