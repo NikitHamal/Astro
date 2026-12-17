@@ -4,6 +4,9 @@ import android.content.Context
 import com.jyotish.sakha.data.ai.provider.ToolCall
 import com.jyotish.sakha.data.repository.ChartRepository
 import com.jyotish.sakha.ephemeris.*
+import com.jyotish.sakha.ephemeris.jaimini.DrigDashaCalculator
+import com.jyotish.sakha.ephemeris.shoola.ShoolaDashaCalculator
+import com.jyotish.sakha.ephemeris.shoola.ShoolaDashaResult
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.BirthData
@@ -18,12 +21,32 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class AstroToolExecutor @Inject constructor(
-    private val chartRepository: ChartRepository,
-    private val ephemerisEngine: SwissEphemerisEngine,
-    private val transitAnalyzer: TransitAnalyzer,
-    private val appContext: Context
-) {
+class AstroToolExecutor {
+    private val chartRepository: ChartRepository
+    private val ephemerisEngine: SwissEphemerisEngine?
+    private val transitAnalyzer: TransitAnalyzer?
+    private val appContext: Context?
+
+    @Inject
+    constructor(
+        chartRepository: ChartRepository,
+        ephemerisEngine: SwissEphemerisEngine,
+        transitAnalyzer: TransitAnalyzer,
+        appContext: Context
+    ) {
+        this.chartRepository = chartRepository
+        this.ephemerisEngine = ephemerisEngine
+        this.transitAnalyzer = transitAnalyzer
+        this.appContext = appContext
+    }
+
+    internal constructor(chartRepository: ChartRepository) {
+        this.chartRepository = chartRepository
+        this.ephemerisEngine = null
+        this.transitAnalyzer = null
+        this.appContext = null
+    }
+
     class ExecutionContext internal constructor(
         internal val preloadedProfileId: Long?,
         internal val preloadedChart: VedicChart?,
@@ -35,18 +58,23 @@ class AstroToolExecutor @Inject constructor(
         )
 
         private val dashaMutex = Mutex()
-        private val dashaCache = mutableMapOf<Long, DashaCalculator.DashaTimeline>()
+        private val dashaCache = mutableMapOf<Pair<Long, String>, Any?>()
 
         private val transitMutex = Mutex()
         private val transitCache = mutableMapOf<Long, CachedTransit>()
 
-        internal suspend fun getOrComputeDasha(
+        internal suspend fun <T> getOrComputeDasha(
             profileId: Long,
-            compute: () -> DashaCalculator.DashaTimeline
-        ): DashaCalculator.DashaTimeline = dashaMutex.withLock {
-            dashaCache[profileId]?.let { return it }
+            system: String,
+            compute: () -> T
+        ): T = dashaMutex.withLock {
+            val key = profileId to system
+            if (dashaCache.containsKey(key)) {
+                @Suppress("UNCHECKED_CAST")
+                return dashaCache[key] as T
+            }
             val computed = compute()
-            dashaCache[profileId] = computed
+            dashaCache[key] = computed
             computed
         }
 
@@ -61,16 +89,50 @@ class AstroToolExecutor @Inject constructor(
         }
     }
 
-    private val panchangaCalculator by lazy { PanchangaCalculator(appContext) }
+    private val panchangaCalculator by lazy {
+        PanchangaCalculator(requireNotNull(appContext) { "Context is required for PanchangaCalculator" })
+    }
 
     internal var dashaTimelineCalculator: (VedicChart) -> DashaCalculator.DashaTimeline =
         DashaCalculator::calculateDashaTimeline
 
+    internal var yoginiDashaCalculator: (VedicChart, Int) -> YoginiDashaCalculator.YoginiDashaResult =
+        { chart, cycles -> YoginiDashaCalculator.calculateYoginiDasha(chart, numberOfCycles = cycles) }
+
+    internal var charaDashaCalculator: (VedicChart, Int) -> CharaDashaCalculator.CharaDashaResult =
+        { chart, cycles -> CharaDashaCalculator.calculateCharaDasha(chart, numberOfCycles = cycles) }
+
+    internal var ashtottariDashaCalculator: (VedicChart) -> AshtottariDashaResult =
+        AshtottariDashaCalculator::calculateAshtottariDasha
+
+    internal var ashtottariAntardashaCalculator: (AshtottariMahadasha) -> List<AshtottariAntardasha> =
+        { mahadasha -> AshtottariDashaCalculator.calculateAntardashas(mahadasha, nowProvider()) }
+
+    internal var kalachakraDashaCalculator: (VedicChart, Int) -> KalachakraDashaCalculator.KalachakraDashaResult =
+        { chart, cycles -> KalachakraDashaCalculator.calculateKalachakraDasha(chart, numberOfCycles = cycles) }
+
+    internal var drigDashaCalculator: (VedicChart, LocalDateTime) -> DrigDashaCalculator.DrigDashaAnalysis =
+        { chart, now -> DrigDashaCalculator.calculateDrigDasha(chart, now) }
+
+    internal var shoolaDashaCalculator: (VedicChart) -> ShoolaDashaResult? =
+        ShoolaDashaCalculator::calculateShoolaDasha
+
+    internal var sudarshanaDashaCalculator: (VedicChart) -> SudarshanaChakraResult =
+        { chart -> SudarshanaChakraDashaCalculator.calculateSudarshana(chart) }
+
     internal var transitChartCalculator: (BirthData) -> VedicChart =
-        { birthData -> ephemerisEngine.calculateVedicChart(birthData) }
+        { birthData ->
+            requireNotNull(ephemerisEngine) { "SwissEphemerisEngine is required for transit calculations" }
+                .calculateVedicChart(birthData)
+        }
 
     internal var shadbalaCalculator: (VedicChart) -> ShadbalaAnalysis =
-        { chart -> ShadbalaCalculator.calculateShadbala(appContext, chart) }
+        { chart ->
+            ShadbalaCalculator.calculateShadbala(
+                requireNotNull(appContext) { "Context is required for ShadbalaCalculator" },
+                chart
+            )
+        }
 
     internal var nowProvider: () -> LocalDateTime =
         LocalDateTime::now
@@ -397,7 +459,7 @@ class AstroToolExecutor @Inject constructor(
         }
     }
 
-    private suspend fun getDashaTimeline(
+    internal suspend fun getDashaTimeline(
         args: Map<String, Any?>,
         context: ExecutionContext?
     ): Map<String, Any?> {
@@ -406,40 +468,671 @@ class AstroToolExecutor @Inject constructor(
         val chart = loadChart(profileId, context)
             ?: return mapOf("ok" to false, "error" to "No profile selected.")
 
+        val rawSystem = when (val value = args["system"]) {
+            null -> null
+            is String -> value.trim()
+            else -> if (value == JSONObject.NULL) null else value.toString().trim()
+        }
+        val system = if (rawSystem.isNullOrEmpty()) DEFAULT_DASHA_SYSTEM else rawSystem.lowercase()
+        if (system !in SUPPORTED_DASHA_SYSTEMS) {
+            return mapOf(
+                "ok" to false,
+                "error" to "Unsupported dasha system '$rawSystem'. Valid systems: ${SUPPORTED_DASHA_SYSTEMS.joinToString(", ")}"
+            )
+        }
+
+        val windowYears = ((args["windowYears"] as? Number)?.toInt()
+            ?: (args["windowYears"] as? String)?.trim()?.toIntOrNull()
+            ?: DEFAULT_DASHA_WINDOW_YEARS).coerceIn(MIN_DASHA_WINDOW_YEARS, MAX_DASHA_WINDOW_YEARS)
+        val includeAntardashas = (args["includeAntardashas"] as? Boolean)
+            ?: (args["includeAntardashas"] as? String)?.trim()?.lowercase()?.toBooleanStrictOrNull()
+            ?: true
+
+        val birthDateTime = chart.birthData.dateTime
+        val windowEndDateTime = birthDateTime.plusYears(windowYears.toLong())
+        val birthDate = birthDateTime.toLocalDate()
+        val windowEndDate = birthDate.plusYears(windowYears.toLong())
+
         return try {
-            val dashaTimeline = if (context != null) {
-                context.getOrComputeDasha(profileId) { dashaTimelineCalculator(chart) }
-            } else {
-                dashaTimelineCalculator(chart)
-            }
-            val mahadashas = dashaTimeline.mahadashas.take(10).map { md ->
-                mapOf(
-                    "planet" to md.planet.name,
-                    "startDate" to md.startDate.toString(),
-                    "endDate" to md.endDate.toString(),
-                    "durationYears" to md.durationYears,
-                    "antardashas" to md.antardashas.take(9).map { ad ->
-                        mapOf(
-                            "planet" to ad.planet.name,
-                            "startDate" to ad.startDate.toString(),
-                            "endDate" to ad.endDate.toString(),
-                            "durationYears" to ad.durationYears
-                        )
+            when (system) {
+                "vimshottari" -> {
+                    val timeline = getOrComputeSystemDasha(context, profileId, system) {
+                        dashaTimelineCalculator(chart)
                     }
+                    serializeVimshottariDasha(
+                        chart = chart,
+                        timeline = timeline,
+                        windowYears = windowYears,
+                        includeAntardashas = includeAntardashas,
+                        birthDateTime = birthDateTime,
+                        windowEndDateTime = windowEndDateTime
+                    )
+                }
+                "yogini" -> {
+                    val result = getOrComputeSystemDasha(context, profileId, system) {
+                        yoginiDashaCalculator(chart, YOGINI_CYCLES)
+                    }
+                    serializeYoginiDasha(
+                        chart = chart,
+                        result = result,
+                        windowYears = windowYears,
+                        includeAntardashas = includeAntardashas,
+                        birthDate = birthDate,
+                        windowEndDate = windowEndDate
+                    )
+                }
+                "chara" -> {
+                    val result = getOrComputeSystemDasha(context, profileId, system) {
+                        charaDashaCalculator(chart, CHARA_CYCLES)
+                    }
+                    serializeCharaDasha(
+                        chart = chart,
+                        result = result,
+                        windowYears = windowYears,
+                        includeAntardashas = includeAntardashas,
+                        birthDate = birthDate,
+                        windowEndDate = windowEndDate
+                    )
+                }
+                "ashtottari" -> {
+                    val result = getOrComputeSystemDasha(context, profileId, system) {
+                        ashtottariDashaCalculator(chart)
+                    }
+                    serializeAshtottariDasha(
+                        chart = chart,
+                        result = result,
+                        windowYears = windowYears,
+                        includeAntardashas = includeAntardashas,
+                        birthDateTime = birthDateTime,
+                        windowEndDateTime = windowEndDateTime
+                    )
+                }
+                "kalachakra" -> {
+                    val result = getOrComputeSystemDasha(context, profileId, system) {
+                        kalachakraDashaCalculator(chart, KALACHAKRA_CYCLES)
+                    }
+                    serializeKalachakraDasha(
+                        chart = chart,
+                        result = result,
+                        windowYears = windowYears,
+                        includeAntardashas = includeAntardashas,
+                        birthDate = birthDate,
+                        windowEndDate = windowEndDate
+                    )
+                }
+                "drig" -> {
+                    val result = getOrComputeSystemDasha(context, profileId, system) {
+                        drigDashaCalculator(chart, nowProvider())
+                    }
+                    serializeDrigDasha(
+                        chart = chart,
+                        result = result,
+                        windowYears = windowYears,
+                        includeAntardashas = includeAntardashas,
+                        birthDateTime = birthDateTime,
+                        windowEndDateTime = windowEndDateTime
+                    )
+                }
+                "shoola" -> {
+                    val result = getOrComputeSystemDasha(context, profileId, system) {
+                        shoolaDashaCalculator(chart)
+                    } ?: return mapOf(
+                        "ok" to false,
+                        "error" to "Shoola Dasha calculation unavailable for this chart (missing planetary positions)."
+                    )
+                    serializeShoolaDasha(
+                        chart = chart,
+                        result = result,
+                        windowYears = windowYears,
+                        includeAntardashas = includeAntardashas,
+                        birthDateTime = birthDateTime,
+                        windowEndDateTime = windowEndDateTime
+                    )
+                }
+                "sudarshana" -> {
+                    val result = getOrComputeSystemDasha(context, profileId, system) {
+                        sudarshanaDashaCalculator(chart)
+                    }
+                    serializeSudarshanaDasha(
+                        chart = chart,
+                        result = result,
+                        windowYears = windowYears,
+                        birthDate = birthDate
+                    )
+                }
+                else -> mapOf(
+                    "ok" to false,
+                    "error" to "Unsupported dasha system '$rawSystem'. Valid systems: ${SUPPORTED_DASHA_SYSTEMS.joinToString(", ")}"
                 )
             }
-            mapOf(
-                "ok" to true,
-                "profileId" to chart.id,
-                "system" to "vimshottari",
-                "mahadashas" to mahadashas,
-                "currentMahadasha" to dashaTimeline.currentMahadasha?.let {
-                    mapOf("planet" to it.planet.name, "startDate" to it.startDate.toString())
-                }
-            )
         } catch (e: Exception) {
             mapOf("ok" to false, "error" to "Dasha calculation failed: ${e.message}")
         }
+    }
+
+    private suspend fun <T> getOrComputeSystemDasha(
+        context: ExecutionContext?,
+        profileId: Long,
+        system: String,
+        compute: () -> T
+    ): T {
+        return if (context != null) {
+            context.getOrComputeDasha(profileId, system, compute)
+        } else {
+            compute()
+        }
+    }
+
+    private fun overlapsWindow(
+        startDate: LocalDateTime,
+        endDate: LocalDateTime,
+        windowStart: LocalDateTime,
+        windowEnd: LocalDateTime
+    ): Boolean = !endDate.isBefore(windowStart) && startDate.isBefore(windowEnd)
+
+    private fun overlapsWindow(
+        startDate: LocalDate,
+        endDate: LocalDate,
+        windowStart: LocalDate,
+        windowEnd: LocalDate
+    ): Boolean = !endDate.isBefore(windowStart) && startDate.isBefore(windowEnd)
+
+    private fun serializeVimshottariDasha(
+        chart: VedicChart,
+        timeline: DashaCalculator.DashaTimeline,
+        windowYears: Int,
+        includeAntardashas: Boolean,
+        birthDateTime: LocalDateTime,
+        windowEndDateTime: LocalDateTime
+    ): Map<String, Any?> {
+        val mahadashas = timeline.mahadashas
+            .filter { overlapsWindow(it.startDate, it.endDate, birthDateTime, windowEndDateTime) }
+            .map { md ->
+                buildMap<String, Any?> {
+                    put("planet", md.planet.name)
+                    put("startDate", md.startDate.toString())
+                    put("endDate", md.endDate.toString())
+                    put("durationYears", md.durationYears)
+                    if (includeAntardashas) {
+                        put("antardashas", md.antardashas.take(9).map { ad ->
+                            mapOf(
+                                "planet" to ad.planet.name,
+                                "startDate" to ad.startDate.toString(),
+                                "endDate" to ad.endDate.toString(),
+                                "durationYears" to ad.durationYears
+                            )
+                        })
+                    }
+                }
+            }
+        return buildMap {
+            put("ok", true)
+            put("profileId", chart.id)
+            put("system", "vimshottari")
+            put("windowYears", windowYears)
+            put("mahadashas", mahadashas)
+            put("currentMahadasha", timeline.currentMahadasha?.let {
+                mapOf(
+                    "planet" to it.planet.name,
+                    "startDate" to it.startDate.toString(),
+                    "endDate" to it.endDate.toString()
+                )
+            })
+            if (includeAntardashas) {
+                put("currentAntardasha", timeline.currentAntardasha?.let {
+                    mapOf(
+                        "planet" to it.planet.name,
+                        "startDate" to it.startDate.toString(),
+                        "endDate" to it.endDate.toString()
+                    )
+                })
+            }
+        }
+    }
+
+    private fun serializeYoginiDasha(
+        chart: VedicChart,
+        result: YoginiDashaCalculator.YoginiDashaResult,
+        windowYears: Int,
+        includeAntardashas: Boolean,
+        birthDate: LocalDate,
+        windowEndDate: LocalDate
+    ): Map<String, Any?> {
+        val mahadashas = result.mahadashas
+            .filter { overlapsWindow(it.startDate, it.endDate, birthDate, windowEndDate) }
+            .map { md ->
+                buildMap<String, Any?> {
+                    put("yogini", md.yogini.displayName)
+                    put("planet", md.yogini.planet.name)
+                    put("nature", md.yogini.nature.name)
+                    put("startDate", md.startDate.toString())
+                    put("endDate", md.endDate.toString())
+                    put("durationYears", md.durationYears)
+                    if (includeAntardashas) {
+                        put("antardashas", md.antardashas.map { ad ->
+                            mapOf(
+                                "yogini" to ad.yogini.displayName,
+                                "planet" to ad.yogini.planet.name,
+                                "startDate" to ad.startDate.toString(),
+                                "endDate" to ad.endDate.toString(),
+                                "durationDays" to ad.durationDays
+                            )
+                        })
+                    }
+                }
+            }
+        return buildMap {
+            put("ok", true)
+            put("profileId", chart.id)
+            put("system", "yogini")
+            put("windowYears", windowYears)
+            put("startingYogini", result.startingYogini.displayName)
+            put("applicability", mapOf(
+                "isRecommended" to result.applicability.isRecommended,
+                "score" to result.applicability.applicabilityScore,
+                "reasons" to result.applicability.reasons
+            ))
+            put("mahadashas", mahadashas)
+            put("currentMahadasha", result.currentMahadasha?.let {
+                mapOf(
+                    "yogini" to it.yogini.displayName,
+                    "planet" to it.yogini.planet.name,
+                    "startDate" to it.startDate.toString(),
+                    "endDate" to it.endDate.toString()
+                )
+            })
+            if (includeAntardashas) {
+                put("currentAntardasha", result.currentAntardasha?.let {
+                    mapOf(
+                        "yogini" to it.yogini.displayName,
+                        "planet" to it.yogini.planet.name,
+                        "startDate" to it.startDate.toString(),
+                        "endDate" to it.endDate.toString()
+                    )
+                })
+            }
+        }
+    }
+
+    private fun serializeCharaDasha(
+        chart: VedicChart,
+        result: CharaDashaCalculator.CharaDashaResult,
+        windowYears: Int,
+        includeAntardashas: Boolean,
+        birthDate: LocalDate,
+        windowEndDate: LocalDate
+    ): Map<String, Any?> {
+        val mahadashas = result.mahadashas
+            .filter { overlapsWindow(it.startDate, it.endDate, birthDate, windowEndDate) }
+            .map { md ->
+                buildMap<String, Any?> {
+                    put("sign", md.sign.name)
+                    put("signLord", md.signLord.name)
+                    put("startDate", md.startDate.toString())
+                    put("endDate", md.endDate.toString())
+                    put("durationYears", md.durationYears)
+                    if (includeAntardashas) {
+                        put("antardashas", md.antardashas.map { ad ->
+                            mapOf(
+                                "sign" to ad.sign.name,
+                                "signLord" to ad.signLord.name,
+                                "startDate" to ad.startDate.toString(),
+                                "endDate" to ad.endDate.toString(),
+                                "durationDays" to ad.durationDays
+                            )
+                        })
+                    }
+                }
+            }
+        return buildMap {
+            put("ok", true)
+            put("profileId", chart.id)
+            put("system", "chara")
+            put("windowYears", windowYears)
+            put("lagnaSign", result.lagnaSign.name)
+            put("startingSign", result.startingSign.name)
+            put("countDirection", result.countDirection.name)
+            put("karakamsha", result.karakamsha.name)
+            put("mahadashas", mahadashas)
+            put("currentMahadasha", result.currentMahadasha?.let {
+                mapOf(
+                    "sign" to it.sign.name,
+                    "signLord" to it.signLord.name,
+                    "startDate" to it.startDate.toString(),
+                    "endDate" to it.endDate.toString()
+                )
+            })
+            if (includeAntardashas) {
+                put("currentAntardasha", result.currentAntardasha?.let {
+                    mapOf(
+                        "sign" to it.sign.name,
+                        "signLord" to it.signLord.name,
+                        "startDate" to it.startDate.toString(),
+                        "endDate" to it.endDate.toString()
+                    )
+                })
+            }
+        }
+    }
+
+    private fun serializeAshtottariDasha(
+        chart: VedicChart,
+        result: AshtottariDashaResult,
+        windowYears: Int,
+        includeAntardashas: Boolean,
+        birthDateTime: LocalDateTime,
+        windowEndDateTime: LocalDateTime
+    ): Map<String, Any?> {
+        val mahadashas = result.mahadashas
+            .filter { overlapsWindow(it.startDate, it.endDate, birthDateTime, windowEndDateTime) }
+            .map { md ->
+                buildMap<String, Any?> {
+                    put("planet", md.planet.name)
+                    put("startDate", md.startDate.toString())
+                    put("endDate", md.endDate.toString())
+                    put("durationYears", md.actualYears)
+                    put("fullPeriodYears", md.periodYears)
+                    if (includeAntardashas) {
+                        val antardashas = md.antardashas.ifEmpty { ashtottariAntardashaCalculator(md) }
+                        put("antardashas", antardashas.map { ad ->
+                            mapOf(
+                                "planet" to ad.antardashaLord.name,
+                                "startDate" to ad.startDate.toString(),
+                                "endDate" to ad.endDate.toString(),
+                                "durationYears" to ad.periodYears,
+                                "relationship" to ad.relationship.name
+                            )
+                        })
+                    }
+                }
+            }
+        return buildMap {
+            put("ok", true)
+            put("profileId", chart.id)
+            put("system", "ashtottari")
+            put("windowYears", windowYears)
+            put("applicability", mapOf(
+                "isApplicable" to result.applicability.isApplicable,
+                "reason" to result.applicability.reason,
+                "rahuFromLagnaLord" to result.applicability.rahuFromLagnaLord
+            ))
+            put("mahadashas", mahadashas)
+            put("currentMahadasha", result.currentMahadasha?.let {
+                mapOf(
+                    "planet" to it.planet.name,
+                    "startDate" to it.startDate.toString(),
+                    "endDate" to it.endDate.toString()
+                )
+            })
+            if (includeAntardashas) {
+                put("currentAntardasha", result.currentAntardasha?.let {
+                    mapOf(
+                        "planet" to it.antardashaLord.name,
+                        "startDate" to it.startDate.toString(),
+                        "endDate" to it.endDate.toString()
+                    )
+                })
+            }
+        }
+    }
+
+    private fun serializeKalachakraDasha(
+        chart: VedicChart,
+        result: KalachakraDashaCalculator.KalachakraDashaResult,
+        windowYears: Int,
+        includeAntardashas: Boolean,
+        birthDate: LocalDate,
+        windowEndDate: LocalDate
+    ): Map<String, Any?> {
+        val mahadashas = result.mahadashas
+            .filter { overlapsWindow(it.startDate, it.endDate, birthDate, windowEndDate) }
+            .map { md ->
+                buildMap<String, Any?> {
+                    put("sign", md.sign.name)
+                    put("signLord", md.signLord.name)
+                    put("startDate", md.startDate.toString())
+                    put("endDate", md.endDate.toString())
+                    put("durationYears", md.durationYears)
+                    put("healthIndicator", md.healthIndicator.name)
+                    if (includeAntardashas) {
+                        put("antardashas", md.antardashas.map { ad ->
+                            mapOf(
+                                "sign" to ad.sign.name,
+                                "signLord" to ad.signLord.name,
+                                "startDate" to ad.startDate.toString(),
+                                "endDate" to ad.endDate.toString(),
+                                "durationDays" to ad.durationDays,
+                                "isDehaSign" to ad.isDehaSign,
+                                "isJeevaSign" to ad.isJeevaSign
+                            )
+                        })
+                    }
+                }
+            }
+        return buildMap {
+            put("ok", true)
+            put("profileId", chart.id)
+            put("system", "kalachakra")
+            put("windowYears", windowYears)
+            put("nakshatraGroup", result.nakshatraGroup.name)
+            put("startingSign", result.startingSign.name)
+            put("dehaRashi", result.dehaRashi.name)
+            put("jeevaRashi", result.jeevaRashi.name)
+            put("applicabilityScore", result.applicabilityScore)
+            put("mahadashas", mahadashas)
+            put("currentMahadasha", result.currentMahadasha?.let {
+                mapOf(
+                    "sign" to it.sign.name,
+                    "signLord" to it.signLord.name,
+                    "startDate" to it.startDate.toString(),
+                    "endDate" to it.endDate.toString()
+                )
+            })
+            if (includeAntardashas) {
+                put("currentAntardasha", result.currentAntardasha?.let {
+                    mapOf(
+                        "sign" to it.sign.name,
+                        "signLord" to it.signLord.name,
+                        "startDate" to it.startDate.toString(),
+                        "endDate" to it.endDate.toString()
+                    )
+                })
+            }
+        }
+    }
+
+    private fun serializeDrigDasha(
+        chart: VedicChart,
+        result: DrigDashaCalculator.DrigDashaAnalysis,
+        windowYears: Int,
+        includeAntardashas: Boolean,
+        birthDateTime: LocalDateTime,
+        windowEndDateTime: LocalDateTime
+    ): Map<String, Any?> {
+        val mahadashas = result.drigDashaSequence
+            .filter { overlapsWindow(it.startDate, it.endDate, birthDateTime, windowEndDateTime) }
+            .map { md ->
+                buildMap<String, Any?> {
+                    put("sign", md.sign.name)
+                    put("signLord", md.signLord.name)
+                    put("startDate", md.startDate.toString())
+                    put("endDate", md.endDate.toString())
+                    put("durationYears", md.durationYears)
+                    put("isMarakaPeriod", md.isMarakaPeriod)
+                    if (includeAntardashas) {
+                        put("antardashas", md.criticalSubPeriods.map { ad ->
+                            mapOf(
+                                "sign" to ad.sign.name,
+                                "startDate" to ad.startDate.toString(),
+                                "endDate" to ad.endDate.toString(),
+                                "durationMonths" to ad.durationMonths,
+                                "isCritical" to ad.isCritical
+                            )
+                        })
+                    }
+                }
+            }
+        return mapOf(
+            "ok" to true,
+            "profileId" to chart.id,
+            "system" to "drig",
+            "windowYears" to windowYears,
+            "longevitySpan" to result.longevitySpan.name,
+            "estimatedLongevity" to result.estimatedLongevity,
+            "brahmaSign" to result.brahmaSign.name,
+            "rudraSign" to result.rudraSign.name,
+            "maheshwaraSign" to result.maheshwaraSign.name,
+            "mahadashas" to mahadashas,
+            "currentMahadasha" to result.currentDasha?.let {
+                mapOf(
+                    "sign" to it.sign.name,
+                    "signLord" to it.signLord.name,
+                    "startDate" to it.startDate.toString(),
+                    "endDate" to it.endDate.toString()
+                )
+            }
+        )
+    }
+
+    private fun serializeShoolaDasha(
+        chart: VedicChart,
+        result: ShoolaDashaResult,
+        windowYears: Int,
+        includeAntardashas: Boolean,
+        birthDateTime: LocalDateTime,
+        windowEndDateTime: LocalDateTime
+    ): Map<String, Any?> {
+        val serializedCurrentAntardashas = if (includeAntardashas) {
+            result.antardashas.map { ad ->
+                mapOf(
+                    "sign" to ad.sign.name,
+                    "signLord" to ad.signLord.name,
+                    "startDate" to ad.startDate.toString(),
+                    "endDate" to ad.endDate.toString(),
+                    "durationMonths" to ad.durationMonths,
+                    "nature" to ad.nature.name,
+                    "healthSeverity" to ad.healthSeverity.name
+                )
+            }
+        } else {
+            emptyList()
+        }
+
+        val mahadashas = result.mahadashas
+            .filter { overlapsWindow(it.startDate, it.endDate, birthDateTime, windowEndDateTime) }
+            .map { md ->
+                buildMap<String, Any?> {
+                    put("sign", md.sign.name)
+                    put("signLord", md.signLord.name)
+                    put("startDate", md.startDate.toString())
+                    put("endDate", md.endDate.toString())
+                    put("durationYears", md.durationYears)
+                    put("nature", md.nature.name)
+                    put("healthSeverity", md.healthSeverity.name)
+                    if (includeAntardashas) {
+                        val isCurrentPeriod = md == result.currentMahadasha || md.isCurrent
+                        put("antardashas", if (isCurrentPeriod) serializedCurrentAntardashas else emptyList())
+                    }
+                }
+            }
+        return buildMap {
+            put("ok", true)
+            put("profileId", chart.id)
+            put("system", "shoola")
+            put("windowYears", windowYears)
+            put("startingSign", result.startingSign.name)
+            put("dashaDirection", result.dashaDirection.name)
+            put("systemApplicability", result.systemApplicability)
+            put("longevityCategory", result.longevityAssessment.category.name)
+            put("rudra", result.triMurti.rudra.name)
+            put("mahadashas", mahadashas)
+            put("currentMahadasha", result.currentMahadasha?.let {
+                mapOf(
+                    "sign" to it.sign.name,
+                    "signLord" to it.signLord.name,
+                    "startDate" to it.startDate.toString(),
+                    "endDate" to it.endDate.toString()
+                )
+            })
+            if (includeAntardashas) {
+                put("currentAntardasha", result.currentAntardasha?.let {
+                    mapOf(
+                        "sign" to it.sign.name,
+                        "signLord" to it.signLord.name,
+                        "startDate" to it.startDate.toString(),
+                        "endDate" to it.endDate.toString()
+                    )
+                })
+            }
+        }
+    }
+
+    private fun serializeSudarshanaDasha(
+        chart: VedicChart,
+        result: SudarshanaChakraResult,
+        windowYears: Int,
+        birthDate: LocalDate
+    ): Map<String, Any?> {
+        fun serializeChakra(chakra: ChakraAnalysis): Map<String, Any?> = mapOf(
+            "reference" to chakra.reference.name,
+            "cycleNumber" to chakra.cycleNumber,
+            "activeHouse" to chakra.activeHouse,
+            "activeSign" to chakra.activeSign.name,
+            "signLord" to chakra.signLord.name,
+            "strengthScore" to chakra.strength.score,
+            "strengthLevel" to chakra.strength.level.name,
+            "planetsInSign" to chakra.planetsInSign.map { it.planet.name }
+        )
+
+        val annualPeriods = (1..windowYears).map { age ->
+            val houseInCycle = ((age - 1) % SudarshanaChakraDashaCalculator.FULL_CYCLE_YEARS) + 1
+            val lagnaSign = ZodiacSign.entries[(result.lagnaReference.ordinal + houseInCycle - 1) % 12]
+            val chandraSign = ZodiacSign.entries[(result.moonReference.ordinal + houseInCycle - 1) % 12]
+            val suryaSign = ZodiacSign.entries[(result.sunReference.ordinal + houseInCycle - 1) % 12]
+            val startDate = birthDate.plusYears((age - 1).toLong())
+            val endDate = birthDate.plusYears(age.toLong())
+            mapOf(
+                "age" to age,
+                "activeHouse" to houseInCycle,
+                "lagnaSign" to lagnaSign.name,
+                "chandraSign" to chandraSign.name,
+                "suryaSign" to suryaSign.name,
+                "startDate" to startDate.toString(),
+                "endDate" to endDate.toString()
+            )
+        }
+
+        return mapOf(
+            "ok" to true,
+            "profileId" to chart.id,
+            "system" to "sudarshana",
+            "windowYears" to windowYears,
+            "currentAge" to result.currentAge,
+            "currentMahadasha" to mapOf(
+                "age" to result.currentAge,
+                "lagnaSign" to result.lagnaChakra.activeSign.name,
+                "chandraSign" to result.chandraChakra.activeSign.name,
+                "suryaSign" to result.suryaChakra.activeSign.name
+            ),
+            "lagnaChakra" to serializeChakra(result.lagnaChakra),
+            "chandraChakra" to serializeChakra(result.chandraChakra),
+            "suryaChakra" to serializeChakra(result.suryaChakra),
+            "synthesis" to mapOf(
+                "combinedStrengthScore" to result.synthesis.combinedStrengthScore,
+                "overallAssessment" to result.synthesis.overallAssessment,
+                "primaryFocus" to result.synthesis.primaryFocus,
+                "secondaryFocus" to result.synthesis.secondaryFocus,
+                "commonThemes" to result.synthesis.commonThemes,
+                "conflictingThemes" to result.synthesis.conflictingThemes
+            ),
+            "yearlyProgression" to mapOf(
+                "previousYearSummary" to result.yearlyProgression.previousYearSummary,
+                "currentYearSummary" to result.yearlyProgression.currentYearSummary,
+                "nextYearSummary" to result.yearlyProgression.nextYearSummary,
+                "trend" to result.yearlyProgression.trend
+            ),
+            "mahadashas" to annualPeriods
+        )
     }
 
     private suspend fun getYogaSummary(
@@ -678,5 +1371,22 @@ class AstroToolExecutor @Inject constructor(
 
     companion object {
         private const val TAG = "AstroToolExecutor"
+        private const val DEFAULT_DASHA_SYSTEM = "vimshottari"
+        private const val DEFAULT_DASHA_WINDOW_YEARS = 120
+        private const val MIN_DASHA_WINDOW_YEARS = 1
+        private const val MAX_DASHA_WINDOW_YEARS = 120
+        private const val YOGINI_CYCLES = 4
+        private const val CHARA_CYCLES = 2
+        private const val KALACHAKRA_CYCLES = 2
+        internal val SUPPORTED_DASHA_SYSTEMS = listOf(
+            "vimshottari",
+            "yogini",
+            "ashtottari",
+            "chara",
+            "drig",
+            "kalachakra",
+            "shoola",
+            "sudarshana"
+        )
     }
 }

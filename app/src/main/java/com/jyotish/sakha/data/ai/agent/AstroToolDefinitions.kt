@@ -66,7 +66,7 @@ object AstroToolDefinitions {
         ),
         ToolDefinition(
             name = "get_dasha_timeline",
-            description = "Get Vimshottari Dasha timeline showing major periods (Mahadasha), sub-periods (Antardasha), and their dates for a birth chart.",
+            description = "Get multi-system Dasha timelines (Vimshottari, Yogini, Ashtottari, Chara, Drig, Kalachakra, Shoola, or Sudarshana Chakra) showing major periods (Mahadasha), optional sub-periods (Antardasha), and active period details for a birth chart.",
             parameters = mapOf(
                 "profileId" to ToolParameter("number", "Profile ID. Uses current profile if not provided.", required = false),
                 "system" to ToolParameter("string", "Dasha system: vimshottari, yogini, ashtottari, chara, drig, kalachakra, shoola, sudarshana.", required = false),
