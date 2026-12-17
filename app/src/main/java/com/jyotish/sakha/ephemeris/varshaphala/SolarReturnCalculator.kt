@@ -86,8 +86,8 @@ object SolarReturnCalculator {
         val ascmc = DoubleArray(10)
         swissEph.swe_houses(julianDay, SEFLG_SIDEREAL, latitude, longitude, 'W'.code, cusps, ascmc)
         val houseCusps = (1..12).map { normalizeAngle(cusps[it]) }
-        val ascendantDegree = normalizeAngle(cusps[1])
-        val ascendant = getZodiacSignFromLongitude(ascendantDegree)
+        val ascendantLongitude = normalizeAngle(ascmc[0])
+        val ascendant = getZodiacSignFromLongitude(ascendantLongitude)
         val midheaven = normalizeAngle(ascmc[1])
         val planetPositions = mutableMapOf<Planet, SolarReturnPlanetPosition>()
         val xx = DoubleArray(6)
@@ -98,7 +98,7 @@ object SolarReturnCalculator {
                 if (rahu != null) {
                     val ketuLon = normalizeAngle(rahu.longitude + 180.0)
                     val ketuSign = getZodiacSignFromLongitude(ketuLon)
-                    val ketuHouse = calculateWholeSignHouse(ketuLon, ascendantDegree)
+                    val ketuHouse = calculateWholeSignHouse(ketuLon, ascendantLongitude)
                     val (ketuNak, ketuPada) = Nakshatra.fromLongitude(ketuLon)
                     val ketuSpeed = -rahu.speed
                     planetPositions[Planet.KETU] = SolarReturnPlanetPosition(
@@ -114,17 +114,17 @@ object SolarReturnCalculator {
                     continue
                 }
             }
-            planetPositions[planet] = calculateSolarReturnPlanetPosition(planet, julianDay, ascendantDegree, swissEph, xx, serr)
+            planetPositions[planet] = calculateSolarReturnPlanetPosition(planet, julianDay, ascendantLongitude, swissEph, xx, serr)
         }
         val sunPos = planetPositions[Planet.SUN]?.longitude ?: 0.0
-        val isDayBirth = isDayChart(sunPos, ascendantDegree)
+        val isDayBirth = isDayChart(sunPos, ascendantLongitude)
         val moonLong = planetPositions[Planet.MOON]?.longitude ?: 0.0
         val moonSign = getZodiacSignFromLongitude(moonLong)
         val (moonNakshatra, _) = Nakshatra.fromLongitude(moonLong)
         return SolarReturnChart(
             year = year, solarReturnTime = solarReturnTime, solarReturnTimeUtc = utcDateTime.toLocalDateTime(),
             julianDay = julianDay, planetPositions = planetPositions, ascendant = ascendant,
-            ascendantDegree = ascendantDegree % 30.0, midheaven = midheaven, houseCusps = houseCusps,
+            ascendantDegree = ascendantLongitude % 30.0, midheaven = midheaven, houseCusps = houseCusps,
             ayanamsa = ayanamsa, isDayBirth = isDayBirth, moonSign = moonSign, moonNakshatra = moonNakshatra.displayName
         )
     }

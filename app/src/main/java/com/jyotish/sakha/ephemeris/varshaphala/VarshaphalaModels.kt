@@ -178,11 +178,11 @@ data class MuddaAntardasha(
 
 data class PanchaVargiyaBala(
     val planet: Planet,
+    val kshetra: Double,
     val uchcha: Double,
     val hadda: Double,
     val dreshkana: Double,
     val navamsha: Double,
-    val dwadashamsha: Double,
     val total: Double,
     val category: String
 )

@@ -21,48 +21,101 @@ object PanchaVargiyaBalaCalculator {
             .map { calculatePanchaVargiyaBala(it, chart, language) }
     }
 
-    private fun calculatePanchaVargiyaBala(planet: Planet, chart: SolarReturnChart, language: Language): PanchaVargiyaBala {
-        val pos = chart.planetPositions[planet] ?: return PanchaVargiyaBala(planet, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, StringResources.get(StringKeyAnalysis.VARSHA_STRENGTH_UNKNOWN, language))
+    fun calculatePanchaVargiyaBala(planet: Planet, chart: SolarReturnChart, language: Language): PanchaVargiyaBala {
+        val pos = chart.planetPositions[planet] ?: return PanchaVargiyaBala(
+            planet, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+            StringResources.get(StringKeyAnalysis.VARSHA_STRENGTH_UNKNOWN, language)
+        )
         val long = normalizeAngle(pos.longitude)
-        val u = calculateUchchaBala(planet, long)
-        val h = calculateHaddaBala(planet, pos.sign, pos.degree)
-        val dr = calculateDrekkanaBala(planet, pos.sign, pos.degree)
-        val n = calculateNavamshaBala(planet, long)
-        val dw = calculateDwadashamshabala(planet, long)
-        val tot = u + h + dr + n + dw
-        val cat = when { tot >= 15 -> StringResources.get(StringKeyAnalysis.PANCHA_EXCELLENT, language); tot >= 12 -> StringResources.get(StringKeyAnalysis.PANCHA_GOOD, language); tot >= 8 -> StringResources.get(StringKeyAnalysis.PANCHA_AVERAGE, language); tot >= 5 -> StringResources.get(StringKeyAnalysis.PANCHA_BELOW_AVERAGE, language); else -> StringResources.get(StringKeyAnalysis.PANCHA_WEAK, language) }
-        return PanchaVargiyaBala(planet, u, h, dr, n, dw, tot, cat)
+        val planetSignIdx = getStandardZodiacIndex(pos.sign)
+        val kshetra = calculateKshetraBala(planet, pos.sign, planetSignIdx, chart)
+        val uchcha = calculateUchchaBala(planet, long)
+        val hadda = calculateHaddaBala(planet, pos.sign, pos.degree, planetSignIdx, chart)
+        val drekkana = calculateDrekkanaBala(planet, pos.sign, pos.degree, planetSignIdx, chart)
+        val navamsha = calculateNavamshaBala(planet, long, planetSignIdx, chart)
+        val total = (kshetra + uchcha + hadda + drekkana + navamsha) / 4.0
+        val cat = when {
+            total >= 15.0 -> StringResources.get(StringKeyAnalysis.PANCHA_EXCELLENT, language)
+            total >= 12.0 -> StringResources.get(StringKeyAnalysis.PANCHA_GOOD, language)
+            total >= 8.0 -> StringResources.get(StringKeyAnalysis.PANCHA_AVERAGE, language)
+            total >= 5.0 -> StringResources.get(StringKeyAnalysis.PANCHA_BELOW_AVERAGE, language)
+            else -> StringResources.get(StringKeyAnalysis.PANCHA_WEAK, language)
+        }
+        return PanchaVargiyaBala(planet, kshetra, uchcha, hadda, drekkana, navamsha, total, cat)
+    }
+
+    private fun calculateKshetraBala(planet: Planet, sign: ZodiacSign, planetSignIdx: Int, chart: SolarReturnChart): Double {
+        return vargaFriendshipScore(planet, sign.ruler, 30.0, planetSignIdx, chart)
     }
 
     private fun calculateUchchaBala(planet: Planet, longitude: Double): Double {
         val exalt = EXALTATION_DEGREES[planet] ?: return 0.0
         val diff = abs(normalizeAngle(normalizeAngle(longitude) - exalt))
-        return ((180 - (if (diff > 180) 360 - diff else diff)) / 180.0 * 5.0).coerceIn(0.0, 5.0)
+        val shortest = if (diff > 180.0) 360.0 - diff else diff
+        return (((180.0 - shortest) / 180.0) * 20.0).coerceIn(0.0, 20.0)
     }
 
-    private fun calculateHaddaBala(planet: Planet, sign: ZodiacSign, degree: Double): Double {
-        for ((s, e, lord) in (HADDA_LORDS[sign] ?: emptyList())) if (degree >= s && degree < e) return when { lord == planet -> 4.0; areFriends(planet, lord) -> 3.0; areNeutral(planet, lord) -> 2.0; else -> 1.0 }
-        return 2.0
+    private fun calculateHaddaBala(planet: Planet, sign: ZodiacSign, degree: Double, planetSignIdx: Int, chart: SolarReturnChart): Double {
+        val lord = (HADDA_LORDS[sign] ?: emptyList())
+            .firstOrNull { (s, e, _) -> degree >= s && degree < e }?.third
+            ?: HADDA_LORDS[sign]?.lastOrNull()?.third
+            ?: return 5.0
+        return vargaFriendshipScore(planet, lord, 15.0, planetSignIdx, chart)
     }
 
-    private fun calculateDrekkanaBala(planet: Planet, sign: ZodiacSign, degree: Double): Double {
-        val lord = STANDARD_ZODIAC_SIGNS[(getStandardZodiacIndex(sign) + (if (degree < 10) 0 else if (degree < 20) 1 else 2) * 4) % 12].ruler
-        return when { lord == planet -> 4.0; areFriends(planet, lord) -> 3.0; areNeutral(planet, lord) -> 2.0; else -> 1.0 }
+    private fun calculateDrekkanaBala(planet: Planet, sign: ZodiacSign, degree: Double, planetSignIdx: Int, chart: SolarReturnChart): Double {
+        val part = when {
+            degree < 10.0 -> 0
+            degree < 20.0 -> 1
+            else -> 2
+        }
+        val lord = STANDARD_ZODIAC_SIGNS[(getStandardZodiacIndex(sign) + part * 4) % 12].ruler
+        return vargaFriendshipScore(planet, lord, 10.0, planetSignIdx, chart)
     }
 
-    private fun calculateNavamshaBala(planet: Planet, longitude: Double): Double {
+    private fun calculateNavamshaBala(planet: Planet, longitude: Double, planetSignIdx: Int, chart: SolarReturnChart): Double {
         val signIdx = (longitude / 30.0).toInt().coerceIn(0, 11)
-        val navIdx = ((longitude % 30.0) / 3.333333).toInt().coerceIn(0, 8)
+        val navIdx = ((longitude % 30.0) / (30.0 / 9.0)).toInt().coerceIn(0, 8)
         val start = when (signIdx % 4) { 0 -> 0; 1 -> 9; 2 -> 6; else -> 3 }
         val lord = STANDARD_ZODIAC_SIGNS[(start + navIdx) % 12].ruler
-        return when { lord == planet -> 4.0; areFriends(planet, lord) -> 3.0; areNeutral(planet, lord) -> 2.0; else -> 1.0 }
+        return vargaFriendshipScore(planet, lord, 5.0, planetSignIdx, chart)
     }
 
-    private fun calculateDwadashamshabala(planet: Planet, longitude: Double): Double {
-        val signIdx = (longitude / 30.0).toInt().coerceIn(0, 11)
-        val d12Idx = ((longitude % 30.0) / 2.5).toInt().coerceIn(0, 11)
-        val lord = STANDARD_ZODIAC_SIGNS[(signIdx + d12Idx) % 12].ruler
-        return when { lord == planet -> 3.0; areFriends(planet, lord) -> 2.5; areNeutral(planet, lord) -> 1.5; else -> 1.0 }
+    /**
+     * Compound Panchadha Maitri dignity score for a Varga lord (Tajika Neelakanthi).
+     * Falls back to natural friendship if lord's chart position is unavailable.
+     */
+    private fun vargaFriendshipScore(
+        planet: Planet,
+        lord: Planet,
+        maxPoints: Double,
+        planetSignIdx: Int,
+        chart: SolarReturnChart
+    ): Double {
+        if (lord == planet) return maxPoints
+        val natural = when {
+            areFriends(planet, lord) -> 1
+            areNeutral(planet, lord) -> 0
+            else -> -1
+        }
+        val lordPos = chart.planetPositions[lord]
+        if (lordPos == null) {
+            return when {
+                natural > 0 -> maxPoints * 0.5
+                natural == 0 -> maxPoints / 3.0
+                else -> maxPoints * 0.25
+            }
+        }
+        val lordSignIdx = getStandardZodiacIndex(lordPos.sign)
+        val houseFromPlanet = ((lordSignIdx - planetSignIdx + 12) % 12) + 1
+        val tatkalika = if (houseFromPlanet in listOf(2, 3, 4, 10, 11, 12)) 1 else -1
+        return when (natural + tatkalika) {
+            2 -> maxPoints * 0.75      // Adhi Mitra (Great Friend)
+            1 -> maxPoints * 0.50      // Mitra (Friend)
+            0 -> maxPoints / 3.0       // Sama (Neutral)
+            -1 -> maxPoints * 0.25     // Shatru (Enemy)
+            else -> maxPoints * 0.125  // Adhi Shatru (Great Enemy)
+        }
     }
 }
 

@@ -9,6 +9,40 @@ object VarshaphalaConstants {
     const val SEFLG_SIDEREAL = SweConst.SEFLG_SIDEREAL
     const val SEFLG_SPEED = SweConst.SEFLG_SPEED
     const val SIDEREAL_YEAR_DAYS = 365.256363
+    const val VIMSHOTTARI_TOTAL_YEARS = 120.0
+    const val NAKSHATRA_SPAN_DEGREES = 360.0 / 27.0
+
+    /**
+     * Classical Tajika Neelakanthi Deeptamsha (planetary orb of light in degrees).
+     * Maximum aspect orb for a planet pair is the mean of their two Deeptamshas.
+     */
+    val DEEPTAMSHA = mapOf(
+        Planet.SUN to 15.0,
+        Planet.MOON to 12.0,
+        Planet.MARS to 8.0,
+        Planet.MERCURY to 7.0,
+        Planet.JUPITER to 9.0,
+        Planet.VENUS to 7.0,
+        Planet.SATURN to 9.0
+    )
+
+    /**
+     * Classical 12-sign Tajika Neelakanthi Tri-Rashi Pati table: sign -> Pair(dayLord, nightLord).
+     */
+    val TRI_RASHI_LORDS = mapOf(
+        ZodiacSign.ARIES to (Planet.SUN to Planet.JUPITER),
+        ZodiacSign.TAURUS to (Planet.VENUS to Planet.MOON),
+        ZodiacSign.GEMINI to (Planet.SATURN to Planet.MERCURY),
+        ZodiacSign.CANCER to (Planet.VENUS to Planet.MARS),
+        ZodiacSign.LEO to (Planet.JUPITER to Planet.SUN),
+        ZodiacSign.VIRGO to (Planet.MOON to Planet.VENUS),
+        ZodiacSign.LIBRA to (Planet.MERCURY to Planet.SATURN),
+        ZodiacSign.SCORPIO to (Planet.MARS to Planet.VENUS),
+        ZodiacSign.SAGITTARIUS to (Planet.SATURN to Planet.SATURN),
+        ZodiacSign.CAPRICORN to (Planet.MARS to Planet.MARS),
+        ZodiacSign.AQUARIUS to (Planet.JUPITER to Planet.JUPITER),
+        ZodiacSign.PISCES to (Planet.MOON to Planet.MOON)
+    )
 
     const val CONJUNCTION_ORB = 12.0
     const val OPPOSITION_ORB = 9.0
@@ -184,8 +218,17 @@ object VarshaphalaConstants {
     val MUDDA_DASHA_PLANETS = VIMSHOTTARI_ORDER
 
     /**
-     * Mudda Dasha days for a 360-day Savana year.
-     * Calculated as (Vimshottari Years / 120) * 360.
+     * Proportional Mudda Dasha durations in days for a sidereal/solar return year.
+     * Calculated as (Vimshottari Years / 120.0) * yearLengthDays.
+     */
+    fun getMuddaDashaDays(planet: Planet, yearLengthDays: Double = SIDEREAL_YEAR_DAYS): Double {
+        val years = VIMSHOTTARI_YEARS[planet] ?: 0
+        return (years / VIMSHOTTARI_TOTAL_YEARS) * yearLengthDays
+    }
+
+    /**
+     * Mudda Dasha approximate integer days for a 360-day Savana year (legacy reference).
+     * Actual timeline calculation uses getMuddaDashaDays() scaled to the solar return year.
      */
     val MUDDA_DASHA_DAYS = mapOf(
         Planet.KETU to 21,

@@ -6,16 +6,22 @@ import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.core.model.Nakshatra
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.ZodiacSign
-import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaConstants.MUDDA_DASHA_DAYS
 import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaConstants.MUDDA_DASHA_PLANETS
+import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaConstants.NAKSHATRA_SPAN_DEGREES
+import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaConstants.SIDEREAL_YEAR_DAYS
 import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaConstants.STANDARD_ZODIAC_SIGNS
+import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaConstants.VIMSHOTTARI_TOTAL_YEARS
+import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaConstants.VIMSHOTTARI_YEARS
+import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaConstants.getMuddaDashaDays
 import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaHelpers.evaluatePlanetStrengthDescription
 import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaHelpers.getHouseSignificance
 import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaHelpers.getStandardZodiacIndex
+import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaHelpers.normalizeAngle
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
+import kotlin.math.roundToLong
 
 object MuddaDashaCalculator {
 
@@ -24,20 +30,53 @@ object MuddaDashaCalculator {
         startDate: LocalDate,
         language: Language,
         asOf: LocalDate? = null,
-        timezone: String? = null
+        timezone: String? = null,
+        yearLengthDays: Double = SIDEREAL_YEAR_DAYS
     ): List<MuddaDashaPeriod> {
         val effectiveAsOf = asOf ?: LocalDate.now(resolveZoneId(timezone))
-        val moonLong = chart.planetPositions[Planet.MOON]?.longitude ?: 0.0
+        val moonLong = normalizeAngle(chart.planetPositions[Planet.MOON]?.longitude ?: 0.0)
         val (nakshatra, _) = Nakshatra.fromLongitude(moonLong)
         val startingLord = nakshatra.ruler
         val startIndex = MUDDA_DASHA_PLANETS.indexOf(startingLord).let { if (it >= 0) it else 0 }
-        val periods = mutableListOf<MuddaDashaPeriod>()
-        var currentDate = startDate
 
-        for (i in MUDDA_DASHA_PLANETS.indices) {
+        // Starting nakshatra balance from Solar Return Moon position
+        val nakIdx = (moonLong / NAKSHATRA_SPAN_DEGREES).toInt().coerceIn(0, 26)
+        val traversedInNak = moonLong - (nakIdx * NAKSHATRA_SPAN_DEGREES)
+        val remainingFraction = ((NAKSHATRA_SPAN_DEGREES - traversedInNak) / NAKSHATRA_SPAN_DEGREES).coerceIn(0.0, 1.0)
+
+        // Build proportional sequence summing to exact yearLengthDays
+        val schedule = mutableListOf<Pair<Planet, Double>>()
+        val firstFullDays = getMuddaDashaDays(startingLord, yearLengthDays)
+        val firstBalanceDays = firstFullDays * remainingFraction
+        if (firstBalanceDays > 0.0) {
+            schedule.add(startingLord to firstBalanceDays)
+        }
+        for (i in 1 until MUDDA_DASHA_PLANETS.size) {
             val planet = MUDDA_DASHA_PLANETS[(startIndex + i) % MUDDA_DASHA_PLANETS.size]
-            val days = (MUDDA_DASHA_DAYS[planet] ?: 30).coerceAtLeast(1)
-            val endDate = currentDate.plusDays(days.toLong() - 1)
+            schedule.add(planet to getMuddaDashaDays(planet, yearLengthDays))
+        }
+        val remainderDays = firstFullDays * (1.0 - remainingFraction)
+        if (remainderDays > 1e-6) {
+            schedule.add(startingLord to remainderDays)
+        }
+
+        val periods = mutableListOf<MuddaDashaPeriod>()
+        var elapsedDays = 0.0
+        var currentDate = startDate
+        val finalEndDate = startDate.plusDays(yearLengthDays.roundToLong() - 1)
+
+        for ((idx, entry) in schedule.withIndex()) {
+            val (planet, durationDays) = entry
+            elapsedDays += durationDays
+            val isLast = idx == schedule.lastIndex
+            val targetEndDate = if (isLast) {
+                finalEndDate
+            } else {
+                startDate.plusDays(elapsedDays.roundToLong() - 1)
+            }
+            if (targetEndDate.isBefore(currentDate)) continue
+            val endDate = if (targetEndDate.isAfter(finalEndDate)) finalEndDate else targetEndDate
+            val days = (ChronoUnit.DAYS.between(currentDate, endDate).toInt() + 1).coerceAtLeast(1)
             val isCurrent = !effectiveAsOf.isBefore(currentDate) && !effectiveAsOf.isAfter(endDate)
             val strength = evaluatePlanetStrengthDescription(planet, chart, language)
             periods.add(MuddaDashaPeriod(
@@ -49,6 +88,7 @@ object MuddaDashaCalculator {
                 progressPercent = if (isCurrent) (ChronoUnit.DAYS.between(currentDate, effectiveAsOf).toFloat() / days).coerceIn(0f, 1f) else if (effectiveAsOf.isAfter(endDate)) 1f else 0f
             ))
             currentDate = endDate.plusDays(1)
+            if (currentDate.isAfter(finalEndDate)) break
         }
         return periods
     }
@@ -59,15 +99,25 @@ object MuddaDashaCalculator {
     }
 
     private fun calculateMuddaAntardasha(mainPlanet: Planet, startDate: LocalDate, endDate: LocalDate, language: Language): List<MuddaAntardasha> {
-        val totalDays = ChronoUnit.DAYS.between(startDate, endDate).toInt().coerceAtLeast(1)
+        val totalDays = (ChronoUnit.DAYS.between(startDate, endDate).toInt() + 1).coerceAtLeast(1)
         val subPeriods = mutableListOf<MuddaAntardasha>()
         val startIndex = MUDDA_DASHA_PLANETS.indexOf(mainPlanet).let { if (it >= 0) it else 0 }
         var currentDate = startDate
-        val subDays = (totalDays / MUDDA_DASHA_PLANETS.size).coerceAtLeast(1)
+        var elapsedSubDays = 0.0
+
         for (i in MUDDA_DASHA_PLANETS.indices) {
             val planet = MUDDA_DASHA_PLANETS[(startIndex + i) % MUDDA_DASHA_PLANETS.size]
-            val actualSubDays = if (i == MUDDA_DASHA_PLANETS.size - 1) ChronoUnit.DAYS.between(currentDate, endDate).toInt().coerceAtLeast(1) else subDays
-            val subEndDate = currentDate.plusDays(actualSubDays.toLong() - 1).let { if (it.isAfter(endDate)) endDate else it }
+            val proportion = (VIMSHOTTARI_YEARS[planet] ?: 0) / VIMSHOTTARI_TOTAL_YEARS
+            elapsedSubDays += totalDays * proportion
+            val isLast = i == MUDDA_DASHA_PLANETS.lastIndex
+            val targetEndDate = if (isLast) {
+                endDate
+            } else {
+                startDate.plusDays(elapsedSubDays.roundToLong() - 1)
+            }
+            if (targetEndDate.isBefore(currentDate)) continue
+            val subEndDate = if (targetEndDate.isAfter(endDate)) endDate else targetEndDate
+            val actualSubDays = (ChronoUnit.DAYS.between(currentDate, subEndDate).toInt() + 1).coerceAtLeast(1)
             subPeriods.add(MuddaAntardasha(planet, currentDate, subEndDate, actualSubDays, StringResources.get(StringKeyAnalysis.VARSHA_DASHA_PERIOD_FORMAT, language, mainPlanet.getLocalizedName(language), planet.getLocalizedName(language))))
             currentDate = subEndDate.plusDays(1)
             if (currentDate.isAfter(endDate)) break

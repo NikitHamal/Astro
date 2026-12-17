@@ -5,11 +5,7 @@ import com.jyotish.sakha.core.common.StringKeyAnalysis
 import com.jyotish.sakha.core.common.StringResources
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.ZodiacSign
-import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaConstants.CONJUNCTION_ORB
-import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaConstants.OPPOSITION_ORB
-import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaConstants.SEXTILE_ORB
-import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaConstants.SQUARE_ORB
-import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaConstants.TRINE_ORB
+import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaConstants.DEEPTAMSHA
 import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaHelpers.normalizeAngle
 import kotlin.math.abs
 import kotlin.math.min
@@ -25,13 +21,13 @@ object TajikaAspectAnalyzer {
             for (j in (i + 1) until planets.size) {
                 val p1 = planets[i]; val p2 = planets[j]
                 val pos1 = chart.planetPositions[p1] ?: continue; val pos2 = chart.planetPositions[p2] ?: continue
-                val diff = abs(normalizeAngle(pos1.longitude - pos2.longitude))
+                val shortestDiff = shortestAngularDistance(pos1.longitude, pos2.longitude)
+                val maxOrb = ((DEEPTAMSHA[p1] ?: 8.0) + (DEEPTAMSHA[p2] ?: 8.0)) / 2.0
                 for (angle in angles) {
-                    val maxOrb = when (angle) { 0 -> CONJUNCTION_ORB; 60 -> SEXTILE_ORB; 90 -> SQUARE_ORB; 120 -> TRINE_ORB; 180 -> OPPOSITION_ORB; else -> 5.0 }
-                    val effectiveOrb = min(abs(diff - angle), abs(diff - (360 - angle)))
+                    val effectiveOrb = abs(shortestDiff - angle)
                     if (effectiveOrb <= maxOrb) {
-                        val isApplying = determineTajikaApplication(pos1.longitude, pos2.longitude, pos1.speed, pos2.speed)
-                        val type = determineTajikaAspectType(p1, p2, pos1, pos2, isApplying, effectiveOrb, angle)
+                        val isApplying = determineTajikaApplication(pos1.longitude, pos2.longitude, pos1.speed, pos2.speed, angle)
+                        val type = determineTajikaAspectType(isApplying)
                         val strength = calculateAspectStrength(effectiveOrb, maxOrb, angle, isApplying)
                         val relatedHouses = listOf(pos1.house, pos2.house).distinct()
                         aspects.add(TajikaAspectResult(
@@ -47,25 +43,29 @@ object TajikaAspectAnalyzer {
         return aspects.sortedByDescending { it.strength.weight }
     }
 
-    private fun determineTajikaApplication(long1: Double, long2: Double, speed1: Double, speed2: Double): Boolean {
-        val diff = normalizeAngle(long2 - long1)
-        return if (diff < 180) speed1 > speed2 else speed2 > speed1
+    private fun shortestAngularDistance(long1: Double, long2: Double): Double {
+        val diff = abs(normalizeAngle(long1) - normalizeAngle(long2))
+        return min(diff, 360.0 - diff)
     }
 
-    private fun determineTajikaAspectType(p1: Planet, p2: Planet, pos1: SolarReturnPlanetPosition, pos2: SolarReturnPlanetPosition, isApplying: Boolean, orb: Double, angle: Int): TajikaAspectType {
-        val isAngular1 = pos1.house in listOf(1, 4, 7, 10); val isAngular2 = pos2.house in listOf(1, 4, 7, 10)
-        val hasReception = pos1.sign.ruler == p2 && pos2.sign.ruler == p1
-        return when {
-            isApplying && angle == 0 && orb < 3 -> if (isAngular1 || isAngular2) TajikaAspectType.KAMBOOLA else TajikaAspectType.ITHASALA
-            isApplying && orb < 5 -> if (hasReception) TajikaAspectType.NAKTA else TajikaAspectType.ITHASALA
-            !isApplying && orb < 5 -> TajikaAspectType.EASARAPHA
-            pos1.isRetrograde || pos2.isRetrograde -> TajikaAspectType.RADDA
-            pos1.speed < pos2.speed && isApplying -> TajikaAspectType.MANAU
-            isApplying && hasReception -> TajikaAspectType.MUTHASHILA
-            angle == 90 || angle == 180 -> TajikaAspectType.DURAPHA
-            isAngular1 && isAngular2 && !isApplying -> TajikaAspectType.GAIRI_KAMBOOLA
-            else -> if (isApplying) TajikaAspectType.ITHASALA else TajikaAspectType.EASARAPHA
-        }
+    fun determineTajikaApplication(
+        long1: Double,
+        long2: Double,
+        speed1: Double,
+        speed2: Double,
+        aspectAngle: Int
+    ): Boolean {
+        if (speed1 == speed2) return false
+        val dt = 0.001 // small forward time step in days
+        val currentDist = abs(shortestAngularDistance(long1, long2) - aspectAngle)
+        val nextLong1 = normalizeAngle(long1 + speed1 * dt)
+        val nextLong2 = normalizeAngle(long2 + speed2 * dt)
+        val nextDist = abs(shortestAngularDistance(nextLong1, nextLong2) - aspectAngle)
+        return nextDist < currentDist
+    }
+
+    private fun determineTajikaAspectType(isApplying: Boolean): TajikaAspectType {
+        return if (isApplying) TajikaAspectType.ITHASALA else TajikaAspectType.EASARAPHA
     }
 
     private fun calculateAspectStrength(orb: Double, maxOrb: Double, angle: Int, isApplying: Boolean): AspectStrength {
