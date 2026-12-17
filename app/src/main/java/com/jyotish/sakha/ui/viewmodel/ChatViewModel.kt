@@ -173,6 +173,10 @@ class ChatViewModel @Inject constructor(
         _providerStatusMessage.value = "Settings reset to defaults"
     }
 
+    fun flushPendingWrites() {
+        providerStore.flushPendingWrites()
+    }
+
     fun clearProviderStatusMessage() {
         _providerStatusMessage.value = null
     }
@@ -509,6 +513,7 @@ class ChatViewModel @Inject constructor(
 
     override fun onCleared() {
         super.onCleared()
+        providerStore.flushPendingWrites()
         activeJob?.cancel()
         AiChatService.stop(appContext)
     }

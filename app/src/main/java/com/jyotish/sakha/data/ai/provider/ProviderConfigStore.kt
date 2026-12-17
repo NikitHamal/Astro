@@ -1,10 +1,19 @@
 package com.jyotish.sakha.data.ai.provider
 
 import android.content.Context
+import android.content.SharedPreferences
+import com.jyotish.sakha.di.IoDispatcher
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
@@ -17,10 +26,38 @@ import javax.inject.Singleton
  * advanced generation settings. Everything stays strictly on-device in private app storage.
  */
 @Singleton
-class ProviderConfigStore @Inject constructor(
-    @ApplicationContext context: Context
+class ProviderConfigStore internal constructor(
+    private val prefs: SharedPreferences,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val debounceMs: Long = DEFAULT_DEBOUNCE_MS
 ) {
-    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    @Inject
+    constructor(
+        @ApplicationContext context: Context,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    ) : this(
+        prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE),
+        ioDispatcher = ioDispatcher
+    )
+
+    private val persistenceScope = CoroutineScope(SupervisorJob() + ioDispatcher)
+    private val writeLock = Any()
+    private val prefsWriteLock = Any()
+
+    private var providersWriteJob: Job? = null
+    private var fetchedModelsWriteJob: Job? = null
+    private var settingsWriteJob: Job? = null
+
+    private var pendingProvidersSnapshot: List<ProviderConfig>? = null
+    private var pendingFetchedModelsSnapshot: List<ProviderConfig>? = null
+    private var pendingSettingsSnapshot: AiGenerationSettings? = null
+
+    private var providersVersion = 0L
+    private var lastPersistedProvidersVersion = 0L
+    private var fetchedModelsVersion = 0L
+    private var lastPersistedFetchedModelsVersion = 0L
+    private var settingsVersion = 0L
+    private var lastPersistedSettingsVersion = 0L
 
     private val openAiProvider = OpenAiCompatibleProvider()
     private val openAiResponsesProvider = OpenAiResponsesProvider()
@@ -28,11 +65,21 @@ class ProviderConfigStore @Inject constructor(
     private val geminiProvider = GeminiProvider()
     private val ollamaNativeProvider = OllamaNativeProvider()
 
+    internal var executorOverride: ((ProviderProtocol) -> AiProvider)? = null
+
+    private var needsLegacyFetchedModelsMigration = false
+
     private val _providers = MutableStateFlow<List<ProviderConfig>>(loadProviders())
     val providers: StateFlow<List<ProviderConfig>> = _providers.asStateFlow()
 
     private val _settings = MutableStateFlow(loadSettings())
     val settings: StateFlow<AiGenerationSettings> = _settings.asStateFlow()
+
+    init {
+        if (needsLegacyFetchedModelsMigration) {
+            scheduleFetchedModelsWrite(_providers.value)
+        }
+    }
 
     fun getSelectedProviderId(): String {
         val saved = prefs.getString(KEY_SELECTED_PROVIDER, null)
@@ -58,12 +105,15 @@ class ProviderConfigStore @Inject constructor(
     fun getProviderConfig(id: String): ProviderConfig? =
         _providers.value.firstOrNull { it.id == id }
 
-    fun executorFor(protocol: ProviderProtocol): AiProvider = when (protocol) {
-        ProviderProtocol.OPENAI_COMPATIBLE -> openAiProvider
-        ProviderProtocol.OPENAI_RESPONSES -> openAiResponsesProvider
-        ProviderProtocol.ANTHROPIC -> anthropicProvider
-        ProviderProtocol.GEMINI -> geminiProvider
-        ProviderProtocol.OLLAMA_NATIVE -> ollamaNativeProvider
+    fun executorFor(protocol: ProviderProtocol): AiProvider {
+        executorOverride?.let { return it(protocol) }
+        return when (protocol) {
+            ProviderProtocol.OPENAI_COMPATIBLE -> openAiProvider
+            ProviderProtocol.OPENAI_RESPONSES -> openAiResponsesProvider
+            ProviderProtocol.ANTHROPIC -> anthropicProvider
+            ProviderProtocol.GEMINI -> geminiProvider
+            ProviderProtocol.OLLAMA_NATIVE -> ollamaNativeProvider
+        }
     }
 
     fun resolveExecutor(providerId: String, modelId: String? = null): Pair<AiProvider, ProviderConfig>? {
@@ -76,7 +126,8 @@ class ProviderConfigStore @Inject constructor(
 
     fun updateProvider(updated: ProviderConfig) {
         val list = _providers.value.map { if (it.id == updated.id) updated else it }
-        saveProviders(list)
+        _providers.value = list
+        scheduleProvidersWrite(list)
     }
 
     fun addCustomProvider(
@@ -114,7 +165,9 @@ class ProviderConfigStore @Inject constructor(
             enabled = true,
             models = models
         )
-        saveProviders(_providers.value + created)
+        val list = _providers.value + created
+        _providers.value = list
+        scheduleProvidersWrite(list)
         return created
     }
 
@@ -122,7 +175,11 @@ class ProviderConfigStore @Inject constructor(
         val target = getProviderConfig(providerId) ?: return
         if (target.isBuiltIn) return
         val remaining = _providers.value.filterNot { it.id == providerId }
-        saveProviders(remaining)
+        _providers.value = remaining
+        scheduleProvidersWrite(remaining)
+        if (target.models.any { !it.isCustom } || prefs.contains(KEY_FETCHED_MODELS)) {
+            scheduleFetchedModelsWrite(remaining)
+        }
     }
 
     suspend fun fetchModelsForProvider(providerId: String): Result<List<ProviderModel>> {
@@ -131,9 +188,14 @@ class ProviderConfigStore @Inject constructor(
         val result = executorFor(cfg.protocol).fetchModels(cfg)
         result.onSuccess { fetched ->
             if (fetched.isNotEmpty()) {
-                val customKept = cfg.models.filter { it.isCustom }
+                val latestCfg = getProviderConfig(providerId) ?: cfg
+                val customKept = latestCfg.models.filter { it.isCustom }
                 val merged = (customKept + fetched).distinctBy { it.id }
-                updateProvider(cfg.copy(models = merged))
+                val list = _providers.value.map {
+                    if (it.id == providerId) latestCfg.copy(models = merged) else it
+                }
+                _providers.value = list
+                scheduleFetchedModelsWrite(list)
             }
         }
         return result
@@ -167,44 +229,160 @@ class ProviderConfigStore @Inject constructor(
 
     fun removeModel(providerId: String, modelId: String) {
         val cfg = getProviderConfig(providerId) ?: return
+        val removed = cfg.models.firstOrNull { it.id == modelId } ?: return
         val updated = cfg.models.filterNot { it.id == modelId }
-        updateProvider(cfg.copy(models = updated))
+        val list = _providers.value.map { if (it.id == providerId) cfg.copy(models = updated) else it }
+        _providers.value = list
+        if (removed.isCustom) {
+            scheduleProvidersWrite(list)
+        } else {
+            scheduleFetchedModelsWrite(list)
+        }
     }
 
     fun updateSettings(newSettings: AiGenerationSettings) {
         _settings.value = newSettings
-        val obj = JSONObject()
-            .put("temperature", newSettings.temperature.toDouble())
-            .put("topP", newSettings.topP.toDouble())
-            .put("maxTokens", newSettings.maxTokens)
-            .put("reasoningEffort", newSettings.reasoningEffort)
-            .put("customSystemPrompt", newSettings.customSystemPrompt)
-            .put("attachChartDossier", newSettings.attachChartDossier)
-            .put("enableTools", newSettings.enableTools)
-            .put("maxAgentSteps", newSettings.maxAgentSteps)
-        prefs.edit().putString(KEY_SETTINGS, obj.toString()).apply()
+        scheduleSettingsWrite(newSettings)
     }
 
     fun resetSettings() {
         updateSettings(AiGenerationSettings())
     }
 
-    private fun saveProviders(list: List<ProviderConfig>) {
-        _providers.value = list
+    /**
+     * Cancels any pending debounce timers and immediately persists the latest
+     * snapshots on [ioDispatcher]. Call from lifecycle/ViewModel teardown so
+     * edits made within the debounce window are never lost.
+     */
+    fun flushPendingWrites(): Job {
+        val providersToFlush: Pair<List<ProviderConfig>, Long>?
+        val fetchedToFlush: Pair<List<ProviderConfig>, Long>?
+        val settingsToFlush: Pair<AiGenerationSettings, Long>?
+
+        synchronized(writeLock) {
+            providersWriteJob?.cancel()
+            providersWriteJob = null
+            providersToFlush = pendingProvidersSnapshot?.let { it to providersVersion }
+            pendingProvidersSnapshot = null
+
+            fetchedModelsWriteJob?.cancel()
+            fetchedModelsWriteJob = null
+            fetchedToFlush = pendingFetchedModelsSnapshot?.let { it to fetchedModelsVersion }
+            pendingFetchedModelsSnapshot = null
+
+            settingsWriteJob?.cancel()
+            settingsWriteJob = null
+            settingsToFlush = pendingSettingsSnapshot?.let { it to settingsVersion }
+            pendingSettingsSnapshot = null
+        }
+
+        if (providersToFlush == null && fetchedToFlush == null && settingsToFlush == null) {
+            return Job().apply { complete() }
+        }
+
+        return persistenceScope.launch {
+            providersToFlush?.let { (list, ver) -> persistProvidersIfLatest(list, ver) }
+            fetchedToFlush?.let { (list, ver) -> persistFetchedModelsIfLatest(list, ver) }
+            settingsToFlush?.let { (settings, ver) -> persistSettingsIfLatest(settings, ver) }
+        }
+    }
+
+    private fun scheduleProvidersWrite(list: List<ProviderConfig>) {
+        synchronized(writeLock) {
+            pendingProvidersSnapshot = list
+            providersVersion++
+            providersWriteJob?.cancel()
+            providersWriteJob = persistenceScope.launch {
+                delay(debounceMs)
+                val pair = synchronized(writeLock) {
+                    val snapshot = pendingProvidersSnapshot ?: return@synchronized null
+                    pendingProvidersSnapshot = null
+                    snapshot to providersVersion
+                } ?: return@launch
+                persistProvidersIfLatest(pair.first, pair.second)
+            }
+        }
+    }
+
+    private fun scheduleFetchedModelsWrite(list: List<ProviderConfig>) {
+        synchronized(writeLock) {
+            pendingFetchedModelsSnapshot = list
+            fetchedModelsVersion++
+            fetchedModelsWriteJob?.cancel()
+            fetchedModelsWriteJob = persistenceScope.launch {
+                delay(debounceMs)
+                val pair = synchronized(writeLock) {
+                    val snapshot = pendingFetchedModelsSnapshot ?: return@synchronized null
+                    pendingFetchedModelsSnapshot = null
+                    snapshot to fetchedModelsVersion
+                } ?: return@launch
+                persistFetchedModelsIfLatest(pair.first, pair.second)
+            }
+        }
+    }
+
+    private fun scheduleSettingsWrite(newSettings: AiGenerationSettings) {
+        synchronized(writeLock) {
+            pendingSettingsSnapshot = newSettings
+            settingsVersion++
+            settingsWriteJob?.cancel()
+            settingsWriteJob = persistenceScope.launch {
+                delay(debounceMs)
+                val pair = synchronized(writeLock) {
+                    val snapshot = pendingSettingsSnapshot ?: return@synchronized null
+                    pendingSettingsSnapshot = null
+                    snapshot to settingsVersion
+                } ?: return@launch
+                persistSettingsIfLatest(pair.first, pair.second)
+            }
+        }
+    }
+
+    private fun persistProvidersIfLatest(list: List<ProviderConfig>, version: Long) {
+        val serialized = serializeProviders(list)
+        synchronized(prefsWriteLock) {
+            if (version < lastPersistedProvidersVersion) return
+            prefs.edit().putString(KEY_PROVIDERS, serialized).apply()
+            lastPersistedProvidersVersion = version
+        }
+    }
+
+    private fun persistFetchedModelsIfLatest(list: List<ProviderConfig>, version: Long) {
+        val serialized = serializeFetchedModels(list)
+        synchronized(prefsWriteLock) {
+            if (version < lastPersistedFetchedModelsVersion) return
+            prefs.edit().putString(KEY_FETCHED_MODELS, serialized).apply()
+            lastPersistedFetchedModelsVersion = version
+        }
+    }
+
+    private fun persistSettingsIfLatest(newSettings: AiGenerationSettings, version: Long) {
+        val serialized = serializeSettings(newSettings)
+        synchronized(prefsWriteLock) {
+            if (version < lastPersistedSettingsVersion) return
+            prefs.edit().putString(KEY_SETTINGS, serialized).apply()
+            lastPersistedSettingsVersion = version
+        }
+    }
+
+    private fun serializeModel(m: ProviderModel): JSONObject =
+        JSONObject()
+            .put("id", m.id)
+            .put("label", m.label)
+            .put("thinking", m.thinking)
+            .put("nativeTools", m.nativeTools)
+            .put("context", m.context)
+            .put("isCustom", m.isCustom)
+            .put("protocolOverride", m.protocolOverride?.id ?: "")
+
+    private fun serializeProviders(list: List<ProviderConfig>): String {
         val arr = JSONArray()
         for (p in list) {
             val modelsArr = JSONArray()
             for (m in p.models) {
-                modelsArr.put(
-                    JSONObject()
-                        .put("id", m.id)
-                        .put("label", m.label)
-                        .put("thinking", m.thinking)
-                        .put("nativeTools", m.nativeTools)
-                        .put("context", m.context)
-                        .put("isCustom", m.isCustom)
-                        .put("protocolOverride", m.protocolOverride?.id ?: "")
-                )
+                if (m.isCustom) {
+                    modelsArr.put(serializeModel(m))
+                }
             }
             val headersObj = JSONObject()
             for ((k, v) in p.customHeaders) headersObj.put(k, v)
@@ -233,38 +411,105 @@ class ProviderConfigStore @Inject constructor(
                     .put("sendTools", p.sendTools)
             )
         }
-        prefs.edit().putString(KEY_PROVIDERS, arr.toString()).apply()
+        return arr.toString()
+    }
+
+    private fun serializeFetchedModels(list: List<ProviderConfig>): String {
+        val root = JSONObject()
+        for (p in list) {
+            val fetchedArr = JSONArray()
+            for (m in p.models) {
+                if (!m.isCustom) {
+                    fetchedArr.put(serializeModel(m))
+                }
+            }
+            root.put(p.id, fetchedArr)
+        }
+        return root.toString()
+    }
+
+    private fun serializeSettings(newSettings: AiGenerationSettings): String =
+        JSONObject()
+            .put("temperature", newSettings.temperature.toDouble())
+            .put("topP", newSettings.topP.toDouble())
+            .put("maxTokens", newSettings.maxTokens)
+            .put("reasoningEffort", newSettings.reasoningEffort)
+            .put("customSystemPrompt", newSettings.customSystemPrompt)
+            .put("attachChartDossier", newSettings.attachChartDossier)
+            .put("enableTools", newSettings.enableTools)
+            .put("maxAgentSteps", newSettings.maxAgentSteps)
+            .toString()
+
+    private fun parseModelsArray(modelsArr: JSONArray?, providerId: String): List<ProviderModel> {
+        if (modelsArr == null) return emptyList()
+        val models = mutableListOf<ProviderModel>()
+        for (j in 0 until modelsArr.length()) {
+            val mObj = modelsArr.optJSONObject(j) ?: continue
+            val mId = mObj.optString("id", "").trim()
+            if (mId.isBlank()) continue
+            models.add(
+                ProviderModel(
+                    id = mId,
+                    label = mObj.optString("label", mId),
+                    providerId = providerId,
+                    thinking = mObj.optBoolean("thinking", false),
+                    nativeTools = mObj.optBoolean("nativeTools", true),
+                    context = mObj.optString("context", ""),
+                    isCustom = mObj.optBoolean("isCustom", false),
+                    protocolOverride = ProviderProtocol.fromIdOrNull(mObj.optString("protocolOverride", ""))
+                )
+            )
+        }
+        return models
+    }
+
+    private fun loadFetchedModelsByProvider(): Map<String, List<ProviderModel>>? {
+        val raw = prefs.getString(KEY_FETCHED_MODELS, null) ?: return null
+        return runCatching {
+            val root = JSONObject(raw)
+            val result = LinkedHashMap<String, List<ProviderModel>>()
+            val keys = root.keys()
+            while (keys.hasNext()) {
+                val providerId = keys.next()
+                result[providerId] = parseModelsArray(root.optJSONArray(providerId), providerId)
+            }
+            result
+        }.getOrNull()
     }
 
     private fun loadProviders(): List<ProviderConfig> {
         val defaults = BuiltInProviders.defaults()
-        val raw = prefs.getString(KEY_PROVIDERS, null) ?: return defaults
+        val fetchedByProvider = loadFetchedModelsByProvider()
+        val raw = prefs.getString(KEY_PROVIDERS, null)
+        if (raw == null) {
+            if (fetchedByProvider == null) return defaults
+            return defaults.map { def ->
+                val fetched = fetchedByProvider[def.id]
+                if (!fetched.isNullOrEmpty()) def.copy(models = fetched) else def
+            }
+        }
         return runCatching {
             val arr = JSONArray(raw)
             val savedById = LinkedHashMap<String, ProviderConfig>()
+            var hasLegacyInlineFetched = false
             for (i in 0 until arr.length()) {
                 val obj = arr.optJSONObject(i) ?: continue
                 val id = obj.optString("id", "").trim()
                 if (id.isBlank()) continue
-                val modelsArr = obj.optJSONArray("models") ?: JSONArray()
-                val models = mutableListOf<ProviderModel>()
-                for (j in 0 until modelsArr.length()) {
-                    val mObj = modelsArr.optJSONObject(j) ?: continue
-                    val mId = mObj.optString("id", "").trim()
-                    if (mId.isBlank()) continue
-                    models.add(
-                        ProviderModel(
-                            id = mId,
-                            label = mObj.optString("label", mId),
-                            providerId = id,
-                            thinking = mObj.optBoolean("thinking", false),
-                            nativeTools = mObj.optBoolean("nativeTools", true),
-                            context = mObj.optString("context", ""),
-                            isCustom = mObj.optBoolean("isCustom", false),
-                            protocolOverride = ProviderProtocol.fromIdOrNull(mObj.optString("protocolOverride", ""))
-                        )
-                    )
+                val inlineModels = parseModelsArray(obj.optJSONArray("models"), id)
+                val customModels = inlineModels.filter { it.isCustom }
+                val legacyInlineFetched = inlineModels.filter { !it.isCustom }
+                if (legacyInlineFetched.isNotEmpty() && fetchedByProvider == null) {
+                    hasLegacyInlineFetched = true
                 }
+                val fetchedForProvider = fetchedByProvider?.get(id)
+                val nonCustomModels = when {
+                    fetchedForProvider != null -> fetchedForProvider
+                    legacyInlineFetched.isNotEmpty() -> legacyInlineFetched
+                    else -> emptyList()
+                }
+                val combinedModels = (customModels + nonCustomModels).distinctBy { it.id }
+
                 val headersObj = obj.optJSONObject("customHeaders")
                 val headers = LinkedHashMap<String, String>()
                 if (headersObj != null) {
@@ -293,7 +538,7 @@ class ProviderConfigStore @Inject constructor(
                     isBuiltIn = obj.optBoolean("isBuiltIn", false),
                     requiresApiKey = obj.optBoolean("requiresApiKey", true),
                     enabled = obj.optBoolean("enabled", true),
-                    models = models,
+                    models = combinedModels,
                     customHeaders = headers,
                     chatPath = obj.optString("chatPath", ""),
                     modelsPath = obj.optString("modelsPath", ""),
@@ -304,6 +549,9 @@ class ProviderConfigStore @Inject constructor(
                     useStreaming = obj.optBoolean("useStreaming", true),
                     sendTools = obj.optBoolean("sendTools", true)
                 )
+            }
+            if (hasLegacyInlineFetched) {
+                needsLegacyFetchedModelsMigration = true
             }
             // Merge defaults (preserving saved keys/URLs/models) + any custom providers
             val merged = mutableListOf<ProviderConfig>()
@@ -330,7 +578,8 @@ class ProviderConfigStore @Inject constructor(
                         )
                     )
                 } else {
-                    merged.add(def)
+                    val fetched = fetchedByProvider?.get(def.id)
+                    merged.add(if (!fetched.isNullOrEmpty()) def.copy(models = fetched) else def)
                 }
             }
             merged.addAll(savedById.values.filter { !it.isBuiltIn })
@@ -356,10 +605,12 @@ class ProviderConfigStore @Inject constructor(
     }
 
     companion object {
-        private const val PREFS_NAME = "ai_provider_store"
-        private const val KEY_PROVIDERS = "providers_json"
-        private const val KEY_SETTINGS = "settings_json"
-        private const val KEY_SELECTED_PROVIDER = "selected_provider"
-        private const val KEY_SELECTED_MODEL = "selected_model"
+        internal const val PREFS_NAME = "ai_provider_store"
+        internal const val KEY_PROVIDERS = "providers_json"
+        internal const val KEY_FETCHED_MODELS = "fetched_models_json"
+        internal const val KEY_SETTINGS = "settings_json"
+        internal const val KEY_SELECTED_PROVIDER = "selected_provider"
+        internal const val KEY_SELECTED_MODEL = "selected_model"
+        internal const val DEFAULT_DEBOUNCE_MS = 300L
     }
 }
