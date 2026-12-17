@@ -21,7 +21,9 @@ class GeminiProvider : AiProvider {
         if (base.isBlank()) return Result.failure(IllegalArgumentException("Base URL is required"))
         if (config.apiKey.isBlank()) return Result.failure(IllegalArgumentException("API key is required"))
         val encodedKey = URLEncoder.encode(config.apiKey.trim(), "UTF-8")
-        val url = AiHttpClient.resolveEndpointUrl(base, config.modelsPath, "/models", config.queryParams, mapOf("key" to config.apiKey.trim()))
+        val url = runCatching {
+            AiHttpClient.resolveEndpointUrl(base, config.modelsPath, "/models", config.queryParams, mapOf("key" to config.apiKey.trim()))
+        }.getOrElse { return Result.failure(it) }
         return AiHttpClient.getJson(url, config.customHeaders).map { json ->
             val models = json.optJSONArray("models") ?: JSONArray()
             val out = mutableListOf<ProviderModel>()

@@ -26,12 +26,17 @@ class OllamaNativeProvider : AiProvider {
         val systemPrompt = messages.filter { it.role == "system" }
             .joinToString("\n\n") { it.content }
             .ifBlank { null }
-        val url = AiHttpClient.resolveEndpointUrl(
-            baseUrl = config.baseUrl,
-            customPath = config.chatPath,
-            defaultPath = "/api/chat",
-            queryParams = config.queryParams
-        )
+        val url = runCatching {
+            AiHttpClient.resolveEndpointUrl(
+                baseUrl = config.baseUrl,
+                customPath = config.chatPath,
+                defaultPath = "/api/chat",
+                queryParams = config.queryParams
+            )
+        }.getOrElse {
+            emit(StreamEvent(type = "error", error = "${config.name}: ${it.message ?: "Invalid endpoint URL"}"))
+            return@flow
+        }
         val headers = AiHttpClient.buildRequestHeaders(config)
         val useNativeTools = config.sendTools && settings.enableTools && toolList.isNotEmpty()
         val effectiveSystem = if (!useNativeTools && settings.enableTools && toolList.isNotEmpty()) {
@@ -177,12 +182,14 @@ class OllamaNativeProvider : AiProvider {
     }.flowOn(Dispatchers.IO)
 
     override suspend fun fetchModels(config: ProviderConfig): Result<List<ProviderModel>> {
-        val url = AiHttpClient.resolveEndpointUrl(
-            baseUrl = config.baseUrl,
-            customPath = config.modelsPath,
-            defaultPath = "/api/tags",
-            queryParams = config.queryParams
-        )
+        val url = runCatching {
+            AiHttpClient.resolveEndpointUrl(
+                baseUrl = config.baseUrl,
+                customPath = config.modelsPath,
+                defaultPath = "/api/tags",
+                queryParams = config.queryParams
+            )
+        }.getOrElse { return Result.failure(it) }
         val headers = AiHttpClient.buildRequestHeaders(config)
         return AiHttpClient.getJson(url, headers).map { json ->
             val models = json.optJSONArray("models") ?: JSONArray()
