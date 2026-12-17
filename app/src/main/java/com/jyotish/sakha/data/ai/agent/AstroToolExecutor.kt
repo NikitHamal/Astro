@@ -4,10 +4,12 @@ import android.content.Context
 import com.jyotish.sakha.data.ai.provider.ToolCall
 import com.jyotish.sakha.data.repository.ChartRepository
 import com.jyotish.sakha.ephemeris.*
+import com.jyotish.sakha.ephemeris.panchanga.PanchangaData
 import com.jyotish.sakha.core.model.VedicChart
 import com.jyotish.sakha.core.model.Planet
 import com.jyotish.sakha.core.model.BirthData
 import com.jyotish.sakha.core.model.ZodiacSign
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -62,6 +64,17 @@ class AstroToolExecutor @Inject constructor(
     }
 
     private val panchangaCalculator by lazy { PanchangaCalculator(appContext) }
+    private val panchangaMutex = Mutex()
+
+    internal var panchangaProvider: (LocalDateTime, Double, Double, String) -> PanchangaData =
+        { dateTime, latitude, longitude, timezone ->
+            panchangaCalculator.calculatePanchanga(
+                dateTime = dateTime,
+                latitude = latitude,
+                longitude = longitude,
+                timezone = timezone
+            )
+        }
 
     internal var dashaTimelineCalculator: (VedicChart) -> DashaCalculator.DashaTimeline =
         DashaCalculator::calculateDashaTimeline
@@ -299,12 +312,14 @@ class AstroToolExecutor @Inject constructor(
 
         return try {
             val dateTime = date.atStartOfDay()
-            val panchang = panchangaCalculator.calculatePanchanga(
-                dateTime = dateTime,
-                latitude = chart.birthData.latitude,
-                longitude = chart.birthData.longitude,
-                timezone = chart.birthData.timezone
-            )
+            val panchang = panchangaMutex.withLock {
+                panchangaProvider(
+                    dateTime,
+                    chart.birthData.latitude,
+                    chart.birthData.longitude,
+                    chart.birthData.timezone
+                )
+            }
             mapOf(
                 "ok" to true,
                 "date" to date.toString(),
@@ -316,6 +331,8 @@ class AstroToolExecutor @Inject constructor(
                     "weekday" to panchang.vara.displayName
                 )
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             mapOf("ok" to false, "error" to "Panchang calculation failed: ${e.message}")
         }
@@ -392,6 +409,8 @@ class AstroToolExecutor @Inject constructor(
                     )
                 }
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             mapOf("ok" to false, "error" to "Divisional chart calculation failed: ${e.message}")
         }
@@ -437,6 +456,8 @@ class AstroToolExecutor @Inject constructor(
                     mapOf("planet" to it.planet.name, "startDate" to it.startDate.toString())
                 }
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             mapOf("ok" to false, "error" to "Dasha calculation failed: ${e.message}")
         }
@@ -470,6 +491,8 @@ class AstroToolExecutor @Inject constructor(
                 "overallStrength" to yogaAnalysis.overallYogaStrength,
                 "yogas" to yogaList
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             mapOf("ok" to false, "error" to "Yoga detection failed: ${e.message}")
         }
@@ -496,6 +519,8 @@ class AstroToolExecutor @Inject constructor(
                     )
                 }.toMap()
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             mapOf("ok" to false, "error" to "Shadbala calculation failed: ${e.message}")
         }
@@ -580,6 +605,8 @@ class AstroToolExecutor @Inject constructor(
                     "transitPlanets" to positions
                 )
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             mapOf("ok" to false, "error" to "Transit calculation failed: ${e.message}")
         }
@@ -646,6 +673,8 @@ class AstroToolExecutor @Inject constructor(
                 "rating" to result.rating.name,
                 "summary" to result.summary
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             mapOf("ok" to false, "error" to "Matchmaking calculation failed: ${e.message}")
         }
@@ -671,6 +700,8 @@ class AstroToolExecutor @Inject constructor(
                     )
                 }
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             mapOf("ok" to false, "error" to "Avastha calculation failed: ${e.message}")
         }
@@ -678,5 +709,10 @@ class AstroToolExecutor @Inject constructor(
 
     companion object {
         private const val TAG = "AstroToolExecutor"
+
+        internal const val TOOL_SET_CURRENT_PROFILE = "set_current_profile"
+        private val MUTATING_TOOLS = setOf(TOOL_SET_CURRENT_PROFILE)
+
+        internal fun isMutatingTool(toolName: String): Boolean = toolName in MUTATING_TOOLS
     }
 }
