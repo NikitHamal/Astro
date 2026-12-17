@@ -21,7 +21,9 @@ class AnthropicProvider : AiProvider {
     override suspend fun fetchModels(config: ProviderConfig): Result<List<ProviderModel>> {
         val base = config.baseUrl.trim().trimEnd('/')
         if (base.isBlank()) return Result.failure(IllegalArgumentException("Base URL is required"))
-        val url = AiHttpClient.resolveEndpointUrl(base, config.modelsPath, "/models", config.queryParams)
+        val url = runCatching {
+            AiHttpClient.resolveEndpointUrl(base, config.modelsPath, "/models", config.queryParams)
+        }.getOrElse { return Result.failure(it) }
         return AiHttpClient.getJson(url, buildHeaders(config)).map { json ->
             val data = json.optJSONArray("data") ?: JSONArray()
             val out = mutableListOf<ProviderModel>()
@@ -65,7 +67,12 @@ class AnthropicProvider : AiProvider {
             return@flow
         }
 
-        val endpoint = AiHttpClient.resolveEndpointUrl(base, config.chatPath, "/messages", config.queryParams)
+        val endpoint = runCatching {
+            AiHttpClient.resolveEndpointUrl(base, config.chatPath, "/messages", config.queryParams)
+        }.getOrElse {
+            emit(StreamEvent(type = "error", error = "${config.name}: ${it.message ?: "Invalid endpoint URL"}"))
+            return@flow
+        }
         val body = buildBody(model, messages, if (settings.enableTools && config.sendTools) tools else null, settings, config.useStreaming)
         val toolCalls = linkedMapOf<Int, ToolAcc>()
         var sawOutput = false

@@ -32,12 +32,17 @@ class OpenAiResponsesProvider : AiProvider {
             return@flow
         }
 
-        val url = AiHttpClient.resolveEndpointUrl(
-            baseUrl = config.baseUrl,
-            customPath = config.chatPath,
-            defaultPath = "/responses",
-            queryParams = config.queryParams
-        )
+        val url = runCatching {
+            AiHttpClient.resolveEndpointUrl(
+                baseUrl = config.baseUrl,
+                customPath = config.chatPath,
+                defaultPath = "/responses",
+                queryParams = config.queryParams
+            )
+        }.getOrElse {
+            emit(StreamEvent(type = "error", error = "${config.name}: ${it.message ?: "Invalid endpoint URL"}"))
+            return@flow
+        }
         val headers = AiHttpClient.buildRequestHeaders(config)
         val useNativeTools = config.sendTools && settings.enableTools && toolList.isNotEmpty()
         val effectiveSystem = if (!useNativeTools && settings.enableTools && toolList.isNotEmpty()) {
@@ -323,12 +328,14 @@ class OpenAiResponsesProvider : AiProvider {
     }.flowOn(Dispatchers.IO)
 
     override suspend fun fetchModels(config: ProviderConfig): Result<List<ProviderModel>> {
-        val url = AiHttpClient.resolveEndpointUrl(
-            baseUrl = config.baseUrl,
-            customPath = config.modelsPath,
-            defaultPath = "/models",
-            queryParams = config.queryParams
-        )
+        val url = runCatching {
+            AiHttpClient.resolveEndpointUrl(
+                baseUrl = config.baseUrl,
+                customPath = config.modelsPath,
+                defaultPath = "/models",
+                queryParams = config.queryParams
+            )
+        }.getOrElse { return Result.failure(it) }
         val headers = AiHttpClient.buildRequestHeaders(config)
         return AiHttpClient.getJson(url, headers).map { json ->
             val data = json.optJSONArray("data") ?: json.optJSONArray("models") ?: JSONArray()

@@ -6,11 +6,14 @@ import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
+import java.net.URI
 import java.net.URL
 import java.net.URLEncoder
 
 object AiHttpClient {
     private const val USER_AGENT = "JyotishSakha/1.0"
+    val REDIRECT_STATUS_CODES = setOf(301, 302, 303, 307, 308)
+    private val SCHEME_REGEX = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://.*")
 
     private val TERMINAL_ENDPOINT_SUFFIXES = listOf(
         "/chat/completions",
@@ -26,14 +29,27 @@ object AiHttpClient {
         customPath: String,
         defaultPath: String,
         queryParams: Map<String, String> = emptyMap(),
-        extraQuery: Map<String, String> = emptyMap()
+        extraQuery: Map<String, String> = emptyMap(),
+        allowCrossOriginOverride: Boolean = false
     ): String {
         val trimmedBase = baseUrl.trim().trimEnd('/')
-        val path = customPath.trim().ifBlank { defaultPath.trim() }
+        val trimmedCustom = customPath.trim()
+        val path = trimmedCustom.ifBlank { defaultPath.trim() }
 
         val combined = when {
-            path.startsWith("http://", ignoreCase = true) || path.startsWith("https://", ignoreCase = true) -> path
-            customPath.isBlank() && TERMINAL_ENDPOINT_SUFFIXES.any { trimmedBase.endsWith(it, ignoreCase = true) } -> trimmedBase
+            path.startsWith("//") -> {
+                throw IllegalArgumentException("Custom endpoint path must not be protocol-relative")
+            }
+            path.startsWith("http://", ignoreCase = true) || path.startsWith("https://", ignoreCase = true) -> {
+                if (!allowCrossOriginOverride && !isSameOrigin(trimmedBase, path)) {
+                    throw IllegalArgumentException("Custom endpoint URL cannot switch origin away from base URL")
+                }
+                path
+            }
+            SCHEME_REGEX.matches(path) -> {
+                throw IllegalArgumentException("Unsupported URL scheme in custom endpoint path")
+            }
+            trimmedCustom.isBlank() && TERMINAL_ENDPOINT_SUFFIXES.any { trimmedBase.endsWith(it, ignoreCase = true) } -> trimmedBase
             path.isBlank() -> trimmedBase
             else -> "$trimmedBase/${path.trimStart('/')}"
         }
@@ -52,6 +68,27 @@ object AiHttpClient {
         }
         val sep = if (combined.contains("?")) "&" else "?"
         return "$combined$sep$encoded"
+    }
+
+    internal fun isSameOrigin(firstUrl: String, secondUrl: String): Boolean {
+        val first = runCatching { URI(firstUrl.trim()) }.getOrNull() ?: return false
+        val second = runCatching { URI(secondUrl.trim()) }.getOrNull() ?: return false
+        val firstScheme = first.scheme?.lowercase() ?: return false
+        val secondScheme = second.scheme?.lowercase() ?: return false
+        if (firstScheme != "http" && firstScheme != "https") return false
+        if (firstScheme != secondScheme) return false
+        val firstHost = first.host?.lowercase() ?: return false
+        val secondHost = second.host?.lowercase() ?: return false
+        if (firstHost != secondHost) return false
+        if (first.rawUserInfo != second.rawUserInfo) return false
+        return effectivePort(firstScheme, first.port) == effectivePort(secondScheme, second.port)
+    }
+
+    private fun effectivePort(scheme: String, port: Int): Int = when {
+        port != -1 -> port
+        scheme == "https" -> 443
+        scheme == "http" -> 80
+        else -> -1
     }
 
     fun buildRequestHeaders(
@@ -104,6 +141,7 @@ object AiHttpClient {
         readTimeoutMs: Int = 240_000
     ): HttpURLConnection {
         val connection = URL(url).openConnection() as HttpURLConnection
+        connection.instanceFollowRedirects = false
         connection.requestMethod = "POST"
         connection.connectTimeout = connectTimeoutMs
         connection.readTimeout = readTimeoutMs
@@ -126,6 +164,7 @@ object AiHttpClient {
         var connection: HttpURLConnection? = null
         try {
             connection = URL(url).openConnection() as HttpURLConnection
+            connection.instanceFollowRedirects = false
             connection.requestMethod = "GET"
             connection.connectTimeout = timeoutMs
             connection.readTimeout = timeoutMs
@@ -240,6 +279,9 @@ object AiHttpClient {
     }
 
     fun extractHttpError(code: Int, rawBody: String?): String {
+        if (code in REDIRECT_STATUS_CODES) {
+            return "HTTP $code: Redirects are disabled for security"
+        }
         if (rawBody.isNullOrBlank()) return "HTTP $code"
         val parsed = runCatching {
             val json = JSONObject(rawBody)
