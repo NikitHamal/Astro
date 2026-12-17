@@ -6,6 +6,7 @@ import com.jyotish.sakha.core.model.Ayanamsa
 import com.jyotish.sakha.core.model.HouseSystem
 import com.jyotish.sakha.ephemeris.AstrologicalConstants
 import com.jyotish.sakha.ephemeris.DashaUtils
+import com.jyotish.sakha.ephemeris.SolarTimeHelper
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +32,11 @@ enum class AshtamangalaMode {
 enum class OuterPlanetMode {
     CLASSICAL_ONLY,
     INCLUDE_IN_EXTENDED
+}
+
+enum class SunriseDefinition {
+    VISIBLE_UPPER_LIMB,
+    GEOMETRIC_DISC_CENTER
 }
 
 @Singleton
@@ -65,6 +71,9 @@ class AstrologySettingsManager @Inject constructor(
     private val _outerPlanetMode = MutableStateFlow(OuterPlanetMode.CLASSICAL_ONLY)
     val outerPlanetMode: StateFlow<OuterPlanetMode> = _outerPlanetMode.asStateFlow()
 
+    private val _sunriseDefinition = MutableStateFlow(SunriseDefinition.VISIBLE_UPPER_LIMB)
+    val sunriseDefinition: StateFlow<SunriseDefinition> = _sunriseDefinition.asStateFlow()
+
     init {
         migrateLegacyPreferencesIfNeeded()
 
@@ -74,9 +83,11 @@ class AstrologySettingsManager @Inject constructor(
         _dashaYearBasis.value = getPersistedDashaYearBasis()
         _ashtamangalaMode.value = getPersistedAshtamangalaMode()
         _outerPlanetMode.value = getPersistedOuterPlanetMode()
+        _sunriseDefinition.value = getPersistedSunriseDefinition()
 
         DashaUtils.setDefaultYearBasis(_dashaYearBasis.value.toDashaUtilsBasis())
         AstrologicalConstants.setOuterPlanetMode(_outerPlanetMode.value.toAstroOuterMode())
+        SolarTimeHelper.setDefaultSunriseDefinition(_sunriseDefinition.value)
     }
 
     fun setNodeMode(mode: NodeCalculationMode) {
@@ -111,6 +122,12 @@ class AstrologySettingsManager @Inject constructor(
         AstrologicalConstants.setOuterPlanetMode(value.toAstroOuterMode())
     }
 
+    fun setSunriseDefinition(value: SunriseDefinition) {
+        prefs.edit().putString(KEY_SUNRISE_DEFINITION, value.name).apply()
+        _sunriseDefinition.value = value
+        SolarTimeHelper.setDefaultSunriseDefinition(value)
+    }
+
     private fun migrateLegacyPreferencesIfNeeded() {
         if (!prefs.all.isEmpty()) return
         if (legacyPrefs.all.isEmpty()) return
@@ -122,6 +139,7 @@ class AstrologySettingsManager @Inject constructor(
         copyStringPreference(editor, KEY_DASHA_YEAR_BASIS)
         copyStringPreference(editor, KEY_ASHTAMANGALA_MODE)
         copyStringPreference(editor, KEY_OUTER_PLANET_MODE)
+        copyStringPreference(editor, KEY_SUNRISE_DEFINITION)
         editor.apply()
     }
 
@@ -165,6 +183,12 @@ class AstrologySettingsManager @Inject constructor(
             .getOrElse { OuterPlanetMode.CLASSICAL_ONLY }
     }
 
+    private fun getPersistedSunriseDefinition(): SunriseDefinition {
+        val name = prefs.getString(KEY_SUNRISE_DEFINITION, SunriseDefinition.VISIBLE_UPPER_LIMB.name)
+        return runCatching { SunriseDefinition.valueOf(name ?: SunriseDefinition.VISIBLE_UPPER_LIMB.name) }
+            .getOrElse { SunriseDefinition.VISIBLE_UPPER_LIMB }
+    }
+
     private fun DashaYearBasis.toDashaUtilsBasis(): DashaUtils.DashaYearBasis {
         return when (this) {
             DashaYearBasis.SAVANA_360 -> DashaUtils.DashaYearBasis.SAVANA_360
@@ -188,6 +212,7 @@ class AstrologySettingsManager @Inject constructor(
         private const val KEY_DASHA_YEAR_BASIS = "dasha_year_basis"
         private const val KEY_ASHTAMANGALA_MODE = "ashtamangala_mode"
         private const val KEY_OUTER_PLANET_MODE = "outer_planet_mode"
+        private const val KEY_SUNRISE_DEFINITION = "sunrise_definition"
 
         @Volatile
         private var instance: AstrologySettingsManager? = null
