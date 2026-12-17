@@ -103,7 +103,7 @@ fun AiChatScreen(
     var inputText by remember { mutableStateOf(TextFieldValue("")) }
     var showModelSelector by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
-    val visible = messages.filter { it.role != "tool" }
+    val visible = remember(messages) { messages.filter { it.role != "tool" } }
     val rows = visible.size + if (isProcessing) 1 else 0
 
     LaunchedEffect(rows, steps.size) {

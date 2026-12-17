@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jyotish.sakha.data.ai.provider.ToolCall
 import com.jyotish.sakha.data.repository.ChatMessage
+import com.jyotish.sakha.ui.components.ContentCleaner
 import com.jyotish.sakha.ui.components.ThemedMarkdownText
 import com.jyotish.sakha.ui.theme.AppTheme
 import com.jyotish.sakha.ui.theme.JyotishTypeScale
@@ -111,6 +112,9 @@ fun TimelineRail(steps: List<TimelineStep>, window: Int = 4) {
     }
 }
 
+internal fun formatLiveStreamText(rawStreamText: String): String =
+    ContentCleaner.cleanForStreaming(rawStreamText)
+
 /** The turn that is still being produced: header with a running clock, the rail, then the text as it streams. */
 @Composable
 fun LiveTurn(steps: List<TimelineStep>, streamText: String, startedAt: Long, onCancel: () -> Unit) {
@@ -128,7 +132,14 @@ fun LiveTurn(steps: List<TimelineStep>, streamText: String, startedAt: Long, onC
         }
         if (steps.isNotEmpty()) TimelineRail(steps)
         if (streamText.isNotBlank()) {
-            ThemedMarkdownText(markdown = streamText, textColor = colors.TextPrimary, linkColor = colors.AccentGold, textSize = 14f)
+            val cleanedStreamText = remember(streamText) { formatLiveStreamText(streamText) }
+            if (cleanedStreamText.isNotBlank()) {
+                Text(
+                    text = cleanedStreamText,
+                    style = JyotishTypeScale.BodyLarge,
+                    color = colors.TextPrimary
+                )
+            }
         }
     }
 }
