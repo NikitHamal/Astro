@@ -88,6 +88,7 @@ class AstroAgent @Inject constructor(
         }
         val conversation = buildConversation(messages, currentProfileResult, dossier, settings.customSystemPrompt)
         val activeTools = if (settings.enableTools) tools else null
+        var activeContext = requestContext
         var stepCount = 0
 
         while (stepCount < effectiveMaxSteps) {
@@ -140,6 +141,8 @@ class AstroAgent @Inject constructor(
                         }
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 emit(StreamEvent(type = "error", error = "Provider error: ${e.message}"))
                 return@flow
@@ -181,43 +184,128 @@ class AstroAgent @Inject constructor(
 
             emit(StreamEvent(type = "tool_calls", toolCalls = finalToolCalls))
 
-            for (toolCall in finalToolCalls) {
-                emit(StreamEvent(
-                    type = "tool_executing",
-                    toolName = toolCall.name
-                ))
+            val semaphore = Semaphore(dossierParallelism.coerceAtLeast(1))
+            for (segment in partitionToolCalls(finalToolCalls)) {
+                when (segment) {
+                    is ToolExecutionSegment.ReadOnlyBatch -> {
+                        val batchContext = activeContext
+                        coroutineScope {
+                            val deferredResults = segment.toolCalls.map { toolCall ->
+                                async(dossierDispatcher) {
+                                    semaphore.withPermit {
+                                        executeToolCallSafely(toolCall, batchContext)
+                                    }
+                                }
+                            }
 
-                val result = try {
-                    toolExecutor.execute(toolCall)
-                } catch (e: Exception) {
-                    mapOf("ok" to false, "error" to "Tool execution failed: ${e.message}")
+                            for ((i, toolCall) in segment.toolCalls.withIndex()) {
+                                emit(StreamEvent(
+                                    type = "tool_executing",
+                                    toolName = toolCall.name
+                                ))
+                                val result = deferredResults[i].await()
+                                recordAndEmitToolResult(conversation, toolCall, result, config)
+                            }
+                        }
+                    }
+                    is ToolExecutionSegment.MutatingBarrier -> {
+                        val toolCall = segment.toolCall
+                        emit(StreamEvent(
+                            type = "tool_executing",
+                            toolName = toolCall.name
+                        ))
+
+                        val result = executeToolCallSafely(toolCall, activeContext)
+                        if (toolCall.name == AstroToolExecutor.TOOL_SET_CURRENT_PROFILE && result["ok"] == true) {
+                            val newProfileId = (result["profileId"] as? Number)?.toLong()
+                            if (newProfileId != null) {
+                                activeContext = try {
+                                    toolExecutor.createExecutionContext(newProfileId)
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (_: Exception) {
+                                    null
+                                }
+                            }
+                        }
+
+                        recordAndEmitToolResult(conversation, toolCall, result, config)
+                    }
                 }
-
-                val serialized = serializeToolResult(result, config)
-                val toolResultContent = if (serialized is Map<*, *>) {
-                    @Suppress("UNCHECKED_CAST")
-                    try { org.json.JSONObject(serialized as Map<String, Any?>).toString(2) } catch (_: Exception) { serialized.toString() }
-                } else {
-                    serialized.toString()
-                }
-
-                conversation.add(AiMessage(
-                    role = "tool",
-                    content = truncateString(toolResultContent, config.maxToolResultChars),
-                    toolCallId = toolCall.id,
-                    name = toolCall.name
-                ))
-
-                emit(StreamEvent(
-                    type = "tool_result",
-                    toolName = toolCall.name,
-                    toolResult = result
-                ))
             }
         }
 
         emit(StreamEvent(type = "done", text = "I reached the tool-calling step limit. Please ask a narrower question."))
     }.flowOn(Dispatchers.IO)
+
+    private sealed class ToolExecutionSegment {
+        data class ReadOnlyBatch(val toolCalls: List<ToolCall>) : ToolExecutionSegment()
+        data class MutatingBarrier(val toolCall: ToolCall) : ToolExecutionSegment()
+    }
+
+    private fun partitionToolCalls(toolCalls: List<ToolCall>): List<ToolExecutionSegment> {
+        val segments = mutableListOf<ToolExecutionSegment>()
+        val currentBatch = mutableListOf<ToolCall>()
+
+        for (toolCall in toolCalls) {
+            if (AstroToolExecutor.isMutatingTool(toolCall.name)) {
+                if (currentBatch.isNotEmpty()) {
+                    segments.add(ToolExecutionSegment.ReadOnlyBatch(currentBatch.toList()))
+                    currentBatch.clear()
+                }
+                segments.add(ToolExecutionSegment.MutatingBarrier(toolCall))
+            } else {
+                currentBatch.add(toolCall)
+            }
+        }
+
+        if (currentBatch.isNotEmpty()) {
+            segments.add(ToolExecutionSegment.ReadOnlyBatch(currentBatch.toList()))
+        }
+
+        return segments
+    }
+
+    private suspend fun executeToolCallSafely(
+        toolCall: ToolCall,
+        context: AstroToolExecutor.ExecutionContext?
+    ): Map<String, Any?> {
+        return try {
+            toolExecutor.execute(toolCall, context)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            mapOf("ok" to false, "error" to "Tool execution failed: ${e.message}")
+        }
+    }
+
+    private suspend fun FlowCollector<StreamEvent>.recordAndEmitToolResult(
+        conversation: MutableList<AiMessage>,
+        toolCall: ToolCall,
+        result: Map<String, Any?>,
+        config: AgentConfig
+    ) {
+        val serialized = serializeToolResult(result, config)
+        val toolResultContent = if (serialized is Map<*, *>) {
+            @Suppress("UNCHECKED_CAST")
+            try { org.json.JSONObject(serialized as Map<String, Any?>).toString(2) } catch (_: Exception) { serialized.toString() }
+        } else {
+            serialized.toString()
+        }
+
+        conversation.add(AiMessage(
+            role = "tool",
+            content = truncateString(toolResultContent, config.maxToolResultChars),
+            toolCallId = toolCall.id,
+            name = toolCall.name
+        ))
+
+        emit(StreamEvent(
+            type = "tool_result",
+            toolName = toolCall.name,
+            toolResult = result
+        ))
+    }
 
     private val dossierCache = java.util.concurrent.ConcurrentHashMap<String, String>()
 
