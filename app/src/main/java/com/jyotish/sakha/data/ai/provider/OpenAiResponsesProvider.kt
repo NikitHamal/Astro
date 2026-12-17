@@ -1,5 +1,6 @@
 package com.jyotish.sakha.data.ai.provider
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -209,7 +210,6 @@ class OpenAiResponsesProvider : AiProvider {
             val fullContent = StringBuilder()
             val fullThinking = StringBuilder()
             val pendingCallsByItemId = LinkedHashMap<String, MutableToolCall>()
-            val pendingEvents = mutableListOf<StreamEvent>()
             var usage: TokenUsage? = null
             var streamError: String? = null
 
@@ -223,14 +223,14 @@ class OpenAiResponsesProvider : AiProvider {
                         val delta = json.optString("delta", "")
                         if (delta.isNotEmpty()) {
                             fullContent.append(delta)
-                            pendingEvents.add(StreamEvent(type = "content", text = delta, fullContent = fullContent.toString()))
+                            emit(StreamEvent(type = "content", text = delta))
                         }
                     }
                     "response.reasoning_summary_text.delta", "response.reasoning_text.delta" -> {
                         val delta = json.optString("delta", "")
                         if (delta.isNotEmpty()) {
                             fullThinking.append(delta)
-                            pendingEvents.add(StreamEvent(type = "thinking", thinking = delta, fullThinking = fullThinking.toString()))
+                            emit(StreamEvent(type = "thinking", thinking = delta))
                         }
                     }
                     "response.output_item.added" -> {
@@ -294,7 +294,6 @@ class OpenAiResponsesProvider : AiProvider {
                 }
             }
 
-            for (ev in pendingEvents) emit(ev)
             if (streamError != null) {
                 emit(StreamEvent(type = "error", error = "${config.name}: $streamError"))
                 return@flow
@@ -315,6 +314,8 @@ class OpenAiResponsesProvider : AiProvider {
                 toolCalls = finalToolCalls.ifEmpty { null },
                 usage = usage
             ))
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             emit(StreamEvent(type = "error", error = "${config.name}: ${e.message ?: "Request failed"}"))
         } finally {

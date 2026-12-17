@@ -1,9 +1,14 @@
 package com.jyotish.sakha.data.ai.provider
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.InternalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.BufferedReader
+import java.io.IOException
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
@@ -152,29 +157,57 @@ object AiHttpClient {
         }
     }
 
+    @OptIn(InternalCoroutinesApi::class)
+    private suspend inline fun <T> withConnectionCancellation(
+        connection: HttpURLConnection,
+        block: () -> T
+    ): T {
+        val job = currentCoroutineContext()[Job]
+        val handle = job?.invokeOnCompletion(onCancelling = true, invokeImmediately = true) { cause ->
+            if (cause != null) {
+                runCatching { connection.disconnect() }
+            }
+        }
+        try {
+            currentCoroutineContext().ensureActive()
+            return block()
+        } catch (e: IOException) {
+            currentCoroutineContext().ensureActive()
+            throw e
+        } finally {
+            handle?.dispose()
+        }
+    }
+
     suspend fun readLines(
         connection: HttpURLConnection,
         onLine: suspend (String) -> Boolean
     ) {
         try {
-            val code = connection.responseCode
-            if (code !in 200..299) {
-                val errBody = runCatching {
-                    connection.errorStream?.bufferedReader(Charsets.UTF_8)?.readText()
-                }.getOrNull()
-                throw RuntimeException(extractHttpError(code, errBody))
-            }
-            val contentType = connection.contentType.orEmpty().lowercase()
-            if (contentType.contains("application/json") && !contentType.contains("event-stream")) {
-                val full = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }.trim()
-                if (full.isNotEmpty()) onLine(full)
-                return
-            }
-            BufferedReader(InputStreamReader(connection.inputStream, Charsets.UTF_8)).use { reader ->
-                while (true) {
-                    val line = reader.readLine() ?: break
-                    if (!onLine(line)) break
+            withConnectionCancellation(connection) {
+                val code = connection.responseCode
+                if (code !in 200..299) {
+                    val errBody = runCatching {
+                        connection.errorStream?.bufferedReader(Charsets.UTF_8)?.readText()
+                    }.getOrNull()
+                    throw RuntimeException(extractHttpError(code, errBody))
                 }
+                val contentType = connection.contentType.orEmpty().lowercase()
+                if (contentType.contains("application/json") && !contentType.contains("event-stream")) {
+                    val full = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }.trim()
+                    currentCoroutineContext().ensureActive()
+                    if (full.isNotEmpty()) onLine(full)
+                    return@withConnectionCancellation
+                }
+                BufferedReader(InputStreamReader(connection.inputStream, Charsets.UTF_8)).use { reader ->
+                    while (true) {
+                        currentCoroutineContext().ensureActive()
+                        val line = reader.readLine() ?: break
+                        currentCoroutineContext().ensureActive()
+                        if (!onLine(line)) break
+                    }
+                }
+                currentCoroutineContext().ensureActive()
             }
         } finally {
             connection.disconnect()
@@ -185,50 +218,60 @@ object AiHttpClient {
         return connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
     }
 
-    fun readSseEvents(
+    suspend fun readSseEvents(
         connection: HttpURLConnection,
-        onEvent: (eventType: String?, data: String) -> Unit
+        onEvent: suspend (eventType: String?, data: String) -> Unit
     ) {
-        BufferedReader(InputStreamReader(connection.inputStream, Charsets.UTF_8)).use { reader ->
-            var currentEvent: String? = null
-            val dataLines = StringBuilder()
-            while (true) {
-                val line = reader.readLine() ?: break
-                when {
-                    line.isEmpty() -> {
-                        if (dataLines.isNotEmpty()) {
-                            onEvent(currentEvent, dataLines.toString())
-                            dataLines.setLength(0)
+        withConnectionCancellation(connection) {
+            BufferedReader(InputStreamReader(connection.inputStream, Charsets.UTF_8)).use { reader ->
+                var currentEvent: String? = null
+                val dataLines = StringBuilder()
+                while (true) {
+                    currentCoroutineContext().ensureActive()
+                    val line = reader.readLine() ?: break
+                    currentCoroutineContext().ensureActive()
+                    when {
+                        line.isEmpty() -> {
+                            if (dataLines.isNotEmpty()) {
+                                onEvent(currentEvent, dataLines.toString())
+                                dataLines.setLength(0)
+                            }
+                            currentEvent = null
                         }
-                        currentEvent = null
-                    }
-                    line.startsWith(":") -> Unit
-                    line.startsWith("event:") -> {
-                        currentEvent = line.substring(6).trim()
-                    }
-                    line.startsWith("data:") -> {
-                        val payload = line.substring(5).let { if (it.startsWith(" ")) it.substring(1) else it }
-                        if (dataLines.isNotEmpty()) dataLines.append('\n')
-                        dataLines.append(payload)
+                        line.startsWith(":") -> Unit
+                        line.startsWith("event:") -> {
+                            currentEvent = line.substring(6).trim()
+                        }
+                        line.startsWith("data:") -> {
+                            val payload = line.substring(5).let { if (it.startsWith(" ")) it.substring(1) else it }
+                            if (dataLines.isNotEmpty()) dataLines.append('\n')
+                            dataLines.append(payload)
+                        }
                     }
                 }
-            }
-            if (dataLines.isNotEmpty()) {
-                onEvent(currentEvent, dataLines.toString())
+                currentCoroutineContext().ensureActive()
+                if (dataLines.isNotEmpty()) {
+                    onEvent(currentEvent, dataLines.toString())
+                }
             }
         }
     }
 
-    fun readNdjsonLines(
+    suspend fun readNdjsonLines(
         connection: HttpURLConnection,
-        onLine: (String) -> Unit
+        onLine: suspend (String) -> Unit
     ) {
-        BufferedReader(InputStreamReader(connection.inputStream, Charsets.UTF_8)).use { reader ->
-            while (true) {
-                val line = reader.readLine() ?: break
-                val trimmed = line.trim()
-                if (trimmed.isNotEmpty()) onLine(trimmed)
+        withConnectionCancellation(connection) {
+            BufferedReader(InputStreamReader(connection.inputStream, Charsets.UTF_8)).use { reader ->
+                while (true) {
+                    currentCoroutineContext().ensureActive()
+                    val line = reader.readLine() ?: break
+                    currentCoroutineContext().ensureActive()
+                    val trimmed = line.trim()
+                    if (trimmed.isNotEmpty()) onLine(trimmed)
+                }
             }
+            currentCoroutineContext().ensureActive()
         }
     }
 

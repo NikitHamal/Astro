@@ -140,6 +140,8 @@ class AstroAgent @Inject constructor(
                         }
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 emit(StreamEvent(type = "error", error = "Provider error: ${e.message}"))
                 return@flow
