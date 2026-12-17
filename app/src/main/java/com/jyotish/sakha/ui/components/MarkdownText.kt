@@ -228,6 +228,13 @@ object ContentCleaner {
         Regex("""(?m)^\s*(profile_id|partner_profile_id|dasha_type|years_ahead)\b.*$""", RegexOption.IGNORE_CASE)
     private val toolCallLinePattern = Regex("""(?m)^\s*tool_call\s*$""")
 
+    internal fun displayCacheKeysForTest(): Set<String> =
+        synchronized(displayCache) { displayCache.keys.toSet() }
+
+    internal fun clearDisplayCacheForTest() {
+        synchronized(displayCache) { displayCache.clear() }
+    }
+
     private fun normalizeWhitespace(content: String): String = content
         .replace(excessNewlinesPattern, "\n\n\n")
         .replace(trailingSpacePattern, "\n")

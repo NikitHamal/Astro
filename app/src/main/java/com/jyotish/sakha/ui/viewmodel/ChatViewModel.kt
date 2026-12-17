@@ -301,6 +301,12 @@ class ChatViewModel @Inject constructor(
                 )
             }
 
+            val streamCoalescer = StreamTextCoalescer(
+                scope = this,
+                intervalMs = STREAM_THROTTLE_INTERVAL_MS,
+                onEmit = { text -> _uiState.update { it.copy(streamText = text) } }
+            )
+
             try {
                 var finalContent = ""
                 var finalThinking: String? = null
@@ -314,6 +320,7 @@ class ChatViewModel @Inject constructor(
                 ).collect { event ->
                     when (event.type) {
                         "step" -> {
+                            streamCoalescer.clear()
                             val step = event.step ?: 0
                             _uiState.update {
                                 it.copy(
@@ -331,7 +338,7 @@ class ChatViewModel @Inject constructor(
                         }
                         "content" -> {
                             finalContent = event.fullContent ?: (finalContent + (event.text ?: ""))
-                            _uiState.update { it.copy(streamText = finalContent) }
+                            streamCoalescer.offer(finalContent)
                         }
                         "thinking" -> {
                             finalThinking = event.fullThinking ?: ((finalThinking ?: "") + (event.text ?: ""))
@@ -368,15 +375,18 @@ class ChatViewModel @Inject constructor(
                             }
                         }
                         "finish" -> {
+                            streamCoalescer.flush()
                             _uiState.update { it.copy(processingStatus = "Finishing...") }
                         }
                         "error" -> {
+                            streamCoalescer.flush()
                             _uiState.update {
                                 it.copy(isProcessing = false, error = event.error)
                             }
                             AiChatService.stop(appContext)
                         }
                         "done" -> {
+                            streamCoalescer.clear()
                             val content = event.text?.takeIf { it.isNotBlank() }
                                 ?: finalContent.takeIf { it.isNotBlank() }
                                 ?: ""
@@ -453,11 +463,17 @@ class ChatViewModel @Inject constructor(
                         }
                     }
                 }
+            } catch (e: CancellationException) {
+                streamCoalescer.clear()
+                throw e
             } catch (e: Exception) {
+                streamCoalescer.flush()
                 _uiState.update {
                     it.copy(isProcessing = false, error = "Error: ${e.message}")
                 }
                 AiChatService.stop(appContext)
+            } finally {
+                streamCoalescer.clear()
             }
         }
     }
