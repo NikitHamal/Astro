@@ -237,7 +237,7 @@ object ShadbalaCalculator {
 
     @Volatile
     internal var divisionalChartProvider: (VedicChart, DivisionalChartType) -> DivisionalChartData =
-        DivisionalChartCalculator::calculateDivisionalChart
+        { chart, type -> DivisionalChartCalculator.calculateDivisionalChart(chart, type) }
 
     @Volatile
     internal var panchangaCalculatorFactory: (android.content.Context) -> PanchangaCalculator =
@@ -368,7 +368,10 @@ object ShadbalaCalculator {
         }
     }
 
-    private class ChartContext(val context: android.content.Context, val chart: VedicChart) {
+    private class ChartContext(
+        val chart: VedicChart,
+        private val panchangaCalculatorProvider: () -> PanchangaCalculator
+    ) {
         val planetMap: Map<Planet, PlanetPosition> by lazy {
             chart.planetPositions.associateBy { it.planet }
         }
@@ -396,7 +399,7 @@ object ShadbalaCalculator {
 
         private val solarTribhagaData: SolarTribhagaData by lazy {
             val birthData = chart.birthData
-            panchangaCalculatorFactory(context).use { calculator ->
+            panchangaCalculatorProvider().use { calculator ->
                 val (sunriseJD, sunsetJD) = calculator.calculateSunriseSunsetJD(
                     birthData.dateTime,
                     birthData.latitude,
@@ -454,7 +457,7 @@ object ShadbalaCalculator {
         val birthHour: Int = chart.birthData.dateTime.hour
 
         val dayLord: Planet by lazy {
-            getDayLordForWeekday(chart.birthData.dateTime.dayOfWeek.value)
+            SolarTimeHelper.resolveVedicDayLord(birthJD, chart.birthData.dateTime.toLocalDate(), sunriseJD)
         }
 
         val horaLord: Planet by lazy {
@@ -462,17 +465,17 @@ object ShadbalaCalculator {
         }
     }
 
-    private val shadbalaCache = LruCache<String, ShadbalaAnalysis>(16)
+    private val shadbalaCache by lazy { LruCache<String, ShadbalaAnalysis>(16) }
 
     private fun cacheKey(chart: VedicChart): String =
-        ChartUtils.generateChartKey(chart) + "|" + chart.houseSystem.name
+        ChartUtils.generateChartKey(chart) + "|" + chart.houseSystem.name + "|" + SolarTimeHelper.getDefaultSunriseDefinition().name
 
     fun getCachedShadbala(chart: VedicChart): ShadbalaAnalysis? = shadbalaCache.get(cacheKey(chart))
 
     fun calculateShadbala(androidContext: android.content.Context, chart: VedicChart): ShadbalaAnalysis {
         val key = cacheKey(chart)
         shadbalaCache.get(key)?.let { return it }
-        val context = ChartContext(androidContext, chart)
+        val context = ChartContext(chart) { panchangaCalculatorFactory(androidContext) }
         val strengths = mutableMapOf<Planet, PlanetaryShadbala>()
 
         for (position in chart.planetPositions) {
@@ -499,7 +502,29 @@ object ShadbalaCalculator {
         androidContext: android.content.Context,
         position: PlanetPosition,
         chart: VedicChart
-    ): PlanetaryShadbala = calculatePlanetShadbalaInternal(position, ChartContext(androidContext, chart))
+    ): PlanetaryShadbala = calculatePlanetShadbalaInternal(
+        position,
+        ChartContext(chart) { panchangaCalculatorFactory(androidContext) }
+    )
+
+    internal fun calculatePlanetShadbala(
+        position: PlanetPosition,
+        chart: VedicChart,
+        panchangaCalculatorProvider: () -> PanchangaCalculator
+    ): PlanetaryShadbala = calculatePlanetShadbalaInternal(
+        position,
+        ChartContext(chart, panchangaCalculatorProvider)
+    )
+
+    internal fun isDayBirth(
+        chart: VedicChart,
+        panchangaCalculatorProvider: () -> PanchangaCalculator
+    ): Boolean = ChartContext(chart, panchangaCalculatorProvider).isDay
+
+    internal fun resolveDayLord(
+        chart: VedicChart,
+        panchangaCalculatorProvider: () -> PanchangaCalculator
+    ): Planet = ChartContext(chart, panchangaCalculatorProvider).dayLord
 
     private fun calculatePlanetShadbalaInternal(
         position: PlanetPosition,
@@ -935,19 +960,6 @@ object ShadbalaCalculator {
     }
 
     private fun isOwnSign(planet: Planet, sign: ZodiacSign): Boolean = sign.ruler == planet
-
-    private fun getDayLordForWeekday(dayOfWeek: Int): Planet {
-        return when (dayOfWeek) {
-            1 -> Planet.MOON
-            2 -> Planet.MARS
-            3 -> Planet.MERCURY
-            4 -> Planet.JUPITER
-            5 -> Planet.VENUS
-            6 -> Planet.SATURN
-            7 -> Planet.SUN
-            else -> Planet.SUN
-        }
-    }
 
     private fun calculateHoraLord(dateTime: LocalDateTime, dayLord: Planet): Planet {
         val hourSequence = listOf(

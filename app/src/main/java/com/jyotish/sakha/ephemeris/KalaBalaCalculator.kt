@@ -230,9 +230,15 @@ object KalaBalaCalculator {
     /**
      * Perform complete Kala Bala analysis
      */
-    fun analyzeKalaBala(context: android.content.Context, chart: VedicChart): KalaBalaAnalysis {
+    fun analyzeKalaBala(context: android.content.Context, chart: VedicChart): KalaBalaAnalysis =
+        analyzeKalaBala(chart) { PanchangaCalculator(context) }
+
+    internal fun analyzeKalaBala(
+        chart: VedicChart,
+        panchangaCalculatorProvider: () -> PanchangaCalculator
+    ): KalaBalaAnalysis {
         val planetMap = chart.planetPositions.associateBy { it.planet }
-        val birthContext = calculateBirthContext(context, chart)
+        val birthContext = calculateBirthContext(chart, panchangaCalculatorProvider)
 
         val planetaryKalaBala = mutableMapOf<Planet, PlanetKalaBala>()
 
@@ -270,19 +276,63 @@ object KalaBalaCalculator {
     /**
      * Calculate birth context
      */
-    private fun calculateBirthContext(context: android.content.Context, chart: VedicChart): BirthContext {
-        val panchangaCalculator = PanchangaCalculator(context)
-        val panchanga = panchangaCalculator.calculatePanchanga(
-            chart.birthData.dateTime,
-            chart.birthData.latitude,
-            chart.birthData.longitude,
-            chart.birthData.timezone
-        )
-        panchangaCalculator.close()
-
-        val sunriseJD = panchanga.sunriseJD
-        val sunsetJD = panchanga.sunsetJD
+    private fun calculateBirthContext(
+        chart: VedicChart,
+        panchangaCalculatorProvider: () -> PanchangaCalculator
+    ): BirthContext {
+        val birthData = chart.birthData
         val birthJD = chart.julianDay
+        val dateTime = birthData.dateTime
+
+        val (sunriseJD, sunsetJD, tribhagaPeriod) = panchangaCalculatorProvider().use { calculator ->
+            val panchanga = calculator.calculatePanchanga(
+                dateTime,
+                birthData.latitude,
+                birthData.longitude,
+                birthData.timezone
+            )
+            val srJD = panchanga.sunriseJD
+            val ssJD = panchanga.sunsetJD
+            val isDay = birthJD in srJD..ssJD
+
+            val period = if (isDay) {
+                val dayDuration = ssJD - srJD
+                val tribhagaSize = dayDuration / 3.0
+                when {
+                    birthJD < srJD + tribhagaSize -> TribhagaPeriod.DAY_FIRST
+                    birthJD < srJD + 2.0 * tribhagaSize -> TribhagaPeriod.DAY_SECOND
+                    else -> TribhagaPeriod.DAY_THIRD
+                }
+            } else {
+                val (nightStart, nightEnd) = if (birthJD < srJD) {
+                    val (_, prevSunsetJD) = calculator.calculateSunriseSunsetJD(
+                        dateTime.minusDays(1),
+                        birthData.latitude,
+                        birthData.longitude,
+                        birthData.timezone
+                    )
+                    Pair(prevSunsetJD, srJD)
+                } else {
+                    val (nextSunriseJD, _) = calculator.calculateSunriseSunsetJD(
+                        dateTime.plusDays(1),
+                        birthData.latitude,
+                        birthData.longitude,
+                        birthData.timezone
+                    )
+                    Pair(ssJD, nextSunriseJD)
+                }
+
+                val nightDuration = nightEnd - nightStart
+                val tribhagaSize = nightDuration / 3.0
+                when {
+                    birthJD < nightStart + tribhagaSize -> TribhagaPeriod.NIGHT_FIRST
+                    birthJD < nightStart + 2.0 * tribhagaSize -> TribhagaPeriod.NIGHT_SECOND
+                    else -> TribhagaPeriod.NIGHT_THIRD
+                }
+            }
+
+            Triple(srJD, ssJD, period)
+        }
 
         val isDay = birthJD in sunriseJD..sunsetJD
 
@@ -296,64 +346,10 @@ object KalaBalaCalculator {
         val pakshaType = if (lunarElongation < 180.0) PakshaType.SHUKLA else PakshaType.KRISHNA
         val tithiNumber = ((lunarElongation / 12.0).toInt() % 15) + 1
 
-        val dateTime = chart.birthData.dateTime
-        val dayLord = getDayLord(dateTime.dayOfWeek.value)
+        val dayLord = SolarTimeHelper.resolveVedicDayLord(birthJD, dateTime.toLocalDate(), sunriseJD)
         val horaLord = calculateHoraLord(dateTime, dayLord)
         val yearLord = calculateYearLord(dateTime.year)
         val monthLord = calculateMonthLord(dateTime.monthValue)
-
-        val tribhagaPeriod = if (isDay) {
-            val dayDuration = sunsetJD - sunriseJD
-            val tribhagaSize = dayDuration / 3.0
-            when {
-                birthJD < sunriseJD + tribhagaSize -> TribhagaPeriod.DAY_FIRST
-                birthJD < sunriseJD + 2.0 * tribhagaSize -> TribhagaPeriod.DAY_SECOND
-                else -> TribhagaPeriod.DAY_THIRD
-            }
-        } else {
-            // Night can wrap around midnight JD.
-            // If birthJD < sunriseJD, it's before sunrise but after previous sunset.
-            // If birthJD > sunsetJD, it's after sunset but before next sunrise.
-            // For simplicity in Shadbala, we usually use the night span between current day's sunset and NEXT day's sunrise,
-            // or PREVIOUS day's sunset and current day's sunrise.
-            
-            // Calculate next sunrise to get proper night tribhaga
-            val nextDayJD = chart.julianDay + 1.0
-            val pNext = PanchangaCalculator(context).use { 
-                it.calculatePanchanga(
-                    chart.birthData.dateTime.plusDays(1),
-                    chart.birthData.latitude,
-                    chart.birthData.longitude,
-                    chart.birthData.timezone
-                )
-            }
-            val nextSunriseJD = pNext.sunriseJD
-            
-            val prevDayJD = chart.julianDay - 1.0
-            val pPrev = PanchangaCalculator(context).use {
-                it.calculatePanchanga(
-                    chart.birthData.dateTime.minusDays(1),
-                    chart.birthData.latitude,
-                    chart.birthData.longitude,
-                    chart.birthData.timezone
-                )
-            }
-            val prevSunsetJD = pPrev.sunsetJD
-
-            val (nightStart, nightEnd) = if (birthJD < sunriseJD) {
-                Pair(prevSunsetJD, sunriseJD)
-            } else {
-                Pair(sunsetJD, nextSunriseJD)
-            }
-
-            val nightDuration = nightEnd - nightStart
-            val tribhagaSize = nightDuration / 3.0
-            when {
-                birthJD < nightStart + tribhagaSize -> TribhagaPeriod.NIGHT_FIRST
-                birthJD < nightStart + 2.0 * tribhagaSize -> TribhagaPeriod.NIGHT_SECOND
-                else -> TribhagaPeriod.NIGHT_THIRD
-            }
-        }
 
         return BirthContext(
             isDay = isDay,
@@ -619,19 +615,6 @@ object KalaBalaCalculator {
     // ============================================
     // HELPER METHODS
     // ============================================
-
-    private fun getDayLord(dayOfWeek: Int): Planet {
-        return when (dayOfWeek) {
-            1 -> Planet.MOON
-            2 -> Planet.MARS
-            3 -> Planet.MERCURY
-            4 -> Planet.JUPITER
-            5 -> Planet.VENUS
-            6 -> Planet.SATURN
-            7 -> Planet.SUN
-            else -> Planet.SUN
-        }
-    }
 
     private fun calculateHoraLord(dateTime: LocalDateTime, dayLord: Planet): Planet {
         val hourSequence = listOf(

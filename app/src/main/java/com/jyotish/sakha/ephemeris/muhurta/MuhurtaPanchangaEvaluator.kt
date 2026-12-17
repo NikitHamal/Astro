@@ -29,9 +29,11 @@ object MuhurtaPanchangaEvaluator {
         val disp = if (num <= 15) num else num - 15
         val name = when { num == 15 -> "Purnima"; num == 30 -> "Amavasya"; else -> TITHI_NAMES.getOrElse(disp - 1) { "Unknown" } }
         val fullName = if (num == 15 || num == 30) name else "$paksha $name"
-        val lords = listOf(Planet.SUN, Planet.MOON, Planet.MARS, Planet.MERCURY, Planet.JUPITER, Planet.VENUS, Planet.SATURN, Planet.RAHU, Planet.KETU)
+        val pakshaTithi = ((num - 1) % 15) + 1
+        val lords = listOf(Planet.SUN, Planet.MOON, Planet.MARS, Planet.MERCURY, Planet.JUPITER, Planet.VENUS, Planet.SATURN, Planet.RAHU)
+        val lord = lords[(pakshaTithi - 1) % lords.size]
         val nature = when { num in NANDA_TITHIS -> TithiNature.NANDA; num in BHADRA_TITHIS -> TithiNature.BHADRA; num in JAYA_TITHIS -> TithiNature.JAYA; num in RIKTA_TITHIS -> TithiNature.RIKTA; num in PURNA_TITHIS -> TithiNature.PURNA; else -> TithiNature.NANDA }
-        return TithiInfo(num, disp, fullName, paksha, lords[(num - 1) % 9], nature, nature != TithiNature.RIKTA && num !in listOf(4, 9, 14, 19, 24, 29, 8, 23))
+        return TithiInfo(num, disp, fullName, paksha, lord, nature, nature != TithiNature.RIKTA && num !in listOf(4, 9, 14, 19, 24, 29, 8, 23))
     }
 
     fun calculateNakshatra(moonLong: Double): NakshatraInfo {

@@ -2,6 +2,7 @@ package com.jyotish.sakha.ephemeris.muhurta
 
 import android.content.Context
 import com.jyotish.sakha.core.common.Language
+import com.jyotish.sakha.ephemeris.SolarTimeHelper
 import com.jyotish.sakha.ephemeris.muhurta.MuhurtaAstronomicalCalculator.calculateJulianDay
 import com.jyotish.sakha.ephemeris.muhurta.MuhurtaAstronomicalCalculator.calculateSunriseSunsetJD
 import com.jyotish.sakha.ephemeris.muhurta.MuhurtaAstronomicalCalculator.getPlanetLongitude
@@ -34,10 +35,12 @@ import java.time.ZonedDateTime
 import kotlin.math.abs
 import kotlin.math.floor
 
-class MuhurtaCalculator(context: Context) {
+class MuhurtaCalculator internal constructor(
+    private val ephemerisPath: String,
+    private val swissEph: SwissEph
+) {
 
-    private val swissEph = SwissEph()
-    private val ephemerisPath: String = context.filesDir.absolutePath + "/ephe"
+    constructor(context: Context) : this(context.filesDir.absolutePath + "/ephe", SwissEph())
 
     init {
         swissEph.swe_set_ephe_path(ephemerisPath)
@@ -46,9 +49,8 @@ class MuhurtaCalculator(context: Context) {
 
     fun calculateMuhurta(dateTime: LocalDateTime, latitude: Double, longitude: Double, timezone: String): MuhurtaDetails {
         val zoneId = resolveZoneId(timezone)
-        val utc = ZonedDateTime.of(dateTime, zoneId).withZoneSameInstant(ZoneId.of("UTC")).toLocalDateTime()
-        val jd = calculateJulianDay(utc)
-        val (srJd, ssJd) = calculateSunriseSunsetJD(jd, latitude, longitude, swissEph)
+        val jd = SolarTimeHelper.localDateTimeToJulianDay(dateTime, zoneId)
+        val (srJd, ssJd) = calculateSunriseSunsetJD(dateTime.toLocalDate(), latitude, longitude, zoneId, swissEph)
         val sr = jdToLocalTime(srJd, zoneId)
         val ss = jdToLocalTime(ssJd, zoneId)
         return calculateMuhurtaWithSunTimes(dateTime, jd, sr, ss)
@@ -62,7 +64,8 @@ class MuhurtaCalculator(context: Context) {
     ): MuhurtaDetails {
         val sunLong = getPlanetLongitude(SweConst.SE_SUN, jd, swissEph)
         val moonLong = getPlanetLongitude(SweConst.SE_MOON, jd, swissEph)
-        val v = calculateVara(dateTime.toLocalDate())
+        val vedicDate = SolarTimeHelper.resolveVedicDate(dateTime, sr)
+        val v = calculateVara(vedicDate)
         val t = calculateTithi(sunLong, moonLong)
         val n = calculateNakshatra(moonLong)
         val y = calculateYoga(sunLong, moonLong)
@@ -84,18 +87,13 @@ class MuhurtaCalculator(context: Context) {
         val results = mutableListOf<MuhurtaSearchResult>()
         var current = startDate
         while (!current.isAfter(endDate)) {
-            val jdNoon = calculateJulianDay(ZonedDateTime.of(current, LocalTime.of(6, 0), zoneId).withZoneSameInstant(ZoneId.of("UTC")).toLocalDateTime())
-            val (srJd, ssJd) = calculateSunriseSunsetJD(jdNoon, latitude, longitude, swissEph)
+            val (srJd, ssJd) = calculateSunriseSunsetJD(current, latitude, longitude, zoneId, swissEph)
             val sr = jdToLocalTime(srJd, zoneId)
             val ss = jdToLocalTime(ssJd, zoneId)
-            if (!ss.isAfter(sr)) {
-                throw IllegalStateException("Invalid daylight interval for $current at lat=$latitude lon=$longitude (sunrise=$sr sunset=$ss)")
-            }
             var time = sr
             while (time.isBefore(ss)) {
                 val slotDateTime = LocalDateTime.of(current, time)
-                val slotUtc = ZonedDateTime.of(slotDateTime, zoneId).withZoneSameInstant(ZoneId.of("UTC")).toLocalDateTime()
-                val slotJd = calculateJulianDay(slotUtc)
+                val slotJd = SolarTimeHelper.localDateTimeToJulianDay(slotDateTime, zoneId)
                 // Reuse the day's already-computed sunrise/sunset instead of invoking swe_rise_trans twice per 30-min slot.
                 val m = calculateMuhurtaWithSunTimes(slotDateTime, slotJd, sr, ss)
                 val (s, r, w) = evaluateForActivity(m, activity, Language.ENGLISH)
@@ -111,13 +109,11 @@ class MuhurtaCalculator(context: Context) {
 
     fun getDailyChoghadiya(date: LocalDate, latitude: Double, longitude: Double, timezone: String): Pair<List<ChoghadiyaInfo>, List<ChoghadiyaInfo>> {
         val zoneId = resolveZoneId(timezone)
-        val jd = calculateJulianDay(ZonedDateTime.of(date, LocalTime.NOON, zoneId).withZoneSameInstant(ZoneId.of("UTC")).toLocalDateTime())
-        val (srJd, ssJd) = calculateSunriseSunsetJD(jd, latitude, longitude, swissEph)
+        val (srJd, ssJd) = calculateSunriseSunsetJD(date, latitude, longitude, zoneId, swissEph)
         val sr = jdToLocalTime(srJd, zoneId)
         val ss = jdToLocalTime(ssJd, zoneId)
 
-        val nextDayJd = calculateJulianDay(ZonedDateTime.of(date.plusDays(1), LocalTime.NOON, zoneId).withZoneSameInstant(ZoneId.of("UTC")).toLocalDateTime())
-        val (nextSrJd, _) = calculateSunriseSunsetJD(nextDayJd, latitude, longitude, swissEph)
+        val (nextSrJd, _) = calculateSunriseSunsetJD(date.plusDays(1), latitude, longitude, zoneId, swissEph)
         val nextSr = jdToLocalTime(nextSrJd, zoneId)
 
         return calculateAllDayChoghadiya(calculateVara(date), sr, ss) to calculateAllNightChoghadiya(calculateVara(date), ss, nextSr)
@@ -125,10 +121,8 @@ class MuhurtaCalculator(context: Context) {
 
     fun getDailyHoras(date: LocalDate, latitude: Double, longitude: Double, timezone: String): List<Hora> {
         val zoneId = resolveZoneId(timezone)
-        val jd = calculateJulianDay(ZonedDateTime.of(date, LocalTime.NOON, zoneId).withZoneSameInstant(ZoneId.of("UTC")).toLocalDateTime())
-        val (srJd, ssJd) = calculateSunriseSunsetJD(jd, latitude, longitude, swissEph)
-        val nextDayJd = calculateJulianDay(ZonedDateTime.of(date.plusDays(1), LocalTime.NOON, zoneId).withZoneSameInstant(ZoneId.of("UTC")).toLocalDateTime())
-        val (nextSrJd, _) = calculateSunriseSunsetJD(nextDayJd, latitude, longitude, swissEph)
+        val (srJd, ssJd) = calculateSunriseSunsetJD(date, latitude, longitude, zoneId, swissEph)
+        val (nextSrJd, _) = calculateSunriseSunsetJD(date.plusDays(1), latitude, longitude, zoneId, swissEph)
         return calculateAllHoras(
             calculateVara(date),
             jdToLocalTime(srJd, zoneId),
@@ -217,13 +211,11 @@ class MuhurtaCalculator(context: Context) {
 
     fun getPanchangaForDate(date: LocalDate, lat: Double, lon: Double, tz: String): PanchangaData {
         val zoneId = resolveZoneId(tz)
-        val jdNoon = calculateJulianDay(ZonedDateTime.of(date, LocalTime.NOON, zoneId).withZoneSameInstant(ZoneId.of("UTC")).toLocalDateTime())
-        val (srJd, ssJd) = calculateSunriseSunsetJD(jdNoon, lat, lon, swissEph)
+        val (srJd, ssJd) = calculateSunriseSunsetJD(date, lat, lon, zoneId, swissEph)
         val srTime = jdToLocalTime(srJd, zoneId)
         val ssTime = jdToLocalTime(ssJd, zoneId)
         val srDateTime = LocalDateTime.of(date, srTime)
-        val srUtc = ZonedDateTime.of(srDateTime, zoneId).withZoneSameInstant(ZoneId.of("UTC")).toLocalDateTime()
-        val m = calculateMuhurtaWithSunTimes(srDateTime, calculateJulianDay(srUtc), srTime, ssTime)
+        val m = calculateMuhurtaWithSunTimes(srDateTime, srJd, srTime, ssTime)
         return PanchangaData(
             date,
             m.vara,
