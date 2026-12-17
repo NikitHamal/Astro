@@ -13,6 +13,36 @@ import com.jyotish.sakha.ephemeris.varshaphala.VarshaphalaHelpers.normalizeAngle
 
 object SahamCalculator {
 
+    private data class SahamSpec(
+        val type: SahamType,
+        val minuend: Double,
+        val subtrahend: Double,
+        val addend: Double,
+        val sameDayNight: Boolean,
+        val formulaStr: String
+    )
+
+    fun calculateSahamLongitude(
+        minuend: Double,
+        subtrahend: Double,
+        addend: Double,
+        isDayBirth: Boolean,
+        sameDayNight: Boolean = false
+    ): Double {
+        val a = normalizeAngle(if (isDayBirth || sameDayNight) minuend else subtrahend)
+        val b = normalizeAngle(if (isDayBirth || sameDayNight) subtrahend else minuend)
+        val c = normalizeAngle(addend)
+        var sahamLon = normalizeAngle(a - b + c)
+        // Tajika Neelakanthi wrap-around rule: if the addend does not fall in the forward arc
+        // from subtrahend to minuend, add one sign (30 degrees).
+        val span = normalizeAngle(a - b)
+        val offset = normalizeAngle(c - b)
+        if (offset > span) {
+            sahamLon = normalizeAngle(sahamLon + 30.0)
+        }
+        return sahamLon
+    }
+
     fun calculateSahams(chart: SolarReturnChart, language: Language): List<SahamResult> {
         val sahams = mutableListOf<SahamResult>()
         val isDayBirth = chart.isDayBirth
@@ -25,30 +55,58 @@ object SahamCalculator {
         val saturnLong = chart.planetPositions[Planet.SATURN]?.longitude ?: 0.0
         val ascLong = getStandardZodiacIndex(chart.ascendant) * 30.0 + chart.ascendantDegree
 
-        val sahamFormulas = listOf(
-            Triple(SahamType.PUNYA, { if (isDayBirth) moonLong + ascLong - sunLong else sunLong + ascLong - moonLong }, "Moon + Asc - Sun"),
-            Triple(SahamType.VIDYA, { if (isDayBirth) mercuryLong + ascLong - sunLong else sunLong + ascLong - mercuryLong }, "Mercury + Asc - Sun"),
-            Triple(SahamType.YASHAS, { if (isDayBirth) jupiterLong + ascLong - sunLong else sunLong + ascLong - jupiterLong }, "Jupiter + Asc - Sun"),
-            Triple(SahamType.MITRA, { if (isDayBirth) moonLong + ascLong - mercuryLong else mercuryLong + ascLong - moonLong }, "Moon + Asc - Mercury"),
-            Triple(SahamType.DHANA, { if (isDayBirth) jupiterLong + ascLong - moonLong else moonLong + ascLong - jupiterLong }, "Jupiter + Asc - Moon"),
-            Triple(SahamType.KARMA, { if (isDayBirth) saturnLong + ascLong - sunLong else sunLong + ascLong - saturnLong }, "Saturn + Asc - Sun"),
-            Triple(SahamType.VIVAHA, { if (isDayBirth) venusLong + ascLong - saturnLong else saturnLong + ascLong - venusLong }, "Venus + Asc - Saturn"),
-            Triple(SahamType.PUTRA, { if (isDayBirth) jupiterLong + ascLong - moonLong else moonLong + ascLong - jupiterLong }, "Jupiter + Asc - Moon"),
-            Triple(SahamType.PITRI, { if (isDayBirth) saturnLong + ascLong - sunLong else sunLong + ascLong - saturnLong }, "Saturn + Asc - Sun"),
-            Triple(SahamType.MATRI, { if (isDayBirth) moonLong + ascLong - venusLong else venusLong + ascLong - moonLong }, "Moon + Asc - Venus"),
-            Triple(SahamType.SAMARTHA, { if (isDayBirth) marsLong + ascLong - saturnLong else saturnLong + ascLong - marsLong }, "Mars + Asc - Saturn"),
-            Triple(SahamType.ASHA, { if (isDayBirth) saturnLong + ascLong - venusLong else venusLong + ascLong - saturnLong }, "Saturn + Asc - Venus"),
-            Triple(SahamType.ROGA, { if (isDayBirth) saturnLong + ascLong - marsLong else marsLong + ascLong - saturnLong }, "Saturn + Asc - Mars"),
-            Triple(SahamType.RAJA, { if (isDayBirth) sunLong + ascLong - saturnLong else saturnLong + ascLong - sunLong }, "Sun + Asc - Saturn"),
-            Triple(SahamType.MRITYU, { if (isDayBirth) saturnLong + ascLong - moonLong else moonLong + ascLong - saturnLong }, "Saturn + Asc - Moon"),
-            Triple(SahamType.BHRATRI, { if (isDayBirth) jupiterLong + ascLong - saturnLong else saturnLong + ascLong - jupiterLong }, "Jupiter + Asc - Saturn"),
-            Triple(SahamType.MAHATMYA, { if (isDayBirth) jupiterLong + ascLong - moonLong else moonLong + ascLong - jupiterLong }, "Jupiter + Asc - Moon"),
-            Triple(SahamType.KARYASIDDHI, { if (isDayBirth) saturnLong + ascLong - sunLong else sunLong + ascLong - saturnLong }, "Saturn + Asc - Sun")
+        val cusp2Long = normalizeAngle(ascLong + 30.0)
+        val lord2 = getZodiacSignFromLongitude(cusp2Long).ruler
+        val lord2Long = chart.planetPositions[lord2]?.longitude ?: cusp2Long
+
+        val cusp8Long = normalizeAngle(ascLong + 210.0)
+        val lagnaLord = chart.ascendant.ruler
+        val lagnaLordLong = chart.planetPositions[lagnaLord]?.longitude ?: ascLong
+
+        val sunSignLord = getZodiacSignFromLongitude(sunLong).ruler
+        val sunSignLordLong = chart.planetPositions[sunSignLord]?.longitude ?: sunLong
+        val moonSignLord = getZodiacSignFromLongitude(moonLong).ruler
+        val moonSignLordLong = chart.planetPositions[moonSignLord]?.longitude ?: moonLong
+
+        // Compute Punya Saham first since Yashas, Mitra, and Mahatmya depend on it.
+        val punyaLong = calculateSahamLongitude(moonLong, sunLong, ascLong, isDayBirth)
+
+        val samarthaMinuend = if (lagnaLord == Planet.MARS) jupiterLong else marsLong
+        val samarthaSubtrahend = if (lagnaLord == Planet.MARS) marsLong else lagnaLordLong
+        val samarthaFormula = if (lagnaLord == Planet.MARS) "Jupiter - Mars + Asc" else "Mars - LagnaLord + Asc"
+
+        val karyaSiddhiSubtrahend = if (isDayBirth) sunLong else moonLong
+        val karyaSiddhiAddend = if (isDayBirth) sunSignLordLong else moonSignLordLong
+        val karyaSiddhiFormula = if (isDayBirth) "Saturn - Sun + SunSignLord" else "Saturn - Moon + MoonSignLord"
+
+        val sahamSpecs = listOf(
+            SahamSpec(SahamType.PUNYA, moonLong, sunLong, ascLong, false, "Moon - Sun + Asc"),
+            SahamSpec(SahamType.VIDYA, sunLong, moonLong, ascLong, false, "Sun - Moon + Asc"),
+            SahamSpec(SahamType.YASHAS, jupiterLong, punyaLong, ascLong, false, "Jupiter - Punya + Asc"),
+            SahamSpec(SahamType.MITRA, jupiterLong, punyaLong, venusLong, false, "Jupiter - Punya + Venus"),
+            SahamSpec(SahamType.MAHATMYA, punyaLong, marsLong, ascLong, false, "Punya - Mars + Asc"),
+            SahamSpec(SahamType.DHANA, cusp2Long, lord2Long, ascLong, true, "Cusp2 - Lord2 + Asc"),
+            SahamSpec(SahamType.KARMA, marsLong, mercuryLong, ascLong, false, "Mars - Mercury + Asc"),
+            SahamSpec(SahamType.VIVAHA, venusLong, saturnLong, ascLong, false, "Venus - Saturn + Asc"),
+            SahamSpec(SahamType.PUTRA, jupiterLong, moonLong, ascLong, false, "Jupiter - Moon + Asc"),
+            SahamSpec(SahamType.PITRI, saturnLong, sunLong, ascLong, false, "Saturn - Sun + Asc"),
+            SahamSpec(SahamType.MATRI, moonLong, venusLong, ascLong, false, "Moon - Venus + Asc"),
+            SahamSpec(SahamType.BHRATRI, jupiterLong, saturnLong, ascLong, true, "Jupiter - Saturn + Asc"),
+            SahamSpec(SahamType.SAMARTHA, samarthaMinuend, samarthaSubtrahend, ascLong, false, samarthaFormula),
+            SahamSpec(SahamType.ASHA, saturnLong, marsLong, ascLong, false, "Saturn - Mars + Asc"),
+            SahamSpec(SahamType.ROGA, ascLong, moonLong, ascLong, true, "Asc - Moon + Asc"),
+            SahamSpec(SahamType.MRITYU, cusp8Long, moonLong, saturnLong, true, "Cusp8 - Moon + Saturn"),
+            SahamSpec(SahamType.RAJA, sunLong, saturnLong, ascLong, false, "Sun - Saturn + Asc"),
+            SahamSpec(SahamType.KARYASIDDHI, saturnLong, karyaSiddhiSubtrahend, karyaSiddhiAddend, true, karyaSiddhiFormula)
         )
 
-        for ((type, formula, formulaStr) in sahamFormulas) {
+        for (spec in sahamSpecs) {
             try {
-                val longitude = normalizeAngle(formula())
+                val longitude = if (spec.type == SahamType.PUNYA) {
+                    punyaLong
+                } else {
+                    calculateSahamLongitude(spec.minuend, spec.subtrahend, spec.addend, isDayBirth, spec.sameDayNight)
+                }
                 val sign = getZodiacSignFromLongitude(longitude)
                 val house = calculateWholeSignHouse(longitude, ascLong)
                 val lord = sign.ruler
@@ -57,9 +115,9 @@ object SahamCalculator {
                 val lordStrength = evaluatePlanetStrengthDescription(lord, chart, language)
                 val isActive = isSahamActive(lord, chart, house)
                 sahams.add(SahamResult(
-                    type = type, name = type.getDisplayName(Language.ENGLISH), sanskritName = type.getSanskritName(Language.ENGLISH),
-                    formula = formulaStr, longitude = longitude, sign = sign, house = house, degree = longitude % 30.0,
-                    lord = lord, lordHouse = lordHouse, lordStrength = lordStrength, interpretation = generateSahamInterpretation(type, sign, house, lord, lordHouse, lordStrength, language),
+                    type = spec.type, name = spec.type.getDisplayName(Language.ENGLISH), sanskritName = spec.type.getSanskritName(Language.ENGLISH),
+                    formula = spec.formulaStr, longitude = longitude, sign = sign, house = house, degree = longitude % 30.0,
+                    lord = lord, lordHouse = lordHouse, lordStrength = lordStrength, interpretation = generateSahamInterpretation(spec.type, sign, house, lord, lordHouse, lordStrength, language),
                     isActive = isActive, activationPeriods = if (lord in MUDDA_DASHA_PLANETS) listOf("${lord.displayName} Mudda Dasha") else emptyList()
                 ))
             } catch (e: Exception) {}

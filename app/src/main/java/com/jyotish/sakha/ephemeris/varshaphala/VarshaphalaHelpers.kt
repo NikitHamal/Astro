@@ -66,8 +66,14 @@ object VarshaphalaHelpers {
     }
 
     fun isDayChart(sunLongitude: Double, ascendantLongitude: Double): Boolean {
-        val sunHouse = calculateWholeSignHouse(sunLongitude, ascendantLongitude)
-        return sunHouse in 7..12
+        val diff = normalizeAngle(sunLongitude - ascendantLongitude)
+        return diff >= 180.0
+    }
+
+    fun getTriRashiLord(sign: ZodiacSign, isDay: Boolean): Planet {
+        val (dayLord, nightLord) = VarshaphalaConstants.TRI_RASHI_LORDS[sign]
+            ?: (Planet.SUN to Planet.JUPITER)
+        return if (isDay) dayLord else nightLord
     }
 
     fun areFriends(p1: Planet, p2: Planet): Boolean = FRIENDSHIPS[p1]?.contains(p2) == true

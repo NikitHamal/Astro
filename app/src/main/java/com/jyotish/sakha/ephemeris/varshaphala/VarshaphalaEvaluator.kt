@@ -20,49 +20,50 @@ import java.time.DayOfWeek
 
 object VarshaphalaEvaluator {
 
+    private val TAJIKA_ASPECTING_HOUSES = setOf(1, 3, 4, 5, 7, 9, 10, 11)
+
+    fun getPanchadhikari(
+        solarReturnChart: SolarReturnChart,
+        muntha: MunthaResult,
+        natalChart: VedicChart
+    ): List<Planet> {
+        val janmaLagnesha = getZodiacSignFromLongitude(normalizeAngle(natalChart.ascendant)).ruler
+        val varshaLagnesha = solarReturnChart.ascendant.ruler
+        val munthaLord = muntha.lord
+        val triRashiPati = VarshaphalaHelpers.getTriRashiLord(solarReturnChart.ascendant, solarReturnChart.isDayBirth)
+        val dinRatriPati = if (solarReturnChart.isDayBirth) {
+            solarReturnChart.planetPositions[Planet.SUN]?.sign?.ruler ?: Planet.SUN
+        } else {
+            solarReturnChart.planetPositions[Planet.MOON]?.sign?.ruler ?: Planet.MOON
+        }
+        return listOf(janmaLagnesha, varshaLagnesha, munthaLord, triRashiPati, dinRatriPati).distinct()
+    }
+
+    fun aspectsVarshaLagna(planet: Planet, chart: SolarReturnChart): Boolean {
+        val pos = chart.planetPositions[planet] ?: return false
+        return pos.house in TAJIKA_ASPECTING_HOUSES
+    }
+
     fun determineYearLord(
         solarReturnChart: SolarReturnChart,
         muntha: MunthaResult,
         natalChart: VedicChart,
         allBalas: List<PanchaVargiyaBala>
     ): Planet {
-        val dayOfWeek = solarReturnChart.solarReturnTime.dayOfWeek
-        val dayIndex = when (dayOfWeek) {
-            DayOfWeek.SUNDAY -> 0
-            DayOfWeek.MONDAY -> 1
-            DayOfWeek.TUESDAY -> 2
-            DayOfWeek.WEDNESDAY -> 3
-            DayOfWeek.THURSDAY -> 4
-            DayOfWeek.FRIDAY -> 5
-            DayOfWeek.SATURDAY -> 6
-        }
-        val dinaPati = DAY_LORDS[dayIndex]
-        val lagnaPati = solarReturnChart.ascendant.ruler
-        val munthaPati = muntha.lord
-        val natalMoonSign = natalChart.planetPositions.find { it.planet == Planet.MOON }?.sign ?: ZodiacSign.ARIES
-        val janmaRashiPati = natalMoonSign.ruler
-        val candidates = listOf(dinaPati, lagnaPati, munthaPati, janmaRashiPati).distinct()
-        val candidatesWithStrength = candidates.map { planet ->
-            val bala = allBalas.find { it.planet == planet }?.total ?: 0.0
-            val additionalStrength = calculateAdditionalStrength(planet, solarReturnChart)
-            planet to (bala + additionalStrength)
-        }
-        return candidatesWithStrength.maxByOrNull { it.second }?.first ?: dinaPati
-    }
+        val candidates = getPanchadhikari(solarReturnChart, muntha, natalChart)
+        val balaByPlanet = allBalas.associate { it.planet to it.total }
 
-    private fun calculateAdditionalStrength(planet: Planet, chart: SolarReturnChart): Double {
-        var strength = 0.0
-        val position = chart.planetPositions[planet] ?: return 0.0
-        when (position.house) {
-            1, 4, 7, 10 -> strength += 5.0
-            5, 9 -> strength += 3.0
-            6, 8, 12 -> strength -= 3.0
+        val eligible = candidates.filter { aspectsVarshaLagna(it, solarReturnChart) }
+        if (eligible.isNotEmpty()) {
+            return eligible.maxByOrNull { balaByPlanet[it] ?: 0.0 } ?: eligible.first()
         }
-        if (position.sign.ruler == planet) strength += 4.0
-        if (isExalted(planet, position.sign)) strength += 5.0
-        if (isDebilitated(planet, position.sign)) strength -= 5.0
-        if (!position.isRetrograde) strength += 1.0
-        return strength
+
+        // Classical Tajika fallback: if no Panchadhikari aspects Varsha Lagna,
+        // Moon becomes Year Lord if it aspects the Lagna; otherwise strongest candidate overall.
+        if (aspectsVarshaLagna(Planet.MOON, solarReturnChart)) {
+            return Planet.MOON
+        }
+        return candidates.maxByOrNull { balaByPlanet[it] ?: 0.0 } ?: solarReturnChart.ascendant.ruler
     }
 
     fun calculateMuntha(
